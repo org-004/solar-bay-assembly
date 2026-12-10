@@ -92,6 +92,8 @@ man = got["manifest"]["outputs"]
 names = [n for n in list(sf.FILE) + ["inputs"] if not man.get(n) or man[n]["fingerprint"] != fp]
 if sf.benban_stale(".", got["benban"]):
     names.append("benban")
+if sf.us_stale(".", got["us"]):      # task 472: the US case
+    names.append("us")
 readme = open(sf.README).read()
 if names:
     print(" ".join(names))
@@ -166,8 +168,13 @@ def benban():
     for name in site_inputs.site(".", site)["operations"]["hours_a_day"]["windows"]:
         out += site_inputs.read(".", os.path.abspath(site), name)["files"]
     return out
+def us():                  # task 472: the US case (site_case.py)
+    out = list(sf.MODEL_FILES) + list(sf.CASE_CODE) + [sf.US_SITE, sf.US_SITE[:-len(".json")] + ".weather.md"]
+    for name in site_inputs.site(".", sf.US_SITE)["operations"]["hours_a_day"]["windows"]:
+        out += site_inputs.read(".", os.path.abspath(sf.US_SITE), name)["files"]
+    return out
 if which == "site-figures":
-    out = ref + benban()
+    out = ref + benban() + us()
 elif which == "site-cell-window":
     import site_cell_window as w
     out = ref + list(w.INPUT_FILES)
@@ -176,7 +183,7 @@ elif which == "site-cost":
     out = ref + [str(f) for f in site_cost.INPUT_FILES] + ["rover_cell/mass/rows.csv"]
 else:
     import films
-    out = ref + list(films.FILMS["site"][2]) + benban() + list(films.FILMS["benban"][2])
+    out = ref + list(films.FILMS["site"][2]) + benban() + list(films.FILMS["benban"][2]) + us() + list(films.FILMS["us"][2])
 print(json.dumps(sorted(set(os.path.relpath(os.path.abspath(f)) for f in out))))
 """
 # Their fingerprints, as their stamps hold them.
@@ -187,7 +194,8 @@ import site_figures as sf
 which = WHICH
 if which == "site-figures":
     import films
-    print(sf.fingerprint(".")[0], sf.site_fingerprint(".", os.path.abspath(films.BENBAN_SITE))[0])
+    print(sf.fingerprint(".")[0], sf.site_fingerprint(".", os.path.abspath(films.BENBAN_SITE))[0],
+          sf.site_fingerprint(".", os.path.abspath(sf.US_SITE), code=sf.CASE_CODE)[0])
 elif which == "site-cell-window":
     import site_cell_window as w
     print(sf.fingerprint(".", w.INPUT_FILES)[0])
@@ -198,7 +206,7 @@ elif which == "site-cost":
     print(fp)
 else:
     import films
-    print(films.fingerprint(".", "site")[0], films.fingerprint(".", "benban")[0])
+    print(films.fingerprint(".", "site")[0], films.fingerprint(".", "benban")[0], films.fingerprint(".", "us")[0])
 """
 
 
@@ -228,16 +236,19 @@ def _figures_job(out, force):
 def _figures_proof(out, force):
     names = set(out.split())
     cmds = []
-    if force or names - {"benban", "write"}:
+    if force or names - {"benban", "us", "write"}:
         cmds.append(["site/site_figures.py", "--run", "run", "inputs"])  # the reference case, about 15 s
     if force or "benban" in names:
         cmds.append(["site/site_run.py", "--site", "site/sites/benban_16_2.json"])  # one Benban window, about 7 s
+    if force or "us" in names:
+        cmds.append(["site/site_run.py", "--site", "site/sites/fifth_standard.json"])  # task 472: one US window, about 35 s
     return cmds + [["site/site_figures.py", "--write"]]
 
 
 FILMS = ["docs/site/" + f for f in ("site.gif", "site_close.gif", "site.json", "films_fingerprint.json")] + [
     "docs/landing/site.mp4", "docs/landing/site.jpg"] + ["docs/site-benban/" + f for f in (
-        "benban_night.gif", "benban_night_frames.png", "benban_night.json")]
+        "benban_night.gif", "benban_night_frames.png", "benban_night.json")] + ["docs/site-us/" + f for f in (
+        "fifth_standard_permit.gif", "fifth_standard_permit_frames.png", "fifth_standard_permit.json")]
 
 def _recordings():
     """Task 452: docs/evolution/vNN.gif (written by registry.py write) and rover_cell/versions/NAME.gif, the
@@ -259,7 +270,7 @@ print(json.dumps(sorted(cards) + [
     "tools/evolution/pages.py", "tools/evolution/gates.py", "layout/gate_rules.json", "rover_cell/versions.json",
     "field_placement/recording.json", "docs/site/site.json", "docs/transport/transport.json",
     "docs/site-cell-window/site_cell_window.txt", "docs/site-benban/benban_cases.json",
-    "docs/site-benban/benban_night.json"]))
+    "docs/site-benban/benban_night.json", "docs/site-us/fifth_standard_cases.json"]))
 """
 IMPROVEMENT_HISTORY = ["rover_cell/versions.json", "versions/versions.json", "rover_cell/scores", "rover_cell/layouts",
                        "scores", "layouts",     # the cards and layouts before the move of 12-04
@@ -288,8 +299,8 @@ GENERATORS = (
         probe="rover_cell/versions/directions.json"),
     # Then: tools/video/site_film.sh refuses a tree whose site/ has changes, and pages reads docs/site/site.json.
     Gen("site-films", FILMS, [], STALE_FILMS,
-        lambda out, force: [["tools/publish/films.py", "run"] + (["site", "benban"] if force else out.split())],
-        lambda out, force: [["tools/publish/films.py", "proof"] + (["site", "benban"] if force else out.split())],
+        lambda out, force: [["tools/publish/films.py", "run"] + (["site", "benban", "us"] if force else out.split())],
+        lambda out, force: [["tools/publish/films.py", "proof"] + (["site", "benban", "us"] if force else out.split())],
         ["tools/publish/films.py", "check"], entries=[("docs/landing/films.json", ("films", "site"))],
         reads=site(SITE_READS, "site-films"), helpers=SITE_HELPERS + [("site/site_check.py", "the proof's check of a "
                                                                         "record; the job does not run it")],
@@ -310,7 +321,7 @@ GENERATORS = (
     Gen("site-figures", ["docs/site-figures/" + f for f in (
             "site_run.txt", "reset.txt", "reset_2.0.txt", "reset_5.0.txt", "move.txt", "weather.txt", "levers.txt",
             "sweep.txt", "assumptions.txt", "losses.txt", "inputs.json", "manifest.json")]
-        + ["docs/site-benban/benban_cases.json"],
+        + ["docs/site-benban/benban_cases.json", "docs/site-us/fifth_standard_cases.json"],
         ["site/README.md"], STALE_SITE_FIGURES, _figures_job, _figures_proof, ["site/site_figures.py", "--check"],
         reads=site(SITE_READS, "site-figures"), helpers=SITE_HELPERS, probe="site/weather/start_month.csv",
         fp=site(SITE_FP, "site-figures")),

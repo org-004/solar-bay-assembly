@@ -81,13 +81,15 @@ py3_test(
 )
 
 # Task 380: a second site file (site/sites/benban_16_2.json, Benban plot 16-2, Egypt) is whole, every value
-# with its basis, and its windows' hours are its committed ERA5 table's (site/weather/era5_site.sh).
+# with its basis, and its windows' hours are its committed ERA5 table's (site/weather/era5_site.sh); task 472: the
+# US case's mud is its table B5's at the threshold of its own soil (era5_site.mud_threshold).
 py3_test(
     name = "sites_test",
     size = "small",
     srcs = [
         "site_inputs.py",
         "site_weather.py",
+        "weather/era5_site.py",
     ],
     data = glob(["sites/*"]),
     main = "sites_test.py",
@@ -121,6 +123,7 @@ py3_test(
         "README.md",
         "//docs/site-benban:benban_cases.json",
         "//docs/site-figures:outputs",
+        "//docs/site-us:fifth_standard_cases.json",
     ],
     main = "figures_test.py",
 )

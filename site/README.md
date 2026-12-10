@@ -46,6 +46,8 @@ cell's reset cases, "Stops and uptime"; `--losses`: the mud days, the breaks and
 | `improvement/` | How the rover cell's design improved by itself, each step with its inference dollars, from `versions.json`, the scorecards' history and `ledger/` (`improvement/improvement.py`, task 354). |
 | `improvement/new_part.md` | What a new module or tracker would cost to bring to a passing design: low / central / high in inference dollars and hours, an estimate from analogous changes classified in `improvement/analogues.csv` (`improvement/new_part.py`, task 384). |
 | `sites/benban_16_2.json` | A second site file (task 380), never the reference: Benban plot 16-2 (Egypt), where night work is lawful, rebuilt like Bomen; every value with its basis; its working windows. `sites/benban_16_2.weather.md`: its weather tables. Below, "A second case". |
+| `sites/fifth_standard.json` | The US case's site file (task 472), never the reference: a site laid out like Fifth Standard Solar (California), rebuilt like Bomen, worked by daylight within its permit; its soil (NRCS SSURGO) for the mud. `sites/fifth_standard.weather.md`: its weather (B3) and mud (B5) tables. Below, "A US case". |
+| `site_case.py` | A second site's case with its mud and the mud's edges, each window (task 472: the US case's table). |
 | `site_windows.py` | One site's working windows side by side, the same system in each (task 380: Benban day against night). |
 | `sites_test.py` | `//site:sites_test`: a second site file is whole (every value with its basis, its label) and its windows' hours are its weather table's (task 380). |
 | `weather/era5_site.sh`, `weather/era5_site.py` | A second site's weather from ERA5 alone, at the reference's limits, for each window of its site file (task 380). |
@@ -328,6 +330,7 @@ site loses and the model did not count; the manager decided to count them (C15, 
   15/07/2024 logging the topsoil "soft", is called mud at this threshold. The model works
   `hours_a_day x (1 - mud_days)`, and the crew is paid in mud hours. Benban's own weather
   (`sites/benban_16_2.weather.md`, table B4) gives it none (desert; its table keeps 408's rain rule).
+  The US case (`sites/fifth_standard.json`, task 472) takes its own by this method at its own topsoil (table B5).
 - **The award's breaks** (`breaks`, `break_cover`; MA000020 cl. 18.1, 18.3(a), 16.11(b), S25): a 30 min meal break,
   a 10 min rest break and two 5 min washing times a person a day. At the reference they are staggered: the
   technician based at the cell covers the attendant's breaks and the attendant the technician's, with no added
@@ -604,7 +607,8 @@ cell's version, the reset, the window), `python3 site/site_figures.py --run` rer
 rewrites the tables (machine time, about forty minutes; `--run NAME` reruns one). `--check` (`tools/check.sh`) fails
 when an output was run at other inputs than the tree's or a table is not its output's; the Benban cases
 (`docs/site-benban/benban_cases.json`, `--run benban`) carry their own commit and fingerprint, of the model's code,
-the Benban site file and its weather, and fail `--check` the same way; `//site:figures_test` fails
+the Benban site file and its weather, and fail `--check` the same way, as do the US case's
+(`docs/site-us/fifth_standard_cases.json`, `--run us`); `//site:figures_test` fails
 when a table here is not what the committed outputs give. The text outside the marked blocks carries no figure of
 the model's. The history of the figure, not rerun, is in "History of the figure" below.
 
@@ -1010,6 +1014,90 @@ below the reference under its own heading. Every frame carries the label above i
 heat falls), then "site closed 14:00-18:00 (working window)".
 
 ![Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night.](../docs/site-benban/benban_night.gif)
+
+## A US case: Fifth Standard Solar (California), by daylight within its permit
+
+**Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others),
+worked by daylight within its permit's construction hours. No public record shows anyone installing
+modules at night.**
+
+Task 472. A labelled case at a built US tracker farm, **not the system's figure**: the reference stays Bomen
+(`reference_site.json`, the KPI, the figures above). It is a simulation of our working system (the same cell,
+10 rovers at 2 m/s, the reference's reset and uptimes) on a site laid out like the named farm. Fifth Standard
+was designed, built and is run by others (RWE); nothing of ours was there. It is here so that a US builder can
+read the figure for a site like theirs: its permitted hours by daylight, its own weather and its own ground,
+by the reference's methods.
+
+```
+python3 site/site_case.py                                          # the cases below, with the mud's edges (about 4 min)
+python3 site/site_run.py --site site/sites/fifth_standard.json     # the permit window, all its figures (about 35 s)
+python3 kpi/site.py --kpi modules_per_day --site site/sites/fifth_standard.json .
+site/weather/era5_site.sh site/sites/fifth_standard.json           # its weather and mud tables (about 10 s)
+python3 -I site/weather/era5_site.py --ssurgo site/sites/fifth_standard.json   # its soil, read again from NRCS
+```
+
+**Why this farm.** A built (in operation since 2023), single-axis tracker farm of 150 MWac in California's
+Central Valley whose public record gives its size and module count (RWE, 369,334 modules), its place and
+tracking (USGS/LBNL USPVDB), its permitted construction hours (Fresno County EIR No. 7257, mitigation measure
+MM NOI-4: 06:00-21:00 Monday to Friday, 07:00-17:00 Saturday and Sunday) and its mapped soils (the EIR; NRCS
+SSURGO). Sources U1-U8 of the site file, each with its URL.
+
+**What is ours.** Published: the 150 MWac, the 369,334 modules, single-axis trackers in north-south rows,
+the plant's point and its arrays' extent, the permit's hours, the US federal holidays (5 U.S.C. 6103), and the
+topsoil (SSURGO map unit 467055, Westhaven loam: its top horizon a lean clay, CL, with its bulk density and
+water at 1/3 and 15 bar). Ours: the module rating of the as-built plant (no DC capacity is published: 540 W, so
+the DC is derived), the rebuild with today's 620 W module in the owner's mix of 9 and 8 in rows of 85 at the
+reference's ground cover ratio (one rectangle of blocks inside the arrays' extent; the farm's six parcels and
+fences are not drawn), working only while the sun is up (no US consent found allows night work, task 376),
+taking the federal holidays off (the permit allows them; the reference takes its public holidays off), and
+every operation (the reference's, unchanged). The weather is ERA5 at the plant at the reference's proposed
+limits; dust is not counted (no station). **The mud** is the reference's method at this site's own ground:
+an hour is lost when ERA5-Land's 0-7 cm soil moisture is over the threshold at which the topsoil's remoulded
+cone index (CRREL's CL relation, as at Bomen) meets the laden rover's VCI50 of 75.7 psi, the moisture mapped onto
+ERA5-Land's scale through the horizon's own SSURGO water contents; the low and high edges are the chain's
+error. No dated soil log of the site is published (the EIR defers the geotechnical report), so no observed
+day checks the threshold here as Bomen's boreholes did; ERA5-Land models no irrigation. Every value and its
+basis: [`sites/fifth_standard.json`](sites/fifth_standard.json); the weather and mud tables:
+[`sites/fifth_standard.weather.md`](sites/fifth_standard.weather.md) (B3 the windows, B5 the mud).
+
+**The cases.**
+
+<!-- site_figures.py --write: begin us (from docs/site-figures/; do not edit) -->
+
+`python3 site/site_case.py` at `da88980+changes` (cell v58, fleet 10, reset 4.08 min; 324,870 modules, 201.4 MWdc), from `docs/site-us/fifth_standard_cases.json`:
+
+| Case at Fifth Standard | Window h a day | Lost to the weather a day (heat / gust / rain) | Hours after the weather | Mud, share of the hours worked (low-high) | Hours worked a day | Modules a day (at the mud's edges) | Days for the site |
+|---|---|---|---|---|---|---|---|
+| **The permit by daylight** | 11.15 | 1.68 (1.41 / 0.20 / 0.07), 15.1 % | 9.46 | 13.22 % (9.25-17.22) | 8.21 | **1,230** (1,174-1,285) | 237.8 (227.7-249.1) |
+| The reference's hours (a comparison) | 10.69 | 1.61 (1.34 / 0.20 / 0.07), 15.1 % | 9.07 | 14.56 % (10.21-18.92) | 7.75 | **1,162** (1,103-1,220) | 251.7 (239.8-265.2) |
+
+Mud: an hour is lost when ERA5-Land's 0-7 cm soil moisture is over **0.281 m3/m3** (low loss 0.307, high loss 0.255), the threshold of the site's own topsoil by the reference's chain (`sites/fifth_standard.weather.md`, table B5).
+
+<!-- site_figures.py --write: end us -->
+
+<!-- site_figures.py --write: begin us prose (from docs/site-figures/; do not edit) -->
+
+From `docs/site-us/fifth_standard_cases.json` (above) and the reference's `python3 site/site_run.py` at `90443ce`: the US case by its permit's daylight places **1,230 modules a day** (1,174-1,285 at the mud's edges) against the reference's 843 at Bomen, **+46 %**, from 8.21 h worked a day against 5.62. Mud takes **13.22 %** of the hours worked here against 38.30 % at Bomen (less), and the weather leaves 9.46 h a day against 9.11. Modules an hour worked: 150 here, 150 at Bomen; the site has 324,870 modules against Bomen's 194,480 and takes 237.8 days against 207.6.
+
+<!-- site_figures.py --write: end us prose -->
+
+Both tables are written by `python3 site/site_figures.py --write` from
+[`docs/site-us/fifth_standard_cases.json`](../docs/site-us/fifth_standard_cases.json) (`site_case.py --json`, or
+`site_figures.py --run us`), which carries its commit and a fingerprint of the model's code, `site_case.py`, the
+site file and its weather; `site_figures.py --check` fails when it was run at other inputs than the tree's, as for
+Benban's. The second window is the reference's hours at this site, a comparison only: on weekends 17:00-18:00 is
+outside the permit. `site_run.py --site` applies the default window's mud share to any window; `site_case.py`
+applies each window's own.
+
+**The film.** `tools/video/site_film_second.sh site/sites/fifth_standard.json permit docs/site-us fifth_standard_permit`
+makes a fresh record of the permit window at the commit checked out and writes, from it alone,
+`docs/site-us/fifth_standard_permit.gif` (720 px), `fifth_standard_permit_frames.png` (four frames) and
+`fifth_standard_permit.json`; the publish job re-records it on `main` when its inputs move (`tools/publish/films.py`,
+film `us`). Every frame carries the label above in a box beside the site (the site file's `label`). The record
+averages the weather, the mud and the season's daylight into the hours worked a day (the model has no calendar), so
+its clock shows the cell stopped for them at the end of each day, then the site closed.
+
+![Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night.](../docs/site-us/fifth_standard_permit.gif)
 
 ## If the Secretary agreed: the cell builds after hours
 

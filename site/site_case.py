@@ -117,6 +117,7 @@ def main(argv):
             f.write(json.dumps({"site_file": site_inputs.site_rel(a.tree, a.site), "command": "python3 site/site_case.py",
                                 "fingerprint": fp, "commit": commit,
                                 "cases": [dict(c, modules_per_day=r1(c["modules_per_day"], 1), days=r1(c["days"], 1),
+                                               mud=r1(c["mud"], 4),
                                                mw=round(c["mw"], 1), uptime=round(c["uptime"], 4),
                                                others_per_day=round(c["others_per_day"], 1)) for c in cs]},
                                indent=2, sort_keys=True) + "\n")
