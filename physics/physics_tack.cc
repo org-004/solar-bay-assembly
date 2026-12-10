@@ -358,6 +358,9 @@ TackStageResult RunTackStage(const TackStageInput& in) {
       for (int h = 0; h < 4; ++h) {
         std::fprintf(stderr, " | clip%d %.4f", h, (d->geom_xpos[3 * clip[h] + 2] - kClipThick / 2.0) * 1e3);
       }
+      std::fprintf(stderr, " | xy0 %.2f %.2f xy3 %.2f %.2f", d->geom_xpos[3 * clip[0]] * 1e3,
+                   d->geom_xpos[3 * clip[0] + 1] * 1e3, d->geom_xpos[3 * clip[3]] * 1e3,
+                   d->geom_xpos[3 * clip[3] + 1] * 1e3);
       std::fprintf(stderr, "\n");
     }
     // The figures.
