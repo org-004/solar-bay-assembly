@@ -20,11 +20,11 @@ first by a command, and a test holds the two to one cell.
   command reads the rule by its reason: first the pin arm with more of the stage's locate, pin
   and swage steps. That gives v7's order in every stage at 9 modules. At 8 it sets module 6
   (pin_arm_a, 14 steps with the swages of holes 28-29) before module 7 (pin_arm_b, 10 steps).
-- Task 464: only the chosen version's twin (`rover_cell_line_p_m8`, v58) is made anew, re-planned and
-  re-scored; the twins of the versions registered before it keep hold_2/hold_6 with their plans,
+- Task 464: only the chosen version's twin (`rover_cell_line_q_m8`, v60) is made anew, re-planned and
+  re-scored; the twins of the other versions registered (v58's `rover_cell_line_p_m8` among them) keep hold_2/hold_6 with their plans,
   physics records and cards as registered (`make_m8.py --legacy` makes them byte for byte), and
   `layout/envelope_bays_test.cc` and `m8_test.py` hold the chosen version's twin to the envelope's
-  grips. Gripped at hold_3/hold_7 the old plan of the twin passed the rivet arms' tools 23.5 mm
+  grips. Gripped at hold_3/hold_7 the old plan of line P's twin passed the rivet arms' tools 23.5 mm
   from the cradle at hold_3 (C16 50 mm, the physics record's replay), so a twin re-gripped is
   re-planned, not re-stamped (`docs/field-placement-neck-default/README.md`).
 - `//rover_cell:bay_count_m8_test` (`m8_test.py`) fails when a pair differs in anything else
