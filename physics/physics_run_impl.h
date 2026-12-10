@@ -356,6 +356,14 @@ struct PhysicsRun::Impl {
   // state now, constraint forces (the welded modules) included.
   void AppendBaseWrench(double t);
   bool wrench_base_printed = false;
+  // With SBA_HELD_LOADS set to a file, the held module's motion and the
+  // grip's loads (task 442, physics/physics_held.cc): every tick while a
+  // module hangs in the suction weld, a line at every sample. Reads the
+  // state only: the run is the same with or without the file.
+  void HeldLoads(bool sample);
+  struct HeldPeak {
+    double shear = 0.0, pull = -1e300, press = 1e300, peel = 0.0, twist = 0.0, accel = 0.0;
+  } held_peak;
   // The figures, the set-downs and the record of a pair's two modules.
   PhysicsResult FinishPair();
 };
