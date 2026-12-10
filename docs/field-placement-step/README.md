@@ -9,6 +9,11 @@ between the steps (591 N without that draw), so a screen whose band covers it re
 (**1.513x** the CPU of 0.05 ms alone), and one built on the other draws' band re-runs 36 % (0.879x) and still
 miscounts that draw. The step is not fit as the counting step, nor as a screen.
 
+A control at 0.025 ms (below) splits the flips in two. At 8 @ 500 the finer step agrees with 0.05 ms on all 100
+draws, so 0.1 ms's two Z6 faults (+6 and +14 N over 3,000 N) are its error. On the dips past the limit, 0.05 ms is not
+converged either: 0.025 ms changes 5 of the 60 verdicts there and agrees with 0.1 ms on three of the four dip flips,
+the 1,747 N fault included. The fault count at the joint's contacts depends on the step at every step tried.
+
 Tree: `origin/main` **fde5dca** (2026-12-10), unchanged except the local patch below. Nothing on `main` changes.
 
 ## How it was run
@@ -107,7 +112,30 @@ and its one saving (0.879x, re-running a third of the draws) is a band the data 
 
 ## Control: 0.025 ms against 0.05 ms
 
-CONTROL_PLACEHOLDER
+The same draws at 0.025 ms (20 substeps a control period; `run_pairs.sh ... control`), on the four cases where
+verdicts differ. CPU at 0.025 ms: 1.97x that of 0.05 ms (8 @ 500: 5,267 vs 2,680 CPU-s).
+
+| case | draws | within 0.025 / 0.05 / 0.1 | 0.025 vs 0.05 differ | 0.025 vs 0.1 differ | axial max \|d\| 0.025−0.05 | Z far max \|d\| |
+|---|---|---|---|---|---|---|
+| 8 @ 500 | 100 | 100 / 100 / 98 | 0 | 2 (d37, d86) | 434 N (d82: 1,426 → 992) | 122 N |
+| 8, dip −1°, 1.21 m | 20 | 13 / 16 / 14 | 3 (d0, d16, d18) | 1 (d0) | 3,223 N (d0: 969 → 4,192, P6.1) | 14 N |
+| 8, dip −1°, 1.47 m | 20 | 16 / 16 / 15 | 0 | 1 (d16) | 348 N | 296 N |
+| 9, dip −1.3°, 1.47 m | 20 | 15 / 15 / 16 | 2 (d5, d16) | 1 (d5) | 1,094 N (d16: 1,747 → 654) | 8 N |
+
+The draws whose verdict differs at any of the three steps (0.025 | 0.05 | 0.1 ms):
+
+- 8 @ 500 d37, d86: within | within | Z6 fault (3,002.69 / 3,000.06 N): **0.1 ms is wrong**, 0.05 is converged.
+- 8, dip −1°, 1.21 m d0: axial 4,192 N fault (P6.1) | within | within.
+- 8, dip −1°, 1.21 m d16: 'inserted' | within | timeout in P6; d18: 'inserted' | within | 'inserted'.
+- 8, dip −1°, 1.47 m d16: within | within | jammed on the neck.
+- 9, dip −1.3°, 1.47 m d5: 'inserted' | within | within; d16: within | axial 1,747 N fault | within.
+
+So the 0.1 ms step is wrong where a peak sits a few newtons from a smooth limit (Z6 at 8 @ 500: 0.025 and 0.05 agree),
+but on the dips past the limit the 0.05 ms verdicts are not converged either: 0.025 ms changes 5 of their 60 verdicts
+(fault counts 16 / 13 / 15 at 0.025 / 0.05 / 0.1 ms), and sides with 0.1 ms on three of the four dip flips, the
+1,747 N fault included. The net axial peak (P6's contact spikes, P7.2's friction) moves by hundreds of newtons for any
+halving of the step. Per-draw verdicts at the joint's contacts are not a property of the draw at these steps, so
+"the same verdict on every draw" cannot be asked of 0.1 ms there; it can be asked of Z6, and 0.1 ms fails it.
 
 ## Notes
 

@@ -320,6 +320,14 @@ def control(data):
             differ = [k for k in keys if a[k]["within"] != b[k]["within"]]
             print(f"\ncontrol {c}: {s} ms against 0.05 ms, {len(keys)} draws; within {sum(a[k]['within'] == '1' for k in keys)}"
                   f" / {sum(b[k]['within'] == '1' for k in keys)}; verdicts differ {len(differ)} " + " ".join(f"d{k}" for k in differ))
+            t = data[c].get("0.1", {})
+            both = [k for k in keys if k in t]
+            if both:
+                d01 = [k for k in both if t[k]["within"] != b[k]["within"]]
+                print(f"  against 0.1 ms: verdicts differ {len(d01)} " + " ".join(f"d{k}" for k in d01))
+                for k in sorted(set(differ) | set(d01) | {k for k in both if t[k]["within"] != a[k]["within"]}):
+                    v = lambda d: "within" if d["within"] == "1" else "FAULT " + why(d)
+                    print(f"    d{k}: {s} {v(b[k])} | 0.05 {v(a[k])} | 0.1 {v(t[k])}")
             for name, get, sense, unit in QUANTITIES:
                 ds = []
                 for k in keys:
