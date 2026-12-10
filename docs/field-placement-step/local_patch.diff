@@ -1,0 +1,19 @@
+diff --git a/field_placement/placement_sweep.cc b/field_placement/placement_sweep.cc
+index a3f5b54..646ce46 100644
+--- a/field_placement/placement_sweep.cc
++++ b/field_placement/placement_sweep.cc
+@@ -588,6 +588,14 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
+       std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N; "
+                   "P1 at P4 z %.3f mm pitch %.4f mrad x %.3f mm tip %.3f mm; settle %.3f\n", p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n,
+                   p.peak_catch_gap_mm, p.tip_clear_mm, p.tip_clear_offset_mm, p.peak_seat_n, p.aim[0], p.aim[1], p.aim[2], p.aim[3], p.entry.settle_s);
++      // Task 461 (local patch): one machine-readable record a draw.
++      std::printf("D461|draw=%d|counts=%d|within=%d|gate=%s|s=%.6f|placed_s=%.6f|axial_stage=%d|c16_pile_mm=%.4f|"
++                  "c16_placed_mm=%.4f|stages=%d,%d,%d,%d,%d,%d",
++                  first + i, p.counts ? 1 : 0, WithinLimits(p) ? 1 : 0, p.gate.c_str(), p.seconds, p.PlacedSeconds(),
++                  p.peak_axial_stage, p.entry.pile_mm, p.entry.placed_mm, p.peak_stage[0], p.peak_stage[1],
++                  p.peak_stage[2], p.peak_stage[3], p.peak_stage[4], p.peak_stage[5]);
++      for (const LimitRow& row : LimitRows()) std::printf("|%s=%.6g/%.6g", row.what.c_str(), row.get(p), row.limit);
++      std::printf("\n");
+     }
+   }
+   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves, %s\n", seed, n,
