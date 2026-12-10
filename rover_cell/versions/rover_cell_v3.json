@@ -1,0 +1,20 @@
+{
+  "id": "v28",
+  "date": "2026-12-03",
+  "commit": "this",
+  "title": "The rover cell, version 3: v2's pin work shared and its legs quicker",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "rover_cell_v2 with the same stations, parts and process times and another schedule (run 118): the swages of each stage's middle module shared by rail between the pin arms (swage_after_pins, borrowed_last), approaches and retreats at 0.5 m/s and 3.0 m/s^2 (approach_legs, new; retreat_legs) and path_tries 8; cycle_s 647.58 -> 556.67 s",
+  "why": "On v2 each stage waited for the pin arm with two of its three modules (about 62 s a module) while the other pin arm stood idle, and approach and retreat legs ran at 0.25 m/s: run 118's account of v2's critical chain put pin work at 259 + 119 s of the bay's 647 s. Sharing the swages and quicker legs take it off the path without any new station.",
+  "recording": "docs/evolution/v28.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v3.json",
+    "sha256": "c3995c5f79e1e9373bd707760da6541a4db0a04fc95a44c01d908f8fe62c3879"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v3.json",
+    "sha256": "72eb1d49bcbe662fd3fdf610a0f10adf8d30e58dcf249dea3c63fbe1bd8279f9"
+  },
+  "scores": "rover_cell/scores/rover_cell_v3.json"
+}

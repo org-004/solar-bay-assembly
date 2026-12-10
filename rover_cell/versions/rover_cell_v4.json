@@ -1,0 +1,20 @@
+{
+  "id": "v29",
+  "date": "2026-12-03",
+  "commit": "this",
+  "title": "The rover cell, version 4: a second module arm with v3's schedule",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "rover_cell_v2_ma2 (run 125: a second KR 210, module_arm_a on platform a, sets every module; v2's module arm sets every rail) with rover_cell_v3's schedule opt-ins (swages shared, approach and retreat legs at 0.5 m/s, path_tries 8) and modules_while_bolting (new, run 130: the rail and bolt arms' moves planned with the modules set beside them); cycle_s 556.67 -> 536.72 s",
+  "why": "On v3 the module arm set all of a stage's rails before its first module (+180.8 s of placing on the path). With rails and modules split between two KR 210s the first module goes on once rails 0 and 1 are bolted; the pin arms, which bind every stage of the bound, start earlier: -19.95 s a bay, as the bound falls 255.44 -> 234.87 s.",
+  "recording": "docs/evolution/v29.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v4.json",
+    "sha256": "d6c2d23bffc37c27c9e318d86dce9dd5c60986a3c5471a33165af442bd7687d4"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v4.json",
+    "sha256": "7c46299f7fb44c1364488d4f43612688441c96bd089536722dfcfc8f6ed11a34"
+  },
+  "scores": "rover_cell/scores/rover_cell_v4.json"
+}

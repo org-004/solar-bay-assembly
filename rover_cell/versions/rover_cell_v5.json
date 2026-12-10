@@ -1,0 +1,20 @@
+{
+  "id": "v30",
+  "date": "2026-12-04",
+  "commit": "this",
+  "title": "The rover cell, version 5: v4 within its motors, its waits apart",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "rover_cell_v4 with the same arms, stations and order; the two KR 210s run slower (speed_scale, new, run 154: module_arm 0.8, module_arm_a 0.75 of the datasheet's speeds, acceleration and jerk by its square and cube); the pin arms wait at a folded pose clear of the bay and turn their wrists at most 90 degrees between a module's holes (wrist_turn_deg, new, run 154); planned without early steps; cycle_s 536.72 -> 553.98 s",
+  "why": "v4 was not torque- or overlap-feasible: module_arm_a demanded up to 1.42 times joint 1's motor limit and module_arm 1.29 times in every bay, the pin tool lay inside pin arms A and B's base and link 1 at the wait pose (0.034-0.138 m), and pin_arm_a turned its wrist 191.5 degrees within a module (bound 90). v5 keeps v4's arms, stations and order and fixes those three: worst torque 0.88 of a limit, nothing overlapping at the wait and stowed poses, wrist turns within 90 degrees; +17.26 s a bay.",
+  "recording": "docs/evolution/v30.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v5.json",
+    "sha256": "5f60c936ae7dc4383e7dfbd8a6a98efb1ce9d22ef3b78d5aaeb2e224f6398ec0"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v5.json",
+    "sha256": "9b2174e34fd975034135edd478c1f666ab5a0e4d6fa14cb9471c385a1bf350ea"
+  },
+  "scores": "rover_cell/scores/rover_cell_v5.json"
+}

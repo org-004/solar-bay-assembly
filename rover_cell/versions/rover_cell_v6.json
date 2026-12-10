@@ -1,0 +1,20 @@
+{
+  "id": "v31",
+  "date": "2026-12-04",
+  "commit": "this",
+  "title": "The rover cell, version 6: the rover beneath the modules, planned under C16",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "The straddle portal is gone: rover_cell_r1h (runs 163 and 166; v4's five arms and schedule re-based on the owner's rover beneath the modules, a 1.841 m lane counting the rover's 1.0 degree heading error, pin and bolt arms on the platforms' decks) carried onto main under C16 (0.050 m, 0.015 m in working zones) with v5's speed_scale (module_arm 0.8, module_arm_a 0.75) and wrist_turn_deg 90; the pin arms' locate, pin and swage legs 0.14 m and the bolt arm's strap_bolt legs 0.12 m; the pin arms wait folded in their work poses' family; one rover; early steps on; cycle_s 553.98 -> 569.64 s",
+  "why": "The owner changed the rover on 2026-12-03: it drives beneath the modules and between the piles, so the straddle portal of every planned layout (v27-v30) is retired with it, and under C16 the portal could not be planned at all (run 149). v6 is the first cell planned on the owner's rover and the first chosen figure planned under C16; it is chosen whatever its cycle_s against the portal's 15 mm figure (+15.66 s a bay). Seeds 1 and 2 plan 569.64 and 570.03 s.",
+  "recording": "docs/evolution/v31.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v6.json",
+    "sha256": "9ba56d7862699d8169e6b7affbcc551bb20789e3c903212036a8e119c29d5961"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v6.json",
+    "sha256": "3f770cdb40e6f58606a56f3be724b78579c26f6243188180812645feb74be6d9"
+  },
+  "scores": "rover_cell/scores/rover_cell_v6.json"
+}
