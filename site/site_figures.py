@@ -88,7 +88,7 @@ def fingerprint(tree, files=(), data=None):
     """A hash of everything the site model reads at the tree: what site_inputs.read returns (but where and
     at which commit), the model's code and the weather tables. Task 440: files, further files (relative to the
     tree) a caller's model reads, hashed byte for byte after those; data, further JSON data it reads. With
-    neither, the hash of the outputs in docs/site-figures/ as before."""
+    neither, the hash of the outputs in docs/site-figures/, with their commands (SOURCES, task 453)."""
     site_inputs, _ = model(tree)
     inp = site_inputs.read(tree)
     inp = {k: v for k, v in inp.items() if k not in ("tree", "commit")}
@@ -96,6 +96,9 @@ def fingerprint(tree, files=(), data=None):
     for rel in MODEL_FILES + tuple(files):
         with open(os.path.join(tree, rel), "rb") as f:
             h.update(rel.encode() + b"\0" + f.read())
+    if not files and data is None:
+        # Task 453: site-figures' own outputs are its commands' (SOURCES): a changed command reruns its output.
+        data = {"sources": SOURCES}
     if data is not None:
         h.update(b"data\0" + json.dumps(data, sort_keys=True, default=str).encode())
     return h.hexdigest()[:16], site_inputs.commit_of(tree, inp["files"] + list(files))

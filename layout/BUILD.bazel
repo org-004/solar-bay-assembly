@@ -1054,6 +1054,7 @@ cc_test(
         "//rover_cell:bay_count/make_m8.py",
         "//rover_cell:bay_count/m8_test.py",
         "//tools:evolution/bay_types.py",
+        "//tools:evolution/gates.py",
     ],
     env = LAYOUT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
@@ -1528,6 +1529,32 @@ cc_test(
     ],
 )
 
+# Task 453: the rules of the gates whose limit is the owner's (layout/gate_rules.json), compiled into the
+# scorecard as a raw string: a card holds the figure, the verdict is made where it is read.
+exports_files(
+    ["gate_rules.json"],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "gate_rules_inc",
+    srcs = ["gate_rules.json"],
+    outs = ["gate_rules.inc"],
+    cmd = "(echo 'R\"json('; cat $<; echo ')json\"') > $@",
+)
+
+# Task 453: a gate's rule is layout/gate_rules.json and this test; a card holds the figure only.
+cc_test(
+    name = "gate_rules_test",
+    size = "small",
+    srcs = ["gate_rules_test.cc"],
+    deps = [
+        ":scorecard",
+        "//bay:flat_rack",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # The scorecard of a layout: its measures, how each is known, and its gates
 # (layout/scorecard.h, layout/scorecard.md).
 cc_library(
@@ -1537,6 +1564,8 @@ cc_library(
     ],
     srcs = [
         "cell_mass.cc",
+        "gate_rules.cc",
+        "gate_rules.inc",
         "scorecard.cc",
         "scorecard_file.cc",
         "scorecard_mix.cc",
@@ -1545,6 +1574,7 @@ cc_library(
     ],
     hdrs = [
         "cell_mass.h",
+        "gate_rules.h",
         "scorecard.h",
         "scorecard_process.h",
         "scorecard_torque.h",

@@ -16,7 +16,7 @@ working system builds on a whole site.
 |---|---|---|---|
 | The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.03 s** | v58, `rover_cell_line_p` |
 | Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.790 s** | baseline at `7bfe127` |
-| The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **1,285** | site model at `4d31c56` |
+| The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **843** | site model at `5364a7e` |
 | On the road | Trucks that carry one working system, no crane | **7** | v58 at `a9a3cbd` |
 
 How the design improves by itself, each chosen version with the inference dollars it took, dead ends and changes of the measure included: [the figure and its table](site/improvement/README.md), planned and simulated figures written by `python3 site/improvement/improvement.py` from the tree and org's ledger export.
@@ -56,28 +56,28 @@ The baseline placement (`placement_sweep --baseline`) at [`7bfe127`](https://git
 
 ### The site: one working system builds a 120.6 MWdc solar farm
 
-One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles between 07:00 and 18:00 every day: 8.66 hours worked a day on average, the weather's stops, the mud days after heavy rain and the public holidays taken out.
+One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles between 07:00 and 18:00 every day: 5.62 hours worked a day on average, the weather's stops, the hours the ground is too wet to drive (by the soil moisture on record) and the public holidays taken out.
 
-![Simulation: the site model's run at 4d31c56 played back from above, 194,480 modules set in 136.1 days by one working system, 1,285 modules a day](docs/site/site.gif)
+![Simulation: the site model's run at 5364a7e played back from above, 194,480 modules set in 207.6 days by one working system, 843 modules a day](docs/site/site.gif)
 
 | Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days | The cell alone, modules a day |
 |---|---|---|---|---|---|
-| **1,285** | 0.80 | 136.1 | 1129 | 13 | 1,749 |
+| **843** | 0.52 | 207.6 | 1722 | 20 | 1,135 |
 
-The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.77, 8.66 h a day, 0 moves of the cell. A simulation: the site model's record at [`4d31c56`](https://github.com/org-004/solar-bay-assembly/commit/4d31c56) played back, every rover where the model put it and every counter the record's own (x530,741 in this GIF). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 144 modules a day beside it.
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.77, 5.62 h a day, 0 moves of the cell. A simulation: the site model's record at [`5364a7e`](https://github.com/org-004/solar-bay-assembly/commit/5364a7e) played back, every rover where the model put it and every counter the record's own (x816,440 in this GIF). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 94 modules a day beside it.
 
-![Simulation: the same run closer, a few rows next to the cell over 2 hours of day 54 from 08:01](docs/site/site_close.gif)
+![Simulation: the same run closer, a few rows next to the cell over 2 hours of day 83 from 07:10](docs/site/site_close.gif)
 
-The same record closer and to scale, 134 m across: a few rows next to the cell over 2 hours of day 54 from 08:01, x92. Both remade from a fresh record by `tools/video/site_film.sh`.
+The same record closer and to scale, 134 m across: a few rows next to the cell over 2 hours of day 83 from 07:10, x92. Both remade from a fresh record by `tools/video/site_film.sh`.
 
-The case of the site model's table where the cell is the limit, fleet 15 (the site model's run at 4d31c56): **1,301** modules a day, the site in 134.4 days.
+The case of the site model's table where the cell is the limit, fleet 15 (the site model's run at 5364a7e): **853** modules a day, the site in 205.0 days.
 
 The people the working system needs on the site: 8 trades, each number ours with its basis in [`site/reference_site.json`](site/reference_site.json) (`crew`), listed in [the site model's README](site/README.md#the-crew-task-347).
 
 | Modules a paid person-hour (the weather's stops paid, task 371) | Low crew | Reference | High crew |
 |---|---|---|---|
-| The system's own work (rover-set modules over the system's crew), simulated | 29.2 | **16.7** | 13.0 |
-| Everything the site gets from the system (all its modules over everyone above), simulated | 21.7 | **13.0** | 10.0 |
+| The system's own work (rover-set modules over the system's crew), simulated | 19.2 | **10.9** | 8.5 |
+| Everything the site gets from the system (all its modules over everyone above), simulated | 14.2 | **8.5** | 6.6 |
 | People a shift, the system's / everyone | 4 / 6 | 7 / 10 | 9 / 13 |
 
 The published bar, claimed by the makers or reported by the press (run 335's study of what a builder buys on): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day for an 8-person crew. Piles, wiring, the joints' fastening and commissioning are left to others and counted in no figure here.
@@ -85,7 +85,7 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 #### Labelled cases, not the system's figure
 
 - [A second site: Benban plot 16-2 (Egypt), worked at night](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful). Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night. The same system (10 rovers, cell v58) at a site rebuilt like Bomen at 67.1 MWdc: 2,350 modules a day at night (18:00-14:00 every day), 1,008 by daylight.
-- [If the Secretary agreed, the cell would build after hours](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours). Not lawful at Bomen as consented: condition 10 of its consent allows work outside its hours only if the Secretary agrees, and no record shows that agreement for module work. The cell alone building bays onto stands after hours, the rovers setting them by day: 1,719 to 1,976 modules a day, rover-set, over 4 cases of hours and stock.
+- [If the Secretary agreed, the cell would build after hours](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours). Not lawful at Bomen as consented: condition 10 of its consent allows work outside its hours only if the Secretary agrees, and no record shows that agreement for module work. The cell alone building bays onto stands after hours, the rovers setting them by day: 1,129 to 1,304 modules a day, rover-set, over 4 cases of hours and stock.
 
 [The site model](site/README.md)
 

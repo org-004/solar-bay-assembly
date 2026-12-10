@@ -43,6 +43,11 @@ import subprocess
 import sys
 from xml.sax.saxutils import escape as xml_escape
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gates as gate_rules  # noqa: E402  (task 453: a gate's limit and verdict from layout/gate_rules.json)
+
+RULES_NOW = {}   # the tree's gate rules (main sets them from --root)
+
 
 BEGIN = "<!-- BEGIN results: written by tools/evolution/pages.py; do not edit -->"
 END = "<!-- END results -->"
@@ -255,9 +260,10 @@ def mass_lines(reg, v):
         return []
     kg = lambda name: "none" if (it.get(name) or {}).get("value") is None else "%.1f kg" % it[name]["value"]
     return ["Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **%s**; platform a %s, "
-            "platform b %s, each at most 10,700 kg (a gate, not a measure to lower); %s of it not on a published figure (derived %s, "
+            "platform b %s, each at most %s kg (a gate, not a measure to lower); %s of it not on a published figure (derived %s, "
             "ours %s); the robotics alone %s." % (
                 kg("mass_in_transit_kg"), kg("transit_load_a_kg"), kg("transit_load_b_kg"),
+                "{:,.0f}".format(RULES_NOW["transit_load_a_kg"]["limit"]),
                 kg("assumed_kg"), kg("assumed_kg_derived"), kg("assumed_kg_ours"),
                 kg("robotics_in_transit_kg")), ""]
 
@@ -293,7 +299,7 @@ def table(header, rows):
 
 
 def gate_status(card):
-    gates = card.get("gates", [])
+    gates = gate_rules.gates(card, RULES_NOW)
     bad = [g["name"] for g in gates if not g.get("pass")]
     if not gates:
         return "none"
@@ -364,7 +370,7 @@ def measure_table(card):
 
 def gate_table(card):
     rows = []
-    for g in card.get("gates", []):
+    for g in gate_rules.gates(card, RULES_NOW):
         rows.append([g["name"], "%s %s" % (fmt(g["name"], g.get("figure")), g.get("unit", "")),
                      "%s %s %s" % (g.get("holds", ""), fmt(g["name"], g.get("limit")), g.get("unit", "")),
                      "pass" if g.get("pass") else "FAIL"])
@@ -1184,6 +1190,8 @@ def main(argv):
     args = p.parse_args(argv)
     cmd = "check" if args.check and not args.command else args.command
     root = os.path.abspath(args.root)
+    global RULES_NOW
+    RULES_NOW = gate_rules.rules(root)
     try:
         if cmd in ("add", "add-m8"):
             raise Error("%s moved (task 452): tools/evolution/add.sh registers a candidate "

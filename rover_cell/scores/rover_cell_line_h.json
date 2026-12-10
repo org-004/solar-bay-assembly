@@ -293,10 +293,7 @@
     {
       "name": "check_rows_failed",
       "figure": 0.0,
-      "limit": 0.0,
       "unit": "rows",
-      "holds": "<=",
-      "pass": true,
       "basis": "rows of check_layout that do not pass, of 737"
     },
     {
@@ -320,11 +317,8 @@
     {
       "name": "mass_in_transit_kg",
       "figure": 5812.0,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "the owner's gate for one platform on its own truck, 10,700 kg (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "the robotics in transit: the transport row's parts less infed parts (owner's definition)"
     },
     {
       "name": "motor_torque_ratio",
