@@ -109,7 +109,7 @@ C16 50 mm), so a re-stamp would not do.
 | seconds a module at 8 | 16.517 | 16.592 |
 | seconds a module over the mix (with `rover_cell_line_p` 140.44 s) | 16.034 | **16.069** (gate 18) |
 | physics share (bay 0) | 0.855 | 0.857 |
-| fault count, both types (`rover_cell/faults/rover_cell_line_p.json`) | FAULTS_BEFORE | FAULTS_AFTER |
+| fault count, both types (`rover_cell/faults/rover_cell_line_p.json`) | 49 over 153 modules (320.3 per 1,000, all grip slips) | **49** (320.3 per 1,000; the same faults) |
 
 Its bound, card, physics record and fault count are rewritten, and v58's source
 (`rover_cell/versions/rover_cell_line_p.json`) records the twin's new sha256s with the old ones and the reason under
