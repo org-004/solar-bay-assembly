@@ -26,6 +26,13 @@ to work. Tell a subagent you brief to read it first.
   still run. After a fix, `tools/check.sh --failed` (with the same `-- options`) reruns only
   the steps the last call failed, as the failure lines say; it does not end `check.sh: ok`,
   and a landing still needs a full `tools/check.sh` ending `check.sh: ok`.
+- **Derived files are the publish job's** (task 450, `tools/publish/README.md`): the README's
+  results, the progress pages and charts, the improvement and new-part pages, the site models'
+  outputs, stamps and README blocks. Never regenerate or commit them on a branch: after a change
+  lands, `.github/workflows/publish.yml` rewrites what moved and commits it as
+  `Publish: <what> at <sha>`. A branch changes sources and adds its own new files (a version's
+  card, GIF or records). `tools/check.sh` fails a branch that changes a derived file and prints
+  the command that puts `origin/main`'s back: `python3 tools/publish/publish.py restore`.
 - Read a failing test's output in the terminal, not under Bazel's output directories.
 
 ## Where things go

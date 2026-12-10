@@ -125,17 +125,23 @@ Measure MakeKg(const std::string& name, const std::string& rank, std::optional<d
   return m;
 }
 
+// A kilogram figure that is held to a gate, not lowered (the owner, 2026-12-09).
+Measure Gated(Measure m) {
+  m.better = "gate";
+  return m;
+}
+
 Gate LoadGate(const std::string& name, double kg, const std::string& platform) {
   Gate g;
   g.name = name;
   g.figure = Round1(kg);
-  g.limit = flat_rack::kTransitMassLimitKg;
+  g.limit = kTransitGateKg;
   g.unit = "kg";
   g.holds = "<=";
   g.pass = g.figure <= g.limit;
   g.basis = "platform " + platform +
-            "'s rows of rover_cell/mass/rows.csv against the owner's limit for one platform, "
-            "30,000 lb";
+            "'s rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its "
+            "own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)";
   return g;
 }
 
@@ -226,7 +232,14 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
                               [](const Measure& m) { return m.name == kMass; });
   const bool had = std::any_of(card->measures.begin(), card->measures.end(),
                                [](const Measure& m) { return Added(m.name); });
-  if (rows.empty() && !had) return;
+  if (rows.empty() && !had) {
+    // The robotics-only figure stays a figure beside its gate (2026-12-09).
+    if (measure != card->measures.end()) {
+      measure->rank = "beside";
+      measure->better = "gate";
+    }
+    return;
+  }
   // The robotics-only figure, from the card's own parts (layout/scorecard.h).
   double robotics = 0.0;
   for (const MassPart& p : card->mass_in_transit) robotics += p.mass_kg;
@@ -258,8 +271,8 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
   }
   if (rows.empty()) {
     // The robotics-only figure and gate, as ComputeScorecard makes them.
-    *measure = MakeKg(kMass, "P2", robotics,
-                      "the transport row's parts less infed parts (owner's definition)");
+    *measure = Gated(MakeKg(kMass, "beside", robotics,
+                            "the transport row's parts less infed parts (owner's definition)"));
     Gate g;
     g.name = kMass;
     g.figure = robotics;
@@ -295,29 +308,28 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
         if (m.name == kSecondsGate && m.value) seconds = m.value;
       }
     }
-    const bool over = seconds && *seconds >= kSecondsAModuleGate;
     const std::string of = std::to_string(rows.size()) + " rows of rover_cell/mass/rows.csv";
-    *measure = MakeKg(
-        kMass, "P0", over ? std::nullopt : std::optional<double>(total),
-        over ? "not ranked: s_per_module " + Fixed(*seconds, 2) + " s is over the owner's gate of " +
-                   Fixed(kSecondsAModuleGate, 1) + " s a module (the rows total " +
-                   Fixed(total, 1) + " kg)"
-             : "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its " +
-                   of + "; published " + Fixed(published, 1) + ", derived " + Fixed(derived, 1) +
-                   ", ours " + Fixed(ours, 1) + " kg; no generator (the cell runs on site power)");
-    if (over) measure->known = "none";
+    *measure = MakeKg(kMass, "beside", total,
+                      "the whole cell in transit, everything counted: the sum of its " + of +
+                          "; published " + Fixed(published, 1) + ", derived " + Fixed(derived, 1) +
+                          ", ours " + Fixed(ours, 1) +
+                          " kg; no generator (the cell runs on site power); a gate on each "
+                          "platform since 2026-12-09, not a measure to lower");
+    measure->better = "gate";
     const std::vector<Measure> beside = {
-        MakeKg("transit_load_a_kg", "beside", a, "platform a's rows (its skid and all it carries)"),
-        MakeKg("transit_load_b_kg", "beside", b, "platform b's rows (its skid and all it carries)"),
+        Gated(MakeKg("transit_load_a_kg", "beside", a,
+                     "platform a's rows (its skid and all it carries)")),
+        Gated(MakeKg("transit_load_b_kg", "beside", b,
+                     "platform b's rows (its skid and all it carries)")),
         MakeKg("assumed_kg", "P1", Round1(basis["derived"] + basis["ours"]),
                "kilograms whose basis is not published: derived " + Fixed(derived, 1) + " + ours " +
                    Fixed(ours, 1)),
         MakeKg("assumed_kg_derived", "beside", derived,
                "basis derived: computed from published inputs by our rule (pedestals, skid members)"),
         MakeKg("assumed_kg_ours", "beside", ours, "basis ours: an estimate with its reasoning"),
-        MakeKg("robotics_in_transit_kg", "beside", robotics,
-               "the figure counted before task 329: the checker's transport row less infed parts "
-               "(arms, tools, items), no skid, controller, cabling or power"),
+        Gated(MakeKg("robotics_in_transit_kg", "beside", robotics,
+                     "the figure counted before task 329: the checker's transport row less infed "
+                     "parts (arms, tools, items), no skid, controller, cabling or power")),
     };
     card->measures.insert(measure + 1, beside.begin(), beside.end());
     const std::vector<Gate> loads = {LoadGate("transit_load_a_kg", a, "a"),
@@ -332,7 +344,7 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
       g.holds = "<";
       g.pass = *seconds < kSecondsAModuleGate;
       g.basis = "seconds a module over the mix (three bays of 8 and three of 9), the owner's gate "
-                "(2026-12-08); over it a layout has no mass figure";
+                "(2026-12-08)";
       card->gates.push_back(g);
     }
   }

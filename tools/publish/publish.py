@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""The files derived from the whole tree, written after a change lands by the publish job (task 450).
+
+    python3 tools/publish/publish.py run [--force]   # the job (.github/workflows/publish.yml): rerun every stale
+                                                     # generator in this checkout, then their checks; prints
+                                                     # "publish: changed: <names>" (or "nothing")
+    python3 tools/publish/publish.py check [--all]   # tools/check.sh's step "derived" on a branch
+    python3 tools/publish/publish.py restore         # put origin/main's derived files and blocks back
+    python3 tools/publish/publish.py list            # every path (and block) the job owns
+
+GENERATORS is the inventory in code; tools/publish/README.md is the same inventory with what each reads and
+its times (publish_test holds the two to each other). A generator's outputs are whole files or marked blocks
+of a file whose other lines are written by hand (README.md's results, site/README.md's figure blocks, the cost
+study's output and summary blocks).
+
+check: 1. fails when the branch changes a derived output: a whole file, or a block, that is neither what the
+merge base with origin/main nor what origin/main holds (a file or block origin/main does not have is the
+branch's own, task 450's R7), and prints the one command that restores them; 2. for each generator whose
+inputs the branch changed (the models: their fingerprints against the stamps origin/main's job wrote; the
+pages, under a second each: always), proves that it still runs, in a temporary worktree of HEAD with the
+uncommitted changes (in the git directory, not in a memory-backed /tmp). Its outputs there are thrown away.
+--all proves every generator. Standard library only.
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+MAIN = "origin/main"
+RESTORE = "python3 tools/publish/publish.py restore"
+
+# Marked blocks of the files written partly by hand: (opening line, body, closing line).
+BLOCK_RE = re.compile(
+    r"(<!-- (?:BEGIN results|site_figures\.py --write: begin|site_cell_window\.py --write: begin|"
+    r"site_cost\.py --write: begin|site_cost output)[^\n]*-->\n)(.*?)"
+    r"(<!-- (?:END results|site_figures\.py --write: end[^\n]*|site_cell_window\.py --write: end|"
+    r"site_cost\.py --write: end[^\n]*|end) -->)", re.S)
+# The block names each mixed file's generator owns (the opening line starts with one of these).
+OWNS = {
+    "pages": ("<!-- BEGIN results",),
+    "site-cost": ("<!-- site_cost.py --write: begin", "<!-- site_cost output"),
+    "site-cell-window": ("<!-- site_cell_window.py --write: begin",),
+    "site-figures": ("<!-- site_figures.py --write: begin",),
+}
+
+# Snippets run with python3 -B in the tree; exit 0 when the committed outputs are the tree's, else print what to
+# run (site-figures: the names for --run, or "write") and exit 1.
+STALE_SITE_COST = r"""
+import io, contextlib, sys
+sys.path.insert(0, "docs/site-cost")
+import site_cost
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        why = site_cost.quick_check()
+except SystemExit as e:
+    why = str(e)
+print(why or "")
+sys.exit(1 if why else 0)
+"""
+STALE_CELL_WINDOW = r"""
+import os, sys
+sys.path.insert(0, "site")
+import site_cell_window as w, site_figures as sf
+fp, _ = sf.fingerprint(".", w.INPUT_FILES)
+txt, readme = w.paths(".")
+old = open(txt).read() if os.path.isfile(txt) else ""
+why = sf.stamp_stale(w.STAMP, fp, old)
+if why is None and w.with_block(open(readme).read(), w.readme_block(old)) != open(readme).read():
+    why = "site/README.md's section is not the committed output's"
+print(why or "")
+sys.exit(1 if why else 0)
+"""
+STALE_SITE_FIGURES = r"""
+import sys
+sys.path.insert(0, "site")
+import site_figures as sf
+got = sf.load(".")
+fp, _ = sf.fingerprint(".")
+man = got["manifest"]["outputs"]
+names = [n for n in list(sf.FILE) + ["inputs"] if not man.get(n) or man[n]["fingerprint"] != fp]
+if sf.benban_stale(".", got["benban"]):
+    names.append("benban")
+readme = open(sf.README).read()
+if names:
+    print(" ".join(names))
+elif sf.stale_blocks(readme, sf.blocks(got)):
+    print("write")
+sys.exit(1 if names or sf.stale_blocks(readme, sf.blocks(got)) else 0)
+"""
+
+
+class Gen:
+    """name; files: whole files written; blocks: files of which it writes marked blocks; stale: a snippet (None:
+    always run; cheap); job(stale_out): commands for the job; proof(stale_out): commands that prove it runs;
+    check: the command that says its outputs are the tree's."""
+
+    def __init__(self, name, files, blocks, stale, job, proof, check):
+        self.name, self.files, self.blocks, self.stale = name, files, blocks, stale
+        self.job, self.proof, self.check = job, proof, check
+
+
+def _figures_job(out, force):
+    if force:
+        return [["site/site_figures.py", "--run"]]
+    names = out.split()
+    if names == ["write"]:
+        return [["site/site_figures.py", "--write"]]
+    if "run" in names and len(names) >= 11:
+        return [["site/site_figures.py", "--run"]]           # all: about 60-75 min on 4 cores
+    return [["site/site_figures.py", "--run"] + names]
+
+
+def _figures_proof(out, force):
+    names = set(out.split())
+    cmds = []
+    if force or names - {"benban", "write"}:
+        cmds.append(["site/site_figures.py", "--run", "run", "inputs"])  # the reference case, about 15 s
+    if force or "benban" in names:
+        cmds.append(["site/site_run.py", "--site", "site/sites/benban_16_2.json"])  # one Benban window, about 7 s
+    return cmds + [["site/site_figures.py", "--write"]]
+
+
+GENERATORS = (
+    Gen("site-cost", ["docs/site-cost/fingerprint.json"], ["docs/site-cost/README.md"], STALE_SITE_COST,
+        lambda out, force: [["-I", "docs/site-cost/site_cost.py", "--write"]],
+        lambda out, force: [["-I", "docs/site-cost/site_cost.py", "--write"]],
+        ["-I", "docs/site-cost/site_cost.py", "--check"]),
+    Gen("site-cell-window", ["docs/site-cell-window/site_cell_window.txt", "docs/site-cell-window/fingerprint.json"],
+        ["site/README.md"], STALE_CELL_WINDOW,
+        lambda out, force: [["site/site_cell_window.py", "--write"]],
+        lambda out, force: [["site/site_cell_window.py", "--quick"]],     # every case to 3,000 bays, about 5 s
+        ["site/site_cell_window.py", "--check"]),
+    Gen("site-figures", ["docs/site-figures/" + f for f in (
+            "site_run.txt", "reset.txt", "reset_2.0.txt", "reset_5.0.txt", "move.txt", "weather.txt", "levers.txt",
+            "sweep.txt", "assumptions.txt", "losses.txt", "inputs.json", "manifest.json")]
+        + ["docs/site-benban/benban_cases.json"],
+        ["site/README.md"], STALE_SITE_FIGURES, _figures_job, _figures_proof, ["site/site_figures.py", "--check"]),
+    Gen("pages", ["rover_cell/progress.md", "rover_cell/cycle.svg"], ["README.md"], None,
+        lambda out, force: [["tools/evolution/pages.py", "write"]],
+        lambda out, force: [["tools/evolution/pages.py", "write"]],
+        ["tools/evolution/pages.py", "check"]),
+    Gen("improvement", ["site/improvement/README.md", "site/improvement/improvement.svg"], [], None,
+        lambda out, force: [["site/improvement/improvement.py"]],
+        lambda out, force: [["site/improvement/improvement.py"]],
+        ["site/improvement/improvement.py", "--check"]),
+    Gen("new-part", ["site/improvement/new_part.md"], [], None,
+        lambda out, force: [["site/improvement/new_part.py"]],
+        lambda out, force: [["site/improvement/new_part.py"]],
+        ["site/improvement/new_part.py", "--check"]),
+)
+
+
+def blocks_of(text, gen=None):
+    """{opening line: body} of the marked blocks (of one generator's when gen is given)."""
+    out = {}
+    for m in BLOCK_RE.finditer(text):
+        if gen is None or m.group(1).startswith(OWNS[gen]):
+            out[m.group(1).strip()] = m.group(2)
+    return out
+
+
+def splice(text, key, body):
+    """text with the body of its block opened by key replaced, every other line as it was."""
+    return BLOCK_RE.sub(lambda m: m.group(1) + (body if m.group(1).strip() == key else m.group(2)) + m.group(3), text)
+
+
+def owned_blocks(path):
+    """The generators writing blocks of path."""
+    return [g.name for g in GENERATORS if path in g.blocks]
+
+
+def git(*args, tree=ROOT, check=True):
+    p = subprocess.run(["git", "-C", tree] + list(args), capture_output=True)
+    if check and p.returncode != 0:
+        sys.exit("publish: git %s failed: %s" % (" ".join(args), p.stderr.decode(errors="replace").strip()))
+    return p
+
+
+def show(ref, path):
+    """The bytes of path at ref, None when it has none."""
+    p = git("show", "%s:%s" % (ref, path), check=False)
+    return p.stdout if p.returncode == 0 else None
+
+
+def read(path):
+    full = os.path.join(ROOT, path)
+    return open(full, "rb").read() if os.path.isfile(full) else None
+
+
+def py(tree, args, **kw):
+    return subprocess.run([sys.executable, "-B"] + args, cwd=tree, **kw)
+
+
+# ---------------------------------------------------------------- the branch's changes (check, restore)
+
+def changed_outputs():
+    """[(path, block or None, ref to restore from)] the branch changed: neither the merge base's nor origin/main's."""
+    if git("rev-parse", "--verify", "-q", MAIN, check=False).returncode != 0:
+        sys.exit("publish: no %s here: git fetch origin" % MAIN)
+    base = git("merge-base", MAIN, "HEAD").stdout.decode().strip()
+    out = []
+    for g in GENERATORS:
+        for path in g.files:
+            now, b, m = read(path), show(base, path), show(MAIN, path)
+            if now is None or (b is None and m is None):
+                continue      # removed, or the branch's own new file
+            if now != b and now != m:
+                out.append((path, None, MAIN if m is not None else base))
+    for path in sorted({p for g in GENERATORS for p in g.blocks}):
+        now = read(path)
+        if now is None:
+            continue
+        now = blocks_of(now.decode())
+        b = blocks_of((show(base, path) or b"").decode())
+        m = blocks_of((show(MAIN, path) or b"").decode())
+        for key, body in now.items():
+            if key not in b and key not in m:
+                continue      # a block the branch adds
+            if body != b.get(key) and body != m.get(key):
+                out.append((path, key, MAIN if key in m else base))
+    return out
+
+
+def label(path, key):
+    return path if key is None else "%s (block %s)" % (path, key[5:-4].strip())
+
+
+def restore():
+    bad = changed_outputs()
+    for path, key, ref in bad:
+        full = os.path.join(ROOT, path)
+        if key is None:
+            with open(full, "wb") as f:
+                f.write(show(ref, path))
+        else:
+            text = splice(open(full, encoding="utf-8").read(), key, blocks_of(show(ref, path).decode())[key])
+            with open(full, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        print("publish: restored %s from %s" % (label(path, key), ref))
+    if not bad:
+        print("publish: no derived file or block differs from %s or the merge base" % MAIN)
+    return 0
+
+
+# ---------------------------------------------------------------- proving the generators run (check)
+
+def worktree():
+    """A worktree of HEAD with the uncommitted changes and the untracked files, in the git directory."""
+    common = git("rev-parse", "--git-common-dir").stdout.decode().strip()
+    tmp = os.path.join(ROOT, common, "publish-proof")
+    if os.path.exists(tmp):
+        git("worktree", "remove", "--force", tmp, check=False)
+        shutil.rmtree(tmp, ignore_errors=True)
+    git("worktree", "prune")
+    git("worktree", "add", "-q", "--detach", tmp, "HEAD")
+    diff = git("diff", "HEAD", "--binary").stdout
+    if diff:
+        p = subprocess.run(["git", "-C", tmp, "apply", "--binary", "-"], input=diff, capture_output=True)
+        if p.returncode != 0:
+            sys.exit("publish: the uncommitted changes do not apply to a worktree of HEAD: %s" % p.stderr.decode())
+    for rel in git("ls-files", "--others", "--exclude-standard", "-z").stdout.decode().split("\0"):
+        if rel:
+            os.makedirs(os.path.dirname(os.path.join(tmp, rel)) or tmp, exist_ok=True)
+            shutil.copy2(os.path.join(ROOT, rel), os.path.join(tmp, rel))
+    return tmp
+
+
+def check(prove_all):
+    failed = False
+    bad = changed_outputs()
+    if bad:
+        failed = True
+        print("publish: derived files are the publish job's, written after a change lands (tools/publish/README.md);"
+              " this branch changes:")
+        for path, key, _ in bad:
+            print("publish:   " + label(path, key))
+        print("publish: restore them from %s (your other edits stay): %s" % (MAIN, RESTORE))
+    tmp = worktree()
+    try:
+        for g in GENERATORS:
+            out = ""
+            if g.stale and not prove_all:
+                p = py(tmp, ["-c", g.stale], capture_output=True, text=True)
+                if p.returncode == 0:
+                    continue
+                out = p.stdout.strip()
+            t0 = time.time()
+            for cmd in g.proof(out, prove_all):
+                p = py(tmp, cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+                if p.returncode != 0:
+                    failed = True
+                    print("publish: %s no longer runs at this tree: python3 %s exited %d:\n%s"
+                          % (g.name, " ".join(cmd), p.returncode, p.stderr[-1500:]))
+                    break
+            else:
+                print("publish: %s runs at this tree (%.1f s%s)" % (g.name, time.time() - t0, ": " + out if out else ""))
+    finally:
+        git("worktree", "remove", "--force", tmp, check=False)
+    return 1 if failed else 0
+
+
+# ---------------------------------------------------------------- the job (run)
+
+def run(force):
+    """Reruns each stale generator in this checkout, then every generator's check."""
+    changed = []
+    before = {p: read(p) for g in GENERATORS for p in g.files + g.blocks}
+    for g in GENERATORS:
+        out = ""
+        if g.stale and not force:
+            p = py(ROOT, ["-c", g.stale], capture_output=True, text=True)
+            if p.returncode == 0:
+                print("publish: %s: up to date" % g.name, flush=True)
+                continue
+            out = p.stdout.strip()
+        t0 = time.time()
+        for cmd in g.job(out, force):
+            print("publish: %s: python3 %s%s" % (g.name, " ".join(cmd), " (%s)" % out if out else ""), flush=True)
+            p = py(ROOT, cmd, stdout=subprocess.DEVNULL)
+            if p.returncode != 0:
+                sys.exit("publish: %s: python3 %s exited %d" % (g.name, " ".join(cmd), p.returncode))
+        print("publish: %s: %.0f s" % (g.name, time.time() - t0), flush=True)
+    for g in GENERATORS:
+        p = py(ROOT, g.check, capture_output=True, text=True)
+        if p.returncode != 0:
+            sys.exit("publish: after the run, python3 %s still fails:\n%s%s" % (" ".join(g.check), p.stdout, p.stderr))
+        moved = False
+        for path in g.files:
+            moved = moved or read(path) != before[path]
+        for path in g.blocks:
+            old, new = before[path], read(path)
+            moved = moved or blocks_of((old or b"").decode(), g.name) != blocks_of((new or b"").decode(), g.name)
+        if moved:
+            changed.append(g.name)
+    print("publish: changed: %s" % (", ".join(changed) or "nothing"))
+    return 0
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("command", choices=("run", "check", "restore", "list"))
+    ap.add_argument("--force", action="store_true", help="run: rerun every generator, stale or not")
+    ap.add_argument("--all", action="store_true", help="check: prove every generator runs")
+    a = ap.parse_args(argv)
+    if a.command == "run":
+        return run(a.force)
+    if a.command == "check":
+        return check(a.all)
+    if a.command == "restore":
+        return restore()
+    for g in GENERATORS:
+        for path in g.files:
+            print("%s\t%s" % (g.name, path))
+        for path in g.blocks:
+            print("%s\t%s (blocks)" % (g.name, path))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

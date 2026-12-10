@@ -6,7 +6,8 @@
 //
 // The path is the one Trajectory::Plan builds through the move's waypoints
 // (arm/path_timing.h): its straight pieces and smoothstep blends, the corners
-// it stops at, the same within max_deviation of the checked polyline. Along
+// it stops at, the same within max_deviation of the checked polyline (or
+// within the move's own rounding, layout/layout_rounding.h). Along
 // path position s the arm is at q(s); its axes ask
 //   tau(s) = a(s) sdd + b(s) sd^2 + d(s) sd + c(s)
 // (a = M q', b = M q'' + Coriolis(q'), d = damping q', c = gravity), read

@@ -13,7 +13,7 @@
 #    other, its figure only (no film of it: the owner, 2026-12-09), carried in site.json;
 # 4. the sizes against their limit (GIFs 4,000,000 bytes); 5. tools/video/landing_films.sh site:
 #    the landing page's film of the same record in its own palette (docs/landing/site.mp4, 720
-#    lines); 6. tools/evolution/pages.py write (the README's site section). No 1080p film is
+#    lines); 6. the README's site section is written from site.json by the publish job after the branch lands (task 450). No 1080p film is
 #    kept (the owner, 2026-12-09).
 #
 # About 4 min (the two records 45 s each, the films 1 min). V is the directory for the records
@@ -49,4 +49,3 @@ if bad:
 PY
 stat -c "%n %s" docs/site/*
 SITE_RECORD="$ref" V="$V" tools/video/landing_films.sh site
-python3 -B tools/evolution/pages.py write

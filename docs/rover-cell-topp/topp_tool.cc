@@ -371,7 +371,7 @@ int Dump(const Loaded& l, const std::string& arm, int bay) {
         }
       }
       ArmModel* am = models[key].get();
-      const std::optional<Trajectory> t = MoveTrajectory(seg.path, SegmentMotion(motion, seg), f);
+      const std::optional<Trajectory> t = MoveTrajectory(seg.path, SegmentMotion(motion, seg), RoundedFigures(f, seg.rounding));
       if (!t) {
         std::fprintf(stderr, "topp_tool: step %d: a move that cannot be timed\n", seg.step);
         return 1;
@@ -689,7 +689,7 @@ int PlayAll(const Loaded& l, const std::string& arm, const std::string& profiles
         }
       }
       ArmModel* am = models[key].get();
-      const std::optional<Trajectory> t = MoveTrajectory(seg.path, SegmentMotion(motion, seg), f);
+      const std::optional<Trajectory> t = MoveTrajectory(seg.path, SegmentMotion(motion, seg), RoundedFigures(f, seg.rounding));
       if (!t) return 1;
       const Geometry g = GeometryOf(*t);
       // The tool's working point along the path, every 1e-3 of s.

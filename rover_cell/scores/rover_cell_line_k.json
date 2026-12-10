@@ -70,19 +70,19 @@
     },
     {
       "name": "mass_in_transit_kg",
-      "rank": "P0",
+      "rank": "beside",
       "value": 13201.7,
       "unit": "kg",
-      "better": "lower",
+      "better": "gate",
       "known": "counted",
-      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 106 rows of rover_cell/mass/rows.csv; published 5947.3, derived 5938.8, ours 1315.6 kg; no generator (the cell runs on site power)"
+      "basis": "the whole cell in transit, everything counted: the sum of its 106 rows of rover_cell/mass/rows.csv; published 5947.3, derived 5938.8, ours 1315.6 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower"
     },
     {
       "name": "transit_load_a_kg",
       "rank": "beside",
       "value": 6842.1,
       "unit": "kg",
-      "better": "lower",
+      "better": "gate",
       "known": "counted",
       "basis": "platform a's rows (its skid and all it carries)"
     },
@@ -91,7 +91,7 @@
       "rank": "beside",
       "value": 6359.6,
       "unit": "kg",
-      "better": "lower",
+      "better": "gate",
       "known": "counted",
       "basis": "platform b's rows (its skid and all it carries)"
     },
@@ -127,7 +127,7 @@
       "rank": "beside",
       "value": 7824.0,
       "unit": "kg",
-      "better": "lower",
+      "better": "gate",
       "known": "counted",
       "basis": "the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power"
     },
@@ -388,20 +388,20 @@
     {
       "name": "transit_load_a_kg",
       "figure": 6842.1,
-      "limit": 13608.0,
+      "limit": 10700.0,
       "unit": "kg",
       "holds": "<=",
       "pass": true,
-      "basis": "platform a's rows of rover_cell/mass/rows.csv against the owner's limit for one platform, 30,000 lb"
+      "basis": "platform a's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
     },
     {
       "name": "transit_load_b_kg",
       "figure": 6359.6,
-      "limit": 13608.0,
+      "limit": 10700.0,
       "unit": "kg",
       "holds": "<=",
       "pass": true,
-      "basis": "platform b's rows of rover_cell/mass/rows.csv against the owner's limit for one platform, 30,000 lb"
+      "basis": "platform b's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
     },
     {
       "name": "motor_torque_ratio",
@@ -419,7 +419,7 @@
       "unit": "s",
       "holds": "<",
       "pass": true,
-      "basis": "seconds a module over the mix (three bays of 8 and three of 9), the owner's gate (2026-12-08); over it a layout has no mass figure"
+      "basis": "seconds a module over the mix (three bays of 8 and three of 9), the owner's gate (2026-12-08)"
     }
   ],
   "torque": [

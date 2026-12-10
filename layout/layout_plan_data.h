@@ -87,7 +87,7 @@ struct PlanFigures {
   // leg_accel. A plan file names them only when they differ from those.
   double retreat_speed = 0.25;
   double retreat_accel = 1.0;
-  double max_deviation = 0.002;      // rad, Trajectory::Plan's blend limit.
+  double max_deviation = 0.002;      // rad, Trajectory::Plan's blend limit (a move's own: Segment::rounding).
   double edge_resolution = 0.010;    // m of weighted motion between checked points.
   int shorten_tries = 200;
   int path_tries = 1;                // The layout's path_tries (layout/layout.h), else 1.
@@ -136,6 +136,12 @@ struct Segment {
   // A leg of an arm with leg_time_optimal (task 268) that is quicker so: the
   // speed of its fraction s (1/s) at s = k / kLegToppIntervals (LegToppFraction).
   std::vector<double> path_speed;
+  // A move of a layout with "move_rounding" (layout/layout_rounding.h): its
+  // corners are rounded within this many radians of its waypoints' polyline,
+  // in place of the figures' max_deviation, and the rounded path is free by
+  // R16's test as its edges are. 0: the figures'; the plan file names it only
+  // when it is not 0.
+  double rounding = 0.0;
   // A wait only.
   std::string reason;
 };
@@ -196,6 +202,13 @@ struct Plan {
 
 // ----------------------------------------------------------------- motion
 // (layout/layout_replay.cc)
+
+// The figures with a move's own rounding (Segment::rounding) as their
+// max_deviation; the figures themselves when it is 0.
+inline PlanFigures RoundedFigures(PlanFigures f, double rounding) {
+  if (rounding > 0.0) f.max_deviation = rounding;
+  return f;
+}
 
 // How long a planned move takes without its settle (and at time scale 1): Trajectory::Plan's duration through the waypoints; negative if the path cannot be timed.
 double MoveDuration(const std::vector<Config>& path, const ArmMotion& motion,

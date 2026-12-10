@@ -1,0 +1,83 @@
+{
+ "what": "faults physics shows over the bays of a layout's two types with the world disturbed (physics/fault_count.h; rover_cell/faults/)",
+ "layout": "rover_cell_line_p",
+ "types": [
+  {
+   "layout": "rover_cell_line_p",
+   "modules_a_bay": 9,
+   "layout_sha256": "508f6b2b4f7ad01f4ef80d87d45dbe92f785957d4fa985473ad96e1585eb71d0",
+   "plan_sha256": "b11b29c32d3e3f8b80ff6a6b17f4b1d1b60993a2035f63a0be4ffcde99b3f7b6"
+  },
+  {
+   "layout": "rover_cell_line_p_m8",
+   "modules_a_bay": 8,
+   "layout_sha256": "561ffc87d29bf33b2de7a40174f1238255d15693e5ed5f9ff3598b45567a95ed",
+   "plan_sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d"
+  }
+ ],
+ "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_p --slots 7.1x13.5 --write",
+ "seed": 1,
+ "zero": false,
+ "scale": {},
+ "tables_sha256": "de87def4773d62e84fb91d636da7ae235e92334710f893b9d13257ee27636a136efc1a4dca3dda723d180bdd0bcb6cc93c9fcaa030b6d675f266365afe2ec633dd89f879564e0c2b516ef214ef3b521098a03ba032d7e89ef9431edc3b142d5e",
+ "slots": "7.1x13.5",
+ "joint_capture_mm": 3.65,
+ "reuse": 1,
+ "bays": 18,
+ "modules": 153,
+ "faults_total": 0,
+ "faults_per_1000": 0.0,
+ "if_none": "fewer than 3 in 153 modules",
+ "line_stops": 0,
+ "line_stops_share": 0.0,
+ "recovered": 0,
+ "spoilt": 0,
+ "by_kind": [],
+ "causes": [],
+ "most_sensitive": [],
+ "sensitivity": [],
+ "agreement": "",
+ "assumed_spreads": {
+  "rows_ours": 23,
+  "rows": 51,
+  "ours": [
+   "module_lean",
+   "pallet_tilt",
+   "platform_tilt",
+   "platform_place",
+   "platform_settlement",
+   "rover_stop_along",
+   "rover_stop_across",
+   "rover_heading",
+   "pallet_place",
+   "module_lie",
+   "module_outline",
+   "module_hole_edge",
+   "tube_hole_along",
+   "tube_hole_across",
+   "rail_slot",
+   "kr210_approach",
+   "kr210_look_yaw",
+   "rail_arm_error",
+   "rail_in_gripper",
+   "rivet_arm_error",
+   "rivet_in_nose",
+   "rivet_slot_edges",
+   "nut_arm_error"
+  ],
+  "left_out_rows": [
+   "wind",
+   "temperature",
+   "dust_packaging",
+   "base_changing_tilt"
+  ],
+  "left_out_kinds": [
+   "grip_slip",
+   "tab_contact",
+   "strap_clamp",
+   "rivet_set",
+   "correction_posture"
+  ]
+ },
+ "faults": []
+}

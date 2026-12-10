@@ -6,43 +6,43 @@ Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft plat
 
 ## Where it stands
 
-The chosen version is v56, "Line O: line N with its module pallets placed where the KR 210 swings less, on lighter docks, and the take's retreat in each pallet's own frame".
+The chosen version is v58, "Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail".
 
 | Rank | Measure | Value | Unit | Better | How known | Basis |
 |---|---|---|---|---|---|---|
-| P0 | cycle_s | 148.10 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
-| not ranked | one_bay_s | 160.99 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
-| not ranked | interval_s | 140.90 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | cycle_s | 140.44 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 151.77 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 134.84 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.166 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.912 | - | higher | measured | physics/rover_cell_line_o.json: steps 127 (module_arm 23 of 23, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 146.885639 s of one bay's 160.992043 s counted |
-| P1 | part_count | 37 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
-| P1 | arms | 9 | arms | lower | counted | arms of the layout |
-| P1 | driven_axes | 66 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P0 | physics_share | 0.881 | - | higher | measured | physics/rover_cell_line_p.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 133.778521 s of one bay's 151.767599 s counted |
+| P1 | part_count | 39 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 10 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 73 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P0 | mass_in_transit_kg | 7655.2 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 108 rows of rover_cell/mass/rows.csv; published 2238.3, derived 4190.7, ours 1226.2 kg; no generator (the cell runs on site power) |
-| beside | transit_load_a_kg | 5247.3 | kg | lower | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 2407.9 | kg | lower | counted | platform b's rows (its skid and all it carries) |
-| P1 | assumed_kg | 5416.9 | kg | lower | counted | kilograms whose basis is not published: derived 4190.7 + ours 1226.2 |
-| beside | assumed_kg_derived | 4190.7 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
-| beside | assumed_kg_ours | 1226.2 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 3748.6 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| beside | mass_in_transit_kg | 10291.9 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 116 rows of rover_cell/mass/rows.csv; published 3771.0, derived 5248.1, ours 1272.8 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 5554.6 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 4737.2 | kg | gate | counted | platform b's rows (its skid and all it carries) |
+| P1 | assumed_kg | 6520.9 | kg | lower | counted | kilograms whose basis is not published: derived 5248.1 + ours 1272.8 |
+| beside | assumed_kg_derived | 5248.1 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
+| beside | assumed_kg_ours | 1272.8 | kg | lower | counted | basis ours: an estimate with its reasoning |
+| beside | robotics_in_transit_kg | 5707.6 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
-| P0 | s_per_module | 17.05 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_o) 148.10 s, at 8 (rover_cell_line_o_m8) 141.83 s |
-| mix | s_per_module_m9 | 16.46 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_o |
-| mix | s_per_module_m8 | 17.73 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_o_m8's committed plan |
-| mix | s_per_module_worse | 17.73 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
-| mix | s_per_module_bound | 10.09 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 84.47 and 87.03 s |
+| P0 | s_per_module | 16.03 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_p) 140.44 s, at 8 (rover_cell_line_p_m8) 132.14 s |
+| mix | s_per_module_m9 | 15.60 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_p |
+| mix | s_per_module_m8 | 16.52 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_p_m8's committed plan |
+| mix | s_per_module_worse | 16.52 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 9.45 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 80.33 and 80.33 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.053 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| transit_load_a_kg | 5247.3 kg | <= 13608.0 kg | pass |
-| transit_load_b_kg | 2407.9 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.8596 1 | <= 0.86 1 | pass |
-| s_per_module | 17.0544 s | < 18 s | pass |
+| transit_load_a_kg | 5554.6 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 4737.2 kg | <= 10700.0 kg | pass |
+| motor_torque_ratio | 0.9112 1 | <= 0.93 1 | pass |
+| s_per_module | 16.0343 s | < 18 s | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -81,6 +81,8 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v54 | 2026-12-09 | Line M: line L with four KR 10 rivet arms, each with a twin battery rivet head on an XY float; no compressed air | 149.64 s per bay | 160.32 s | 9 | 37 | 7908.0 kg (whole cell) | planned |
 | v55 | 2026-12-09 | Line N: line M with its KR 210 timed within the pair gripper's physics limits, and a physics record of both bay types | 149.62 s per bay | 160.24 s | 9 | 37 | 7908.0 kg (whole cell) | planned |
 | v56 | 2026-12-09 | Line O: line N with its module pallets placed where the KR 210 swings less, on lighter docks, and the take's retreat in each pallet's own frame | 148.10 s per bay | 160.99 s | 9 | 37 | 7655.2 kg (whole cell) | planned |
+| v57 | 2026-12-09 | Line K with its fasteners at the seat, its rails taken as they lie and its moves rounded at their corners (candidate) | 114.14 s per bay | 121.20 s | 10 | 39 | 13201.7 kg (whole cell) | planned |
+| v58 | 2026-12-10 | Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail | 140.44 s per bay | 151.77 s | 10 | 39 | 10291.9 kg (whole cell) | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -88,11 +90,86 @@ The cycle time of a version with a plan is the average bay of three bays planned
 
 A filled circle is a cycle time that is planned, a square one that is measured, a hollow circle one that is modelled; a lighter marker is a candidate that was not chosen. A value marked "1 bay" is one bay's; the others are the average of three bays back to back.
 
+## v58 Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail
+
+![v58  2026-12-10  Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail; cycle 140.44 s per bay (planned), 10 arms](../docs/evolution/v58.gif)
+
+2026-12-10, chosen, commit the commit that added v58: `git log --format=%h -S '"id": "v58"' -- rover_cell/versions.json | tail -1`
+
+**What changed.** Line K's module station (v52: two KUKA KR 210 R2700-2 on pedestals, one on each platform beside its own pallet, each taking one module at a time with a one-module gripper and holding it for its two tack rivets) with line M's rivet station (four KR 10 R1100-2 with twin battery rivet heads on an XY float and bowl presenters, no compressed air, the rivet move started early), run 292's rail (7.1 x 13.5 mm slots over a caged plate, rivet ABP-4U8-M9, 3.3 s a set), index_settle_s 1.15 and both KR 210s timed at 0.86 of their motors; mass rows from O's and K's, skids and pedestals sized on P's own plans.
+
+**Why.** The owner (2026-12-09): one module arm to each pallet, one module at a time; O's two-module gripper can no longer be chosen. Every gate passes: mix 16.034 s a module on seed 1 (140.44 s at 9, 132.14 s at 8) and 16.092 on seed 2; mixed runs 999888 / 888999 15.649 / 15.786 s a module, both exit 0; physics on bay 0 of both types, 0 clips (KR 210 worst 0.959, j2); platforms 5,554.6 / 4,737.2 kg against 10,700 each (10,291.9 kg in all); every arm within its torque limit (KR 210 0.86 of 0.88). Fault count (task 410's): 0 in 153 modules with run 292's slots (line O 65.4 per 1,000 with the 7.0 x 9.0 slots).
+
+| Rank | Measure | Value | Unit | Better | How known | Basis |
+|---|---|---|---|---|---|---|
+| P0 | cycle_s | 140.44 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 151.77 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 134.84 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.166 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0.881 | - | higher | measured | physics/rover_cell_line_p.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 133.778521 s of one bay's 151.767599 s counted |
+| P1 | part_count | 39 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 10 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 73 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
+| beside | mass_in_transit_kg | 10291.9 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 116 rows of rover_cell/mass/rows.csv; published 3771.0, derived 5248.1, ours 1272.8 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 5554.6 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 4737.2 | kg | gate | counted | platform b's rows (its skid and all it carries) |
+| P1 | assumed_kg | 6520.9 | kg | lower | counted | kilograms whose basis is not published: derived 5248.1 + ours 1272.8 |
+| beside | assumed_kg_derived | 5248.1 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
+| beside | assumed_kg_ours | 1272.8 | kg | lower | counted | basis ours: an estimate with its reasoning |
+| beside | robotics_in_transit_kg | 5707.6 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
+| P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+| P0 | s_per_module | 16.03 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_p) 140.44 s, at 8 (rover_cell_line_p_m8) 132.14 s |
+| mix | s_per_module_m9 | 15.60 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_p |
+| mix | s_per_module_m8 | 16.52 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_p_m8's committed plan |
+| mix | s_per_module_worse | 16.52 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 9.45 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 80.33 and 80.33 s |
+
+| Gate | Figure | Limit | Result |
+|---|---|---|---|
+| check_rows_failed | 0 rows | <= 0 rows | pass |
+| least_clearance_m | 0.053 m | >= 0.05 m | pass |
+| least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
+| transit_load_a_kg | 5554.6 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 4737.2 kg | <= 10700.0 kg | pass |
+| motor_torque_ratio | 0.9112 1 | <= 0.93 1 | pass |
+| s_per_module | 16.0343 s | < 18 s | pass |
+
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
+
+**Against v56.**
+
+Each figure as the two versions' own sources report it; the conditions of a run may differ between them (see each figure's source).
+
+| Measure | Before (v56) | Now (v58) | Difference |
+|---|---|---|---|
+| arms | 9 arms | 10 arms | +1 arms |
+| assumed_kg | 5416.9 kg | 6520.9 kg | +1104.0 kg |
+| assumed_kg_derived | 4190.7 kg | 5248.1 kg | +1057.4 kg |
+| assumed_kg_ours | 1226.2 kg | 1272.8 kg | +46.6 kg |
+| cycle_s | 148.10 s per bay | 140.44 s per bay | -7.65 s per bay |
+| driven_axes | 66 | 73 | +7 |
+| failures_per_bay | 0.166 | 0.166 | +0.0004 |
+| input_tolerance | none | none | not comparable: not known |
+| interval_s | 140.90 s | 134.84 s | -6.06 s |
+| mass_in_transit_kg | 7655.2 kg | 10291.9 kg | +2636.7 kg |
+| one_bay_s | 160.99 s | 151.77 s | -9.22 s |
+| part_count | 37 | 39 | +2 |
+| physics_share | 0.912 | 0.881 | -0.0309 |
+| placement_mm | none | none | not comparable: not known |
+| plan_s | none | none | not comparable: not known |
+| robotics_in_transit_kg | 3748.6 kg | 5707.6 kg | +1959.0 kg |
+| transit_load_a_kg | 5247.3 kg | 5554.6 kg | +307.3 kg |
+| transit_load_b_kg | 2407.9 kg | 4737.2 kg | +2329.3 kg |
+
+**Files.** [layout](../rover_cell/layouts/rover_cell_line_p.json), [plan](../rover_cell/plans/rover_cell_line_p.json), [scorecard](../rover_cell/scores/rover_cell_line_p.json)
+
 ## v56 Line O: line N with its module pallets placed where the KR 210 swings less, on lighter docks, and the take's retreat in each pallet's own frame
 
 ![v56  2026-12-09  Line O: line N with its module pallets placed where the KR 210 swings less, on lighter docks, and the take's retreat in each pallet's own frame; cycle 148.10 s per bay (planned), 9 arms](../docs/evolution/v56.gif)
 
-2026-12-09, chosen, commit the commit that added v56: `git log --format=%h -S '"id": "v56"' -- rover_cell/versions.json | tail -1`
+2026-12-09, superseded, commit the commit that added v56: `git log --format=%h -S '"id": "v56"' -- rover_cell/versions.json | tail -1`
 
 **What changed.** Line N (v55, task 385) with task 382's pallet placement: pallet 0 at (-4.55, -2.05) yaw 90 beside platform a's -X side, pallet 1 at (-2.70, -3.85) yaw 180 beyond its -Y end; each port moved with its deck; the module arm's wait pose moved over the new pallet 0; the take's retreat given in the pallet's own frame (new approach frame "pallet", layout/layout_line.h, tested by //layout:pallet_frame_test); one fabricated steel dock a pallet (90.4 kg, derived) in place of two Uline H-2508 stands (113.4 kg each, published); the KR 210 timed at 0.86 throughout (physics on O's plans clipped the closed pair's set at 0.88: +0.122 at j3); skids re-run through skid.py on O's plans (module arm pedestal 645 -> 665 kg).
 
@@ -109,13 +186,13 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | P1 | arms | 9 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 66 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P0 | mass_in_transit_kg | 7655.2 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 108 rows of rover_cell/mass/rows.csv; published 2238.3, derived 4190.7, ours 1226.2 kg; no generator (the cell runs on site power) |
-| beside | transit_load_a_kg | 5247.3 | kg | lower | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 2407.9 | kg | lower | counted | platform b's rows (its skid and all it carries) |
+| beside | mass_in_transit_kg | 7655.2 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 108 rows of rover_cell/mass/rows.csv; published 2238.3, derived 4190.7, ours 1226.2 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 5247.3 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 2407.9 | kg | gate | counted | platform b's rows (its skid and all it carries) |
 | P1 | assumed_kg | 5416.9 | kg | lower | counted | kilograms whose basis is not published: derived 4190.7 + ours 1226.2 |
 | beside | assumed_kg_derived | 4190.7 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
 | beside | assumed_kg_ours | 1226.2 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 3748.6 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| beside | robotics_in_transit_kg | 3748.6 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 17.05 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_o) 148.10 s, at 8 (rover_cell_line_o_m8) 141.83 s |
@@ -129,8 +206,8 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.053 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| transit_load_a_kg | 5247.3 kg | <= 13608.0 kg | pass |
-| transit_load_b_kg | 2407.9 kg | <= 13608.0 kg | pass |
+| transit_load_a_kg | 5247.3 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 2407.9 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.8596 1 | <= 0.86 1 | pass |
 | s_per_module | 17.0544 s | < 18 s | pass |
 
@@ -161,6 +238,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | transit_load_a_kg | 5500.2 kg | 5247.3 kg | -252.9 kg |
 | transit_load_b_kg | 2407.9 kg | 2407.9 kg | 0.0 kg |
 
+**Candidates it was chosen over.**
+
+| Version | Cycle time | One bay | Arms | Part count | Mass in transit | Failures per bay | Cycle time is | Recording | Layout | Commit | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v56 (this version) | 148.10 s per bay | 160.99 s | 9 | 37 | 7655.2 kg (whole cell) | 0.166 | planned | [v56.gif](../docs/evolution/v56.gif) | [rover_cell_line_o.json](../rover_cell/layouts/rover_cell_line_o.json) | the commit that added v56: `git log --format=%h -S '"id": "v56"' -- rover_cell/versions.json \| tail -1` | superseded |
+| v57 | 114.14 s per bay | 121.20 s | 10 | 39 | 13201.7 kg (whole cell) | 0.166 | planned | [v57.gif](../docs/evolution/v57.gif) | [rover_cell_line_k_seat_rails_round.json](../rover_cell/layouts/rover_cell_line_k_seat_rails_round.json) | the commit that added v57: `git log --format=%h -S '"id": "v57"' -- rover_cell/versions.json \| tail -1` | candidate |
+
 **Files.** [layout](../rover_cell/layouts/rover_cell_line_o.json), [plan](../rover_cell/plans/rover_cell_line_o.json), [scorecard](../rover_cell/scores/rover_cell_line_o.json)
 
 ## v55 Line N: line M with its KR 210 timed within the pair gripper's physics limits, and a physics record of both bay types
@@ -184,13 +268,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 9 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 66 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P0 | mass_in_transit_kg | 7908.0 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 108 rows of rover_cell/mass/rows.csv; published 2691.9, derived 3989.9, ours 1226.2 kg; no generator (the cell runs on site power) |
-| beside | transit_load_a_kg | 5500.2 | kg | lower | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 2407.9 | kg | lower | counted | platform b's rows (its skid and all it carries) |
+| beside | mass_in_transit_kg | 7908.0 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 108 rows of rover_cell/mass/rows.csv; published 2691.9, derived 3989.9, ours 1226.2 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 5500.2 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 2407.9 | kg | gate | counted | platform b's rows (its skid and all it carries) |
 | P1 | assumed_kg | 5216.1 | kg | lower | counted | kilograms whose basis is not published: derived 3989.9 + ours 1226.2 |
 | beside | assumed_kg_derived | 3989.9 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
 | beside | assumed_kg_ours | 1226.2 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 3748.6 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| beside | robotics_in_transit_kg | 3748.6 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 17.39 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_n) 149.62 s, at 8 (rover_cell_line_n_m8) 145.97 s |
@@ -204,8 +288,8 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.053 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| transit_load_a_kg | 5500.2 kg | <= 13608.0 kg | pass |
-| transit_load_b_kg | 2407.9 kg | <= 13608.0 kg | pass |
+| transit_load_a_kg | 5500.2 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 2407.9 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.88 1 | <= 0.88 1 | pass |
 | s_per_module | 17.3876 s | < 18 s | pass |
 
@@ -246,7 +330,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 
 **What changed.** Line L (task 368) with its four KR 20 rivet arms replaced by four KUKA KR 10 R1100-2 (run 332's placement: 1.08 m out, base 0.90 m), each carrying two Huck BV4500-118 battery tools on one mount with a SCHUNK AGE-F-XY-063-1 XY float built into it (8.28 kg at Lz 0.103 m, inside the KR 10's 9 kg payload curve; runs 350 and 349), loaded with loose rivets from a bowl presenter beside each arm while it waits. The four GAV HF supply units and hose packages, the compressor, receiver and air filters are gone. New in the planner and verifier: line.rivet_move_early, each rivet arm moves to its tack's approach while the module arm sets the pair and rises into the hole when the set's work ends.
 
-**Why.** The lightest layout passing every gate (329's rule): 10,845.8 -> 8,275.1 kg in transit (a 5,804.9, b 2,470.2 kg; one truck); 9 arms (6 KR 10, 2 KR 20, 1 KR 210). Planned 149.64 s at 9, 145.98 s at 8; mix 17.87 -> 17.39 s a module (the KR 10 rivet arms alone planned 18.01; the tack move during the set took 0.62 s back); torque 0.87 of 0.88; 0 failing check rows; clearance 0.053 m. The module arm binds (busy 23.8 s of a 27.2 s stop). Mixed runs verify (17.04 / 17.19 s a module). Worst rivet tool offset during an insertion 0.68 mm against the float's 4 mm; 64 placement corners pass. The KR 210 on a 1.0 m pedestal fails rover rows at the set.
+**Why.** Then the lightest layout passing every gate (329's rule, retired on 2026-12-09: mass in transit is a gate since): 10,845.8 -> 8,275.1 kg in transit (a 5,804.9, b 2,470.2 kg; one truck); 9 arms (6 KR 10, 2 KR 20, 1 KR 210). Planned 149.64 s at 9, 145.98 s at 8; mix 17.87 -> 17.39 s a module (the KR 10 rivet arms alone planned 18.01; the tack move during the set took 0.62 s back); torque 0.87 of 0.88; 0 failing check rows; clearance 0.053 m. The module arm binds (busy 23.8 s of a 27.2 s stop). Mixed runs verify (17.04 / 17.19 s a module). Worst rivet tool offset during an insertion 0.68 mm against the float's 4 mm; 64 placement corners pass. The KR 210 on a 1.0 m pedestal fails rover rows at the set.
 
 | Rank | Measure | Value | Unit | Better | How known | Basis |
 |---|---|---|---|---|---|---|
@@ -259,13 +343,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 9 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 66 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P0 | mass_in_transit_kg | 7908.0 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 108 rows of rover_cell/mass/rows.csv; published 2691.9, derived 3989.9, ours 1226.2 kg; no generator (the cell runs on site power) |
-| beside | transit_load_a_kg | 5500.2 | kg | lower | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 2407.9 | kg | lower | counted | platform b's rows (its skid and all it carries) |
+| beside | mass_in_transit_kg | 7908.0 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 108 rows of rover_cell/mass/rows.csv; published 2691.9, derived 3989.9, ours 1226.2 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 5500.2 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 2407.9 | kg | gate | counted | platform b's rows (its skid and all it carries) |
 | P1 | assumed_kg | 5216.1 | kg | lower | counted | kilograms whose basis is not published: derived 3989.9 + ours 1226.2 |
 | beside | assumed_kg_derived | 3989.9 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
 | beside | assumed_kg_ours | 1226.2 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 3748.6 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| beside | robotics_in_transit_kg | 3748.6 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 17.39 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_m) 149.64 s, at 8 (rover_cell_line_m_m8) 145.98 s |
@@ -279,8 +363,8 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.053 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| transit_load_a_kg | 5500.2 kg | <= 13608.0 kg | pass |
-| transit_load_b_kg | 2407.9 kg | <= 13608.0 kg | pass |
+| transit_load_a_kg | 5500.2 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 2407.9 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.8692 1 | <= 0.86 1 | FAIL |
 | s_per_module | 17.3896 s | < 18 s | pass |
 
@@ -321,7 +405,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 
 **What changed.** Line K (task 331) with its two KR 210 module arms replaced by one KUKA KR 210 R2700-2 on K's 1.2 m pedestal between the module places, with a two-module gripper (two vacuum frames 1.144 m apart on a spreading axis, 90 kg, ours). It takes a stop's two modules from two pallets beside platform a (frame 1, then frame 2 spread 40 mm) and sets them as one rigid load, holding both until the four tack rivets are set. K's four KR 20 rivet arms tack holes 2/3 at both places, so the two places finish on different rails. New in the planner and verifier (layout/layout_pair.h): a tool's pair and a pallet's frame; a stop's two module sets at one work pose; the pair arm takes the next stop's modules while the stop before is finished (TakesAhead); its postures anchored at its wait pose over pallet 0.
 
-**Why.** The lightest layout passing every gate (329's rule): 13,201.7 -> 10,845.8 kg in transit (a 6,888.2, b 3,957.6 kg; one truck), 10 -> 9 arms. Planned at both types: 153.35 s at 9, 150.38 s at 8; mix 15.58 -> 17.87 s a module against the 18.0 gate; torque 0.87 of 0.88; 0 failing check rows; clearance 0.0529 m. The module arm binds (busy 24.3 s of a 28.7 s stop). Mixed runs verify (17.50 / 17.68 s a module). The gripper with two modules is 95.1 kg m2 against the KR 210's published 105. C6 (the arm bolted to the skid) and C3 fail C16 at the set.
+**Why.** Then the lightest layout passing every gate (329's rule, retired on 2026-12-09: mass in transit is a gate since): 13,201.7 -> 10,845.8 kg in transit (a 6,888.2, b 3,957.6 kg; one truck), 10 -> 9 arms. Planned at both types: 153.35 s at 9, 150.38 s at 8; mix 15.58 -> 17.87 s a module against the 18.0 gate; torque 0.87 of 0.88; 0 failing check rows; clearance 0.0529 m. The module arm binds (busy 24.3 s of a 28.7 s stop). Mixed runs verify (17.50 / 17.68 s a module). The gripper with two modules is 95.1 kg m2 against the KR 210's published 105. C6 (the arm bolted to the skid) and C3 fail C16 at the set.
 
 | Rank | Measure | Value | Unit | Better | How known | Basis |
 |---|---|---|---|---|---|---|
@@ -334,13 +418,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 9 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 66 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P0 | mass_in_transit_kg | 10370.4 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 99 rows of rover_cell/mass/rows.csv; published 4871.3, derived 4241.7, ours 1257.4 kg; no generator (the cell runs on site power) |
-| beside | transit_load_a_kg | 6564.2 | kg | lower | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 3806.2 | kg | lower | counted | platform b's rows (its skid and all it carries) |
+| beside | mass_in_transit_kg | 10370.4 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 99 rows of rover_cell/mass/rows.csv; published 4871.3, derived 4241.7, ours 1257.4 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 6564.2 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 3806.2 | kg | gate | counted | platform b's rows (its skid and all it carries) |
 | P1 | assumed_kg | 5499.1 | kg | lower | counted | kilograms whose basis is not published: derived 4241.7 + ours 1257.4 |
 | beside | assumed_kg_derived | 4241.7 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
 | beside | assumed_kg_ours | 1257.4 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 5865.0 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| beside | robotics_in_transit_kg | 5865.0 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 17.87 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_l) 153.35 s, at 8 (rover_cell_line_l_m8) 150.38 s |
@@ -354,8 +438,8 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0531 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0189 m | >= 0.015 m | pass |
-| transit_load_a_kg | 6564.2 kg | <= 13608.0 kg | pass |
-| transit_load_b_kg | 3806.2 kg | <= 13608.0 kg | pass |
+| transit_load_a_kg | 6564.2 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 3806.2 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.8692 1 | <= 0.86 1 | FAIL |
 | s_per_module | 17.8665 s | < 18 s | pass |
 
@@ -409,13 +493,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 10 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 73 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P0 | mass_in_transit_kg | 13201.7 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 106 rows of rover_cell/mass/rows.csv; published 5947.3, derived 5938.8, ours 1315.6 kg; no generator (the cell runs on site power) |
-| beside | transit_load_a_kg | 6842.1 | kg | lower | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 6359.6 | kg | lower | counted | platform b's rows (its skid and all it carries) |
+| beside | mass_in_transit_kg | 13201.7 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 106 rows of rover_cell/mass/rows.csv; published 5947.3, derived 5938.8, ours 1315.6 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 6842.1 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 6359.6 | kg | gate | counted | platform b's rows (its skid and all it carries) |
 | P1 | assumed_kg | 7254.4 | kg | lower | counted | kilograms whose basis is not published: derived 5938.8 + ours 1315.6 |
 | beside | assumed_kg_derived | 5938.8 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
 | beside | assumed_kg_ours | 1315.6 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 7824.0 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| beside | robotics_in_transit_kg | 7824.0 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 15.58 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_k) 136.16 s, at 8 (rover_cell_line_k_m8) 128.71 s |
@@ -429,8 +513,8 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0531 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0189 m | >= 0.015 m | pass |
-| transit_load_a_kg | 6842.1 kg | <= 13608.0 kg | pass |
-| transit_load_b_kg | 6359.6 kg | <= 13608.0 kg | pass |
+| transit_load_a_kg | 6842.1 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 6359.6 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
 | s_per_module | 15.5807 s | < 18 s | pass |
 
@@ -484,13 +568,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 14 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 101 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P0 | mass_in_transit_kg | 19994.9 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 107 rows of rover_cell/mass/rows.csv; published 8001.6, derived 8435.1, ours 3558.2 kg; no generator (the cell runs on site power) |
-| beside | transit_load_a_kg | 10417.2 | kg | lower | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 9577.7 | kg | lower | counted | platform b's rows (its skid and all it carries) |
+| beside | mass_in_transit_kg | 19994.9 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 107 rows of rover_cell/mass/rows.csv; published 8001.6, derived 8435.1, ours 3558.2 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 10417.2 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 9577.7 | kg | gate | counted | platform b's rows (its skid and all it carries) |
 | P1 | assumed_kg | 11993.3 | kg | lower | counted | kilograms whose basis is not published: derived 8435.1 + ours 3558.2 |
 | beside | assumed_kg_derived | 8435.1 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
 | beside | assumed_kg_ours | 3558.2 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 10556.0 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| beside | robotics_in_transit_kg | 10556.0 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 15.64 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_j) 136.17 s, at 8 (rover_cell_line_j_m8) 129.71 s |
@@ -504,8 +588,8 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.053 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0188 m | >= 0.015 m | pass |
-| transit_load_a_kg | 10417.2 kg | <= 13608.0 kg | pass |
-| transit_load_b_kg | 9577.7 kg | <= 13608.0 kg | pass |
+| transit_load_a_kg | 10417.2 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 9577.7 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
 | s_per_module | 15.6403 s | < 18 s | pass |
 
@@ -559,13 +643,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 45 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P0 | mass_in_transit_kg | 16838.1 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 88 rows of rover_cell/mass/rows.csv; published 5464.8, derived 7415.1, ours 3958.2 kg; no generator (the cell runs on site power) |
-| beside | transit_load_a_kg | 8848.8 | kg | lower | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 7989.3 | kg | lower | counted | platform b's rows (its skid and all it carries) |
+| beside | mass_in_transit_kg | 16838.1 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 88 rows of rover_cell/mass/rows.csv; published 5464.8, derived 7415.1, ours 3958.2 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 8848.8 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 7989.3 | kg | gate | counted | platform b's rows (its skid and all it carries) |
 | P1 | assumed_kg | 11373.3 | kg | lower | counted | kilograms whose basis is not published: derived 7415.1 + ours 3958.2 |
 | beside | assumed_kg_derived | 7415.1 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
 | beside | assumed_kg_ours | 3958.2 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 5692.0 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| beside | robotics_in_transit_kg | 5692.0 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 14.85 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_i) 130.03 s, at 8 (rover_cell_line_i_m8) 122.47 s |
@@ -579,8 +663,8 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0531 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.03 m | >= 0.015 m | pass |
-| transit_load_a_kg | 8848.8 kg | <= 13608.0 kg | pass |
-| transit_load_b_kg | 7989.3 kg | <= 13608.0 kg | pass |
+| transit_load_a_kg | 8848.8 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 7989.3 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
 | s_per_module | 14.853 s | < 18 s | pass |
 
@@ -628,7 +712,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 45 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 5812.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 5812.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 16.11 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_h) 137.03 s, at 8 (rover_cell_line_h_m8) 136.85 s |
@@ -689,7 +773,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 45 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 5812.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 5812.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 16.05 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_g) 136.52 s, at 8 (rover_cell_line_g_m8) 136.37 s |
@@ -750,7 +834,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 45 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 5802.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 5802.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 18.08 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_f) 157.44 s, at 8 (rover_cell_line_f_m8) 149.85 s |
@@ -811,7 +895,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 51 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6015.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6015.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 39.44 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v17_legs) 349.24 s, at 8 (rover_cell_v17_legs_m8) 321.20 s |
@@ -875,7 +959,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 51 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6693.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6693.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 41.38 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v16_legs) 371.25 s, at 8 (rover_cell_v16_legs_m8) 332.26 s |
@@ -939,7 +1023,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 51 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6693.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6693.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 42.08 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v15_legs) 373.55 s, at 8 (rover_cell_v15_legs_m8) 341.89 s |
@@ -1003,7 +1087,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 51 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6693.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6693.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 42.74 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v15) 379.47 s, at 8 (rover_cell_v15_m8) 347.14 s |
@@ -1067,7 +1151,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 51 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6693.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6693.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 43.86 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v14) 390.81 s, at 8 (rover_cell_v14_m8) 354.86 s |
@@ -1131,7 +1215,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 51 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6693.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6693.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 46.57 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v13) 414.51 s, at 8 (rover_cell_v13_m8) 377.11 s |
@@ -1195,7 +1279,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6260.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 52.05 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v12) 468.32 s, at 8 (rover_cell_v12_m8) 416.55 s |
@@ -1259,7 +1343,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6260.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 50.46 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v11) 451.72 s, at 8 (rover_cell_v11_m8) 406.10 s |
@@ -1323,7 +1407,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6260.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 51.53 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v8_ta) 456.17 s, at 8 (rover_cell_v8_ta_m8) 419.77 s |
@@ -1394,7 +1478,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6260.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 54.53 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v8) 480.63 s, at 8 (rover_cell_v8_m8) 446.32 s |
@@ -1455,7 +1539,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6260.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 
@@ -1511,7 +1595,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6260.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 
@@ -1575,7 +1659,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6260.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 
@@ -1630,7 +1714,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 6260.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 | P0 | s_per_module | 62.20 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v4) 536.72 s, at 8 (rover_cell_v4_m8) 520.71 s |
@@ -1690,7 +1774,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 4 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 35 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 3547.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 3547.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 
@@ -1745,7 +1829,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | P1 | arms | 4 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 35 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 3547.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| beside | mass_in_transit_kg | 3547.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
 

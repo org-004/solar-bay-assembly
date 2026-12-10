@@ -40,7 +40,7 @@ MODELS_COMMON = ["//models:common.xml"]
 # by run 145 and kept for the portal cells (layout/layout_rover.h).
 #
 # The tests that never open the registry (each a test that names its layouts; traced
-# with strace in task 435) take LAYOUT_ONLY_FILES instead, so that an edit to
+# with strace in task 435; view_rover, layout_seat, verify_seat and verify_rail_take in 440) take LAYOUT_ONLY_FILES instead, so that an edit to
 # rover_cell/versions.json alone, a new version or its prose, reruns none of them
 # (//layout:scorecard_test, about 17 minutes, among them). A test that starts to read
 # the registry fails on the missing file (ChosenLayout: "cannot open the file"): give
@@ -225,7 +225,7 @@ cc_test(
     name = "view_rover_test",
     size = "small",
     srcs = ["view_rover_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope.json"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope.json"],
     env = LAYOUT_ENV | {"ENVELOPE_PATH": "$(rootpath //interfaces:rover_envelope.json)"},
     deps = [
         ":layout",
@@ -760,6 +760,8 @@ cc_library(
         "layout_motion.cc",
         "layout_player.cc",
         "layout_plan_stages.cc",
+        "layout_hover.cc",
+        "layout_rounding.cc",
         "layout_seat.cc",
         "layout_topp.cc",
         "layout_torque.cc",
@@ -772,6 +774,8 @@ cc_library(
         "layout_measure.h",
         "layout_player.h",
         "layout_plan_stages.h",
+        "layout_hover.h",
+        "layout_rounding.h",
         "layout_seat.h",
         "layout_topp.h",
         "layout_torque.h",
@@ -1745,7 +1749,7 @@ cc_test(
     name = "layout_seat_test",
     size = "small",
     srcs = ["layout_seat_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
     tags = takes_mib(900),
     deps = [
@@ -1793,6 +1797,46 @@ cc_test(
     ],
 )
 
+# wait_at_approach (layout/layout_hover.h): which steps may wait at their
+# approach pose, the block split there, R21's wait before an approach and the
+# scheduler's choice between the block whole and the block split.
+cc_test(
+    name = "layout_hover_test",
+    size = "small",
+    srcs = ["layout_hover_test.cc"],
+    deps = [
+        ":layout",
+        ":layout_plan_data",
+        ":layout_player",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# wait_at_approach in the verifier (layout/layout_hover.h): the candidate of
+# docs/rover-cell-wait-at-approach/ verified from its file, its second module's
+# waits counted against the same cell's without the field and the held module's
+# distance from the other module arm measured while it waits above its place;
+# the verifier's own samples of the standing arm, a clearance above them
+# refused inside the wait, and the wait moved onto the work pose refused.
+# The checker's report is made once here and the plan verified five times.
+cc_test(
+    name = "verify_hover_test",
+    size = "large",
+    srcs = ["verify_hover_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1300),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
 # fasten_at_seat in the verifier (layout/layout_seat.h): line K's plan with its
 # fasteners at the seat verifies, and read without the field it is found at
 # the wait before the work, the work before the set's end and the tool near
@@ -1801,7 +1845,7 @@ cc_test(
     name = "verify_seat_test",
     size = "medium",
     srcs = ["verify_seat_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = takes_mib(1300),
     deps = [
@@ -1822,6 +1866,45 @@ cc_test(
     name = "verify_rail_take_test",
     size = "medium",
     srcs = ["verify_rail_take_test.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1300),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# A layout's move_rounding (layout/layout_rounding.h) in a world of one ball,
+# the layout's field and the plan file's.
+cc_test(
+    name = "layout_rounding_test",
+    size = "small",
+    srcs = ["layout_rounding_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_plan_data",
+        ":layout_player",
+        "//arm:rrt",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# The candidate of docs/rover-cell-move-rounding/ verified from its file, its
+# module arms' stops counted against the same cell's without the field. The
+# checker's report is made once here and the plan verified twice.
+cc_test(
+    name = "verify_move_rounding_test",
+    size = "medium",
+    srcs = ["verify_move_rounding_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = takes_mib(1300),
