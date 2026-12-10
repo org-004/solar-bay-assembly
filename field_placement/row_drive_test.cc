@@ -70,7 +70,7 @@ TEST(RowDrive, PlacementsAtZeroErrors) {
   RunSettings drive = neck, away = neck, eight = neck;
   drive.model.on_drive = true;
   away.model.heading = -1;
-  eight.model.bay = Leading(EightModuleBay(), neck.model.bay);
+  eight.model.bay = Mirrored(EightModuleBay());  // task 418's 8: hold_2/hold_6 from its plain end, neck first
   eight.model.heading = 1;
   const RunSettings* sets[4] = {&neck, &drive, &away, &eight};
   Placement p[4];

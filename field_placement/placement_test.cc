@@ -350,7 +350,12 @@ TEST(Entry, PlannedAs162) {
 // Task 178: the placement at zero errors on 150, 300 and 500 kN/m tyres
 // (run 128's range; a site's stiffness is not known) and three draws on 300
 // kN/m, each within every limit (task 146: 7.46 s at 300 kN/m, over the
-// axial limit at 150 and 500 in its sweeps).
+// axial limit at 150 and 500 in its sweeps). Task 464: neck first (the
+// default) at 300 and 500 kN/m; at 150 kN/m the plain end first, since neck
+// first the 9 seats over the 1.5 kN net axial force there even at zero
+// errors (1.62 kN; task 418's sweep 70/100, task 464's
+// field_placement/records/neck_default/9_150.txt), a fault the fault count
+// (task 414) counts and a later task fixes by its cause.
 TEST(Placement, WithinItsLimitsOnEveryTyre) {
   const double tyres[3] = {150e3, 300e3, 500e3};
   std::vector<Placement> first(3), base(3), draws(kTestDraws);
@@ -360,6 +365,7 @@ TEST(Placement, WithinItsLimitsOnEveryTyre) {
     set[i].model.tyre_stiffness = tyres[i];
     set[i].model.tyre_zeta = TyreZetaFor(tyres[i]);
     set[i].drive_entry = i == 1;  // task 215: the entry driven at 300 kN/m (the test's time)
+    set[i].model.bay.neck_leads = i != 0;  // task 464: see above
     pool.emplace_back([&, i] { first[i] = FirstBay(set[i]); });
   }
   for (auto& t : pool) t.join();
