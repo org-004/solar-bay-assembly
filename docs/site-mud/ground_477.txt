@@ -1,0 +1,105 @@
+
+R1. Dated observations near Bomen, ERA5-Land 0-7 cm theta over 07:00-18:00 local, and each threshold's call
+===========================================================================================================
+agree = Y when the threshold's call (wet when the day's mean theta is above it) matches the observed call
+
+| id | kind | date | place | km from Bomen | ERA5-Land cell | theta mean (min-max) | observed | 0.271 high-loss | 0.293 main | 0.303 (474) | 0.313 low-loss |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S1 | strength | 2024-07-15 | Bomen, 116 Bavin Rd (BH01-04) | 1 | -35.10, 147.40 | 0.303 (0.302-0.304) | wet | wet Y | wet Y | dry N | dry N |
+| S2 | strength | 2023-10-26 | Wagga, 456-474 Plumpton Rd (BH1-8) | 13 | -35.20, 147.40 | 0.160 (0.158-0.161) | dry | dry Y | dry Y | dry Y | dry Y |
+| S3 | strength | 2014-10-28 | Wagga, Gurwood St (Leagues Club, BH1-5) | 8 | -35.10, 147.40 | 0.149 (0.148-0.149) | dry | dry Y | dry Y | dry Y | dry Y |
+| S4 | strength | 2014-11-07 | Wagga, Gurwood St (Leagues Club, BH6-9) | 8 | -35.10, 147.40 | 0.146 (0.145-0.147) | dry | dry Y | dry Y | dry Y | dry Y |
+| S5 | strength | 2022-11-16 | Junee, 29 Bolton St (BH1-2) | 26 | -34.90, 147.60 | 0.378 (0.372-0.382) | wet | wet Y | wet Y | wet Y | wet Y |
+| S6 | strength | 2023-09-04 | Junee, 14 John Potts Dr (BH1-2) | 26 | -34.90, 147.60 | 0.276 (0.270-0.280) | dry | wet N | dry Y | dry Y | dry Y |
+| S7 | strength | 2022-07-25 | Wagga, 80-82 Murray St (BH1-3, 25-26 Jul) | 8 | -35.10, 147.40 | 0.302 (0.299-0.304) | wet | wet Y | wet Y | dry N | dry N |
+| S8 | strength | 2022-09-01 | Wagga, 80-82 Murray St (BH4-6, 31 Aug-3 Sep) | 8 | -35.10, 147.40 | 0.370 (0.365-0.373) | wet | wet Y | wet Y | wet Y | wet Y |
+| S9 | strength | 2018-08-22 | Munyabla, 553 Dick Knobels Rd (BH01-08, 22 and 24 Aug) | 44 | -35.30, 147.10 | 0.279 (0.277-0.281) | dry | wet N | dry Y | dry Y | dry Y |
+| M1 | moisture | 2020-02-13 | Wagga, Base Hospital (BH501-507, TP501-504) | 9 | -35.10, 147.40 | 0.309 (0.296-0.321) | dry | wet N | wet N | wet N | dry Y |
+| M2 | moisture | 2024-04-09 | Wagga, Charles Sturt University, Maybal Lane (BH1-6) | 6 | -35.10, 147.40 | 0.298 (0.292-0.302) | dry | wet N | wet N | dry Y | dry Y |
+| M3 | moisture | 2024-12-04 | Boorooma, 11 Farrer Rd (8 locations) | 5 | -35.10, 147.40 | 0.350 (0.335-0.363) | dry | wet N | wet N | wet N | wet N |
+| M4 | moisture | 2022-08-03 | Coolamon, 93 Campbells Lane (12 locations) | 32 | -34.80, 147.20 | 0.350 (0.343-0.358) | dry | wet N | wet N | wet N | wet N |
+| M5 | moisture | 2019-10-08 | Coolamon, Wade St (10 surface samples) | 33 | -34.80, 147.20 | 0.166 (0.143-0.183) | dry | dry Y | dry Y | dry Y | dry Y |
+| M6 | moisture | 2019-03-22 | Lake Albert, Brunskill/Mitchell/Silverwood/Birch Rds | 13 | -35.20, 147.40 | 0.184 (0.156-0.199) | dry | dry Y | dry Y | dry Y | dry Y |
+| M7 | moisture | 2020-09-08 | Wagga, 1 Simmons St (TP1, TP2 under road base) | 7 | -35.10, 147.40 | 0.265 (0.259-0.268) | dry | dry Y | dry Y | dry Y | dry Y |
+| N1 | news | 2021-11-16 | Wagga district (NSW Farmers Wagga chairman) | 0 | -35.10, 147.40 | 0.368 (0.358-0.377) | wet | wet Y | wet Y | wet Y | wet Y |
+
+What each observed (source URL):
+  S1 2024-07-15: Inland Geotechnical: topsoil CL to 0.05 m "soft, w ~ pl"; CL-CI to 0.3 m "firm, w ~ pl"
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20AI-2004118!20260129T045706.359%20GMT
+  S2 2023-10-26: ACT Geotechnical Engineers: topsoil sandy SILT "dry" to 0.1-0.15 m; slopewash "dry, medium dense to dense" to 0.3-0.4 m
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PP-2023-2907!20231222T045105.021%20GMT
+  S3 2014-10-28: ARTL S14-352: fill/topsoil MC<PL very stiff (3 of 5), dry loose sand (1), MC<PL firm (1); "less than optimum moisture"
+      https://meetings.wagga.nsw.gov.au/Open/2020/02/OC_10022020_AGN_3729_AT_files/OC_10022020_AGN_3729_AT_Attachment_17282_7.PDF
+  S4 2014-11-07: ARTL S14-352: fill/topsoil MC<PL very stiff; dry loose-medium dense gravel; dry-moist very loose sand
+      https://meetings.wagga.nsw.gov.au/Open/2020/02/OC_10022020_AGN_3729_AT_files/OC_10022020_AGN_3729_AT_Attachment_17282_7.PDF
+  S5 2022-11-16: ARTL SC22-285: topsoil sandy SILT "MC>PL, very soft", seepage 0.1-0.7 m; DCP 0-1 blows/100 mm to 0.4 m
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PAN-295618!20221224T013236.160%20GMT
+  S6 2023-09-04: ARTL SC23-178: sandy SILT / topsoil sandy CLAY "MC<PL, very stiff"; DCP 13, 4, 11 blows/100 mm over 0-0.3 m
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PAN-375286!20230926T232824.099%20GMT
+  S7 2022-07-25: ARTL: fill sandy silty CLAY "MC>PL, firm" (BH1-2), natural silty CLAY "MC>PL, firm-stiff" under 0.3 m moist sand fill (BH3)
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSSTH-342!20260414T054640.085%20GMT
+  S8 2022-09-01: ARTL: fill CLAY "MC>PL, soft-firm" (31/08), "MC>PL, firm" (01/09), "MC>PL, soft" (03/09)
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSSTH-342!20260414T054640.085%20GMT
+  S9 2018-08-22: DM McMahon: thin topsoil to 0.2 m "generally dry to moderately moist", firm clay below; field MC 8 % at 0.2-0.8 m
+      https://lockhart.nsw.gov.au/wp-content/uploads/2022/12/Appendix-D-McMahon-Geotech.pdf
+  M1 2020-02-13: Douglas Partners / Envirolab: 9 samples at 0.1-0.2 m, moisture % wet weight [9.9, 16, 9.6, 12, 15, 13, 18, 11, 15]; dry weight median 14.9 %, 0 of 9 over 23.7 %
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSSTH-64!20200928T013331.753%20GMT
+  M2 2024-04-09: DM McMahon / ALS: 6 samples at 0.0-0.3 m, moisture % wet weight [10.8, 11.3, 10.4, 11.7, 10.0, 11.2]; dry weight median 12.3 %, 0 of 6 over 23.7 %
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSSTH-442!20251013T044157.561%20GMT
+  M3 2024-12-04: DM McMahon / SGS: 8 samples at 0.0-0.3 m, moisture % w/w [15, 10, 12, 11, 9.4, 12, 15, 11]; dry weight median 13.0 %, 0 of 8 over 23.7 %
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PP-2025-493!20250317T042602.867%20GMT
+  M4 2022-08-03: DM McMahon / ALS: 12 samples at 0-0.3 m, moisture % wet weight [15.8, 18.4, 17.6, 15.1, 14.2, 8.9, 13.2, 20.7, 10.4, 16.8, 12.2, 19.7]; dry weight median 18.3 %, 2 of 12 over 23.7 %
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PP-2022-4192!20230227T025815.380%20GMT
+  M5 2019-10-08: DM McMahon / ALS: 10 samples at 0-0.2 m, moisture % wet weight [3.5, 4.8, 4.4, 3.9, 6.0, 4.6, 2.8, 3.1, 6.2, 3.5]; dry weight median 4.3 %, 0 of 10 over 23.7 %
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PP-2020-1806!20201127T225519.641%20GMT
+  M6 2019-03-22: DM McMahon / ALS: 15 samples "n/1" (depth not stated; ours: the first, surface sample), moisture % wet weight 2.9-6.0; dry weight median 4.6 %, 0 of 14 over 23.7 %
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PP-2020-2747!20201127T233747.224%20GMT
+  M7 2020-09-08: Envirolab: 2 samples at 0.3-0.4 m (below the top 0.3 m), moisture % wet weight [21, 9.7]; dry weight median 18.6 %, 1 of 2 over 23.7 %
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSSTH-33!20201001T234134.617%20GMT
+  N1 2021-11-16: Daily Advertiser 17/11/2021: "the ground in some areas has not been stable enough to carry heavy harvesting machinery"
+      https://www.dailyadvertiser.com.au/story/7513011/farmers-fear-more-rain-could-cause-havoc-ahead-of-harvest/
+
+R2. Agreement by threshold, and the threshold range each set of observations supports
+=====================================================================================
+
+Strength (geotechnical logs of the top 0.3 m: what the rover meets): 9 observations, 9 independent (weather episodes), 4 wet / 5 dry; inside 0.27-0.32: 4
+  0.271 high-loss : agrees with 7 of 9
+  0.293 main      : agrees with 9 of 9
+  0.303 (474)     : agrees with 7 of 9
+  0.313 low-loss  : agrees with 7 of 9
+  fewest disagreements 0: thresholds 0.280-0.302 of the 0.200-0.400 grid
+  wettest day observed dry 0.279; driest day observed wet 0.302
+
+Strength and news: 10 observations, 10 independent (weather episodes), 5 wet / 5 dry; inside 0.27-0.32: 4
+  0.271 high-loss : agrees with 8 of 10
+  0.293 main      : agrees with 10 of 10
+  0.303 (474)     : agrees with 8 of 10
+  0.313 low-loss  : agrees with 8 of 10
+  fewest disagreements 0: thresholds 0.280-0.302 of the 0.200-0.400 grid
+  wettest day observed dry 0.279; driest day observed wet 0.302
+
+Moisture (laboratory moisture of 0-0.3 m against the chain's 23.7 % by dry weight): 7 observations, 7 independent (weather episodes), 0 wet / 7 dry; inside 0.27-0.32: 2
+  0.271 high-loss : agrees with 3 of 7
+  0.293 main      : agrees with 3 of 7
+  0.303 (474)     : agrees with 4 of 7
+  0.313 low-loss  : agrees with 5 of 7
+  fewest disagreements 0: thresholds 0.351-0.400 of the 0.200-0.400 grid
+  wettest day observed dry 0.350; driest day observed wet nan
+
+All: 17 observations, 17 independent (weather episodes), 5 wet / 12 dry; inside 0.27-0.32: 6
+  0.271 high-loss : agrees with 11 of 17
+  0.293 main      : agrees with 13 of 17
+  0.303 (474)     : agrees with 12 of 17
+  0.313 low-loss  : agrees with 13 of 17
+  fewest disagreements 2: thresholds 0.351-0.368 of the 0.200-0.400 grid
+  wettest day observed dry 0.350; driest day observed wet 0.302
+
+R2. Mud share of hours worked and modules a day at the ends of the supported range (site_run.py --hours H at MAIN)
+==================================================================================================================
+main: hours_a_day 9.11, mud_days 0.383 (share at 0.293 here: 0.3830)
+  strength range, low end    threshold 0.280: mud 43.98 % of hours worked, H 8.271 -> 766 modules a day
+  main mid                   threshold 0.293: mud 38.30 % of hours worked, H 9.110 -> 843 modules a day
+  strength range, high end   threshold 0.302: mud 34.12 % of hours worked, H 9.727 -> 899 modules a day
+  474 (if it lands)          threshold 0.303: mud 33.59 % of hours worked, H 9.805 -> 906 modules a day
+  main low-loss              threshold 0.313: mud 29.06 % of hours worked, H 10.474 -> 966 modules a day
+  main high-loss             threshold 0.271: mud 47.35 % of hours worked, H 7.774 -> 722 modules a day
