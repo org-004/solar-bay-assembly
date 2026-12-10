@@ -46,8 +46,17 @@ std::string LayoutPath(const std::string& name) {
   return Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
 }
 
+// HOVER_SUFFIX, by hand only: "_m8" measures the twin of 8 and its base.
+std::string Name() { return std::string(kName) + Dir("HOVER_SUFFIX", ""); }
+std::string Base() { return std::string(kBase) + Dir("HOVER_SUFFIX", ""); }
+
+// HOVER_PLAN_DIR, by hand only: the plans of another draw
+// (docs/rover-cell-wait-at-approach/README.md, its seed 2), measured as the
+// committed ones are.
 Plan PlanOf(const std::string& name) {
-  std::ifstream in(Dir("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json", std::ios::binary);
+  std::ifstream in(Dir("HOVER_PLAN_DIR", Dir("PLAN_DIR", "rover_cell/plans").c_str()) + "/" + name +
+                       ".json",
+                   std::ios::binary);
   std::stringstream text;
   text << in.rdbuf();
   std::string error;
@@ -106,20 +115,20 @@ Waits ModuleWaits(const ArmPlan& a) {
 
 TEST(VerifyHover, ThePlanVerifiesAndTheSecondModuleWaitsAboveItsPlace) {
   std::string error;
-  const std::optional<Layout> layout = LoadLayout(LayoutPath(kName), &error);
+  const std::optional<Layout> layout = LoadLayout(LayoutPath(Name()), &error);
   ASSERT_TRUE(layout) << error;
   ASSERT_TRUE(WaitsAtApproach(*layout));
-  const Plan plan = PlanOf(kName);
+  const Plan plan = PlanOf(Name());
   const ModelPaths paths = ModelPaths::FromEnvironment();
   const CheckReport& report = ReportOf(*layout, paths);
   const VerifyReport v =
-      VerifyPlanWithReport(*layout, paths, plan, Sha256OfFile(LayoutPath(kName)), report, {});
+      VerifyPlanWithReport(*layout, paths, plan, Sha256OfFile(LayoutPath(Name())), report, {});
   EXPECT_TRUE(v.ok) << Faults(v);
   EXPECT_TRUE(v.faults.empty()) << Faults(v);
 
   // Three bays of nine: twelve stops of two modules, the second module's
   // module_arm_a's. Without the field it waits at the pallet every time.
-  const Plan base = PlanOf(kBase);
+  const Plan base = PlanOf(Base());
   const Waits before = ModuleWaits(ArmOf(base, "module_arm_a"));
   const Waits after = ModuleWaits(ArmOf(plan, "module_arm_a"));
   EXPECT_EQ(before.carries, 12);
@@ -200,7 +209,7 @@ TEST(VerifyHover, ThePlanVerifiesAndTheSecondModuleWaitsAboveItsPlace) {
   Layout without = *layout;
   without.line->wait_at_approach = false;
   const VerifyReport refused =
-      VerifyPlanWithReport(without, paths, plan, Sha256OfFile(LayoutPath(kName)), report, {});
+      VerifyPlanWithReport(without, paths, plan, Sha256OfFile(LayoutPath(Name())), report, {});
   EXPECT_FALSE(refused.ok);
   int named = 0;
   for (const std::string& f : refused.faults) {
@@ -215,12 +224,12 @@ TEST(VerifyHover, ThePlanVerifiesAndTheSecondModuleWaitsAboveItsPlace) {
 // work pose, stands where no arm may wait.
 TEST(VerifyHover, TheStandingArmIsMeasuredAndAWaitElsewhereIsRefused) {
   std::string error;
-  const std::optional<Layout> layout = LoadLayout(LayoutPath(kName), &error);
+  const std::optional<Layout> layout = LoadLayout(LayoutPath(Name()), &error);
   ASSERT_TRUE(layout) << error;
-  const Plan plan = PlanOf(kName);
+  const Plan plan = PlanOf(Name());
   const ModelPaths paths = ModelPaths::FromEnvironment();
   const CheckReport& report = ReportOf(*layout, paths);
-  const std::string sha = Sha256OfFile(LayoutPath(kName));
+  const std::string sha = Sha256OfFile(LayoutPath(Name()));
   std::unique_ptr<LayoutScene> scene =
       LayoutScene::Load(*layout, paths, layout->margins.joint_margin_deg, &error);
   ASSERT_NE(scene, nullptr) << error;
