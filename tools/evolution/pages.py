@@ -794,6 +794,22 @@ def second_site_case(root):
     return night[0], by["daylight"]
 
 
+US_CASE = "docs/site-us/fifth_standard_cases.json"
+
+
+def us_case(root):
+    """Task 472: the labelled US case (Fifth Standard Solar, California, by daylight within its permit), from
+    site_case.py's cases (site/site_figures.py --run us writes them): its default window's case, or None when the
+    file is absent. Never the system's figure; the site model's README shows it in full."""
+    path = os.path.join(root, US_CASE)
+    if not os.path.exists(path):
+        return None
+    cs = load_json(path)["cases"]
+    if not cs or any(k not in cs[0] for k in ("modules_per_day", "mud", "label_site", "mw")):
+        raise Error("%s: no case with its modules a day, mud and label" % US_CASE)
+    return cs[0]
+
+
 CELL_WINDOW = "docs/site-cell-window/site_cell_window.txt"
 CELL_WINDOW_HOURS = {"cell 07-22": "07:00-22:00", "cell 06-24": "06:00-24:00"}
 
@@ -826,7 +842,8 @@ def labelled_cases_lines(root):
     its figure: one line each, linked to the site model's README, which shows each in full."""
     night = second_site_case(root)
     after = cell_window_cases(root)
-    if night is None and after is None:
+    us = us_case(root)
+    if night is None and after is None and us is None:
         return []
     fmt = lambda v: "{:,}".format(int(round(v)))
     L = ["#### Labelled cases, not the system's figure", ""]
@@ -837,6 +854,13 @@ def labelled_cases_lines(root):
                  "rebuilt like Bomen at %.1f MWdc: %s modules a day at night (%s), %s by daylight." % (
                      n["label_site"], n["fleet"], n["version"], n["mw"], fmt(n["modules_per_day"]),
                      n["label"].split(" (")[0].split(": ", 1)[-1], fmt(d["modules_per_day"])))
+    if us is not None:
+        L.append("- [A US case: Fifth Standard Solar (California), by daylight](site/README.md#a-us-case-fifth-standard-"
+                 "solar-california-by-daylight-within-its-permit). %s The same system (%d rovers, cell %s) at a site "
+                 "rebuilt like Bomen at %.1f MWdc: %s modules a day (%s-%s at the mud's edges) within its permit's "
+                 "hours by daylight, mud %.1f %% of the hours worked." % (
+                     us["label_site"], us["fleet"], us["version"], us["mw"], fmt(us["modules_per_day"]["mid"]),
+                     fmt(us["modules_per_day"]["high"]), fmt(us["modules_per_day"]["low"]), 100 * us["mud"]["mid"]))
     if after is not None:
         a_day = [c["a_day"] for c in after]
         L.append("- [If the Secretary agreed, the cell would build after hours](site/README.md#if-the-secretary-"

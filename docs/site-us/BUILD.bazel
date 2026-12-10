@@ -1,0 +1,6 @@
+# Task 472's US case (site/site_case.py --json, written by site/site_figures.py --run us): the US section of
+# site/README.md is written from it (site/site_figures.py; //site:figures_test).
+exports_files(
+    ["fifth_standard_cases.json"],
+    visibility = ["//site:__pkg__"],
+)

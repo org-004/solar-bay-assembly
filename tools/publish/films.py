@@ -2,7 +2,7 @@
 """The site films as a publish job generator (task 462): re-recorded on main when what their records read moved.
 
     python3 tools/publish/films.py stale          # prints the films whose stamp is not the tree's ("site",
-                                                  # "benban"); exit 1 when any is stale, else 0
+                                                  # "benban", "us"); exit 1 when any is stale, else 0
     python3 tools/publish/films.py run [NAME ...] # re-records those (default: the stale ones) and stamps them
     python3 tools/publish/films.py proof [NAME ...]  # tools/check.sh's proof: each film's record and
                                                   # site_check.py, no ffmpeg (the tree may have uncommitted changes)
@@ -15,6 +15,11 @@ benban: tools/video/site_film_second.sh with CASES=0 (benban_cases.json is site-
         docs/site-benban/{benban_night.gif,benban_night_frames.png,benban_night.json}. Its fingerprint is the
         Benban cases' (site_figures.site_fingerprint: every window of the site file, the model's code, the site
         file and its weather) with the film's own code.
+us:     task 472, the US case by daylight within its permit: tools/video/site_film_second.sh with CASES=0 at
+        site/sites/fifth_standard.json, window permit (fifth_standard_cases.json is site-figures'):
+        docs/site-us/{fifth_standard_permit.gif,fifth_standard_permit_frames.png,fifth_standard_permit.json}. Its
+        fingerprint is site_figures.site_fingerprint of the US site file (its windows, the model's code, the site file
+        and its weather) with the film's own code.
 
 The stamp docs/site/films_fingerprint.json holds, a film, the fingerprint it was recorded at, the commit and a
 hash of its record (site.json, benban_night.json). A film is stale when there is no stamp, the fingerprint or
@@ -37,6 +42,7 @@ import site_figures as sf  # noqa: E402
 
 STAMP = "docs/site/films_fingerprint.json"
 BENBAN_SITE = "site/sites/benban_16_2.json"
+US_SITE = "site/sites/fifth_standard.json"
 # name: (the record its stamp hashes, every file it writes, the film's own code it reads, the command)
 FILMS = {
     "site": ("docs/site/site.json",
@@ -49,7 +55,14 @@ FILMS = {
                 "docs/site-benban/benban_night.json"],
                ("site/site_film.py", "tools/video/site_film_second.sh"),
                ["tools/video/site_film_second.sh"]),
+    "us": ("docs/site-us/fifth_standard_permit.json",
+           ["docs/site-us/fifth_standard_permit.gif", "docs/site-us/fifth_standard_permit_frames.png",
+            "docs/site-us/fifth_standard_permit.json"],
+           ("site/site_film.py", "tools/video/site_film_second.sh"),
+           ["tools/video/site_film_second.sh", US_SITE, "permit", "docs/site-us", "fifth_standard_permit"]),
 }
+# The second sites' files and the window each film records (task 472).
+SECOND = {"benban": (BENBAN_SITE, "night"), "us": (US_SITE, "permit")}
 # films.json's entries the site film writes (landing_films.sh site); its other entries are the branches'.
 ENTRIES = [("docs/landing/films.json", ("films", "site"))]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
@@ -68,7 +81,9 @@ def fingerprint(tree, name):
     own = FILMS[name][2]
     if name == "site":
         return sf.fingerprint(tree, own)
-    fp, commit = sf.site_fingerprint(tree, os.path.join(os.path.abspath(tree), BENBAN_SITE))
+    site, _ = SECOND[name]
+    fp, commit = sf.site_fingerprint(tree, os.path.join(os.path.abspath(tree), site),
+                                     **({"code": ()} if name == "us" else {}))
     return hashlib.sha256((fp + files_hash(tree, own)).encode()).hexdigest()[:16], commit
 
 
@@ -150,7 +165,7 @@ def proof(names):
     try:
         for name in names or list(FILMS):
             rec = os.path.join(work, name + ".jsonl.gz")
-            args = ["--site", BENBAN_SITE, "--window", "night"] if name == "benban" else []
+            args = ["--site", SECOND[name][0], "--window", SECOND[name][1]] if name in SECOND else []
             for cmd in (["site/site_run.py"] + args + ["--record", rec], ["site/site_check.py", rec]):
                 subprocess.run(py + cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     finally:

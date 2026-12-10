@@ -40,6 +40,12 @@ def main():
     check(bool(cs) and len(cs.get("fingerprint", "")) == 16 and bool(cs.get("commit"))
           and all(c["commit"] == cs["commit"] for c in cs["cases"]),
           "the Benban cases carry their commit and fingerprint (task 404; site_figures.py --check ties them to the tree)")
+    us = got["us"]
+    check(bool(us) and len(us.get("fingerprint", "")) == 16 and bool(us.get("commit"))
+          and all(c["commit"] == us["commit"] for c in us["cases"])
+          and all(set(c[k]) == {"mid", "low", "high"} for c in us["cases"] for k in ("mud", "modules_per_day", "days")),
+          "the US cases carry their commit, fingerprint and the mud's edges (task 472; site_figures.py --check ties "
+          "them to the tree)")
     head = "## The figures at this commit"
     check(readme.count(head) == 1, "the section's heading, once")
     sec = readme[readme.find(head):]

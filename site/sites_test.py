@@ -1,6 +1,7 @@
 """//site:sites_test: a second site file is whole and its hours are its weather table's (task 380).
 
-For each site file under site/sites/ (today site/sites/benban_16_2.json, Benban plot 16-2, Egypt):
+For each site file under site/sites/ (site/sites/benban_16_2.json, Benban plot 16-2, Egypt; since task 472
+site/sites/fifth_standard.json, Fifth Standard Solar, California):
   - every value carries its basis (published, derived or ours); a published one names its source, and every
     source named has a 'what' and a URL or path;
   - each working window's hours worked a day is table B3's of <site>.weather.md (written by
@@ -9,6 +10,9 @@ For each site file under site/sites/ (today site/sites/benban_16_2.json, Benban 
   - hours_a_day, window_h, work_starts_h and move_in_stop are the default window's;
   - the file carries its label, which says it is simulated and that no public record shows anyone installing
     modules at night;
+  - its mud_days is its weather's: table B5 (task 472: ERA5-Land soil moisture over the threshold of the site's own
+    topsoil) where the file has a 'soil' block, and B5's threshold is the chain's at that soil; else table B4
+    (task 408's rain rule);
   - the reference stays the model's default site (site_inputs.SITE is site/reference_site.json).
 Run by Bazel in the runfiles tree, or by hand from the repository's root: python3 site/sites_test.py.
 """
@@ -25,6 +29,9 @@ sys.path.insert(0, os.path.join(ROOT, "site"))
 import site_inputs  # noqa: E402
 import site_weather  # noqa: E402
 
+sys.path.insert(0, os.path.join(ROOT, "site", "weather"))
+import era5_site  # noqa: E402
+
 failed = []
 
 
@@ -32,6 +39,21 @@ def check(ok, what):
     print("%s: %s" % ("ok" if ok else "FAIL", what))
     if not ok:
         failed.append(what)
+
+
+def site_mud_theta(md_path):
+    """Task 472: table B5 of a second site's weather: {window: {rule: (share of the hours worked lost to mud, threshold)}}."""
+    text = open(md_path).read()
+    out = {}
+    if "## B5 " not in text:
+        return out
+    for r in text[text.index("## B5 "):].splitlines():
+        c = [x.strip().strip("*") for x in r.strip().strip("|").split("|")]
+        if not r.startswith("| ") or len(c) != 8 or c[0] == "Window" or c[0].startswith("---"):
+            continue
+        out.setdefault(c[0], {})[c[1].split(":")[0]] = (float(c[5].rstrip(" %")) / 100.0,
+                                                        float(c[1].split("over ")[1].split()[0]))
+    return out
 
 
 def values(d, path=""):
@@ -57,7 +79,7 @@ for path in files:
     check(not unsourced, "%s: every published value names its source (%s)" % (name, ", ".join(unsourced[:5])))
     named = set()
     for p, v in values(data):
-        named |= set(re.findall(r"\b([BS]\d+)\b", str(v.get("source", ""))))
+        named |= set(re.findall(r"\b([BSU]\d+)\b", str(v.get("source", ""))))
     check(named <= set(src) and all(s.get("what") and s.get("url") for s in src.values()),
           "%s: the sources named (%s) are listed, each with what and url" % (name, ", ".join(sorted(named))))
     label = data.get("label", "")
@@ -80,9 +102,20 @@ for path in files:
           and data["operations"]["move_in_stop"]["value"] == d["move_in_stop"],
           "%s: hours_a_day %.2f, window_h, work_starts_h and move_in_stop are the default window's (%s)" % (
               name, h["value"], h["default_window"]))
+    m = data["operations"].get("mud_days")
+    if "soil" in data:
+        # task 472: the mud hours are the site's own weather's by the reference's method (table B5), the default window's
+        b5 = site_mud_theta(path[:-len(".json")] + ".weather.md")
+        dw = b5.get(h["default_window"], {})
+        chain = era5_site.mud_threshold(data["soil"])
+        thr = {k: chain[k] for k in ("low", "mid", "high")}
+        check(m is not None and dw and all(abs(m[k] - dw[r][0]) < 1e-9 for k, r in (("value", "mid"), ("low", "low"), ("high", "high")))
+              and all(abs(dw[r][1] - thr[r]) < 1e-9 for r in thr)
+              and m["threshold_m3_m3"] == {"low": thr["low"], "reference": thr["mid"], "high": thr["high"]},
+              "%s: mud_days is table B5's %s rows (%s) at the chain's thresholds %s" % (name, h["default_window"], dw, thr))
+        continue
     # task 408: the post-rain mud days are the site's own weather's (table B4), the default window's mid rule
     md = site_weather.site_mud(path[:-len(".json")] + ".weather.md")
-    m = data["operations"].get("mud_days")
     dw = md.get(h["default_window"], {})
     check(m is not None and dw and abs(m["value"] - dw["mid"]) < 1e-9 and abs(m["low"] - dw["low"]) < 1e-9
           and abs(m["high"] - dw["high"]) < 1e-9,
