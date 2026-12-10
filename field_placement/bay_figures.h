@@ -93,19 +93,23 @@ struct BayFigures {
   // The share of the bay's weight on the near and the far mast (statics).
   double NearShare() const { return 0.5 - CgOffset() / (2.0 * HoldHalfSpan()); }
   double FarShare() const { return 1.0 - NearShare(); }
-  std::string NearName() const { return std::to_string(near_hold); }
-  std::string FarName() const { return std::to_string(far_hold); }
+  // The holds of the near and the far cradle (task 464: neck first the near
+  // cradle grips the hold nearer the neck, far_hold; the holds count from
+  // the plain end either way).
+  std::string NearName() const { return std::to_string(neck_leads ? far_hold : near_hold); }
+  std::string FarName() const { return std::to_string(neck_leads ? near_hold : far_hold); }
   // Throws when the bay's holds are not the masts' spacing apart, or when
   // the envelope's cradles (envelope_cg_offset) are not at its holds.
   void Check() const {
     const double spacing = HoldY(far_hold) - HoldY(near_hold);
     if (std::abs(spacing - 2.0 * HoldHalfSpan()) > 0.001)
-      throw std::runtime_error("bay: hold_" + NearName() + "/hold_" + FarName() +
+      throw std::runtime_error("bay: hold_" + std::to_string(near_hold) + "/hold_" + std::to_string(far_hold) +
                                " not the masts' spacing apart");
     const double mid = (HoldY(near_hold) + HoldY(far_hold)) / 2.0;
     if (envelope_cg_offset && std::abs(*envelope_cg_offset - (length / 2.0 - mid)) > 0.001)
-      throw std::runtime_error("bay: the envelope's cradles are not at hold_" + NearName() + "/hold_" +
-                               FarName() + " of a bay of " + std::to_string(modules) + " modules");
+      throw std::runtime_error("bay: the envelope's cradles are not at hold_" + std::to_string(near_hold) +
+                               "/hold_" + std::to_string(far_hold) + " of a bay of " + std::to_string(modules) +
+                               " modules");
   }
 };
 
