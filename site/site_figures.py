@@ -3,6 +3,7 @@
 outputs in docs/site-figures/ (each the stdout of one command at a named commit), never typed by hand.
 
   python3 site/site_figures.py --run [NAME ...]   # rerun the commands at the tree (all: about 60-75 min), then --write
+                                                  # (task 472: NAME us reruns the US case, site_case.py, about 4 min)
   python3 site/site_figures.py --write            # rewrite the README's marked blocks from the committed outputs
   python3 site/site_figures.py --check            # exit 1 when a block or an output is stale (tools/check.sh)
 
@@ -41,6 +42,13 @@ BENBAN = os.path.join("docs", "site-benban", "benban_cases.json")
 # Task 404: the Benban cases are an output like the others: `--run benban` reruns them by this command, and
 # benban_cases.json carries the commit and a fingerprint of what they read (site_fingerprint), which --check compares.
 BENBAN_CMD = ["site/site_windows.py", "--json", "docs/site-benban/benban_cases.json"]
+# Task 472: the US case (Fifth Standard Solar, California) is an output the same way: `--run us` reruns it by this
+# command (site_case.py: each window with its mud and the mud's edges), and its JSON carries the commit and a
+# fingerprint of what it read (site_fingerprint with site_case.py's code), which --check compares.
+US = os.path.join("docs", "site-us", "fifth_standard_cases.json")
+US_SITE = os.path.join("site", "sites", "fifth_standard.json")
+US_CMD = ["site/site_case.py", "--site", "site/sites/fifth_standard.json", "--json", "docs/site-us/fifth_standard_cases.json"]
+CASE_CODE = ("site/site_case.py",)
 
 # name: (output file, command after python3). Run one after another (site_run.py --sweep uses up to 6 processes).
 SOURCES = (
@@ -133,10 +141,11 @@ def write_stamp(stamp_path, command, fp, commit, output):
         f.write("\n")
 
 
-def site_fingerprint(tree, site_file):
+def site_fingerprint(tree, site_file, code=("site/site_windows.py",)):
     """Task 404: a hash of everything a second site's cases (site_windows.py) read at the tree: what site_inputs.read
     returns for each of the site file's working windows (but where and at which commit), the model's code with
-    site_windows.py, the site file and its weather table (<site>.weather.md), byte for byte. The reference's
+    site_windows.py, the site file and its weather table (<site>.weather.md), byte for byte (task 472: code is the cases' own
+    command, site_windows.py for Benban's, site_case.py for the US case's). The reference's
     fingerprint does not cover the site file or its weather. Returns (fingerprint, commit)."""
     site_inputs, _ = model(tree)
     rel = site_inputs.site_rel(tree, site_file)
@@ -149,7 +158,7 @@ def site_fingerprint(tree, site_file):
         files = inp["files"]
         inp = {k: v for k, v in inp.items() if k not in ("tree", "commit")}
         h.update(name.encode() + b"\0" + json.dumps(inp, sort_keys=True, default=str).encode())
-    for f in MODEL_FILES + ("site/site_windows.py",):
+    for f in MODEL_FILES + tuple(code):
         with open(os.path.join(tree, f), "rb") as fh:
             h.update(f.encode() + b"\0" + fh.read())
     for f in (path, wpath):
@@ -211,6 +220,12 @@ def run(tree, names):
         p = subprocess.run([sys.executable, "-B"] + BENBAN_CMD, cwd=tree, capture_output=True, text=True)
         if p.returncode != 0:
             sys.exit("site_figures.py: python3 %s failed:\n%s" % (" ".join(BENBAN_CMD), p.stderr[-2000:]))
+    if not names or "us" in names:
+        os.makedirs(os.path.join(tree, os.path.dirname(US)), exist_ok=True)
+        print("site_figures.py: python3 %s ..." % " ".join(US_CMD), file=sys.stderr, flush=True)
+        p = subprocess.run([sys.executable, "-B"] + US_CMD, cwd=tree, capture_output=True, text=True)
+        if p.returncode != 0:
+            sys.exit("site_figures.py: python3 %s failed:\n%s" % (" ".join(US_CMD), p.stderr[-2000:]))
 
 
 def benban_stale(tree, cs):
@@ -223,6 +238,19 @@ def benban_stale(tree, cs):
     if cs["fingerprint"] != fp:
         return ("%s was run at other inputs than the tree's (ran at %s, fingerprint %s, the tree's %s; site_figures.py "
                 "--run benban)" % (BENBAN.replace(os.sep, "/"), cs.get("commit", "?"), cs["fingerprint"], fp))
+    return None
+
+
+def us_stale(tree, cs):
+    """Task 472: why the committed US cases are not the tree's (None when they are)."""
+    if cs is None:
+        return None
+    if "fingerprint" not in cs:
+        return "%s carries no fingerprint (site_figures.py --run us)" % US.replace(os.sep, "/")
+    fp, _ = site_fingerprint(tree, cs["site_file"], code=CASE_CODE)
+    if cs["fingerprint"] != fp:
+        return ("%s was run at other inputs than the tree's (ran at %s, fingerprint %s, the tree's %s; site_figures.py "
+                "--run us)" % (US.replace(os.sep, "/"), cs.get("commit", "?"), cs["fingerprint"], fp))
     return None
 
 
@@ -242,6 +270,8 @@ def load(tree):
         got[name] = open(os.path.join(d, fname)).read()
     bp = os.path.join(tree, BENBAN)
     got["benban"] = json.load(open(bp)) if os.path.exists(bp) else None
+    up = os.path.join(tree, US)
+    got["us"] = json.load(open(up)) if os.path.exists(up) else None
     return got
 
 
@@ -520,6 +550,57 @@ def block_benban(got):
                 "day." % ("+" if dm >= 0 else "-", th(abs(dm)), 100.0 * dm / d["modules_per_day"], n["hours"] - d["hours"])]
     return out
 
+US_NAMES = {"permit": "**The permit by daylight**", "reference-hours": "The reference's hours (a comparison)"}
+
+
+def block_us(got):
+    """Task 472: the US case's table, from docs/site-us/fifth_standard_cases.json (site_case.py)."""
+    cs = got["us"]
+    c0 = cs["cases"][0]
+    out = ["`%s` at `%s` (cell %s, fleet %d, reset %g min; %s modules, %.1f MWdc), from `%s`:" % (
+               cs.get("command", "python3 site/site_case.py"), c0["commit"], c0["version"], c0["fleet"], c0["reset"],
+               th(c0["modules"]), c0["mw"], US.replace(os.sep, "/")), "",
+           "| Case at Fifth Standard | Window h a day | Lost to the weather a day (heat / gust / rain) | Hours after the "
+           "weather | Mud, share of the hours worked (low-high) | Hours worked a day | Modules a day (at the mud's edges) "
+           "| Days for the site |", "|---|---|---|---|---|---|---|---|"]
+    for c in cs["cases"]:
+        w = c["weather"]
+        out.append("| %s | %.2f | %.2f (%.2f / %.2f / %.2f), %.1f %% | %.2f | %.2f %% (%.2f-%.2f) | %.2f | **%s** (%s-%s) "
+                   "| %.1f (%.1f-%.1f) |" % (
+                       US_NAMES.get(c["name"], c["name"]), w["open_h"], sum(w["lost_h"].values()), w["lost_h"]["heat"],
+                       w["lost_h"]["gust"], w["lost_h"]["rain"], 100 * w["lost_share"], c["hours_weather"],
+                       100 * c["mud"]["mid"], 100 * c["mud"]["low"], 100 * c["mud"]["high"], c["hours"]["mid"],
+                       th(c["modules_per_day"]["mid"]), th(c["modules_per_day"]["high"]), th(c["modules_per_day"]["low"]),
+                       c["days"]["mid"], c["days"]["low"], c["days"]["high"]))
+    out += ["", "Mud: an hour is lost when ERA5-Land's 0-7 cm soil moisture is over **%.3f m3/m3** (low loss %.3f, high "
+            "loss %.3f), the threshold of the site's own topsoil by the reference's chain (`sites/fifth_standard.weather.md`, "
+            "table B5)." % (c0["threshold"]["mid"], c0["threshold"]["low"], c0["threshold"]["high"])]
+    return out
+
+
+def block_us_prose(got):
+    """Task 472: the US case against the reference, each figure from the committed outputs."""
+    c = got["us"]["cases"][0]
+    r = run_figures(got["run"])
+    o = got["manifest"]["outputs"]["run"]
+    m = one(r"^losses \(task 408\): mud \(soil moisture over the rover's threshold, task 467\) ([\d.]+) % of the hours "
+            r"worked \(([\d.]+) -> ", got["run"], "the reference's mud")
+    ref_mud, ref_hw = float(m.group(1)), float(m.group(2))
+    ref_modules = int(one(r"^site: .*?; (\d+) modules of ", got["run"], "the reference's modules").group(1))
+    mod = c["modules_per_day"]["mid"]
+    rate_us, rate_ref = mod / c["hours"]["mid"], r["modules"] / float(r["hours"])
+    return ["From `%s` (above) and the reference's `%s` at `%s`: the US case by its permit's daylight places **%s modules "
+            "a day** (%s-%s at the mud's edges) against the reference's %s at Bomen, **%+.0f %%**, from %.2f h worked a "
+            "day against %s. Mud takes **%.2f %%** of the hours worked here against %.2f %% at Bomen (%s), and the "
+            "weather leaves %.2f h a day against %.2f. Modules an hour worked: %.0f here, %.0f at Bomen; the site has %s "
+            "modules against Bomen's %s and takes %.1f days against %s." % (
+                US.replace(os.sep, "/"), o["command"], o["commit"], th(mod), th(c["modules_per_day"]["high"]),
+                th(c["modules_per_day"]["low"]), th(r["modules"]), 100.0 * (mod / r["modules"] - 1), c["hours"]["mid"],
+                r["hours"], 100 * c["mud"]["mid"], ref_mud, "less" if 100 * c["mud"]["mid"] < ref_mud else "more",
+                c["hours_weather"], ref_hw, rate_us, rate_ref, th(c["modules"]), th(ref_modules), c["days"]["mid"],
+                r["days"])]
+
+
 # ---------------------------------------------------------------- task 403: the prose that repeats the figures
 
 def crew_figures(text):
@@ -666,13 +747,16 @@ def block_assumptions(got):
 BLOCKS = (("inputs", block_inputs), ("weather limits", block_limits), ("weather windows", block_windows),
           ("start month", block_start), ("losses", block_losses), ("reset", block_reset), ("run", block_run), ("move", block_move),
           ("sweep", block_sweep), ("levers", block_levers), ("benban", block_benban), ("crew", block_crew),
-          ("benban prose", block_benban_prose), ("assumptions", block_assumptions))
+          ("benban prose", block_benban_prose), ("assumptions", block_assumptions), ("us", block_us),
+          ("us prose", block_us_prose))
 
 
 def blocks(got):
     out = {}
     for name, f in BLOCKS:
         if name in ("benban", "benban prose") and got["benban"] is None:
+            continue
+        if name in ("us", "us prose") and got.get("us") is None:
             continue
         out[name] = "\n".join([begin(name), ""] + f(got) + ["", end(name)])
     return out
@@ -702,9 +786,9 @@ def main(argv):
     a = ap.parse_args(argv)
     tree = os.path.abspath(a.tree)
     if a.run is not None:
-        bad = [n for n in a.run if n not in FILE and n not in ("inputs", "benban")]
+        bad = [n for n in a.run if n not in FILE and n not in ("inputs", "benban", "us")]
         if bad:
-            sys.exit("site_figures.py: no output %s (%s, inputs, benban)" % (bad, ", ".join(FILE)))
+            sys.exit("site_figures.py: no output %s (%s, inputs, benban, us)" % (bad, ", ".join(FILE)))
         run(tree, a.run)
     rpath = os.path.join(tree, README)
     readme = open(rpath).read()
@@ -726,6 +810,9 @@ def main(argv):
             failed.append("docs/site-figures/%s was run at other inputs than the tree's (ran at %s; site_figures.py "
                           "--run %s)" % (FILE.get(name, "inputs.json"), o["commit"] if o else "never", name))
     why = benban_stale(tree, load(tree)["benban"])
+    if why:
+        failed.append(why)
+    why = us_stale(tree, load(tree)["us"])
     if why:
         failed.append(why)
     for f in failed:
