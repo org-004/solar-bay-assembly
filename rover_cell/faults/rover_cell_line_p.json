@@ -15,7 +15,7 @@
    "plan_sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d"
   }
  ],
- "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_p --slots 7.1x13.5 --write",
+ "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_p --slots 7.1x13.5 --modules 153 --sensitivity --write",
  "seed": 1,
  "zero": false,
  "scale": {},
@@ -34,9 +34,450 @@
  "spoilt": 0,
  "by_kind": [],
  "causes": [],
- "most_sensitive": [],
- "sensitivity": [],
+ "most_sensitive": [
+  {
+   "kind": "rail_tab_unseated",
+   "row": "tube_hole_across",
+   "at_half": 0,
+   "at_1": 0,
+   "at_twice": 21
+  }
+ ],
+ "sensitivity": [
+  {
+   "row": "look_tilt_take",
+   "physics": true,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "look_tilt_set",
+   "physics": true,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "module_hole_rows",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "module_outline",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "module_hole_edge",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "tube_hole_along",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "tube_hole_across",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {
+    "rail_tab_unseated": 21
+   }
+  },
+  {
+   "row": "rail_slot",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "kr210_repeatability",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "kr210_approach",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "kr210_trueness",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "kr210_fit",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "kr210_compliance",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "kr210_crosstalk",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "kr210_look_yaw",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rail_repeatability",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rail_hand_eye",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rail_arm_error",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rail_trueness",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rail_fit",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rail_in_gripper",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rail_compliance",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rail_thermal",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rail_crosstalk",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_repeatability",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_hand_eye",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_arm_error",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_trueness",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_fit",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_in_nose",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_slot_edges",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_float_return",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_compliance",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_thermal",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "rivet_crosstalk",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "nut_repeatability",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "nut_hand_eye",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "nut_arm_error",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "nut_trueness",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "nut_fit",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  },
+  {
+   "row": "nut_thermal",
+   "physics": false,
+   "at_half": {},
+   "at_twice": {}
+  }
+ ],
  "agreement": "",
+ "largest_joint_closure": {
+  "bay": 15,
+  "type": "rover_cell_line_p_m8",
+  "module": 6,
+  "rail": 6,
+  "hole": 24,
+  "mm": 1.8525,
+  "capture_mm": 3.65,
+  "fraction": 0.5075,
+  "terms": [
+   {
+    "term": "physics: module 6 along",
+    "mm": 0.7947
+   },
+   {
+    "term": "module_hole_rows",
+    "mm": 0.7937
+   },
+   {
+    "term": "rail_crosstalk (rail 6)",
+    "mm": 0.1131
+   },
+   {
+    "term": "rail_hand_eye (rail 6)",
+    "mm": -0.0904
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole",
+    "mm": 0.0446
+   },
+   {
+    "term": "kr210_approach",
+    "mm": 0.0432
+   },
+   {
+    "term": "rail_slot (rail 6)",
+    "mm": 0.0361
+   },
+   {
+    "term": "rail_arm_error (rail 6)",
+    "mm": 0.0327
+   },
+   {
+    "term": "rail_trueness (rail 6)",
+    "mm": 0.0321
+   },
+   {
+    "term": "module_hole_edge",
+    "mm": -0.0243
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0192
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0173
+   },
+   {
+    "term": "physics: rail 6 along",
+    "mm": 0.0145
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": 0.0133
+   },
+   {
+    "term": "rail_repeatability (rail 6)",
+    "mm": 0.01
+   },
+   {
+    "term": "rail_thermal (rail 6)",
+    "mm": -0.0063
+   },
+   {
+    "term": "physics: rail yaw x hole",
+    "mm": 0.0062
+   },
+   {
+    "term": "rail_in_gripper (rail 6)",
+    "mm": 0.0039
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.0033
+   },
+   {
+    "term": "rail_fit (rail 6)",
+    "mm": -0.0023
+   },
+   {
+    "term": "rail_compliance (rail 6)",
+    "mm": -0.0017
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": -0.0004
+   }
+  ]
+ },
+ "largest_joint_closure_across": {
+  "bay": 1,
+  "type": "rover_cell_line_p_m8",
+  "module": 1,
+  "rail": 1,
+  "hole": 4,
+  "mm": -0.5451,
+  "capture_mm": 1.95,
+  "fraction": 0.2795,
+  "terms": [
+   {
+    "term": "physics: module 1 across",
+    "mm": -0.1765
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole row",
+    "mm": -0.115
+   },
+   {
+    "term": "rail_arm_error (rail 1)",
+    "mm": -0.1124
+   },
+   {
+    "term": "rail_crosstalk (rail 1)",
+    "mm": -0.0589
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0581
+   },
+   {
+    "term": "rail_trueness (rail 1)",
+    "mm": -0.0544
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": -0.0318
+   },
+   {
+    "term": "rail_hand_eye (rail 1)",
+    "mm": -0.0294
+   },
+   {
+    "term": "rail_in_gripper (rail 1)",
+    "mm": -0.0215
+   },
+   {
+    "term": "rail_repeatability (rail 1)",
+    "mm": -0.0209
+   },
+   {
+    "term": "kr210_approach",
+    "mm": -0.0188
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0102
+   },
+   {
+    "term": "physics: rail 1 across",
+    "mm": 0.0102
+   },
+   {
+    "term": "rail_fit (rail 1)",
+    "mm": 0.0083
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": 0.0074
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.0021
+   },
+   {
+    "term": "rail_thermal (rail 1)",
+    "mm": -0.0013
+   },
+   {
+    "term": "rail_compliance (rail 1)",
+    "mm": -0.0004
+   }
+  ]
+ },
  "assumed_spreads": {
   "rows_ours": 23,
   "rows": 51,

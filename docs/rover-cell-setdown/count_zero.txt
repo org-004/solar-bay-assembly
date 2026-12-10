@@ -1,0 +1,16 @@
+fault count of rover_cell_line_p: 2 bays (rover_cell_line_p, 9 modules a bay; rover_cell_line_p_m8, 8 modules a bay), seed 1, every spread 0; the rail's slots 7.1x13.5, the joint takes +/-3.65 mm
+modules run 17, faults 0, faults per 1,000 modules 0.0 (fewer than 3 in 17 modules)
+line stops 0 (share 0.000), recovered 0, bay spoilt 0
+as planned: rover_cell_line_p: 19 of 19 set-downs and rail poses equal to the committed record; rover_cell_line_p_m8: 17 of 17 set-downs and rail poses equal to the committed record
+the joint along the tube nearest to closing: -0.0814 mm of +/-3.65 (0.022 of the capture), bay 0 rover_cell_line_p module 2 rail 3 hole 10; terms (mm): physics: module 2 along -0.0696; physics and set_yaw: module yaw x hole -0.0090; physics: rail 3 along -0.0028;
+the joint across the tube nearest to closing: +0.0516 mm of +/-1.95 (0.026 of the capture), bay 0 rover_cell_line_p module 2 rail 2 hole 8; terms (mm): physics: module 2 across +0.0391; physics and set_yaw: module yaw x hole row +0.0124; physics: rail 2 across +0.0001;
+as planned, set-down along the tube by module (mm): rover_cell_line_p: 0 -0.0052 1 +0.0027 2 -0.0696 3 +0.0673 4 -0.0448 5 +0.0146 6 -0.0176 7 +0.0152 8 -0.0051; worst 0.0696 mm
+as planned, set-down along the tube by module (mm): rover_cell_line_p_m8: 0 -0.0052 1 +0.0027 2 -0.0696 3 +0.0673 4 -0.0448 5 +0.0146 6 -0.0177 7 +0.0153; worst 0.0696 mm
+
+by kind
+
+causes (the largest term of each fault)
+
+faults
+
+assumed spreads: 23 of 51 rows are ours; left out: wind temperature dust_packaging base_changing_tilt grip_slip tab_contact strap_clamp rivet_set correction_posture
