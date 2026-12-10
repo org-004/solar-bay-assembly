@@ -17,7 +17,7 @@ working system builds on a whole site.
 | The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.03 s** | v58, `rover_cell_line_p` |
 | Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.790 s** | baseline at `7bfe127` |
 | The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **1,217** | site model at `7113ba9` |
-| On the road | Trucks that carry one working system, no crane | **3** | v57 at `aae9bd9+` |
+| On the road | Trucks that carry one working system, no crane | **3** | v58 at `85e7b51` |
 
 How the design improves by itself, each chosen version with the inference dollars it took, dead ends and changes of the measure included: [the figure and its table](site/improvement/README.md), planned and simulated figures written by `python3 site/improvement/improvement.py` from the tree and org's ledger export.
 
@@ -91,7 +91,7 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 
 ### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Counted from the model at aae9bd9+, version v57 (`rover_cell_line_p`), from the scored mass and the road limits.
+**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Counted from the model at [`85e7b51`](https://github.com/org-004/solar-bay-assembly/commit/85e7b51), version v58 (`rover_cell_line_p`), from the scored mass and the road limits.
 
 ![The reference fleet of 10 rovers, masts down, on 2 trucks](docs/transport/fleet.png)
 
