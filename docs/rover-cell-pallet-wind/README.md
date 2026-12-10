@@ -86,7 +86,25 @@ By modules left on the pallet at the take (faults; takes in brackets):
 
 The stack starts to fail at its thin end (2 left) at 3 m/s and at every size from 4 m/s.
 
-FULLCOUNT
+### The count on Q with the pallets in
+
+`count_faults rover_cell_line_q --slots 7.1x13.5` (seed 1, 18 bays, 153 modules, 1,596 s at 3
+threads), faults by kind and cause:
+
+| Kind | Faults | Per 1,000 | Outcome | Cause |
+|---|---|---|---|---|
+| pallet_fallen | 240 | 1,568.6 | spoilt | wind_gust 170 and the take 152 over both kinds |
+| pallet_moved | 82 | 535.9 | line stops | (as above) |
+| grip_slip | 51 | 333.3 | line stops | glass_wet (419's SAB cups; 484 takes them to 0) |
+| **all** | **373** | **2,437.9** | | |
+
+Pallet faults by the take's gust at 10 m (takes / faults): 0-2 m/s 13 / 0; 2-4 25 / 0; 4-6 40 / 58;
+6-8 30 / 70; 8-10 31 / 84; 10-12 14 / 110. By modules left: 36-28 45 / 52; 27-19 36 / 68; 18-10
+36 / 83; 9-5 20 / 76; 4-3 8 / 31; 2-1 8 / 12. The pallets-only run gives the same 322.
+
+With the hold to land, `--pallet-hold backstop:15` (1,590 s): **51 faults in 153, all `grip_slip`
+(333.3 per 1,000), 0 pallet faults**; the pallets' least room is 2.19 deg of 3 (a module of a full
+pallet turned 0.81 deg: the opened stack settling from its drawn lean onto the plate).
 
 ## Ways of holding the stack (R4)
 
@@ -95,15 +113,15 @@ are the count's, the same for every hold: the holds touch only the stack, which 
 
 | Option | Pallet faults per 1,000 | Other faults per 1,000 | s a module | kg a platform | Least clearance | Stows | Sources |
 |---|---|---|---|---|---|---|---|
-| Q as committed | 2,104.6 | OTHER | 0 | 0 | as Q | as Q | this study |
-| **(a) dock leaned back 15 deg, plate behind** | **0** (0 at every gust 0-12) | OTHER | not planned; est. <= 0.1 | +125 (ours) | 0.030 m tool to plate at the last take (work 0.015) | plate folds onto the tilting top, the dock stowed on deck as today | LONGi support at 75 deg (411 P3); EN 1991-1-4 |
-| (a) 12.5 deg | 0 | OTHER | as above | +125 | as above | as above | |
-| (a) 10 deg | 19.6 (fails at 12 m/s: 300.7) | OTHER | as above | +125 | as above | as above | |
-| (a) plate only, upright | 483.7 | OTHER | 0 | +60 (ours) | 0.030 m | folds down | |
-| (b) screen at the pallet (back and ends, x 0.3) | 1,529.4 | OTHER | 0 | +50 (ours) | > 0.3 m | folds onto the dock | EN 1991-1-4 Fig. 7.20 (shelter 0.3) |
-| (b) + (a) 15 deg | 0 | OTHER | as (a) | +175 | as (a) | as both | |
-| (c) pallets turned 90 deg | 1,790.8 | OTHER | not planned | 0 | not checked | as Q | |
-| (c) pallets turned 180 deg | 1,758.2 | OTHER | not planned | 0 | not checked | as Q | |
+| Q as committed | 2,104.6 | 333.3 | 0 | 0 | as Q | as Q | this study |
+| **(a) dock leaned back 15 deg, plate behind** | **0** (0 at every gust 0-12) | 333.3 | not planned; est. <= 0.1 | +125 (ours) | 0.030 m tool to plate at the last take (work 0.015) | plate folds onto the tilting top, the dock stowed on deck as today | LONGi support at 75 deg (411 P3); EN 1991-1-4 |
+| (a) 12.5 deg | 0 | 333.3 | as above | +125 | as above | as above | |
+| (a) 10 deg | 19.6 (fails at 12 m/s: 300.7) | 333.3 | as above | +125 | as above | as above | |
+| (a) plate only, upright | 483.7 | 333.3 | 0 | +60 (ours) | 0.030 m | folds down | |
+| (b) screen at the pallet (back and ends, x 0.3) | 1,529.4 | 333.3 | 0 | +50 (ours) | > 0.3 m | folds onto the dock | EN 1991-1-4 Fig. 7.20 (shelter 0.3) |
+| (b) + (a) 15 deg | 0 | 333.3 | as (a) | +175 | as (a) | as both | |
+| (c) pallets turned 90 deg | 1,790.8 | 333.3 | not planned | 0 | not checked | as Q | |
+| (c) pallets turned 180 deg | 1,758.2 | 333.3 | not planned | 0 | not checked | as Q | |
 
 - (b) Skirts lowered to the pallets are not possible: a full stack reaches x = +-4.99 m, past the
   side hems' line at +-4.80 m. A screen shelters only winds from behind and the ends; from the front
@@ -151,6 +169,7 @@ front module of a stack tips at 4.2 m/s and the 15 deg backstop's at 13.7 m/s.
 
     bazel test --config=opt //physics:pallet_stack_test     # AC1: the front of ten tips at 8 m/s from behind, stands at 0; on a 15 deg backstop stands
     bazel run --config=opt //physics:count_faults -- rover_cell_line_q --slots 7.1x13.5 --threads 3      # the count with the pallets (AC2, R3)
+    bazel run --config=opt //physics:count_faults -- rover_cell_line_q --slots 7.1x13.5 --threads 3 --pallet-hold backstop:15
     bazel run --config=opt //physics:count_faults -- rover_cell_line_q --slots 7.1x13.5 --pallet-only --threads 6 \
         --pallet-sweep 'none;backstop:0;backstop:10;backstop:15;screen:0.3;backstop:15,screen:0.3@-1,0,2,3,4,6,8,10,12'
     bazel run --config=opt //physics:count_faults -- rover_cell_line_q --slots 7.1x13.5 --pallet-only --threads 6 \
