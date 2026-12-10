@@ -22,6 +22,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 ROWS = os.path.join(REPO, "rover_cell", "mass", "rows.csv")
+_spec = importlib.util.spec_from_file_location(
+    "rows_p", os.path.join(HERE, "..", "rover-cell-line-p", "rows_p.py"))
+ROWS_P = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ROWS_P)  # Line P (task 409) takes rows of O's: it is built after O.
 N, O = "rover_cell_line_n", "rover_cell_line_o"
 NOT_O = ("module pallet dock (pallet 0, beside platform a): two Uline H-2508",
          "module pallet dock (pallet 1, beside platform a): two Uline H-2508")
@@ -101,7 +105,7 @@ def build(text):
 def main(argv):
     with open(ROWS, newline="") as f:
         text = f.read()
-    new = build(text)
+    new = ROWS_P.build(build(text))
     if "--check" in argv:
         print("rows.csv matches" if new == text else "rows.csv lacks line O's rows")
         return 0 if new == text else 1

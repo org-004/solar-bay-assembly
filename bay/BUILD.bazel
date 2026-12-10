@@ -26,7 +26,10 @@ cc_library(
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],
-    hdrs = ["bay_hardware.h"],
+    hdrs = [
+        "bay_hardware.h",
+        "rivet.h",
+    ],
     deps = ["@eigen"],
 )
 

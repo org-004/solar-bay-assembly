@@ -81,7 +81,7 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_m", "rover_cell_line_n", "rover_cell_line_i_m8",
                            "rover_cell_line_j_m8", "rover_cell_line_k_m8", "rover_cell_line_l_m8",
                            "rover_cell_line_m_m8", "rover_cell_line_n_m8", "rover_cell_line_o",
-                           "rover_cell_line_o_m8"}) {
+                           "rover_cell_line_o_m8", "rover_cell_line_p", "rover_cell_line_p_m8"}) {
     const Scorecard card = Card(name);
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
@@ -90,12 +90,15 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
     ASSERT_NE(mass, nullptr);
     ASSERT_TRUE(mass->value.has_value()) << name;
     EXPECT_NEAR(*mass->value, Sum(rows, ""), 0.06) << name;
-    EXPECT_EQ(mass->rank, "P0");
+    // A figure beside the gates since 2026-12-09, not a measure to lower.
+    EXPECT_EQ(mass->rank, "beside");
+    EXPECT_EQ(mass->better, "gate");
     for (const char* p : {"a", "b"}) {
       const Gate* g = GateOf(card, std::string("transit_load_") + p + "_kg");
       ASSERT_NE(g, nullptr) << name;
       EXPECT_NEAR(g->figure, Sum(rows, p), 0.06) << name;
-      EXPECT_EQ(g->limit, 13608.0);
+      EXPECT_EQ(g->limit, 10700.0);
+      EXPECT_EQ(g->pass, g->figure <= 10700.0) << name;
     }
     EXPECT_EQ(GateOf(card, "mass_in_transit_kg"), nullptr) << name;
     const Measure* assumed = FindMeasure(card, "assumed_kg");
@@ -113,8 +116,8 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
   }
 }
 
-// Over the seconds gate a card has no mass figure and fails; without rows it
-// is the robotics-only card again.
+// Over the seconds gate a card fails, its mass still shown (a gate, not a
+// measure); without rows it is the robotics-only card again.
 TEST(CellMass, SecondsGateAndNoRows) {
   const Scorecard k = Card("rover_cell_line_k");
   ASSERT_TRUE(k.mix.has_value());
@@ -123,7 +126,7 @@ TEST(CellMass, SecondsGateAndNoRows) {
     if (m.name == "s_per_module") m.value = 18.0;
   }
   ApplyCellMass(&slow, CellMassOf(Rows(), "rover_cell_line_k"));
-  EXPECT_FALSE(FindMeasure(slow, "mass_in_transit_kg")->value.has_value());
+  EXPECT_TRUE(FindMeasure(slow, "mass_in_transit_kg")->value.has_value());
   EXPECT_FALSE(GateOf(slow, "s_per_module")->pass);
   EXPECT_FALSE(slow.pass);
   Scorecard bare = k;
@@ -132,6 +135,33 @@ TEST(CellMass, SecondsGateAndNoRows) {
   EXPECT_EQ(FindMeasure(bare, "transit_load_a_kg"), nullptr);
   ASSERT_NE(GateOf(bare, "mass_in_transit_kg"), nullptr);
   EXPECT_NEAR(*FindMeasure(bare, "mass_in_transit_kg")->value, 7824.0, 0.05);
+}
+
+// Either platform over 10,700 kg fails the card, as a torque gate does
+// (the owner, 2026-12-09; run 413).
+TEST(CellMass, EachPlatformIsGatedAt10700Kg) {
+  const Scorecard p = Card("rover_cell_line_p");
+  const std::vector<CellMassRow> rows = CellMassOf(Rows(), "rover_cell_line_p");
+  ASSERT_FALSE(rows.empty());
+  for (const char* platform : {"a", "b"}) {
+    const double kg = Sum(rows, platform);
+    std::vector<CellMassRow> heavy = rows;
+    CellMassRow extra = rows.front();
+    extra.platform = platform;
+    extra.qty = 1;
+    extra.unit_kg = 10700.0 - kg + 0.2;  // 10,700.2 kg on the platform.
+    heavy.push_back(extra);
+    Scorecard over = p;
+    ApplyCellMass(&over, heavy);
+    const Gate* g = GateOf(over, std::string("transit_load_") + platform + "_kg");
+    ASSERT_NE(g, nullptr);
+    EXPECT_FALSE(g->pass) << platform;
+    EXPECT_FALSE(over.pass) << platform;
+    heavy.back().unit_kg -= 0.2;  // 10,700.0 kg passes.
+    Scorecard at = p;
+    ApplyCellMass(&at, heavy);
+    EXPECT_TRUE(GateOf(at, std::string("transit_load_") + platform + "_kg")->pass) << platform;
+  }
 }
 
 TEST(CellMass, BadRowsAreRefused) {

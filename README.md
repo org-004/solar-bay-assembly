@@ -14,10 +14,10 @@ working system builds on a whole site.
 
 | Part | Measure | Now | Of |
 |---|---|---|---|
-| The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **17.05 s** | v56, `rover_cell_line_o` |
+| The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.03 s** | v58, `rover_cell_line_p` |
 | Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.790 s** | baseline at `7bfe127` |
 | The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **1,217** | site model at `7113ba9` |
-| On the road | Trucks that carry one working system, no crane | **3** | v56 at `ac37702+` |
+| On the road | Trucks that carry one working system, no crane | **3** | v58 at `85e7b51` |
 
 How the design improves by itself, each chosen version with the inference dollars it took, dead ends and changes of the measure included: [the figure and its table](site/improvement/README.md), planned and simulated figures written by `python3 site/improvement/improvement.py` from the tree and org's ledger export.
 
@@ -25,20 +25,20 @@ How the design improves by itself, each chosen version with the inference dollar
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-**17.05 s** a module over the owner's mix (planned), v56: three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. The worse type is 8 modules, 17.73 s a module; the lower bound for the mix is 10.09 s. One layout builds both: `rover_cell_line_o` and its 8-module twin `rover_cell_line_o_m8`.
+**16.03 s** a module over the owner's mix (planned), v58: three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. The worse type is 8 modules, 16.52 s a module; the lower bound for the mix is 9.45 s. One layout builds both: `rover_cell_line_p` and its 8-module twin `rover_cell_line_p_m8`.
 
-![v56  2026-12-09  Line O: line N with its module pallets placed where the KR 210 swings less, on lighter docks, and the take's retreat in each pallet's own frame; cycle 148.10 s per bay (planned), 9 arms](docs/evolution/v56.gif)
+![v58  2026-12-10  Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail; cycle 140.44 s per bay (planned), 10 arms](docs/evolution/v58.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_line_o`).
+The recording shows a bay of 9 modules (`rover_cell_line_p`).
 
-| Bay, v56 | Seconds a module | Cycle time | One bay | Failures per bay | Physics share | Gates |
+| Bay, v58 | Seconds a module | Cycle time | One bay | Failures per bay | Physics share | Gates |
 |---|---|---|---|---|---|---|
-| 9 modules | 16.46 s | 148.10 s per bay (planned) | 160.99 s | 0.166 | 0.912 | all 7 pass |
-| 8 modules | 17.73 s | 141.83 s per bay (planned) | 153.67 s | 0.149 | 0.905 | all 6 pass |
+| 9 modules | 15.60 s | 140.44 s per bay (planned) | 151.77 s | 0.166 | 0.881 | all 7 pass |
+| 8 modules | 16.52 s | 132.14 s per bay (planned) | 147.79 s | 0.15 | 0.855 | all 6 pass |
 
-The cell: 9 arms, 37 pieces of equipment, placement error none.
+The cell: 10 arms, 39 pieces of equipment, placement error none.
 
-Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **7655.2 kg**; platform a 5247.3 kg, platform b 2407.9 kg, each at most 13608.0 kg; 5416.9 kg of it not on a published figure (derived 4190.7 kg, ours 1226.2 kg); the robotics alone 3748.6 kg.
+Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **10291.9 kg**; platform a 5554.6 kg, platform b 4737.2 kg, each at most 10,700 kg (a gate, not a measure to lower); 6520.9 kg of it not on a published figure (derived 5248.1 kg, ours 1272.8 kg); the robotics alone 5707.6 kg.
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
@@ -84,32 +84,32 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 
 #### Labelled cases, not the system's figure
 
-- [A second site: Benban plot 16-2 (Egypt), worked at night](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful). Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night. The same system (10 rovers, cell v56) at a site rebuilt like Bomen at 67.1 MWdc: 2,259 modules a day at night (18:00-14:00 every day), 966 by daylight.
-- [If the Secretary agreed, the cell would build after hours](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours). Not lawful at Bomen as consented: condition 10 of its consent allows work outside its hours only if the Secretary agrees, and no record shows that agreement for module work. The cell alone building bays onto stands after hours, the rovers setting them by day: 1,654 to 1,913 modules a day, rover-set, over 4 cases of hours and stock.
+- [A second site: Benban plot 16-2 (Egypt), worked at night](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful). Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night. The same system (10 rovers, cell v58) at a site rebuilt like Bomen at 67.1 MWdc: 2,350 modules a day at night (18:00-14:00 every day), 1,008 by daylight.
+- [If the Secretary agreed, the cell would build after hours](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours). Not lawful at Bomen as consented: condition 10 of its consent allows work outside its hours only if the Secretary agrees, and no record shows that agreement for module work. The cell alone building bays onto stands after hours, the rovers setting them by day: 1,719 to 1,976 modules a day, rover-set, over 4 cases of hours and stock.
 
 [The site model](site/README.md)
 
 ### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Counted from the model at ac37702+, version v56 (`rover_cell_line_o`), from the scored mass and the road limits.
+**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Counted from the model at [`85e7b51`](https://github.com/org-004/solar-bay-assembly/commit/85e7b51), version v58 (`rover_cell_line_p`), from the scored mass and the road limits.
 
 ![The reference fleet of 10 rovers, masts down, on 2 trucks](docs/transport/fleet.png)
 
 The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.29 x 0.85 m and 2,135.0 kg with everything the envelope lists, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
 
-The cell as it travels, every arm at its stow pose: **7,655.2 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 7,655.2 kg on the deck, 54,124 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
+The cell as it travels, every arm at its stow pose: **10,291.9 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 10,291.8 kg on the deck, 59,936 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
 
 Every truck is inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m). The pictures of the cell stowed and working and of the whole system are in `docs/transport/`, drawn from dimensions with their sources (`docs/transport/vehicles.json`) and remade with this section's record by `tools/video/transport.sh`.
 
 ## Run it
 
-On the chosen layout, `rover_cell_line_o`:
+On the chosen layout, `rover_cell_line_p`:
 
 ```
-bazel run //layout:check_layout -- rover_cell_line_o           # every check on a layout
-bazel run //layout:plan_layout -- rover_cell_line_o --summary  # plan three bays back to back
-bazel run //layout:score_layout -- rover_cell_line_o           # the scorecard
-bazel run //layout:viewer_layout -- rover_cell_line_o --play   # watch the plan (needs a display)
+bazel run //layout:check_layout -- rover_cell_line_p           # every check on a layout
+bazel run //layout:plan_layout -- rover_cell_line_p --summary  # plan three bays back to back
+bazel run //layout:score_layout -- rover_cell_line_p           # the scorecard
+bazel run //layout:viewer_layout -- rover_cell_line_p --play   # watch the plan (needs a display)
 bazel test //...                                               # build and test everything
 tools/check.sh                                                 # everything a change must pass before it lands
 ```

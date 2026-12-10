@@ -47,6 +47,7 @@
 #include <mujoco/mujoco.h>
 
 #include "bay/bay_hardware.h"
+#include "bay/rivet.h"
 #include "core/mj_handles.h"
 
 namespace {
@@ -670,7 +671,7 @@ TEST(LocatingMove, TipEntersEveryHoleTheGateAccepts) {
 TEST(LocatingMove, CaptureRangeCoversTheGate) {
   const Eigen::Vector2d capture = bay::CaptureLimit();
   EXPECT_NEAR(capture.x(), 6.05 * kMm, 1e-9);
-  EXPECT_NEAR(capture.y(), 7.50 * kMm, 1e-9);
+  EXPECT_NEAR(capture.y(), 7.75 * kMm, 1e-9);
   const double offset = bay::CaptureOffsetAtYaw();
   const double yaw = bay::CaptureYawAtOffset();
   EXPECT_GT(offset, bay::kGateOffset);
@@ -691,7 +692,13 @@ TEST(LocatingMove, NoseInLeavesHolesInsidePinPlay) {
   const Eigen::Vector2d leaves = bay::NoseLeaves(d);
   const Eigen::Vector2d play = bay::PinPlay(d);
   EXPECT_NEAR(leaves.x(), 1.95 * kMm, 1e-9);
-  EXPECT_NEAR(leaves.y(), 3.40 * kMm, 1e-9);
+  EXPECT_NEAR(leaves.y(), 3.65 * kMm, 1e-9);
+  // Run 292's rail (task 409): the rivet ABP-4U8-M9 through both slots leaves
+  // the module +/-3.65 mm along the tube, as the nose of its diameter does.
+  EXPECT_NEAR(bay::kModuleJointAlongTube, 3.65 * kMm, 1e-12);
+  EXPECT_NEAR(bay::ErrorLimitFor(bay::kRivetBodyDiameter, d).y(),
+              bay::kModuleJointAlongTube, 1e-12);
+  EXPECT_NEAR(bay::kRailSlotAlongTube, 13.5 * kMm, 1e-12);
   // The pin's play is the header's, and the nose leaves 0.25 of it each way.
   EXPECT_NEAR(play.x(), bay::kModulePlayAcrossTube, 1e-12);
   EXPECT_NEAR(play.y(), bay::kModulePlayAlongTube, 1e-12);

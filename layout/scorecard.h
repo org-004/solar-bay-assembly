@@ -32,11 +32,13 @@
 //   P1  driven_axes         lower   counted   arm joints, tracks, driven
 //                                             tools and grips
 //   P1  placement_mm        lower   none      nothing is held or sensed
-//   P2  mass_in_transit_kg  lower   counted   the owner's definition, from
-//                                             the transport row's parts; P0,
-//                                             the whole cell, for a layout with
+//   beside mass_in_transit_kg gate counted the owner's definition, from
+//                                             the transport row's parts; the
+//                                             whole cell for a layout with
 //                                             rows in rover_cell/mass/rows.csv
-//                                             (layout/cell_mass.h)
+//                                             (layout/cell_mass.h): a gate on
+//                                             each platform since 2026-12-09,
+//                                             not a measure to lower
 //   P2  input_tolerance     higher  none      nothing is sensed
 //   P2  plan_s              lower   none      the plan file holds no time
 //
@@ -49,7 +51,8 @@
 // The gates: every row of check_layout passes (figure: rows failed, limit
 // 0); the least clearance over the schedule, from VerifyPlan, is at least
 // the layout's margins.clearance_m; mass_in_transit_kg is at most 13,608 kg
-// (30,000 lb, the owner's limit for one container); the worst demand of
+// (30,000 lb, the owner's limit for one container) for a layout without mass
+// rows, each platform's at most 10,700 kg for one with them (cell_mass.h); the worst demand of
 // torque over a motor's limit, by inverse dynamics over every arm, joint and
 // segment of the committed plan, is at most 1.0 (motor_torque_ratio, task
 // 199, layout/scorecard_torque.h: the card names the arm, joint, step and
@@ -160,7 +163,7 @@ struct Measure {
   std::string rank;              // "P0", "P1", "P2"
   std::optional<double> value;   // Empty when not known.
   std::string unit;              // "s", "kg", "1", ...
-  std::string better;            // "lower" or "higher"
+  std::string better;            // "lower", "higher" or "gate" (held under a limit)
   std::string known;             // measured, planned, counted, modelled, none
   std::string basis;             // One phrase.
 };

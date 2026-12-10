@@ -485,7 +485,7 @@ std::optional<Scorecard> ComputeScorecardWithReport(
       MakeMeasure("placement_mm", "P1", std::nullopt, "mm", "lower", "none",
                   "nothing is held or sensed in this cell; the stand-in "
                   "cell's figure is another cell's"),
-      MakeMeasure("mass_in_transit_kg", "P2", mass, "kg", "lower", "counted",
+      MakeMeasure("mass_in_transit_kg", "beside", mass, "kg", "gate", "counted",
                   "the transport row's parts less infed parts (owner's "
                   "definition)"),
       MakeMeasure("input_tolerance", "P2", std::nullopt, "mm", "higher", "none",
