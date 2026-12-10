@@ -10,13 +10,14 @@ count at four miss rates so the owner can see what a bench test is worth.
 
 ## How to run it
 
-One count of line Q at seed 1, 153 modules (nine bays of 9 and nine of 8), ~25 minutes at
+One count of line Q (or of v61, line Q with SAXM cups, below) at seed 1, 153 modules (nine bays of 9 and nine of 8), ~25 minutes at
 `--threads 4`, prints every figure below; the four rates add no physics:
 
     bazel run --config=opt //physics:count_faults -- rover_cell_line_q --slots 7.1x13.5 --threads 4
+    bazel run --config=opt //physics:count_faults -- rover_cell_line_q_saxm --slots 7.1x13.5 --threads 4
 
-`--write` writes the KPI's record (`rover_cell/faults/rover_cell_line_q.json`, at the table's
-rates: the planning value). `--look-miss 0,0.001,0.01,0.05` (the default) sets the sweep's
+`--write` writes the line's record (`rover_cell/faults/<name>.json`, at the table's rates:
+the planning value), which the KPI reads for the chosen version. `--look-miss 0,0.001,0.01,0.05` (the default) sets the sweep's
 rates, `--look-target 1` the sensing faults per 1,000 modules R4's target rates are found for.
 The target rates need many modules: `--reuse 100` (15,300 modules; the looks' rows enter no
 physics, so reusing each bay's physics is exact for them).
@@ -104,8 +105,9 @@ fault whose largest term is a camera row, at any rate.
   52.240 mm against 50 (2,232 checks): looks and retries add no motion in physics.
 - Looks made a module: 8.10 of the 8.94 planned: a module that slipped (32) makes no rivet look.
 
-**Line Q with SAXM cups** (`rover_cell_line_q_saxm`, task 484's candidate, which slips 0 in
-153): the same count gives 0 / 1 / 15 / 60 faults at 0 / 0.1 / 1 / 5 % a try (0 / 6.5 / 98.0 /
+**Line Q with SAXM cups** (`rover_cell_line_q_saxm`, task 484's line, chosen as v61 while
+this task ran; it slips 0 in 153), counted the same way and written as its record (the KPI's
+since v61): the same count gives 0 / 1 / 15 / 60 faults at 0 / 0.1 / 1 / 5 % a try (0 / 6.5 / 98.0 /
 392.2 per 1,000), every one a recovered retry, and 16.415 + 0.098 = 16.513 s a module at 1 %.
 On that line the looks' misses are the whole count.
 
