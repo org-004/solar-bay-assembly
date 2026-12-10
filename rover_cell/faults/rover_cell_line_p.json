@@ -140,6 +140,17 @@
   }
  ],
  "agreement": "",
+ "joints": {
+  "joints": 208,
+  "worst_mm": 2.0143,
+  "worst_at": {
+   "bay": 15,
+   "layout": "rover_cell_line_p_m8",
+   "module": 6
+  },
+  "capture_mm": 3.65,
+  "tube_bow_largest_mm": 0.2827
+ },
  "grips": {
   "columns": [
    "bay",
