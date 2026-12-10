@@ -874,6 +874,7 @@ cc_library(
         "layout_replay.cc",
     ],
     hdrs = [
+        "layout_give_way.h",
         "layout_plan.h",
         "layout_plan_tries.h",
     ],
@@ -997,6 +998,28 @@ cc_test(
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# A give-way cycle in the scheduler (layout/layout_give_way.h, task 475):
+# StuckGiveWay on a hand-built schedule, and line Q's bay of 8 planned two bays
+# at seed 2, where the cycle blocked the schedule before (task 430), planned
+# complete and verified. Large: one two-bay plan of line Q (about 3 min on two
+# cores, 4.1 GB at its peak in a slot).
+#   bazel test --config=opt //layout:give_way_cycle_test
+cc_test(
+    name = "give_way_cycle_test",
+    tags = TAKES_2_CPUS + takes_mib(4300),
+    size = "large",
+    srcs = ["give_way_cycle_test.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_report",
         "@googletest//:gtest_main",
     ],
 )

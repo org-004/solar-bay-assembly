@@ -24,6 +24,7 @@
 #include <tuple>
 
 #include "layout/layout_bays.h"
+#include "layout/layout_give_way.h"
 #include "layout/layout_plan_cache.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_plan_tries.h"
@@ -255,6 +256,7 @@ class Planner {
   std::vector<int> placed_order_;
   std::map<int, std::pair<size_t, ArmState>> undo_;
   std::set<std::pair<int, int>> yielded_;
+  std::set<std::pair<int, int>> relaxed_;  // (step, standing arm) held at clearance_m: a give-way cycle's (layout_give_way.h).
   double clamp_end_ = 0.0;
   bool all_found_ = true;
   bool scheduled_ = false;
@@ -984,12 +986,7 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
       kind = sg.kind;
     }
     scene_->SetPose(d, a, ToPose(mine));
-    struct Other {
-      int arm;
-      Config c;
-      std::string tool, held;
-      int segment;
-    };
+    struct Other { int arm; Config c; std::string tool, held; int segment; };
     std::vector<Other> others;
     for (int o = 0; o < n; ++o) {
       if (o == a) continue;
@@ -1015,7 +1012,7 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
     if (nw.distance < f_.clearance_m + f_.plan_pad_m) return Conflict{true, a, t, nw, false, true, mine, mine, -1, kind};
     for (const Other& x : others) {
       ++schedule_queries_;
-      const double apart = f_.clearance_m + f_.plan_pad_m;
+      const double apart = f_.clearance_m + (t >= state_[x.arm].free && relaxed_.count({b.number, x.arm}) ? 0.0 : f_.plan_pad_m);
       // fasten_at_seat: a fastener at its work point and the part coming down onto it have the part's own pairs.
       const SeatArm me{&report_.steps[b.step_index], t >= end ? (b.ahead ? "work" : "") : kind, held, 0};
       const int seat = !FastensAtSeat(layout_) ? 0 : SeatPair(layout_, me, SeatArmOf(rows_[x.arm].segments, x.segment, t >= state_[x.arm].free, report_.steps, index_of_step_));
@@ -1214,12 +1211,7 @@ bool Planner::Schedule() {
   };
   DataPtr d = scene_->MakeData();
   for (;;) {
-    struct Candidate {
-      int arm;
-      int block;
-      double ready;
-      std::string reason;
-    };
+    struct Candidate { int arm; int block; double ready; std::string reason; };
     std::vector<Candidate> ready;
     std::string waits;  // Why each arm's next block may not start.
     bool left = false;
@@ -1319,6 +1311,9 @@ bool Planner::Schedule() {
       }
     }
     if (!left) break;
+    // Stuck in a give-way cycle (layout/layout_give_way.h): the bay again with its pair held at clearance_m.
+    const auto unstuck = [&] { const auto [gave, to] = StuckGiveWay(blocks_); return gave >= 0 && relaxed_.insert({blocks_[to].number, blocks_[gave].arm}).second; };
+    if (ready.empty() && unstuck()) { ResetSchedule(); return Schedule(); }
     if (ready.empty()) {
       Fault("the schedule is blocked: no arm's next step may start" + waits);
       return false;
@@ -1407,6 +1402,7 @@ bool Planner::Schedule() {
         continue;
       }
     }
+    if (!placed && unstuck()) { ResetSchedule(); return Schedule(); }
     if (!placed) {
       Fault("the schedule is blocked: " + first_block);
       return false;
