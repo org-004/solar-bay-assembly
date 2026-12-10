@@ -84,17 +84,50 @@ def model(tree):
     return site_inputs, site_weather
 
 
-def fingerprint(tree):
+def fingerprint(tree, files=(), data=None):
     """A hash of everything the site model reads at the tree: what site_inputs.read returns (but where and
-    at which commit), the model's code and the weather tables."""
+    at which commit), the model's code and the weather tables. Task 440: files, further files (relative to the
+    tree) a caller's model reads, hashed byte for byte after those; data, further JSON data it reads. With
+    neither, the hash of the outputs in docs/site-figures/ as before."""
     site_inputs, _ = model(tree)
     inp = site_inputs.read(tree)
     inp = {k: v for k, v in inp.items() if k not in ("tree", "commit")}
     h = hashlib.sha256(json.dumps(inp, sort_keys=True, default=str).encode())
-    for rel in MODEL_FILES:
+    for rel in MODEL_FILES + tuple(files):
         with open(os.path.join(tree, rel), "rb") as f:
             h.update(rel.encode() + b"\0" + f.read())
-    return h.hexdigest()[:16], site_inputs.commit_of(tree, inp["files"])
+    if data is not None:
+        h.update(b"data\0" + json.dumps(data, sort_keys=True, default=str).encode())
+    return h.hexdigest()[:16], site_inputs.commit_of(tree, inp["files"] + list(files))
+
+
+# Task 440: a --check step whose model takes a minute (site_cell_window.py, site_cost.py) keeps beside its
+# committed output a stamp: the fingerprint of its inputs when --write ran and a hash of the output it wrote.
+# Its --check passes without running the model when both are still the tree's, and runs it as before otherwise
+# (or with --full).
+
+def text_hash(text):
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def stamp_stale(stamp_path, fp, output):
+    """Why the stamp at stamp_path does not vouch for output (the committed output's text) at the inputs'
+    fingerprint fp; None when it does."""
+    if not os.path.isfile(stamp_path):
+        return "no stamp %s" % stamp_path
+    with open(stamp_path) as f:
+        st = json.load(f)
+    if st.get("fingerprint") != fp:
+        return "the inputs' fingerprint is %s, the stamp's %s (written at %s)" % (fp, st.get("fingerprint"), st.get("commit"))
+    if st.get("output") != text_hash(output):
+        return "the committed output is not the one the stamp's run wrote"
+    return None
+
+
+def write_stamp(stamp_path, command, fp, commit, output):
+    with open(stamp_path, "w") as f:
+        json.dump({"command": command, "commit": commit, "fingerprint": fp, "output": text_hash(output)}, f, indent=1)
+        f.write("\n")
 
 
 def site_fingerprint(tree, site_file):
