@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-10",
+  "commit": "this",
+  "title": "Line K with its rails taken as they lie (AC2 throwaway B)",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "Throwaway registration for task 452's AC2.",
+  "why": "Shows two branches registering at once.",
+  "competed_with": "v58",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_k_seat_rails.json",
+    "sha256": "b06952022065f4868b7aa798701e57b25bb8860faada0d9a4acfe5e80d968995"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_k_seat_rails.json",
+    "sha256": "358e8ebbbefdb8363fa5ba77a1b8b5b700b83ab417b6a824ceaf9d4d101b09ee"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_k_seat_rails.json"
+}
