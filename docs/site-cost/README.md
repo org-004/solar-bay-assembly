@@ -156,7 +156,7 @@ page itself (task 336). The wages were read from the BLS public API (below).
 ```
 ## The site model's figures at this tree (site/site_run.py's reference case, run here)
 
-cell v57 (rover_cell_line_p), fleet 10, 8.66 h worked a day, the cell's uptime 0.765, 0 moves of the cell
+cell v58 (rover_cell_line_p), fleet 10, 8.66 h worked a day, the cell's uptime 0.765, 0 moves of the cell
 rover-set: 1285 modules a day, 0.797 MW a day; the row-end crew's: 144 modules a day; the site's whole: 1429 modules a day, 0.886 MW a day; the site 120.6 MWdc in 136.1 days
 people a shift low / reference / high: the system's 4 / 7 / 9, the row-end crew 2 / 3 / 4; the move crew 4 / 5 / 6 a move
 

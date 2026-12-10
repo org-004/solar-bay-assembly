@@ -1,4 +1,4 @@
-1. The cell alone after hours (v57, site/cell_noise.json): sound power LwA, low / central / high
+1. The cell alone after hours (v58, site/cell_noise.json): sound power LwA, low / central / high
    no cuts                       88.2 /  93.8 / 100.8 dB(A)
    bowl hoods                    84.8 /  91.0 /  96.7 dB(A)
    bowl hoods and an enclosure   79.8 /  86.0 /  91.7 dB(A)
