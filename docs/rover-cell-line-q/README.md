@@ -4,7 +4,7 @@ Task 423 designed a skirted shade canopy for the stations (C1, `docs/rover-cell-
 works only if the arms stay under a 3.40 m ceiling, and line K's committed plan swung a module arm
 to 4.725 m. Line Q is line P (task 409, v58) with C1 on its platforms as the layout's `canopy`
 (`layout/layout_parts.h`, `Canopy`). The arms are planned under the canopy, and Q is the chosen
-version (v59).
+version (v60).
 
     python3 -I docs/rover-cell-line-q/make_line_q.py          # rover_cell/layouts/rover_cell_line_q.json
     python3 -I rover_cell/bay_count/make_m8.py rover_cell_line_q
@@ -37,7 +37,7 @@ version (v59).
 
 ## Figures (P → Q, the committed plans, seed 1)
 
-| | P (v58) | Q (v59) |
+| | P (v58) | Q (v60) |
 |---|---|---|
 | bay of 9, cycle_s | 140.444 s | 142.424 s |
 | bay of 8, cycle_s | 132.139 s | 135.300 s |
