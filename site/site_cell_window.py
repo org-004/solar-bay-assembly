@@ -11,7 +11,7 @@ Prints, from the tree:
   4. the after-hours crew and modules a paid person-hour beside the reference's;
   5. the deliveries the after-hours bays need and the pallet stock that stages them by day.
 
-  python3 site/site_cell_window.py [--tree DIR] [--quick] [--write | --check]
+  python3 site/site_cell_window.py [--tree DIR] [--quick] [--write | --check [--full]]
 
 --quick stops each case after 3,000 bays (a check of the machinery, not the figures). Standard library;
 about 20 s a case on one core, the cases run in parallel (at most 4 processes).
@@ -20,6 +20,11 @@ figures of site/README.md's labelled section "If the Secretary agreed" (between 
 (exit 1) when either differs from what the tree gives now (tools/check.sh, step site-cell-window).
 //site:cell_window_test checks, without running the model, that the README's figures are the committed
 output's (readme_block).
+Task 440: --write also writes docs/site-cell-window/fingerprint.json, a fingerprint of everything the cases read
+(site_figures.fingerprint with INPUT_FILES) and a hash of the output it wrote. --check then passes in a few seconds
+without running the cases when both are the tree's (the README's section is still compared with the committed
+output), and runs them and compares as before when either differs or the stamp is missing; --full always runs
+them (tools/check.sh --all).
 """
 
 import argparse
@@ -42,6 +47,9 @@ UNLIMITED = 100000          # stands: the stock is not limited, to find what it 
 AFTER_CREW = (("cell attendant", 1, "clears the cell's stops first (cell_reset_min's 2 min try): the reset rule needs one at the cell"),
               ("technician", 1, "based at the cell: the 26 % of stops escalated (about 8 min each, cell_reset_min); and nobody works alone at night"),
               ("yard hand", 1, "a quarter pallet change, a tube and the rails a bay at the cell (yard_s_a_bay 45 s), from the kits staged by day"))
+# Task 440: what the cases read beyond site_figures.fingerprint's (site_inputs.read, the model's code, the weather).
+INPUT_FILES = ("site/site_cell_window.py", "site/cell_noise.json")
+STAMP = os.path.join("docs", "site-cell-window", "fingerprint.json")
 STAND_M = (1.0, 1.0, 6.0)   # clear length beyond the bay, clear width beside it, a lane at the stands' ends (m, ours)
 
 
@@ -112,7 +120,23 @@ def main(argv):
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
+    ap.add_argument("--full", action="store_true", help="--check: run the cases even when the fingerprint matches")
     a = ap.parse_args(argv)
+    if a.check and not a.full and not a.quick:
+        txt_path, readme_path = paths(a.tree)
+        import site_figures
+        fp, _ = site_figures.fingerprint(a.tree, INPUT_FILES)
+        old_txt = open(txt_path).read() if os.path.isfile(txt_path) else ""
+        why = site_figures.stamp_stale(os.path.join(a.tree, STAMP), fp, old_txt)
+        if why is None:
+            readme = open(readme_path).read()
+            if with_block(readme, readme_block(old_txt)) != readme:
+                print("site_cell_window.py: site/README.md is stale: run python3 site/site_cell_window.py --write")
+                return 1
+            print("site_cell_window.py --check: ok (fingerprint %s: the inputs are those of the committed output; "
+                  "--full runs the cases)" % fp)
+            return 0
+        print("site_cell_window.py --check: running the cases (%s)" % why)
     out = []
     lines(a, out.append)
     text = "\n".join(out) + "\n"
@@ -132,6 +156,9 @@ def main(argv):
         return 1 if bad else 0
     open(txt_path, "w").write(text)
     open(readme_path, "w").write(new_readme)
+    import site_figures
+    fp, commit = site_figures.fingerprint(a.tree, INPUT_FILES)
+    site_figures.write_stamp(os.path.join(a.tree, STAMP), "python3 site/site_cell_window.py --write", fp, commit, text)
     sys.stdout.write(text)
     return 0
 

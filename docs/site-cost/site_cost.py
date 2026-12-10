@@ -12,11 +12,16 @@ Reads, does not copy:
   docs/site-cost/assumptions.json  every other input (wages by trade, hours paid, power, wear,
                          transport, the hand bar), with its basis
 
-Run from anywhere:  python3 -I docs/site-cost/site_cost.py [--write | --check]   (about a minute: the site model)
+Run from anywhere:  python3 -I docs/site-cost/site_cost.py [--write | --check [--full]]   (about a minute: the site model)
 --write pastes the output into README.md and writes its summary blocks from it (task 403); --check fails if a
 row of the layout has no price, a trade of the crew has no wage, README.md's copy of the output differs, or its
 summary blocks are not what the output gives. tools/check.sh runs --check; //docs/site-cost:summary_test checks
 the summary blocks against the README's copy without running the model. Standard library only.
+Task 440: --write also writes fingerprint.json, a fingerprint of everything the run reads (site/site_figures.py's
+fingerprint with INPUT_FILES and the chosen version's entry) and a hash of the output it pasted. --check then passes
+in a few seconds without running the model when both are the tree's (the summary blocks are still compared with
+the README's copy), and runs it and compares as before when either differs or the stamp is missing; --full always
+runs it (tools/check.sh --all).
 """
 import csv
 import json
@@ -29,6 +34,40 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BASES = ("list", "market", "steel_kg", "ours")
 CASES = ("low", "reference", "high")
+# Task 440: what a run reads beyond site_figures.fingerprint's (site_inputs.read, the model's code, the weather).
+# rover_cell/mass/rows.csv enters as the rows a run keeps (layout_rows, without the column that selects them), so
+# that rows edited for another layout run nothing.
+INPUT_FILES = ("docs/site-cost/site_cost.py", "docs/site-cost/assumptions.json", "docs/site-cost/prices.csv",
+               "site/reference_site.json")
+STAMP = HERE / "fingerprint.json"
+
+
+def inputs_fingerprint():
+    """(fingerprint, commit) of everything a run reads at this tree; as data, the chosen version's entry (its layout)
+    and the layout's rows of rover_cell/mass/rows.csv."""
+    sys.path.insert(0, str(ROOT / "site"))
+    import site_figures as sf
+    import site_inputs
+    v = site_inputs.chosen_version(str(ROOT))
+    rows = [{k: x for k, x in r.items() if k != "layouts"} for r in layout_rows(Path(v["layout"]["path"]).stem)]
+    fp, commit = sf.fingerprint(str(ROOT), INPUT_FILES, {"version": v, "rows": rows})
+    return fp, commit
+
+
+def quick_check():
+    """Task 440: None when the stamp vouches for README.md's copy of the output at this tree's inputs and the
+    summary blocks are its; else why the model must run."""
+    fp, _ = inputs_fingerprint()   # puts site/ on the path
+    import site_figures as sf
+    readme = (HERE / "README.md").read_text()
+    m = OUTPUT_RE.search(readme)
+    why = sf.stamp_stale(str(STAMP), fp, m.group(1) if m else "")
+    if why is None:
+        bad = stale(readme)
+        if bad:
+            raise SystemExit("site_cost --check: " + "; ".join(bad) + "; run python3 -I docs/site-cost/site_cost.py --write")
+        print("site_cost --check: ok (fingerprint %s: the inputs are those of README.md's output; --full runs the model)" % fp)
+    return why
 
 
 def site_figures():
@@ -78,9 +117,13 @@ def load(layout):
     a["people"]["award_weight"], a["people"]["rota_people"] = weight, rota
     a["people"]["hours_paid_per_worked_day"] = [round(x, 2) for x in paid]
     prices = list(csv.DictReader(open(HERE / "prices.csv", newline="")))
-    rows = [r for r in csv.DictReader(open(ROOT / "rover_cell/mass/rows.csv", newline=""))
-            if layout in r["layouts"].split()]
-    return a, prices, rows
+    return a, prices, layout_rows(layout)
+
+
+def layout_rows(layout):
+    """The rows of rover_cell/mass/rows.csv that name the layout."""
+    with open(ROOT / "rover_cell/mass/rows.csv", newline="") as f:
+        return [r for r in csv.DictReader(f) if layout in r["layouts"].split()]
 
 
 def fx_pair(p, fx):
@@ -624,6 +667,11 @@ def stale(readme, text=None):
 
 
 def main(argv):
+    if "--check" in argv and "--full" not in argv:
+        why = quick_check()
+        if why is None:
+            return
+        print("site_cost --check: running the model (%s)" % why, file=sys.stderr)
     fig = site_figures()
     a, prices, rows = load(fig["layout"])
     for pr in prices:
@@ -639,6 +687,10 @@ def main(argv):
         m = OUTPUT_RE.search(readme)
         readme = readme[:m.start(1)] + text.rstrip("\n") + "\n" + readme[m.end(1):]
         path.write_text(with_summary(readme, text))
+        import site_figures as sf
+        fp, commit = inputs_fingerprint()
+        sf.write_stamp(str(STAMP), "python3 -I docs/site-cost/site_cost.py --write", fp, commit,
+                                 OUTPUT_RE.search(path.read_text()).group(1))
         print("site_cost --write: README.md's output and summary written")
     elif "--check" in argv:
         bad = stale(readme, text)

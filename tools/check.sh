@@ -4,7 +4,8 @@
 #   tools/check.sh [--all] [-- BAZEL_TEST_OPTIONS...]     e.g. tools/check.sh -- --config=agent
 #   tools/check.sh --failed [-- BAZEL_TEST_OPTIONS...]    only the steps the last call failed
 #
-# --all: clang-tidy over every unit, not only those the change reaches.
+# --all: clang-tidy over every unit, not only those the change reaches, and the site models run in full
+# (site_cost.py and site_cell_window.py --check --full) even when their fingerprints match.
 #
 # The steps that need no Bazel build run first, so that a stale record fails in
 # minutes (task 435): 1. the links of the READMEs (tools/links.py); 2. the
@@ -41,10 +42,11 @@
 cd "$(dirname "$0")/.." || exit 2
 scope="--base origin/main"
 all=""
+full=""
 mode=full
 while :; do
   case "$1" in
-    --all) scope="--all"; all=" --all"; shift ;;
+    --all) scope="--all"; all=" --all"; full="--full"; shift ;;
     --failed) mode=failed; shift ;;
     *) break ;;
   esac
@@ -87,8 +89,9 @@ step() {
 }
 # The cost of one working system (docs/site-cost, task 366) runs the site model (about a minute) and
 # fails when a figure it reads has moved and its README's output or summary bullets (task 403) are stale:
-# site_cost.py --write.
-site_cost() { python3 -B -I docs/site-cost/site_cost.py --check > /dev/null; }
+# site_cost.py --write. Since task 440 it runs the model only when the fingerprint of what it reads is not
+# the one stamped by its last --write (docs/site-cost/fingerprint.json), or under --all ($full).
+site_cost() { python3 -B -I docs/site-cost/site_cost.py --check $full > /dev/null; }
 # The change touches the plan verifier or the measures it reads (layout_replay, layout_measure).
 verifier_changed() {
   git diff --name-only "$(git merge-base origin/main HEAD 2>/dev/null || echo HEAD)" -- \
@@ -103,7 +106,9 @@ step new-part python3 -B site/improvement/new_part.py --check
 step site-cost site_cost
 # The labelled after-hours case (task 389, landed by 393) runs its cases (about 90 s) and fails when its
 # output or site/README.md's section "If the Secretary agreed" is stale: rerun site_cell_window.py --write.
-step site-cell-window python3 -B site/site_cell_window.py --check
+# Task 440: the cases run only when the fingerprint of what they read is not the one stamped by the last
+# --write (docs/site-cell-window/fingerprint.json), or under --all ($full); a few seconds otherwise.
+step site-cell-window python3 -B site/site_cell_window.py --check $full
 # The figure tables of site/README.md (task 399; the crew, Benban and assumptions prose since task 403) fail
 # when an output in docs/site-figures/ was run at other inputs than the tree's (a fingerprint, a few seconds) or a table is not its output's: site_figures.py --run.
 step site-figures python3 -B site/site_figures.py --check
