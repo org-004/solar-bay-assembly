@@ -302,6 +302,18 @@ double Draws::Scale(const std::string& id) const {
   return it == scale_.end() ? 1.0 : it->second;
 }
 
+double Draws::Real(const std::string& id, int bay, const std::string& instance, int axis) const {
+  const DisturbanceRow* row = tables_.Row(id);
+  if (row == nullptr || row->EntersKind() == "left_out") return 0.0;
+  const auto fixed = fixed_.find(id);
+  if (fixed != fixed_.end()) return axis == 0 ? fixed->second : 0.0;
+  const double scale = Scale(id);
+  if (scale == 0.0 || row->spread == 0.0) return 0.0;
+  const double unit = UnitDraw(seed_, bay, *row, instance, axis);
+  if (row->distribution == "bernoulli") return unit < row->spread * scale ? 1.0 : 0.0;
+  return unit * row->spread * scale;
+}
+
 double Draws::Of(const std::string& id, int bay, const std::string& instance, int axis) const {
   const DisturbanceRow* row = tables_.Row(id);
   if (row == nullptr || row->EntersKind() == "corrected" || row->EntersKind() == "left_out") {

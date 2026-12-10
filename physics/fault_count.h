@@ -99,6 +99,7 @@
 #include "physics/fault_table.h"
 #include "physics/physics_arm.h"
 #include "physics/physics_record.h"
+#include "physics/pallet_stack.h"
 #include "physics/physics_run.h"
 #include "physics/rail_hold.h"
 
@@ -125,6 +126,16 @@ struct FaultCountOptions {
   // only as far as the rows entering physics move the count little.
   int reuse = 1;
   std::string tables_dir = "rover_cell/faults";
+  // The pallets' modules as free bodies (task 487, physics/pallet_stack.h):
+  // on unless `pallet` is false; `pallet_only` runs nothing else (a
+  // screening of holds and gusts: the other faults are not counted).
+  bool pallet = true;
+  bool pallet_only = false;
+  std::string pallet_hold = "none";  // ParsePalletHold.
+  // With pallet_only: the pallets again for each hold and each gust at 10 m
+  // fixed (below 0: drawn, as the count), a table of each (FaultCount::sweep).
+  std::vector<std::string> pallet_holds;
+  std::vector<double> pallet_gusts;
   std::string command;     // For the record.
   // The rail station's hold against its tube's hole (task 428,
   // physics/rail_hold.h): level (the default) or follow, and the tab's width.
@@ -259,6 +270,24 @@ struct FaultCount {
   std::vector<Sensitivity> sensitivity;
   std::string command, tables_sha256;
   FaultMargins margins;  // Of the count itself (not of the sensitivity's reruns).
+  // The pallets (task 487): every take's stack, by pallet place and life.
+  struct PalletRow {
+    int bay = 0, module = -1, pallet = 0, life = 0, left = 0, faults = 0;
+    std::string type;
+    double gust = 0.0, worst_turn_deg = 0.0, take_turn_deg = 0.0;
+  };
+  std::vector<PalletRow> pallet;
+  int pallet_lives = 0;
+  std::string pallet_hold;
+  bool pallet_only = false;
+  struct SweepRow {
+    std::string hold;
+    double gust = -1.0;  // Below 0: drawn.
+    int takes = 0, fallen = 0, moved = 0;
+    int by_left[6] = {0, 0, 0, 0, 0, 0};  // Faults with 36-28, 27-19, 18-10, 9-5, 4-3, 2-1 left.
+    double take_turn_deg = 0.0;           // The next module's most turn after a retreat.
+  };
+  std::vector<SweepRow> sweep;
 };
 
 // Loads a bay type: its layout and plan from LAYOUT_DIR/PLAN_DIR (or the
@@ -284,6 +313,36 @@ const Tool* GripperCups(const Layout& layout, const std::string& arm);
 
 // Whether any tool of `layout` carries its own cups.
 bool LayoutHasCups(const Layout& layout);
+
+// A hold of the pallets' stacks from its words (physics/fault_pallet.cc):
+// "none", or a comma list of backstop:DEG (the deck leaned back DEG against
+// a plate behind the stack), tilt:DEG (leaned back, no plate), plate:M (the
+// plate's height), screen:K (the pressure from behind and the ends times K)
+// and turn:DEG (the pallet turned about z: the wind's direction to the stack).
+bool ParsePalletHold(const std::string& spec, StackHold* hold, std::string* error);
+
+// The count's pallets (task 487, physics/fault_pallet.cc): every pallet
+// place's modules taken by the count's takes in order (bay after bay, a
+// fresh pallet every `modules` takes), each pallet's life run in physics
+// with its stack's lean and the deck's tilt drawn from module_lean and
+// pallet_tilt (their real draws) and each take's gust and direction as its
+// run has them; the faults (pallet_fallen, pallet_moved) and *out's pallet
+// rows and margin. Empty with *error on a failed run.
+std::vector<Fault> PalletFaults(const std::vector<const BayType*>& types,
+                                const std::vector<std::pair<int, int>>& bays, int reuse, const Draws& draws,
+                                const StackHold& hold, int threads, FaultCount* out, std::string* error);
+
+// The count's pallets with options.pallet_hold (PalletFaults); out's
+// pallet_hold and pallet_only set.
+std::vector<Fault> CountPallets(const FaultCountOptions& options, const Draws& draws,
+                                const std::vector<const BayType*>& types,
+                                const std::vector<std::pair<int, int>>& bays, FaultCount* out, std::string* error);
+
+// With options.pallet_holds or pallet_gusts: the pallets again for each hold
+// and gust, a row of out->sweep each (physics/fault_pallet.cc).
+bool PalletSweep(const FaultCountOptions& options, const FaultTables& tables,
+                 const std::vector<const BayType*>& types, const std::vector<std::pair<int, int>>& bays, int reuse,
+                 FaultCount* out, std::string* error);
 
 // The physics draws and options of a run of bay `bay`.
 PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int take, int rail,
