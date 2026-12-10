@@ -70,11 +70,17 @@ def val(d):
 # ---------------------------------------------------------------- inputs from the tree
 
 def chosen(root=ROOT):
-    """The newest chosen version: (id, layout name, scorecard)."""
+    """The chosen version: (id, layout name, scorecard). Task 452: its status is read from the version files
+    (rover_cell/versions/<layout>.json, which tools/evolution/promote.sh flips and which promote.sh commits
+    with this record), its number from rover_cell/versions.json, which the publish job writes after."""
     reg = load("rover_cell/versions.json", root)
-    vs = [v for v in reg["versions"] if v.get("status") == "chosen"]
+    ids = {v["layout"]["path"]: v["id"] for v in reg["versions"] if v.get("layout")}
+    src = os.path.join(root, "rover_cell", "versions")
+    vs = [load("rover_cell/versions/" + f, root) for f in sorted(os.listdir(src))
+          if f.endswith(".json") and f != "directions.json"] if os.path.isdir(src) else reg["versions"]
+    vs = [dict(v, id=v.get("id") or ids.get(v["layout"]["path"], "v0")) for v in vs if v.get("status") == "chosen"]
     if not vs:
-        raise SystemExit("no chosen version in rover_cell/versions.json")
+        raise SystemExit("no chosen version in rover_cell/versions/")
     v = max(vs, key=lambda v: int(v["id"][1:]))
     layout = os.path.splitext(os.path.basename(v["layout"]["path"]))[0]
     return v["id"], layout, load(v["scores"], root)
