@@ -65,6 +65,10 @@ void PlaceAndWeld(mjModel* m, mjData* d, int body, int at, int tool, int tip, in
   for (int i = 0; i < 4; ++i) d->qpos[q + 3 + i] = d->xquat[4 * at + i];
   for (int i = 0; i < 6; ++i) d->qvel[v + i] = 0.0;
   mj_forward(m, d);
+  WeldWhereItIs(m, d, body, tool, tip, weld);
+}
+
+void WeldWhereItIs(mjModel* m, mjData* d, int body, int tool, int tip, int weld) {
   const Frame t = BodyFrame(*d, tool);
   const Frame f = BodyFrame(*d, body);
   const Eigen::Vector3d p = Eigen::Map<const Eigen::Vector3d>(d->site_xpos + 3 * tip);
@@ -174,6 +178,52 @@ std::string PhysicsRun::Impl::Disturb() {
   return "";
 }
 
+void PhysicsRun::Impl::TurnHeldRail() {
+  if (options.rail_round == 0.0 && options.rail_along_m == 0.0) return;
+  mjModel* m = model.get();
+  mjData* d = data.get();
+  // The tube's axis at the rail: its designed frame's origin and y.
+  mj_kinematics(&scene->model(), measure.get());
+  Frame designed = BodyFrame(*measure, scene_set_body);
+  designed.p += stage_offset;
+  const Eigen::Vector3d axis = designed.r * Eigen::Vector3d::UnitY();
+  // The tool at the release, at the plan's angles there.
+  const ArmHandle& h = handles.arms[arm];
+  std::vector<double> keep(m->nq);
+  for (int i = 0; i < m->nq; ++i) keep[i] = d->qpos[i];
+  const Config c = ConfigOf(release_t);
+  for (int j = 0; j < 6; ++j) d->qpos[h.qpos[j]] = c[j];
+  if (h.track_qpos >= 0) d->qpos[h.track_qpos] = c[6];
+  mj_kinematics(m, d);
+  const Frame at_release = BodyFrame(*d, tool_body);
+  for (int i = 0; i < m->nq; ++i) d->qpos[i] = keep[i];
+  mj_kinematics(m, d);
+  // The rail in the tool's frame, then turned there as the turn about the
+  // axis turns it at the release.
+  const Frame tool = BodyFrame(*d, tool_body);
+  const Frame rail = BodyFrame(*d, rail_body);
+  const Eigen::Matrix3d turn = Eigen::AngleAxisd(options.rail_round, axis).toRotationMatrix();
+  const Eigen::Vector3d rail_p_release = at_release.p + at_release.r * (tool.r.transpose() * (rail.p - tool.p));
+  const Eigen::Matrix3d rail_r_release = at_release.r * tool.r.transpose() * rail.r;
+  const Eigen::Vector3d p1 = designed.p + turn * (rail_p_release - designed.p) + axis * options.rail_along_m;
+  const Eigen::Matrix3d r1 = turn * rail_r_release;
+  rail_turned = true;
+  turn_from.p = designed.p;
+  turn_from.r = Eigen::Matrix3d::Identity();
+  turn_to.p = designed.p + axis * options.rail_along_m;
+  turn_to.r = turn;
+  const Eigen::Vector3d p_now = tool.p + tool.r * (at_release.r.transpose() * (p1 - at_release.p));
+  const Eigen::Quaterniond q_now(Eigen::Matrix3d(tool.r * at_release.r.transpose() * r1));
+  const int q = m->jnt_qposadr[m->body_jntadr[rail_body]];
+  for (int i = 0; i < 3; ++i) d->qpos[q + i] = p_now[i];
+  d->qpos[q + 3] = q_now.w();
+  d->qpos[q + 4] = q_now.x();
+  d->qpos[q + 5] = q_now.y();
+  d->qpos[q + 6] = q_now.z();
+  mj_forward(m, d);
+  run_internal::WeldWhereItIs(m, d, rail_body, tool_body, work_site, rail_weld);
+}
+
 namespace run_internal {
 
 void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
@@ -252,6 +302,7 @@ bool PhysicsRun::Impl::StepOnce() {
     // is put at the gripper as the plan holds it and welded there, before
     // the tick after which the plan holds it.
     PlaceAndWeld(model.get(), data.get(), rail_body, held_rail_body, tool_body, work_site, rail_weld);
+    TurnHeldRail();
     gripped = true;
   }
   if (in_steps && pair.tool != nullptr && !TickPair(t)) return false;
@@ -270,7 +321,25 @@ bool PhysicsRun::Impl::StepOnce() {
     }
   }
   if (in_steps && gripped && !released && t >= release_t) {
-    if (rail_mode) {
+    if (rail_mode && options.strap_holds_rail) {
+      // The strap's clamp (task 428): the rail's weld moved from the
+      // gripper to the world, where the rail is as the gripper lets go.
+      mjModel* m = model.get();
+      mj_kinematics(m, data.get());
+      const Frame f = BodyFrame(*data, rail_body);
+      const Eigen::Quaterniond rel(f.r);
+      mjtNum* e = m->eq_data + mjNEQDATA * rail_weld;
+      m->eq_obj1id[rail_weld] = 0;
+      for (int i = 0; i < 3; ++i) {
+        e[i] = 0.0;
+        e[3 + i] = f.p[i];
+      }
+      e[6] = rel.w();
+      e[7] = rel.x();
+      e[8] = rel.y();
+      e[9] = rel.z();
+      mj_forward(m, data.get());
+    } else if (rail_mode) {
       data->eq_active[rail_weld] = 0;
     } else if (pair.tool != nullptr) {
       ReleasePair();
@@ -663,6 +732,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     if (!rail_take) {
       PlaceAndWeld(m, r.data.get(), r.rail_body, r.held_rail_body, r.tool_body, r.work_site,
                    r.rail_weld);
+      r.TurnHeldRail();
     }
   }
   r.follower = std::make_unique<ArmFollower>(*r.follower_arm);

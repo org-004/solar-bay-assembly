@@ -120,6 +120,19 @@ std::string ZeroFigure(const FaultCount& c) {
 
 }  // namespace
 
+namespace {
+
+// The faults whose largest term is a tube hole's row (task 428), by kind.
+std::map<std::string, int> HoleScatter(const FaultCount& c) {
+  std::map<std::string, int> out;
+  for (const Fault& f : c.faults) {
+    if (f.cause.rfind("tube_hole_", 0) == 0 || f.cause.rfind("tube_roll_held", 0) == 0) ++out[f.kind];
+  }
+  return out;
+}
+
+}  // namespace
+
 std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   using J = nlohmann::ordered_json;
   const Totals t = TotalsOf(c);
@@ -146,7 +159,15 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
     for (const auto& [id, v] : c.fixed) fixed[id] = Round(v);
     j["fixed"] = fixed;
   }
+  {
+    J holes = J::object();
+    for (const auto& [kind, n] : HoleScatter(c)) holes[kind] = n;
+    j["hole_scatter_faults"] = holes;
+  }
   j["tables_sha256"] = c.tables_sha256;
+  j["rail_hold"] = RailHoldName(c.hold.policy);
+  j["tab_mm"] = Round(c.hold.tab_mm);
+  j["rail_hold_keep_mm"] = Round(c.hold.keep_mm);
   j["slots"] = c.slots;
   j["joint_capture_mm"] = Round(c.joint_capture_mm);
   j["reuse"] = c.reuse;
@@ -268,6 +289,9 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
   if (c.reuse > 1) s += Fmt("; each bay's physics serving %d bays of draws", c.reuse);
   s += Fmt("), seed %d%s; the rail's slots %s, the joint takes +/-%.2f mm\n", c.seed,
            c.zero ? ", every spread 0" : "", c.slots.c_str(), c.joint_capture_mm);
+  s += Fmt("rail station: %s (task 428), tab %.1f mm (play +/-%.3f across, +/-%.3f along), keeps %.2f mm\n",
+           RailHoldName(c.hold.policy).c_str(), c.hold.tab_mm, c.hold.PlayAcrossMm(), c.hold.PlayAlongMm(),
+           c.hold.keep_mm);
   s += Fmt("modules run %d, faults %d, faults per 1,000 modules %.1f%s\n", c.modules, t.faults,
            1000.0 * t.faults / std::max(1, c.modules),
            t.faults == 0 ? (" (" + ZeroFigure(c) + ")").c_str() : "");
@@ -291,6 +315,18 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
     const FaultKindRow* row = tables.Kind(kind);
     s += Fmt("  %-18s %5d  %8.1f per 1,000  %s\n", kind.c_str(), n, 1000.0 * n / std::max(1, c.modules),
              row != nullptr ? row->outcome.c_str() : "");
+  }
+  {
+    // Task 428: the faults a tube's hole scatter shows, by kind, and how
+    // many of them a tube hole row is the largest term of.
+    const std::map<std::string, int> holes = HoleScatter(c);
+    s += "\ntube hole scatter (task 428): faults of its kinds, and those whose largest term is a hole's\n";
+    for (const char* kind : {"pins_across", "joint_closed", "rail_roll", "rail_tab_unseated"}) {
+      const auto all = c.by_kind.find(kind);
+      const auto by = holes.find(kind);
+      s += Fmt("  %-18s %5d  by a hole %5d\n", kind, all == c.by_kind.end() ? 0 : all->second,
+               by == holes.end() ? 0 : by->second);
+    }
   }
   if (!c.margins.empty()) {
     s += "\nmargins (each check's least room over the count; below 0 a fault)\n";
