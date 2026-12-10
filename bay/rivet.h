@@ -21,6 +21,12 @@ inline constexpr double kModuleJointAlongTube =
     (kRailSlotAlongTube - kRivetBodyDiameter) / 2.0 +
     (kModuleSlotAlongTube - kRivetBodyDiameter) / 2.0;
 
+// The same across the tube (task 438), the rail's slot 7.1 and the module's
+// 10 x 7 slot 10 across: (7.1 - 6.6) / 2 + (10 - 6.6) / 2 = 1.95 mm.
+inline constexpr double kModuleJointAcrossTube =
+    (kRailSlotAcrossTube - kRivetBodyDiameter) / 2.0 +
+    (kModuleSlotAcrossTube - kRivetBodyDiameter) / 2.0;
+
 }  // namespace cell::bay
 
 #endif  // BAY_RIVET_H_
