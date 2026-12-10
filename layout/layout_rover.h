@@ -31,7 +31,11 @@
 // body width_m x length_m x height_m from the ground; at each grip a mast
 // from the body's top to a cradle under the tube (a saddle grip_length_m
 // long and two cheeks beside the tube, as the holder stands of the
-// two-rack layouts). Its figures give the holder the layout is checked
+// two-rack layouts); and four wheels at the corners (task 436), each a box
+// tyre_width_m across and tyre_diameter_m along and high, wheelbase_m /
+// 2 along and wheel_track_m / 2 across from the body's centre: read from
+// the envelope (BodyWheelFigures), they stand beyond the body's ends and
+// above its top. Its figures give the holder the layout is checked
 // with (LayoutFromRover): the grips, angle pin, resists_nm and
 // holds_within_deg are the rover's; clamp_s is align_s (the rover settles
 // and locks the roll at its place); release_s is 0 (the rover keeps the
