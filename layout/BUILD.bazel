@@ -168,9 +168,11 @@ cc_library(
 # Every layout loads; the chosen one's model agrees with its file and
 # nothing in it overlaps.
 #   bazel test --config=opt //layout:layout_model_test --test_output=all
+# Medium since task 430: EveryModelCompiles loads every layout (54 s of 60 under a
+# loaded check.sh with line Q's two files added).
 cc_test(
     name = "layout_model_test",
-    size = "small",
+    size = "medium",
     srcs = ["layout_model_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
