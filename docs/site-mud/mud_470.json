@@ -1,0 +1,842 @@
+{
+ "main": {
+  "kpi": 843,
+  "chain": {
+   "mid": {
+    "threshold": 0.293,
+    "loss": 0.383,
+    "H": 9.11
+   },
+   "low": {
+    "threshold": 0.313,
+    "loss": 0.2906,
+    "H": 10.474
+   },
+   "high": {
+    "threshold": 0.271,
+    "loss": 0.4735,
+    "H": 7.774
+   }
+  }
+ },
+ "R1": {
+  "passes_median": 20.0,
+  "laden": 10.0,
+  "empty": 10.0,
+  "range": [
+   10,
+   20
+  ],
+  "span_h": 1.4837445833333227,
+  "bays_a_row": [
+   10,
+   10
+  ],
+  "pitch": 6.0759999999997945,
+  "mi": 111.23465754778984,
+  "vci1": 33.3859868106472,
+  "vci50": 75.70053452669659,
+  "cases": [
+   {
+    "relation": "log-linear in passes (ours, central)",
+    "n": 20,
+    "vci": 65.8,
+    "mc": 24.7,
+    "chain": {
+     "mid": {
+      "threshold": 0.303,
+      "loss": 0.3359,
+      "H": 9.805
+     },
+     "low": {
+      "threshold": 0.323,
+      "loss": 0.2464,
+      "H": 11.127
+     },
+     "high": {
+      "threshold": 0.283,
+      "loss": 0.4265,
+      "H": 8.467
+     }
+    },
+    "kpi": {
+     "low": 1026,
+     "mid": 906,
+     "high": 784
+    }
+   },
+   {
+    "relation": "log-linear in passes (ours, central)",
+    "n": 10,
+    "vci": 58.3,
+    "mc": 25.56,
+    "chain": {
+     "mid": {
+      "threshold": 0.313,
+      "loss": 0.2906,
+      "H": 10.474
+     },
+     "low": {
+      "threshold": 0.333,
+      "loss": 0.2062,
+      "H": 11.721
+     },
+     "high": {
+      "threshold": 0.293,
+      "loss": 0.383,
+      "H": 9.11
+     }
+    },
+    "kpi": {
+     "low": 1078,
+     "mid": 966,
+     "high": 843
+    }
+   },
+   {
+    "relation": "linear in passes (ours, low-loss bound)",
+    "n": 20,
+    "vci": 49.8,
+    "mc": 26.72,
+    "chain": {
+     "mid": {
+      "threshold": 0.326,
+      "loss": 0.2342,
+      "H": 11.308
+     },
+     "low": {
+      "threshold": 0.347,
+      "loss": 0.1568,
+      "H": 12.45
+     },
+     "high": {
+      "threshold": 0.305,
+      "loss": 0.3274,
+      "H": 9.931
+     }
+    },
+    "kpi": {
+     "low": 1144,
+     "mid": 1042,
+     "high": 918
+    }
+   },
+   {
+    "relation": "linear in passes (ours, low-loss bound)",
+    "n": 10,
+    "vci": 41.2,
+    "mc": 28.21,
+    "chain": {
+     "mid": {
+      "threshold": 0.343,
+      "loss": 0.1699,
+      "H": 12.257
+     },
+     "low": {
+      "threshold": 0.364,
+      "loss": 0.1006,
+      "H": 13.28
+     },
+     "high": {
+      "threshold": 0.321,
+      "loss": 0.2548,
+      "H": 11.003
+     }
+    },
+    "kpi": {
+     "low": 1218,
+     "mid": 1126,
+     "high": 1014
+    }
+   },
+   {
+    "relation": "VCI50 (main, 469)",
+    "n": 50,
+    "vci": 75.7,
+    "mc": 23.73,
+    "chain": {
+     "mid": {
+      "threshold": 0.293,
+      "loss": 0.383,
+      "H": 9.11
+     },
+     "low": {
+      "threshold": 0.313,
+      "loss": 0.2906,
+      "H": 10.474
+     },
+     "high": {
+      "threshold": 0.271,
+      "loss": 0.4735,
+      "H": 7.774
+     }
+    },
+    "kpi": {
+     "low": 966,
+     "mid": 843,
+     "high": 722
+    }
+   }
+  ]
+ },
+ "R2": [
+  {
+   "lever": "tracks, 4 rubber track units 0.30 x 0.90 m",
+   "mi": 36.4,
+   "vci1": 13.4,
+   "vci50": 32.0,
+   "vci": 27.7,
+   "chain": {
+    "mid": {
+     "threshold": 0.382,
+     "loss": 0.0511,
+     "H": 14.01
+    },
+    "low": {
+     "threshold": 0.397,
+     "loss": 0.0239,
+     "H": 14.412
+    },
+    "high": {
+     "threshold": 0.363,
+     "loss": 0.1034,
+     "H": 13.239
+    }
+   },
+   "kpi": {
+    "low": 1319,
+    "mid": 1283,
+    "high": 1215
+   },
+   "mass_counted": 2657.5,
+   "gate_margin": -57.5,
+   "body": 1.41,
+   "aisle_margin": 1.73,
+   "cost": "body 1.41 m; 4 trucks; +200 kg (ours)"
+  },
+  {
+   "lever": "wider tyres, 300 mm section (OD kept)",
+   "mi": 53.5,
+   "vci1": 21.5,
+   "vci50": 49.5,
+   "vci": 42.9,
+   "chain": {
+    "mid": {
+     "threshold": 0.339,
+     "loss": 0.1841,
+     "H": 12.047
+    },
+    "low": {
+     "threshold": 0.36,
+     "loss": 0.1133,
+     "H": 13.092
+    },
+    "high": {
+     "threshold": 0.317,
+     "loss": 0.273,
+     "H": 10.734
+    }
+   },
+   "kpi": {
+    "low": 1202,
+    "mid": 1107,
+    "high": 989
+   },
+   "mass_counted": 2497.5,
+   "gate_margin": 102.5,
+   "body": 1.41,
+   "aisle_margin": 1.73,
+   "cost": "body 1.41 m; 4 trucks; +40 kg (ours)"
+  },
+  {
+   "lever": "wider tyres, 250 mm section (OD kept)",
+   "mi": 69.9,
+   "vci1": 24.9,
+   "vci50": 56.9,
+   "vci": 49.4,
+   "chain": {
+    "mid": {
+     "threshold": 0.326,
+     "loss": 0.2342,
+     "H": 11.308
+    },
+    "low": {
+     "threshold": 0.348,
+     "loss": 0.1533,
+     "H": 12.501
+    },
+    "high": {
+     "threshold": 0.306,
+     "loss": 0.3231,
+     "H": 9.995
+    }
+   },
+   "kpi": {
+    "low": 1148,
+    "mid": 1042,
+    "high": 923
+   },
+   "mass_counted": 2481.5,
+   "gate_margin": 118.5,
+   "body": 1.36,
+   "aisle_margin": 1.73,
+   "cost": "body 1.36 m > 1.29: ten rovers no longer two abreast on 2 trucks (run 328: 4 trucks); +24 kg (ours)"
+  },
+  {
+   "lever": "lower tyre pressure, deflection 0.203 -> 0.35 (ours: a farm IF/VF tyre's low-pressure deflection)",
+   "mi": null,
+   "vci1": null,
+   "vci50": null,
+   "vci": 50.1,
+   "chain": {
+    "mid": {
+     "threshold": 0.325,
+     "loss": 0.2382,
+     "H": 11.249
+    },
+    "low": {
+     "threshold": 0.347,
+     "loss": 0.1568,
+     "H": 12.45
+    },
+    "high": {
+     "threshold": 0.305,
+     "loss": 0.3274,
+     "H": 9.931
+    }
+   },
+   "kpi": {
+    "low": 1144,
+    "mid": 1036,
+    "high": 918
+   },
+   "mass_counted": 2457.5,
+   "gate_margin": 142.5,
+   "body": 1.29,
+   "aisle_margin": 1.73,
+   "cost": "AF302 rated 720 kg at 2.0 bar vs 732 kg needed on a 15 % grade: a larger tyre (wider or taller) to carry it"
+  },
+  {
+   "lever": "six wheels (3 axles, all driven)",
+   "mi": 77.1,
+   "vci1": 26.4,
+   "vci50": 60.2,
+   "vci": 52.3,
+   "chain": {
+    "mid": {
+     "threshold": 0.322,
+     "loss": 0.2505,
+     "H": 11.066
+    },
+    "low": {
+     "threshold": 0.343,
+     "loss": 0.1699,
+     "H": 12.257
+    },
+    "high": {
+     "threshold": 0.302,
+     "loss": 0.3412,
+     "H": 9.727
+    }
+   },
+   "kpi": {
+    "low": 1126,
+    "mid": 1020,
+    "high": 899
+   },
+   "mass_counted": 2659.0,
+   "gate_margin": -59.0,
+   "body": 1.29,
+   "aisle_margin": 1.73,
+   "cost": "+202 kg (2 driven, sprung corners: drive, strut, wheel, the envelope's per-corner masses)"
+  },
+  {
+   "lever": "tracks, 4 rubber track units 0.18 x 0.90 m",
+   "mi": 99.2,
+   "vci1": 26.5,
+   "vci50": 60.7,
+   "vci": 52.7,
+   "chain": {
+    "mid": {
+     "threshold": 0.321,
+     "loss": 0.2548,
+     "H": 11.003
+    },
+    "low": {
+     "threshold": 0.342,
+     "loss": 0.1734,
+     "H": 12.204
+    },
+    "high": {
+     "threshold": 0.301,
+     "loss": 0.3462,
+     "H": 9.654
+    }
+   },
+   "kpi": {
+    "low": 1122,
+    "mid": 1014,
+    "high": 893
+   },
+   "mass_counted": 2597.5,
+   "gate_margin": 2.5,
+   "body": 1.29,
+   "aisle_margin": 1.73,
+   "cost": "+140 kg (4 x 35 kg over the wheel, ours); unit length 0.90 m within the 4.60 m wheelbase"
+  },
+  {
+   "lever": "larger diameter, 1.00 m (body +0.136 m)",
+   "mi": 83.1,
+   "vci1": 27.7,
+   "vci50": 62.9,
+   "vci": 54.7,
+   "chain": {
+    "mid": {
+     "threshold": 0.318,
+     "loss": 0.2689,
+     "H": 10.795
+    },
+    "low": {
+     "threshold": 0.338,
+     "loss": 0.1877,
+     "H": 11.994
+    },
+    "high": {
+     "threshold": 0.298,
+     "loss": 0.3592,
+     "H": 9.461
+    }
+   },
+   "kpi": {
+    "low": 1103,
+    "mid": 995,
+    "high": 875
+   },
+   "mass_counted": 2537.5,
+   "gate_margin": 62.5,
+   "body": 1.29,
+   "aisle_margin": 1.73,
+   "cost": "tube axis min 1.048 m; +80 kg; drive torque +37 % (ours)"
+  },
+  {
+   "lever": "lower tyre pressure, deflection 0.203 -> 0.28 (the envelope's soil-inflation point (run 370))",
+   "mi": null,
+   "vci1": null,
+   "vci50": null,
+   "vci": 56.0,
+   "chain": {
+    "mid": {
+     "threshold": 0.316,
+     "loss": 0.2773,
+     "H": 10.67
+    },
+    "low": {
+     "threshold": 0.337,
+     "loss": 0.1917,
+     "H": 11.935
+    },
+    "high": {
+     "threshold": 0.296,
+     "loss": 0.3684,
+     "H": 9.325
+    }
+   },
+   "kpi": {
+    "low": 1097,
+    "mid": 983,
+    "high": 862
+   },
+   "mass_counted": 2457.5,
+   "gate_margin": 142.5,
+   "body": 1.29,
+   "aisle_margin": 1.73,
+   "cost": "AF302 rated 720 kg at 2.0 bar vs 732 kg needed on a 15 % grade: a larger tyre (wider or taller) to carry it"
+  },
+  {
+   "lever": "larger diameter, 0.90 m (body +0.086 m)",
+   "mi": 91.4,
+   "vci1": 29.4,
+   "vci50": 66.7,
+   "vci": 58.0,
+   "chain": {
+    "mid": {
+     "threshold": 0.313,
+     "loss": 0.2906,
+     "H": 10.474
+    },
+    "low": {
+     "threshold": 0.334,
+     "loss": 0.2026,
+     "H": 11.773
+    },
+    "high": {
+     "threshold": 0.293,
+     "loss": 0.383,
+     "H": 9.11
+    }
+   },
+   "kpi": {
+    "low": 1083,
+    "mid": 966,
+    "high": 843
+   },
+   "mass_counted": 2505.5,
+   "gate_margin": 94.5,
+   "body": 1.29,
+   "aisle_margin": 1.73,
+   "cost": "cradle and tube axis +0.086 m (tube_axis_height_min 0.912 -> 0.998 vs pile tops 1.21); +48 kg; drive torque +24 % (ours)"
+  },
+  {
+   "lever": "today: 4 x 180/90-16 AF302, 2.2 bar",
+   "mi": 111.2,
+   "vci1": 33.4,
+   "vci50": 75.7,
+   "vci": 65.8,
+   "chain": {
+    "mid": {
+     "threshold": 0.303,
+     "loss": 0.3359,
+     "H": 9.805
+    },
+    "low": {
+     "threshold": 0.323,
+     "loss": 0.2464,
+     "H": 11.127
+    },
+    "high": {
+     "threshold": 0.283,
+     "loss": 0.4265,
+     "H": 8.467
+    }
+   },
+   "kpi": {
+    "low": 1026,
+    "mid": 906,
+    "high": 784
+   },
+   "mass_counted": 2457.5,
+   "gate_margin": 142.5,
+   "body": 1.29,
+   "aisle_margin": 1.73,
+   "cost": "none"
+  },
+  {
+   "lever": "lighter 8-module bay (every bay)",
+   "mi": 109.3,
+   "vci1": 33.0,
+   "vci50": 74.8,
+   "vci": 65.0,
+   "chain": {
+    "mid": {
+     "threshold": 0.305,
+     "loss": 0.3274,
+     "H": 9.931
+    },
+    "low": {
+     "threshold": 0.324,
+     "loss": 0.2424,
+     "H": 11.186
+    },
+    "high": {
+     "threshold": 0.284,
+     "loss": 0.4223,
+     "H": 8.53
+    }
+   },
+   "kpi": {
+    "low": 970,
+    "mid": 865,
+    "high": 744
+   },
+   "mass_counted": 2457.5,
+   "gate_margin": 142.5,
+   "body": 1.29,
+   "aisle_margin": 1.73,
+   "cost": "none to the rover; 365.3 kg bay; modules a day x 8 / 8.49 (the record's modules a rover-set bay)"
+  }
+ ],
+ "R3": {
+  "fleet_alone": 1402.1171509168585,
+  "c_rate": 149.97678295352856,
+  "f_rate": 249.4484218487278,
+  "cell_day": 1366.288492706645,
+  "bays_per_cellday": 178.50063594821765,
+  "area_bay": 62.959312000000004,
+  "spells": [
+   {
+    "days": "1-1",
+    "spells": 31,
+    "mud_days": 31,
+    "share": 0.023
+   },
+   {
+    "days": "2-2",
+    "spells": 35,
+    "mud_days": 70,
+    "share": 0.053
+   },
+   {
+    "days": "3-5",
+    "spells": 34,
+    "mud_days": 127,
+    "share": 0.096
+   },
+   {
+    "days": "6-10",
+    "spells": 22,
+    "mud_days": 167,
+    "share": 0.127
+   },
+   {
+    "days": "11-20",
+    "spells": 11,
+    "mud_days": 147,
+    "share": 0.111
+   },
+   {
+    "days": "21-50",
+    "spells": 7,
+    "mud_days": 197,
+    "share": 0.149
+   },
+   {
+    "days": ">50",
+    "spells": 5,
+    "mud_days": 581,
+    "share": 0.44
+   }
+  ],
+  "n_spells": 145,
+  "longest": 209,
+  "median": 3,
+  "stocks": [
+   {
+    "stock_cell_days": 0.5,
+    "bays": 89,
+    "ha": 0.56,
+    "low": {
+     "ratio": 1.0322,
+     "kpi": 997
+    },
+    "mid": {
+     "ratio": 1.0347,
+     "kpi": 872
+    },
+    "high": {
+     "ratio": 1.0327,
+     "kpi": 746
+    },
+    "days_saved": 6.9,
+    "earned_usd": 85567,
+    "gravel_usd": 44657
+   },
+   {
+    "stock_cell_days": 1,
+    "bays": 179,
+    "ha": 1.12,
+    "low": {
+     "ratio": 1.0573,
+     "kpi": 1021
+    },
+    "mid": {
+     "ratio": 1.062,
+     "kpi": 895
+    },
+    "high": {
+     "ratio": 1.0596,
+     "kpi": 765
+    },
+    "days_saved": 12.1,
+    "earned_usd": 149488,
+    "gravel_usd": 89314
+   },
+   {
+    "stock_cell_days": 2,
+    "bays": 357,
+    "ha": 2.25,
+    "low": {
+     "ratio": 1.0915,
+     "kpi": 1054
+    },
+    "mid": {
+     "ratio": 1.102,
+     "kpi": 929
+    },
+    "high": {
+     "ratio": 1.1032,
+     "kpi": 797
+    },
+    "days_saved": 19.2,
+    "earned_usd": 238182,
+    "gravel_usd": 178628
+   },
+   {
+    "stock_cell_days": 5,
+    "bays": 893,
+    "ha": 5.62,
+    "low": {
+     "ratio": 1.1405,
+     "kpi": 1102
+    },
+    "mid": {
+     "ratio": 1.1646,
+     "kpi": 982
+    },
+    "high": {
+     "ratio": 1.1724,
+     "kpi": 846
+    },
+    "days_saved": 29.4,
+    "earned_usd": 364192,
+    "gravel_usd": 446569
+   }
+  ],
+  "with_R1_1day": {
+   "low": 1080,
+   "mid": 961,
+   "high": 832
+  }
+ },
+ "R5": [
+  {
+   "lever": "R2 tracks, 4 rubber track units 0.30 x 0.90 m (at R1 n 20)",
+   "owner": "rover cell (C13)",
+   "low": 1319,
+   "mid": 1283,
+   "high": 1215
+  },
+  {
+   "lever": "R1 linear in passes (ours, low-loss bound), n 10",
+   "owner": "site (a reading of the ground; no machine changes)",
+   "low": 1218,
+   "mid": 1126,
+   "high": 1014
+  },
+  {
+   "lever": "R2 wider tyres, 300 mm section (OD kept) (at R1 n 20)",
+   "owner": "rover cell (C13)",
+   "low": 1202,
+   "mid": 1107,
+   "high": 989
+  },
+  {
+   "lever": "R1 linear in passes (ours, low-loss bound), n 20",
+   "owner": "site (a reading of the ground; no machine changes)",
+   "low": 1144,
+   "mid": 1042,
+   "high": 918
+  },
+  {
+   "lever": "R2 wider tyres, 250 mm section (OD kept) (at R1 n 20)",
+   "owner": "rover cell (C13)",
+   "low": 1148,
+   "mid": 1042,
+   "high": 923
+  },
+  {
+   "lever": "R2 lower tyre pressure, deflection 0.203 -> 0.35 (ours: a farm IF/VF tyre's low-pressure deflection) (at R1 n 20)",
+   "owner": "rover cell (C13)",
+   "low": 1144,
+   "mid": 1036,
+   "high": 918
+  },
+  {
+   "lever": "R2 six wheels (3 axles, all driven) (at R1 n 20)",
+   "owner": "rover cell (C13)",
+   "low": 1126,
+   "mid": 1020,
+   "high": 899
+  },
+  {
+   "lever": "R2 tracks, 4 rubber track units 0.18 x 0.90 m (at R1 n 20)",
+   "owner": "rover cell (C13)",
+   "low": 1122,
+   "mid": 1014,
+   "high": 893
+  },
+  {
+   "lever": "R2 larger diameter, 1.00 m (body +0.136 m) (at R1 n 20)",
+   "owner": "rover cell (C13)",
+   "low": 1103,
+   "mid": 995,
+   "high": 875
+  },
+  {
+   "lever": "R2 lower tyre pressure, deflection 0.203 -> 0.28 (the envelope's soil-inflation point (run 370)) (at R1 n 20)",
+   "owner": "rover cell (C13)",
+   "low": 1097,
+   "mid": 983,
+   "high": 862
+  },
+  {
+   "lever": "R3 stock 5 cell-days (5.62 ha)",
+   "owner": "site (stands: rover cell's)",
+   "low": 1102,
+   "mid": 982,
+   "high": 846
+  },
+  {
+   "lever": "R1 log-linear in passes (ours, central), n 10",
+   "owner": "site (a reading of the ground; no machine changes)",
+   "low": 1078,
+   "mid": 966,
+   "high": 843
+  },
+  {
+   "lever": "R2 larger diameter, 0.90 m (body +0.086 m) (at R1 n 20)",
+   "owner": "rover cell (C13)",
+   "low": 1083,
+   "mid": 966,
+   "high": 843
+  },
+  {
+   "lever": "R1 central + R3 stock 1 cell-day",
+   "owner": "site",
+   "low": 1080,
+   "mid": 961,
+   "high": 832
+  },
+  {
+   "lever": "R3 stock 2 cell-days (2.25 ha)",
+   "owner": "site (stands: rover cell's)",
+   "low": 1054,
+   "mid": 929,
+   "high": 797
+  },
+  {
+   "lever": "R1 log-linear in passes (ours, central), n 20",
+   "owner": "site (a reading of the ground; no machine changes)",
+   "low": 1026,
+   "mid": 906,
+   "high": 784
+  },
+  {
+   "lever": "R3 stock 1 cell-days (1.12 ha)",
+   "owner": "site (stands: rover cell's)",
+   "low": 1021,
+   "mid": 895,
+   "high": 765
+  },
+  {
+   "lever": "R3 stock 0.5 cell-days (0.56 ha)",
+   "owner": "site (stands: rover cell's)",
+   "low": 997,
+   "mid": 872,
+   "high": 746
+  },
+  {
+   "lever": "R2 lighter 8-module bay (every bay) (at R1 n 20)",
+   "owner": "rover cell and site (C13)",
+   "low": 970,
+   "mid": 865,
+   "high": 744
+  },
+  {
+   "lever": "main today (VCI50, 0.293)",
+   "owner": "site",
+   "low": 966,
+   "mid": 843,
+   "high": 722
+  }
+ ]
+}

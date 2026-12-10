@@ -1,0 +1,78 @@
+
+0. main at 467's commit
+=======================
+site_run.py (no flag): 843 modules a day; mud_days 0.383, hours after weather 9.11
+chain at laden VCI50 75.7 psi: threshold 0.293 loss 38.30 % H 9.11 -> 843 a day (check: main's figure)
+
+R1. Passes on an aisle (main's record) and the vehicle cone index at that count
+===============================================================================
+record: 2288 rows, bays a row 10-10 (median 10); 2310 aisles driven, row pitch 6.08 m. A laden rover enters by the aisle on one side of its row and leaves empty by the other, so an aisle carries one row's laden trips and its neighbour's empty ones.
+passes at an aisle's most-driven point (its corridor end): median 20 (laden 10 + empty 10), range 10-20; 90th percentile 20; mean along the aisle 10.1
+all of an aisle's passes come within a median 1.48 working hours (one row built): the same wet spell
+laden 9-module rover: MI 111.2; VCI1 33.4 psi (ANAMOB fig. A1, wheeled); VCI50 75.7 (TM 3-240 18th Supp. table A1, 469's and main's) / 75.3 (ANAMOB fig. A1 curve)
+  log-linear in passes (ours, central)       n 20: VCI  65.8 psi (0.454 MPa) -> MC 24.7 % -> threshold 0.303 loss 33.59 % (low 24.64, high 42.65) -> 906 a day (1026-784)
+  log-linear in passes (ours, central)       n 10: VCI  58.3 psi (0.402 MPa) -> MC 25.6 % -> threshold 0.313 loss 29.06 % (low 20.62, high 38.30) -> 966 a day (1078-843)
+  linear in passes (ours, low-loss bound)    n 20: VCI  49.8 psi (0.343 MPa) -> MC 26.7 % -> threshold 0.326 loss 23.42 % (low 15.68, high 32.74) -> 1042 a day (1144-918)
+  linear in passes (ours, low-loss bound)    n 10: VCI  41.2 psi (0.284 MPa) -> MC 28.2 % -> threshold 0.343 loss 16.99 % (low 10.06, high 25.48) -> 1126 a day (1218-1014)
+  VCI50 (main, 469)                          n 50: VCI  75.7 psi (0.522 MPa) -> MC 23.7 % -> threshold 0.293 loss 38.30 % (low 29.06, high 47.35) -> 843 a day (966-722)
+VCI50 overstates: at n 20 the central relation gives 906 a day against main's 843 (+63, loss 38.30 -> 33.59 % of hours worked)
+Holds only if the corridors and roads the rovers drive between aisles are all-weather (Bomen's internal tracks, S1, ours to read the model's 20 m corridors as them): they carry far over 50 passes, where VCI50 applies.
+
+R2. Running gear at R1's count (n 20, central relation); mass and width against interfaces/
+===========================================================================================
+lever                                                                  MI  VCI1 VCI50 VCI_n    thr loss %  a day  low-high    mass   gate body m  cost
+tracks, 4 rubber track units 0.30 x 0.90 m                           36.4  13.4  32.0  27.7  0.382   5.11   1283 1319-1215  2657.5  -57.5   1.41  body 1.41 m; 4 trucks; +200 kg (ours)
+wider tyres, 300 mm section (OD kept)                                53.5  21.5  49.5  42.9  0.339  18.41   1107 1202-989   2497.5 +102.5   1.41  body 1.41 m; 4 trucks; +40 kg (ours)
+wider tyres, 250 mm section (OD kept)                                69.9  24.9  56.9  49.4  0.326  23.42   1042 1148-923   2481.5 +118.5   1.36  body 1.36 m > 1.29: ten rovers no longer two abreast on 2 trucks (run 328: 4 trucks); +24 kg (ours)
+lower tyre pressure, deflection 0.203 -> 0.35 (ours: a farm IF/VF     0.0   0.0   0.0  50.1  0.325  23.82   1036 1144-918   2457.5 +142.5   1.29  AF302 rated 720 kg at 2.0 bar vs 732 kg needed on a 15 % grade: a larger tyre (wider or taller) to carry it
+six wheels (3 axles, all driven)                                     77.1  26.4  60.2  52.3  0.322  25.05   1020 1126-899   2659.0  -59.0   1.29  +202 kg (2 driven, sprung corners: drive, strut, wheel, the envelope's per-corner masses)
+tracks, 4 rubber track units 0.18 x 0.90 m                           99.2  26.5  60.7  52.7  0.321  25.48   1014 1122-893   2597.5   +2.5   1.29  +140 kg (4 x 35 kg over the wheel, ours); unit length 0.90 m within the 4.60 m wheelbase
+larger diameter, 1.00 m (body +0.136 m)                              83.1  27.7  62.9  54.7  0.318  26.89    995 1103-875   2537.5  +62.5   1.29  tube axis min 1.048 m; +80 kg; drive torque +37 % (ours)
+lower tyre pressure, deflection 0.203 -> 0.28 (the envelope's soil    0.0   0.0   0.0  56.0  0.316  27.73    983 1097-862   2457.5 +142.5   1.29  AF302 rated 720 kg at 2.0 bar vs 732 kg needed on a 15 % grade: a larger tyre (wider or taller) to carry it
+larger diameter, 0.90 m (body +0.086 m)                              91.4  29.4  66.7  58.0  0.313  29.06    966 1083-843   2505.5  +94.5   1.29  cradle and tube axis +0.086 m (tube_axis_height_min 0.912 -> 0.998 vs pile tops 1.21); +48 kg; drive torque +24 % (ours)
+today: 4 x 180/90-16 AF302, 2.2 bar                                 111.2  33.4  75.7  65.8  0.303  33.59    906 1026-784   2457.5 +142.5   1.29  none
+lighter 8-module bay (every bay)                                    109.3  33.0  74.8  65.0  0.305  32.74    865  970-744   2457.5 +142.5   1.29  none to the rover; 365.3 kg bay; modules a day x 8 / 8.49 (the record's modules a rover-set bay)
+MI of tracks (ANAMOB table A1): contact pressure on 4 units, track factor = width in / 100, bogie factor on 16 road wheels with 72 mm pitch shoes (ours), grousers < 1.5 in, clearance 0.20 m; the aisle is 3.33 m (rover.md), the swept width at full lock 1.60 m (run 140) binds before any body here
+
+R3. A stock of bays, re-weighed at main's threshold (hourly record 2015-2024)
+=============================================================================
+main: 843 a day over 5.62 h worked = 150.0 rover-set modules a worked hour; the fleet alone (site_cell_window: a cell that never keeps a rover waiting) 1402 a day = 249.4 an hour; slack 99.5 an hour
+one cell-day (ours: the cell's rate over the 9.11 h a day after the weather) = 1366 rover-set modules = 179 bays; a bay on its stand 63.0 m2 (site_cell_window's stand density, task 389, STAND_M ours)
+wet spells at 0.293 (a working day is mud when over half its hours not stopped by the weather are; 3486 working days, 1320 mud days = 37.9 %, 145 spells, median 3 d, longest 209 d):
+     1-1 working days:   31 spells,    31 mud days (  2.3 % of mud days)
+     2-2 working days:   35 spells,    70 mud days (  5.3 % of mud days)
+     3-5 working days:   34 spells,   127 mud days (  9.6 % of mud days)
+    6-10 working days:   22 spells,   167 mud days ( 12.7 % of mud days)
+   11-20 working days:   11 spells,   147 mud days ( 11.1 % of mud days)
+   21-50 working days:    7 spells,   197 mud days ( 14.9 % of mud days)
+     >50 working days:    5 spells,   581 mud days ( 44.0 % of mud days)
+463's prices, per module stocked US$65.4 (US$84k / 1,285); per site-day saved US$12.4k (US$62k / the 5.01 days 417's +49 a day saved at 1,285)
+  stock 0.5 cell-days =   89 bays,  0.56 ha: 872 a day (997-746; x1.035), site 6.9 days sooner, earned US$86k against new gravel US$45k
+  stock   1 cell-days =  179 bays,  1.12 ha: 895 a day (1021-765; x1.062), site 12.1 days sooner, earned US$149k against new gravel US$89k
+  stock   2 cell-days =  357 bays,  2.25 ha: 929 a day (1054-797; x1.102), site 19.2 days sooner, earned US$238k against new gravel US$179k
+  stock   5 cell-days =  893 bays,  5.62 ha: 982 a day (1102-846; x1.165), site 29.4 days sooner, earned US$364k against new gravel US$447k
+  with R1's threshold (0.303) and a 1 cell-day stock: 961 a day (1080-832)
+
+R5. Every lever, modules a day at the chain's low-loss / mid / high-loss edge (main: 966 / 843 / 722)
+=====================================================================================================
+lever                                                                              low   mid  high  vs main  vs R1  owner   (vs R1: the gear's own gain over R1 central, 906)
+R2 tracks, 4 rubber track units 0.30 x 0.90 m (at R1 n 20)                        1319  1283  1215     +440   +377  rover cell (C13)
+R1 linear in passes (ours, low-loss bound), n 10                                  1218  1126  1014     +283         site (a reading of the ground; no machine changes)
+R2 wider tyres, 300 mm section (OD kept) (at R1 n 20)                             1202  1107   989     +264   +201  rover cell (C13)
+R1 linear in passes (ours, low-loss bound), n 20                                  1144  1042   918     +199         site (a reading of the ground; no machine changes)
+R2 wider tyres, 250 mm section (OD kept) (at R1 n 20)                             1148  1042   923     +199   +136  rover cell (C13)
+R2 lower tyre pressure, deflection 0.203 -> 0.35 (ours: a farm IF/VF tyre's low-  1144  1036   918     +193   +130  rover cell (C13)
+R2 six wheels (3 axles, all driven) (at R1 n 20)                                  1126  1020   899     +177   +114  rover cell (C13)
+R2 tracks, 4 rubber track units 0.18 x 0.90 m (at R1 n 20)                        1122  1014   893     +171   +108  rover cell (C13)
+R2 larger diameter, 1.00 m (body +0.136 m) (at R1 n 20)                           1103   995   875     +152    +89  rover cell (C13)
+R2 lower tyre pressure, deflection 0.203 -> 0.28 (the envelope's soil-inflation   1097   983   862     +140    +77  rover cell (C13)
+R3 stock 5 cell-days (5.62 ha)                                                    1102   982   846     +139         site (stands: rover cell's)
+R1 log-linear in passes (ours, central), n 10                                     1078   966   843     +123         site (a reading of the ground; no machine changes)
+R2 larger diameter, 0.90 m (body +0.086 m) (at R1 n 20)                           1083   966   843     +123    +60  rover cell (C13)
+R1 central + R3 stock 1 cell-day                                                  1080   961   832     +118         site
+R3 stock 2 cell-days (2.25 ha)                                                    1054   929   797      +86         site (stands: rover cell's)
+R1 log-linear in passes (ours, central), n 20                                     1026   906   784      +63         site (a reading of the ground; no machine changes)
+R3 stock 1 cell-days (1.12 ha)                                                    1021   895   765      +52         site (stands: rover cell's)
+R3 stock 0.5 cell-days (0.56 ha)                                                   997   872   746      +29         site (stands: rover cell's)
+R2 lighter 8-module bay (every bay) (at R1 n 20)                                   970   865   744      +22    -41  rover cell and site (C13)
+main today (VCI50, 0.293)                                                          966   843   722       +0         site
