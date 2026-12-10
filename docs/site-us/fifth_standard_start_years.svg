@@ -2,100 +2,102 @@
 <rect width="800" height="500" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold" fill="#111">SIMULATED, A SECOND CASE (not the reference): days to build by start month</text>
 <text x="20" y="50" font-size="12" fill="#333">A site laid out like Fifth Standard Solar, by daylight within its permit: 324,870 modules, 201.4 MWdc.</text>
-<text x="20" y="66" font-size="12" fill="#333">Site model at commit 7807e22 (cell v58): 1,230 modules a day; 237.8 days at the year's average 8.21 h a day.</text>
-<text x="20" y="82" font-size="12" fill="#333">Each start banks those 1,952 working hours as that year's weather, mud and public holidays allow</text>
+<text x="20" y="66" font-size="12" fill="#333">Site model at commit 4124853+changes (cell v60): 1,213 modules a day; 241.1 days at the year's average 8.21 h a day.</text>
+<text x="20" y="82" font-size="12" fill="#333">Each start banks those 1,980 working hours as that year's weather, mud and public holidays allow</text>
 <text x="20" y="98" font-size="12" fill="#333">(ERA5 at the site, starts 2015-2023). A simulation, not a record of a build.</text>
 <rect x="22" y="112" width="12" height="16" fill="#9ecae1" stroke="#4a90c2"/>
 <text x="40" y="124" font-size="12" fill="#333">the 9 weather years, shortest to longest</text>
 <circle cx="330" cy="120" r="5" fill="#08306b"/>
 <text x="340" y="124" font-size="12" fill="#333">median year</text>
 <line x1="450" y1="120" x2="478" y2="120" stroke="#d95f02" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="484" y="124" font-size="12" fill="#333">the model's year average, 237.8 days</text>
+<text x="484" y="124" font-size="12" fill="#333">the model's year average, 241.1 days</text>
 <line x1="70" y1="440.0" x2="780" y2="440.0" stroke="#e3e3e3"/>
 <text x="64" y="444.0" font-size="11" fill="#555" text-anchor="end">150</text>
-<line x1="70" y1="369.0" x2="780" y2="369.0" stroke="#e3e3e3"/>
-<text x="64" y="373.0" font-size="11" fill="#555" text-anchor="end">200</text>
-<line x1="70" y1="298.0" x2="780" y2="298.0" stroke="#e3e3e3"/>
-<text x="64" y="302.0" font-size="11" fill="#555" text-anchor="end">250</text>
-<line x1="70" y1="227.0" x2="780" y2="227.0" stroke="#e3e3e3"/>
-<text x="64" y="231.0" font-size="11" fill="#555" text-anchor="end">300</text>
+<line x1="70" y1="383.2" x2="780" y2="383.2" stroke="#e3e3e3"/>
+<text x="64" y="387.2" font-size="11" fill="#555" text-anchor="end">200</text>
+<line x1="70" y1="326.4" x2="780" y2="326.4" stroke="#e3e3e3"/>
+<text x="64" y="330.4" font-size="11" fill="#555" text-anchor="end">250</text>
+<line x1="70" y1="269.6" x2="780" y2="269.6" stroke="#e3e3e3"/>
+<text x="64" y="273.6" font-size="11" fill="#555" text-anchor="end">300</text>
+<line x1="70" y1="212.8" x2="780" y2="212.8" stroke="#e3e3e3"/>
+<text x="64" y="216.8" font-size="11" fill="#555" text-anchor="end">350</text>
 <line x1="70" y1="156.0" x2="780" y2="156.0" stroke="#e3e3e3"/>
-<text x="64" y="160.0" font-size="11" fill="#555" text-anchor="end">350</text>
+<text x="64" y="160.0" font-size="11" fill="#555" text-anchor="end">400</text>
 <line x1="70" y1="440" x2="780" y2="440" stroke="#888"/>
 <text x="18" y="298.0" font-size="12" fill="#333" transform="rotate(-90 18 298.0)" text-anchor="middle">calendar days to build the site</text>
-<line x1="70" y1="315.3" x2="780" y2="315.3" stroke="#d95f02" stroke-width="2" stroke-dasharray="6,4"/>
-<rect x="91.6" y="248.3" width="16" height="136.3" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="99.6" y="244.3" font-size="10" fill="#555" text-anchor="middle">2017</text>
-<text x="99.6" y="396.6" font-size="10" fill="#555" text-anchor="middle">2015</text>
-<circle cx="99.6" cy="306.5" r="5" fill="#08306b"/>
-<text x="108.6" y="310.5" font-size="10" fill="#08306b">244</text>
+<line x1="70" y1="336.5" x2="780" y2="336.5" stroke="#d95f02" stroke-width="2" stroke-dasharray="6,4"/>
+<rect x="91.6" y="283.2" width="16" height="110.2" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="99.6" y="279.2" font-size="10" fill="#555" text-anchor="middle">2017</text>
+<text x="99.6" y="405.4" font-size="10" fill="#555" text-anchor="middle">2015</text>
+<circle cx="99.6" cy="330.9" r="5" fill="#08306b"/>
+<text x="108.6" y="334.9" font-size="10" fill="#08306b">246</text>
 <text x="99.6" y="458" font-size="12" fill="#333" text-anchor="middle">Jan</text>
-<rect x="150.8" y="292.3" width="16" height="93.7" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="158.8" y="288.3" font-size="10" fill="#555" text-anchor="middle">2017</text>
-<text x="158.8" y="398.0" font-size="10" fill="#555" text-anchor="middle">2015</text>
-<circle cx="158.8" cy="330.7" r="5" fill="#08306b"/>
-<text x="167.8" y="334.7" font-size="10" fill="#08306b">227</text>
+<rect x="150.8" y="318.4" width="16" height="75.0" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="158.8" y="314.4" font-size="10" fill="#555" text-anchor="middle">2017</text>
+<text x="158.8" y="405.4" font-size="10" fill="#555" text-anchor="middle">2015</text>
+<circle cx="158.8" cy="349.1" r="5" fill="#08306b"/>
+<text x="167.8" y="353.1" font-size="10" fill="#08306b">230</text>
 <text x="158.8" y="458" font-size="12" fill="#333" text-anchor="middle">Feb</text>
-<rect x="209.9" y="315.0" width="16" height="68.2" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="217.9" y="311.0" font-size="10" fill="#555" text-anchor="middle">2023</text>
-<text x="217.9" y="395.2" font-size="10" fill="#555" text-anchor="middle">2015</text>
-<circle cx="217.9" cy="344.9" r="5" fill="#08306b"/>
-<text x="226.9" y="348.9" font-size="10" fill="#08306b">217</text>
+<rect x="209.9" y="337.8" width="16" height="50.0" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="217.9" y="333.8" font-size="10" fill="#555" text-anchor="middle">2023</text>
+<text x="217.9" y="399.7" font-size="10" fill="#555" text-anchor="middle">2015</text>
+<circle cx="217.9" cy="360.5" r="5" fill="#08306b"/>
+<text x="226.9" y="364.5" font-size="10" fill="#08306b">220</text>
 <text x="217.9" y="458" font-size="12" fill="#333" text-anchor="middle">Mar</text>
-<rect x="269.1" y="325.0" width="16" height="48.3" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="277.1" y="321.0" font-size="10" fill="#555" text-anchor="middle">2022</text>
-<text x="277.1" y="385.3" font-size="10" fill="#555" text-anchor="middle">2015</text>
-<circle cx="277.1" cy="356.2" r="5" fill="#08306b"/>
-<text x="286.1" y="360.2" font-size="10" fill="#08306b">209</text>
+<rect x="269.1" y="344.6" width="16" height="39.8" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="277.1" y="340.6" font-size="10" fill="#555" text-anchor="middle">2022</text>
+<text x="277.1" y="396.3" font-size="10" fill="#555" text-anchor="middle">2015</text>
+<circle cx="277.1" cy="368.4" r="5" fill="#08306b"/>
+<text x="286.1" y="372.4" font-size="10" fill="#08306b">213</text>
 <text x="277.1" y="458" font-size="12" fill="#333" text-anchor="middle">Apr</text>
-<rect x="328.2" y="238.4" width="16" height="126.4" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="336.2" y="234.4" font-size="10" fill="#555" text-anchor="middle">2022</text>
-<text x="336.2" y="376.7" font-size="10" fill="#555" text-anchor="middle">2015</text>
-<circle cx="336.2" cy="346.3" r="5" fill="#08306b"/>
-<text x="345.2" y="350.3" font-size="10" fill="#08306b">216</text>
+<rect x="328.2" y="275.3" width="16" height="101.1" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="336.2" y="271.3" font-size="10" fill="#555" text-anchor="middle">2022</text>
+<text x="336.2" y="388.4" font-size="10" fill="#555" text-anchor="middle">2015</text>
+<circle cx="336.2" cy="357.1" r="5" fill="#08306b"/>
+<text x="345.2" y="361.1" font-size="10" fill="#08306b">223</text>
 <text x="336.2" y="458" font-size="12" fill="#333" text-anchor="middle">May</text>
-<rect x="387.4" y="184.4" width="16" height="161.9" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="395.4" y="180.4" font-size="10" fill="#555" text-anchor="middle">2022</text>
-<text x="395.4" y="358.3" font-size="10" fill="#555" text-anchor="middle">2015</text>
-<circle cx="395.4" cy="293.7" r="5" fill="#08306b"/>
-<text x="404.4" y="297.7" font-size="10" fill="#08306b">253</text>
+<rect x="387.4" y="233.2" width="16" height="127.2" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="395.4" y="229.2" font-size="10" fill="#555" text-anchor="middle">2022</text>
+<text x="395.4" y="372.5" font-size="10" fill="#555" text-anchor="middle">2020</text>
+<circle cx="395.4" cy="319.6" r="5" fill="#08306b"/>
+<text x="404.4" y="323.6" font-size="10" fill="#08306b">256</text>
 <text x="395.4" y="458" font-size="12" fill="#333" text-anchor="middle">Jun</text>
-<rect x="446.6" y="197.2" width="16" height="134.9" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="454.6" y="193.2" font-size="10" fill="#555" text-anchor="middle">2022</text>
-<text x="454.6" y="344.1" font-size="10" fill="#555" text-anchor="middle">2017</text>
-<circle cx="454.6" cy="289.5" r="5" fill="#08306b"/>
-<text x="463.6" y="293.5" font-size="10" fill="#08306b">256</text>
+<rect x="446.6" y="242.3" width="16" height="107.9" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="454.6" y="238.3" font-size="10" fill="#555" text-anchor="middle">2022</text>
+<text x="454.6" y="362.3" font-size="10" fill="#555" text-anchor="middle">2017</text>
+<circle cx="454.6" cy="316.2" r="5" fill="#08306b"/>
+<text x="463.6" y="320.2" font-size="10" fill="#08306b">259</text>
 <text x="454.6" y="458" font-size="12" fill="#333" text-anchor="middle">Jul</text>
-<rect x="505.8" y="217.1" width="16" height="133.5" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="513.8" y="213.1" font-size="10" fill="#555" text-anchor="middle">2022</text>
-<text x="513.8" y="362.5" font-size="10" fill="#555" text-anchor="middle">2017</text>
-<circle cx="513.8" cy="276.7" r="5" fill="#08306b"/>
-<text x="522.8" y="280.7" font-size="10" fill="#08306b">265</text>
+<rect x="505.8" y="258.2" width="16" height="104.5" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="513.8" y="254.2" font-size="10" fill="#555" text-anchor="middle">2022</text>
+<text x="513.8" y="374.8" font-size="10" fill="#555" text-anchor="middle">2017</text>
+<circle cx="513.8" cy="307.1" r="5" fill="#08306b"/>
+<text x="522.8" y="311.1" font-size="10" fill="#08306b">267</text>
 <text x="513.8" y="458" font-size="12" fill="#333" text-anchor="middle">Aug</text>
-<rect x="564.9" y="236.9" width="16" height="117.9" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="572.9" y="232.9" font-size="10" fill="#555" text-anchor="middle">2022</text>
-<text x="572.9" y="366.8" font-size="10" fill="#555" text-anchor="middle">2020</text>
-<circle cx="572.9" cy="293.7" r="5" fill="#08306b"/>
-<text x="581.9" y="297.7" font-size="10" fill="#08306b">253</text>
+<rect x="564.9" y="275.3" width="16" height="93.2" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="572.9" y="271.3" font-size="10" fill="#555" text-anchor="middle">2022</text>
+<text x="572.9" y="380.4" font-size="10" fill="#555" text-anchor="middle">2020</text>
+<circle cx="572.9" cy="319.6" r="5" fill="#08306b"/>
+<text x="581.9" y="323.6" font-size="10" fill="#08306b">256</text>
 <text x="572.9" y="458" font-size="12" fill="#333" text-anchor="middle">Sep</text>
-<rect x="624.1" y="245.5" width="16" height="116.4" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="632.1" y="241.5" font-size="10" fill="#555" text-anchor="middle">2022</text>
-<text x="632.1" y="373.9" font-size="10" fill="#555" text-anchor="middle">2020</text>
-<circle cx="632.1" cy="296.6" r="5" fill="#08306b"/>
-<text x="641.1" y="300.6" font-size="10" fill="#08306b">251</text>
+<rect x="624.1" y="276.4" width="16" height="97.7" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="632.1" y="272.4" font-size="10" fill="#555" text-anchor="middle">2022</text>
+<text x="632.1" y="386.1" font-size="10" fill="#555" text-anchor="middle">2020</text>
+<circle cx="632.1" cy="321.9" r="5" fill="#08306b"/>
+<text x="641.1" y="325.9" font-size="10" fill="#08306b">254</text>
 <text x="632.1" y="458" font-size="12" fill="#333" text-anchor="middle">Oct</text>
-<rect x="683.2" y="222.7" width="16" height="144.8" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="691.2" y="218.7" font-size="10" fill="#555" text-anchor="middle">2022</text>
-<text x="691.2" y="379.6" font-size="10" fill="#555" text-anchor="middle">2020</text>
-<circle cx="691.2" cy="278.1" r="5" fill="#08306b"/>
-<text x="700.2" y="282.1" font-size="10" fill="#08306b">264</text>
+<rect x="683.2" y="262.8" width="16" height="115.9" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="691.2" y="258.8" font-size="10" fill="#555" text-anchor="middle">2022</text>
+<text x="691.2" y="390.7" font-size="10" fill="#555" text-anchor="middle">2020</text>
+<circle cx="691.2" cy="308.2" r="5" fill="#08306b"/>
+<text x="700.2" y="312.2" font-size="10" fill="#08306b">266</text>
 <text x="691.2" y="458" font-size="12" fill="#333" text-anchor="middle">Nov</text>
-<rect x="742.4" y="227.0" width="16" height="146.3" fill="#9ecae1" stroke="#4a90c2"/>
-<text x="750.4" y="223.0" font-size="10" fill="#555" text-anchor="middle">2022</text>
-<text x="750.4" y="385.3" font-size="10" fill="#555" text-anchor="middle">2020</text>
-<circle cx="750.4" cy="273.9" r="5" fill="#08306b"/>
-<text x="759.4" y="277.9" font-size="10" fill="#08306b">267</text>
+<rect x="742.4" y="266.2" width="16" height="113.6" fill="#9ecae1" stroke="#4a90c2"/>
+<text x="750.4" y="262.2" font-size="10" fill="#555" text-anchor="middle">2022</text>
+<text x="750.4" y="391.8" font-size="10" fill="#555" text-anchor="middle">2017</text>
+<circle cx="750.4" cy="303.7" r="5" fill="#08306b"/>
+<text x="759.4" y="307.7" font-size="10" fill="#08306b">270</text>
 <text x="750.4" y="458" font-size="12" fill="#333" text-anchor="middle">Dec</text>
 <text x="425.0" y="478" font-size="12" fill="#333" text-anchor="middle">starting on the 1st of the month</text>
-<text x="788" y="492" font-size="10" fill="#777" text-anchor="end">written by python3 site/site_start_years.py --site site/sites/fifth_standard.json at 7807e22, fingerprint 8208ccb28692da8d</text>
+<text x="788" y="492" font-size="10" fill="#777" text-anchor="end">written by python3 site/site_start_years.py --site site/sites/fifth_standard.json at 4124853+changes, fingerprint 3dd819a87d5bad00</text>
 </svg>

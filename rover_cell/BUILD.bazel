@@ -103,7 +103,10 @@ filegroup(
 filegroup(
     name = "version_files",
     srcs = glob(["versions/*.json"]),
-    visibility = ["//docs/transport:__pkg__"],
+    visibility = [
+        "//docs/transport:__pkg__",
+        "//layout:__pkg__",
+    ],
 )
 
 # What kpi/rover_cell_test reads of the current tree (kpi/README.md): the
@@ -132,6 +135,7 @@ py3_test(
     data = glob([
         "layouts/*.json",
         "plans/*.json",
+        "versions/*.json",
     ]) + ["versions.json"],
     main = "bay_count/m8_test.py",
 )

@@ -105,7 +105,8 @@ def main():
     name = os.path.splitext(os.path.basename(chosen["layout"]["path"]))[0]
     other = os.path.splitext(os.path.basename([v for v in rc if v is not chosen and v.get("m8")][-1]
                                               ["layout"]["path"]))[0]
-    committed_m8 = chosen.get("m8")
+    # The source file, not the derived registry: a rehash (task 464) reaches versions.json on main.
+    committed_m8 = load(os.path.join("rover_cell", "versions", name + ".json")).get("m8")
     check(committed_m8 is not None, "the chosen version %s has no m8" % chosen["id"])
 
     # 1. add: a candidate's own file, no number; write numbers it next and keeps every given number.

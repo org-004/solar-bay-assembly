@@ -11,6 +11,15 @@ start year's own hours (weather/day_hours.csv, each calendar day's hours worked,
 for each month and each start year 2015-2023, the calendar days until the bank reaches the hours (the finishing day
 counted, as table A3's years), and from the nine years the median, the shortest and the longest.
 
+Task 481: the award's breaks are counted here as the model counts them. The day file's hours are window hours the
+weather and the mud leave, a break's minutes among them; the model's hours a day are the same (break_cover 1, the
+reference: staggered and covered breaks take no hour, they lengthen the cell's stops, so their cost is in the
+modules a day and so in the days and the hours banked; site_model.params). The record's year average, AVG_YEARS'
+hours over their calendar days, is printed and written beside the model's hours a day (bank_h_a_day, and
+bank_days: the days the year-average bank takes to the need); //site:site_test holds both day files' year average
+to the model's hours a day within 1 %, so a model that took breaks out of its hours would fail until the day files
+did too.
+
 --json writes the figures with the commit and a fingerprint of what they read (site_figures.fingerprint: the
 model's inputs and code with this file and day_hours.csv), which site_figures.py --check compares with the tree's;
 --svg draws them (the median a point, the years' range a bar, the year average a line), titled a simulation at
@@ -39,6 +48,7 @@ import site_weather  # noqa: E402
 DAY_HOURS = os.path.join("site", "weather", "day_hours.csv")
 CODE = ("site/site_start_years.py", "site/weather/day_hours.csv")   # what the fingerprint adds to the model's
 YEARS = range(2015, 2024)      # table A3's start years: the record (2015-2024) holds the slowest 2023 start's end
+AVG_YEARS = range(2015, 2025)  # task 481: the years the model's hours a day average (reference_site.json, 2015-2024)
 PLAN_YEAR = 2027               # the finish dates are for a start in this year (the median year's days)
 MONTHS = site_weather.MONTHS
 
@@ -60,6 +70,15 @@ def days_to_bank(bank, start, need):
         n += 1
         d += datetime.timedelta(days=1)
     return n if acc >= need else None
+
+
+def year_average(bank, years=AVG_YEARS):
+    """Task 481: hours banked a calendar day over the whole years given (the model's hours a day are the same
+    average: the window's hours a calendar day, public holidays off, less the weather and the mud)."""
+    days = [d for d in bank if d.year in years]
+    if len(days) != sum((datetime.date(y + 1, 1, 1) - datetime.date(y, 1, 1)).days for y in years):
+        raise ValueError("day file: the years %d-%d are not whole" % (years[0], years[-1]))
+    return sum(bank[d] for d in days) / len(days)
 
 
 def site_day_hours(tree, site_file):
@@ -86,6 +105,7 @@ def figures(tree, site_file=None):
         day_file = site_day_hours(tree, site_file)
     need = r["days"] * r["hours_a_day"]
     bank = day_hours(day_file if os.path.isabs(day_file) else os.path.join(tree, day_file))
+    avg = year_average(bank)
     mean_bank = site_weather.calendar_days(tree, need) if site_file is None else None
     months = []
     for i, mo in enumerate(MONTHS):
@@ -102,7 +122,9 @@ def figures(tree, site_file=None):
     return {"site": site["name"], "label": inp["site"].get("label", ""), "day_file": day_file,
             "mud": round(r["mud_days"], 4), "modules": r["site_modules"], "mw": round(r["site_mw"], 1), "version": inp["version"],
             "modules_per_day": round(r["modules_per_day"], 1), "days": round(r["days"], 1),
-            "hours_a_day": r["hours_a_day"], "need_h": round(need, 1), "years": [YEARS[0], YEARS[-1]],
+            "hours_a_day": r["hours_a_day"], "need_h": round(need, 1),
+            "bank_h_a_day": round(avg, 3), "bank_days": round(need / avg, 1), "bank_years": [AVG_YEARS[0], AVG_YEARS[-1]],
+            "years": [YEARS[0], YEARS[-1]],
             "plan_year": PLAN_YEAR, "months": months}
 
 
@@ -204,6 +226,9 @@ def main(argv):
     print("start years (%s; %.0f working hours, %.1f days at the year's %.2f h; starts %d-%d): month median shortest "
           "longest finish-of-median-%d" % (d["site"], d["need_h"], d["days"], d["hours_a_day"], d["years"][0],
                                            d["years"][1], d["plan_year"]))
+    print("year average banked (%d-%d): %.3f h a calendar day, the model's %.2f h: %.1f days to the need, the model's %.1f "
+          "(%+.2f %%)" % (d["bank_years"][0], d["bank_years"][1], d["bank_h_a_day"], d["hours_a_day"], d["bank_days"],
+                          d["days"], 100 * (d["bank_days"] - d["days"]) / d["days"]))
     for m in d["months"]:
         print("%s %d %d (%d) %d (%d) %s   years %s" % (m["month"], m["median"], m["shortest"][0], m["shortest"][1],
                                                       m["longest"][0], m["longest"][1], m["finish"],
