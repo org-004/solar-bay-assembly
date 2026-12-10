@@ -23,10 +23,10 @@
 // assumed_kg (P1) the kilograms whose basis is not published, split beside it
 // into assumed_kg_derived and assumed_kg_ours; robotics_in_transit_kg the
 // figure counted before (the checker's transport row less infed parts). The
-// gates transit_load_a_kg and transit_load_b_kg, each <= kTransitGateKg, take
-// the place of the mass_in_transit_kg gate; a card with the mix also has the
-// gate s_per_module < 18.0 s. A layout without rows keeps the robotics-only
-// figure and gate (the same 10,700 kg, flat_rack::kTransitMassLimitKg).
+// gates transit_load_a_kg and transit_load_b_kg take the place of the
+// mass_in_transit_kg gate; a card with the mix also has the gate s_per_module.
+// A layout without rows keeps the robotics-only figure and gate. Their limits
+// are rules (layout/gate_rules.json, task 453), never written into a card.
 
 #ifndef LAYOUT_CELL_MASS_H_
 #define LAYOUT_CELL_MASS_H_
@@ -40,17 +40,17 @@
 
 namespace cell::layout {
 
-// The owner's gate on seconds a module over the mix (directives/objectives.md,
-// Program 1, 2026-12-08).
-inline constexpr double kSecondsAModuleGate = 18.0;
+// The gates on seconds a module over the mix (the owner, 2026-12-08) and on
+// each platform in transit with all it carries (the owner, 2026-12-09: one
+// platform a 20 ft tandem low-deck rollback, whose drive tandem's federal
+// 34,000 lb binds at 10,808 kg on a 26 ft deck, run 413; the owner set 10,700)
+// are rules of layout/gate_rules.json (task 453); the checker's transport mass
+// rows keep flat_rack::kTransitMassLimitKg (bay/flat_rack.h), which
+// gate_rules_test holds to the same figure.
 
-// The owner's gate on each platform in transit with all it carries
-// (directives/objectives.md, Program 1, 2026-12-09): one platform a 20 ft
-// tandem low-deck rollback, whose drive tandem's federal 34,000 lb binds at
-// 10,808 kg on a 26 ft deck (run 413, branch org/413-find-the-truck-that-
-// carries, docs/transport/two-trucks/); the owner set 10,700. One figure with
-// the checker's transport mass rows (task 422): bay/flat_rack.h.
-inline constexpr double kTransitGateKg = flat_rack::kTransitMassLimitKg;
+// What the robotics-only mass_in_transit_kg gate's figure is of.
+inline constexpr char kRoboticsInTransit[] =
+    "the robotics in transit: the transport row's parts less infed parts (owner's definition)";
 
 // One row of rover_cell/mass/rows.csv.
 struct CellMassRow {

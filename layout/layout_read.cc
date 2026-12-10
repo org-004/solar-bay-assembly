@@ -688,6 +688,36 @@ Item ReadItem(const Json& j, const std::string& path) {
   return it;
 }
 
+Canopy ReadCanopy(const Json& j, const std::string& path) {
+  Fields(j, path, {"design", "basis", "ceiling_m", "parts"});
+  Canopy c;
+  c.design = String(FIELD(j, path, "design"));
+  c.basis = String(FIELD(j, path, "basis"));
+  c.ceiling_m = Number(FIELD(j, path, "ceiling_m"));
+  if (!(c.ceiling_m > 0.0)) throw LayoutError(Sub(path, "ceiling_m"), "is above 0");
+  const Json& parts = Array(j.at("parts"), Sub(path, "parts"));
+  if (parts.empty()) throw LayoutError(Sub(path, "parts"), "a canopy has at least one part");
+  for (size_t i = 0; i < parts.size(); ++i) {
+    const Json& pj = parts[i];
+    const std::string pp = At(Sub(path, "parts"), i);
+    Fields(pj, pp, {"name", "rack", "mass_kg", "deployed", "stowed", "basis", "source"});
+    CanopyPart p;
+    p.name = String(FIELD(pj, pp, "name"));
+    if (p.name == "ceiling") throw LayoutError(Sub(pp, "name"), "\"ceiling\" is the canopy's own");
+    p.rack = String(FIELD(pj, pp, "rack"));
+    if (p.rack != "a" && p.rack != "b") throw LayoutError(Sub(pp, "rack"), "is \"a\" or \"b\"");
+    p.mass_kg = Number(FIELD(pj, pp, "mass_kg"));
+    if (!(p.mass_kg >= 0.0)) throw LayoutError(Sub(pp, "mass_kg"), "is not negative");
+    p.deployed = ReadBoxes(FIELD(pj, pp, "deployed"));
+    p.stowed = ReadBoxes(FIELD(pj, pp, "stowed"));
+    p.basis = String(FIELD(pj, pp, "basis"));
+    p.source = String(FIELD(pj, pp, "source"));
+    c.parts.push_back(p);
+  }
+  Unique(c.parts, Sub(path, "parts"), "canopy part");
+  return c;
+}
+
 // The text of a hands_over entry names something of the layout: a pallet
 // place by index, a stock, an item, or one of the two ways.
 void CheckHandsOver(const Layout& l, const std::string& h,

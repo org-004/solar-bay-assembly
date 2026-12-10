@@ -34,10 +34,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bay_types  # noqa: E402
+import gates as gate_rules  # noqa: E402
 import registry  # noqa: E402
 
-MIX_LIMIT_S = 18.0
-PLATFORM_LIMIT_KG = 10700.0
+# Task 453: the limits are the gates' rules (layout/gate_rules.json), read where they are used.
+MIX_GATE, PLATFORM_GATE = "s_per_module", "transit_load_a_kg"
 ORDERS = ("999888", "888999")
 
 
@@ -86,7 +87,7 @@ def gates(root, name):
         out.append(("landed", None))
     if entry.get("direction") != "rover-cell":
         card = registry.load(os.path.join(root, entry["scores"]))
-        bad = [g["name"] for g in card.get("gates", []) if not g.get("pass")]
+        bad = gate_rules.failing(card, gate_rules.rules(root))
         out.append(("scorecard", "fails a gate: %s" % ", ".join(bad) if bad or not card.get("gates") else None))
         return out
     names = (name, bay_types.twin(name))
@@ -96,6 +97,8 @@ def gates(root, name):
     except ValueError as e:
         out.append(("bay types", str(e)))
     over = []
+    rules = gate_rules.rules(root)
+    PLATFORM_LIMIT_KG, MIX_LIMIT_S = rules[PLATFORM_GATE]["limit"], rules[MIX_GATE]["limit"]
     for n in names:
         p = os.path.join(root, "rover_cell", "scores", n + ".json")
         if not os.path.isfile(p):

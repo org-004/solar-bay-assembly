@@ -181,7 +181,7 @@ def provenance(src):
             "tracker has been brought in. Each figure is the inference spend, from org's ledger, of runs "
             "that re-derived the design after a change of what the cell must handle; which runs count, and "
             "how a new part maps to those changes, is ours (`%s`, sha256 `%s`). Written by `%s` from the tree "
-            "at commit [`%s`](%s%s) (the newest change to the registry, the scorecards or the ledger) and the "
+            "at commit [`%s`](%s%s) (the newest commit whose records it reads) and the "
             "ledger export of commit [`%s`](%s%s) (runs ended to %s UTC). No number is typed "
             "by hand; `%s --check` fails when this page differs from what the tree gives." % (
                 CLASSES, src["classes"], COMMAND, src["tree"], imp.URL, src["tree"], src["ledger"], imp.URL, src["ledger"],
@@ -305,22 +305,28 @@ def everything():
         ests.append(estimate(part, mine, by_name, turns, horizon))
     with open(os.path.join(ROOT, CLASSES), "rb") as f:
         classes = hashlib.sha256(f.read()).hexdigest()[:12]
-    src = {"classes": classes, "tree": imp.git("log", "-1", "--abbrev=7", "--format=%h", "--", *INPUTS).strip(),
+    newest = max(imp.git("log", "--no-walk", "--format=%ct %h", "--abbrev=7", *sorted(imp.READ)).split("\n")[:-1],
+                 key=lambda line: int(line.split()[0])).split()[1]
+    src = {"classes": classes, "tree": newest,
            "ledger": imp.git("log", "-1", "--abbrev=7", "--format=%h", "--", *imp.LEDGER).strip(), "horizon": horizon}
-    if imp.git("status", "--porcelain", "--", *INPUTS).strip():
-        src["tree"] += "+uncommitted"
+    if imp.git("status", "--porcelain", "--", *imp.LEDGER).strip():
+        src["ledger"] += "+uncommitted"
     return {OUT_MD: page(analogues, dropped, maps, ests, src) + "\n"}
 
 
 def main(argv):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--check", action="store_true", help="exit 1 when the committed page differs")
+    p.add_argument("--inputs", action="store_true", help="print the fingerprint of the commits the page reads")
     args = p.parse_args(argv)
     try:
         files = everything()
     except (Error, imp.Error) as e:
         print("new_part.py: %s" % e, file=sys.stderr)
         return 2
+    if args.inputs:
+        print(imp.inputs_key())
+        return 0
     bad = []
     for rel, text in files.items():
         path = os.path.join(ROOT, rel)
