@@ -1,9 +1,15 @@
 {
+ "bank_days": 210.1,
+ "bank_h_a_day": 5.632,
+ "bank_years": [
+  2015,
+  2024
+ ],
  "command": "python3 site/site_start_years.py",
- "commit": "3b8dff2+changes",
+ "commit": "c49b692",
  "day_file": "site/weather/day_hours.csv",
  "days": 210.5,
- "fingerprint": "933bbbbeeb77bade",
+ "fingerprint": "538c55a1b802af9d",
  "hours_a_day": 5.62,
  "label": "",
  "modules": 194480,

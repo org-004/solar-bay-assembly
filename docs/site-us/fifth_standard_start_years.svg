@@ -2,7 +2,7 @@
 <rect width="800" height="500" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold" fill="#111">SIMULATED, A SECOND CASE (not the reference): days to build by start month</text>
 <text x="20" y="50" font-size="12" fill="#333">A site laid out like Fifth Standard Solar, by daylight within its permit: 324,870 modules, 201.4 MWdc.</text>
-<text x="20" y="66" font-size="12" fill="#333">Site model at commit 3b8dff2+changes (cell v60): 1,211 modules a day; 241.5 days at the year's average 8.21 h a day.</text>
+<text x="20" y="66" font-size="12" fill="#333">Site model at commit c49b692 (cell v60): 1,211 modules a day; 241.5 days at the year's average 8.21 h a day.</text>
 <text x="20" y="82" font-size="12" fill="#333">Each start banks those 1,983 working hours as that year's weather, mud and public holidays allow</text>
 <text x="20" y="98" font-size="12" fill="#333">(ERA5 at the site, starts 2015-2023). A simulation, not a record of a build.</text>
 <rect x="22" y="112" width="12" height="16" fill="#9ecae1" stroke="#4a90c2"/>
@@ -99,5 +99,5 @@
 <text x="759.4" y="307.7" font-size="10" fill="#08306b">270</text>
 <text x="750.4" y="458" font-size="12" fill="#333" text-anchor="middle">Dec</text>
 <text x="425.0" y="478" font-size="12" fill="#333" text-anchor="middle">starting on the 1st of the month</text>
-<text x="788" y="492" font-size="10" fill="#777" text-anchor="end">written by python3 site/site_start_years.py --site site/sites/fifth_standard.json at 3b8dff2+changes, fingerprint 79f1efc2934d2b94</text>
+<text x="788" y="492" font-size="10" fill="#777" text-anchor="end">written by python3 site/site_start_years.py --site site/sites/fifth_standard.json at c49b692, fingerprint ce0c4b4169f1cd90</text>
 </svg>

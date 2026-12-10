@@ -291,7 +291,7 @@ day's hours worked at the proposed limits less the mud's), written on `main` by 
 
 ![Simulated: days to build the reference site by the month it starts, each weather year 2015-2023 (the median a point, the years' range a bar, the year average a line)](../docs/site-figures/start_years.svg)
 
-`python3 site/site_start_years.py` at `3b8dff2+changes` (fingerprint `933bbbbeeb77bade`; a simulation, the figure above and this table): the days to build the site from the 1st of each month in each weather year 2015-2023, each start banking the reference case's 1,183 working hours (210.5 days at the year's 5.62 h, cell v60, 831 modules a day) as that year's own weather, mud and public holidays allow (`weather/day_hours.csv`); the median, shortest and longest of the 9 years, and the day a start on the 1st of the month in 2027 finishes in the median year:
+`python3 site/site_start_years.py` at `c49b692` (fingerprint `538c55a1b802af9d`; a simulation, the figure above and this table): the days to build the site from the 1st of each month in each weather year 2015-2023, each start banking the reference case's 1,183 working hours (210.5 days at the year's 5.62 h, cell v60, 831 modules a day) as that year's own weather, mud and public holidays allow (`weather/day_hours.csv`); the median, shortest and longest of the 9 years, and the day a start on the 1st of the month in 2027 finishes in the median year:
 
 | Start (1st of) | Median year, days | Shortest (start year) | Longest (start year) | Finish in the median year, a start in 2027 |
 |---|---|---|---|---|
@@ -307,6 +307,8 @@ day's hours worked at the proposed limits less the mud's), written on `main` by 
 | Oct | **171** | 159 (2023) | 210 (2022) | 19 Mar 2028 |
 | Nov | **164** | 155 (2016) | 402 (2021) | 12 Apr 2028 |
 | Dec | **161** | 145 (2015) | 381 (2021) | 9 May 2028 |
+
+The banks count the award's breaks as the model does (worked hours of the window; covered, they lengthen the cell's stops, so their cost is in the modules a day): over 2015-2024 `weather/day_hours.csv` averages 5.632 h a calendar day against the model's 5.62 h, and banked at that average the 1,183 hours take 210.1 days, the model's 210.5 (-0.2 %).
 
 <!-- site_figures.py --write: end start years -->
 
@@ -326,7 +328,7 @@ Beside it, labelled, the same figure for the US case (task 472's, "A US case" be
 
 In a typical year it takes 213-272 days by start month (the reference's 161-257), and 191-332 across the years and months (the reference's 139-402): its mud takes 13 % of the hours worked.
 
-`python3 site/site_start_years.py --site site/sites/fifth_standard.json` at `3b8dff2+changes` (fingerprint `79f1efc2934d2b94`; a simulation, the figure above and this table): the days to build the site from the 1st of each month in each weather year 2015-2023, each start banking the US case's (its permit by daylight, the mud at its mid threshold) 1,983 working hours (241.5 days at the year's 8.21 h, cell v60, 1,211 modules a day) as that year's own weather, mud and public holidays allow (`sites/fifth_standard.day_hours.csv`); the median, shortest and longest of the 9 years, and the day a start on the 1st of the month in 2027 finishes in the median year:
+`python3 site/site_start_years.py --site site/sites/fifth_standard.json` at `c49b692` (fingerprint `ce0c4b4169f1cd90`; a simulation, the figure above and this table): the days to build the site from the 1st of each month in each weather year 2015-2023, each start banking the US case's (its permit by daylight, the mud at its mid threshold) 1,983 working hours (241.5 days at the year's 8.21 h, cell v60, 1,211 modules a day) as that year's own weather, mud and public holidays allow (`sites/fifth_standard.day_hours.csv`); the median, shortest and longest of the 9 years, and the day a start on the 1st of the month in 2027 finishes in the median year:
 
 | Start (1st of) | Median year, days | Shortest (start year) | Longest (start year) | Finish in the median year, a start in 2027 |
 |---|---|---|---|---|
@@ -342,6 +344,8 @@ In a typical year it takes 213-272 days by start month (the reference's 161-257)
 | Oct | **254** | 208 (2020) | 295 (2022) | 10 Jun 2028 |
 | Nov | **267** | 204 (2020) | 307 (2022) | 24 Jul 2028 |
 | Dec | **270** | 203 (2020) | 303 (2022) | 26 Aug 2028 |
+
+The banks count the award's breaks as the model does (worked hours of the window; covered, they lengthen the cell's stops, so their cost is in the modules a day): over 2015-2024 `sites/fifth_standard.day_hours.csv` averages 8.212 h a calendar day against the model's 8.21 h, and banked at that average the 1,983 hours take 241.5 days, the model's 241.5 (+0.0 %).
 
 <!-- site_figures.py --write: end us start years -->
 
