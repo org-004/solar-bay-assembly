@@ -12,7 +12,7 @@ log=$2
 cd "$(dirname "$0")/../.."
 out=${GITHUB_OUTPUT:-/dev/null}
 at=$(git rev-parse --short=7 HEAD)
-paths=$(python3 -B tools/publish/publish.py list | cut -f2 | sed 's/ (blocks)$//' | sort -u)
+paths=$(python3 -B tools/publish/publish.py list | cut -f2 | sed 's/ (blocks)$//; s/ (entry [^)]*)$//' | sort -u)
 # shellcheck disable=SC2086
 git add -- $paths
 stray=$(git status --porcelain --untracked-files=all | grep -v '^[MA]  ' || true)

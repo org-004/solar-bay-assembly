@@ -22,6 +22,7 @@ uncommitted changes (in the git directory, not in a memory-backed /tmp). Its out
 --all proves every generator. Standard library only.
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -93,14 +94,25 @@ sys.exit(1 if names or sf.stale_blocks(readme, sf.blocks(got)) else 0)
 """
 
 
+# Task 462: the site films (tools/publish/films.py), re-recorded when their records' inputs moved; prints the
+# stale ones ("site", "benban").
+STALE_FILMS = r"""
+import sys
+sys.path.insert(0, "tools/publish")
+import films
+sys.exit(films.main(["stale"]))
+"""
+
+
 class Gen:
     """name; files: whole files written; blocks: files of which it writes marked blocks; stale: a snippet (None:
     always run; cheap); job(stale_out): commands for the job; proof(stale_out): commands that prove it runs;
-    check: the command that says its outputs are the tree's."""
+    check: the command that says its outputs are the tree's; entries: [(JSON file, key path)] of the entries it
+    writes in a JSON file whose other entries are the branches' (task 462)."""
 
-    def __init__(self, name, files, blocks, stale, job, proof, check):
+    def __init__(self, name, files, blocks, stale, job, proof, check, entries=()):
         self.name, self.files, self.blocks, self.stale = name, files, blocks, stale
-        self.job, self.proof, self.check = job, proof, check
+        self.job, self.proof, self.check, self.entries = job, proof, check, list(entries)
 
 
 def _figures_job(out, force):
@@ -124,7 +136,16 @@ def _figures_proof(out, force):
     return cmds + [["site/site_figures.py", "--write"]]
 
 
+FILMS = ["docs/site/" + f for f in ("site.gif", "site_close.gif", "site.json", "films_fingerprint.json")] + [
+    "docs/landing/site.mp4", "docs/landing/site.jpg"] + ["docs/site-benban/" + f for f in (
+        "benban_night.gif", "benban_night_frames.png", "benban_night.json")]
+
 GENERATORS = (
+    # First: tools/video/site_film.sh refuses a tree whose site/ has changes, and pages reads docs/site/site.json.
+    Gen("site-films", FILMS, [], STALE_FILMS,
+        lambda out, force: [["tools/publish/films.py", "run"] + (["site", "benban"] if force else out.split())],
+        lambda out, force: [["tools/publish/films.py", "proof"] + (["site", "benban"] if force else out.split())],
+        ["tools/publish/films.py", "check"], entries=[("docs/landing/films.json", ("films", "site"))]),
     Gen("site-cost", ["docs/site-cost/fingerprint.json"], ["docs/site-cost/README.md"], STALE_SITE_COST,
         lambda out, force: [["-I", "docs/site-cost/site_cost.py", "--write"]],
         lambda out, force: [["-I", "docs/site-cost/site_cost.py", "--write"]],
@@ -166,6 +187,27 @@ def blocks_of(text, gen=None):
 def splice(text, key, body):
     """text with the body of its block opened by key replaced, every other line as it was."""
     return BLOCK_RE.sub(lambda m: m.group(1) + (body if m.group(1).strip() == key else m.group(2)) + m.group(3), text)
+
+
+def entry_of(data, keys):
+    """The entry at keys of the JSON bytes data, as canonical text; None when there is none."""
+    try:
+        doc = json.loads(data)
+        for k in keys:
+            doc = doc[k]
+    except (TypeError, ValueError, KeyError):
+        return None
+    return json.dumps(doc, sort_keys=True)
+
+
+def with_entry(data, keys, value):
+    """The JSON text of data (bytes) with the entry at keys set to value (canonical text, as entry_of gives)."""
+    doc = json.loads(data)
+    node = doc
+    for k in keys[:-1]:
+        node = node.setdefault(k, {})
+    node[keys[-1]] = json.loads(value)
+    return json.dumps(doc, indent=2, sort_keys=True) + "\n"
 
 
 def owned_blocks(path):
@@ -222,10 +264,20 @@ def changed_outputs():
                 continue      # a block the branch adds
             if body != b.get(key) and body != m.get(key):
                 out.append((path, key, MAIN if key in m else base))
+    for g in GENERATORS:
+        for path, keys in g.entries:
+            now = read(path)
+            if now is None:
+                continue
+            now, b, m = entry_of(now, keys), entry_of(show(base, path), keys), entry_of(show(MAIN, path), keys)
+            if now is not None and (b is not None or m is not None) and now != b and now != m:
+                out.append((path, tuple(keys), MAIN if m is not None else base))
     return out
 
 
 def label(path, key):
+    if isinstance(key, tuple):
+        return "%s (entry %s)" % (path, ".".join(key))
     return path if key is None else "%s (block %s)" % (path, key[5:-4].strip())
 
 
@@ -236,6 +288,9 @@ def restore():
         if key is None:
             with open(full, "wb") as f:
                 f.write(show(ref, path))
+        elif isinstance(key, tuple):
+            with open(full, "w", encoding="utf-8", newline="\n") as f:
+                f.write(with_entry(read(path), key, entry_of(show(ref, path), key)))
         else:
             text = splice(open(full, encoding="utf-8").read(), key, blocks_of(show(ref, path).decode())[key])
             with open(full, "w", encoding="utf-8", newline="\n") as f:
@@ -308,7 +363,7 @@ def check(prove_all):
 def run(force):
     """Reruns each stale generator in this checkout, then every generator's check."""
     changed = []
-    before = {p: read(p) for g in GENERATORS for p in g.files + g.blocks}
+    before = {p: read(p) for g in GENERATORS for p in g.files + g.blocks + [e[0] for e in g.entries]}
     for g in GENERATORS:
         out = ""
         if g.stale and not force:
@@ -334,6 +389,8 @@ def run(force):
         for path in g.blocks:
             old, new = before[path], read(path)
             moved = moved or blocks_of((old or b"").decode(), g.name) != blocks_of((new or b"").decode(), g.name)
+        for path, keys in g.entries:
+            moved = moved or entry_of(before[path], keys) != entry_of(read(path), keys)
         if moved:
             changed.append(g.name)
     print("publish: changed: %s" % (", ".join(changed) or "nothing"))
@@ -357,6 +414,8 @@ def main(argv):
             print("%s\t%s" % (g.name, path))
         for path in g.blocks:
             print("%s\t%s (blocks)" % (g.name, path))
+        for path, keys in g.entries:
+            print("%s\t%s (entry %s)" % (g.name, path, ".".join(keys)))
     return 0
 
 
