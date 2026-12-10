@@ -1,6 +1,6 @@
 # How the design improves by itself: the rover cell, each step with what it cost
 
-**Planned and simulated, not measured.** Every figure of the cell is a planner's or scorecard's figure from a simulation; every dollar is inference spend from org's ledger. Written by `python3 site/improvement/improvement.py` from the tree at commit [`a60c4b5+uncommitted`](https://github.com/org-004/solar-bay-assembly/commit/a60c4b5+uncommitted) (the newest change to the registry, the scorecards or the ledger) and the ledger export of commit [`ac2ec8d`](https://github.com/org-004/solar-bay-assembly/commit/ac2ec8d) (runs ended to 2026-12-09 09:59 UTC). No number is typed by hand; `python3 site/improvement/improvement.py --check` fails when this page or the figure differs from what the tree gives.
+**Planned and simulated, not measured.** Every figure of the cell is a planner's or scorecard's figure from a simulation; every dollar is inference spend from org's ledger. Written by `python3 site/improvement/improvement.py` from the tree at commit [`5fc5034`](https://github.com/org-004/solar-bay-assembly/commit/5fc5034) (the newest change to the registry, the scorecards or the ledger) and the ledger export of commit [`ac2ec8d`](https://github.com/org-004/solar-bay-assembly/commit/ac2ec8d) (runs ended to 2026-12-09 09:59 UTC). No number is typed by hand; `python3 site/improvement/improvement.py --check` fails when this page or the figure differs from what the tree gives.
 
 ![The rover cell's measure by step, and the dollars of each period](improvement.svg)
 
