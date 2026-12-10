@@ -305,6 +305,9 @@ Layout MovedRackB(const Layout& layout, double dx, double dy) {
       for (Box& b : p.stowed) move(&b.pos);
     }
   }
+  for (Pallet& p : l.pallets) {  // Task 490: a dock stowed on rack b.
+    if (p.dock && p.dock->rack == "b") for (Box& b : p.dock->stowed) move(&b.pos);
+  }
   return l;
 }
 

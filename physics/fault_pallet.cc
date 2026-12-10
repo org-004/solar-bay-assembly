@@ -50,10 +50,34 @@ double PlanStart(const Plan& plan, int take) {
 
 }  // namespace
 
+StackHold LayoutHold(const Pallet& p) {
+  StackHold h;
+  if (!p.dock) return h;
+  h.back_tilt_deg = p.dock->lean_deg;
+  h.backstop = p.dock->plate_m > 0.0;
+  if (h.backstop) h.backstop_m = p.dock->plate_m;
+  char b[96];
+  std::snprintf(b, sizeof b, h.backstop ? "backstop:%g,plate:%g" : "tilt:%g", p.dock->lean_deg, p.dock->plate_m);
+  h.name = b;
+  return h;
+}
+
+std::string LayoutHoldText(const Layout& layout) {
+  std::string s = "layout (";
+  for (size_t p = 0; p < layout.pallets.size(); ++p) {
+    s += (p ? "; pallet " : "pallet ") + std::to_string(p) + " " + LayoutHold(layout.pallets[p]).name;
+  }
+  return s + ")";
+}
+
 bool ParsePalletHold(const std::string& spec, StackHold* hold, std::string* error) {
   *hold = StackHold();
   hold->name = spec.empty() ? "none" : spec;
   if (spec.empty() || spec == "none") return true;
+  if (spec == "layout") {  // Task 490: each pallet's own dock.
+    hold->from_layout = true;
+    return true;
+  }
   std::stringstream list(spec);
   std::string item;
   while (std::getline(list, item, ',')) {
@@ -134,7 +158,7 @@ std::vector<Fault> PalletFaults(const std::vector<const BayType*>& types,
       StackOptions& o = l.options;
       o.modules = pl.modules;
       o.pitch = pl.pitch;
-      o.hold = hold;
+      o.hold = hold.from_layout ? LayoutHold(pl) : hold;
       const std::string inst = "stack:" + std::to_string(p) + ":" + std::to_string(life);
       // The stack as the opened pallet holds it: its lean and the deck's tilt
       // are the rows' real draws (the take's look corrects the take, not the stack).
@@ -240,7 +264,7 @@ bool PalletSweep(const FaultCountOptions& options, const FaultTables& tables,
     std::vector<std::string> holds = options.pallet_holds;
     std::vector<double> gusts = options.pallet_gusts;
     if (!holds.empty() || !gusts.empty()) {
-      if (holds.empty()) holds.push_back(out->pallet_hold);
+      if (holds.empty()) holds.push_back(options.pallet_hold.empty() ? "layout" : options.pallet_hold);
       if (gusts.empty()) gusts.push_back(-1.0);
       for (const std::string& h : holds) {
         StackHold sh;
@@ -276,9 +300,9 @@ std::vector<Fault> CountPallets(const FaultCountOptions& options, const Draws& d
                                 const std::vector<const BayType*>& types,
                                 const std::vector<std::pair<int, int>>& bays, FaultCount* out, std::string* error) {
   StackHold hold;
-  out->pallet_hold = options.pallet_hold.empty() ? "none" : options.pallet_hold;
   out->pallet_only = options.pallet_only;
   if (!ParsePalletHold(options.pallet_hold, &hold, error)) return {};
+  out->pallet_hold = hold.from_layout ? LayoutHoldText(types.front()->layout) : hold.name;
   std::vector<Fault> f =
       PalletFaults(types, bays, std::max(1, options.reuse), draws, hold, options.threads, out, error);
   std::fprintf(stderr, "count_faults: %d pallets emptied in physics\n", out->pallet_lives);

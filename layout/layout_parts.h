@@ -351,6 +351,14 @@ struct ArmUse {
 // modules lie glass up in one stack on the deck, module j at the height of
 // the deck plus (modules - 1 - j) * pitch, taken from above: the working
 // point is the centre of the top module's glass, the tool's z down.
+// A pallet's dock (task 490, layout/pallet_dock.h): the top leaned back on
+// a hinge, a plate behind the stack; stowed on platform `rack`.
+struct PalletDock {
+  double lean_deg = 0.0, plate_m = 0.0, mass_kg = 0.0;
+  std::string rack, how, basis, source;
+  std::vector<Box> stowed;  // In the layout's frame.
+};
+
 struct Pallet {
   Vec3 pos{};                  // Centre of its footprint, on the ground.
   double yaw_deg = 0.0;        // 0: the modules' long side along X.
@@ -369,6 +377,7 @@ struct Pallet {
   int frame = 1;
   std::string basis;
   std::string source;
+  std::optional<PalletDock> dock;  // Optional "dock" (task 490).
 };
 
 // A stock of parts. The pick point is where the tool's working point is when

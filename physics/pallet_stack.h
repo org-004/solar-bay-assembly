@@ -60,6 +60,10 @@ struct StackHold {
   // The pallet turned about z by this from the layout's yaw (the count's
   // mapping of the wind's direction only: the take is the same).
   double turn_deg = 0.0;
+  // "layout" (task 490): each pallet as its layout docks it (a pallet's
+  // "dock", layout/pallet_dock.h: backstop at its lean, its plate's height),
+  // else none; the other fields are then unused.
+  bool from_layout = false;
 };
 
 struct StackTake {

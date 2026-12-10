@@ -1,6 +1,7 @@
 // The checks on a layout. See layout/layout_check.h.
 
 #include "layout/layout_check.h"
+#include "layout/pallet_dock.h"
 
 #include <algorithm>
 #include <array>
@@ -2734,7 +2735,6 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
         // The pallet's frame: x along the modules' long side, y along the
         // stack, turned by yaw about z.
         const Vec px(std::cos(yaw), std::sin(yaw), 0.0);
-        const Vec py(-std::sin(yaw), std::cos(yaw), 0.0);
         const double deck = pallet.pos[2] + pallet.base_height;
         WorkPoint p;
         p.kind = kind;
@@ -2746,12 +2746,9 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
                       bay::kModuleThickness;
           p.z = down;
         } else {
-          // On its long edge, glass toward -y: the centre of the glass face.
-          const double y = (j - (pallet.modules - 1) / 2.0) * pallet.pitch -
-                           bay::kModuleThickness / 2.0;
-          p.pos = V(pallet.pos) + y * py;
-          p.pos.z() = deck + bay::kModuleWidth / 2.0;
-          p.z = py;
+          // On its long edge, glass toward -y: the centre of the glass face
+          // (on a dock, leaned back: layout/pallet_dock.h).
+          UprightTake(pallet, j, &p.pos, &p.z);
         }
         p.has_x = true;
         p.x = px;

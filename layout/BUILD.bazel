@@ -123,6 +123,7 @@ cc_library(
         "layout_read.cc",
         "layout_rover.cc",
         "layout_rover_read.cc",
+        "pallet_dock.cc",
         "torque_limits.cc",
     ],
     hdrs = [
@@ -135,12 +136,14 @@ cc_library(
         "layout_rover.h",
         "layout_rover_parts.h",
         "layout_rover_read.h",
+        "pallet_dock.h",
         "torque_limits.h",
     ],
     deps = [
         "//arm:arm_catalog",
         "//bay:bay_hardware",
         "//interfaces:rover_envelope",
+        "@eigen",
         "@nlohmann_json//:json",
     ],
 )

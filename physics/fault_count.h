@@ -131,7 +131,7 @@ struct FaultCountOptions {
   // screening of holds and gusts: the other faults are not counted).
   bool pallet = true;
   bool pallet_only = false;
-  std::string pallet_hold = "none";  // ParsePalletHold.
+  std::string pallet_hold = "layout";  // ParsePalletHold; "layout": each pallet's dock (task 490).
   // With pallet_only: the pallets again for each hold and each gust at 10 m
   // fixed (below 0: drawn, as the count), a table of each (FaultCount::sweep).
   std::vector<std::string> pallet_holds;
@@ -315,11 +315,17 @@ const Tool* GripperCups(const Layout& layout, const std::string& arm);
 bool LayoutHasCups(const Layout& layout);
 
 // A hold of the pallets' stacks from its words (physics/fault_pallet.cc):
-// "none", or a comma list of backstop:DEG (the deck leaned back DEG against
+// "none", "layout" (each pallet's own dock, task 490), or a comma list of backstop:DEG (the deck leaned back DEG against
 // a plate behind the stack), tilt:DEG (leaned back, no plate), plate:M (the
 // plate's height), screen:K (the pressure from behind and the ends times K)
 // and turn:DEG (the pallet turned about z: the wind's direction to the stack).
 bool ParsePalletHold(const std::string& spec, StackHold* hold, std::string* error);
+
+// The hold of a pallet as its layout docks it (task 490; "layout" above):
+// backstop:<lean_deg>,plate:<plate_m>, or none without a dock; and its words
+// for every pallet of `layout`.
+StackHold LayoutHold(const Pallet& p);
+std::string LayoutHoldText(const Layout& layout);
 
 // The count's pallets (task 487, physics/fault_pallet.cc): every pallet
 // place's modules taken by the count's takes in order (bay after bay, a
