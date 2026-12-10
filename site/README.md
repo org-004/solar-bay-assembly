@@ -57,7 +57,7 @@ cell's reset cases, "Stops and uptime"; `--losses`: the mud days, the breaks and
 
 <!-- site_figures.py --write: begin inputs (from docs/site-figures/; do not edit) -->
 
-| What | From | At `715d103` (v58) |
+| What | From | At `5364a7e` (v58) |
 |---|---|---|
 | The cell's cycle a bay (seconds between bays back to back) | `rover_cell/versions.json`: the newest `chosen` of direction `rover-cell`; its `scores` (bay of 9) and its `m8` twin's: measure `cycle_s` | 140.44 s (9), 132.14 s (8) |
 | A rover's time in the cell (tube in to bay out) | the same scores files: figure `one_bay_s` | 151.77 s (9), 147.79 s (8) |
@@ -240,13 +240,13 @@ are derived (no automated builder publishes one; the study's "Limits"):
 
 <!-- site_figures.py --write: begin weather limits (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --weather` at `715d103` (each limit set's hours, table A2's year at the reference window; the best move rule chosen again; the change against the proposed limits; cell v58, fleet 10 at 2.0 m/s, 8.66 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --weather` at `5364a7e` (each limit set's hours, table A2's year at the reference window; the best move rule chosen again; the change against the proposed limits; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 | Limit set | Gust at 10 m | Rain | Thunder | Heat | Hours lost a day of the 11 h window (worst month / best) | Hours a day after the weather (the model works them less the mud days) | Modules a day | Site, days |
 |---|---|---|---|---|---|---|---|---|
-| stricter | 10 m/s | over 0.2 mm/h | the hour and the next | 35 degC | 3.30 (4.67 Jan / 2.01 Jun) | 7.47 | 1,059 (-17.6 %) | 165.1 |
-| **proposed (the reference)** | **12 m/s** | **over 1 mm/h** | **the hour and the next** | **35 degC** | **1.61 (2.66 Jan / 0.79 Jun)** | **9.11** | **1,285** | **136.1** |
-| looser | 15 m/s | none | the hour only | 40 degC | 0.40 (0.72 Nov / 0.09 Jun) | 10.28 | 1,445 (+12.4 %) | 121.1 |
+| stricter | 10 m/s | over 0.2 mm/h | the hour and the next | 35 degC | 3.30 (4.67 Jan / 2.01 Jun) | 7.47 | 694 (-17.7 %) | 252.2 |
+| **proposed (the reference)** | **12 m/s** | **over 1 mm/h** | **the hour and the next** | **35 degC** | **1.61 (2.66 Jan / 0.79 Jun)** | **9.11** | **843** | **207.6** |
+| looser | 15 m/s | none | the hour only | 40 degC | 0.40 (0.72 Nov / 0.09 Jun) | 10.28 | 948 (+12.5 %) | 184.5 |
 
 <!-- site_figures.py --write: end weather limits -->
 
@@ -261,13 +261,13 @@ each with its own hours from table A4, its clock and its move rule:
 
 <!-- site_figures.py --write: begin weather windows (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --weather` at `715d103` (each working window of `reference_site.json` with its own hours from table A4, its clock and its move rule; cell v58, fleet 10 at 2.0 m/s, 8.66 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --weather` at `5364a7e` (each working window of `reference_site.json` with its own hours from table A4, its clock and its move rule; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 | Window | Basis | Hours a week | Hours a calendar day | Lost to the weather | Hours a day after the weather (the model works them less the reference's mud days) | Modules the rovers set a day | Site, days |
 |---|---|---|---|---|---|---|---|
-| **07:00-18:00 every day, public holidays off (the reference)** | **Goulburn River's approvals (S20)** | **77** | **10.669** | **14.60 %** | **9.11** | **1,285** | **136.1** |
-| Mon-Fri 07:00-18:00, Sat 08:00-13:00, public holidays off: the consent as written | Bomen SSD 8835 Sch 3 C10 (S19) | 60 | 8.319 | 14.32 % | 7.13 | 1,013 (-21.2 %) | 172.7 |
-| **If night work were approved:** 06:00-02:00 every day (the old 20 h window, ours; its move steps in the stop) | none in NSW (task 373) | 140 | 20.000 | 11.46 % | 17.71 | 2,445 (+90.2 %) | 71.5 |
+| **07:00-18:00 every day, public holidays off (the reference)** | **Goulburn River's approvals (S20)** | **77** | **10.669** | **14.60 %** | **9.11** | **843** | **207.6** |
+| Mon-Fri 07:00-18:00, Sat 08:00-13:00, public holidays off: the consent as written | Bomen SSD 8835 Sch 3 C10 (S19) | 60 | 8.319 | 14.32 % | 7.13 | 662 (-21.4 %) | 264.1 |
+| **If night work were approved:** 06:00-02:00 every day (the old 20 h window, ours; its move steps in the stop) | none in NSW (task 373) | 140 | 20.000 | 11.46 % | 17.71 | 1,619 (+92.1 %) | 108.1 |
 
 <!-- site_figures.py --write: end weather windows -->
 
@@ -280,24 +280,24 @@ year: January loses the most of the window, June the least (table A2, in the lim
 
 <!-- site_figures.py --write: begin start month (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --weather` at `715d103` (days to build the site from the 1st of each month at the proposed limits, banking the reference case's 1,178 working hours (136.1 days at 8.66 h) as each start's weather and public holidays allow, from `weather/start_month.csv`; cell v58, fleet 10 at 2.0 m/s, 8.66 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --weather` at `5364a7e` (days to build the site from the 1st of each month at the proposed limits, banking the reference case's 1,167 working hours (207.6 days at 5.62 h) as each start's weather and public holidays allow, from `weather/start_month.csv`; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
-| Start (1st of) | Days to build the site | Against the year average (136.1) |
+| Start (1st of) | Days to build the site | Against the year average (207.6) |
 |---|---|---|
-| Jan | 135.5 | -0.6 (-0 %) |
-| Feb | 128.4 | -7.7 (-6 %) |
-| Mar | 125.8 | -10.3 (-8 %) |
-| Apr | 123.1 | -13.0 (-10 %) |
-| May | 120.2 | -15.9 (-12 %) |
-| Jun | 121.1 | -15.0 (-11 %) |
-| Jul | 124.2 | -11.9 (-9 %) |
-| Aug | 130.0 | -6.1 (-4 %) |
-| Sep | 136.5 | +0.4 (+0 %) |
-| Oct | 140.3 | +4.2 (+3 %) |
-| Nov | 138.6 | +2.5 (+2 %) |
-| Dec | 138.7 | +2.6 (+2 %) |
+| Jan | 195.0 | -12.6 (-6 %) |
+| Feb | 230.9 | +23.3 (+11 %) |
+| Mar | 245.3 | +37.7 (+18 %) |
+| Apr | 256.1 | +48.5 (+23 %) |
+| May | 253.2 | +45.6 (+22 %) |
+| Jun | 248.7 | +41.1 (+20 %) |
+| Jul | 230.0 | +22.4 (+11 %) |
+| Aug | 205.4 | -2.2 (-1 %) |
+| Sep | 181.2 | -26.4 (-13 %) |
+| Oct | 170.9 | -36.7 (-18 %) |
+| Nov | 164.5 | -43.1 (-21 %) |
+| Dec | 159.7 | -47.9 (-23 %) |
 
-The quickest start is May, 120.2 days; the slowest Oct, 140.3: the start month moves the build by -12 % to +3 % of the year average.
+The quickest start is Dec, 159.7 days; the slowest Apr, 256.1: the start month moves the build by -23 % to +23 % of the year average.
 
 <!-- site_figures.py --write: end start month -->
 
@@ -345,22 +345,22 @@ site loses and the model did not count; the manager decided to count them (C15, 
 
 <!-- site_figures.py --write: begin losses (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --losses` at `715d103`, the reference case otherwise (cell v58, fleet 10 at 2.0 m/s), the best move rule chosen again; each loss moved alone:
+`python3 site/site_sensitivity.py --losses` at `5364a7e`, the reference case otherwise (cell v58, fleet 10 at 2.0 m/s), the best move rule chosen again; each loss moved alone:
 
 | Loss | Case | Mud days, share of the hours worked | Hours worked a day | A stop's minutes added by the breaks | The breaks' share of the hours | Days lost to the first weeks | Modules the rovers set a day | Against the reference | Days for the site |
 |---|---|---|---|---|---|---|---|---|---|
-| **All three (the reference)** | **the reference: mud mid, breaks staggered and covered, ramp mid** | **4.95 %** | **8.66** | **0.25** | **0.00 %** | **3.9** | **1,285** |  | **136.1** |
-| None of the three | none of the three (the figure before task 408) | 0.00 % | 9.11 | 0.00 | 0.00 % | 0.0 | 1,409 | +9.6 % | 124.1 |
-| Mud days | low: at least 20 mm of rain in a calendar day: the next day lost (1.36 %) | 1.36 % | 8.99 | 0.25 | 0.00 % | 3.9 | 1,333 | +3.7 % | 131.2 |
-| Mud days | high: at least 10 mm: the next two days lost (9.46 %) | 9.46 % | 8.25 | 0.25 | 0.00 % | 3.9 | 1,226 | -4.6 % | 142.7 |
-| Mud days | left out | 0.00 % | 9.11 | 0.25 | 0.00 % | 3.9 | 1,350 | +5.0 % | 129.6 |
-| The award's breaks | uncovered: both away together, nobody clears a stop (a case, not the reference) | 4.95 % | 8.37 | 0.00 | 3.33 % | 3.9 | 1,258 | -2.1 % | 139.0 |
-| The award's breaks | left out | 4.95 % | 8.66 | 0.00 | 0.00 % | 3.9 | 1,301 | +1.2 % | 134.5 |
-| The first weeks | low: from 0.8 over 7 days | 4.95 % | 8.66 | 0.25 | 0.00 % | 0.7 | 1,316 | +2.4 % | 132.9 |
-| The first weeks | high: from 0.5 over 42 days | 4.95 % | 8.66 | 0.25 | 0.00 % | 10.5 | 1,226 | -4.6 % | 142.7 |
-| The first weeks | left out | 4.95 % | 8.66 | 0.25 | 0.00 % | 0.0 | 1,323 | +2.9 % | 132.2 |
+| **All three (the reference)** | **the reference: mud mid, breaks staggered and covered, ramp mid** | **38.30 %** | **5.62** | **0.25** | **0.00 %** | **3.9** | **843** |  | **207.6** |
+| None of the three | none of the three (the figure before task 408) | 0.00 % | 9.11 | 0.00 | 0.00 % | 0.0 | 1,409 | +67.2 % | 124.1 |
+| Mud days | low: soil moisture 0-7 cm over 0.313 m3/m3 (29.06 %) | 29.06 % | 6.46 | 0.25 | 0.00 % | 3.9 | 966 | +14.6 % | 181.1 |
+| Mud days | high: soil moisture 0-7 cm over 0.271 m3/m3 (47.35 %) | 47.35 % | 4.80 | 0.25 | 0.00 % | 3.9 | 722 | -14.4 % | 242.4 |
+| Mud days | left out | 0.00 % | 9.11 | 0.25 | 0.00 % | 3.9 | 1,350 | +60.2 % | 129.6 |
+| The award's breaks | uncovered: both away together, nobody clears a stop (a case, not the reference) | 38.30 % | 5.43 | 0.00 | 3.33 % | 3.9 | 824 | -2.2 % | 212.2 |
+| The award's breaks | left out | 38.30 % | 5.62 | 0.00 | 0.00 % | 3.9 | 853 | +1.2 % | 205.1 |
+| The first weeks | low: from 0.8 over 7 days | 38.30 % | 5.62 | 0.25 | 0.00 % | 0.7 | 856 | +1.6 % | 204.4 |
+| The first weeks | high: from 0.5 over 42 days | 38.30 % | 5.62 | 0.25 | 0.00 % | 10.5 | 817 | -3.1 % | 214.2 |
+| The first weeks | left out | 38.30 % | 5.62 | 0.25 | 0.00 % | 0.0 | 859 | +1.9 % | 203.7 |
 
-Together the three take 124 modules a day (8.8 %) from the figure without them (1,409).
+Together the three take 566 modules a day (40.2 %) from the figure without them (1,409).
 
 <!-- site_figures.py --write: end losses -->
 
@@ -418,21 +418,21 @@ a person takes to clear each. The model now counts the cell's downtime from thos
 
 <!-- site_figures.py --write: begin reset (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --reset` (4.08, 4.6, 3.46, 4.5, 3.6, 1, 10) and `python3 site/site_run.py --reset 2.0` / `5.0` at `715d103`, the reference case otherwise (cell v58, fleet 10 at 2.0 m/s, 8.66 h), the best move rule chosen again:
+`python3 site/site_sensitivity.py --reset` (4.08, 4.6, 3.46, 4.5, 3.6, 1, 10) and `python3 site/site_run.py --reset 2.0` / `5.0` at `5364a7e`, the reference case otherwise (cell v58, fleet 10 at 2.0 m/s, 5.62 h), the best move rule chosen again:
 
 | Who clears a stop | Reset | The cell's uptime | Modules the rovers set a day | Days for the site |
 |---|---|---|---|---|
-| An attendant at the cell, few escalations | 1.0 min | 0.915 | 1,516 (+17.9 %) | 115.6 |
-| An attendant at the cell, 2 min | 2.0 min | 0.860 | 1,431 (+11.4 %) | 122.4 |
-| Study 395's low: the technician at the cell, response and time away at their low | 3.46 min | 0.791 | 1,325 (+3.1 %) | 132.0 |
-| Before task 375: an attendant, 20 % escalated, no try billed | 3.6 min | 0.785 | 1,315 (+2.3 %) | 133.0 |
-| **Reference: an attendant tries first, 26 % escalated to the technician based at the cell (2 + 0.26 x 8.0 min)** | **4.08 min** | **0.765** | **1,285** | **136.1** |
-| Study 395's high: the technician at the cell, response and time away at their high | 4.5 min | 0.748 | 1,260 (-2.0 %) | 138.9 |
-| Before task 400 (the former reference): the technician roaming the site (2 + 0.26 x 10 min) | 4.6 min | 0.745 | 1,254 (-2.5 %) | 139.5 |
-| A person resets it (357's middle case, ours) | 5.0 min | 0.729 | 1,229 (-4.4 %) | 142.3 |
-| No attendant: a roaming technician | 10.0 min | 0.582 | 992 (-22.8 %) | 176.4 |
+| An attendant at the cell, few escalations | 1.0 min | 0.915 | 995 (+18.1 %) | 176.0 |
+| An attendant at the cell, 2 min | 2.0 min | 0.860 | 939 (+11.4 %) | 186.5 |
+| Study 395's low: the technician at the cell, response and time away at their low | 3.46 min | 0.791 | 869 (+3.1 %) | 201.3 |
+| Before task 375: an attendant, 20 % escalated, no try billed | 3.6 min | 0.785 | 862 (+2.3 %) | 202.9 |
+| **Reference: an attendant tries first, 26 % escalated to the technician based at the cell (2 + 0.26 x 8.0 min)** | **4.08 min** | **0.765** | **843** | **207.6** |
+| Study 395's high: the technician at the cell, response and time away at their high | 4.5 min | 0.748 | 826 (-2.0 %) | 211.9 |
+| Before task 400 (the former reference): the technician roaming the site (2 + 0.26 x 10 min) | 4.6 min | 0.745 | 822 (-2.5 %) | 212.9 |
+| A person resets it (357's middle case, ours) | 5.0 min | 0.729 | 805 (-4.5 %) | 217.2 |
+| No attendant: a roaming technician | 10.0 min | 0.582 | 649 (-23.0 %) | 269.7 |
 
-Each minute a stop takes costs about 61 modules a day (5 %) near the reference (3.6 to 4.5 min).
+Each minute a stop takes costs about 40 modules a day (5 %) near the reference (3.6 to 4.5 min).
 
 <!-- site_figures.py --write: end reset -->
 
@@ -506,7 +506,7 @@ The lines `site_run.py` prints for the crew are in "The figures at this commit" 
 
 <!-- site_figures.py --write: begin crew (from docs/site-figures/; do not edit) -->
 
-**At this commit** (`python3 site/site_run.py` at `715d103`: paid over the 11 h window, cell v58, the cell's reset 4.08 min, 1,285 a day): the system's own work gives **16.7** modules a paid person-hour, **below** the robot-assisted crews' claimed 24 (Maximo) and 37.5 (Luminous), above the 11-15 by hand; the low crew (4 a shift) gives 29.2, the high (9) 13.0. Over everyone, **13.0** (10.0-21.7), inside the 11-15 by hand.
+**At this commit** (`python3 site/site_run.py` at `5364a7e`: paid over the 11 h window, cell v58, the cell's reset 4.08 min, 843 a day): the system's own work gives **10.9** modules a paid person-hour, **below** the robot-assisted crews' claimed 24 (Maximo) and 37.5 (Luminous), below the 11-15 by hand; the low crew (4 a shift) gives 19.2, the high (9) 8.5. Over everyone, **8.5** (6.6-14.2), below the 11-15 by hand.
 
 <!-- site_figures.py --write: end crew -->
 
@@ -610,34 +610,34 @@ the model's. The history of the figure, not rerun, is in "History of the figure"
 
 <!-- site_figures.py --write: begin run (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_run.py` at `715d103` (the reference case: the window, the weather's year average, the derived uptime, no work outside the window; cell v58, fleet 10 at 2.0 m/s, 8.66 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_run.py` at `5364a7e` (the reference case: the window, the weather's year average, the derived uptime, no work outside the window; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 ```
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
-inputs at wt2: cell v58 (cycle 140.44 / 132.14 s a bay of 9 / 8, in the cell 151.77 / 147.79 s); placing 12.731 / 11.560 s with the entry; rover 2.00 m/s, 1.00 m/s^2
-case: fleet 10, field speed 2.0 m/s, uptime 0.77, 8.66 h a day, cell never moved (rule best), 0 moves of 4.17 h
+inputs at solar-bay-assembly: cell v58 (cycle 140.44 / 132.14 s a bay of 9 / 8, in the cell 151.77 / 147.79 s); placing 12.731 / 11.560 s with the entry; rover 2.00 m/s, 1.00 m/s^2
+case: fleet 10, field speed 2.0 m/s, uptime 0.77, 5.62 h a day, cell never moved (rule best), 0 moves of 4.17 h
 uptime: the cell's 0.765, derived -- stops 0.1661 / 0.1497 a bay of 9 / 8 (4.26 an hour at the bay of 9's cycle) each cleared in 4.08 min (cell_reset_min), and its hardware down 0.00603 h a working hour (site/cell_parts.csv, spares on site); each rover's 0.90 (rover_uptime, ours)
-losses (task 408): mud days after heavy rain 4.95 % of the hours worked (9.11 -> 8.66 h a day with the breaks); the award's breaks staggered, the attendant and the technician covering each other: each stop 0.25 min longer; the first weeks' slower start 3.9 days of the build's 136.1
+losses (task 408): mud (soil moisture over the rover's threshold, task 467) 38.30 % of the hours worked (9.11 -> 5.62 h a day with the breaks); the award's breaks staggered, the attendant and the technician covering each other: each stop 0.25 min longer; the first weeks' slower start 3.9 days of the build's 207.6
 
-modules placed a day by the working system's rovers (over the whole build): 1285
-beside it, set by others: 144 modules a day, each row's first bay (2288 bays, 10.1 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 33 % of the working time); the site's whole: 1429 modules a day
-MW a day: 0.797 MWdc
-days to build: the site 136.1, 100 MW 112.9, 1 GW 1128.6; working systems for 1 GW in 90 days: 13
-the cell alone (never waiting, same hours): 1749 a day
-limit: the cell -- the cell builds 75.7 % of the working time; it waits for the cell's stops (resets and hardware) 23.0 % (371 modules a day), the fleet 1.3 % (16 modules a day), deliveries 0.0 % (0 modules a day), the cell's moves 0.0 % (0 modules a day)
+modules placed a day by the working system's rovers (over the whole build): 843
+beside it, set by others: 94 modules a day, each row's first bay (2288 bays, 10.1 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 33 % of the working time); the site's whole: 937 modules a day
+MW a day: 0.522 MWdc
+days to build: the site 207.6, 100 MW 172.2, 1 GW 1721.6; working systems for 1 GW in 90 days: 20
+the cell alone (never waiting, same hours): 1135 a day
+limit: the cell -- the cell builds 75.7 % of the working time; it waits for the cell's stops (resets and hardware) 23.0 % (246 modules a day), the fleet 1.3 % (11 modules a day), deliveries 0.0 % (0 modules a day), the cell's moves 0.0 % (0 modules a day)
 idle: the cell 24.3 %, the rovers 40.7 % (waiting at the cell for a bay)
 rovers' time: in the cell 8.3 %, driving 37.1 %, placing and leaving 4.3 %, waiting for traffic 4.46 %, for the bay ahead 0.00 %, faults 5.1 %
 longest laden drive 1348 m
-to the cell a day: 35.7 pallets of 36 modules, 168 tubes, 1597 rails (3.5 shuttle loads of 48 bays)
+to the cell a day: 23.4 pallets of 36 modules, 110 tubes, 1047 rails (2.3 shuttle loads of 48 bays)
 people a shift feeding the cell (ours): 3 -- shuttle driver busy 35 %, laydown telehandler busy 14 %, yard hand at the cell busy 39 %
 left to people (library field.md): row-end bays 10.1 % of the modules (each row's first bay joins no placed neck; published end spans 6.90-8.06 m are not enterable), set by the row-end crew and not counted in the figure; dipped ground up to 0.4-1.0 % more (run 312's fleet bound), still counted
 people a shift (reference_site.json 'crew', every number ours): 10 -- the system's 7 (yard hand 1, delivery 2, cell attendant 1, technician 1, shift lead 1, fleet supervisor 1), others' 3 (row end crew 3); a move: move crew 5 (0 moves of 4.17 h)
-paid hours a day (crew 'paid'): 11.00 -- 8.66 h worked, 0.45 h of mud days (paid, not worked), 1.56 of the weather's 1.56 h stop (MA000020 cl. 24.7: up to 32 h in 152 ordinary hours, 2.32 h a day of the 11 h window; the stop takes 21.5 h of them) and 0.33 h of public holidays averaged in (paid, not worked)
-person-hours a day (paid): the system's 77.0, the site's 110.0 (7 and 10 people a shift over 11.00 paid h a day; the move crew 0 person-hours over the build's 136.1 days)
-modules a person-hour (simulated): the system's own work 16.7 (1285 rover-set modules a day over 77.0 paid person-hours); everything the site gets from the system 13.0 (1429 modules a day, rover-set and the row-end crew's, over 110.0)
-crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 29.2 / 16.7 / 13.0, the site's 21.7 / 13.0 / 10.0
+paid hours a day (crew 'paid'): 11.00 -- 5.62 h worked, 3.49 h of mud (paid, not worked), 1.56 of the weather's 1.56 h stop (MA000020 cl. 24.7: up to 32 h in 152 ordinary hours, 2.32 h a day of the 11 h window; the stop takes 21.5 h of them) and 0.33 h of public holidays averaged in (paid, not worked)
+person-hours a day (paid): the system's 77.0, the site's 110.0 (7 and 10 people a shift over 11.00 paid h a day; the move crew 0 person-hours over the build's 207.6 days)
+modules a person-hour (simulated): the system's own work 10.9 (843 rover-set modules a day over 77.0 paid person-hours); everything the site gets from the system 8.5 (937 modules a day, rover-set and the row-end crew's, over 110.0)
+crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 19.2 / 10.9 / 8.5, the site's 14.2 / 8.5 / 6.6
 the published bar (claimed, run 335's study, S13): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day (3,000-4,000 for an 8-person crew; hours not published)
-move rules tried (working days): never moved 132.2, a station each 208 rows 132.8, a station each 104 rows 135.9, a station each 52 rows 141.7, a station each 26 rows 153.3, a station each 13 rows 176.5
+move rules tried (working days): never moved 203.7, a station each 208 rows 204.6, a station each 104 rows 209.4, a station each 52 rows 218.4, a station each 26 rows 236.2, a station each 13 rows 272.0
 ```
 
 <!-- site_figures.py --write: end run -->
@@ -648,12 +648,12 @@ move rules tried (working days): never moved 132.2, a station each 208 rows 132.
 
 <!-- site_figures.py --write: begin move (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --move` at `715d103` (the derived move and its low and high cases, each step at its low or high time, the move rule chosen again; cell v58, fleet 10 at 2.0 m/s, 8.66 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --move` at `5364a7e` (the derived move and its low and high cases, each step at its low or high time, the move rule chosen again; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 ```
-move ref   4.17 h (3.42 h without cell power, all in working time: no work outside the window, move_in_stop 0): 1285 modules a day (+0.0 %), never moved
-move low   2.61 h (2.16 h without cell power, all in working time: no work outside the window, move_in_stop 0): 1290 modules a day (+0.4 %), a station each 208 rows
-move high  8.12 h (6.62 h without cell power, all in working time: no work outside the window, move_in_stop 0): 1285 modules a day (+0.0 %), never moved
+move ref   4.17 h (3.42 h without cell power, all in working time: no work outside the window, move_in_stop 0):  843 modules a day (+0.0 %), never moved
+move low   2.61 h (2.16 h without cell power, all in working time: no work outside the window, move_in_stop 0):  846 modules a day (+0.4 %), a station each 208 rows
+move high  8.12 h (6.62 h without cell power, all in working time: no work outside the window, move_in_stop 0):  843 modules a day (+0.0 %), never moved
 ```
 
 <!-- site_figures.py --write: end move -->
@@ -662,62 +662,62 @@ move high  8.12 h (6.62 h without cell power, all in working time: no work outsi
 
 <!-- site_figures.py --write: begin sweep (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_run.py --sweep` at `715d103` (every case the reference's but the rule, the uptime, the fleet and the field speed; "never" and "max200" at uptime 1.0 only for the reference fleet and speed, "max200" with plain moves; cell v58, fleet 10 at 2.0 m/s, 8.66 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_run.py --sweep` at `5364a7e` (every case the reference's but the rule, the uptime, the fleet and the field speed; "never" and "max200" at uptime 1.0 only for the reference fleet and speed, "max200" with plain moves; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 The uptime column is the cell's: 0.765 is the derived (a 4.08-min reset, the rovers at their own 0.90), 1.000 sets the cell and each rover to 1.0. Columns: modules the rovers set a day, MW a day, days for the site and for 1 GW, working systems for 1 GW in 90 days, the cell's and the rovers' idle shares, the cell's waits for the fleet, its moves, its faults and deliveries (% of the working time), the longest laden drive, and what limits the day:
 
 ```
 rule    uptime fleet speed  mod/day  MW/day  days  1GW-days sys90 cell-idle rover-idle fleet% moves% faults% deliv% longest-m limit
-best    0.765     5   1.0     1175   0.728  149.1   1236.3    14     31.1      39.3    2.4    7.6    21.1    0.0       280 the cell's moves
-best    0.765     5   2.0     1245   0.772  140.7   1166.6    13     26.9      46.0    0.7    3.9    22.3    0.0       441 the cell's moves
-best    0.765     5   3.0     1263   0.783  138.7   1150.2    13     25.8      41.8    1.5    1.8    22.5    0.0       763 the cell's moves
-best    0.765    10   1.0     1249   0.775  140.2   1162.7    13     26.6      55.6    0.3    3.9    22.4    0.0       441 the cell's moves
-best    0.765    10   2.0     1285   0.797  136.1   1128.6    13     24.3      40.7    1.3    0.0    23.0    0.0      1348 the cell
-best    0.765    10   3.0     1300   0.806  134.5   1115.7    13     23.4      55.1    0.1    0.0    23.3    0.0      1348 the cell
-best    0.765    15   1.0     1267   0.786  138.2   1146.2    13     25.5      51.2    1.1    1.8    22.6    0.0       763 the cell's moves
-best    0.765    15   2.0     1301   0.807  134.4   1114.7    13     23.4      59.6    0.0    0.0    23.3    0.0      1348 the cell
-best    0.765    15   3.0     1302   0.807  134.4   1114.4    13     23.3      70.0    0.0    0.0    23.3    0.0      1348 the cell
-best    0.765    20   1.0     1280   0.794  136.8   1134.5    13     24.7      62.6    0.1    1.8    22.8    0.0       763 the cell
-best    0.765    20   2.0     1302   0.807  134.4   1114.5    13     23.4      69.7    0.0    0.0    23.3    0.0      1348 the cell
-best    0.765    20   3.0     1302   0.807  134.4   1114.4    13     23.3      77.5    0.0    0.0    23.3    0.0      1348 the cell
-best    1.000     5   1.0     1479   0.917  118.4    982.3    11     12.7      27.3    3.0    9.7     0.0    0.0       280 the cell's moves
-best    1.000     5   2.0     1594   0.988  109.9    911.4    11      5.6      34.6    0.6    5.0     0.0    0.0       441 the cell's moves
-best    1.000     5   3.0     1632   1.012  107.3    890.1    10      3.3      29.5    1.0    2.3     0.0    0.0       763 the cell's moves
-best    1.000    10   1.0     1569   0.973  111.6    925.9    11      7.2      42.1    2.2    4.9     0.0    0.0       441 the cell's moves
-best    1.000    10   2.0     1646   1.021  106.4    882.3    10      2.4      53.4    0.1    2.4     0.0    0.0       763 the cell's moves
-best    1.000    10   3.0     1672   1.036  104.6    867.8    10      0.7      41.5    0.7    0.0     0.0    0.0      1348 the cell
-best    1.000    15   1.0     1600   0.992  109.5    907.7    11      5.2      58.9    0.2    5.0     0.0    0.0       441 the cell's moves
-best    1.000    15   2.0     1678   1.041  104.2    864.4    10      0.3      46.4    0.3    0.0     0.0    0.0      1348 the cell
-best    1.000    15   3.0     1683   1.044  103.9    861.9    10      0.0      60.4    0.0    0.0     0.0    0.0      1348 the cell
-best    1.000    20   1.0     1631   1.011  107.4    890.7    10      3.4      49.6    1.0    2.3     0.0    0.0       763 the cell's moves
-best    1.000    20   2.0     1683   1.044  103.9    861.9    10      0.0      59.7    0.0    0.0     0.0    0.0      1348 the cell
-best    1.000    20   3.0     1683   1.044  103.9    861.9    10      0.0      70.3    0.0    0.0     0.0    0.0      1348 the cell
-never   0.765     5   1.0      630   0.391  277.7   2303.1    26     63.5       3.1   52.3    0.0    11.1    0.0      1348 the fleet
-never   0.765     5   2.0     1003   0.622  174.4   1446.6    17     41.3      12.5   23.5    0.0    17.9    0.0      1348 the fleet
-never   0.765     5   3.0     1167   0.724  149.9   1243.1    14     31.5      22.4   10.6    0.0    20.9    0.0      1348 the fleet
-never   0.765    10   1.0      981   0.608  178.2   1478.2    17     42.6      11.1   25.1    0.0    17.5    0.0      1348 the fleet
-never   0.765    10   2.0     1285   0.797  136.1   1128.6    13     24.3      40.7    1.3    0.0    23.0    0.0      1348 the cell
-never   0.765    10   3.0     1300   0.806  134.5   1115.7    13     23.4      55.1    0.1    0.0    23.3    0.0      1348 the cell
-never   0.765    15   1.0     1141   0.707  153.3   1271.8    15     33.1      19.7   12.7    0.0    20.4    0.0      1348 the fleet
-never   0.765    15   2.0     1301   0.807  134.4   1114.7    13     23.4      59.6    0.0    0.0    23.3    0.0      1348 the cell
-never   0.765    15   3.0     1302   0.807  134.4   1114.4    13     23.3      70.0    0.0    0.0    23.3    0.0      1348 the cell
-never   0.765    20   1.0     1221   0.757  143.3   1188.1    14     28.2      28.7    6.4    0.0    21.8    0.0      1348 the fleet
-never   0.765    20   2.0     1302   0.807  134.4   1114.5    13     23.4      69.7    0.0    0.0    23.3    0.0      1348 the cell
-never   0.765    20   3.0     1302   0.807  134.4   1114.4    13     23.3      77.5    0.0    0.0    23.3    0.0      1348 the cell
-never   1.000    10   2.0     1625   1.008  107.6    892.6    10      3.6      25.0    3.6    0.0     0.0    0.0      1348 the fleet
-max200  0.765     5   1.0      959   0.595  182.6   1514.3    17     44.0      58.4    1.2   25.6    17.2    0.0       162 the cell's moves
-max200  0.765     5   2.0      965   0.598  181.4   1504.8    17     43.7      68.2    0.6   25.8    17.3    0.0       162 the cell's moves
-max200  0.765     5   3.0      967   0.599  181.2   1502.7    17     43.6      70.9    0.4   25.8    17.3    0.0       162 the cell's moves
-max200  0.765    10   1.0      971   0.602  180.4   1496.3    17     43.3      76.7    0.0   25.9    17.4    0.0       162 the cell's moves
-max200  0.765    10   2.0      971   0.602  180.4   1496.3    17     43.3      82.5    0.0   25.9    17.4    0.0       162 the cell's moves
-max200  0.765    10   3.0      971   0.602  180.4   1496.3    17     43.3      83.8    0.0   25.9    17.4    0.0       162 the cell's moves
-max200  0.765    15   1.0      971   0.602  180.4   1496.3    17     43.3      82.8    0.0   25.9    17.4    0.0       162 the cell's moves
-max200  0.765    15   2.0      971   0.602  180.4   1496.3    17     43.3      86.7    0.0   25.9    17.4    0.0       162 the cell's moves
-max200  0.765    15   3.0      971   0.602  180.4   1496.3    17     43.3      87.6    0.0   25.9    17.4    0.0       162 the cell's moves
-max200  0.765    20   1.0      971   0.602  180.4   1496.3    17     43.3      85.2    0.0   25.9    17.4    0.0       162 the cell's moves
-max200  0.765    20   2.0      971   0.602  180.4   1496.3    17     43.3      88.3    0.0   25.9    17.4    0.0       162 the cell's moves
-max200  0.765    20   3.0      971   0.602  180.4   1496.3    17     43.3      88.9    0.0   25.9    17.4    0.0       162 the cell's moves
-max200  1.000    10   2.0     1170   0.725  149.7   1241.5    14     31.4      79.2    0.0   31.4     0.0    0.0       162 the cell's moves
+best    0.765     5   1.0      769   0.477  227.6   1887.6    21     31.1      39.3    2.4    7.6    21.1    0.0       280 the cell's moves
+best    0.765     5   2.0      816   0.506  214.7   1780.2    20     26.9      46.0    0.7    3.9    22.3    0.0       441 the cell's moves
+best    0.765     5   3.0      828   0.513  211.6   1755.0    20     25.8      41.8    1.5    1.8    22.5    0.0       763 the cell's moves
+best    0.765    10   1.0      819   0.508  213.9   1774.2    20     26.6      55.6    0.3    3.9    22.4    0.0       441 the cell's moves
+best    0.765    10   2.0      843   0.522  207.6   1721.6    20     24.3      40.7    1.3    0.0    23.0    0.0      1348 the cell
+best    0.765    10   3.0      852   0.529  205.2   1701.8    19     23.4      55.1    0.1    0.0    23.3    0.0      1348 the cell
+best    0.765    15   1.0      831   0.515  210.9   1748.8    20     25.5      51.2    1.1    1.8    22.6    0.0       763 the cell's moves
+best    0.765    15   2.0      853   0.529  205.0   1700.2    19     23.4      59.6    0.0    0.0    23.3    0.0      1348 the cell
+best    0.765    15   3.0      853   0.529  205.0   1699.8    19     23.3      70.0    0.0    0.0    23.3    0.0      1348 the cell
+best    0.765    20   1.0      839   0.520  208.7   1730.7    20     24.7      62.6    0.1    1.8    22.8    0.0       763 the cell
+best    0.765    20   2.0      853   0.529  205.0   1699.9    19     23.4      69.7    0.0    0.0    23.3    0.0      1348 the cell
+best    0.765    20   3.0      853   0.529  205.0   1699.8    19     23.3      77.5    0.0    0.0    23.3    0.0      1348 the cell
+best    1.000     5   1.0      971   0.602  180.4   1496.3    17     12.7      27.3    3.0    9.7     0.0    0.0       280 the cell's moves
+best    1.000     5   2.0     1047   0.649  167.2   1387.0    16      5.6      34.6    0.6    5.0     0.0    0.0       441 the cell's moves
+best    1.000     5   3.0     1073   0.665  163.3   1354.1    16      3.3      29.5    1.0    2.3     0.0    0.0       763 the cell's moves
+best    1.000    10   1.0     1031   0.639  169.9   1409.3    16      7.2      42.1    2.2    4.9     0.0    0.0       441 the cell's moves
+best    1.000    10   2.0     1082   0.671  161.8   1342.2    15      2.4      53.4    0.1    2.4     0.0    0.0       763 the cell's moves
+best    1.000    10   3.0     1099   0.682  159.1   1319.8    15      0.7      41.5    0.7    0.0     0.0    0.0      1348 the cell
+best    1.000    15   1.0     1052   0.652  166.6   1381.3    16      5.2      58.9    0.2    5.0     0.0    0.0       441 the cell's moves
+best    1.000    15   2.0     1104   0.684  158.5   1314.6    15      0.3      46.4    0.3    0.0     0.0    0.0      1348 the cell
+best    1.000    15   3.0     1107   0.686  158.0   1310.7    15      0.0      60.4    0.0    0.0     0.0    0.0      1348 the cell
+best    1.000    20   1.0     1072   0.665  163.4   1355.0    16      3.4      49.6    1.0    2.3     0.0    0.0       763 the cell's moves
+best    1.000    20   2.0     1107   0.686  158.0   1310.8    15      0.0      59.7    0.0    0.0     0.0    0.0      1348 the cell
+best    1.000    20   3.0     1107   0.686  158.0   1310.7    15      0.0      70.3    0.0    0.0     0.0    0.0      1348 the cell
+never   0.765     5   1.0      411   0.255  425.8   3531.5    40     63.5       3.1   52.3    0.0    11.1    0.0      1348 the fleet
+never   0.765     5   2.0      656   0.407  266.7   2211.6    25     41.3      12.5   23.5    0.0    17.9    0.0      1348 the fleet
+never   0.765     5   3.0      764   0.474  228.9   1898.1    22     31.5      22.4   10.6    0.0    20.9    0.0      1348 the fleet
+never   0.765    10   1.0      642   0.398  272.5   2260.4    26     42.6      11.1   25.1    0.0    17.5    0.0      1348 the fleet
+never   0.765    10   2.0      843   0.522  207.6   1721.6    20     24.3      40.7    1.3    0.0    23.0    0.0      1348 the cell
+never   0.765    10   3.0      852   0.529  205.2   1701.8    19     23.4      55.1    0.1    0.0    23.3    0.0      1348 the cell
+never   0.765    15   1.0      747   0.463  234.2   1942.3    22     33.1      19.7   12.7    0.0    20.4    0.0      1348 the fleet
+never   0.765    15   2.0      853   0.529  205.0   1700.2    19     23.4      59.6    0.0    0.0    23.3    0.0      1348 the cell
+never   0.765    15   3.0      853   0.529  205.0   1699.8    19     23.3      70.0    0.0    0.0    23.3    0.0      1348 the cell
+never   0.765    20   1.0      800   0.496  218.7   1813.4    21     28.2      28.7    6.4    0.0    21.8    0.0      1348 the fleet
+never   0.765    20   2.0      853   0.529  205.0   1699.9    19     23.4      69.7    0.0    0.0    23.3    0.0      1348 the cell
+never   0.765    20   3.0      853   0.529  205.0   1699.8    19     23.3      77.5    0.0    0.0    23.3    0.0      1348 the cell
+never   1.000    10   2.0     1068   0.662  163.8   1358.1    16      3.6      25.0    3.6    0.0     0.0    0.0      1348 the fleet
+max200  0.765     5   1.0      627   0.389  279.2   2315.9    26     44.0      58.4    1.2   25.6    17.2    0.0       162 the cell's moves
+max200  0.765     5   2.0      631   0.391  277.5   2301.3    26     43.7      68.2    0.6   25.8    17.3    0.0       162 the cell's moves
+max200  0.765     5   3.0      632   0.392  277.1   2298.0    26     43.6      70.9    0.4   25.8    17.3    0.0       162 the cell's moves
+max200  0.765    10   1.0      635   0.394  275.9   2288.3    26     43.3      76.7    0.0   25.9    17.4    0.0       162 the cell's moves
+max200  0.765    10   2.0      635   0.394  275.9   2288.2    26     43.3      82.5    0.0   25.9    17.4    0.0       162 the cell's moves
+max200  0.765    10   3.0      635   0.394  275.9   2288.2    26     43.3      83.8    0.0   25.9    17.4    0.0       162 the cell's moves
+max200  0.765    15   1.0      635   0.394  275.9   2288.2    26     43.3      82.8    0.0   25.9    17.4    0.0       162 the cell's moves
+max200  0.765    15   2.0      635   0.394  275.9   2288.2    26     43.3      86.7    0.0   25.9    17.4    0.0       162 the cell's moves
+max200  0.765    15   3.0      635   0.394  275.9   2288.2    26     43.3      87.6    0.0   25.9    17.4    0.0       162 the cell's moves
+max200  0.765    20   1.0      635   0.394  275.9   2288.2    26     43.3      85.2    0.0   25.9    17.4    0.0       162 the cell's moves
+max200  0.765    20   2.0      635   0.394  275.9   2288.2    26     43.3      88.3    0.0   25.9    17.4    0.0       162 the cell's moves
+max200  0.765    20   3.0      635   0.394  275.9   2288.2    26     43.3      88.9    0.0   25.9    17.4    0.0       162 the cell's moves
+max200  1.000    10   2.0      766   0.475  228.6   1895.7    22     31.4      79.2    0.0   31.4     0.0    0.0       162 the cell's moves
 
 the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of the time) from:
   rule best, uptime 0.765, 1.0 m/s: fleet 20
@@ -735,20 +735,20 @@ the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of
 
 <!-- site_figures.py --write: begin levers (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --levers` at `715d103` (the inputs of the other programs, moved one at a time, the best move rule chosen again; cell v58, fleet 10 at 2.0 m/s, 8.66 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --levers` at `5364a7e` (the inputs of the other programs, moved one at a time, the best move rule chosen again; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 ```
-reference: 1285 modules a day
-rover-cell: cycle a bay -10 %                    1383 (+7.6 %)
-rover-cell: cycle a bay -20 %                    1499 (+16.6 %)
-rover-cell: failures a bay -20 %                 1336 (+3.9 %)
-rover-cell: a rover's time in the cell -20 %     1288 (+0.2 %)
-field-placement: placing halved                  1286 (+0.1 %)
-rover: field speed 2.0 m/s                       1285 (+0.0 %)
-rover: field speed 2.0 m/s, 2.0 m/s^2            1286 (+0.0 %)
+reference: 843 modules a day
+rover-cell: cycle a bay -10 %                     907 (+7.7 %)
+rover-cell: cycle a bay -20 %                     984 (+16.8 %)
+rover-cell: failures a bay -20 %                  876 (+3.9 %)
+rover-cell: a rover's time in the cell -20 %      844 (+0.2 %)
+field-placement: placing halved                   843 (+0.1 %)
+rover: field speed 2.0 m/s                        843 (+0.0 %)
+rover: field speed 2.0 m/s, 2.0 m/s^2             843 (+0.0 %)
 ```
 
-Against the reference's 1,285: the cell's cycle -10 % gives 1,383 (+7.6 %), its failures a bay -20 % 1,336 (+3.9 %); the largest move of all is "rover-cell: cycle a bay -20 %", 1,499 (+16.6 %).
+Against the reference's 843: the cell's cycle -10 % gives 907 (+7.7 %), its failures a bay -20 % 876 (+3.9 %); the largest move of all is "rover-cell: cycle a bay -20 %", 984 (+16.8 %).
 
 <!-- site_figures.py --write: end levers -->
 
@@ -976,7 +976,7 @@ the weather tables: [`sites/benban_16_2.weather.md`](sites/benban_16_2.weather.m
 
 <!-- site_figures.py --write: begin benban (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_windows.py` at `0ea3e79` (cell v58, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
+`python3 site/site_windows.py` at `5364a7e` (cell v58, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
 
 | Case at Benban 16-2 | Window | Window h a day | Lost to the weather a day (heat / gust) | Hours worked a day | Modules a day | Days for the site |
 |---|---|---|---|---|---|---|
@@ -990,7 +990,7 @@ Night against daylight at the same site: **+1,342 modules a day (+133 %)**, from
 
 <!-- site_figures.py --write: begin benban prose (from docs/site-figures/; do not edit) -->
 
-From `docs/site-benban/benban_cases.json` (above) and the reference's `python3 site/site_run.py` at `715d103`: the night window gains more than its hours (+133 % modules for 20 h open a day against 11): it leaves out 14:00-18:00, the hottest hours, and loses less to heat (3.09 h) than 06:00-02:00 does (5.02 h), and less than daylight's 11 h do (4.05 h). Daylight at Benban is worse than at Bomen (1,008 against 1,285 a day, 6.79 h worked against 8.66). Modules an hour worked are the same at both sites (148 at Benban, 148 at Bomen): the cell is the limit, and its rovers keep up on the longer, narrower site.
+From `docs/site-benban/benban_cases.json` (above) and the reference's `python3 site/site_run.py` at `5364a7e`: the night window gains more than its hours (+133 % modules for 20 h open a day against 11): it leaves out 14:00-18:00, the hottest hours, and loses less to heat (3.09 h) than 06:00-02:00 does (5.02 h), and less than daylight's 11 h do (4.05 h). Daylight at Benban is better than at Bomen (1,008 against 843 a day, 6.79 h worked against 5.62). Modules an hour worked are not the same at both sites (148 at Benban, 150 at Bomen).
 
 <!-- site_figures.py --write: end benban prose -->
 
@@ -1038,12 +1038,12 @@ python3 site/site_cell_window.py --write    # also rewrites the figures below an
 
 | If the Secretary agreed: the cell's hours (rovers 07:00-18:00) | Stock of bays on stands | Modules a day, rover-set | Against the reference | What binds it |
 |---|---|---|---|---|
-| 07:00-22:00 | not limited: at most 269 bays, 16,999 m2 | **1,734** | +34.9 % | the cell's own hours (the fleet keeps up) |
-| 07:00-22:00 | limited to 80 bays (5,100 m2) | **1,719** | +33.7 % | the cell's own hours (the fleet keeps up) |
-| 06:00-24:00 | not limited: at most 1080 bays, 68,059 m2 | **1,976** | +53.8 % | the cell's own hours (the fleet keeps up) |
-| 06:00-24:00 | limited to 130 bays (8,248 m2) | **1,919** | +49.3 % | the stock: the stands hold 130 bays, under what the cell would build |
+| 07:00-22:00 | not limited: at most 258 bays, 16,306 m2 | **1,142** | +35.5 % | the cell's own hours (the fleet keeps up) |
+| 07:00-22:00 | limited to 50 bays (3,211 m2) | **1,129** | +33.9 % | the stock: the stands hold 50 bays, under what the cell would build |
+| 06:00-24:00 | not limited: at most 1059 bays, 66,737 m2 | **1,304** | +54.8 % | the cell's own hours (the fleet keeps up) |
+| 06:00-24:00 | limited to 90 bays (5,729 m2) | **1,266** | +50.2 % | the stock: the stands hold 90 bays, under what the cell would build |
 
-The fleet alone, with a cell that never makes a rover wait, could set 2,122 a day (+65.1 %): the ceiling of this lever. The cell alone after hours is about 25.1 dBA at the nearest residence (R08, 1,077 m), under the 35 dBA the Secretary would apply.
+The fleet alone, with a cell that never makes a rover wait, could set 1,402 a day (+66.4 %): the ceiling of this lever. The cell alone after hours is about 25.1 dBA at the nearest residence (R08, 1,077 m), under the 35 dBA the Secretary would apply.
 
 <!-- site_cell_window.py --write: end -->
 
@@ -1062,26 +1062,26 @@ doubles it: every wait keeps its share of the working time.
 
 <!-- site_figures.py --write: begin assumptions (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py` at `715d103` (each assumption of ours halved and doubled, the rest the reference's, the best move rule chosen again; a value held at its bound says so; rows by the larger move; cell v58, fleet 10 at 2.0 m/s, 8.66 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py` at `5364a7e` (each assumption of ours halved and doubled, the rest the reference's, the best move rule chosen again; a value held at its bound says so; rows by the larger move; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
-Modules the rovers set a day against the reference's **1,285**:
+Modules the rovers set a day against the reference's **843**:
 
 | Assumption | Value | Basis | Halved | Doubled |
 |---|---|---|---|---|
-| Hours a day after the weather | 9.11 h, every day (derived; public holidays averaged in; the model works them less the mud days) | the window 07:00-18:00 every day but the NSW public holidays (Goulburn River's approvals, S20) less the weather's loss at the proposed limits ("Working hours and weather": its limit sets and the other windows there) | 4.555 h: 652 (-49.3 %) | 18.22 h: 2,500 (+94.4 %) |
-| Kits the cell's yard holds | 2 | room for the next load while one is used | 1: 1,004 (-21.9 %) | 4: 1,285 (0.0 %) |
-| Minutes to clear a stop of the cell | 4.08 min | an attendant tries first (S16, S17), the escalated share (task 372's by failure mode, S22) to the technician based at the cell since task 400 ("Stops and uptime": its composition and its cases) | 2.04 min: 1,428 (+11.1 %) | 8.16 min: 1,069 (-16.9 %) |
-| Bays a row | 10 | published NX rows hold 78-89 modules; the owner's mix of 9 and 8 alternating in every row | 5: 1,108 (-13.8 %) | 20: 1,379 (+7.3 %) |
-| Each rover's uptime | 0.9 | run 357: hardware, stops a trip and the time to reach and reset a rover (ours) | 0.45: 1,250 (-2.7 %) | 1 (held at 1): 1,291 (+0.5 %) |
-| Columns of blocks | 4 (the site's blocks kept) | a square field like Bomen's | 2: 1,257 (-2.2 %) | 8: 1,288 (+0.2 %) |
-| A move of the cell | 4.17 h (derived) | the sum of `move_steps` ("The cell's move"); every step scaled | 2.085 h: 1,293 (+0.6 %) | 8.34 h: 1,285 (0.0 %) |
-| The cell's hardware downtime | 0.00603 h an hour (derived) | `cell_parts.csv`: each part's count x MTTR / MTBF, the arms' MTBF published (S18), the rest ours, spares on site | 0.003015: 1,288 (+0.2 %) | 0.01206: 1,279 (-0.5 %) |
-| The row-end crew's time a bay | 600 s | a telehandler and two people lift the bay off the rover and seat it ("Who sets a bay") | 300 s: 1,288 (+0.2 %) | 1200 s: 1,280 (-0.4 %) |
-| Corridor width | 20 m | two lanes with headland for a laden turn, the cell's pad between | 10 m: 1,288 (+0.2 %) | 40 m: 1,281 (-0.3 %) |
-| Gap kept between rovers | 1 m | beyond their half lengths | 0.5 m: 1,283 (-0.2 %) | 2 m: 1,282 (-0.3 %) |
-| Rover stops a trip | 0.1 | how often (not how long: the rovers' uptime) | 0.05: 1,286 (0.0 %) | 0.2: 1,284 (-0.1 %) |
-| Road width | 6 m | a 4 m track (S5) and the inverter stations' pads | 3 m: 1,286 (+0.1 %) | 12 m: 1,285 (0.0 %) |
-| Lateral acceleration at a corner | 1 m/s² | about a tenth of the rover's tip limit | no change | no change |
+| Hours a day after the weather | 9.11 h, every day (derived; public holidays averaged in; the model works them less the mud days) | the window 07:00-18:00 every day but the NSW public holidays (Goulburn River's approvals, S20) less the weather's loss at the proposed limits ("Working hours and weather": its limit sets and the other windows there) | 4.555 h: 425 (-49.5 %) | 18.22 h: 1,654 (+96.3 %) |
+| Kits the cell's yard holds | 2 | room for the next load while one is used | 1: 657 (-22.1 %) | 4: 843 (0.0 %) |
+| Minutes to clear a stop of the cell | 4.08 min | an attendant tries first (S16, S17), the escalated share (task 372's by failure mode, S22) to the technician based at the cell since task 400 ("Stops and uptime": its composition and its cases) | 2.04 min: 937 (+11.2 %) | 8.16 min: 699 (-17.0 %) |
+| Bays a row | 10 | published NX rows hold 78-89 modules; the owner's mix of 9 and 8 alternating in every row | 5: 733 (-13.0 %) | 20: 900 (+6.7 %) |
+| Each rover's uptime | 0.9 | run 357: hardware, stops a trip and the time to reach and reset a rover (ours) | 0.45: 819 (-2.8 %) | 1 (held at 1): 847 (+0.5 %) |
+| Columns of blocks | 4 (the site's blocks kept) | a square field like Bomen's | 2: 824 (-2.3 %) | 8: 844 (+0.1 %) |
+| A move of the cell | 4.17 h (derived) | the sum of `move_steps` ("The cell's move"); every step scaled | 2.085 h: 848 (+0.6 %) | 8.34 h: 843 (0.0 %) |
+| The cell's hardware downtime | 0.00603 h an hour (derived) | `cell_parts.csv`: each part's count x MTTR / MTBF, the arms' MTBF published (S18), the rest ours, spares on site | 0.003015: 844 (+0.2 %) | 0.01206: 838 (-0.5 %) |
+| The row-end crew's time a bay | 600 s | a telehandler and two people lift the bay off the rover and seat it ("Who sets a bay") | 300 s: 844 (+0.2 %) | 1200 s: 839 (-0.5 %) |
+| Corridor width | 20 m | two lanes with headland for a laden turn, the cell's pad between | 10 m: 844 (+0.2 %) | 40 m: 840 (-0.3 %) |
+| Gap kept between rovers | 1 m | beyond their half lengths | 0.5 m: 841 (-0.2 %) | 2 m: 840 (-0.3 %) |
+| Rover stops a trip | 0.1 | how often (not how long: the rovers' uptime) | 0.05: 843 (0.0 %) | 0.2: 842 (-0.1 %) |
+| Road width | 6 m | a 4 m track (S5) and the inverter stations' pads | 3 m: 843 (+0.1 %) | 12 m: 842 (0.0 %) |
+| Lateral acceleration at a corner | 1 m/s² | about a tenth of the rover's tip limit | 0.5: 842 (-0.1 %) | 2: 843 (0.0 %) |
 | A shuttle load | 48 bays | pallets, tubes and rails for as many bays on a 13.6 m flatbed | no change | no change |
 | Shuttle loading | 1200 s | a telehandler | no change | no change |
 | Shuttle speed | 4.2 m/s | a laden flatbed on site tracks | no change | no change |

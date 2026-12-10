@@ -3,7 +3,7 @@
   "case": "second case: night 18:00-14:00",
   "cell_alone_per_day": 3387.0,
   "command": "tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night",
-  "commit": "4d31c56",
+  "commit": "5364a7e",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -131,7 +131,7 @@
   "days_1gw": 617.5,
   "films": {
     "gif": {
-      "bytes": 822331,
+      "bytes": 820366,
       "height": 432,
       "path": "docs/site-benban/benban_night.gif",
       "seconds": 24.0,
