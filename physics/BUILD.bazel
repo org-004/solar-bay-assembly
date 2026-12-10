@@ -166,11 +166,30 @@ cc_binary(
 # types in physics with the world disturbed by rover_cell/faults/'s table.
 #   bazel run --config=opt //physics:count_faults -- [<name>] [--seed S] [--modules N]
 #       [--zero] [--scale ROW=K]... [--slots AxB] [--threads N] [--sensitivity] [--write]
+# The rail station's hold against its tube's hole (task 428): no physics.
+cc_library(
+    name = "rail_hold",
+    srcs = ["rail_hold.cc"],
+    hdrs = ["rail_hold.h"],
+    deps = ["//bay:bay_hardware"],
+)
+
+#   bazel test //physics:rail_hold_test
+cc_test(
+    name = "rail_hold_test",
+    srcs = ["rail_hold_test.cc"],
+    deps = [
+        ":rail_hold",
+        "@googletest//:gtest_main",
+    ],
+)
+
 cc_library(
     name = "fault_count",
     srcs = [
         "fault_count.cc",
         "fault_planned.cc",
+        "fault_rails.cc",
         "fault_table.cc",
         "fault_tack.cc",
         "fault_text.cc",
@@ -188,6 +207,7 @@ cc_library(
         ":physics_record",
         ":physics_run",
         ":physics_tack",
+        ":rail_hold",
         "@nlohmann_json//:json",
     ],
 )
@@ -256,6 +276,7 @@ PHYSICS_RUN_TEST = dict(
         "//layout:layout_player",
         ":physics_record",
         ":physics_run",
+        ":rail_hold",
         "@googletest//:gtest_main",
     ],
 )

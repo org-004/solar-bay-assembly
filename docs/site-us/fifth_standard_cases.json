@@ -1,11 +1,11 @@
 {
   "cases": [
     {
-      "commit": "4124853+changes",
+      "commit": "3b8dff2+changes",
       "days": {
-        "high": 252.7,
-        "low": 230.9,
-        "mid": 241.1
+        "high": 253.1,
+        "low": 231.3,
+        "mid": 241.5
       },
       "fleet": 10,
       "hours": {
@@ -18,9 +18,9 @@
       "label_site": "Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night.",
       "modules": 324870,
       "modules_per_day": {
-        "high": 1157.8,
-        "low": 1266.9,
-        "mid": 1213.1
+        "high": 1156.0,
+        "low": 1264.8,
+        "mid": 1211.2
       },
       "moves": 13,
       "mud": {
@@ -30,7 +30,7 @@
       },
       "mw": 201.4,
       "name": "permit",
-      "others_per_day": 134.1,
+      "others_per_day": 133.9,
       "reset": 4.08,
       "site": "Fifth Standard Solar, Fresno County, California, USA (a second case: a built US tracker farm by daylight), rebuilt with 620 W modules",
       "threshold": {
@@ -38,7 +38,7 @@
         "low": 0.307,
         "mid": 0.281
       },
-      "uptime": 0.7786,
+      "uptime": 0.7789,
       "version": "v60",
       "weather": {
         "hours": 9.46,
@@ -55,11 +55,11 @@
       }
     },
     {
-      "commit": "4124853+changes",
+      "commit": "3b8dff2+changes",
       "days": {
-        "high": 268.9,
-        "low": 243.2,
-        "mid": 255.2
+        "high": 269.3,
+        "low": 243.6,
+        "mid": 255.6
       },
       "fleet": 10,
       "hours": {
@@ -72,9 +72,9 @@
       "label_site": "Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night.",
       "modules": 324870,
       "modules_per_day": {
-        "high": 1087.9,
-        "low": 1202.9,
-        "mid": 1146.2
+        "high": 1086.1,
+        "low": 1201.0,
+        "mid": 1144.3
       },
       "moves": 13,
       "mud": {
@@ -84,7 +84,7 @@
       },
       "mw": 201.4,
       "name": "reference-hours",
-      "others_per_day": 126.7,
+      "others_per_day": 126.5,
       "reset": 4.08,
       "site": "Fifth Standard Solar, Fresno County, California, USA (a second case: a built US tracker farm by daylight), rebuilt with 620 W modules",
       "threshold": {
@@ -92,7 +92,7 @@
         "low": 0.307,
         "mid": 0.281
       },
-      "uptime": 0.7786,
+      "uptime": 0.7789,
       "version": "v60",
       "weather": {
         "hours": 9.07,
@@ -110,7 +110,7 @@
     }
   ],
   "command": "python3 site/site_case.py",
-  "commit": "4124853+changes",
-  "fingerprint": "243aa96b69f935bc",
+  "commit": "3b8dff2+changes",
+  "fingerprint": "4894636e8510626c",
   "site_file": "site/sites/fifth_standard.json"
 }

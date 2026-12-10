@@ -2,12 +2,18 @@
 // with the world disturbed (task 410, physics/fault_count.h), and its record.
 //
 //   count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... [--fix ROW=V]...
-//                [--sensitivity-rows A,B]
+//                [--sensitivity-rows A,B] [--rail-hold level|follow] [--tab MM]
 //                [--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json]
 //                [--out PATH]
 //
 // <name>: a layout with a committed plan; without it, the chosen layout. Its
 // 8-module twin <name>_m8 is run in turn with it when it is in the tree.
+// --rail-hold: how the rail station holds each rail against its tube's hole
+// (task 428, physics/rail_hold.h): level (the default: level and at its
+// nominal place inside the tab's play) or follow (its tab at the hole's
+// centre, the station before task 428). --tab MM: the rail's tab that wide
+// across the tube (12, the default; 10 is task 424's variant). A record with
+// either not at its default is never the KPI's.
 // --modules: at least this many modules (default 150), bay after bay.
 // --zero: every spread 0 (the world as planned): it then says whether bay 0
 // of each type gives the committed physics record's set-downs and rail poses.
@@ -45,7 +51,7 @@ namespace {
 int Usage() {
   std::fprintf(stderr,
                "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
-               "[--fix ROW=V]... [--sensitivity-rows A,B] "
+               "[--fix ROW=V]... [--sensitivity-rows A,B] [--rail-hold level|follow] [--tab MM] "
                "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json] [--out PATH]\n");
   return 2;
 }
@@ -140,6 +146,16 @@ int main(int argc, char** argv) {
       if (end == nullptr || *end != '\0') return Usage();
       options.fixed[kv.substr(0, eq)] = v;
       command += " --fix " + kv;
+      continue;
+    } else if (a == "--rail-hold" && has) {
+      if (!ParseRailHold(args[++i], &options.rail_hold)) return Usage();
+      command += " --rail-hold " + args[i];
+      continue;
+    } else if (a == "--tab" && has) {
+      char* end = nullptr;
+      options.tab_mm = std::strtod(args[++i].c_str(), &end);
+      if (end == nullptr || *end != '\0' || !(options.tab_mm > 0.0 && options.tab_mm < 13.9)) return Usage();
+      command += " --tab " + args[i];
       continue;
     } else if (a == "--sensitivity-rows" && has) {
       std::stringstream list(args[++i]);

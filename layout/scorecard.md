@@ -495,6 +495,17 @@ layout, its plan or the tables change.
   joint's passage or the float's travel) and `tack_pulled` (a set rivet past `tack_pull_out`).
   Rows `enters` `tack:<what>` are values about their capture's (a sensitivity reruns only the
   stage). The record's `tack` lists every module's stage; `--zero` prints it by module.
+- **Tube holes and the rail station's hold (task 428).** `tube_hole_round` and
+  `tube_hole_along` (each hole on its own, EN 1090-2 class 2's +/-1 mm at 3 sigma: the proxy
+  of task 424; class 1 with `--scale tube_hole_round=2 --scale tube_hole_along=2`) and
+  `tube_roll_held` enter each rail's set in physics through the station's hold
+  (`physics/rail_hold.h`): `--rail-hold level` (the default) holds the rail level and at its place
+  inside its tab's play less `rail_hold_keep` and turns it round the tube only by what its hole
+  lies beyond; `--rail-hold follow` sets the tab at the hole's centre (the station before 428).
+  On a `rails_held` line the rail is held by its strap where the gripper lets it go. New kinds:
+  `pins_across` (a module fitted across to its two rails' tops, within task 438's 1.95 mm) and `rail_roll` (its two
+  rails more than 0.5 deg apart round the tube, task 427's rule). `--tab 10` is 424's narrower
+  tab. A record with `rail_hold` other than level or `tab_mm` other than 12 is never the KPI's.
 - **P1, `assumed_spreads`.** The drawn rows whose basis is ours, and what is left out.
 
 ## The rates
