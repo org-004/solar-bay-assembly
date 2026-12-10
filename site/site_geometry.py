@@ -20,6 +20,22 @@ CELL_HALF = 10.0       # the cell's rover lane from its entry to its exit, half 
 CELL_WIDTH = 7.2       # its pad across the corridor (ours)
 
 
+def role_widths(ws, n):
+    """Task 482: n corridors' widths from a site file's list ws (south to north). Its own count: ws as listed. Another
+    (a caller that changes the number of bands: a test's small site, the sensitivity's columns of blocks) keeps each
+    corridor's role: the outer two as listed, the cell's (the widest, standing at the middle corridor, n - 1) // 2,
+    where never_station puts it) and every other one at the list's commonest width between those."""
+    if len(ws) == n:
+        return list(ws)
+    cell = max(ws)
+    if n < 3:
+        return [cell] * n
+    inner = [w for w in ws[1:-1] if w != cell] or [cell]
+    out = [max(set(inner), key=lambda w: (inner.count(w), w))] * n
+    out[0], out[-1], out[(n - 1) // 2] = ws[0], ws[-1], cell
+    return out
+
+
 class Site:
     def __init__(self, data, bay_length):
         lay = data["layout"]
@@ -27,7 +43,12 @@ class Site:
         self.rows_per_block = int(value(lay, "rows_per_block"))
         self.cols = int(value(lay, "blocks_east_west"))
         self.bands = int(value(lay, "blocks_north_south"))
-        self.cw = value(lay, "corridor_width_m")
+        # Each corridor's own width, south to north (task 479's study, the reference's since task 482), or one width
+        # for every corridor (corridor_width_m, the second sites'). cw: that one width, None when they differ.
+        cws = lay.get("corridor_widths_m")
+        self.cws = (role_widths([float(w) for w in value(cws)], self.bands + 1) if cws
+                    else [value(lay, "corridor_width_m")] * (self.bands + 1))
+        self.cw = self.cws[0] if len(set(self.cws)) == 1 else None
         self.rw = value(lay, "road_width_m")
         self.overlap = value(lay, "joint_overlap_m")
         self.module_length = value(data["module"], "length_m")
@@ -45,8 +66,12 @@ class Site:
         self.row_length = y + self.overlap
         self.block_width = self.rows_per_block * self.pitch
         self.width = self.cols * self.block_width + (self.cols + 1) * self.rw
-        self.height = self.bands * self.row_length + (self.bands + 1) * self.cw
-        self.lane_off = self.cw / 2 - 3.0  # lanes 3 m in from the corridor's edges
+        if len(self.cws) != self.bands + 1:
+            raise ValueError("corridor_widths_m: %d widths for %d corridors" % (len(self.cws), self.bands + 1))
+        self.height = self.bands * self.row_length + sum(self.cws)
+        # Lanes 3 m in from each corridor's edges (none in a corridor under 6 m: no route uses one).
+        self.lane_offs = [w / 2 - 3.0 if w >= 6.0 else None for w in self.cws]
+        self.lane_off = self.lane_offs[0] if self.cw is not None else None
 
     # --- coordinates -------------------------------------------------------------
     def road_x(self, k):
@@ -56,10 +81,10 @@ class Site:
         return self.rw + c * (self.block_width + self.rw)
 
     def corridor_y(self, j):
-        return j * (self.row_length + self.cw) + self.cw / 2
+        return j * self.row_length + sum(self.cws[:j]) + self.cws[j] / 2
 
     def band_y0(self, b):
-        return self.cw + b * (self.row_length + self.cw)
+        return b * self.row_length + sum(self.cws[:b + 1])
 
     def row_x(self, c, i):
         return self.block_x0(c) + self.pitch * (i + 0.5)
@@ -68,7 +93,10 @@ class Site:
         return self.block_x0(c) + self.pitch * k
 
     def lane_y(self, j, d):
-        return self.corridor_y(j) + (-self.lane_off if d == "E" else self.lane_off)
+        off = self.lane_offs[j]
+        if off is None:
+            raise ValueError("corridor %d is %g m wide: no lanes" % (j, self.cws[j]))
+        return self.corridor_y(j) + (-off if d == "E" else off)
 
     def road_lane_x(self, k, d):
         return self.road_x(k) + (self.rw / 4 if d == "N" else -self.rw / 4)
@@ -115,7 +143,7 @@ class Site:
         xs, js = station
         x_in = self.row_x(c, i) + self.pitch / 2
         y_bay = self.band_y0(b) + self.bay_offsets[k]
-        mouth = self.corridor_y(j) + (self.cw / 2 if j == b else -self.cw / 2)
+        mouth = self.corridor_y(j) + (self.cws[j] / 2 if j == b else -self.cws[j] / 2)
         pts = [(xs + CELL_HALF, self.corridor_y(js))]
         pts += self.corridor_path(xs + CELL_HALF, js, x_in, j)
         pts += [(x_in, mouth), (x_in, y_bay)]
@@ -127,7 +155,7 @@ class Site:
         xs, js = station
         x_out = self.row_x(c, i) - self.pitch / 2
         y_bay = self.band_y0(b) + self.bay_offsets[k]
-        mouth = self.corridor_y(j) + (self.cw / 2 if j == b else -self.cw / 2)
+        mouth = self.corridor_y(j) + (self.cws[j] / 2 if j == b else -self.cws[j] / 2)
         pts = [(x_out, y_bay), (x_out, mouth)]
         pts += self.corridor_path(x_out, j, xs - CELL_HALF, js)
         pts += [(xs - CELL_HALF, self.corridor_y(js))]
@@ -146,6 +174,8 @@ class Site:
         (x1, y1), (x2, y2) = p, q
         if abs(y1 - y2) < 1e-9:
             for j in range(self.bands + 1):
+                if self.lane_offs[j] is None:              # no lanes (task 482)
+                    continue
                 for d in "EW":
                     if abs(y1 - self.lane_y(j, d)) < 1e-6:
                         return ("C", j, d), x1, x2
@@ -158,7 +188,7 @@ class Site:
             a = self.aisle_at(x1, min(y1, y2), max(y1, y2))
             if a is not None:
                 return a, y1, y2
-            j = int(round(((y1 + y2) / 2 - self.cw / 2) / (self.row_length + self.cw)))
+            j = min(range(self.bands + 1), key=lambda j: abs(self.corridor_y(j) - (y1 + y2) / 2))
             return ("K", j), x1, x1   # across corridor j: kept apart from others across it by x
         return None
 
@@ -177,7 +207,7 @@ class Site:
         for k in range(self.cols + 1):
             if abs(x - self.road_x(k)) <= self.rw / 2 + 1e-6:
                 for j in range(self.bands + 1):
-                    if abs(y - self.corridor_y(j)) <= self.cw / 2 + 1e-6:
+                    if abs(y - self.corridor_y(j)) <= self.cws[j] / 2 + 1e-6:
                         return ("J", k, j)
         return None
 
@@ -188,6 +218,8 @@ class Site:
         if abs(x1 - x2) < 1e-9 and abs(y1 - y2) > 1e-9:      # north-south piece: corridor lanes
             lo, hi = min(y1, y2), max(y1, y2)
             for j in range(self.bands + 1):
+                if self.lane_offs[j] is None:              # a corridor with no lanes (task 482): nothing to cross
+                    continue
                 for d in "EW":
                     y = self.lane_y(j, d)
                     if lo + 1e-6 < y < hi - 1e-6:
@@ -215,7 +247,10 @@ class Site:
                        "x0": [round(self.block_x0(c), 3) for c in range(self.cols)],
                        "y0": [round(self.band_y0(b), 3) for b in range(self.bands)]},
             "corridors_y": [round(self.corridor_y(j), 3) for j in range(self.bands + 1)],
-            "corridor_width_m": self.cw, "lane_offset_m": self.lane_off,
+            # Task 482: one width (the second sites') as before; widths that differ (the reference's) as a list, each
+            # corridor's lanes' offset from its centre beside them (null: a corridor with no lanes).
+            **({"corridor_width_m": self.cw, "lane_offset_m": self.lane_off} if self.cw is not None
+               else {"corridor_widths_m": self.cws, "lane_offsets_m": self.lane_offs}),
             "roads_x": [round(self.road_x(k), 3) for k in range(self.cols + 1)],
             "road_width_m": self.rw,
             "cell_pad_m": [2 * CELL_HALF, CELL_WIDTH],

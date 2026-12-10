@@ -233,7 +233,7 @@ def timed_sizes(inp, p, rows_per_zone, passes=3):
     that the cell is done with the zone just as its powered steps can end at a day's end, and the
     unpowered steps of the move fall in the daily stop. A few passes, since shorter moves shift the
     later zones; the pass that builds the site soonest is kept (the first is the plain cut)."""
-    site = Site(inp["site"], inp["rover"]["bay_length"])
+    site = site_for(inp, rows_per_zone is not None)
     H = p["hours_a_day"] * 3600.0
     steps = run_steps(inp, p)
     prefix = 0.0
@@ -261,6 +261,22 @@ def timed_sizes(inp, p, rows_per_zone, passes=3):
             break
         sizes = new
     return best
+
+
+def site_for(inp, moving=False):
+    """Task 482: the site a move rule works on. A layout whose corridors differ in width (the reference's since task
+    482, task 479's widths) is laid out for the cell that never moves: only the corridor where it stands is wide
+    enough for its pad and door. A rule that moves the cell stands it in each strip's corridor (zones: 2m + 1), so
+    those are widened to the widest (the cell's): the land that rule would need; the rest are kept."""
+    data = inp["site"]
+    ws = data["layout"].get("corridor_widths_m")
+    if moving and ws:
+        widths = [float(w) for w in value(ws)]
+        cell_w = max(widths)
+        for j in range(1, len(widths), 2):
+            widths[j] = max(widths[j], cell_w)
+        data = dict(data, layout=dict(data["layout"], corridor_widths_m=dict(ws, value=widths)))
+    return Site(data, inp["rover"]["bay_length"])
 
 
 def never_station(site):
@@ -340,7 +356,7 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     model, a move's steps included, falls outside the window."""
     if in_stop and not p.get("move_in_stop", 0):
         raise ValueError("a move's steps in the daily stop: the window allows no work outside it (move_in_stop 0)")
-    site = Site(inp["site"], inp["rover"]["bay_length"])
+    site = site_for(inp, rows_per_zone is not None)
     cell = inp["cell"]
     place = inp["placing"]
     v, a = p["speed"], p["accel"]

@@ -40,7 +40,8 @@ import site_weather  # noqa: E402
 OPS = ("hours_a_day", "cell_reset_min", "rover_uptime", "move_hours", "rover_stops_a_trip", "corner_lateral_accel", "gap_m",
        "kit_bays", "yard_kits", "shuttle_speed", "shuttle_load_s", "shuttle_unload_s", "yard_s_a_bay",
        "row_end_set_s")
-LAYOUT = ("corridor_width_m", "road_width_m", "row_bays", "blocks_east_west")
+LAYOUT = ("corridor_widths_m", "corridor_width_m", "road_width_m", "row_bays", "blocks_east_west")   # a site file
+# has one of the corridors' two (task 482: the reference each corridor's width, the second sites one for all)
 BOUNDS = {"rover_uptime": (0.0, 1.0), "hours_a_day": (0.0, 24.0), "kit_bays": (1, 1e9), "yard_kits": (1, 1e9),
           "blocks_east_west": (1, 44)}
 
@@ -49,6 +50,8 @@ def scaled(name, v, f):
     if name == "row_bays":
         n = max(2, int(round(len(v) * f)))
         return [v[i % 2] for i in range(n)], ""
+    if name == "corridor_widths_m":        # task 482: every corridor's width scaled
+        return [w * f for w in v], ""
     x = v * f
     if name in ("kit_bays", "yard_kits", "blocks_east_west"):
         x = max(1, int(round(x)))
@@ -73,6 +76,8 @@ def assumptions(inp, out=sys.stdout):
     rows = []
     for name in OPS + LAYOUT:
         where = inp["site"]["operations"] if name in OPS else inp["site"]["layout"]
+        if name not in where and name in ("corridor_widths_m", "corridor_width_m"):
+            continue
         v = where[name]["value"]
         got = []
         for f in (0.5, 2.0):
@@ -94,6 +99,14 @@ def assumptions(inp, out=sys.stdout):
 
 
 def _fmt(v):
+    if isinstance(v, list) and v and isinstance(v[0], float):   # corridor widths (task 482): runs as "15.5x5"
+        runs = []
+        for w in v:
+            if runs and runs[-1][0] == w:
+                runs[-1][1] += 1
+            else:
+                runs.append([w, 1])
+        return "/".join("%g" % w + ("x%d" % n if n > 1 else "") for w, n in runs)
     if isinstance(v, list):
         return "%d bays a row" % len(v)
     return "%g" % v
