@@ -288,14 +288,61 @@ day's hours worked at the proposed limits less the mud's), written on `main` by 
 (`site_figures.py --run start`) and held to the tree by `site_figures.py --check`.
 
 <!-- site_figures.py --write: begin start years (from docs/site-figures/; do not edit) -->
+
+![Simulated: days to build the reference site by the month it starts, each weather year 2015-2023 (the median a point, the years' range a bar, the year average a line)](../docs/site-figures/start_years.svg)
+
+`python3 site/site_start_years.py` at `7807e22` (fingerprint `ef71a78cf4a3ef0d`; a simulation, the figure above and this table): the days to build the site from the 1st of each month in each weather year 2015-2023, each start banking the reference case's 1,167 working hours (207.6 days at the year's 5.62 h, cell v58, 843 modules a day) as that year's own weather, mud and public holidays allow (`weather/day_hours.csv`); the median, shortest and longest of the 9 years, and the day a start on the 1st of the month in 2027 finishes in the median year:
+
+| Start (1st of) | Median year, days | Shortest (start year) | Longest (start year) | Finish in the median year, a start in 2027 |
+|---|---|---|---|---|
+| Jan | **250** | 137 (2018) | 372 (2022) | 7 Sep 2027 |
+| Feb | **243** | 142 (2018) | 355 (2022) | 1 Oct 2027 |
+| Mar | **246** | 146 (2018) | 361 (2022) | 1 Nov 2027 |
+| Apr | **256** | 149 (2018) | 361 (2022) | 12 Dec 2027 |
+| May | **244** | 147 (2018) | 361 (2022) | 30 Dec 2027 |
+| Jun | **239** | 153 (2018) | 330 (2022) | 25 Jan 2028 |
+| Jul | **227** | 148 (2018) | 300 (2022) | 12 Feb 2028 |
+| Aug | **199** | 151 (2018) | 269 (2022) | 15 Feb 2028 |
+| Sep | **168** | 152 (2023) | 238 (2022) | 15 Feb 2028 |
+| Oct | **170** | 157 (2015) | 208 (2022) | 18 Mar 2028 |
+| Nov | **162** | 154 (2016) | 400 (2021) | 10 Apr 2028 |
+| Dec | **154** | 144 (2015) | 380 (2021) | 2 May 2028 |
+
 <!-- site_figures.py --write: end start years -->
 
 <!-- site_figures.py --write: begin start years prose (from docs/site-figures/; do not edit) -->
+
+In a typical year (the median of the nine weather years) the reference site takes **154 days** from a December start and **256** from an April start, against the model's year average of 207.6. The weather year moves it more than the month does: the slowest start took **400 days** (Nov 2021, a wet year's mud holding the rovers off the ground) and the quickest **137** (Jan 2018). A builder with a date to keep should plan on the longest year, not the median: an October start, at most **208 days** in these years, is the surest, while a December start, the quickest in a typical year, took 380 in 2021.
+
 <!-- site_figures.py --write: end start years prose -->
 
 Beside it, labelled, the same figure for the US case (task 472's, "A US case" below), a drier site.
 
 <!-- site_figures.py --write: begin us start years (from docs/site-figures/; do not edit) -->
+
+![Simulated: days to build the US case, a second case, not the reference, by the month it starts, each weather year 2015-2023 (the median a point, the years' range a bar, the year average a line)](../docs/site-us/fifth_standard_start_years.svg)
+
+**A second case, not the reference.** Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night. ("A US case" below.)
+
+In a typical year it takes 209-267 days by start month (the reference's 154-256), and 188-330 across the years and months (the reference's 137-400): its mud takes 13 % of the hours worked.
+
+`python3 site/site_start_years.py --site site/sites/fifth_standard.json` at `7807e22` (fingerprint `8208ccb28692da8d`; a simulation, the figure above and this table): the days to build the site from the 1st of each month in each weather year 2015-2023, each start banking the US case's (its permit by daylight, the mud at its mid threshold) 1,952 working hours (237.8 days at the year's 8.21 h, cell v58, 1,230 modules a day) as that year's own weather, mud and public holidays allow (`sites/fifth_standard.day_hours.csv`); the median, shortest and longest of the 9 years, and the day a start on the 1st of the month in 2027 finishes in the median year:
+
+| Start (1st of) | Median year, days | Shortest (start year) | Longest (start year) | Finish in the median year, a start in 2027 |
+|---|---|---|---|---|
+| Jan | **244** | 189 (2015) | 285 (2017) | 1 Sep 2027 |
+| Feb | **227** | 188 (2015) | 254 (2017) | 15 Sep 2027 |
+| Mar | **217** | 190 (2015) | 238 (2023) | 3 Oct 2027 |
+| Apr | **209** | 197 (2015) | 231 (2022) | 26 Oct 2027 |
+| May | **216** | 203 (2015) | 292 (2022) | 2 Dec 2027 |
+| Jun | **253** | 216 (2015) | 330 (2022) | 8 Feb 2028 |
+| Jul | **256** | 226 (2017) | 321 (2022) | 12 Mar 2028 |
+| Aug | **265** | 213 (2017) | 307 (2022) | 21 Apr 2028 |
+| Sep | **253** | 210 (2020) | 293 (2022) | 10 May 2028 |
+| Oct | **251** | 205 (2020) | 287 (2022) | 7 Jun 2028 |
+| Nov | **264** | 201 (2020) | 303 (2022) | 21 Jul 2028 |
+| Dec | **267** | 197 (2020) | 300 (2022) | 23 Aug 2028 |
+
 <!-- site_figures.py --write: end us start years -->
 
 The table below is the earlier view (task 358): the day the years' mean bank (`weather/start_month.csv`) reaches
