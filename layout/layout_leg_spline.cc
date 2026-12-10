@@ -117,8 +117,7 @@ SmoothReference::SmoothReference(const PlanPlayer& player, int arm, const std::s
 }
 
 Config SmoothReference::At(double t) const {
-  const WorldAt w = player_.At(t);
-  const ArmAt& a = w.arms.at(arm_);
+  const ArmAt a = player_.ArmAtTime(t, arm_);
   if (plan_arm_ < 0 || (a.kind != "approach" && a.kind != "retreat")) return a.config;
   const std::vector<Segment>& segs = player_.plan().arms[plan_arm_].segments;
   if (a.segment < 0 || a.segment >= static_cast<int>(segs.size())) return a.config;

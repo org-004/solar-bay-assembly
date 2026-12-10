@@ -374,37 +374,39 @@ double PlanPlayer::duration() const { return cache_->duration; }
 
 WorldAt PlanPlayer::At(double t) const { return At(t, -1); }
 
+ArmAt PlanPlayer::ArmAtTime(double t, int i) const {
+  const Cache& c = *cache_;
+  const int k = c.plan_arm.at(static_cast<size_t>(i));  // As At(t).arms.at(i): out_of_range.
+  const SceneArm& sa = scene_.arm(i);
+  ArmAt a;
+  if (k < 0 || plan_.arms[k].segments.empty()) {
+    for (int j = 0; j < 6; ++j) a.config[j] = sa.wait[j];
+    a.config[6] = sa.wait_track;
+    a.tool = sa.use->first_tool;
+    return a;
+  }
+  const std::vector<Segment>& segs = plan_.arms[k].segments;
+  auto it = std::upper_bound(segs.begin(), segs.end(), t,
+                             [](double v, const Segment& s) { return v < s.t0; });
+  int g = static_cast<int>(it - segs.begin()) - 1;
+  g = std::clamp(g, 0, static_cast<int>(segs.size()) - 1);
+  const Segment& seg = segs[g];
+  const std::optional<Trajectory>& traj = c.trajectories[k][g];
+  a.config = ConfigOn(seg, motions_[i], plan_.figures, t, traj ? &*traj : nullptr);
+  a.tool = seg.tool;
+  a.held = seg.held;
+  a.segment = g;
+  a.kind = seg.kind;
+  a.step = seg.step;
+  return a;
+}
+
 WorldAt PlanPlayer::At(double t, int forced) const {
   const Cache& c = *cache_;
   if (!BackToBack(scene_.layout())) forced = -1;
   WorldAt w;
   w.t = t;
-  for (int i = 0; i < scene_.ArmCount(); ++i) {
-    const SceneArm& sa = scene_.arm(i);
-    ArmAt a;
-    const int k = c.plan_arm[i];
-    if (k < 0 || plan_.arms[k].segments.empty()) {
-      for (int j = 0; j < 6; ++j) a.config[j] = sa.wait[j];
-      a.config[6] = sa.wait_track;
-      a.tool = sa.use->first_tool;
-      w.arms.push_back(a);
-      continue;
-    }
-    const std::vector<Segment>& segs = plan_.arms[k].segments;
-    auto it = std::upper_bound(segs.begin(), segs.end(), t,
-                               [](double v, const Segment& s) { return v < s.t0; });
-    int g = static_cast<int>(it - segs.begin()) - 1;
-    g = std::clamp(g, 0, static_cast<int>(segs.size()) - 1);
-    const Segment& seg = segs[g];
-    const std::optional<Trajectory>& traj = c.trajectories[k][g];
-    a.config = ConfigOn(seg, motions_[i], plan_.figures, t, traj ? &*traj : nullptr);
-    a.tool = seg.tool;
-    a.held = seg.held;
-    a.segment = g;
-    a.kind = seg.kind;
-    a.step = seg.step;
-    w.arms.push_back(a);
-  }
+  for (int i = 0; i < scene_.ArmCount(); ++i) w.arms.push_back(ArmAtTime(t, i));
   // The bay in the holder or going out.
   const int bays = static_cast<int>(c.bay_out.size());
   while (forced < 0 && w.bay + 1 < bays && c.bay_out[w.bay] != nullptr && t >= c.bay_out[w.bay]->t1) ++w.bay;

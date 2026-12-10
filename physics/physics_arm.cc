@@ -200,6 +200,8 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
   const LayoutScene& scene = *world.scene;
   const PlanPlayer player(scene, report, plan);
   DataPtr measure = scene.MakeData();
+  // InstantDistances' answers, its lists kept from sample to sample (task 473).
+  InstantMeasurer distances(scene, player, true);
   const int arm = chain.arm;
   const std::vector<Segment>& segs = plan.arms.at(arm).segments;
   const double start = chain.start, end = chain.end;
@@ -358,20 +360,20 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
       if (!follower.Follow(path, *data, &refused)) return fail("the follower refused the plan: " + refused);
     }
     // The other arms where the plan has them, at rest; the magazine.
-    const WorldAt w = player.At(t);
     for (int i = 0; i < static_cast<int>(handles.arms.size()); ++i) {
       if (i == arm) continue;
       const ArmHandle& o = handles.arms[i];
+      const ArmAt other = player.ArmAtTime(t, i);  // At(t).arms[i] (task 473).
       for (int j = 0; j < 6; ++j) {
-        data->qpos[o.qpos[j]] = w.arms[i].config[j];
+        data->qpos[o.qpos[j]] = other.config[j];
         data->qvel[o.dof[j]] = 0.0;
       }
       if (o.track_qpos >= 0) {
-        data->qpos[o.track_qpos] = w.arms[i].config[6];
+        data->qpos[o.track_qpos] = other.config[6];
         data->qvel[o.track_dof] = 0.0;
       }
     }
-    if (moving) hold_box(w.arms[arm].held == kMagazine);
+    if (moving) hold_box(player.ArmAtTime(t, arm).held == kMagazine);
     // The track: planned position, lag times planned speed, and the force
     // the planned accelerations of all seven axes need (PhysicsRun's).
     Eigen::VectorXd q, v, a;
@@ -409,7 +411,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
     if ((tick + 1 - hold_ticks) % sample_every == 0) {
       mj_kinematics(m, data.get());
       WorldAt pw = player.At(now);
-      f.plan_clearance_m = least(InstantDistances(scene, report, player, pw, measure.get()), nullptr);
+      f.plan_clearance_m = least(distances.Measure(pw, measure.get()), nullptr);
       const Frame planned = SiteFrame(*measure, scene_work_site);
       const Frame measured = SiteFrame(*data, follower_arm->tip_site);
       const auto [mm, deg] = FrameError(planned, measured);
@@ -418,7 +420,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
       for (int j = 0; j < 6; ++j) pw.arms[arm].config[j] = data->qpos[h.qpos[j]];
       if (h.track_qpos >= 0) pw.arms[arm].config[6] = data->qpos[h.track_qpos];
       std::string pair;
-      f.clearance_m = least(InstantDistances(scene, report, player, pw, measure.get()), &pair);
+      f.clearance_m = least(distances.Measure(pw, measure.get()), &pair);
       f.clearance_pair = pair;
       f.clearance_t = now;
     }
