@@ -17,7 +17,7 @@
   "trackers": 3993
  },
  "command": "python3 site/site_land.py",
- "commit": "983b206",
+ "commit": "41bf743+changes",
  "every_corridor_at_the_cell": {
   "corridors_m2": 310563.84,
   "extra_m2": 261805.24983341314,
@@ -48,7 +48,7 @@
    20.0
   ]
  },
- "fingerprint": "01aad254fc6b913e",
+ "fingerprint": "0734dc4584b2c73e",
  "reference": {
   "corridors_m2": 206395.55200000003,
   "extra_m2": 157636.96183341314,

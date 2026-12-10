@@ -1,7 +1,7 @@
-reset  4.08 min (reference: an attendant tries first, 26 % escalated to the technician based at the cell): the cell's uptime 0.769,  833 modules a day (+0.0 %), site 210.1 days
-reset   4.6 min (before task 400: the technician roaming the site, 2 + 0.26 x 10): the cell's uptime 0.748,  811 modules a day (-2.6 %), site 215.6 days
-reset  3.46 min (study 395's low, the technician at the cell): the cell's uptime 0.795,  858 modules a day (+3.0 %), site 203.9 days
-reset   4.5 min (study 395's high, the technician at the cell): the cell's uptime 0.752,  815 modules a day (-2.1 %), site 214.6 days
-reset   3.6 min (before task 375: an attendant, 20 % escalated, no try billed): the cell's uptime 0.789,  852 modules a day (+2.4 %), site 205.2 days
-reset     1 min (an attendant, few escalations): the cell's uptime 0.917,  977 modules a day (+17.4 %), site 179.2 days
-reset    10 min (no attendant, a roaming technician): the cell's uptime 0.587,  642 modules a day (-22.8 %), site 272.3 days
+reset  4.08 min (reference: an attendant tries first, 26 % escalated to the technician based at the cell): the cell's uptime 0.769,  831 modules a day (+0.0 %), site 210.5 days
+reset   4.6 min (before task 400: the technician roaming the site, 2 + 0.26 x 10): the cell's uptime 0.749,  810 modules a day (-2.5 %), site 216.0 days
+reset  3.46 min (study 395's low, the technician at the cell): the cell's uptime 0.795,  857 modules a day (+3.1 %), site 204.1 days
+reset   4.5 min (study 395's high, the technician at the cell): the cell's uptime 0.753,  814 modules a day (-2.1 %), site 214.9 days
+reset   3.6 min (before task 375: an attendant, 20 % escalated, no try billed): the cell's uptime 0.789,  851 modules a day (+2.3 %), site 205.7 days
+reset     1 min (an attendant, few escalations): the cell's uptime 0.917,  975 modules a day (+17.3 %), site 179.6 days
+reset    10 min (no attendant, a roaming technician): the cell's uptime 0.588,  642 modules a day (-22.8 %), site 272.7 days
