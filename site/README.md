@@ -42,12 +42,13 @@ cell's reset cases, "Stops and uptime"; `--losses`: the mud days, the breaks and
 | `site_weather.py` | Reads the committed weather tables (`weather/tables.md`, `weather/start_month.csv`) for the model's users. |
 | `site_test.py` | `//site:site_test`. |
 | `weather_test.py` | `//site:weather_test`: the hours a day are the weather table's (task 358), at the window `reference_site.json` gives (task 375). |
-| `weather/` | Task 356's weather study, committed by task 358: `weather.sh` (the one command: fetch, `load.py`, `weather.py`), its tables `tables.md` and `start_month.csv`, and `tip.py` (the wind limits' arithmetic). Below, "Working hours and weather". |
+| `weather/` | Task 356's weather study, committed by task 358: `weather.sh` (the one command: fetch, `load.py`, `weather.py`), its tables `tables.md` and `start_month.csv`, each day's hours worked `day_hours.csv` (task 478), and `tip.py` (the wind limits' arithmetic). Below, "Working hours and weather". |
 | `improvement/` | How the rover cell's design improved by itself, each step with its inference dollars, from `versions.json`, the scorecards' history and `ledger/` (`improvement/improvement.py`, task 354). |
 | `improvement/new_part.md` | What a new module or tracker would cost to bring to a passing design: low / central / high in inference dollars and hours, an estimate from analogous changes classified in `improvement/analogues.csv` (`improvement/new_part.py`, task 384). |
 | `sites/benban_16_2.json` | A second site file (task 380), never the reference: Benban plot 16-2 (Egypt), where night work is lawful, rebuilt like Bomen; every value with its basis; its working windows. `sites/benban_16_2.weather.md`: its weather tables. Below, "A second case". |
 | `sites/fifth_standard.json` | The US case's site file (task 472), never the reference: a site laid out like Fifth Standard Solar (California), rebuilt like Bomen, worked by daylight within its permit; its soil (NRCS SSURGO) for the mud. `sites/fifth_standard.weather.md`: its weather (B3) and mud (B5) tables. Below, "A US case". |
 | `site_case.py` | A second site's case with its mud and the mud's edges, each window (task 472: the US case's table). |
+| `site_start_years.py` | The days to build the site from the 1st of each month in each weather year 2015-2023, their median, shortest and longest, and the figure of them (task 478; `--site` for the US case; `site_figures.py --run start us-start`, the publish job on `main`). |
 | `site_windows.py` | One site's working windows side by side, the same system in each (task 380: Benban day against night). |
 | `sites_test.py` | `//site:sites_test`: a second site file is whole (every value with its basis, its label) and its windows' hours are its weather table's (task 380). |
 | `weather/era5_site.sh`, `weather/era5_site.py` | A second site's weather from ERA5 alone, at the reference's limits, for each window of its site file (task 380). |
@@ -277,8 +278,28 @@ History, not rerun: the night-work case was 2,525 before task 400 (the roaming t
 and 2,651 at the 20 h window at v54 and the 3.6-min reset (`main` before task 375). Task 373 had 1,042 for the
 consent as written and 1,336.5 for the reference, at v53 and the 3.6-min reset.
 
-**The start month** (the reference case's year average unchanged). The weather is not even over the
-year: January loses the most of the window, June the least (table A2, in the limits' table above).
+**The start month** (the reference case's year average unchanged; a view of the weather record, not of the
+model's run: the model keeps the year's average hours). The weather is not even over the year: January loses the
+most of the window, June the least (table A2, in the limits' table above), and mud holds the ground through a
+wet winter. Task 478: what a builder plans by is the days a start takes in a typical year and in a wet and a dry
+one, so the figure and table below bank the reference case's working hours from the 1st of each month as each
+weather year 2015-2023 allows on its own (`site_start_years.py`, from `weather/day_hours.csv`, each calendar
+day's hours worked at the proposed limits less the mud's), written on `main` by the publish job
+(`site_figures.py --run start`) and held to the tree by `site_figures.py --check`.
+
+<!-- site_figures.py --write: begin start years (from docs/site-figures/; do not edit) -->
+<!-- site_figures.py --write: end start years -->
+
+<!-- site_figures.py --write: begin start years prose (from docs/site-figures/; do not edit) -->
+<!-- site_figures.py --write: end start years prose -->
+
+Beside it, labelled, the same figure for the US case (task 472's, "A US case" below), a drier site.
+
+<!-- site_figures.py --write: begin us start years (from docs/site-figures/; do not edit) -->
+<!-- site_figures.py --write: end us start years -->
+
+The table below is the earlier view (task 358): the day the years' mean bank (`weather/start_month.csv`) reaches
+the same hours from each start, against the year average.
 
 <!-- site_figures.py --write: begin start month (from docs/site-figures/; do not edit) -->
 
@@ -305,11 +326,12 @@ The quickest start is Dec, 159.7 days; the slowest Apr, 256.1: the start month m
 
 Since task 467 the bank holds no hour lost to mud either (an hour over A5's mid threshold), and a build spans
 most of a year, so each start meets most of the year's weather and mud: a start in the dry months runs into the
-next winter's wet ground, a start in late spring finishes before it. The days are interpolated between whole days
-of the years' mean banked hours (`weather/start_month.csv`). The study's A3 gives both that column and the mean of
-each start year's whole days: with mud the years part widely (a wet winter holds a start for months; table A3's
-min and max), so the mean of the years' days is up to 54 days longer than the day the mean bank reaches the hours
-(January, December); `//site:weather_test` holds start_month.csv to A3's first column within 1.5 days.
+next winter's wet ground, a start in late spring finishes before it. The mean bank's days are interpolated
+between whole days of the years' mean banked hours (`weather/start_month.csv`); the years' own days above are
+whole days, the finishing day counted, as table A3's. With mud the years part widely, so the mean bank hides the
+spread a builder plans by: table A3 (at the study's 1,090 hours) shows the mean of the years' days up to 54 days
+longer than the day the mean bank reaches the hours (January, December); `//site:weather_test` holds
+start_month.csv to A3's first column within 1.5 days.
 
 ## Mud days, the award's breaks and the first weeks (task 408)
 

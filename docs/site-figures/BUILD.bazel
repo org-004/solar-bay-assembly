@@ -2,6 +2,7 @@
 # (site/site_figures.py --run writes them, --write the tables); //site:figures_test reads them.
 filegroup(
     name = "outputs",
-    srcs = glob(["*.txt", "*.json"]),
+    # task 478: start_years.svg, written on main by the publish job (none on the branch that adds it)
+    srcs = glob(["*.txt", "*.json"]) + glob(["*.svg"], allow_empty = True),
     visibility = ["//site:__pkg__"],
 )

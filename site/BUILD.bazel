@@ -126,6 +126,7 @@ py3_test(
         "//docs/site-benban:benban_cases.json",
         "//docs/site-figures:outputs",
         "//docs/site-us:fifth_standard_cases.json",
+        "//docs/site-us:start_years",
     ],
     main = "figures_test.py",
 )
