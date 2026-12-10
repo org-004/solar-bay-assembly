@@ -60,7 +60,9 @@ a rail released turned otherwise than the rule holds it fails (AC3).
 
 ## Results (R3)
 
-Line Q, seed 1, 153 modules each:
+Line Q, seed 1, 153 modules each. Task 464 re-made Q's bay of 8 (its grips, re-planned) while
+these ran: the two class 2 counts were run again on it and gave the same record but for the
+plan's hash; the class 1 and 10 mm counts are on the bay of 8 before 464.
 
 | Holes | Rail station | Tab | Faults in 153 modules | per 1,000 | Hole-scatter faults: pins across / along / roll / tab | per 1,000 | Other faults |
 |---|---|---|---|---|---|---|---|
@@ -97,8 +99,9 @@ across capture at 2.20 mm (this task's first counts; the branch's history holds 
 | class 2 (±1) | level | 10 mm | 49 | 320.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 49 |
 | class 1 (±2) | level | 10 mm | 49 | 320.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 49 |
 
-Gates (no layout, plan or mass changed): line Q 16.337 s a module over the mix (< 18.0),
-platforms 7,104.9 / 6,287.5 kg (≤ 10,700 each), as v60 registered them.
+Gates (no layout, plan or mass changed here): line Q 16.372 s a module over the mix after task
+464 (< 18.0; `kpi/rover_cell.py`), platforms 7,104.9 / 6,287.5 kg (≤ 10,700 each), as v60
+registered them.
 
 ## R4: the 10 mm tab (rail tab 10 x 2 x 6)
 
