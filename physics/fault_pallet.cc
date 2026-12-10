@@ -48,6 +48,11 @@ double PlanStart(const Plan& plan, int take) {
   return 1e9 + take;
 }
 
+// The plate's rating (task 490): LONGi asks a support of at least 660 kg,
+// 6.5 kN, for its modules stood at 75 deg (task 411's row P3); the dock's
+// plate is sized to it (ours).
+constexpr double kPlateRatingKn = 6.5;
+
 }  // namespace
 
 StackHold LayoutHold(const Pallet& p) {
@@ -247,6 +252,12 @@ std::vector<Fault> PalletFaults(const std::vector<const BayType*>& types,
       row.worst_turn_deg = l.result.worst_turn_deg.at(i);
       row.take_turn_deg = l.result.take_turn_deg.at(i);
       out->pallet.push_back(row);
+      if (i == 0 && l.options.hold.backstop) {  // Task 490: the plate's load against its rating.
+        NoteMargin(&out->margins, "pallet_plate", 1e-3 * l.result.plate_n, kPlateRatingKn,
+                   kPlateRatingKn - 1e-3 * l.result.plate_n, "kN",
+                   "pallet " + std::to_string(l.pallet) + " life " + std::to_string(l.life) +
+                       " (the most over its life, 0.05 s means)");
+      }
       if (row.faults == 0) {
         NoteMargin(&out->margins, "pallet_turn", row.worst_turn_deg, l.options.lean_deg,
                    l.options.lean_deg - row.worst_turn_deg, "deg",

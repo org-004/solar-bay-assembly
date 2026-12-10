@@ -117,6 +117,9 @@ struct StackResult {
   // Per take: the most any module left had turned (deg) and moved (mm) when
   // it was measured, and the next module's turn the take's retreat gave.
   std::vector<double> worst_turn_deg, worst_slide_mm, take_turn_deg;
+  // With a backstop (task 490): the most force its plate took, the contacts'
+  // normal forces on it summed and averaged over each 0.05 s, N.
+  double plate_n = 0.0;
   long steps = 0;
 };
 

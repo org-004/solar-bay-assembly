@@ -261,6 +261,10 @@ StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& 
       d->qvel[vadr[held] + 3 + i] = 0.0;
     }
   };
+  const int plate = mj_name2id(m, mjOBJ_GEOM, "backstop");
+  const long window = std::max(1L, std::lround(0.05 / o.timestep));
+  double plate_sum = 0.0;
+  long plate_steps = 0;
   auto run = [&](double seconds) {
     const long steps = std::lround(seconds / o.timestep);
     for (long s = 0; s < steps; ++s) {
@@ -268,6 +272,18 @@ StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& 
       apply_wind();
       mj_step(m, d);
       ++r.steps;
+      if (plate < 0) continue;
+      for (int c = 0; c < d->ncon; ++c) {  // Task 490: the force on the plate.
+        if (d->contact[c].geom1 != plate && d->contact[c].geom2 != plate) continue;
+        mjtNum f[6];
+        mj_contactForce(m, d, c, f);
+        plate_sum += f[0];
+      }
+      if (++plate_steps == window) {
+        r.plate_n = std::max(r.plate_n, plate_sum / static_cast<double>(window));
+        plate_sum = 0.0;
+        plate_steps = 0;
+      }
     }
   };
   // Measures every module left against its place; counts each once.

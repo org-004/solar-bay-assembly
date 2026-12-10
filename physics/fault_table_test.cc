@@ -169,5 +169,29 @@ TEST(FaultTable, CsvQuotes) {
   EXPECT_FALSE(ParseCsv("a,\"b\n", &error).has_value());
 }
 
+// Task 490: the count's pallets are held as their layout docks them unless
+// told otherwise ("layout", the default); a pallet without a dock has none.
+TEST(FaultTable, ThePalletHoldComesFromTheLayoutsDock) {
+  StackHold h;
+  std::string error;
+  ASSERT_TRUE(ParsePalletHold("layout", &h, &error)) << error;
+  EXPECT_TRUE(h.from_layout);
+  EXPECT_EQ(FaultCountOptions().pallet_hold, "layout");
+  Pallet p;
+  EXPECT_EQ(LayoutHold(p).name, "none");
+  EXPECT_FALSE(LayoutHold(p).backstop);
+  EXPECT_EQ(LayoutHold(p).back_tilt_deg, 0.0);
+  p.dock = PalletDock{};
+  p.dock->lean_deg = 15.0;
+  p.dock->plate_m = 1.134;
+  const StackHold d = LayoutHold(p);
+  EXPECT_TRUE(d.backstop);
+  EXPECT_EQ(d.back_tilt_deg, 15.0);
+  EXPECT_EQ(d.backstop_m, 1.134);
+  EXPECT_EQ(d.name, "backstop:15,plate:1.134");
+  ASSERT_TRUE(ParsePalletHold("none", &h, &error));
+  EXPECT_FALSE(h.from_layout);
+}
+
 }  // namespace
 }  // namespace cell::layout

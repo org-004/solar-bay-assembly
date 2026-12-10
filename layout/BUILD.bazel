@@ -2143,6 +2143,20 @@ cc_test(
 )
 
 # The whole cell's mass in transit (task 329): rover_cell/mass/rows.csv, the
+# A pallet's dock (task 490): takes as before without one; the leaned stack.
+#   bazel test --config=opt //layout:pallet_dock_test
+cc_test(
+    name = "pallet_dock_test",
+    size = "small",
+    srcs = ["pallet_dock_test.cc"],
+    data = LAYOUT_ONLY_FILES,
+    deps = [
+        ":layout",
+        "//bay:bay_hardware",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # committed cards of the lines counted whole, the gates.
 #   bazel test --config=opt //layout:cell_mass_test
 cc_test(
