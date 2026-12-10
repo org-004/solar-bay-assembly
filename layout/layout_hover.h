@@ -84,7 +84,8 @@ bool WaitBeforeItsApproach(const std::vector<Segment>& segs, int g);
 // were when no split starts the work earlier.
 template <typename Block, typename ConflictAt, typename Why>
 double HoverAtApproach(const Block& b, double ready, double whole, double shift_s,
-                       ConflictAt&& conflict_at, Why&& why, Block* out, std::string* before) {
+                       const ConflictAt& conflict_at, const Why& why, Block* out,
+                       std::string* before) {
   const int at = HoverApproach(b.segs);
   const int n = static_cast<int>(std::lround((whole - ready) / shift_s));
   if (at < 0 || n < 1) return whole;
