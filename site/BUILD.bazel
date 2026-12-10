@@ -39,6 +39,20 @@ filegroup(
     ],
 )
 
+# Task 462: what the site films' fingerprints read (tools/publish/films.py), for //tools:films_test.
+filegroup(
+    name = "film_inputs",
+    srcs = [
+        ":site_inputs",
+        ":site_model_files",
+        "sites/benban_16_2.json",
+        "sites/benban_16_2.weather.md",
+        "weather/start_month.csv",
+        "weather/tables.md",
+    ],
+    visibility = ["//tools:__pkg__"],
+)
+
 # The same inputs give the same record; every module of the site is placed; the record's
 # rovers keep apart and off the rows (site_check.py); the model reads its inputs at the tree;
 # the 200 m rule; the traffic rules; the picture. About 2 s.

@@ -69,3 +69,21 @@ py3_test(
     data = ["publish/README.md"],
     main = "publish/publish_test.py",
 )
+
+# Task 462: the site films' generator (tools/publish/films.py) is stale when, and only when, what their records
+# read moved: a docs-only change keeps them fresh, a change to the site or a film's script does not.
+py3_test(
+    name = "films_test",
+    size = "small",
+    srcs = [
+        "publish/films.py",
+        "publish/publish.py",
+    ],
+    data = [
+        "video/landing_films.sh",
+        "video/site_film.sh",
+        "video/site_film_second.sh",
+        "//site:film_inputs",
+    ],
+    main = "publish/films_test.py",
+)

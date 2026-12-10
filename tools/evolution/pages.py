@@ -705,6 +705,13 @@ def results_block(reg):
 
 
 SITE_RECORD = "docs/site/site.json"
+
+
+def site_whole(r):
+    """Modules a day of a site film's record as a whole number: the one the film burns and site_run.py prints
+    (site_film.py's modules_per_day_whole, task 462), not 1285.5 rounded again to 1,286."""
+    w = r.get("modules_per_day_whole")
+    return "{:,}".format(int(round(r["modules_per_day"])) if w is None else w)
 SITE_LIMITS = {"gif": 4_000_000, "close": 4_000_000}
 
 
@@ -727,7 +734,7 @@ def site_lines(root):
     g, c = films["gif"], films["close"]
     alt = ("Simulation: the site model's run at %s played back from above, %s modules set in %.1f days by one "
            "working system, %s modules a day" % (commit, "{:,}".format(r["modules"]), r["days"],
-                                                "{:,}".format(int(round(r["modules_per_day"])))))
+                                                site_whole(r)))
     L = ["### The site: one working system builds a %.1f MWdc solar farm" % r["site_mw"], "",
          "One working system is the cell, which stands on its two skids beside the rows and builds each "
          "bay (a torque tube with its rails and 8 or 9 modules), and %d rovers that carry each bay out "
@@ -740,7 +747,7 @@ def site_lines(root):
          "| The cell alone, modules a day |",
          "|---|---|---|---|---|---|",
          "| **%s** | %.2f | %.1f | %.0f | %d | %s |" % (
-             "{:,}".format(int(round(r["modules_per_day"]))), r["mw_per_day"], r["days"], r["days_1gw"],
+             site_whole(r), r["mw_per_day"], r["days"], r["days_1gw"],
              r["systems_1gw_90d"], "{:,}".format(int(round(r["cell_alone_per_day"])))), "",
          "%s: %s, %.1f MWdc, %s modules; %d rovers at %.1f m/s, uptime %.2f, %g h a day, %d moves of the "
          "cell. A simulation: the site model's record at %s played back, every rover where the model put it "
@@ -758,7 +765,7 @@ def site_lines(root):
         case = best["case"].split(":")[0]
         L += ["The case of the site model's table where the cell is the limit, %s (the site model's run at %s): "
               "**%s** modules a day, the site in %.1f days." % (
-                  case, best["commit"], "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
+                  case, best["commit"], site_whole(best), best["days"]), ""]
     L += crew_lines(r)
     L += labelled_cases_lines(root)
     L += ["[The site model](site/README.md)", ""]
@@ -1051,7 +1058,7 @@ def summary_lines(reg, root):
     r = load_json(os.path.join(root, SITE_RECORD))
     rows.append(["The site", "Modules a day by one working system at %s; simulated (higher is better)" % (
                      r["site"].split(",")[0]),
-                 "**%s**" % "{:,}".format(int(round(r["modules_per_day"]))), "site model at `%s`" % r["commit"]])
+                 "**%s**" % site_whole(r), "site model at `%s`" % r["commit"]])
     t = load_json(os.path.join(root, TRANSPORT_RECORD))
     rows.append(["On the road", "Trucks that carry one working system, no crane",
                  "**%d**" % t["system_trucks"], "%s at `%s`" % (t["version"], t["commit"])])

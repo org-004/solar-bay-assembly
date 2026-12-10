@@ -47,6 +47,16 @@ key = "<!-- site_figures.py --write: begin run (from docs/site-figures/; do not 
 check(publish.splice(text, key, "B 9\n") == text.replace("B 2", "B 9"), "splice replaces that block's body only")
 check(publish.owned_blocks("site/README.md") == ["site-cell-window", "site-figures"], "site/README.md's owners")
 
+# Task 462: an entry of a JSON file whose other entries are the branches' (docs/landing/films.json's films.site).
+doc = b'{"films": {"cell": {"seconds": 9.0}, "site": {"seconds": 24.0}}}'
+check(publish.entry_of(doc, ("films", "site")) == '{"seconds": 24.0}', "entry_of finds films.site")
+check(publish.entry_of(doc, ("films", "module")) is None and publish.entry_of(None, ("films",)) is None,
+      "entry_of: None when there is none")
+new = publish.with_entry(doc, ("films", "site"), '{"seconds": 30.0}')
+check(publish.entry_of(new.encode(), ("films", "cell")) == '{"seconds": 9.0}'
+      and publish.entry_of(new.encode(), ("films", "site")) == '{"seconds": 30.0}',
+      "with_entry replaces that entry only")
+
 if failures:
     print("\n".join("FAIL: " + f for f in failures))
     sys.exit(1)
