@@ -1,0 +1,126 @@
+{
+ "K14": {
+  "slga": {
+   "bd": 1.395,
+   "dul": 0.26,
+   "ll": 0.135,
+   "clay": 22.5,
+   "sat": 0.474
+  },
+  "years": "2006-05..2020-05",
+  "daily": {
+   "n": 3264,
+   "ground": 0.205,
+   "era5": 0.243,
+   "bias": 0.038,
+   "rmse": 0.087,
+   "ubrmse": 0.079,
+   "R": 0.637
+  },
+  "R_by_lag_h": {
+   "-2": 0.6332,
+   "-1": 0.633,
+   "0": 0.6329,
+   "1": 0.6323,
+   "2": 0.6309
+  },
+  "near_0.28_0.38": {
+   "n": 1016,
+   "ground": 0.272,
+   "era5": 0.324,
+   "bias": 0.052,
+   "rmse": 0.105,
+   "ubrmse": 0.091,
+   "R": 0.329
+  },
+  "relwet_daily": {
+   "n": 3264,
+   "ground": 0.564,
+   "era5": 0.471,
+   "bias": -0.093,
+   "rmse": 0.628,
+   "ubrmse": 0.621,
+   "R": 0.637
+  },
+  "chain_check": {
+   "daytime_hours": 36266,
+   "ground_threshold": 0.335,
+   "ground_share": 0.1121,
+   "era5_threshold_from_chain": 0.3794,
+   "era5_share": 0.0566,
+   "era5_threshold_matching_ground_share": 0.353,
+   "ground_p05_p50_p95": [
+    0.057,
+    0.191,
+    0.407
+   ],
+   "era5_p05_p50_p95": [
+    0.137,
+    0.239,
+    0.383
+   ]
+  }
+ },
+ "K12": {
+  "slga": {
+   "bd": 1.4,
+   "dul": 0.245,
+   "ll": 0.115,
+   "clay": 19.0,
+   "sat": 0.472
+  },
+  "years": "2006-05..2023-08",
+  "daily": {
+   "n": 3738,
+   "ground": 0.165,
+   "era5": 0.257,
+   "bias": 0.092,
+   "rmse": 0.12,
+   "ubrmse": 0.077,
+   "R": 0.648
+  },
+  "R_by_lag_h": {
+   "-2": 0.649,
+   "-1": 0.649,
+   "0": 0.6488,
+   "1": 0.6479,
+   "2": 0.647
+  },
+  "near_0.28_0.38": {
+   "n": 1370,
+   "ground": 0.207,
+   "era5": 0.327,
+   "bias": 0.12,
+   "rmse": 0.138,
+   "ubrmse": 0.067,
+   "R": 0.393
+  },
+  "relwet_daily": {
+   "n": 3738,
+   "ground": 0.382,
+   "era5": 0.541,
+   "bias": 0.16,
+   "rmse": 0.587,
+   "ubrmse": 0.565,
+   "R": 0.648
+  },
+  "chain_check": {
+   "daytime_hours": 42911,
+   "ground_threshold": 0.336,
+   "ground_share": 0.0426,
+   "era5_threshold_from_chain": 0.3841,
+   "era5_share": 0.0706,
+   "era5_threshold_matching_ground_share": 0.397,
+   "ground_p05_p50_p95": [
+    0.015,
+    0.176,
+    0.328
+   ],
+   "era5_p05_p50_p95": [
+    0.138,
+    0.264,
+    0.393
+   ]
+  }
+ }
+}
