@@ -1,0 +1,324 @@
+{
+ "command": "python3 site/site_start_years.py --site site/sites/fifth_standard.json",
+ "commit": "7807e22",
+ "day_file": "site/sites/fifth_standard.day_hours.csv",
+ "days": 237.8,
+ "fingerprint": "8208ccb28692da8d",
+ "hours_a_day": 8.21,
+ "label": "Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night.",
+ "modules": 324870,
+ "modules_per_day": 1230.2,
+ "months": [
+  {
+   "finish": "2027-09-01",
+   "longest": [
+    285,
+    2017
+   ],
+   "mean_bank": null,
+   "median": 244,
+   "month": "Jan",
+   "shortest": [
+    189,
+    2015
+   ],
+   "years": {
+    "2015": 189,
+    "2016": 244,
+    "2017": 285,
+    "2018": 218,
+    "2019": 270,
+    "2020": 247,
+    "2021": 215,
+    "2022": 221,
+    "2023": 279
+   }
+  },
+  {
+   "finish": "2027-09-15",
+   "longest": [
+    254,
+    2017
+   ],
+   "mean_bank": null,
+   "median": 227,
+   "month": "Feb",
+   "shortest": [
+    188,
+    2015
+   ],
+   "years": {
+    "2015": 188,
+    "2016": 223,
+    "2017": 254,
+    "2018": 214,
+    "2019": 245,
+    "2020": 230,
+    "2021": 214,
+    "2022": 227,
+    "2023": 248
+   }
+  },
+  {
+   "finish": "2027-10-03",
+   "longest": [
+    238,
+    2023
+   ],
+   "mean_bank": null,
+   "median": 217,
+   "month": "Mar",
+   "shortest": [
+    190,
+    2015
+   ],
+   "years": {
+    "2015": 190,
+    "2016": 216,
+    "2017": 226,
+    "2018": 216,
+    "2019": 217,
+    "2020": 228,
+    "2021": 211,
+    "2022": 229,
+    "2023": 238
+   }
+  },
+  {
+   "finish": "2027-10-26",
+   "longest": [
+    231,
+    2022
+   ],
+   "mean_bank": null,
+   "median": 209,
+   "month": "Apr",
+   "shortest": [
+    197,
+    2015
+   ],
+   "years": {
+    "2015": 197,
+    "2016": 209,
+    "2017": 219,
+    "2018": 208,
+    "2019": 206,
+    "2020": 213,
+    "2021": 215,
+    "2022": 231,
+    "2023": 207
+   }
+  },
+  {
+   "finish": "2027-12-02",
+   "longest": [
+    292,
+    2022
+   ],
+   "mean_bank": null,
+   "median": 216,
+   "month": "May",
+   "shortest": [
+    203,
+    2015
+   ],
+   "years": {
+    "2015": 203,
+    "2016": 216,
+    "2017": 220,
+    "2018": 228,
+    "2019": 210,
+    "2020": 213,
+    "2021": 223,
+    "2022": 292,
+    "2023": 211
+   }
+  },
+  {
+   "finish": "2028-02-08",
+   "longest": [
+    330,
+    2022
+   ],
+   "mean_bank": null,
+   "median": 253,
+   "month": "Jun",
+   "shortest": [
+    216,
+    2015
+   ],
+   "years": {
+    "2015": 216,
+    "2016": 291,
+    "2017": 231,
+    "2018": 307,
+    "2019": 261,
+    "2020": 218,
+    "2021": 253,
+    "2022": 330,
+    "2023": 225
+   }
+  },
+  {
+   "finish": "2028-03-12",
+   "longest": [
+    321,
+    2022
+   ],
+   "mean_bank": null,
+   "median": 256,
+   "month": "Jul",
+   "shortest": [
+    226,
+    2017
+   ],
+   "years": {
+    "2015": 244,
+    "2016": 288,
+    "2017": 226,
+    "2018": 303,
+    "2019": 256,
+    "2020": 228,
+    "2021": 248,
+    "2022": 321,
+    "2023": 277
+   }
+  },
+  {
+   "finish": "2028-04-21",
+   "longest": [
+    307,
+    2022
+   ],
+   "mean_bank": null,
+   "median": 265,
+   "month": "Aug",
+   "shortest": [
+    213,
+    2017
+   ],
+   "years": {
+    "2015": 247,
+    "2016": 281,
+    "2017": 213,
+    "2018": 285,
+    "2019": 268,
+    "2020": 221,
+    "2021": 234,
+    "2022": 307,
+    "2023": 265
+   }
+  },
+  {
+   "finish": "2028-05-10",
+   "longest": [
+    293,
+    2022
+   ],
+   "mean_bank": null,
+   "median": 253,
+   "month": "Sep",
+   "shortest": [
+    210,
+    2020
+   ],
+   "years": {
+    "2015": 241,
+    "2016": 274,
+    "2017": 214,
+    "2018": 279,
+    "2019": 258,
+    "2020": 210,
+    "2021": 229,
+    "2022": 293,
+    "2023": 253
+   }
+  },
+  {
+   "finish": "2028-06-07",
+   "longest": [
+    287,
+    2022
+   ],
+   "mean_bank": null,
+   "median": 251,
+   "month": "Oct",
+   "shortest": [
+    205,
+    2020
+   ],
+   "years": {
+    "2015": 234,
+    "2016": 278,
+    "2017": 209,
+    "2018": 279,
+    "2019": 256,
+    "2020": 205,
+    "2021": 219,
+    "2022": 287,
+    "2023": 251
+   }
+  },
+  {
+   "finish": "2028-07-21",
+   "longest": [
+    303,
+    2022
+   ],
+   "mean_bank": null,
+   "median": 264,
+   "month": "Nov",
+   "shortest": [
+    201,
+    2020
+   ],
+   "years": {
+    "2015": 236,
+    "2016": 292,
+    "2017": 203,
+    "2018": 290,
+    "2019": 264,
+    "2020": 201,
+    "2021": 217,
+    "2022": 303,
+    "2023": 269
+   }
+  },
+  {
+   "finish": "2028-08-23",
+   "longest": [
+    300,
+    2022
+   ],
+   "mean_bank": null,
+   "median": 267,
+   "month": "Dec",
+   "shortest": [
+    197,
+    2020
+   ],
+   "years": {
+    "2015": 245,
+    "2016": 295,
+    "2017": 201,
+    "2018": 292,
+    "2019": 270,
+    "2020": 197,
+    "2021": 223,
+    "2022": 300,
+    "2023": 267
+   }
+  }
+ ],
+ "mud": 0.1322,
+ "mw": 201.4,
+ "need_h": 1952.2,
+ "plan_year": 2027,
+ "site": "Fifth Standard Solar, Fresno County, California, USA (a second case: a built US tracker farm by daylight), rebuilt with 620 W modules",
+ "site_file": "site/sites/fifth_standard.json",
+ "version": "v58",
+ "years": [
+  2015,
+  2023
+ ]
+}

@@ -94,6 +94,10 @@ if sf.benban_stale(".", got["benban"]):
     names.append("benban")
 if sf.us_stale(".", got["us"]):      # task 472: the US case
     names.append("us")
+if sf.start_stale(".", got["start"], missing=True):   # task 478: the start years, written here when missing
+    names.append("start")
+if sf.start_stale(".", got["us start"], missing=True, us=True):   # task 478: the US case's
+    names.append("us-start")
 readme = open(sf.README).read()
 if names:
     print(" ".join(names))
@@ -174,7 +178,7 @@ def us():                  # task 472: the US case (site_case.py)
         out += site_inputs.read(".", os.path.abspath(sf.US_SITE), name)["files"]
     return out
 if which == "site-figures":
-    out = ref + benban() + us()
+    out = ref + benban() + us() + list(sf.START_CODE) + list(sf.start_code(".", sf.US_SITE))   # task 478: start years
 elif which == "site-cell-window":
     import site_cell_window as w
     out = ref + list(w.INPUT_FILES)
@@ -195,7 +199,9 @@ which = WHICH
 if which == "site-figures":
     import films
     print(sf.fingerprint(".")[0], sf.site_fingerprint(".", os.path.abspath(films.BENBAN_SITE))[0],
-          sf.site_fingerprint(".", os.path.abspath(sf.US_SITE), code=sf.CASE_CODE)[0])
+          sf.site_fingerprint(".", os.path.abspath(sf.US_SITE), code=sf.CASE_CODE)[0],
+          sf.fingerprint(".", sf.START_CODE)[0],
+          sf.site_fingerprint(".", os.path.abspath(sf.US_SITE), code=sf.start_code(".", sf.US_SITE))[0])
 elif which == "site-cell-window":
     import site_cell_window as w
     print(sf.fingerprint(".", w.INPUT_FILES)[0])
@@ -236,12 +242,15 @@ def _figures_job(out, force):
 def _figures_proof(out, force):
     names = set(out.split())
     cmds = []
-    if force or names - {"benban", "us", "write"}:
+    if force or names - {"benban", "us", "start", "us-start", "write"}:
         cmds.append(["site/site_figures.py", "--run", "run", "inputs"])  # the reference case, about 15 s
     if force or "benban" in names:
         cmds.append(["site/site_run.py", "--site", "site/sites/benban_16_2.json"])  # one Benban window, about 7 s
     if force or "us" in names:
         cmds.append(["site/site_run.py", "--site", "site/sites/fifth_standard.json"])  # task 472: one US window, about 35 s
+    starts = [n for n in ("start", "us-start") if force or n in names]
+    if starts:
+        cmds.append(["site/site_figures.py", "--run"] + starts)  # task 478: the start years, about 20 s and 40 s
     return cmds + [["site/site_figures.py", "--write"]]
 
 
@@ -321,7 +330,9 @@ GENERATORS = (
     Gen("site-figures", ["docs/site-figures/" + f for f in (
             "site_run.txt", "reset.txt", "reset_2.0.txt", "reset_5.0.txt", "move.txt", "weather.txt", "levers.txt",
             "sweep.txt", "assumptions.txt", "losses.txt", "inputs.json", "manifest.json")]
-        + ["docs/site-benban/benban_cases.json", "docs/site-us/fifth_standard_cases.json"],
+        + ["docs/site-benban/benban_cases.json", "docs/site-us/fifth_standard_cases.json",
+           "docs/site-figures/start_years.json", "docs/site-figures/start_years.svg",   # task 478
+           "docs/site-us/fifth_standard_start_years.json", "docs/site-us/fifth_standard_start_years.svg"],
         ["site/README.md"], STALE_SITE_FIGURES, _figures_job, _figures_proof, ["site/site_figures.py", "--check"],
         reads=site(SITE_READS, "site-figures"), helpers=SITE_HELPERS, probe="site/weather/start_month.csv",
         fp=site(SITE_FP, "site-figures")),

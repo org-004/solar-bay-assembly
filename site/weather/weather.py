@@ -235,6 +235,10 @@ if len(sys.argv) > 2:   # task 358: the committed tables, and the hours banked b
                 'tables A2 and A3 are at the reference window. The site model\'s hours a day are table A4\'s '
                 'reference row (`hours_a_day`, held to it by `//site:weather_test`).\n\n')
         f.write('\n'.join(out).replace('## R1 ', '## A1 ').replace('## R3 ', '## A2 ').replace('## R5 ', '## A3 ').replace('## R6 ', '## A4 ').replace('## R7 ', '## A5 ') + '\n')
+    # Task 478: each calendar day's hours worked (the reference window at the proposed limits, less A5's mid-threshold
+    # mud), the bank of each start year on its own; site/site_start_years.py reads it for the years' days by start month.
+    with open(os.path.join(sys.argv[2], 'day_hours.csv'), 'w') as f:
+        f.write('day,hours\n' + ''.join('%s,%g\n' % (d.isoformat(), avail[d]) for d in days))
     with open(os.path.join(sys.argv[2], 'start_month.csv'), 'w') as f:
         f.write('day,' + ','.join(MON) + '\n')
         for n in range(DAYS):

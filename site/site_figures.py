@@ -3,7 +3,9 @@
 outputs in docs/site-figures/ (each the stdout of one command at a named commit), never typed by hand.
 
   python3 site/site_figures.py --run [NAME ...]   # rerun the commands at the tree (all: about 60-75 min), then --write
-                                                  # (task 472: NAME us reruns the US case, site_case.py, about 4 min)
+                                                  # (task 472: NAME us reruns the US case, site_case.py, about 4 min;
+                                                  # task 478: NAME start the start years, site_start_years.py, 20 s;
+                                                  # us-start the US case's, about 40 s)
   python3 site/site_figures.py --write            # rewrite the README's marked blocks from the committed outputs
   python3 site/site_figures.py --check            # exit 1 when a block or an output is stale (tools/check.sh)
 
@@ -49,6 +51,25 @@ US = os.path.join("docs", "site-us", "fifth_standard_cases.json")
 US_SITE = os.path.join("site", "sites", "fifth_standard.json")
 US_CMD = ["site/site_case.py", "--site", "site/sites/fifth_standard.json", "--json", "docs/site-us/fifth_standard_cases.json"]
 CASE_CODE = ("site/site_case.py",)
+# Task 478: each start year's days by start month (site_start_years.py: the reference case's working hours banked
+# as each year's weather allows, weather/day_hours.csv), an output the same way: `--run start` writes the figures
+# and their SVG figure into docs/site-figures/ with the commit and a fingerprint (fingerprint() with the command's
+# code and day_hours.csv), which --check compares; the README's "start years" blocks are written from them.
+START = os.path.join(OUT, "start_years.json")
+START_SVG = os.path.join(OUT, "start_years.svg")
+START_CMD = ["site/site_start_years.py", "--json", START.replace(os.sep, "/"), "--svg", START_SVG.replace(os.sep, "/")]
+START_CODE = ("site/site_start_years.py", "site/weather/day_hours.csv")
+# Task 478, R4: the same for the US case (its default window, the permit by daylight), beside the US cases.
+US_START = os.path.join("docs", "site-us", "fifth_standard_start_years.json")
+US_START_SVG = os.path.join("docs", "site-us", "fifth_standard_start_years.svg")
+US_START_CMD = ["site/site_start_years.py", "--site", "site/sites/fifth_standard.json", "--json",
+                US_START.replace(os.sep, "/"), "--svg", US_START_SVG.replace(os.sep, "/")]
+
+
+def start_code(tree, site_file):
+    """What a second case's start years read beyond site_fingerprint's: their command, site_case.py and the day file."""
+    rel = site_file if not os.path.isabs(site_file) else os.path.relpath(site_file, tree)
+    return ("site/site_start_years.py", "site/site_case.py", rel[:-len(".json")] + ".day_hours.csv")
 
 # name: (output file, command after python3). Run one after another (site_run.py --sweep uses up to 6 processes).
 SOURCES = (
@@ -226,6 +247,13 @@ def run(tree, names):
         p = subprocess.run([sys.executable, "-B"] + US_CMD, cwd=tree, capture_output=True, text=True)
         if p.returncode != 0:
             sys.exit("site_figures.py: python3 %s failed:\n%s" % (" ".join(US_CMD), p.stderr[-2000:]))
+    for name, cmd in (("start", START_CMD), ("us-start", US_START_CMD)):
+        if not names or name in names:
+            os.makedirs(os.path.join(tree, os.path.dirname(cmd[-1])), exist_ok=True)
+            print("site_figures.py: python3 %s ..." % " ".join(cmd), file=sys.stderr, flush=True)
+            p = subprocess.run([sys.executable, "-B"] + cmd, cwd=tree, capture_output=True, text=True)
+            if p.returncode != 0:
+                sys.exit("site_figures.py: python3 %s failed:\n%s" % (" ".join(cmd), p.stderr[-2000:]))
 
 
 def benban_stale(tree, cs):
@@ -254,6 +282,23 @@ def us_stale(tree, cs):
     return None
 
 
+def start_stale(tree, d, missing=False, us=False):
+    """Task 478: why the committed start years (us: the US case's) are not the tree's (None when they are).
+    missing: whether their absence is a reason (the publish job's: it writes them on main) or not (--check, as the
+    US case's)."""
+    path, svg, name = (US_START, US_START_SVG, "us-start") if us else (START, START_SVG, "start")
+    if d is None:
+        return "%s is missing (site_figures.py --run %s)" % (path.replace(os.sep, "/"), name) if missing else None
+    if us:
+        fp, _ = site_fingerprint(tree, d["site_file"], code=start_code(tree, d["site_file"]))
+    else:
+        fp, _ = fingerprint(tree, START_CODE)
+    if d.get("fingerprint") != fp or not os.path.exists(os.path.join(tree, svg)):
+        return ("%s was run at other inputs than the tree's (ran at %s, fingerprint %s, the tree's %s; site_figures.py "
+                "--run %s)" % (path.replace(os.sep, "/"), d.get("commit", "?"), d.get("fingerprint"), fp, name))
+    return None
+
+
 def save(path, man):
     with open(path, "w", newline="\n") as f:
         json.dump(man, f, indent=1, sort_keys=True)
@@ -272,6 +317,10 @@ def load(tree):
     got["benban"] = json.load(open(bp)) if os.path.exists(bp) else None
     up = os.path.join(tree, US)
     got["us"] = json.load(open(up)) if os.path.exists(up) else None
+    sp = os.path.join(tree, START)
+    got["start"] = json.load(open(sp)) if os.path.exists(sp) else None
+    sp = os.path.join(tree, US_START)
+    got["us start"] = json.load(open(sp)) if os.path.exists(sp) else None
     return got
 
 
@@ -448,6 +497,84 @@ def block_start(got):
     out += ["", "The quickest start is %s, %.1f days; the slowest %s, %.1f: the start month moves the build by %+.0f %% "
             "to %+.0f %% of the year average." % (lo[0], lo[1], hi[0], hi[1], 100 * (lo[1] - days) / days,
                                                   100 * (hi[1] - days) / days)]
+    return out
+
+
+def fdate(iso):
+    y, m, d = (int(x) for x in iso.split("-"))
+    return "%d %s %d" % (d, MONTH_NAMES[m - 1], y)
+
+
+NUMBERS = {5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+MONTH_NAMES = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def block_start_years(got, key="start"):
+    """Task 478: the figure and the table of each start year's days, from docs/site-figures/start_years.json (key
+    "us start": the US case's, docs/site-us/fifth_standard_start_years.json)."""
+    d = got[key]
+    y0, y1 = d["years"]
+    us = key == "us start"
+    out = ["![Simulated: days to build %s by the month it starts, each weather year %d-%d (the median "
+           "a point, the years' range a bar, the year average a line)](../%s)" % (
+               "the US case, a second case, not the reference," if us else "the reference site", y0, y1,
+               (US_START_SVG if us else START_SVG).replace(os.sep, "/")), ""]
+    if us:
+        out += ["**A second case, not the reference.** %s (\"A US case\" below.)" % d["label"], ""]
+        ref = got.get("start")
+        if ref:
+            span = lambda x, k: (min(m[k] if k == "median" else m[k][0] for m in x["months"]),
+                                 max(m[k] if k == "median" else m[k][0] for m in x["months"]))
+            out += ["In a typical year it takes %d-%d days by start month (the reference's %d-%d), and %d-%d across "
+                    "the years and months (the reference's %d-%d): its mud takes %.0f %% of the hours worked." % (
+                        span(d, "median") + span(ref, "median") + (span(d, "shortest")[0], span(d, "longest")[1],
+                                                                   span(ref, "shortest")[0], span(ref, "longest")[1],
+                                                                   100 * d["mud"])), ""]
+    out += ["`%s` at `%s` (fingerprint `%s`; a simulation, the figure above and this table): the days to build the site "
+           "from the 1st of each month in each weather year %d-%d, each start banking %s %s working "
+           "hours (%.1f days at the year's %.2f h, cell %s, %s modules a day) as that year's own weather, mud and public "
+           "holidays allow (`%s`); the median, shortest and longest of the %d years, and the day a "
+           "start on the 1st of the month in %d finishes in the median year:" % (
+               d["command"], d["commit"], d["fingerprint"], y0, y1,
+               "the US case's (its permit by daylight, the mud at its mid threshold)" if us else "the reference case's",
+               th(d["need_h"]), d["days"], d["hours_a_day"], d["version"], th(d["modules_per_day"]),
+               os.path.relpath(d["day_file"], "site").replace(os.sep, "/"), y1 - y0 + 1, d["plan_year"]), "",
+           "| Start (1st of) | Median year, days | Shortest (start year) | Longest (start year) | Finish in the median "
+           "year, a start in %d |" % d["plan_year"], "|---|---|---|---|---|"]
+    for m in d["months"]:
+        out.append("| %s | **%d** | %d (%d) | %d (%d) | %s |" % (m["month"], m["median"], m["shortest"][0],
+                                                              m["shortest"][1], m["longest"][0], m["longest"][1],
+                                                              fdate(m["finish"])))
+    return out
+
+
+def block_start_years_prose(got):
+    """Task 478: what a builder takes from the start years, each figure from start_years.json."""
+    d = got["start"]
+    ms = d["months"]
+    quick = min(ms, key=lambda m: (m["median"], m["longest"][0]))
+    slow = max(ms, key=lambda m: m["median"])
+    wet = max(ms, key=lambda m: m["longest"][0])
+    dry = min(ms, key=lambda m: m["shortest"][0])
+    sure = min(ms, key=lambda m: (m["longest"][0], m["median"]))
+    full = dict(zip(MONTH_NAMES, ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+                                  "October", "November", "December")))
+    an = lambda m: ("an " if full[m["month"]][0] in "AEIOU" else "a ") + full[m["month"]]
+    out = ["In a typical year (the median of the %s weather years) the reference site takes **%d days** from %s start and **%d** "
+           "from %s start, against the model's year average of %.1f. The weather year moves it more than the month "
+           "does: the slowest start took **%d days** (%s %d, a wet year's mud holding the rovers off the ground) and "
+           "the quickest **%d** (%s %d)." % (
+               NUMBERS.get(d["years"][1] - d["years"][0] + 1, "years"), quick["median"], an(quick), slow["median"], an(slow),
+               d["days"], wet["longest"][0], wet["month"], wet["longest"][1], dry["shortest"][0], dry["month"],
+               dry["shortest"][1])]
+    if sure is quick:
+        out[0] += (" A builder with a date to keep should plan on the longest year, not the median: %s start, at most "
+                   "**%d days** in these years, is both the quickest and the surest." % (an(sure), sure["longest"][0]))
+    else:
+        out[0] += (" A builder with a date to keep should plan on the longest year, not the median: %s start, at most "
+                   "**%d days** in these years, is the surest, while %s start, the quickest in a typical year, took "
+                   "%d in %d." % (an(sure), sure["longest"][0], an(quick), quick["longest"][0],
+                                  quick["longest"][1]))
     return out
 
 
@@ -745,6 +872,8 @@ def block_assumptions(got):
 
 
 BLOCKS = (("inputs", block_inputs), ("weather limits", block_limits), ("weather windows", block_windows),
+          ("start years", block_start_years), ("start years prose", block_start_years_prose),
+          ("us start years", lambda got: block_start_years(got, "us start")),
           ("start month", block_start), ("losses", block_losses), ("reset", block_reset), ("run", block_run), ("move", block_move),
           ("sweep", block_sweep), ("levers", block_levers), ("benban", block_benban), ("crew", block_crew),
           ("benban prose", block_benban_prose), ("assumptions", block_assumptions), ("us", block_us),
@@ -757,6 +886,10 @@ def blocks(got):
         if name in ("benban", "benban prose") and got["benban"] is None:
             continue
         if name in ("us", "us prose") and got.get("us") is None:
+            continue
+        if name in ("start years", "start years prose") and got.get("start") is None:
+            continue
+        if name == "us start years" and got.get("us start") is None:
             continue
         out[name] = "\n".join([begin(name), ""] + f(got) + ["", end(name)])
     return out
@@ -786,9 +919,9 @@ def main(argv):
     a = ap.parse_args(argv)
     tree = os.path.abspath(a.tree)
     if a.run is not None:
-        bad = [n for n in a.run if n not in FILE and n not in ("inputs", "benban", "us")]
+        bad = [n for n in a.run if n not in FILE and n not in ("inputs", "benban", "us", "start", "us-start")]
         if bad:
-            sys.exit("site_figures.py: no output %s (%s, inputs, benban, us)" % (bad, ", ".join(FILE)))
+            sys.exit("site_figures.py: no output %s (%s, inputs, benban, us, start, us-start)" % (bad, ", ".join(FILE)))
         run(tree, a.run)
     rpath = os.path.join(tree, README)
     readme = open(rpath).read()
@@ -813,6 +946,12 @@ def main(argv):
     if why:
         failed.append(why)
     why = us_stale(tree, load(tree)["us"])
+    if why:
+        failed.append(why)
+    why = start_stale(tree, load(tree)["start"])
+    if why:
+        failed.append(why)
+    why = start_stale(tree, load(tree)["us start"], us=True)
     if why:
         failed.append(why)
     for f in failed:

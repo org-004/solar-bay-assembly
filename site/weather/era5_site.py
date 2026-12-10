@@ -297,10 +297,16 @@ def main(argv):
             sh = round(lost / worked, 4)
             P('| %s | %s: at least %g mm, the next %d day%s | **%.2f %%** | %.2f |' % (
                 name, rule, mm, n, 's' if n > 1 else '', 100 * sh, (worked / ndays) * (1 - sh)))
+    day = None
     if 'soil' in site:
-        b5(site, rows, sel, wins, ndays, argv[3] if len(argv) > 3 else None, P)
+        day = b5(site, rows, sel, wins, ndays, argv[3] if len(argv) > 3 else None, P)
     with open(argv[2], 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(out) + '\n')
+    if day is not None and argv[2].endswith('.weather.md'):
+        # Task 478: each calendar day's hours worked in the site's default window (the weather's causes and B5's mid
+        # mud threshold off; the day a shift starts), from which site/site_start_years.py takes each start year's days.
+        with open(argv[2][:-len('.weather.md')] + '.day_hours.csv', 'w', encoding='utf-8', newline='\n') as f:
+            f.write('day,hours\n' + ''.join('%s,%g\n' % (d.isoformat(), h) for d, h in sorted(day.items())))
     print('\n'.join(out))
     return 0
 
@@ -343,6 +349,13 @@ def b5(site, rows, sel, wins, ndays, sm_path, P):
       '| hours worked a day after mud |')
     P('|---|---|---|---|---|---|---|---|')
     years = site['weather']['years'][1] - site['weather']['years'][0] + 1
+    dw = site['operations']['hours_a_day'].get('default_window') or next(iter(sel))
+    day = {}
+    for r in rows:
+        day.setdefault((r['lt'] - timedelta(hours=wins[dw]['work_starts_h'])).date(), 0)
+    for r in sel[dw]:
+        if not r['cause'] and r['sm'] <= c['mid']:
+            day[(r['lt'] - timedelta(hours=wins[dw]['work_starts_h'])).date()] += 1
     for name, ww in sel.items():
         worked = [r for r in ww if not r['cause']]
         for rule, thr in rules:
@@ -353,6 +366,7 @@ def b5(site, rows, sel, wins, ndays, sm_path, P):
             P('| %s | %s: soil moisture over %.3f m3/m3 | %.1f | %.1f %% | %.2f %% | **%.2f %%** | %.2f | %.2f |' % (
                 name, rule, thr, nd, 100 * (len(wet) - len(md)) / max(1, len(wet)), 100 * len(md) / len(ww),
                 100 * sh, round(len(worked) / ndays, 2), round(len(worked) / ndays, 2) * (1 - sh)))
+    return day
 
 
 if __name__ == '__main__':
