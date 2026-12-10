@@ -39,6 +39,7 @@ py3_test(
 # The registry's tools, for //rover_cell:bay_count_register_test (tasks 197, 452).
 exports_files([
     "evolution/bay_types.py",
+    "evolution/gates.py",
     "evolution/pages.py",
     "evolution/promote.py",
     "evolution/registry.py",
@@ -75,7 +76,7 @@ py3_test(
 py3_test(
     name = "publish_test",
     size = "small",
-    srcs = ["publish/publish.py"],
+    srcs = ["publish/publish.py", "publish/inputs.py"],
     data = ["publish/README.md"],
     main = "publish/publish_test.py",
 )

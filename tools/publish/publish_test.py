@@ -57,6 +57,25 @@ check(publish.entry_of(new.encode(), ("films", "cell")) == '{"seconds": 9.0}'
       and publish.entry_of(new.encode(), ("films", "site")) == '{"seconds": 30.0}',
       "with_entry replaces that entry only")
 
+# Task 453: what a generator reads. Every generator declares its reads and an input to probe; the four the job
+# ran on every push are stamped in tools/publish/stamps.json; the audit's matching of paths.
+import inputs  # noqa: E402
+for g in publish.GENERATORS:
+    check(g.reads and g.probe, "%s declares its reads and a probe" % g.name)
+    check((g.stale is None) == (g.name in ("versions", "pages", "improvement", "new-part")),
+          "%s: stamped in %s or by its own stamp" % (g.name, inputs.STAMPS))
+    if g.stale is None:
+        check((inputs.STAMPS, ("stamps", g.name)) in g.entries, "%s owns its stamp's entry" % g.name)
+check(inputs.covered("rover_cell/scores/a.json", set(), ["rover_cell/scores/*.json"]), "a pattern covers a file")
+check(not inputs.covered("rover_cell/plans/a.json", {"rover_cell/scores/a.json"}, ["rover_cell/scores/*.json"]),
+      "an undeclared file is not covered")
+check(inputs.covered("site/", {"site/site_run.py"}, []), "a listed directory holding an input is covered")
+check(inputs.covered("site/*.py", {"site/site_run.py"}, []), "a git pathspec naming an input is covered")
+check(inputs.git_paths(["git", "-C", "t", "show", "abc:rover_cell/versions.json"]) == ["rover_cell/versions.json"],
+      "git show REV:PATH names PATH")
+check(inputs.git_paths(["git", "log", "--format=%H", "--", "a", "b"]) == ["a", "b"], "git log -- PATHS")
+check(inputs.unisolated(["-I", "x.py", "--write"]) == ["x.py", "--write"], "the audit runs a -I command without -I")
+
 if failures:
     print("\n".join("FAIL: " + f for f in failures))
     sys.exit(1)

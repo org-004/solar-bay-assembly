@@ -4,12 +4,19 @@
     python3 site/improvement/improvement.py           # writes README.md and improvement.svg beside it
     python3 site/improvement/improvement.py --check   # exit 1 when a committed output differs
 
-Reads, at this checkout, only: rover_cell/versions.json (which versions were chosen), each chosen
+Reads, at this checkout, only: rover_cell/versions.json (which versions were chosen; the file in the
+working tree, which the publish job writes from rover_cell/versions/ before this runs), each chosen
 version's scorecard as git holds it at each commit that changed it (the measure when it was
 chosen and each later re-scoring), and org's ledger export site/ledger/runs.csv and turns.csv
 (the dollars of every run and of the manager's turns). No figure is typed here: every number
 written is read or computed from those files and from git's commit times. Needs the full git
 history (not a shallow clone); standard library only. Output is deterministic.
+
+Task 453: the page depends only on the versions and records it shows. It names the newest commit among
+those (a step's, a re-scoring's, a candidate's registering commit), not the newest commit that touched the
+registry or any card, so a commit that changes none of them leaves the page as it was.
+`--inputs` prints the fingerprint of everything the page is computed from (the commits it reads, the
+registry's entries it shows, the ledger, this code); the publish job reruns the page only when it moved.
 
 The rules it applies (also written into README.md):
 - A step is a chosen version's registering commit (the first commit holding its id in the
@@ -28,12 +35,17 @@ The rules it applies (also written into README.md):
 import argparse
 import csv
 import datetime
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
 from xml.sax.saxutils import escape as xml_escape
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                "tools", "evolution"))
+import gates as gate_rules  # noqa: E402  (task 453)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -67,6 +79,17 @@ class Error(Exception):
     pass
 
 
+# Every commit the page reads a record or a time at (task 453: inputs_key, the page's fingerprint).
+READ = set()
+
+
+def inputs_key():
+    """After everything(): a hash of the commits read; with the files the publish job hashes byte for byte
+    (rover_cell/versions.json, the ledger, the code), everything the page is computed from."""
+    full = git("rev-parse", *sorted(READ)).split() if READ else []
+    return hashlib.sha256("\n".join(sorted(set(full))).encode()).hexdigest()[:16]
+
+
 # ---------------------------------------------------------------- git and files
 
 def git(*args):
@@ -96,6 +119,7 @@ def when(text):
 
 
 def commit_info(rev):
+    READ.add(rev)
     h, t, s = git("log", "-1", "--abbrev=7", "--format=%H%x09%h%x09%cI", rev).strip().split("\t")
     body = git("log", "-1", "--format=%B", rev)
     return {"hash": h, "short": t, "time": when(s), "subject": body.split("\n")[0], "body": body}
@@ -120,7 +144,7 @@ def named(card, name):
     return None
 
 
-def figures_of(card, layout):
+def figures_of(card, layout, rules=None):
     """Seconds a module (mix, or one bay type), mass in transit (whole cell or robotics) and gates."""
     f = {"s_mix": named(card, "s_per_module"), "cycle_s": named(card, "cycle_s"),
          "bay_modules": (layout or {}).get("bay_modules", 9), "whole": "cell_mass" in card}
@@ -128,24 +152,38 @@ def figures_of(card, layout):
     mass = named(card, "mass_in_transit_kg")
     f["mass_whole"] = mass if f["whole"] else None
     f["mass_robotics"] = named(card, "robotics_in_transit_kg") if f["whole"] else mass
-    gates = card.get("gates") or []
+    # Task 453: a ruled gate's limit and verdict from layout/gate_rules.json at the card's commit (a card written
+    # before it holds them, and is read as it was written when that commit has no rules).
+    gates = gate_rules.gates(card, rules or {})
     f["gates_pass"] = all(g.get("pass") for g in gates) if gates else None
     f["gate_s"] = next((g for g in gates if g.get("name") == "s_per_module"), None)
     return f
 
 
-def card_at(commit, version_id):
+def registry_now():
+    """The registry as the tree has it: the working tree's rover_cell/versions.json (on main the publish job
+    writes it from rover_cell/versions/ first, task 452), else HEAD's."""
+    path = os.path.join(ROOT, REGISTRIES[0])
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    return registry_at("HEAD")
+
+
+def card_at(commit, version_id, entry=None):
+    """The figures of version_id's card at commit. entry: the version's registry entry now, used for its paths
+    where the registry at commit does not have it yet (since task 452 a version lands as its own file and is
+    numbered in rover_cell/versions.json by the publish job after its landing commit)."""
+    READ.add(commit)
     reg = registry_at(commit)
-    if reg is None:
-        return None
-    v = next((v for v in reg["versions"] if v["id"] == version_id), None)
+    v = next((v for v in (reg or {}).get("versions", []) if v["id"] == version_id), None) or entry
     if v is None or not isinstance(v.get("scores"), str):
         return None
     card = json_at(commit, v["scores"])
     if card is None:
         return None
     layout = json_at(commit, v["layout"]["path"]) if v.get("layout") else None
-    return figures_of(card, layout)
+    return figures_of(card, layout, gate_rules.rules_of(at(commit, gate_rules.RULES)))
 
 
 # ---------------------------------------------------------------- the ledger
@@ -189,22 +227,32 @@ def era_of(t, breaks):
     return era
 
 
+def registering_commit(v):
+    """The commit that registered v: its "commit" when it names one (a version numbered by the publish job,
+    task 452: the commit that landed its file), else the first commit holding its id in the registry."""
+    if re.fullmatch(r"[0-9a-f]{7,40}", v.get("commit") or ""):
+        return v["commit"]
+    out = git("log", "--reverse", "--format=%H", "-S", '"id": "%s"' % v["id"], "--", *REGISTRIES).split()
+    if not out:
+        raise Error("no commit adds %s to the registry" % v["id"])
+    return out[0]
+
+
 def steps_of(breaks):
-    head = registry_at("HEAD")
+    head = registry_now()
     if head is None:
-        raise Error("no rover_cell/versions.json at HEAD")
+        raise Error("no rover_cell/versions.json")
     adds = {}
     for v in head["versions"]:
-        out = git("log", "--reverse", "--format=%H", "-S", '"id": "%s"' % v["id"], "--", *REGISTRIES).split()
-        if not out:
-            raise Error("no commit adds %s to the registry" % v["id"])
-        adds[v["id"]] = commit_info(out[0])
+        if v["direction"] != PROGRAM:
+            continue
+        adds[v["id"]] = commit_info(registering_commit(v))
     chosen = [v for v in head["versions"] if v["direction"] == PROGRAM and v["status"] in ("chosen", "superseded")]
     candidates = [v for v in head["versions"] if v["direction"] == PROGRAM and v["status"] == "candidate"]
     steps = []
     for i, v in enumerate(chosen):
         info = adds[v["id"]]
-        f = card_at(info["hash"], v["id"])
+        f = card_at(info["hash"], v["id"], v)
         if f is None:
             raise Error("%s has no scorecard at %s" % (v["id"], info["short"]))
         steps.append({"version": v, "kind": "chosen", "commit": info, "fig": f})
@@ -214,7 +262,7 @@ def steps_of(breaks):
         revs = git("log", "--reverse", "--format=%H", "%s..%s" % (info["hash"], end), "--", *paths).split()
         last = f
         for rev in revs:
-            g = card_at(rev, v["id"])
+            g = card_at(rev, v["id"], v)
             if g is None:
                 continue
             ci = commit_info(rev)
@@ -407,8 +455,8 @@ def moved_text(k, s, m):
 def provenance(src):
     return ("**Planned and simulated, not measured.** Every figure of the cell is a planner's or "
             "scorecard's figure from a simulation; every dollar is inference spend from org's ledger. "
-            "Written by `%s` from the tree at commit [`%s`](%s%s) (the newest change to the registry, the "
-            "scorecards or the ledger) and the ledger export of commit [`%s`](%s%s) (runs ended to %s UTC). "
+            "Written by `%s` from the tree at commit [`%s`](%s%s) (the newest commit among the steps and "
+            "candidates shown) and the ledger export of commit [`%s`](%s%s) (runs ended to %s UTC). "
             "No number is typed by hand; `%s --check` fails when this page or the figure differs from "
             "what the tree gives." % (COMMAND, src["tree"], URL, src["tree"], src["ledger"], URL, src["ledger"],
                                       day(src["horizon"]), COMMAND))
@@ -743,10 +791,11 @@ def everything():
     breaks.sort(key=lambda b: b["time"])
     steps, candidates, adds = steps_of(breaks)
     periods, led = attribute(steps, candidates, adds, runs, turns, horizon)
-    src = {"tree": git("log", "-1", "--abbrev=7", "--format=%h", "--", *INPUTS).strip(),
+    shown = [s["commit"] for s in steps] + [adds[c["id"]] for c in candidates]
+    src = {"tree": max(shown, key=lambda i: i["time"])["short"],
            "ledger": git("log", "-1", "--abbrev=7", "--format=%h", "--", *LEDGER).strip(), "horizon": horizon}
-    if git("status", "--porcelain", "--", *INPUTS).strip():
-        src["tree"] += "+uncommitted"
+    if git("status", "--porcelain", "--", *LEDGER).strip():
+        src["ledger"] += "+uncommitted"
     return {OUT_MD: page(steps, periods, breaks, runs, turns, led, src, candidates) ,
             OUT_SVG: svg(steps, periods, breaks, src)}
 
@@ -754,12 +803,16 @@ def everything():
 def main(argv):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--check", action="store_true", help="exit 1 when a committed output differs")
+    p.add_argument("--inputs", action="store_true", help="print the fingerprint of the commits the page reads")
     args = p.parse_args(argv)
     try:
         files = everything()
     except Error as e:
         print("improvement.py: %s" % e, file=sys.stderr)
         return 2
+    if args.inputs:
+        print(inputs_key())
+        return 0
     bad = []
     for rel, text in files.items():
         path = os.path.join(ROOT, rel)

@@ -18,6 +18,7 @@ py3_test(
         "drawing.py",
         "//kpi:site.py",
         "//tools:evolution/bay_types.py",
+        "//tools:evolution/gates.py",
         "//tools:evolution/pages.py",
     ],
     data = glob(["fonts/*"]) + [
@@ -33,6 +34,7 @@ py3_test(
         "//docs/img:bay_placement_3d.gif",
         "//docs/landing:films",
         "//field_placement:recording.json",
+        "//layout:gate_rules.json",
         "//site:site_inputs",
         "//site:site_model_files",
     ],
