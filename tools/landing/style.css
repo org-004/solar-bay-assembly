@@ -275,7 +275,7 @@ h4 { margin: 0; font-size: 1.05rem; line-height: 1.3; font-weight: 500; font-str
    pulled (the end shortens, the bulb spreads on the flange, the body swells and its ribs cut
    into the hole's edge), and the tool leaves with the broken stem. */
 @keyframes rg-rise { 0%, 6% { transform: translateY(22px); } 22%, 100% { transform: translateY(0); } }
-@keyframes rg-land { 0%, 30% { transform: translate(2px, -15.5px); } 35% { transform: translate(2px, -12.05px); } 43% { transform: translate(.3px, -8px); } 52%, 100% { transform: translate(0, 0); } }
+@keyframes rg-land { 0%, 30% { transform: translate(2.2px, -15.5px); } 35% { transform: translate(2.2px, -12.05px); } 43% { transform: translate(.5px, -8px); } 52%, 100% { transform: translate(0, 0); } }
 @keyframes rg-seated { 0%, 52% { opacity: 0; } 55%, 100% { opacity: 1; } }
 @keyframes rg-pull { 0%, 62% { transform: translateY(0); } 73%, 100% { transform: translateY(3.2px); } }
 @keyframes rg-snap { 0%, 62% { transform: translateY(0); opacity: 1; } 73%, 76% { transform: translateY(3.2px); } 86% { opacity: 1; } 88%, 100% { transform: translateY(31.2px); opacity: 0; } }

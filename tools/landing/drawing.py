@@ -130,6 +130,9 @@ def _labels(labels):
 
 
 BODY, FLANGE, STEM = 3.2, 7.2, 0.9   # half widths in the schematics: a rivet's body, flange and stem
+# The same frame and the same rail in all three, so that they compare: the frame's hole a close
+# fit on the fastener, the rail's a slot with room to slide along (half widths).
+HOLE, SLOT = 3.7, 5.2
 
 
 def _price(amount):
@@ -166,12 +169,12 @@ def rivet_guide(price):
          ("Set", "The stem is pulled: a wide bulb on the bare flange, the ribs bite.")))
     o.append('<g class="rf-all">')
     o.append('<path class="axis" d="M0 -18.5V12"/>')
-    o.append(_rect("steel", -50, 0, -3.5, 3, "guide-steel"))
-    o.append(_rect("steel", 3.5, 0, 30, 3, "guide-steel"))
+    o.append(_rect("steel", -50, 0, -SLOT, 3, "guide-steel"))
+    o.append(_rect("steel", SLOT, 0, 30, 3, "guide-steel"))
     # the module's frame: its flange, which comes down to one side and is led onto the hole
     o.append('<g class="rg-frame">')
-    o.append(_rect("alu", -50, -2.4, -3.5, 0, "guide-alu"))
-    o.append(_rect("alu", 3.5, -2.4, 18, 0, "guide-alu"))
+    o.append(_rect("alu", -50, -2.4, -HOLE, 0, "guide-alu"))
+    o.append(_rect("alu", HOLE, -2.4, 18, 0, "guide-alu"))
     o.append('<text class="quiet rg-seated" x="-43" y="-4.4">module frame</text>')
     o.append('</g>')
     # the rivet and its tool, which come up through the rail together
@@ -226,12 +229,12 @@ def rivet_clip(price):
     o.append('<g class="rf-all">')
     o.append('<path class="axis" d="M0 -19.5V12"/>')
     # the rail: a plate running on both ways, its slot longer than the rivet's body is wide
-    o.append(_rect("steel", -50, 0, -5.2, 3, "clip-steel"))
-    o.append(_rect("steel", 5.2, 0, 30, 3, "clip-steel"))
+    o.append(_rect("steel", -50, 0, -SLOT, 3, "clip-steel"))
+    o.append(_rect("steel", SLOT, 0, 30, 3, "clip-steel"))
     # the module's frame and the clip on it, which slide on the rail together
     o.append('<g class="rf-frame">')
-    o.append(_rect("alu", -50, f0, -4.2, f1, "clip-alu"))
-    o.append(_rect("alu", 4.2, f0, 18, f1, "clip-alu"))
+    o.append(_rect("alu", -50, f0, -HOLE, f1, "clip-alu"))
+    o.append(_rect("alu", HOLE, f0, 18, f1, "clip-alu"))
     o.append('<text class="quiet" x="-43" y="%s">module frame</text>' % _n2(c0 - 1.4))
     # the clip's arm under the flange and its turn round the lip: these do not move as it is set
     o.append(_rect("clip", -14, f1, -3.5, 0))
@@ -291,10 +294,10 @@ def lockbolt(price):
          ("Swage", "The tool squeezes the collar onto the pin. The tail breaks off.")))
     o.append('<g class="rf-all">')
     o.append('<path class="axis" d="M0 -18.5V12"/>')
-    o.append(_rect("steel", -50, 0, -3.5, 3, "bolt-steel"))
-    o.append(_rect("steel", 3.5, 0, 30, 3, "bolt-steel"))
-    o.append(_rect("alu", -50, -2.4, -3.5, 0, "bolt-alu"))
-    o.append(_rect("alu", 3.5, -2.4, 18, 0, "bolt-alu"))
+    o.append(_rect("steel", -50, 0, -SLOT, 3, "bolt-steel"))
+    o.append(_rect("steel", SLOT, 0, 30, 3, "bolt-steel"))
+    o.append(_rect("alu", -50, -2.4, -HOLE, 0, "bolt-alu"))
+    o.append(_rect("alu", HOLE, -2.4, 18, 0, "bolt-alu"))
     o.append('<text class="quiet" x="-43" y="-4.4">module frame</text>')
     # the collar, under the rail: its flange and its barrel, which the tool squeezes. It is drawn
     # before the pin, which hides its bore.
