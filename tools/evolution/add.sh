@@ -11,7 +11,8 @@
 #      comes from the layout; a chosen version supersedes the direction's
 #      previous chosen one);
 #   4. burns the caption of pages.py caption into docs/evolution/<id>.gif;
-#   5. runs pages.py write (the direction pages, the charts, the README results).
+#   5. leaves the direction pages, the charts and the README results to the publish job
+#      after the branch lands (task 450, tools/publish/README.md).
 # Defaults: --status chosen, --commit this. Refuses (exit 2) when the layout has
 # no committed plan or is already registered. A chosen rover-cell version carries
 # both types of bay (task 197): NAME of 9 modules and its twin NAME_m8 of 8
@@ -109,5 +110,5 @@ tools/evolution/caption.sh "$raw" "docs/evolution/$id.gif" "${lines[@]}"
 rm -f "$raw"
 
 echo "add.sh: 5/5 writing the pages"
-$pages write
+# Task 450: no pages.py write here: the pages are the publish job's (tools/publish/README.md).
 echo "add.sh: $id ($status) added for $name: rover_cell/versions.json, rover_cell/scores/$name.json, docs/evolution/$id.gif, docs/directions/, README.md changed"

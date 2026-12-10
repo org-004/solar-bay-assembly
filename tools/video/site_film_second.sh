@@ -44,4 +44,3 @@ if bad:
     sys.exit("site_film_second: over its limits: %s" % ", ".join(bad))
 PY
 stat -c "%n %s" "$out"/*
-python3 -B tools/evolution/pages.py write
