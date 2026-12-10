@@ -2,7 +2,7 @@
 <title>The rover cell's measure by chosen version, and the inference dollars of each step</title>
 <rect width="1240" height="902" fill="#ffffff"/>
 <text x="70" y="22" font-size="15" font-weight="bold" fill="#222">How the rover cell's design improved by itself: each step and the inference dollars it took</text>
-<text x="70" y="40" font-size="11" fill="#a33">Planned and simulated, not measured. Drawn by python3 site/improvement/improvement.py from the tree at a60c4b5 and the ledger export of ac2ec8d (runs to 2026-12-09 09:59 UTC).</text>
+<text x="70" y="40" font-size="11" fill="#a33">Planned and simulated, not measured. Drawn by python3 site/improvement/improvement.py from the tree at 7c1d1c5 and the ledger export of ac2ec8d (runs to 2026-12-09 09:59 UTC).</text>
 <text x="70" y="56" font-size="10" fill="#555">A step is a chosen version or a re-scoring of the chosen card. Dashed red lines are changes of the measure's definition, not steps.</text>
 <text x="70" y="82" font-size="12" font-weight="bold" fill="#222">Seconds a module (lower is better): P0 until the owner's change, then a gate</text>
 <line x1="70" y1="292.0" x2="1180" y2="292.0" stroke="#e3e6ea"/>
