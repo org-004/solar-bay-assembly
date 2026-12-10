@@ -92,8 +92,8 @@ def check(root, name):
             faults.append("%s has no %s gate: bazel run //layout:score_layout -- %s --refresh"
                           % (n, TORQUE_GATE, n))
     m8 = _m8_test(root)
-    mk = m8.make_m8.make_m8(l9)
-    if mk != l8:
+    # A twin made before task 464 keeps its grips one hold nearer the plain end (legacy).
+    if l8 not in (m8.make_m8.make_m8(l9), m8.make_m8.make_m8(l9, legacy=True)):
         faults.append("%s is not make_m8.py's output for %s: not one cell" % (n8, name))
     faults.extend("%s and %s are not one cell: %s" % (name, n8, x) for x in m8.faults(l9, l8))
     mix = cards[name].get("mix") or {}

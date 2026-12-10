@@ -52,6 +52,29 @@ metres, kilograms, seconds, radians, newtons.
 
 ## Changes
 
+### 2026-12-10, task 464 (`464-make-neck-leading-the`): the 8-module bay gripped at hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck)
+
+**What.** The `bays` entry of 8 modules: `grips` [2, 6] -> **[3, 7]** (counted from the plain end, as
+before; hold_2/hold_6 counted from the neck), `masts_midpoint_y` -0.572 -> **+0.572 m**, so its cradles
+move from -2.860 / +1.716 to **-1.716 / +2.860 m** about the bay's centre and its CoG sits 0.572 m off the
+masts' midpoint toward the plain-end cradle. `pile_top_max` stays **1.66 m**, re-derived for the new grips
+(`docs/field-placement-neck-default/pile_top_max.py`): neck first, the cradles stand 1.876 / 6.452 m from the
+end inserted, as run 174's did plain end first, so its cap holds (run 285's stage model gives both 1.84 m).
+Its `what`, `findings` and the two fields' bases say so; `set` names this task.
+
+**Why.** The owner's first rule (2026-12-09: the rover sets every bay it can) and the row built out from
+the drive, each bay's neck toward it (416, decided turn 468). Task 418 found that the 8 at hold_2/hold_6
+from its plain end cannot enter a row neck first (its body meets pile B heading toward; the placed
+modules heading away); gripped at the same holds counted from its neck it places 100 of 100.
+
+**Effect on each program.**
+
+| Program | What changes |
+|---|---|
+| Rover cell | `rover_cell/bay_count/make_m8.py` keeps the 9-module bay's grips (stretches 3 and 7) in the twin: the rover stands where it does for the 9. The chosen version's twin `rover_cell_line_q_m8` (v60, chosen on main during this task) is made anew and **re-planned** (line P's old plan, re-gripped, passed the rivet arms' tools 23.5 mm from the hold_3 cradle): cycle **135.300 -> 135.897 s** a bay, 16.912 -> 16.987 s a module at 8, **16.337 -> 16.372 s a module over the mix**; fault count 51 over 153 modules, unchanged; its bound, card, physics and fault records rewritten, v60's `m8` sha256s updated under `rehashed`. The twins of the other versions registered (v34-v58, and the candidates' twins) keep hold_2/hold_6 with their plans and cards as registered (`make_m8.py --legacy`); `layout/envelope_bays_test.cc` and `m8_test.py` hold the chosen version's twin to the envelope. A new chosen version's twin grips hold_3/hold_7. |
+| Field placement | The scene's default is neck first heading toward the placed bay, the 8 at these grips (`field_placement/bay_figures.h`): `placement_sweep --mix` 11.498 -> **11.633 s** a bay; `--joint plain` keeps the convention before this task with the 8 at hold_2/hold_6 (11.498 s, a second grip the cell does not make). Sweeps and the reference row: `docs/field-placement-neck-default/README.md`. |
+| Site | Reads no changed field. |
+
 ### 2026-12-10, task 434 (`434-carry-the-rover-fleet-on`): four lashing eyes, the frame's masses and the rover everything counted
 
 **What.** The rover gains the tie-down points run 429 (docs/rover-fleet-loading/README.md on branch

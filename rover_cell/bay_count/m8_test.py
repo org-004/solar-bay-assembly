@@ -14,7 +14,7 @@ For each pair (a 9-module layout, its committed _m8 variant):
      moved by 0.1 m, with a process time changed, and with a leg's speed changed.
 And in rover_cell/versions.json (task 197 R1): the chosen rover-cell version
 carries its 8-module type ("m8"), held as the pairs of PAIRS are (listed there or not,
-task 452), and every recorded m8
+task 452) and gripping the 9-module bay's holds (task 464), and every recorded m8
 layout and plan file has the sha256 its version records.
 Exit 0 when all hold.
 """
@@ -48,6 +48,10 @@ PAIRS = [("rover_cell_v8", "rover_cell_v8_m8"), ("rover_cell_v8_ta", "rover_cell
          ("rover_cell_line_q", "rover_cell_line_q_m8")]
 LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
+# Task 464: the registry's sources (task 452, one file a version), which a branch edits and versions.json
+# follows on main; the sha256s are read from them where they exist, so that a version rehashed on a branch
+# (its "rehashed" list) is held to its new files before the publish job rewrites versions.json.
+SOURCES = os.environ.get("VERSIONS_SOURCES", "rover_cell/versions")
 
 # Paths (dotted, list indices as [i]) where the two files may differ.
 TEXT = [r"name", r"title", r"summary", r"order\.note", r"rover\.does", r"staging\.why",
@@ -134,24 +138,53 @@ def faults(l9, l8):
         if flat != o8 or sorted(o8) != sorted(m for m in o9 if m != 8):
             out.append("the order is not the 9-module order's modules, stage by stage")
     r9, r8 = l9["rover"], l8["rover"]
-    if r8["grips"] != [k - 1 for k in r9["grips"]] or r8["angle_pin_hold"] != r9["angle_pin_hold"] - 1:
-        out.append("the rover's grips are not one hold nearer the plain end")
+    same = r8["grips"] == r9["grips"] and r8["angle_pin_hold"] == r9["angle_pin_hold"]
+    legacy = r8["grips"] == [k - 1 for k in r9["grips"]] and r8["angle_pin_hold"] == r9["angle_pin_hold"] - 1
+    if not same and not legacy:
+        out.append("the rover's grips are neither the 9-module bay's (task 464) nor one hold nearer the plain end")
     return out
+
+
+def entries():
+    """The registry's versions, each as its source file holds it where one exists (task 452: a promotion
+    or a rehash reaches versions.json on main after landing); a source versions.json has not numbered yet
+    is named by its file."""
+    with open(VERSIONS) as f:
+        versions = json.load(f)["versions"]
+    if not os.path.isdir(SOURCES):
+        return versions
+    by_layout = {}
+    for f in sorted(os.listdir(SOURCES)):
+        if f.endswith(".json") and f != "directions.json":
+            with open(os.path.join(SOURCES, f)) as fh:
+                e = json.load(fh)
+            if e.get("layout"):
+                by_layout[e["layout"]["path"]] = dict(e, id=os.path.splitext(f)[0])
+    out = []
+    for v in versions:
+        path = (v.get("layout") or {}).get("path")
+        out.append(dict(by_layout.pop(path), id=v["id"]) if path in by_layout else v)
+    return out + list(by_layout.values())
+
+
+def chosen_version():
+    chosen = [v for v in entries() if v.get("direction") == "rover-cell" and v.get("status") == "chosen"]
+    return chosen[-1] if chosen else None
 
 
 def registry_faults():
     """Task 197 R1 on the registry: the chosen rover-cell version carries both types."""
     import hashlib
-    with open(VERSIONS) as f:
-        versions = json.load(f)["versions"]
-    name = lambda e: os.path.splitext(os.path.basename(e["layout"]["path"]))[0]
     out = []
-    chosen = [v for v in versions if v.get("direction") == "rover-cell" and v.get("status") == "chosen"]
-    if chosen:
-        v = chosen[-1]
+    v = chosen_version()
+    if v is not None:
         if not isinstance(v.get("m8"), dict):
             out.append("the chosen version %s carries no 8-module type (\"m8\")" % v["id"])
-    for v in versions:
+        else:
+            with open(v["layout"]["path"]) as f9, open(v["m8"]["layout"]["path"]) as f8:
+                if json.load(f9)["rover"]["grips"] != json.load(f8)["rover"]["grips"]:
+                    out.append("the chosen version %s's twin does not grip the 9-module bay's holds (task 464)" % v["id"])
+    for v in entries():
         for key in ("layout", "plan"):
             rec = (v.get("m8") or {}).get(key)
             if rec is None:
@@ -165,12 +198,9 @@ def registry_faults():
 def chosen_pair():
     """Task 452: the chosen rover-cell version's pair, held as PAIRS' are without being listed there, so a
     promotion (tools/evolution/promote.sh) needs no edit here."""
-    with open(VERSIONS) as f:
-        versions = json.load(f)["versions"]
-    chosen = [v for v in versions if v.get("direction") == "rover-cell" and v.get("status") == "chosen"
-              and isinstance(v.get("m8"), dict)]
+    v = chosen_version()
     name = lambda e: os.path.splitext(os.path.basename(e["layout"]["path"]))[0]
-    return [(name(chosen[-1]), name(chosen[-1]["m8"]))] if chosen else []
+    return [(name(v), name(v["m8"]))] if v is not None and isinstance(v.get("m8"), dict) else []
 
 
 def main():
@@ -181,7 +211,7 @@ def main():
             l9 = json.load(f)
         with open(os.path.join(LAYOUTS, n8 + ".json")) as f:
             l8 = json.load(f)
-        if make_m8.make_m8(l9) != l8:
+        if make_m8.make_m8(l9) != l8 and make_m8.make_m8(l9, legacy=True) != l8:
             fails.append("%s is not make_m8.py's output for %s" % (n8, n9))
         fails.extend("%s: %s" % (n8, x) for x in faults(l9, l8))
         # The test's own teeth: each tamper must be found.

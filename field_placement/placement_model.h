@@ -220,12 +220,21 @@ struct ModelSettings {
   // tta_roll_deg: the adapter's roll pinned (deg; NaN: drawn, row_drive.h).
   bool on_drive = false;
   int drive_side = 1;
-  int heading = 0;
+  int heading = 1;  // task 464: toward by default
   bool row_end = false;
   double tta_roll_deg = std::numeric_limits<double>::quiet_NaN();
   // The drive's support along the row (N/m; row_drive.h): its post's
   // bending, 0 rigid.
   double tta_along_k = kDrivePostAlongK;
+  // Task 464 (R5): onto the drive, the rover stops from the adapter's mouth
+  // as it sensed it from the aisle before its S-curve (the post's +-50 mm
+  // along the row, the draw's pile_a_y), not from its nominal place, so that
+  // the mouth's error no longer eats the arrival gap (kArrivalGap) or adds
+  // to the travel. The look is the snapshot camera's from the aisle (ours:
+  // its error, a few mm, is left out beside the stop's +-0.10 m); the
+  // scene does not time the aisle, so it costs no second here. false:
+  // task 418's stop from the nominal mouth (--mouth nominal).
+  bool sense_mouth = true;
 };
 
 // Task 418: the rover's heading in its entry, +1 toward the placed end or -1

@@ -298,7 +298,8 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   // centre, SpanCentre() from its plain end.
   // Task 418: the placed end's leading point (its neck's tip, or the mouth
   // of its bore when the new bay's neck leads) is the gap's origin.
-  const double centre_y = (bay.neck_leads ? 0.0 : kNeckLength) + kArrivalGap + bay.SpanCentre();
+  const double centre_y = (bay.neck_leads ? 0.0 : kNeckLength) + kArrivalGap + bay.SpanCentre() +
+                          (settings.on_drive && settings.sense_mouth ? draw.pile_a_y : 0.0);  // task 464, R5
   const double grip_h = ArrivalGripHeight(draw, settings);
   // Task 236: the stop counts the rover's pitch (its inclinometer's): a pitch
   // p leans the grip, grip_h up, by grip_h sin p along the row (toward the

@@ -11,8 +11,8 @@
   {
    "layout": "rover_cell_line_q_m8",
    "modules_a_bay": 8,
-   "layout_sha256": "80dbb46f30f26e8c777e88754001f73823aec07779a9ccf992fa154f12408ee5",
-   "plan_sha256": "4eb4a846a836f8972e3f887b87e349fb9f059591d816e750ce118ff56844cc99"
+   "layout_sha256": "da9cdf580829dd44943e45c3f51a5dc9f9f636b01c03b5b5f9bc7c7c084c75bc",
+   "plan_sha256": "95b6d4d755535f7236e8d906c382406b0d7944a6f7a89c52a85ed59a336cf900"
   }
  ],
  "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_q --slots 7.1x13.5 --write",
