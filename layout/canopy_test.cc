@@ -67,7 +67,8 @@ CanopyMargins MarginsOf(const Layout& layout, const std::string& name) {
   return CanopyMarginsOf(*scene, player, plan->figures.sample_s);
 }
 
-constexpr const char* kLines[] = {"rover_cell_line_q", "rover_cell_line_q_m8"};
+constexpr const char* kLines[] = {"rover_cell_line_q", "rover_cell_line_q_m8", "rover_cell_line_q_saxm",
+                                  "rover_cell_line_q_saxm_m8"};
 
 TEST(Canopy, LineQKeepsEveryArmUnderItsRoofAndClearOfIt) {
   for (const char* name : kLines) {

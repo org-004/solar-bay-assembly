@@ -247,9 +247,16 @@ double CaptureOr(const FaultTables& tables, const std::string& id, double fallba
 // physics/fault_wind.cc): the gust at 10 m of wind_gust taken to the
 // module's height, its direction (wind_direction, and its second draw for
 // whether a flat module is pushed down or lifted), the coefficients and the
-// cups of captures.csv; the gust drawn is added to *used.
-void WindAndCups(const Draws& draws, int bay, const std::string& op, PhysicsOptions* o,
-                 std::vector<std::pair<std::string, double>>* used);
+// cups: the gripper's own (a tool's "cups", task 484) when `gripper` has
+// them, else those of captures.csv; the gust drawn is added to *used.
+void WindAndCups(const Draws& draws, int bay, const std::string& op, const Tool* gripper,
+                 PhysicsOptions* o, std::vector<std::pair<std::string, double>>* used);
+
+// The tool of `arm` in `layout` that carries its own cups, or nullptr.
+const Tool* GripperCups(const Layout& layout, const std::string& arm);
+
+// Whether any tool of `layout` carries its own cups.
+bool LayoutHasCups(const Layout& layout);
 
 // The physics draws and options of a run of bay `bay`.
 PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int take, int rail,

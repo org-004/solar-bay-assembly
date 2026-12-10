@@ -2,7 +2,9 @@
 // complete, and drawn the same way every time. No physics.
 
 #include "physics/fault_table.h"
+#include "physics/fault_count.h"
 
+#include <algorithm>
 #include <cmath>
 #include <set>
 
@@ -126,6 +128,36 @@ TEST(FaultTable, GustWetGlassAndFixedRows) {
   // A direction drawn beside a fixed row is still drawn.
   EXPECT_EQ(fixed.Uniform("tube_bow", 5, "tube", 1), draws.Uniform("tube_bow", 5, "tube", 1));
   EXPECT_LE(std::abs(draws.Uniform("tube_bow", 5, "tube", 1)), 1.0);
+}
+
+// Task 484: a gripper's own cups take the place of captures.csv's; without
+// them the captures' 16 SAB 100 are used, as before.
+TEST(FaultTable, TheGrippersOwnCupsComeBeforeTheCaptures) {
+  const FaultTables t = Tables();
+  const Draws draws(t, 1, {}, false);
+  std::vector<std::pair<std::string, double>> used;
+  PhysicsOptions table;
+  WindAndCups(draws, 0, "take0", nullptr, &table, &used);
+  ASSERT_EQ(table.cups.size(), 16u);
+  EXPECT_EQ(table.cup_force_n, t.Capture("cup_force")->value);
+  Tool gripper;
+  gripper.cups_along = 4;
+  gripper.cups_across = 4;
+  gripper.cup_pitch_along_m = 0.297;
+  gripper.cup_pitch_across_m = 0.112;
+  gripper.cup_force_n = 412.0;
+  PhysicsOptions own;
+  WindAndCups(draws, 0, "take0", &gripper, &own, &used);
+  ASSERT_EQ(own.cups.size(), 16u);
+  EXPECT_EQ(own.cup_force_n, 412.0);
+  double most_across = 0.0, most_along = 0.0;
+  for (const auto& c : own.cups) {
+    most_along = std::max(most_along, std::abs(c[0]));
+    most_across = std::max(most_across, std::abs(c[1]));
+  }
+  EXPECT_NEAR(most_along, 1.5 * 0.297, 1e-12);
+  EXPECT_NEAR(most_across, 1.5 * 0.112, 1e-12);
+  EXPECT_EQ(own.grip_window_s, table.grip_window_s);
 }
 
 TEST(FaultTable, CsvQuotes) {

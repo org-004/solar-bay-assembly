@@ -198,8 +198,28 @@ Tool ReadTool(const Json& j, const std::string& path) {
   Fields(j, path,
          {"name", "does", "mass_kg", "length", "boxes", "waits_at",
           "wait_size", "basis", "source"},
-         {"pair"});
+         {"pair", "cups"});
   Tool t;
+  if (j.contains("cups")) {  // Task 484: the gripper's own cups.
+    const Json& cj = j.at("cups");
+    const std::string cp = Sub(path, "cups");
+    Fields(cj, cp, {"part", "along", "across", "pitch_along_m", "pitch_across_m", "force_n", "mass_kg",
+                    "basis", "source"});
+    t.cup_part = String(cj.at("part"), Sub(cp, "part"));
+    const double along = Positive(cj.at("along"), Sub(cp, "along"));
+    const double across = Positive(cj.at("across"), Sub(cp, "across"));
+    if (along != std::floor(along) || across != std::floor(across)) {
+      throw LayoutError(cp, "along and across are whole numbers of cups");
+    }
+    t.cups_along = static_cast<int>(along);
+    t.cups_across = static_cast<int>(across);
+    t.cup_pitch_along_m = Positive(cj.at("pitch_along_m"), Sub(cp, "pitch_along_m"));
+    t.cup_pitch_across_m = Positive(cj.at("pitch_across_m"), Sub(cp, "pitch_across_m"));
+    t.cup_force_n = Positive(cj.at("force_n"), Sub(cp, "force_n"));
+    t.cup_mass_kg = Positive(cj.at("mass_kg"), Sub(cp, "mass_kg"));
+    t.cup_basis = String(cj.at("basis"), Sub(cp, "basis"));
+    t.cup_source = String(cj.at("source"), Sub(cp, "source"));
+  }
   if (j.contains("pair")) {  // Run 331 (layout/layout_pair.h).
     const Json& pj = j.at("pair");
     const std::string pp = Sub(path, "pair");

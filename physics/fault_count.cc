@@ -203,7 +203,7 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
   }
   o.arm_tilt = {terms("physics:arm_tilt", 0, " (about x)"),
                 terms("physics:arm_tilt", 1, " (about y)"), 0.0};
-  if (take >= 0) WindAndCups(draws, bay, op, &o, used);
+  if (take >= 0) WindAndCups(draws, bay, op, GripperCups(type.layout, arm), &o, used);
   return o;
 }
 
@@ -875,6 +875,15 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
       return out;
     }
     types.push_back(loaded.back().get());
+    if (LayoutHasCups(loaded.back()->layout)) {
+      for (const char* id : {"cup_force", "cups_long", "cups_short", "cup_pitch_long", "cup_pitch_short"}) {
+        if (options.captures.count(id) != 0) {
+          out.error = std::string("--capture ") + id + ": " + n +
+                      "'s gripper carries its own cups (the layout's tool \"cups\", task 484); change the layout";
+          return out;
+        }
+      }
+    }
     std::fprintf(stderr, "count_faults: %s loaded, checked and its chains run at %.0f s\n", n.c_str(),
                  Since(t0));
     out.types.emplace_back(n, loaded.back()->modules);
