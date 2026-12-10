@@ -1,4 +1,4 @@
-# Line P: one KR 210 a module pallet, one module at a time (task 409, v57)
+# Line P: one KR 210 a module pallet, one module at a time (task 409, v58)
 
 The owner (2026-12-09): each module pallet has its own arm, which takes one module and sets it;
 the one arm with a two-module gripper (lines L to O) can no longer be chosen. Mass in transit is
@@ -36,7 +36,7 @@ The wrench data for `skid.py` is `docs/rover-cell-rivet-crosstalk/data/wrench_ro
 
 ## Results
 
-| | O (v56) | **P (v57)** |
+| | O (v56) | **P (v58)** |
 |---|---|---|
 | module arms, gripper | 1 KR 210, two-module | **2 KR 210, one module each** |
 | cycle_s at 9 / 8, seed 1 (committed) | 148.10 / 141.83 | **140.44 / 132.14** |
@@ -45,6 +45,7 @@ The wrench data for `skid.py` is `docs/rover-cell-rivet-crosstalk/data/wrench_ro
 | physics bay 0, clips 9 / 8 | 0 / 0 | **0 / 0** (131 / 117 steps) |
 | physics KR 210 worst | 0.9883 j3 | **0.9591 j2** (takes) |
 | physics_share 9 | 0.912 | 0.881 |
+| fault count (task 410, `physics:count_faults`), seed 1 | 65.4 per 1,000 (10 in 153: joints with 7.0 x 9.0 slots) | **0 in 153** (fewer than 3; 7.1 x 13.5 slots, `--slots 7.1x13.5`) |
 | torque gate (inverse dynamics) | KR 210 0.8596 of 0.86 | KR 210 0.86 of 0.88; worst against its limit nut_arm 0.9112 of 0.93 |
 | least clearance / work clearance | 0.053 / 0.0187 m | 0.053 / 0.0187 m |
 | platform a / b | 5,247.3 / 2,407.9 kg | **5,554.6 / 4,737.2 kg** (gate 10,700 each) |

@@ -14,7 +14,7 @@ working system builds on a whole site.
 
 | Part | Measure | Now | Of |
 |---|---|---|---|
-| The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.03 s** | v57, `rover_cell_line_p` |
+| The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.03 s** | v58, `rover_cell_line_p` |
 | Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.790 s** | baseline at `7bfe127` |
 | The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **1,217** | site model at `7113ba9` |
 | On the road | Trucks that carry one working system, no crane | **3** | v57 at `aae9bd9+` |
@@ -25,13 +25,13 @@ How the design improves by itself, each chosen version with the inference dollar
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-**16.03 s** a module over the owner's mix (planned), v57: three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. The worse type is 8 modules, 16.52 s a module; the lower bound for the mix is 9.45 s. One layout builds both: `rover_cell_line_p` and its 8-module twin `rover_cell_line_p_m8`.
+**16.03 s** a module over the owner's mix (planned), v58: three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. The worse type is 8 modules, 16.52 s a module; the lower bound for the mix is 9.45 s. One layout builds both: `rover_cell_line_p` and its 8-module twin `rover_cell_line_p_m8`.
 
-![v57  2026-12-09  Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail; cycle 140.44 s per bay (planned), 10 arms](docs/evolution/v57.gif)
+![v58  2026-12-10  Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail; cycle 140.44 s per bay (planned), 10 arms](docs/evolution/v58.gif)
 
 The recording shows a bay of 9 modules (`rover_cell_line_p`).
 
-| Bay, v57 | Seconds a module | Cycle time | One bay | Failures per bay | Physics share | Gates |
+| Bay, v58 | Seconds a module | Cycle time | One bay | Failures per bay | Physics share | Gates |
 |---|---|---|---|---|---|---|
 | 9 modules | 15.60 s | 140.44 s per bay (planned) | 151.77 s | 0.166 | 0.881 | all 7 pass |
 | 8 modules | 16.52 s | 132.14 s per bay (planned) | 147.79 s | 0.15 | 0.855 | all 6 pass |
