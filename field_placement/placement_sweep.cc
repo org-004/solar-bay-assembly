@@ -346,18 +346,16 @@ void PrintMargins(const std::vector<fp::Placement>& out) {
   for (const Margin& m : rows) if (m.over > 0) std::printf("over its limit in %d of %zu draws: %s\n", m.over, out.size(), m.what.c_str());
 }
 
-// Task 181: the bay held, its figures (bay_figures.h) and as the scene has
-// it at the hand-over (settled, before the clock starts) when p is given.
+// Task 181: the bay held, its figures (bay_figures.h), and at the settled hand-over when p is given.
 void PrintBay(const fp::BayFigures& b, const fp::HeldBay* p) {
   const double l = fp::HoldHalfSpan(), w = b.mass * 9.81;
-  // Task 464: the holds from the plain end; the overhangs and the statics near (the end inserted) first.
   std::printf("bay: %d modules gripped at hold_%d/hold_%d, %.3f m, %.1f kg; CoG %.3f m from the plain end, %+.3f m "
               "from the masts' midpoint; masts %+.3f / %+.3f m from the CoG (spacing %.3f); overhangs %.3f m (%s "
               "end) / %.3f m (%s end); statics: hold_%s %.3f of the bay %.0f N, hold_%s %.3f %.0f N\n",
-              b.modules, b.near_hold, b.far_hold, b.length, b.mass, b.length / 2.0, b.CgOffset(),
-              -l - b.CgOffset(), l - b.CgOffset(), 2 * l, b.NearOverhang(), b.neck_leads ? "neck" : "plain",
-              b.FarOverhang(), b.neck_leads ? "plain" : "neck", b.NearName().c_str(),
-              b.NearShare(), b.NearShare() * w, b.FarName().c_str(), b.FarShare(), b.FarShare() * w);
+              b.modules, b.near_hold, b.far_hold, b.length, b.mass, b.length / 2.0, b.CgOffset(), -l - b.CgOffset(),
+              l - b.CgOffset(), 2 * l, b.NearOverhang(), b.neck_leads ? "neck" : "plain", b.FarOverhang(),
+              b.neck_leads ? "plain" : "neck", b.NearName().c_str(), b.NearShare(), b.NearShare() * w,
+              b.FarName().c_str(), b.FarShare(), b.FarShare() * w);
   if (p == nullptr) return;
   const double z = p->cradle_z[0] + p->cradle_z[1];
   std::printf("  in the scene (settled 4 s at the hand-over): %.1f kg, CoG %.3f m from the plain end (%+.3f m from the "
