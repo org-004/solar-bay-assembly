@@ -249,6 +249,11 @@ BayDraw DrawBay(const std::vector<SpreadRow>& rows, std::uint32_t seed, int site
   b.tyre_k = one("tyre_k");
   b.ground_ci = one("ground_ci");
   b.tyre_stiffness = OnGround(b.tyre_k * 1e3, b.ground_ci);
+  {  // the tyre on its ground, for the causes: 0 at the stiffest (235 kN/m on rigid ground), 1 at the softest
+    const double hi = 235e3, lo = OnGround(195e3, 0.5);
+    b.values.push_back({"tyre_on_ground", b.tyre_stiffness / 1e3, std::clamp((hi - b.tyre_stiffness) / (hi - lo), 0.0, 1.0),
+                        b.tyre_stiffness < 215e3 ? -1 : 1});
+  }
   SensorSettings& sn = b.sensor;
   sn.neck_sigma = one("sensor_neck") / 1e3;
   sn.angle_sigma_deg = one("sensor_angle");

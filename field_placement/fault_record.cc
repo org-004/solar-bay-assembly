@@ -63,6 +63,24 @@ std::string LimitKind(const std::string& id) {
   return "stroke";
 }
 
+// A bay's kinds for its line: kind:gate or kind:limit, underscored.
+std::string KindList(const Outcome& o, const std::vector<LimitRow>& rows) {
+  std::string out;
+  if (!o.counts) out = Underscored(GateKind(o.gate)) + ":" + Underscored(o.gate);
+  for (int k = 0; k < kLimitCount; ++k)
+    if (o.value[k] > rows[k].limit) out += (out.empty() ? "" : ",") + Underscored(LimitKind(rows[k].id)) + ":" + rows[k].id;
+  return out.empty() ? "-" : out;
+}
+
+// The phase of each of a bay's cause keys (CauseKeys' order).
+std::vector<std::string> CausePhases(const Outcome& o, const std::vector<LimitRow>& rows) {
+  std::vector<std::string> out;
+  if (!o.counts) out.push_back(GatePhase(o.gate, o.stop_phase));
+  for (int k = 0; k < kLimitCount; ++k)
+    if (o.value[k] > rows[k].limit) out.push_back(StagePhase(o.stage[k]));
+  return out;
+}
+
 // A bay's cause key: its kind and which gate or limit.
 std::vector<std::string> CauseKeys(const Outcome& o, const std::vector<LimitRow>& rows) {
   std::vector<std::string> out;
@@ -224,6 +242,7 @@ std::string CountRecord(const RecordInput& in) {
   Tally mix;
   std::map<std::string, std::array<int, 4>> causes;  // key -> faults (9, 8), recovered, person
   std::map<std::string, std::vector<int>> cause_bays;  // key -> indices into in.outcomes
+  std::map<std::string, std::map<std::string, int>> cause_phases;  // key -> phase -> bays
   struct Margin {
     double use;
     std::string what;
@@ -237,26 +256,29 @@ std::string CountRecord(const RecordInput& in) {
     const std::vector<LimitRow>& rows = o.type == 8 ? in.lim8 : in.lim9;
     const bool within = Within(o, rows);
     const BayCase c = CaseOf(in.rows, o.p);
-    int tight = 0;
+    int tight = 0;  // the drive's force left out (driven at its limit by design)
     for (int k = 1; k < kLimitCount; ++k)
-      if (o.value[k] / rows[k].limit > o.value[tight] / rows[tight].limit) tight = k;
-    std::string kinds;
-    for (const Fault& f : FaultsOf(o, rows)) kinds += (kinds.empty() ? "" : ",") + Underscored(f.kind);
+      if (rows[k].id != "drive" && o.value[k] / rows[k].limit > o.value[tight] / rows[tight].limit) tight = k;
+    const std::string kinds = KindList(o, rows);
     r += F("bay %d %d %d %s %s %.4f %.1f %s %.1f %s %s\n", o.site, o.p, o.type, c.name.c_str(), within ? "ok" : "fault",
            o.placed_s, o.value[0], rows[tight].id.c_str(), 100 * o.value[tight] / rows[tight].limit,
-           Underscored(o.gate).c_str(), kinds.empty() ? "-" : kinds.c_str());
+           Underscored(o.gate).c_str(), kinds.c_str());
     by_type[std::to_string(o.type)].Add(o, within);
     by_case[c.name].Add(o, within);
     mix.Add(o, within);
     if (within) {
       for (int k = 0; k < kLimitCount; ++k)
-        margins.push_back({o.value[k] / rows[k].limit, rows[k].what, o.value[k], rows[k].limit, static_cast<int>(i)});
+        if (rows[k].id != "drive")  // the drive is driven at its limit by design (464): every bay at 100 %
+          margins.push_back({o.value[k] / rows[k].limit, rows[k].what, o.value[k], rows[k].limit, static_cast<int>(i)});
       continue;
     }
     for (const Fault& f : FaultsOf(o, rows))
       fault_lines += F("fault %d %d %d %s | %s | %s | %s | %s\n", o.site, o.p, o.type, c.name.c_str(), f.kind.c_str(),
                        f.phase.c_str(), f.detail.c_str(), o.counts ? "recovered: the bay placed and fastened" : "needs a person");
-    for (const std::string& key : CauseKeys(o, rows)) {
+    const std::vector<std::string> phases = CausePhases(o, rows);
+    const std::vector<std::string> keys = CauseKeys(o, rows);
+    for (size_t k = 0; k < keys.size(); ++k) cause_phases[keys[k]][phases[k]] += 1;
+    for (const std::string& key : keys) {
       auto& n = causes[key];
       n[o.type == 9 ? 0 : 1] += 1;
       n[o.counts ? 2 : 3] += 1;
@@ -272,8 +294,15 @@ std::string CountRecord(const RecordInput& in) {
     r += F("bay %s: %s; needs a person %d, recovered %d; mean %.3f s a bay placed (%d placed)\n", t,
            PerThousand(y.faulted, y.bays).c_str(), y.person, y.recovered, y.Mean(), y.placed);
   }
-  const double s9 = by_type["9"].Mean(), s8 = by_type["8"].Mean();
-  const double mix_s = (s9 + s8) / 2;
+  // The mix's seconds: the mean of the types' means ((s9 + s8) / 2, as --mix), over the types the rover placed.
+  int typed = 0;
+  double mix_s = 0;
+  for (const char* t : {"9", "8"})
+    if (by_type[t].placed > 0) {
+      mix_s += by_type[t].Mean();
+      ++typed;
+    }
+  mix_s = typed ? mix_s / typed : 0;
   r += F("mix: %s; needs a person %d (%.2f %% of bays: the rover sets %.2f %%), recovered %d; mean %.3f s a bay "
          "over the mix ((s9 + s8) / 2; gate < 15.0: %s)\n",
          PerThousand(mix.faulted, mix.bays).c_str(), mix.person, mix.bays ? 100.0 * mix.person / mix.bays : 0,
@@ -329,6 +358,8 @@ std::string CountRecord(const RecordInput& in) {
     for (int i : idx) cases[CaseOf(in.rows, in.outcomes[i].p).name] += 1;
     r += "; cases:";
     for (const auto& [name, k] : cases) r += F(" %s %d", name.c_str(), k);
+    r += "; phases:";
+    for (const auto& [phase, k] : cause_phases.at(key)) r += F(" %s %d", phase.c_str(), k);
     r += "\n";
   }
   if (ranked.empty()) r += "none\n";
@@ -337,7 +368,8 @@ std::string CountRecord(const RecordInput& in) {
   std::sort(margins.begin(), margins.end(), [](const Margin& a, const Margin& b) {
     return a.use != b.use ? a.use > b.use : a.i < b.i;
   });
-  r += "\ntightest margins among the bays within every gate and limit (% used, peak / limit, the bay):\n";
+  r += "\ntightest margins among the bays within every gate and limit (% used, peak / limit, the bay; the drive's\n"
+       "force left out: it is driven at its 2,500 N limit by design, 100 % in every bay):\n";
   for (size_t k = 0; k < margins.size() && k < 3; ++k) {
     const Margin& m = margins[k];
     const Outcome& o = in.outcomes[m.i];
@@ -391,11 +423,11 @@ std::string BandRecord(const RecordInput& in, const std::string& base) {
     const bool was = it->second.find(" ok ") != std::string::npos;
     base_faults += was ? 0 : 1;
     here_faults += within ? 0 : 1;
-    std::string kinds;
-    for (const Fault& f : FaultsOf(o, rows)) kinds += (kinds.empty() ? "" : ",") + Underscored(f.kind);
-    int tight = 0;
+    std::string kinds = KindList(o, rows);
+    if (kinds == "-") kinds.clear();
+    int tight = 0;  // the drive's force left out (driven at its limit by design)
     for (int k = 1; k < kLimitCount; ++k)
-      if (o.value[k] / rows[k].limit > o.value[tight] / rows[tight].limit) tight = k;
+      if (rows[k].id != "drive" && o.value[k] / rows[k].limit > o.value[tight] / rows[tight].limit) tight = k;
     r += it->second + "\n";
     r += F("  at %.3f ms: %s %.4f %.1f %s %.1f %s %s\n", in.dt_ms, within ? "ok" : "fault", o.placed_s, o.value[0],
            rows[tight].id.c_str(), 100 * o.value[tight] / rows[tight].limit, Underscored(o.gate).c_str(),
