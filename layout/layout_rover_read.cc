@@ -136,13 +136,14 @@ void ReadWheelFigures(const std::string& fp, Rover* r) {
   }
 }
 
-Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
+Rover ReadRover(const Json& j, const std::string& path, int bay_modules, bool line) {
   Fields(j, path,
          {"does", "figures", "grips", "grip_length_m", "angle_pin_hold",
           "tube_in_path", "bay_out_path", "feeder", "drop_off", "basis",
           "source"},
          {"form", "rovers"});
   Rover r;
+  r.wheels = line && !j.contains("form");
   if (j.contains("form")) {
     r.form = String(j.at("form"), Sub(path, "form"));
     if (r.form != "portal") {
@@ -158,7 +159,7 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
       IsPortal(r) ? PortalOwnFigureNames() : RoverFigureNames();
   for (const auto& [key, value] : figures.items()) {
     const auto& wheels = BodyWheelFigures();
-    if (!IsPortal(r) && std::any_of(wheels.begin(), wheels.end(),
+    if (!j.contains("form") && std::any_of(wheels.begin(), wheels.end(),
                                     [&](const auto& f) { return f.first == key; })) {
       throw LayoutError(fp + "." + key, "read from the rover's envelope (" + BodyEnvelopePath() +
                                             "), not written in the layout");
@@ -203,7 +204,7 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
   }
   if (IsPortal(r)) {
     ReadEnvelopeFigures(fp, &r);
-  } else {
+  } else if (r.wheels) {
     ReadWheelFigures(fp, &r);
   }
   const std::string gp = Sub(path, "grips");
@@ -339,7 +340,7 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
     if (!top.contains(k)) throw LayoutError(k, "missing field");
   }
   const LaneState lane = ReadLane(top.at("rover_lane"), "rover_lane");
-  const Rover rover = ReadRover(top.at("rover"), "rover", BayModulesOf(top));
+  const Rover rover = ReadRover(top.at("rover"), "rover", BayModulesOf(top), top.contains("line"));
   const TubePlace tube = ReadTube(top.at("tube"), "tube");
 
   Json t = top;

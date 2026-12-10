@@ -315,6 +315,7 @@ std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube,
   }
   // The four wheels at the corners, from the envelope (task 436): the tyre
   // stands beyond the body's ends and above its top.
+  if (!rover.wheels) return out;
   const double base = RoverValue(rover, "wheelbase_m");
   const double track = RoverValue(rover, "wheel_track_m");
   const double d = RoverValue(rover, "tyre_diameter_m");

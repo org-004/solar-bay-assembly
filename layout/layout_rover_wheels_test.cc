@@ -1,4 +1,4 @@
-// The checked rover outline over its wheels (task 436): the chosen rover-cell
+// The checked rover outline over its wheels (task 436): the chosen rover-cell (a line)
 // layout and its 8-module twin hold, in the holder's boxes the checker checks,
 // four wheel boxes read from the envelope (interfaces/rover_envelope.json), so
 // that the outline is at least wheelbase + tyre outside diameter long and at
@@ -70,6 +70,7 @@ TEST(RoverWheels, OutlineIsTheEnvelopesWheels) {
     const Layout l = Load(name);
     ASSERT_TRUE(l.rover.has_value());
     ASSERT_FALSE(IsPortal(*l.rover));
+    EXPECT_TRUE(l.rover->wheels);  // a line's rover
     const std::vector<Box>& boxes = l.holder.boxes;
     const Box* body = nullptr;
     double lo = 1e9, hi = -1e9;

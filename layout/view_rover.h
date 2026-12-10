@@ -11,8 +11,8 @@
 // that the masts follow the tube's height through the plan. The track,
 // wheelbase, ground clearance and steer lock are the envelope's
 // (interfaces/rover_envelope.json, read from $ENVELOPE_PATH or that path
-// from the working directory); so is the wheel (tyre_outside_diameter,
-// tyre_section_width_max: the checked wheel boxes', task 436).
+// from the working directory); the wheel is the checked wheel boxes' (the
+// envelope's tyre, task 436), or the look's on a cell without them.
 #ifndef LAYOUT_VIEW_ROVER_H_
 #define LAYOUT_VIEW_ROVER_H_
 

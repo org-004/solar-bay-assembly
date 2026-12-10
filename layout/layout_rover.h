@@ -31,7 +31,9 @@
 // body width_m x length_m x height_m from the ground; at each grip a mast
 // from the body's top to a cradle under the tube (a saddle grip_length_m
 // long and two cheeks beside the tube, as the holder stands of the
-// two-rack layouts); and four wheels at the corners (task 436), each a box
+// two-rack layouts); and, for a line's rover (Rover::wheels; the cells
+// before the lines keep the body alone), four wheels at the corners (task
+// 436), each a box
 // tyre_width_m across and tyre_diameter_m along and high, wheelbase_m /
 // 2 along and wheel_track_m / 2 across from the body's centre: read from
 // the envelope (BodyWheelFigures), they stand beyond the body's ends and
