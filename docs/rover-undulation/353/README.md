@@ -7,11 +7,16 @@ the 0.75° dip at the joint pile that NX XTR publishes, what that c does to the 
 and the joint, and the design case's success rate at it.
 
 **Result.** c* = **1.2 mm**: the 8's dip limit is 0.65 / 0.70 / **0.75** / 0.80° at c = 1.0 / 1.1 /
-1.2 / 1.3 mm. `--mix` is unchanged (11.9402 → 11.9400 s). But at 1.2 mm the 8 @ 500 kN/m sweep is
-**98/100**: draws 39 and 96 put 3,001 N on the Z6 cradle (limit 3,000 N; 2,997 N at 1.0 mm). Under
-R4 the default stays at 1 mm. Only this evidence lands. The 9's dip limit is **0.70°** at both c:
-its draw 4 jams on the neck from 0.75° whatever the clearance. Design case at c = 1.0 / 1.2 mm:
-9 160/160 / 160/160; 8 158/160 / 200/200 (the 8's deepest dip goes from 0.5° to 0.75°).
+1.2 / 1.3 mm. On the tree the search ran on (7b88d5b), `--mix` is unchanged (11.9402 → 11.9400 s),
+but the 8 @ 500 kN/m sweep is **98/100**: draws 39 and 96 put 3,001 N on the Z6 cradle (limit
+3,000 N; 2,997 N at 1.0 mm). Task 388 then landed on main (P1 from the entry's settle, `--mix`
+11.498 s). On that tree `--mix` goes 11.4982 → **11.5010 s** (+0.003) and 8 @ 500 is **100/100**
+(Z6 2,995 N, d37; 2,996 at 1.0) at c = 1.2 mm. Only the sweeps listed in "R2 on main after 388"
+finished before the run's time cap, so R4's test (all ten sweeps within every limit) is not
+complete on that tree, and the default stays at 1 mm. Only this evidence lands. The 9's dip
+limit is **0.70°** at both c: its draw 4 jams on the neck from 0.75° whatever the clearance.
+Design case at c = 1.0 / 1.2 mm: 9 160/160 / 160/160; 8 158/160 / 200/200 (the 8's deepest dip
+goes from 0.5° to 0.75°).
 
 How each table was made:
 
@@ -23,7 +28,7 @@ How each table was made:
   9d96389, and on this tree `--mix` reproduces the record's 11.9402 s (`mix_c1.0.txt`) and
   r1/'s c = 1.0 points reproduce 305's limit of 0.65°. A sweep's draws do not depend on its
   thread count (the weekly test runs them sharded).
-- The tables below are printed by `summarize353.py` (stdlib: `python3 -I docs/rover-undulation/353/summarize353.py`).
+- The tables below are printed by `summarize353.py` (stdlib: `python3 -I docs/rover-undulation/353/summarize353.py [r1|lim9|sweeps|rebased|r3]`).
   Failure phases: a failed draw records no time for the phase it fails in, so the phase given is the
   one after the last phase with time. P6 is the 100 mm slide onto the neck. 'release' is a gate
   checked after P7 ('inserted': the face more than 0.43 mm off its shoulder). "Over a limit" means
@@ -128,6 +133,37 @@ its own cap. C16 needs at least 50 mm.
   against 1,368 N at 1.0. There are no seat or latch failures in any sweep. At the dips the only
   seat failure is r1's 'inserted' past the limit (face over 0.43 mm off its shoulder at release,
   8 at 0.80° d6).
+
+## R2 on main after 388 (`sweeps_rebased/`)
+
+The same sweeps on the binary rebased onto main after task 388 (324373f; 432's b794946 changes
+only the drawing and leaves `--mix` byte-identical). Each c = 1.2 mm sweep ran alone with
+`--threads 4`. The c = 1.0 columns are 388's own after-* files (`docs/p1-imu/sweeps/`) on the same
+`field_placement/` code; `--mix` reproduces 388's 11.4982 s. A row marked "(not run)" did not
+finish before the run's time cap.
+
+| sweep | c (mm) | within | median s | joint tilt med/max deg | net axial max N | latch engaged | latch window least mm | C16 piles / placed mm | three tightest (% used, draw) | failures |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 9 @ 300 | 1.0 | 100/100 | 6.642 | 0.591 / 0.597 | 1140 | 100/100 | 0.201 | 67.1 / 71.7 | drive travel (m) 0.3705/0.4 92.6% d94; cradle Z3 force (N) 2729/3000 91.0% d21; cradle Z7 force (N) 2699/3000 90.0% d2 | - |
+| 9 @ 300 | 1.2 | 100/100 | 6.549 | 0.713 / 0.719 | 1137 | 100/100 | 0.204 | 67.1 / 71.7 | drive travel (m) 0.3705/0.4 92.6% d94; cradle Z3 force (N) 2729/3000 91.0% d21; cradle Z7 force (N) 2674/3000 89.1% d82 | - |
+| 8 @ 300 | 1.0 | 100/100 | 5.491 | 0.580 / 0.593 | 1021 | 100/100 | 0.202 | 60.4 / 74.0 | cradle Z6 force (N) 2844/3000 94.8% d36; drive travel (m) 0.3706/0.4 92.7% d94; cradle Z2 height over its top (m) 1.909/2.2 86.8% d34 | - |
+| 8 @ 300 | 1.2 | 100/100 | 5.464 | 0.639 / 0.715 | 1063 | 100/100 | 0.215 | 60.4 / 74.0 | cradle Z6 force (N) 2855/3000 95.2% d54; drive travel (m) 0.3706/0.4 92.7% d94; cradle Z2 height over its top (m) 1.909/2.2 86.8% d34 | - |
+| 9 @ 150 | 1.0 | 100/100 | 7.275 | 0.591 / 0.597 | 1372 | 100/100 | 0.202 | 67.3 / 69.1 | drive travel (m) 0.3701/0.4 92.5% d94; net axial joint force (N) 1372/1500 91.5% d42; cradle Z7 force (N) 2651/3000 88.4% d47 | - |
+| 9 @ 150 | 1.2 | (not run) |||||||||
+| 8 @ 150 | 1.0 | 100/100 | 6.652 | 0.573 / 0.593 | 1227 | 100/100 | 0.188 | 59.8 / 73.5 | cradle Z6 force (N) 2897/3000 96.6% d39; drive travel (m) 0.3708/0.4 92.7% d94; cradle Z2 height over its top (m) 1.909/2.2 86.8% d34 | - |
+| 8 @ 150 | 1.2 | (not run) |||||||||
+| 9 @ 200 | 1.0 | 100/100 | 8.252 | 0.591 / 0.597 | 1199 | 100/100 | 0.202 | 67.9 / 71.8 | drive travel (m) 0.3703/0.4 92.6% d94; cradle Z3 height over its top (m) 1.91/2.2 86.8% d34; cradle Z7 height over its top (m) 1.909/2.2 86.8% d34 | - |
+| 9 @ 200 | 1.2 | (not run) |||||||||
+| 8 @ 200 | 1.0 | 100/100 | 7.516 | 0.575 / 0.593 | 1182 | 100/100 | 0.147 | 60.2 / 74.1 | drive travel (m) 0.3707/0.4 92.7% d94; cradle Z6 force (N) 2704/3000 90.1% d54; cradle Z2 height over its top (m) 1.909/2.2 86.8% d34 | - |
+| 8 @ 200 | 1.2 | (not run) |||||||||
+| 9 @ 400 | 1.0 | 100/100 | 6.499 | 0.591 / 0.597 | 1407 | 100/100 | 0.201 | 67.2 / 71.9 | net axial joint force (N) 1407/1500 93.8% d62; drive travel (m) 0.3705/0.4 92.6% d94; cradle Z3 height over its top (m) 1.909/2.2 86.8% d34 | - |
+| 9 @ 400 | 1.2 | (not run) |||||||||
+| 8 @ 400 | 1.0 | 100/100 | 5.941 | 0.579 / 0.595 | 1175 | 100/100 | 0.204 | 60.5 / 74.0 | drive travel (m) 0.3705/0.4 92.6% d94; cradle Z6 force (N) 2725/3000 90.8% d34; cradle Z2 height over its top (m) 1.909/2.2 86.8% d34 | - |
+| 8 @ 400 | 1.2 | (not run) |||||||||
+| 9 @ 500 | 1.0 | 100/100 | 5.762 | 0.591 / 0.597 | 1165 | 100/100 | 0.202 | 67.2 / 71.6 | cradle Z3 force (N) 2822/3000 94.1% d47; drive travel (m) 0.3707/0.4 92.7% d94; cradle Z7 force (N) 2705/3000 90.2% d82 | - |
+| 9 @ 500 | 1.2 | (not run) |||||||||
+| 8 @ 500 | 1.0 | 100/100 | 5.305 | 0.582 / 0.594 | 1426 | 100/100 | 0.209 | 60.5 / 73.8 | cradle Z6 force (N) 2996/3000 99.9% d37; net axial joint force (N) 1426/1500 95.1% d82; drive travel (m) 0.3707/0.4 92.7% d94 | - |
+| 8 @ 500 | 1.2 | 100/100 | 5.305 | 0.634 / 0.715 | 1202 | 100/100 | 0.215 | 60.5 / 73.8 | cradle Z6 force (N) 2995/3000 99.8% d37; drive travel (m) 0.3708/0.4 92.7% d94; cradle Z2 height over its top (m) 1.909/2.2 86.8% d34 | - |
 
 ## R3: the design case at c = 1.0 and 1.2 mm (`r3/`)
 

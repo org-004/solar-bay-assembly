@@ -124,22 +124,31 @@ SWEEPS = [("9", "300"), ("8", "300"), ("9", "150"), ("8", "150"), ("9", "200"), 
           ("9", "400"), ("8", "400"), ("9", "500"), ("8", "500")]
 
 
-def sweep_sec(d, bay, k):
+def sweep_sec(d, bay, k, fmt="%s_%s.txt", mix="mix_300.txt"):
     if k == "300":
-        for s in sections(read(os.path.join(d, "mix_300.txt"))):
+        for s in sections(read(os.path.join(d, mix))):
             if s[0].startswith("== bay %s" % bay):
                 return s
         return None
-    return read(os.path.join(d, "%s_%s.txt" % (bay, k)))
+    return read(os.path.join(d, fmt % (bay, k)))
 
 
-def sweeps_table():
+P1IMU = os.path.join(HERE, "..", "..", "p1-imu", "sweeps")
+
+
+def sweeps_table(rebased=False):
     print("| sweep | c (mm) | within | median s | joint tilt med/max deg | net axial max N | latch engaged | latch window least mm | C16 piles / placed mm | three tightest (% used, draw) | failures |")
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     for bay, k in SWEEPS:
-        for c, d in (("1.0", os.path.join(E330, "sweeps")), ("1.2", os.path.join(HERE, "sweeps"))):
+        if rebased:  # main after task 388 (P1 from the entry's settle): 388's after-* at c = 1.0
+            runs = (("1.0", P1IMU, "after-%s-%s.txt", "after-mix.txt"),
+                    ("1.2", os.path.join(HERE, "sweeps_rebased"), "%s_%s.txt", "mix_300.txt"))
+        else:
+            runs = (("1.0", os.path.join(E330, "sweeps"), "%s_%s.txt", "mix_300.txt"),
+                    ("1.2", os.path.join(HERE, "sweeps"), "%s_%s.txt", "mix_300.txt"))
+        for c, d, fmt, mix in runs:
             try:
-                s = sweep_sec(d, bay, k)
+                s = sweep_sec(d, bay, k, fmt, mix)
             except FileNotFoundError:
                 s = None
             if not s:
@@ -208,7 +217,7 @@ def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     # R3's dips run at 0.25 deg steps up to each bay's dip limit at that c (README).
     limits = {("8", "1.0"): 0.65, ("8", "1.2"): 0.75, ("9", "1.0"): 0.70, ("9", "1.2"): 0.70}
-    for name, fn in (("r1", r1_table), ("lim9", lim9_table), ("sweeps", sweeps_table), ("r3", lambda: r3_table(limits))):
+    for name, fn in (("r1", r1_table), ("lim9", lim9_table), ("sweeps", sweeps_table), ("rebased", lambda: sweeps_table(True)), ("r3", lambda: r3_table(limits))):
         if which in ("all", name):
             print("## %s\n" % name)
             fn()
