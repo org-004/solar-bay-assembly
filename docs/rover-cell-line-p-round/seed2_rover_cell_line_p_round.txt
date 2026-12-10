@@ -1,0 +1,116 @@
+layout: rover_cell_line_p_round
+base: rover_lane
+module_arms: 4
+pin_arms: 0
+arms: 10
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 393
+moves_found: 393
+bay_planned_s: 144.41
+bay_model_s: 239.52
+bays: 3
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 21.34 to 24.63 s
+bay_0_transfer_2_to_3: 40.94 to 44.23 s
+bay_0_transfer_3_to_4: 67.76 to 71.05 s
+bay_0_transfer_4_to_5: 92.42 to 95.71 s
+bay_0_transfer_5_to_6: 116.76 to 120.05 s
+bay_0_release: 140.99 to 140.99 s
+bay_0_bay_out: 140.99 to 144.41 s
+bay_1_tube_in: 120.05 to 123.46 s
+bay_1_clamp: 123.46 to 128.46 s
+bay_1_transfer_1_to_2: 144.41 to 147.70 s
+bay_1_transfer_2_to_3: 164.87 to 168.16 s
+bay_1_transfer_3_to_4: 191.56 to 194.85 s
+bay_1_transfer_4_to_5: 217.13 to 220.42 s
+bay_1_transfer_5_to_6: 242.84 to 246.13 s
+bay_1_release: 268.39 to 268.39 s
+bay_1_bay_out: 268.39 to 271.81 s
+bay_2_tube_in: 246.13 to 249.55 s
+bay_2_clamp: 249.55 to 254.55 s
+bay_2_transfer_1_to_2: 271.82 to 275.11 s
+bay_2_transfer_2_to_3: 292.12 to 295.41 s
+bay_2_transfer_3_to_4: 318.97 to 322.26 s
+bay_2_transfer_4_to_5: 345.03 to 348.32 s
+bay_2_transfer_5_to_6: 371.32 to 374.61 s
+bay_2_release: 396.91 to 396.91 s
+bay_2_bay_out: 396.91 to 400.32 s
+bay_0_stage_1: 8.42 to 21.34 s (12.92 s)
+bay_0_stage_2: 24.63 to 40.94 s (16.31 s)
+bay_0_stage_3: 44.23 to 67.76 s (23.54 s)
+bay_0_stage_4: 71.05 to 92.42 s (21.37 s)
+bay_0_stage_5: 95.71 to 116.76 s (21.05 s)
+bay_0_stage_6: 120.05 to 140.99 s (20.95 s)
+bay_1_stage_1: 128.46 to 144.41 s (15.95 s)
+bay_1_stage_2: 147.70 to 164.87 s (17.17 s)
+bay_1_stage_3: 168.16 to 191.56 s (23.40 s)
+bay_1_stage_4: 194.85 to 217.13 s (22.29 s)
+bay_1_stage_5: 220.42 to 242.84 s (22.42 s)
+bay_1_stage_6: 246.13 to 268.39 s (22.26 s)
+bay_2_stage_1: 254.55 to 271.82 s (17.27 s)
+bay_2_stage_2: 275.11 to 292.12 s (17.01 s)
+bay_2_stage_3: 295.41 to 318.97 s (23.56 s)
+bay_2_stage_4: 322.26 to 345.03 s (22.76 s)
+bay_2_stage_5: 348.32 to 371.32 s (23.01 s)
+bay_2_stage_6: 374.61 to 396.91 s (22.29 s)
+bay_0_out_bay_1_in_overlap_s: 24.36
+bay_1_out_bay_2_in_overlap_s: 25.68
+bay_0_modules: 9
+bay_0_interval_s: 120.05
+bay_1_modules: 9
+bay_1_interval_s: 126.08
+bay_2_modules: 9
+bay_2_interval_s: 128.48
+steady_s_m9: 127.28
+one_bay_s: 144.41
+cycle_s: 133.44
+interval_s: 128.52
+phase_bay_0_tube_in_planned_s: 3.42
+phase_bay_0_tube_in_model_s: 3.42
+phase_bay_0_clamp_planned_s: 5.00
+phase_bay_0_clamp_model_s: 5.00
+phase_bay_0_rails_planned_s: 75.29
+phase_bay_0_rails_model_s: 98.45
+phase_bay_0_modules_planned_s: 40.75
+phase_bay_0_modules_model_s: 100.98
+phase_bay_0_end_planned_s: 3.51
+phase_bay_0_end_model_s: 15.23
+phase_bay_0_transfer_planned_s: 16.45
+phase_bay_0_transfer_model_s: 16.45
+phase_bay_1_tube_in_planned_s: 3.42
+phase_bay_1_tube_in_model_s: 3.42
+phase_bay_1_clamp_planned_s: 5.00
+phase_bay_1_clamp_model_s: 5.00
+phase_bay_1_rails_planned_s: 82.02
+phase_bay_1_rails_model_s: 98.45
+phase_bay_1_modules_planned_s: 41.46
+phase_bay_1_modules_model_s: 100.98
+phase_bay_1_end_planned_s: 3.42
+phase_bay_1_end_model_s: 15.23
+phase_bay_1_transfer_planned_s: 16.45
+phase_bay_1_transfer_model_s: 16.45
+phase_bay_2_tube_in_planned_s: 3.42
+phase_bay_2_tube_in_model_s: 3.42
+phase_bay_2_clamp_planned_s: 5.00
+phase_bay_2_clamp_model_s: 5.00
+phase_bay_2_rails_planned_s: 84.64
+phase_bay_2_rails_model_s: 98.45
+phase_bay_2_modules_planned_s: 41.28
+phase_bay_2_modules_model_s: 100.98
+phase_bay_2_end_planned_s: 3.42
+phase_bay_2_end_model_s: 15.23
+phase_bay_2_transfer_planned_s: 16.45
+phase_bay_2_transfer_model_s: 16.45
+least_clearance_m: 0.0530
+least_arm_to_arm_m: 0.0533
+ways_least: held 0.5787 m, bay 0, transfer at 44.080 s, arm rail_arm_1 holding rail, rail_arm_1_arm_base_collision to holder_rover_body; holding nothing 0.0531 m, bay 0, transfer at 41.250 s, arm module_arm_b holding nothing, module_arm_b_tool_module_gripper_plate to bay_rail_2_top
+least_joint_margin_deg: 8.65
+waits: 473
+wait_s: 2435.12
+planning_s: 191.2
+planning_queries: 22471100
+complete: true
+exit: 0

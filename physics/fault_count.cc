@@ -247,6 +247,19 @@ std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& ty
   return out;
 }
 
+void NoteMargin(FaultMargins* margins, const std::string& check, double value, double limit, double room,
+                const std::string& unit, const std::string& where) {
+  if (margins == nullptr) return;
+  FaultMargin& m = (*margins)[check];
+  ++m.checks;
+  if (room >= m.room) return;
+  m.value = value;
+  m.limit = limit;
+  m.room = room;
+  m.unit = unit;
+  m.where = where;
+}
+
 namespace {
 
 // The faults of one step's figures: its motors and its clearance.
@@ -254,7 +267,11 @@ void StepFaults(const FaultTables& tables, int bay, const std::string& type, int
                 const std::string& what, const std::string& arm, double clearance_m,
                 double clearance_limit_m, double ratio,
                 const std::vector<std::pair<std::string, double>>& draws,
-                std::vector<Fault>* out) {
+                std::vector<Fault>* out, FaultMargins* margins = nullptr) {
+  const std::string where = type + " bay " + std::to_string(bay) + " step " + std::to_string(number) + " (" + what + ")";
+  NoteMargin(margins, "motor " + arm, ratio, 1.0, 1.0 - ratio, "of the motor's limit", where);
+  NoteMargin(margins, "clearance", clearance_m * 1e3, clearance_limit_m * 1e3, (clearance_m - clearance_limit_m) * 1e3,
+             "mm", where + ", " + arm);
   Fault f;
   f.bay = bay;
   f.type = type;
@@ -288,7 +305,7 @@ double MaxRatio(const std::optional<std::array<double, 7>>& r) {
 }  // namespace
 
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
-                             const Draws& draws, double joint_capture_mm) {
+                             const Draws& draws, double joint_capture_mm, FaultMargins* margins) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
   std::vector<Fault> out;
@@ -331,7 +348,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     for (const PhysicsTake& t : run.record.takes) {
       for (const PhysicsStep& s : t.steps) {
         StepFaults(tables, bay, type.name, s.number, s.what, s.arm, s.least_clearance_m, limit,
-                   MaxRatio(s.torque_ratio), run.physics_draws, &out);
+                   MaxRatio(s.torque_ratio), run.physics_draws, &out, margins);
       }
       set_down[t.module] = t.set_down;
       module_arm[t.module] = run.arm;
@@ -340,20 +357,20 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
       const double ratio = std::max(MaxRatio(r.step.torque_ratio),
                                     *std::max_element(r.torque_ratio.begin(), r.torque_ratio.end()));
       StepFaults(tables, bay, type.name, r.step.number, r.step.what, r.step.arm,
-                 r.step.least_clearance_m, limit, ratio, run.physics_draws, &out);
+                 r.step.least_clearance_m, limit, ratio, run.physics_draws, &out, margins);
       rail_pose[r.rail] = r.pose;
       rail_arm[r.rail] = run.arm;
     }
     for (const PhysicsStep& s : run.record.arm_steps) {  // A rail's take.
       StepFaults(tables, bay, type.name, s.number, s.what, s.arm, s.least_clearance_m, limit,
-                 MaxRatio(s.torque_ratio), run.physics_draws, &out);
+                 MaxRatio(s.torque_ratio), run.physics_draws, &out, margins);
     }
   }
   // The chains, as planned: the same every bay.
   for (const ArmChainResult& c : type.chain_results) {
     for (const auto& [number, f] : c.steps) {
       StepFaults(tables, bay, type.name, number, what(number), c.chain.name, f.clearance_m, limit,
-                 *std::max_element(f.torque_ratio.begin(), f.torque_ratio.end()), {}, &out);
+                 *std::max_element(f.torque_ratio.begin(), f.torque_ratio.end()), {}, &out, margins);
     }
   }
 
@@ -379,6 +396,12 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     rt.emplace_back("physics: rail " + std::to_string(k) + " along", pose.along_mm);
     for (const auto& t : look_y) rt.emplace_back(t.first + " (rail " + std::to_string(k) + ")", t.second);
     for (const auto& t : slot) rt.emplace_back(t.first + " (rail " + std::to_string(k) + ")", t.second);
+    const std::string rail_where = type.name + " bay " + std::to_string(bay) + " rail " + std::to_string(k);
+    NoteMargin(margins, "rail tab along", tab_y, play.along_mm, play.along_mm - std::abs(tab_y), "mm", rail_where);
+    NoteMargin(margins, "rail tab across", tab_x, play.across_mm, play.across_mm - std::abs(tab_x), "mm", rail_where);
+    NoteMargin(margins, "rail round", pose.round_deg, play.round_deg, play.round_deg - std::abs(pose.round_deg), "deg",
+               rail_where);
+    NoteMargin(margins, "rail yaw", pose.yaw_deg, play.yaw_deg, play.yaw_deg - std::abs(pose.yaw_deg), "deg", rail_where);
     Fault f;
     f.bay = bay;
     f.type = type.name;
@@ -437,6 +460,11 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     const double yaw_deg = sd.yaw_deg + Sum(look_yaw);
     final_y[m] = y;
     final_yaw[m] = yaw_deg * kDeg;
+    const std::string module_where = type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m);
+    NoteMargin(margins, "set-down along, physics", sd.along_mm, joint_capture_mm, joint_capture_mm - std::abs(sd.along_mm),
+               "mm", module_where);
+    NoteMargin(margins, "set-down across, physics", sd.across_mm, bay::kGateOffset * 1e3,
+               bay::kGateOffset * 1e3 - std::abs(sd.across_mm), "mm", module_where);
     width[m] = Sum(outline);
     bool stopped = false;
     for (int side = 0; side < 2; ++side) {
@@ -458,6 +486,9 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
           worst_x = xh;
         }
       }
+      NoteMargin(margins, "joint", worst, joint_capture_mm, joint_capture_mm - std::abs(worst), "mm",
+                 type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m) + " side " +
+                     std::to_string(side));
       if (std::abs(worst) > joint_capture_mm) {
         stopped = true;
         Fault f;
@@ -496,6 +527,8 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
         const auto it = type.work_error_mm.find(s->number);
         const double tracking = it == type.work_error_mm.end() ? 0.0 : it->second;
         const double miss = std::hypot(Sum(rx), Sum(ry)) + tracking;
+        NoteMargin(margins, "rivet tip", miss, tip->value, tip->value - miss, "mm",
+                   type.name + " bay " + std::to_string(bay) + " hole " + std::to_string(hole));
         if (miss <= tip->value) continue;
         stopped = true;
         Fault f;
@@ -519,6 +552,10 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     }
     // The gate, for a module whose rivets go in.
     const double offset = std::hypot(x, y);
+    NoteMargin(margins, "gate offset", offset, bay::kGateOffset * 1e3, bay::kGateOffset * 1e3 - offset, "mm",
+               type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m));
+    NoteMargin(margins, "gate yaw", yaw_deg, bay::kGateYaw / kDeg, bay::kGateYaw / kDeg - std::abs(yaw_deg), "deg",
+               type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m));
     const bool outside = offset > bay::kGateOffset * 1e3 || std::abs(yaw_deg) > bay::kGateYaw / kDeg;
     if (outside && !stopped) {
       Fault f;
@@ -552,6 +589,8 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     if (!final_y.count(m + 1)) continue;
     const double gap = bay::kModuleGap * 1e3 + (final_y[m + 1] - y) - (width[m] + width[m + 1]) / 2.0 -
                        (std::abs(final_yaw[m]) + std::abs(final_yaw[m + 1])) * half_length_mm;
+    NoteMargin(margins, "modules' gap", gap, 0.0, gap, "mm",
+               type.name + " bay " + std::to_string(bay) + " modules " + std::to_string(m) + "/" + std::to_string(m + 1));
     if (gap >= 0.0) continue;
     Fault f;
     f.bay = bay;
@@ -578,6 +617,8 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     const auto it = type.work_error_mm.find(s.number);
     const double tracking = it == type.work_error_mm.end() ? 0.0 : it->second;
     const double miss = std::hypot(Sum(nx), Sum(ny)) + tracking;
+    NoteMargin(margins, "nut socket", miss, socket->value, socket->value - miss, "mm",
+               type.name + " bay " + std::to_string(bay) + " nut " + std::to_string(s.index));
     if (miss <= socket->value) continue;
     Fault f;
     f.bay = bay;
@@ -746,19 +787,20 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.reuse = reuse;
   out.bays *= reuse;
   out.modules *= reuse;
-  auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r) {
+  auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r,
+                        FaultMargins* margins = nullptr) {
     std::vector<Fault> f;
     for (int j = 0; j < reuse; ++j) {
       for (size_t b = 0; b < bays.size(); ++b) {
         const int bay = bays[b].first + j * static_cast<int>(bays.size());
         const std::vector<Fault> one =
-            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm);
+            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, margins);
         f.insert(f.end(), one.begin(), one.end());
       }
     }
     return f;
   };
-  out.faults = all_faults(draws, runs);
+  out.faults = all_faults(draws, runs, &out.margins);
   for (const Fault& f : out.faults) {
     if (f.kind == "run_failed") {
       out.error = "bay " + std::to_string(f.bay) + " (" + f.type + "), " + f.operation + ": " + f.cause;

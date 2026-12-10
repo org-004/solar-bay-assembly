@@ -81,6 +81,7 @@ cc_library(
         "physics_arm_text.cc",
         "physics_bay.cc",
         "physics_frames.cc",
+        "physics_held.cc",
         "physics_pair.cc",
         "physics_run.cc",
         "physics_run_impl.h",
@@ -221,6 +222,29 @@ cc_test_of(
     shard_count = 2,
     tags = TAKES_2_CPUS + takes_mib(1400),
     common = PHYSICS_RUN_TEST,
+)
+
+# A physics run of a rounded plan (a layout's move_rounding, task 442)
+# follows the plan's blend, not the corner it replaces: one take and set of
+# rover_cell_line_p_round, its checker report computed (no one-posture arm).
+cc_test(
+    name = "physics_rounding_test",
+    size = "large",
+    timeout = "eternal",
+    srcs = ["physics_rounding_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = TAKES_2_CPUS + takes_mib(1400),
+    deps = [
+        "//arm:arm",
+        "//layout:layout",
+        "//layout:layout_check",
+        "//layout:layout_model",
+        "//layout:layout_player",
+        ":physics_run",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
 )
 
 #   bazel test --config=opt //physics:physics_run_weekly_test
