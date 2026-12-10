@@ -144,7 +144,7 @@ def derive(root):
             ids[rel] = given[e["layout"]["path"]]
         else:
             new.append(rel)
-    landed = landing(root) if new else {}
+    landed = landing(root) if any(not e.get("id") for _, e in srcs) else {}
     new.sort(key=lambda rel: (0,) + landed[rel] + (rel,) if rel in landed else (1, 0, "", rel))
     top = max([number(i) for i in ids.values()] + [0])
     for k, rel in enumerate(new):
@@ -162,7 +162,7 @@ def derive(root):
         for key, val in e.items():
             if key == "id":
                 continue
-            if key == "commit" and val == "this" and rel in new and rel in landed:
+            if key == "commit" and val == "this" and not e.get("id") and rel in landed:
                 val = landed[rel][1]
             if key == "competed_with" and val in by_layout:
                 val = by_layout[val]
