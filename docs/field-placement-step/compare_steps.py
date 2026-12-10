@@ -185,6 +185,9 @@ def main(argv):
     print(f"{'(by population)':24}")
     for g, t in sorted(groups.items()):
         print(f"{g:24} {int(t['draws']):5d} {int(t['wa']):11d} {int(t['wb']):10d} {int(t['diff']):6d} {t['ca']:10.0f} {t['cb']:9.0f} {t['cb'] / t['ca']:6.3f}")
+    r1 = {k: sum(t[k] for g, t in groups.items() if g != "first") for k in ("draws", "wa", "wb", "diff", "ca", "cb")}
+    if r1["ca"]:
+        print(f"{'R1 (all but first)':24} {int(r1['draws']):5d} {int(r1['wa']):11d} {int(r1['wb']):10d} {int(r1['diff']):6d} {r1['ca']:10.0f} {r1['cb']:9.0f} {r1['cb'] / r1['ca']:6.3f}")
     print(f"{'all':24} {int(tot['draws']):5d} {int(tot['wa']):11d} {int(tot['wb']):10d} {int(tot['diff']):6d} {tot['ca']:10.0f} {tot['cb']:9.0f} {tot['cb'] / tot['ca']:6.3f}")
     print()
     print("R1: every draw whose verdict differs (0.05 ms -> 0.1 ms)")
