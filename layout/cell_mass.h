@@ -26,7 +26,7 @@
 // gates transit_load_a_kg and transit_load_b_kg, each <= kTransitGateKg, take
 // the place of the mass_in_transit_kg gate; a card with the mix also has the
 // gate s_per_module < 18.0 s. A layout without rows keeps the robotics-only
-// figure and gate (13,608 kg, flat_rack::kTransitMassLimitKg).
+// figure and gate (the same 10,700 kg, flat_rack::kTransitMassLimitKg).
 
 #ifndef LAYOUT_CELL_MASS_H_
 #define LAYOUT_CELL_MASS_H_
@@ -35,6 +35,7 @@
 #include <string>
 #include <vector>
 
+#include "bay/flat_rack.h"
 #include "layout/scorecard.h"
 
 namespace cell::layout {
@@ -47,9 +48,9 @@ inline constexpr double kSecondsAModuleGate = 18.0;
 // (directives/objectives.md, Program 1, 2026-12-09): one platform a 20 ft
 // tandem low-deck rollback, whose drive tandem's federal 34,000 lb binds at
 // 10,808 kg on a 26 ft deck (run 413, branch org/413-find-the-truck-that-
-// carries, docs/transport/two-trucks/); the owner set 10,700. The checker's
-// transport row keeps flat_rack::kTransitMassLimitKg until task 422.
-inline constexpr double kTransitGateKg = 10700.0;
+// carries, docs/transport/two-trucks/); the owner set 10,700. One figure with
+// the checker's transport mass rows (task 422): bay/flat_rack.h.
+inline constexpr double kTransitGateKg = flat_rack::kTransitMassLimitKg;
 
 // One row of rover_cell/mass/rows.csv.
 struct CellMassRow {

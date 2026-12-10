@@ -7,7 +7,8 @@
 // soft suspension and soil tyre (run 370), design soils (run 367) and the
 // published charge voltage (run 365); task 379's 16 in tyre (Trelleborg
 // 180/90-16 AF302 at 2.2 bar), its damping and the drive re-sized for its
-// rolling radius. The portal it
+// rolling radius; task 434's four lashing eyes (run 429) and the rover's
+// mass everything counted. The portal it
 // replaced (run 105) stays readable, status "superseded", with the figures
 // the portal cells read. The reader refuses to hand out a figure that is not
 // set.
@@ -138,6 +139,18 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"soil_cone_index_max", "Pa"},
     {"soil_cone_index_gentle_start", "Pa"},
     {"accel_start_soft_ground", "m/s^2"},
+    // Added by task 434: the lashing eyes a person chains the rover down by
+    // on a trailer (run 429), the frame's masses no other field held, and
+    // the rover everything counted.
+    {"tie_down_count", "1"},
+    {"tie_down_x", "m"},
+    {"tie_down_y", "m"},
+    {"tie_down_z", "m"},
+    {"tie_down_protrusion", "m"},
+    {"tie_down_working_load_limit", "N"},
+    {"tie_down_added_mass", "kg"},
+    {"frame_added_mass", "kg"},
+    {"mass_counted", "kg"},
 };
 
 // The fields of run 105's portal, the first 21 of kFields.
@@ -539,6 +552,40 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   // mass stays run 140's, the mass tip was derived at; added masses are
   // their own fields.
   EXPECT_DOUBLE_EQ(e.value("mass"), 1500.0);
+}
+
+// Task 434 (run 429, R1): four lashing eyes, one near each corner, on the
+// body's sides inboard of the wheels, folded within the body's width, each
+// rated at least the 6,600 lb WLL of the 3/8 in grade 70 chain hooked to it
+// (49 CFR 393.108); their mass counted in the rover, which stays under the
+// 2,600 kg gate.
+TEST(RoverEnvelope, HandsOutTheTieDowns) {
+  const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
+  EXPECT_DOUBLE_EQ(e.value("tie_down_count"), 4.0);
+  EXPECT_GE(e.value("tie_down_count"), 3.0);  // 49 CFR 393.110(b): a 17.1 ft article
+  const double chain_wll_n = 6600.0 * 0.45359237 * 9.80665;
+  EXPECT_GE(e.value("tie_down_working_load_limit"), chain_wll_n);
+  // On the body's side face, folded inside its width.
+  EXPECT_DOUBLE_EQ(e.value("tie_down_x"), e.value("width") / 2.0);
+  EXPECT_DOUBLE_EQ(e.value("tie_down_protrusion"), 0.0);
+  // Along: inside the masts and clear of the tyre's inner edge by the
+  // eye's pocket (0.135 m long) and more.
+  const double tyre_inner = e.value("wheelbase") / 2.0 - e.value("tyre_outside_diameter") / 2.0;
+  EXPECT_LT(e.value("tie_down_y") + 0.135 / 2.0, tyre_inner);
+  EXPECT_LT(e.value("tie_down_y"), e.value("mast_y_max"));
+  // Up: on the body's side, above its underside and below its top (0.70 m).
+  EXPECT_GT(e.value("tie_down_z"), e.value("ground_clearance"));
+  EXPECT_LT(e.value("tie_down_z"), 0.70);
+  // Four RUD LRBS 8,000 daN rings (0.77 kg) and their 200 x 150 x 10 mm doublers.
+  EXPECT_NEAR(e.value("tie_down_added_mass"), 4 * (0.77 + 0.20 * 0.15 * 0.010 * 7850.0), 0.05);
+  // Run 328's mast tops 60, carriages 130, wheels 100 and reeving 20.
+  EXPECT_DOUBLE_EQ(e.value("frame_added_mass"), 60.0 + 130.0 + 100.0 + 20.0);
+  const double counted = e.value("mass") + e.value("steering_added_mass_max") + e.value("drive_added_mass_max") +
+                         e.value("sensors_mass") + e.value("suspension_added_mass") +
+                         e.value("battery_added_mass") + e.value("frame_added_mass") +
+                         e.value("tie_down_added_mass");
+  EXPECT_NEAR(e.value("mass_counted"), counted, 0.05);
+  EXPECT_LE(e.value("mass_counted"), 2600.0);  // the gate: one rover without its bay
 }
 
 TEST(RoverEnvelope, RefusesAMalformedSensor) {

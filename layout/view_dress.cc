@@ -39,6 +39,34 @@ bool KnownKeys(const json& j, const std::string& path, const std::set<std::strin
   return true;
 }
 
+// Adds one dressing geom to the scene, or counts it dropped when the scene is full.
+void AddGeom(const DressGeom& d, mjvScene* scene, int* dropped) {
+  if (scene->ngeom >= scene->maxgeom) {
+    ++*dropped;
+    return;
+  }
+  // The geom's own z along the world axis named; x and y follow.
+  mjtNum mat[9];
+  if (d.axis == 'x') {
+    const mjtNum m[9] = {0, 0, 1, 1, 0, 0, 0, 1, 0};
+    mju_copy(mat, m, 9);
+  } else if (d.axis == 'y') {
+    const mjtNum m[9] = {0, 1, 0, 0, 0, 1, 1, 0, 0};
+    mju_copy(mat, m, 9);
+  } else {
+    const mjtNum m[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    mju_copy(mat, m, 9);
+  }
+  // Model sizes: mjv_initGeom turns (r, half length) and (r) into the
+  // scene's (r, r, half length) and (r, r, r) itself.
+  mjtNum size[3], pos[3];
+  for (int k = 0; k < 3; ++k) size[k] = d.size[k], pos[k] = d.pos[k];
+  mjvGeom* g = scene->geoms + scene->ngeom;
+  mjv_initGeom(g, d.type, size, pos, mat, d.rgba.data());
+  g->category = mjCAT_DECOR;
+  ++scene->ngeom;
+}
+
 }  // namespace
 
 bool ReadDressing(const std::string& path, Dressing* dressing, std::string* error) {
@@ -48,7 +76,7 @@ bool ReadDressing(const std::string& path, Dressing* dressing, std::string* erro
   text << in.rdbuf();
   const json j = json::parse(text.str(), nullptr, /*allow_exceptions=*/false);
   if (j.is_discarded()) return Fail(error, path + ": not JSON");
-  if (!KnownKeys(j, path, {"about", "hide_bodies", "hide_model", "moves", "geoms"}, error)) {
+  if (!KnownKeys(j, path, {"about", "hide_bodies", "hide_model", "moves", "geoms", "rovers"}, error)) {
     return false;
   }
   *dressing = Dressing();
@@ -93,6 +121,35 @@ bool ReadDressing(const std::string& path, Dressing* dressing, std::string* erro
     }
     dressing->geoms.push_back(geom);
   }
+  for (const json& r : j.value("rovers", json::array())) {
+    const std::string at = path + ": rovers";
+    DressRover rover;
+    if (!KnownKeys(r, at, {"pos", "width", "length", "body_bottom", "body_top", "track", "wheelbase",
+                           "steer_lock", "mast_y", "tube_axis", "tube_radius", "what"},
+                   error) ||
+        !ReadArray<3>(r.value("pos", json()), at + " pos", &rover.pos, error)) {
+      return false;
+    }
+    rover_look::Dims& d = rover.dims;
+    const std::pair<const char*, double*> kNumbers[] = {
+        {"width", &d.width},         {"length", &d.length},         {"body_bottom", &d.body_bottom},
+        {"body_top", &d.body_top},   {"track", &d.track},           {"wheelbase", &d.wheelbase},
+        {"steer_lock", &d.steer_lock}, {"tube_axis", &rover.tube_axis}, {"tube_radius", &rover.tube_radius}};
+    for (const auto& [name, out] : kNumbers) {
+      if (!r.contains(name) || !r[name].is_number() || r[name].get<double>() <= 0.0) {
+        return Fail(error, at + ": " + name + " a positive number");
+      }
+      *out = r[name].get<double>();
+    }
+    if (!r.contains("mast_y") || !r["mast_y"].is_array()) return Fail(error, at + ": mast_y numbers");
+    for (const json& y : r["mast_y"]) {
+      if (!y.is_number()) return Fail(error, at + ": mast_y numbers");
+      d.mast_y.push_back(y.get<double>());
+    }
+    d.wheel_radius = rover_look::kWheelRadius;
+    d.wheel_half_width = rover_look::kWheelHalfWidth;
+    dressing->rovers.push_back(rover);
+  }
   return true;
 }
 
@@ -122,31 +179,24 @@ void Dress(const Dressing& dressing, const mjModel& model, const mjData& data,
   }
   scene->ngeom = kept;
   int dropped = 0;
-  for (const DressGeom& d : dressing.geoms) {
-    if (scene->ngeom >= scene->maxgeom) {
-      ++dropped;
-      continue;
+  for (const DressGeom& d : dressing.geoms) AddGeom(d, scene, &dropped);
+  // Each rover with the rover's look: wheels and chassis on its ground point,
+  // each cradle (and the mast's moving stage under it) at its tube axis.
+  for (const DressRover& r : dressing.rovers) {
+    auto add = [&](const rover_look::Shape& s, double dy, double dz) {
+      DressGeom d;
+      d.type = s.kind == rover_look::Kind::kCylinder ? mjGEOM_CYLINDER : mjGEOM_BOX;
+      d.size = s.size;
+      d.pos = {r.pos[0] + s.pos[0], r.pos[1] + dy + s.pos[1], r.pos[2] + dz + s.pos[2]};
+      d.axis = s.axis;
+      d.rgba = rover_look::ColourOf(s.material);
+      AddGeom(d, scene, &dropped);
+    };
+    for (const rover_look::Shape& s : rover_look::Wheels(r.dims)) add(s, 0.0, 0.0);
+    for (const rover_look::Shape& s : rover_look::Chassis(r.dims)) add(s, 0.0, 0.0);
+    for (double y : r.dims.mast_y) {
+      for (const rover_look::Shape& s : rover_look::Cradle(r.tube_radius)) add(s, y, r.tube_axis);
     }
-    // The geom's own z along the world axis named; x and y follow.
-    mjtNum mat[9];
-    if (d.axis == 'x') {
-      const mjtNum m[9] = {0, 0, 1, 1, 0, 0, 0, 1, 0};
-      mju_copy(mat, m, 9);
-    } else if (d.axis == 'y') {
-      const mjtNum m[9] = {0, 1, 0, 0, 0, 1, 1, 0, 0};
-      mju_copy(mat, m, 9);
-    } else {
-      const mjtNum m[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
-      mju_copy(mat, m, 9);
-    }
-    // Model sizes: mjv_initGeom turns (r, half length) and (r) into the
-    // scene's (r, r, half length) and (r, r, r) itself.
-    mjtNum size[3], pos[3];
-    for (int k = 0; k < 3; ++k) size[k] = d.size[k], pos[k] = d.pos[k];
-    mjvGeom* g = scene->geoms + scene->ngeom;
-    mjv_initGeom(g, d.type, size, pos, mat, d.rgba.data());
-    g->category = mjCAT_DECOR;
-    ++scene->ngeom;
   }
   static bool warned = false;
   if (dropped > 0 && !warned) {

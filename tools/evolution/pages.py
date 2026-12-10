@@ -705,6 +705,13 @@ def results_block(reg):
 
 
 SITE_RECORD = "docs/site/site.json"
+
+
+def site_whole(r):
+    """Modules a day of a site film's record as a whole number: the one the film burns and site_run.py prints
+    (site_film.py's modules_per_day_whole, task 462), not 1285.5 rounded again to 1,286."""
+    w = r.get("modules_per_day_whole")
+    return "{:,}".format(int(round(r["modules_per_day"])) if w is None else w)
 SITE_LIMITS = {"gif": 4_000_000, "close": 4_000_000}
 
 
@@ -727,7 +734,7 @@ def site_lines(root):
     g, c = films["gif"], films["close"]
     alt = ("Simulation: the site model's run at %s played back from above, %s modules set in %.1f days by one "
            "working system, %s modules a day" % (commit, "{:,}".format(r["modules"]), r["days"],
-                                                "{:,}".format(int(round(r["modules_per_day"])))))
+                                                site_whole(r)))
     L = ["### The site: one working system builds a %.1f MWdc solar farm" % r["site_mw"], "",
          "One working system is the cell, which stands on its two skids beside the rows and builds each "
          "bay (a torque tube with its rails and 8 or 9 modules), and %d rovers that carry each bay out "
@@ -740,7 +747,7 @@ def site_lines(root):
          "| The cell alone, modules a day |",
          "|---|---|---|---|---|---|",
          "| **%s** | %.2f | %.1f | %.0f | %d | %s |" % (
-             "{:,}".format(int(round(r["modules_per_day"]))), r["mw_per_day"], r["days"], r["days_1gw"],
+             site_whole(r), r["mw_per_day"], r["days"], r["days_1gw"],
              r["systems_1gw_90d"], "{:,}".format(int(round(r["cell_alone_per_day"])))), "",
          "%s: %s, %.1f MWdc, %s modules; %d rovers at %.1f m/s, uptime %.2f, %g h a day, %d moves of the "
          "cell. A simulation: the site model's record at %s played back, every rover where the model put it "
@@ -758,7 +765,7 @@ def site_lines(root):
         case = best["case"].split(":")[0]
         L += ["The case of the site model's table where the cell is the limit, %s (the site model's run at %s): "
               "**%s** modules a day, the site in %.1f days." % (
-                  case, best["commit"], "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
+                  case, best["commit"], site_whole(best), best["days"]), ""]
     L += crew_lines(r)
     L += labelled_cases_lines(root)
     L += ["[The site model](site/README.md)", ""]
@@ -887,31 +894,33 @@ TRANSPORT_MAX_BYTES = 600_000
 LB = 0.45359237
 
 
-def transport_margin(t):
-    """A truck's tightest margin in words: 'width 0.153 m (2.438 of 2.591 m)'."""
-    m = t["margins"][t["tightest"]]
+def transport_margin(t, key=None):
+    """A truck's tightest margin (or its margin `key`) in words: 'width 0.153 m (2.438 of 2.591 m)'."""
+    key = key or t["tightest"]
+    m = t["margins"][key]
+    if m["unit"] == "lb":
+        return "%s %s lb (%s of %s lb)" % (key, "{:,}".format(int(round(m["margin"]))),
+                                          "{:,}".format(int(round(m["figure"]))), "{:,}".format(int(round(m["limit"]))))
+    if m["unit"] == "kg" and key == "mass":
+        return "mass %s kg (%s of %s kg)" % ("{:,.1f}".format(m["margin"]), "{:,.1f}".format(m["figure"]),
+                                            "{:,.0f}".format(m["limit"]))
     if m["unit"] == "kg":
         return "%s %s lb (%s of %s lb gross)" % (t["tightest"], "{:,}".format(int(round(m["margin"] / LB))),
                                                  "{:,}".format(int(round(m["figure"] / LB))),
                                                  "{:,}".format(int(round(m["limit"] / LB))))
-    if m["margin"] < 0.01:
-        return "%s %.1f mm (%.4f of %.4f m)" % (t["tightest"], 1000 * m["margin"], m["figure"], m["limit"])
-    return "%s %.3f m (%.3f of %.3f m)" % (t["tightest"], m["margin"], m["figure"], m["limit"])
-
-
-def tightest_of_all(trucks):
-    """The truck with the least margin as a share of its limit: (its trailer, the margin in words)."""
-    t = min(trucks, key=lambda t: min(m["margin"] / m["limit"] for m in t["margins"].values()))
-    return t["trailer"], transport_margin(t)
+    if m["margin"] < 0.1:
+        return "%s %.1f mm (%.4f of %.4f m)" % (key, 1000 * m["margin"], m["figure"], m["limit"])
+    return "%s %.3f m (%.3f of %.3f m)" % (key, m["margin"], m["figure"], m["limit"])
 
 
 def transport_lines(root):
     """The README's section of the working system on its trucks from docs/transport/transport.json
-    (task 338; tools/video/transport.sh writes the pictures and the record). The README shows the fleet's
-    picture only (the owner, 2026-12-09); the others stay checked and in docs/transport/."""
+    (task 338; tools/video/transport.sh writes the pictures and the record). Its one picture is the whole
+    working system (the owner, 2026-12-09 20:50: the caption counts the whole system, so the picture shows
+    it); the others stay checked and in docs/transport/. Since task 434 the rovers ride run 429's way W2."""
     r = load_json(os.path.join(root, TRANSPORT_RECORD))
     pics = r["pictures"]
-    for k in ("cell", "working", "fleet", "fleet_proposed", "system"):
+    for k in ("cell", "working", "fleet", "system"):
         p = pics.get(k)
         if not p or not os.path.exists(os.path.join(root, p["path"])):
             raise Error("%s: no picture %s, or its file is missing" % (TRANSPORT_RECORD, k))
@@ -920,50 +929,86 @@ def transport_lines(root):
                 TRANSPORT_RECORD, p["path"], p["bytes"], TRANSPORT_MAX_BYTES))
     commit = r["commit"]
     link = commit if "+" in commit else "[`%s`](%s%s)" % (commit, REPO_URL, commit)
-    cell, today, prop = r["cell"], r["rovers_today"], r["rovers_proposed"]
-    n_cell, n_today = cell["count"], today["count"]
+    cell, rv = r["cell"], r["rovers"]
+    n_cell, n_rigs, n_all = cell["count"], rv["count"], r["system_trucks"]
 
-    def trucks(n):
-        return "%d truck%s" % (n, "" if n == 1 else "s")
+    def n_of(n, what):
+        return "%d %s%s" % (n, what, "" if n == 1 else "s")
 
-    def lb(kg):
-        return "{:,}".format(int(round(kg / LB)))
+    def platform_t(t):
+        return ("Platform %s on its own %s: %s kg on the deck of the %s kg gate, centre of mass %+.2f m along the "
+                "skid (taken %.2f m behind its middle, the worse way round), drive tandem %s lb of %s, stowed top "
+                "%.4f m of %.4f on the %.0f mm deck, width %.3f of %.3f m; **tightest margin %s**%s" % (
+                    t["skids"][0], t["trailer"], "{:,.1f}".format(t["load_kg"]),
+                    "{:,.0f}".format(t["margins"]["mass"]["limit"]), t["com_m"], t["com_behind_m"],
+                    "{:,}".format(int(round(t["tandem_lb"]))), "{:,}".format(int(t["margins"]["drive tandem"]["limit"])),
+                    t["height_m"], r["limits"]["height_m"], 1000 * t["deck_height_m"],
+                    t["margins"]["width"]["figure"], t["margins"]["width"]["limit"], transport_margin(t),
+                    "" if t["legal"] else " (**over a limit**)"))
 
-    cell_t = "; ".join("%s with skid%s %s: %s kg on the deck, %s lb gross of %s, %.3f m high of %.3f, "
-                       "tightest margin %s%s" % (
-                           t["trailer"], "s" if len(t["skids"]) > 1 else "", " and ".join(t["skids"]),
-                           "{:,.1f}".format(t["load_kg"]), lb(t["gross_kg"]), lb(r["limits"]["gross_kg"]),
-                           t["height_m"], r["limits"]["height_m"], transport_margin(t),
-                           "" if t["legal"] else " (**over a limit**)") for t in cell["trucks"])
+    def rig_margin(m):
+        if m["unit"] == "m":
+            return "%.0f mm (%.3f of %.2f m)" % (1000 * m["margin"], m["figure"], m["limit"])
+        if m["unit"] == "lb":
+            return "%s lb (%s of %s lb)" % ("{:,}".format(int(round(m["margin"]))), "{:,}".format(int(round(m["figure"]))),
+                                            "{:,}".format(int(round(m["limit"]))))
+        if m["unit"] == "deg":
+            return "%.2f deg (a deck tilted %.0f deg against the %.1f deg the rover climbs)" % (
+                m["margin"], m["figure"], m["limit"])
+        return "%g (%g of %g)" % (m["margin"], m["figure"], m["limit"])
 
-    def fleet_t(f):
-        per = sorted({t["rovers"] for t in f["trucks"]}, reverse=True)
-        worst = min(f["trucks"], key=lambda t: min(m["margin"] / m["limit"] for m in t["margins"].values()))
-        return ("%s a truck (%s), tightest margin %s%s" % (
-            f["per_load"], ", ".join(str(t["rovers"]) for t in f["trucks"]), transport_margin(worst),
-            "" if all(t["legal"] for t in f["trucks"]) else " (**over a limit**)"))
-
-    rv = r["rover"]
-    return ["### The working system on the road: %s for the cell, %s for the rovers" % (
-                trucks(n_cell), trucks(n_today)), "",
-            "**A working system arrives on %d trucks, with no crane:** the cell's skids are winched on and off a "
-            "tilt-bed, and the rovers drive themselves up a yard ramp. Counted from the model at %s, version %s "
-            "(`%s`), from the scored mass and the road limits." % (r["system_trucks"], link, r["version"], r["layout"]),
-            "",
-            "![The reference fleet of %d rovers, masts down, on %s](%s)" % (
-                r["fleet"], trucks(n_today), pics["fleet"]["path"]), "",
-            "The reference fleet of %d rovers (the site model's), masts down: today's rover, %.2f x %.2f x "
-            "%.2f m and %s kg with everything the envelope lists, %s, on **%s**: %s." % (
-                r["fleet"], rv["length_m"], rv["width_m"], rv["height_m"], "{:,.1f}".format(rv["mass_kg"]),
-                today["how"], trucks(n_today), fleet_t(today)), "",
-            "The cell as it travels, every arm at its stow pose: **%s kg** in transit (the scorecard) on %s. %s." % (
-                "{:,.1f}".format(cell["mass_kg"]), trucks(n_cell), cell_t), "",
-            "Every truck is inside the legal gross, height and width%s; the tightest margin of all is the %s's %s. "
-            "The pictures of the cell stowed and working and of the whole system are in `docs/transport/`, drawn "
-            "from dimensions with their sources (`docs/transport/vehicles.json`) and remade with this section's "
-            "record by `%s`." % (
-                "" if all(t["legal"] for t in cell["trucks"] + today["trucks"]) else " **except where marked**",
-                *tightest_of_all(cell["trucks"] + today["trucks"]), r["command"]), ""]
+    cell_t = "; ".join(platform_t(t) for t in cell["trucks"])
+    winch_t = " and ".join("%s lb (%s)" % ("{:,}".format(int(round(t["winch"]["pull_lb"]))), t["skids"][0])
+                           for t in cell["trucks"])
+    w0 = cell["trucks"][0]["winch"]
+    t0 = rv["trucks"][0]
+    order = sorted(t0["margins"], key=lambda k: t0["margins"][k]["margin"] / abs(t0["margins"][k]["limit"]))
+    tight = "; ".join("(%d) **%s %s**, basis: %s" % (i + 1, k, rig_margin(t0["margins"][k]), t0["margins"][k]["basis"])
+                      for i, k in enumerate(order[:3]))
+    pay = t0["margins"]["pickup payload"]
+    rover = r["rover"]
+    td = rover["tie_downs"]
+    ld = rv["loading"]
+    legal = all(t["legal"] for t in cell["trucks"] + rv["trucks"])
+    return ["### The working system on the road: %s, %s for the cell and %s for the rovers" % (
+                n_of(n_all, "vehicle"), n_of(n_cell, "rollback"), n_of(n_rigs, "rig")), "",
+            "**A working system travels on %d vehicles, with no crane and no ramp:** each of the cell's two "
+            "platforms is winched on and off its own tilt-bed rollback, and the %d rovers ride %s, %d in single "
+            "file on each, driving themselves up the tilted deck. Counted from the model at %s, version %s (`%s`), "
+            "from the scored mass, the rover envelope and the road and makers' limits." % (
+                n_all, r["fleet"], n_of(n_rigs, "pickup-drawn tilt trailer"), rv["per_load"], link, r["version"],
+                r["layout"]), "",
+            "![The whole working system on the road: %s for the cell and %s carrying the %d rovers, %d vehicles in "
+            "all, a person for scale](%s)" % (n_of(n_cell, "rollback"), n_of(n_rigs, "rig"), r["fleet"], n_all,
+                                             pics["system"]["path"]), "",
+            "**The rovers: %d trucks for %d rovers** (run 429's way %s, adopted): each a %s towing a %s, the "
+            "rovers %.0f mm apart in file (%.0f mm after both rovers' worst stops, C16 asks 50) and %.0f mm from "
+            "each deck side. A rover is %.2f x %.2f x %.2f m (masts down, %.3f m over its wheels) and **%s kg** "
+            "with everything the envelope counts (`interfaces/rover_envelope.json`, `mass_counted`; four lashing "
+            "eyes of %s lb WLL included, %.1f kg). A person standing on the ground hooks a chain to each eye, "
+            "%.2f m up and %.2f m in from the deck's side. Loading takes about %d minutes a rig for %d people "
+            "(ours, not timed): %.1f person-hours to load the fleet, %.2f h for one crew, and the same to unload." % (
+                n_rigs, r["fleet"], rv["way"], t0["truck"], t0["trailer"], 1000 * t0["space_m"],
+                1000 * t0["margins"]["gap along"]["figure"] if "gap along" in t0["margins"] else 0,
+                1000 * t0["side_m"], rover["length_m"], rover["width_m"], rover["height_m"], t0["over_length_m"],
+                "{:,.1f}".format(rover["mass_kg"]), "{:,}".format(int(round(td["wll_n"] / 4.4482216))),
+                td["added_mass_kg"], t0["eye_up_m"], t0["eye_in_m"], ld["minutes_a_rig"], ld["people_a_rig"],
+                ld["person_hours"], ld["elapsed_h_one_crew"]), "",
+            "Its three tightest margins, each as a share of its limit: %s. The pickup's payload keeps %s." % (
+                tight, rig_margin(pay)), "",
+            "The cell as it travels, every arm at its stow pose: **%s kg** in transit (the scorecard) on **%s, one "
+            "platform a tandem low-deck (LCG) rollback** (run 413; the owner, 2026-12-09). %s. Winching each up the "
+            "%.0f deg deck on its steel runners (static friction %.1f) pulls %s against a %s lb winch (%s lb with "
+            "polyethylene shoes; %s lb planetary option)." % (
+                "{:,.1f}".format(cell["mass_kg"]), n_of(n_cell, "rollback"), cell_t, w0["angle_deg"], w0["mu"], winch_t,
+                "{:,}".format(int(w0["winch_lb"])), " / ".join("{:,}".format(int(round(t["winch"]["pull_poly_lb"])))
+                                                         for t in cell["trucks"]),
+                "{:,}".format(int(w0["winch_option_lb"]))), "",
+            "Every vehicle is inside its limits%s. The pictures of the cell stowed and working and of the rovers' "
+            "rigs alone are in `docs/transport/`, drawn from dimensions with their sources "
+            "(`docs/transport/vehicles.json`) and remade with this section's record by `%s`; "
+            "`python3 -I tools/video/transport.py --check` fails when any is over a limit." % (
+                "" if legal else " **except where marked**", r["command"]), ""]
 
 
 PLACEMENT_RECORD = "field_placement/recording.json"
@@ -1028,7 +1073,7 @@ def summary_lines(reg, root):
     r = load_json(os.path.join(root, SITE_RECORD))
     rows.append(["The site", "Modules a day by one working system at %s; simulated (higher is better)" % (
                      r["site"].split(",")[0]),
-                 "**%s**" % "{:,}".format(int(round(r["modules_per_day"]))), "site model at `%s`" % r["commit"]])
+                 "**%s**" % site_whole(r), "site model at `%s`" % r["commit"]])
     t = load_json(os.path.join(root, TRANSPORT_RECORD))
     rows.append(["On the road", "Trucks that carry one working system, no crane",
                  "**%d**" % t["system_trucks"], "%s at `%s`" % (t["version"], t["commit"])])

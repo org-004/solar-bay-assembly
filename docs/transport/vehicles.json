@@ -1,13 +1,6 @@
 {
- "about": "Trucks, trailers, skids, the person and the loads of the transport pictures (task 338): each value published (a maker's, a regulator's or a standard's figure, its source below), derived (computed from published values or from this tree by the stated rule) or ours (assumed, with the reason). tools/video/transport.py reads this file with the chosen version's scorecard, interfaces/rover_envelope.json and docs/site/site.json, counts the trucks and draws them; the record it writes is docs/transport/transport.json.",
+ "about": "Trucks, trailers, skids, the person and the loads of the transport pictures (task 338): each value published (a maker's, a regulator's or a standard's figure, its source below), derived (computed from published values or from this tree by the stated rule) or ours (assumed, with the reason). Since task 422 each platform travels on its own tandem low-deck (LCG) rollback (run 413), checked for mass, drive-tandem load, height and width. Since task 434 the rovers travel as run 429's way W2, adopted by the manager (C15): two in single file on a 40 ft full-tilt gooseneck behind a one-ton pickup, each rig checked for room along and across (C16), a person's reach to every lashing eye, the pickup's payload, the trailer's ratings, the climb onto the tilted deck and height. tools/video/transport.py reads this file with the chosen version's scorecard, interfaces/rover_envelope.json and site/reference_site.json, counts the trucks and draws them; the record it writes is docs/transport/transport.json.",
  "limits": {
-  "gross_kg": {
-   "value": 36287.3896,
-   "unit": "kg",
-   "basis": "published",
-   "source": "FHWA",
-   "note": "80,000 lb gross on the Interstate (23 CFR 658.17)"
-  },
   "width_m": {
    "value": 2.5908,
    "unit": "m",
@@ -21,23 +14,150 @@
    "basis": "published",
    "source": "FHWA",
    "note": "13 ft 6 in: no federal limit; most states, some 14 ft"
+  },
+  "drive_tandem_lb": {
+   "value": 34000,
+   "unit": "lb",
+   "basis": "published",
+   "source": "CFR",
+   "note": "a tandem axle group on the Interstate without a permit (23 CFR 658.17); binds first on a tandem rollback (run 413)"
+  },
+  "transit_gate_kg": {
+   "value": 10700.0,
+   "unit": "kg",
+   "basis": "derived",
+   "source": "TWO-TRUCKS",
+   "note": "the owner's gate for one platform in transit (2026-12-09): run 413's 10,808 kg (the drive tandem at 34,000 lb, 26 ft deck, centre of mass mid-skid) rounded down; bay/flat_rack.h kTransitMassLimitKg"
   }
  },
- "tractor": {
-  "what": "A Class 8 day-cab tractor (6x4), drawn as boxes and wheels; only its tare enters a figure.",
-  "tare_kg": {
-   "value": 8000,
-   "unit": "kg",
-   "basis": "ours",
-   "source": "LIB",
-   "note": "run 321's figure, kept by 325 and 328"
+ "rollback": {
+  "what": "One platform a truck (the owner, 2026-12-09): a tandem (6x4) low-deck (LCG) industrial rollback, 26 ft deck; the skid is winched up its tilted deck by its padeyes and set down the same way, no crane (run 413, RB26: of the 26-30 ft tandem units the one with the least drive-tandem room).",
+  "name": "Miller 30 Series LCG rollback, 26 ft",
+  "deck_ft": {
+   "value": 26,
+   "unit": "ft",
+   "basis": "published",
+   "source": "MILLER-LCG",
+   "note": "the 30 Series LCG deck, 26-30 ft; 26 ft carries least (run 413)"
   },
-  "length_m": {
-   "value": 6.4,
-   "unit": "m",
+  "ca_in": {
+   "value": 174,
+   "unit": "in",
+   "basis": "published",
+   "source": "MILLER-LCG",
+   "note": "cab to the drive tandem's centre for the 26 ft deck"
+  },
+  "deck_height_in": {
+   "value": 47.25,
+   "unit": "in",
+   "basis": "published",
+   "source": "MILLER-LCG",
+   "note": "the deck 6.25 in (super single) above a 41 in frame, 6-8 in lower than a conventional carrier"
+  },
+  "load_angle_deg": {
+   "value": 11.0,
+   "unit": "deg",
+   "basis": "published",
+   "source": "MILLER-LCG",
+   "note": "load angle as low as 11 deg"
+  },
+  "deck_rating_lb": {
+   "value": 30000,
+   "unit": "lb",
+   "basis": "published",
+   "source": "MILLER-LCG",
+   "note": "the deck's structural rating, not a road limit"
+  },
+  "width_in": {
+   "value": 102,
+   "unit": "in",
+   "basis": "published",
+   "source": "MILLER-LCG",
+   "note": "the deck 102 in wide"
+  },
+  "winch_lb": {
+   "value": 20000,
+   "unit": "lb",
+   "basis": "published",
+   "source": "JD-15T",
+   "note": "the standard winch of an industrial carrier this size (Jerr-Dan 15-ton: 20,000 lb); Miller lists a 30,000 lb planetary option"
+  },
+  "winch_option_lb": {
+   "value": 30000,
+   "unit": "lb",
+   "basis": "published",
+   "source": "MILLER-LCG",
+   "note": "Miller's 30,000 lb planetary winch option"
+  },
+  "body_lb": {
+   "value": 7360,
+   "unit": "lb",
+   "basis": "published",
+   "source": "LANDOLL-HDI",
+   "note": "a 26 ft 30,000 lb carrier body (Landoll HDI30-26), its centre at the deck's middle (ours)"
+  },
+  "chassis_lb": {
+   "value": 18700,
+   "unit": "lb",
+   "basis": "published",
+   "source": "CTOS-T880",
+   "note": "a 6x4 Class 8 day cab, bare (Kenworth T880)"
+  },
+  "chassis_front_share": {
+   "value": 0.6,
+   "unit": "",
    "basis": "ours",
    "source": "",
-   "note": "a day cab's bumper to the rear of its frame, drawn only"
+   "note": "a 6x4 bobtail's share on its steer axle; run 413 swept 0.55-0.65 (10,286-11,330 kg at the gate)"
+  },
+  "cab_back_in": {
+   "value": 86.0,
+   "unit": "in",
+   "basis": "derived",
+   "source": "KW-T880S",
+   "note": "front axle to the back of the cab: BBC 114 in less the 28 in bumper setting"
+  },
+  "headboard_gap_in": {
+   "value": 6.0,
+   "unit": "in",
+   "basis": "ours",
+   "source": "",
+   "note": "back of the cab to the deck's front"
+  },
+  "fluids_lb": {
+   "value": 910,
+   "unit": "lb",
+   "basis": "ours",
+   "source": "",
+   "note": "100 gal of diesel (710 lb) and the driver (200 lb), 40 in behind the front axle"
+  },
+  "fluids_x_in": {
+   "value": 40.0,
+   "unit": "in",
+   "basis": "ours",
+   "source": "",
+   "note": "the fluids' place behind the front axle"
+  },
+  "skid_nose_in": {
+   "value": 0.0,
+   "unit": "in",
+   "basis": "ours",
+   "source": "",
+   "note": "the skid's front end against the headboard, where it carries most (run 413 scanned the deck)"
+  },
+  "mu_static": {
+   "value": 0.8,
+   "unit": "",
+   "basis": "published",
+   "source": "ETB",
+   "note": "steel runner on a steel deck, clean and dry, static (0.5-0.8; the upper bound)"
+  },
+  "mu_poly": {
+   "value": 0.2,
+   "unit": "",
+   "basis": "published",
+   "source": "ETB",
+   "note": "polyethylene wear shoes on steel"
   },
   "cab_height_m": {
    "value": 3.0,
@@ -46,111 +166,277 @@
    "source": "",
    "note": "drawn only"
   },
-  "fifth_wheel_overlap_m": {
-   "value": 1.4,
-   "unit": "m",
-   "basis": "ours",
-   "source": "",
-   "note": "how far the trailer's nose runs over the tractor, drawn only"
-  },
   "wheel_radius_m": {
    "value": 0.527,
    "unit": "m",
    "basis": "ours",
    "source": "",
-   "note": "an 11R22.5 tyre, about 41.5 in across; drawn only"
+   "note": "an 11R22.5 tyre, drawn only"
   }
  },
- "tilt_bed": {
-  "what": "Landoll 440B-53 traveling-axle tilt-deck trailer: the cell's skids are winched on and off at its 6.5 deg load angle, no crane (runs 321, 325).",
-  "name": "Landoll 440B-53",
+ "pickup": {
+  "what": "The rover rig's truck (run 429, W2): a one-ton dual-rear-wheel pickup with a gooseneck hitch over its rear axle.",
+  "name": "Ford F-450 DRW 4x4 Crew Cab, 6.7 L H.O., 4.30 axle (2027)",
+  "gcwr_lb": {
+   "value": 43500,
+   "unit": "lb",
+   "basis": "published",
+   "source": "FORD-SD27",
+   "note": "gross combined weight rating, p. 6"
+  },
+  "gooseneck_max_lb": {
+   "value": 32900,
+   "unit": "lb",
+   "basis": "published",
+   "source": "FORD-SD27",
+   "note": "the most gooseneck trailer it tows, p. 6"
+  },
+  "gvwr_lb": {
+   "value": 14000,
+   "unit": "lb",
+   "basis": "published",
+   "source": "FORD-SD27",
+   "note": "gross vehicle weight rating, p. 7"
+  },
+  "payload_lb": {
+   "value": 4473,
+   "unit": "lb",
+   "basis": "published",
+   "source": "FORD-SD27",
+   "note": "payload, p. 7: its GVWR less its curb weight"
+  },
+  "pin_share": {
+   "value": 0.15,
+   "unit": "",
+   "basis": "published",
+   "source": "FORD-SD27",
+   "note": "the gooseneck's pin carries 15 % of the loaded trailer"
+  },
+  "crew_lb": {
+   "value": 300,
+   "unit": "lb",
+   "basis": "ours",
+   "source": "",
+   "note": "two people in the cab (run 429)"
+  },
   "length_m": {
-   "value": 16.1544,
+   "value": 6.76,
    "unit": "m",
-   "basis": "published",
-   "source": "LAND",
-   "note": "53 ft overall"
+   "basis": "ours",
+   "source": "",
+   "note": "crew cab with the 8 ft box, bumper to bumper, drawn only"
   },
-  "lower_deck_m": {
-   "value": 13.1572,
+  "wheelbase_m": {
+   "value": 4.47,
    "unit": "m",
-   "basis": "published",
-   "source": "LAND",
-   "note": "the lower (tilting) deck, 518 in, from a search extract of the line drawing (run 325)"
+   "basis": "ours",
+   "source": "",
+   "note": "drawn only"
   },
-  "deck_height_m": {
-   "value": 0.9398,
+  "cab_height_m": {
+   "value": 2.05,
    "unit": "m",
-   "basis": "published",
-   "source": "LAND",
-   "note": "the lower deck 37 in above the road, loaded"
+   "basis": "ours",
+   "source": "",
+   "note": "drawn only"
   },
   "width_m": {
-   "value": 2.5908,
-   "unit": "m",
-   "basis": "published",
-   "source": "LAND",
-   "note": "102 in"
-  },
-  "tare_kg": {
-   "value": 8894.9464,
-   "unit": "kg",
-   "basis": "published",
-   "source": "LAND2",
-   "note": "19,610 lb, the heaviest of the line's 16,820-19,610 lb"
-  },
-  "upper_deck_height_m": {
-   "value": 1.45,
+   "value": 2.03,
    "unit": "m",
    "basis": "ours",
    "source": "",
-   "note": "the neck over the fifth wheel, drawn only"
+   "note": "over the dual rear wheels, drawn only"
   },
   "wheel_radius_m": {
-   "value": 0.39,
+   "value": 0.4,
    "unit": "m",
    "basis": "ours",
    "source": "",
-   "note": "low-profile 17.5 in tyres under a 37 in deck, drawn only"
+   "note": "drawn only"
+  },
+  "hitch_ahead_m": {
+   "value": 1.9,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "the gooseneck ball (over the rear axle) ahead of the trailer deck's front, drawn only"
   }
  },
- "flatbed": {
-  "what": "53 ft flatbed trailer, which the rovers drive up onto over a 36 ft mobile yard ramp (run 328's F3).",
-  "name": "53 ft flatbed",
-  "length_m": {
-   "value": 16.1544,
-   "unit": "m",
+ "gooseneck": {
+  "what": "The rover rig's trailer (run 429, W2): a gooseneck whose whole deck tilts to the ground, so each rover drives on and off under its own power with no ramp.",
+  "name": "Horizon FFH 25.9K full-tilt gooseneck, 40 ft deck",
+  "deck_ft": {
+   "value": 40,
+   "unit": "ft",
    "basis": "published",
-   "source": "CHR",
-   "note": "53 ft"
+   "source": "HORIZON",
+   "note": "deck lengths 24-40 ft; 40 ft is the shortest that takes two rovers in file (run 429: a 35 ft deck takes one)"
   },
-  "deck_height_m": {
-   "value": 1.524,
-   "unit": "m",
+  "deck_height_in": {
+   "value": 38,
+   "unit": "in",
    "basis": "published",
-   "source": "CHR",
-   "note": "about 60 in"
+   "source": "HORIZON",
+   "note": "deck height"
   },
-  "width_m": {
-   "value": 2.5908,
-   "unit": "m",
+  "width_in": {
+   "value": 102,
+   "unit": "in",
    "basis": "published",
-   "source": "CHR",
-   "note": "102 in"
+   "source": "HORIZON",
+   "note": "deck width"
   },
-  "payload_kg": {
-   "value": 20865.249,
-   "unit": "kg",
+  "gvwr_lb": {
+   "value": 25900,
+   "unit": "lb",
    "basis": "published",
-   "source": "OTRF",
-   "note": "46,000 lb, the low end of the published 46,000-48,000 lb (run 328)"
+   "source": "HORIZON",
+   "note": "gross vehicle weight rating"
   },
-  "wheel_radius_m": {
-   "value": 0.527,
+  "axles_lb": {
+   "value": 24000,
+   "unit": "lb",
+   "basis": "published",
+   "source": "HORIZON",
+   "note": "two 12,000 lb axles, duals"
+  },
+  "tare_lb": {
+   "value": 8950,
+   "unit": "lb",
+   "basis": "published",
+   "source": "BIGTEX",
+   "note": "Horizon publishes no tare: Big Tex's heaviest 25GN gooseneck (40 ft), as run 429 takes it"
+  },
+  "tilt_gear_lb": {
+   "value": 500,
+   "unit": "lb",
+   "basis": "ours",
+   "source": "",
+   "note": "the full tilt's cylinders and hinge on top of Big Tex's tare (run 429); a dealer's scale ticket would replace both"
+  },
+  "tilt_max_deg": {
+   "value": 15.0,
+   "unit": "deg",
+   "basis": "ours",
+   "source": "",
+   "note": "the steepest the tilted deck stands: no maker publishes a full-tilt gooseneck's angle (run 429 swept 12-15)"
+  },
+  "neck_m": {
+   "value": 2.6,
    "unit": "m",
    "basis": "ours",
    "source": "",
-   "note": "11R22.5, drawn only"
+   "note": "the neck ahead of the deck, drawn only"
+  },
+  "wheel_radius_m": {
+   "value": 0.4,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "drawn only"
+  }
+ },
+ "loading": {
+  "what": "Run 429's rules for a rover load (R1): room to drive on, C16's clearance after the worst stop, a person's reach to every lashing eye (the eyes are the envelope's tie_down_* fields), and the adopted way's rovers a rig.",
+  "way": "W2",
+  "how": "each rover drives itself up the tilted deck in single file and is chained at its four lashing eyes by a person standing on the ground",
+  "rovers_a_rig": {
+   "value": 2,
+   "unit": "",
+   "basis": "derived",
+   "source": "LOADING",
+   "note": "run 429's W2 as the manager adopted it (C15, turn 480): two in single file; the check fails a deck or rover that leaves less than the rules below for two"
+  },
+  "c16_m": {
+   "value": 0.05,
+   "unit": "m",
+   "basis": "derived",
+   "source": "C16",
+   "note": "the least clearance to the rover beside or ahead, after every error (C16)"
+  },
+  "stop_error_m": {
+   "value": 0.1,
+   "unit": "m",
+   "basis": "derived",
+   "source": "LIB",
+   "note": "+-0.10 m driving and stopping (run 166, library rover.md): each rover stops within it of its mark, so two rovers in file may close by twice it"
+  },
+  "planned_gap_m": {
+   "value": 0.15,
+   "unit": "m",
+   "basis": "ours",
+   "source": "LOADING",
+   "note": "run 429: C16 + one stop's error, the least planned room to a deck end or side"
+  },
+  "reach_up_m": {
+   "value": 1.6,
+   "unit": "m",
+   "basis": "ours",
+   "source": "LOADING",
+   "note": "run 429: the highest hook point above where a person stands"
+  },
+  "reach_in_m": {
+   "value": 0.7,
+   "unit": "m",
+   "basis": "ours",
+   "source": "LOADING",
+   "note": "run 429: the farthest hook point in from where a person stands (about a 5th-percentile arm)"
+  },
+  "chain_wll_lb": {
+   "value": 6600,
+   "unit": "lb",
+   "basis": "published",
+   "source": "CFR-393",
+   "note": "3/8 in grade 70 transport chain (49 CFR 393.108): the least WLL a lashing eye must match"
+  },
+  "tiedowns_min": {
+   "value": 3,
+   "unit": "",
+   "basis": "published",
+   "source": "CFR-393",
+   "note": "49 CFR 393.110(b): a 17.1 ft article not blocked forward"
+  },
+  "tyre_width_in_service_m": {
+   "value": 0.192,
+   "unit": "m",
+   "basis": "derived",
+   "source": "LOADING",
+   "note": "Trelleborg 180/90-16 AF302 at its widest in service (task 379); the envelope's tyre_section_width_max is the 6.50-10's"
+  },
+  "deck_grip": {
+   "value": 0.5,
+   "unit": "",
+   "basis": "ours",
+   "source": "LOADING",
+   "note": "rubber on a wet steel or wood deck (run 429): the steepest deck by grip is atan(0.5 - rolling resistance)"
+  },
+  "minutes_a_rig": {
+   "value": 33,
+   "unit": "min",
+   "basis": "ours",
+   "source": "LOADING",
+   "note": "run 429 R6: tilt and level 2 + 2 x (drive on 3, four chains 8, masts, pins and brake 1) + 3, not timed"
+  },
+  "people_a_rig": {
+   "value": 2,
+   "unit": "",
+   "basis": "ours",
+   "source": "LOADING",
+   "note": "run 429 R6: the rover's operator and the rig's driver"
+  },
+  "rover_body_top_m": {
+   "value": 0.7,
+   "unit": "m",
+   "basis": "derived",
+   "source": "ENV",
+   "note": "the envelope's height field: the body is 0.70 m tall, the cradles lowered (0.85 m) its highest point; drawn only"
+  },
+  "tube_radius_m": {
+   "value": 0.0625,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "the cradles drawn at their lowest, as under a tube of this radius; drawn only"
   }
  },
  "skid": {
@@ -207,67 +493,6 @@
    "note": "an adult of about average height, for scale"
   }
  },
- "rovers": {
-  "what": "Run 328's way that needs no change to today's rover (its best without a lifting frame or a new body), and its lever that needs one, labelled proposed.",
-  "today": {
-   "form": "F3",
-   "how": "each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40)",
-   "body_width_m": null,
-   "gap_along_m": {
-    "value": 0.15,
-    "unit": "m",
-    "basis": "ours",
-    "source": "FLEET",
-    "note": "run 328: chains go in 0.15 m gaps between rovers in file"
-   },
-   "gap_across_m": {
-    "value": 0.01,
-    "unit": "m",
-    "basis": "derived",
-    "source": "FLEET",
-    "note": "run 328: 10 mm between two rovers abreast inside 102 in (as proposed; task 355 set the envelope's body to 1.29 m)"
-   }
-  },
-  "proposed": {
-   "form": "F3, two abreast",
-   "how": "two abreast, driving up the same ramp, with a body 1.29 m wide (today 1.40)",
-   "body_width_m": {
-    "value": 1.29,
-    "unit": "m",
-    "basis": "derived",
-    "source": "FLEET",
-    "note": "run 328: two abreast inside 102 in, the 1.10 m track kept"
-   },
-   "gap_along_m": {
-    "value": 0.15,
-    "unit": "m",
-    "basis": "ours",
-    "source": "FLEET",
-    "note": "as today"
-   },
-   "gap_across_m": {
-    "value": 0.01,
-    "unit": "m",
-    "basis": "derived",
-    "source": "FLEET",
-    "note": "run 328: 10 mm between the two rovers inside 102 in"
-   }
-  },
-  "wheel_radius_m": {
-   "value": 0.29,
-   "unit": "m",
-   "basis": "ours",
-   "source": "",
-   "note": "a 6.50-10 tyre read from its size code (10 in rim + 2 x 6.5 in x ~0.9 section, about 23 in across); drawn only"
-  },
-  "body_top_m": {
-   "value": 0.7,
-   "unit": "m",
-   "basis": "derived",
-   "source": "ENV",
-   "note": "the envelope's height field: the body is 0.70 m tall, the cradles lowered (0.85 m) its highest point"
-  }
- },
  "sources": {
   "FHWA": {
    "url": "https://ops.fhwa.dot.gov/freight/sw/overview/",
@@ -284,16 +509,6 @@
    "read": "2026-12-08",
    "by": "run 328"
   },
-  "CHR": {
-   "url": "https://www.chrobinson.com/en-us/resources/resource-center/guides/flatbed-equipment-guide/",
-   "read": "2026-12-08",
-   "by": "run 328"
-  },
-  "OTRF": {
-   "url": "https://otrucking.com/resources/guides/flatbed-trailer-dimensions/",
-   "read": "2026-12-08",
-   "by": "run 328"
-  },
   "AISC": {
    "url": "https://www.aisc.org/publications/steel-construction-manual-resources/",
    "read": "2026-12-08",
@@ -304,11 +519,6 @@
    "read": "2026-12-09",
    "by": "runs 325, 344"
   },
-  "FLEET": {
-   "url": "https://github.com/org-004/solar-bay-assembly/blob/14cb9ff/docs/rover-fleet-transport/README.md",
-   "read": "2026-12-09",
-   "by": "run 328 (branch org/328-find-how-to-move-a-fleet-of)"
-  },
   "ENV": {
    "url": "interfaces/rover_envelope.json",
    "read": "2026-12-09",
@@ -318,6 +528,81 @@
    "url": "docs/rover-cell-skids/README.md",
    "read": "2026-12-09",
    "by": "run 321's tractor tare, carried by 325 and 344"
+  },
+  "MILLER-LCG": {
+   "url": "https://zips.com/document-finder/attachment/7963/25d9b3712917cde7fa04f889ad755898472df78e20c74067be65cae16c4b7655.pdf",
+   "read": "2026-12-09",
+   "by": "run 413"
+  },
+  "JD-15T": {
+   "url": "https://www.jerrdan.com/dfsmedia/e4042b10c9ce4595b4cc059f1299f079/150324-source/options/download/15-ton-industrial-spec-sheet-v0824",
+   "read": "2026-12-09",
+   "by": "run 413"
+  },
+  "LANDOLL-HDI": {
+   "url": "https://www.waterstruck.com/?p=882",
+   "read": "2026-12-09",
+   "by": "run 413"
+  },
+  "CTOS-T880": {
+   "url": "https://www.customtruck.com/new-used/vocational/tractor/2024-kenworth-t880-6x4-road-tractor/RJ352814",
+   "read": "2026-12-09",
+   "by": "run 413 (a search extract; the listing has since left the page)"
+  },
+  "KW-T880S": {
+   "url": "https://www.truckinginfo.com/news/kenworth-adds-set-forward-option-for-t880",
+   "read": "2026-12-09",
+   "by": "run 413"
+  },
+  "CFR": {
+   "url": "https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-658/section-658.17",
+   "read": "2026-12-09",
+   "by": "run 413"
+  },
+  "ETB": {
+   "url": "https://www.engineeringtoolbox.com/friction-coefficients-d_778.html",
+   "read": "2026-12-09",
+   "by": "run 413"
+  },
+  "TWO-TRUCKS": {
+   "url": "https://github.com/org-004/solar-bay-assembly/blob/c47189e/docs/transport/two-trucks/README.md",
+   "read": "2026-12-10",
+   "by": "run 413 (branch org/413-find-the-truck-that-carries); task 422"
+  },
+  "FORD-SD27": {
+   "url": "https://www.ford.com/content/dam/brand_ford/en_us/brand/towing/pdf/2027-Ford-Super-Duty-Pickup-Towing-Guide.pdf",
+   "read": "2026-12-09",
+   "by": "run 429"
+  },
+  "HORIZON": {
+   "url": "https://horizontrailers.com/products/standard-features/FFH2GN102-25.9K",
+   "read": "2026-12-10",
+   "by": "run 429; re-read by task 434 (deck 24-40 ft, 38 in, 102 in, 25,900 lb, 2 x 12k)"
+  },
+  "BIGTEX": {
+   "url": "https://bigtextrailers.com/wp-content/uploads/2025/02/22GN.25GN.pdf",
+   "read": "2026-12-09",
+   "by": "run 429"
+  },
+  "CFR-393": {
+   "url": "https://www.law.cornell.edu/cfr/text/49/393.108",
+   "read": "2026-12-09",
+   "by": "run 429 (393.102, 393.106, 393.108, 393.110, 393.130)"
+  },
+  "LOADING": {
+   "url": "https://github.com/org-004/solar-bay-assembly/blob/043a6ef/docs/rover-fleet-loading/README.md",
+   "read": "2026-12-10",
+   "by": "run 429 (branch org/429-find-how-a-fleet-of-rovers)"
+  },
+  "C16": {
+   "url": "directives/objectives.md (C16, Program 1 'Moved site to site')",
+   "read": "2026-12-10",
+   "by": "the owner"
+  },
+  "RUD-LRBS": {
+   "url": "https://www.rud.com/en/products-and-services/sling-and-lashing/lashing-points/p/lrbs-lashing-load-ring",
+   "read": "2026-12-10",
+   "by": "task 434 (the lashing eye: LRBS 8,000 daN, 0.77 kg)"
   }
  }
 }

@@ -76,7 +76,7 @@ cradle Z3 height over its top (m)           1.909        2.2    86.8 34
 cradle Z7 height over its top (m)           1.909        2.2    86.8 34
 net axial joint force (N)                    1140       1500    76.0 64
 C16 entry to piles, 50 mm / least (%)       74.56        100    74.6 75
-C16 entry to placed bay, 50 mm / least (%)      69.77        100    69.8 53
+C16 entry to placed bay or drive, 50 mm / least (%)      69.77        100    69.8 53
 side-shift X7 (m)                          0.1701      0.245    69.4 53
 cradle X7 force (N)                          2067       3000    68.9 86
 cradle X3 force (N)                          1986       3000    66.2 60
@@ -139,7 +139,7 @@ cradle Z2 height over its top (m)           1.909        2.2    86.8 34
 cradle Z6 height over its top (m)           1.909        2.2    86.8 34
 C16 entry to piles, 50 mm / least (%)       82.73        100    82.7 99
 net axial joint force (N)                    1021       1500    68.1 2
-C16 entry to placed bay, 50 mm / least (%)       67.6        100    67.6 12
+C16 entry to placed bay or drive, 50 mm / least (%)       67.6        100    67.6 12
 side-shift X6 (m)                          0.1627      0.245    66.4 53
 cradle X6 force (N)                          1873       3000    62.4 86
 cradle lowest, bottom / height (%)           59.6        100    59.6 34

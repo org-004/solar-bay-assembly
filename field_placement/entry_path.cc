@@ -66,7 +66,8 @@ EntryFigures DesignEntryFigures() {
   return f;
 }
 
-EntryPlan::EntryPlan(const EntryFigures& figures, double heading) : f_(figures), heading_(heading) {
+EntryPlan::EntryPlan(const EntryFigures& figures, double heading, int direction)
+    : f_(figures), heading_(heading), dir_(direction < 0 ? -1.0 : 1.0) {
   // 162's R2 at 90 deg/s: the peak steer at the lock, the ramps driven at the field speed.
   delta_p_ = f_.steering_lock;
   const double k = f_.steering_rate / f_.speed;  // rad of steer per m on a ramp
@@ -118,10 +119,10 @@ EntryPlan::EntryPlan(const EntryFigures& figures, double heading) : f_(figures),
   const double xe = x, ye = y;
   const double c = std::cos(heading_), sn = std::sin(heading_);
   for (size_t i = 0; i < s_.size(); ++i) {
-    const double x_row = x162[i] - xe, y_row = -(y162[i] - ye);
+    const double x_row = x162[i] - xe, y_row = -dir_ * (y162[i] - ye);  // task 418: mirrored when dir_ < 0
     x_.push_back(c * x_row + sn * y_row);  // the row's frame turned back by the heading error
     y_.push_back(-sn * x_row + c * y_row);
-    yaw_.push_back(-psi162[i]);
+    yaw_.push_back(-dir_ * psi162[i]);
   }
   // time_param: the field speed, the steering rate on the ramps, tip's
   // lateral acceleration; a limit holds over its whole interval; at rest at
@@ -173,20 +174,21 @@ EntryPose EntryPlan::PoseAt(double s) const {
   p.yaw = yaw_[a] + u * (yaw_[b] - yaw_[a]);
   // 162: dx = -sin(psi) ds, dy = cos(psi) ds; scene x = x, y = -y, yaw = -psi;
   // the positions turned back by the heading error.
-  p.dx = std::sin(p.yaw - heading_);
-  p.dy = -std::cos(p.yaw - heading_);
+  p.dx = dir_ * std::sin(p.yaw - heading_);
+  p.dy = -dir_ * std::cos(p.yaw - heading_);
   p.curvature = kappa_[a];
-  p.dyaw = -p.curvature;
+  p.dyaw = -dir_ * p.curvature;
   return p;
 }
 
 double EntryPlan::PathAtY(double y) const {
-  if (y >= y_.front()) return 0;
-  if (y <= y_.back()) return s_.back();
-  size_t lo = 0, hi = y_.size() - 1;  // y_ falls with the index
+  // Task 418: in the mirrored path's own sense (dir_ y falls with the index).
+  if (dir_ * y >= dir_ * y_.front()) return 0;
+  if (dir_ * y <= dir_ * y_.back()) return s_.back();
+  size_t lo = 0, hi = y_.size() - 1;
   while (hi - lo > 1) {
     const size_t mid = (lo + hi) / 2;
-    (y_[mid] > y ? lo : hi) = mid;
+    (dir_ * y_[mid] > dir_ * y ? lo : hi) = mid;
   }
   const double u = (y_[lo] - y) / (y_[lo] - y_[hi]);
   return s_[lo] + u * (s_[hi] - s_[lo]);

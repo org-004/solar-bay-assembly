@@ -43,7 +43,7 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
       std::fprintf(stderr, "placement_sweep: --bay 8 or 9\n");
       return -1;
     }
-    model->bay = modules == 8 ? EightModuleBay() : NineModuleBay();
+    model->bay = Leading(modules == 8 ? EightModuleBay() : NineModuleBay(), model->bay);
   } else if (a == "--tyre-zeta") {
     model->tyre_zeta = RealArg(v);
   } else if (a == "--pile-top") {
@@ -62,6 +62,32 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     model->row_support = v == "row";
   } else if (a == "--joint-k") {  // task 305: the row's joint, N m/rad; 0 rigid
     model->joint_k = RealArg(v);
+  } else if (a == "--grips") {  // task 418: lead (the 8's grips counted from its leading end) or plain (the envelope's)
+    if (v != "lead" && v != "plain") {
+      std::fprintf(stderr, "placement_sweep: --grips lead or plain\n");
+      return -1;
+    }
+    model->bay.grips_from_lead = v == "lead";
+  } else if (a == "--joint" || a == "--onto" || a == "--drive-side" || a == "--heading" || a == "--row-end") {
+    // Task 418 (placement_model.h): the joint's convention, the placed end, the drive's side, the heading, the row's end.
+    const bool ok = a == "--joint"        ? v == "neck" || v == "plain"
+                    : a == "--onto"       ? v == "bay" || v == "drive"
+                    : a == "--drive-side" ? v == "north" || v == "south"
+                    : a == "--heading"    ? v == "auto" || v == "toward" || v == "away"
+                                          : v == "yes" || v == "no";
+    if (!ok) {
+      std::fprintf(stderr, "placement_sweep: %s %s? (--help)\n", a.c_str(), v.c_str());
+      return -1;
+    }
+    if (a == "--joint") model->bay.neck_leads = v == "neck";
+    if (a == "--onto") model->on_drive = v == "drive";
+    if (a == "--drive-side") model->drive_side = v == "north" ? 1 : -1;
+    if (a == "--heading") model->heading = v == "toward" ? 1 : v == "away" ? -1 : 0;
+    if (a == "--row-end") model->row_end = v == "yes";
+  } else if (a == "--tta-roll") {  // task 418: the drive adapter's roll pinned, deg
+    model->tta_roll_deg = RealArg(v);
+  } else if (a == "--tta-k") {  // task 418: the drive post's bending along the row, N/m (0 rigid)
+    model->tta_along_k = RealArg(v);
   } else {
     return 0;
   }
@@ -80,6 +106,14 @@ const char* SweepUsage() {
          "    --support row|plain  the placed bay on the row (previous bay's pile 0.5 m back) or hinged at its plain end\n"
          "    --joint-k NM/RAD     the row's joint (0 rigid, the default; 5.79e4 the clearance's)\n"
          "    --tyre-k KN/M        tyres' vertical stiffness per wheel (300; design 150-500), --tyre-zeta Z\n"
+         "  the row built out from its drive (task 418, run 416):\n"
+         "    --joint plain|neck   the new bay's plain end over the placed neck (the default) or its neck into the placed plain end\n"
+         "    --grips plain|lead   the bay's grips counted from its plain end (the envelope's) or from its leading end\n"
+         "    --onto bay|drive     onto a placed bay's end (the default) or, the first bay, onto the drive's adapter\n"
+         "    --drive-side north|south  the drive's motor toward the entry's aisle (north) or away (south)\n"
+         "    --heading auto|toward|away  the entry toward the placed end or away (auto: away when the near overhang is the longer)\n"
+         "    --row-end yes|no     the row's last bay (no next pile beyond its own); --tta-roll DEG the adapter's roll pinned\n"
+         "    --tta-k N/M          the drive post's bending along the row (1.737e6, a W6x12; 0 rigid)\n"
          "  a sweep: --sweep N [--seed S] [--first K] [--threads T] [--each]; --mix --sweep N sweeps both types\n"
          "  the controller's, the sensors' and the latch's options: the header of placement_sweep.cc\n"
          "  e.g. placement_sweep --bay 9 --pile-top 1.21 --grade -15 --cross 5 --sweep 100\n";

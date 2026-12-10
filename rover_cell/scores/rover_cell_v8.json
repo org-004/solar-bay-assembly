@@ -376,11 +376,11 @@
     {
       "name": "mass_in_transit_kg",
       "figure": 6260.0,
-      "limit": 13608.0,
+      "limit": 10700.0,
       "unit": "kg",
       "holds": "<=",
       "pass": true,
-      "basis": "the owner's limit for one container, 30,000 lb"
+      "basis": "the owner's gate for one platform on its own truck, 10,700 kg (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
     },
     {
       "name": "motor_torque_ratio",

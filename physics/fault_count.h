@@ -152,6 +152,20 @@ struct Sensitivity {
   std::map<std::string, int> half, twice;  // By kind.
 };
 
+// How near the count came to each fault's limit (task 442): for each check,
+// the value with the least room left over every bay, module, step and arm,
+// faulted or not. Text only (FaultText): the record's bytes do not change.
+struct FaultMargin {
+  double value = 0.0, limit = 0.0;
+  double room = 1e300;  // In the value's unit; below 0 is a fault.
+  std::string unit, where;
+  int checks = 0;
+};
+using FaultMargins = std::map<std::string, FaultMargin>;
+// Keeps `room` for `check` when it is the least so far.
+void NoteMargin(FaultMargins* margins, const std::string& check, double value, double limit, double room,
+                const std::string& unit, const std::string& where);
+
 struct FaultCount {
   bool ok = false;
   std::string error;
@@ -175,6 +189,7 @@ struct FaultCount {
   std::vector<std::string> set_down_along;
   std::vector<Sensitivity> sensitivity;
   std::string command, tables_sha256;
+  FaultMargins margins;  // Of the count itself (not of the sensitivity's reruns).
 };
 
 // Loads a bay type: its layout and plan from LAYOUT_DIR/PLAN_DIR (or the
@@ -194,12 +209,13 @@ std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& ty
                                          const Draws& draws, const ModelPaths& paths,
                                          int threads);
 
-// The faults of one bay from its runs; with `largest`, its joint nearest to
-// closing along the tube replaces *largest when nearer, and with `across`
-// the same across the tube.
+// The faults of one bay from its runs.
+// With `margins`, each check's room is noted there too (NoteMargin); with
+// `largest`, its joint nearest to closing along the tube replaces *largest
+// when nearer, and with `across` the same across the tube (task 438).
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm,
-                             JointClosure* largest = nullptr,
+                             FaultMargins* margins = nullptr, JointClosure* largest = nullptr,
                              JointClosure* across = nullptr);
 
 // The whole count.
