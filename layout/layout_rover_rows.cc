@@ -87,7 +87,8 @@ CheckRow SecondRoverRow(const Layout& layout, double clearance_m) {
     t.plain_end_y = y;
     std::vector<std::pair<double, double>> out = {{y, y + length}};
     for (const Box& b : RoverBoxes(r, t, modules)) {
-      if (b.name == "rover_body") out.push_back({b.pos[1] - b.size[1] / 2.0, b.pos[1] + b.size[1] / 2.0});
+      // The body and its wheels, which stand beyond its ends (task 436).
+      if (b.name == "rover_body" || b.name.rfind("rover_wheel_", 0) == 0) out.push_back({b.pos[1] - b.size[1] / 2.0, b.pos[1] + b.size[1] / 2.0});
     }
     return out;
   };
@@ -114,7 +115,7 @@ CheckRow SecondRoverRow(const Layout& layout, double clearance_m) {
               Num("%.3f s", m.bay_out_s) + ") and the next tube coming in on the second rover " +
               "from the feeder along tube_in_path (" + Num("%.3f s", m.tube_in_s) +
               "), both from the bay out's start: least gap along the lane between the loads " +
-              "and the bodies " + Num("%.4f m", least) + " at " + Num("%.3f s", at_s) + " (" +
+              "and the bodies over their wheels " + Num("%.4f m", least) + " at " + Num("%.3f s", at_s) + " (" +
               r.rovers_basis + ")"};
 }
 

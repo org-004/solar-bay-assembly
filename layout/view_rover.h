@@ -2,7 +2,7 @@
 // (viewer/rover_look.h, task 432): the same drawing as the field's scene.
 //
 // The layout's model keeps its checked rover boxes (rover_body,
-// rover_mast_<k>, rover_saddle_<k>, rover_cheek_<k>_*; layout/layout_rover.h;
+// rover_mast_<k>, rover_saddle_<k>, rover_cheek_<k>_*, rover_wheel_*; layout/layout_rover.h;
 // geoms holder_<box> in the model)
 // untouched, so every check, row and figure stays what it is. In the viewer's
 // scene only, after each update, those boxes are not drawn and the look is
@@ -11,7 +11,8 @@
 // that the masts follow the tube's height through the plan. The track,
 // wheelbase, ground clearance and steer lock are the envelope's
 // (interfaces/rover_envelope.json, read from $ENVELOPE_PATH or that path
-// from the working directory); the wheel is the look's.
+// from the working directory); so is the wheel (tyre_outside_diameter,
+// tyre_section_width_max: the checked wheel boxes', task 436).
 #ifndef LAYOUT_VIEW_ROVER_H_
 #define LAYOUT_VIEW_ROVER_H_
 

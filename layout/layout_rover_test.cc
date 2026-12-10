@@ -85,7 +85,8 @@ TEST(RoverLane, ReadsTheLayout) {
   const Rover& r = *l.rover;
   // Every figure, each with a basis and a source; a provisional one names
   // run 088's proposal.
-  ASSERT_EQ(r.figures.size(), RoverFigureNames().size());
+  // The written figures, and the wheels read from the envelope (task 436).
+  ASSERT_EQ(r.figures.size(), RoverFigureNames().size() + BodyWheelFigures().size());
   for (const auto& [name, f] : r.figures) {
     EXPECT_FALSE(f.basis.empty()) << name;
     EXPECT_FALSE(f.source.empty()) << name;
@@ -106,7 +107,7 @@ TEST(RoverLane, ReadsTheLayout) {
   EXPECT_DOUBLE_EQ(l.holder.clamp_s, RoverValue(r, "align_s"));
   const std::vector<Box> boxes = RoverBoxes(r, l.tube);
   ASSERT_EQ(l.holder.boxes.size(), boxes.size());
-  EXPECT_EQ(boxes.size(), 9u);  // Body, and a mast, saddle, two cheeks a grip.
+  EXPECT_EQ(boxes.size(), 13u);  // Body, a mast, saddle, two cheeks a grip, four wheels.
   EXPECT_EQ(boxes[0].name, "rover_body");
   // The ways and the transfer are the rover's moves.
   std::vector<double> offsets;

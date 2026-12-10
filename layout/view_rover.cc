@@ -39,7 +39,8 @@ RoverPicture::RoverPicture(const mjModel& model) {
     } else if (StartsWith(name, "rover_cheek_") && name.size() > 4 &&
                name.compare(name.size() - 4, 4, "_pos") == 0) {
       masts[std::atoi(name.c_str() + 12)].cheek = g;
-    } else if (!StartsWith(name, "rover_mast_") && !StartsWith(name, "rover_cheek_")) {
+    } else if (!StartsWith(name, "rover_mast_") && !StartsWith(name, "rover_cheek_") &&
+               !StartsWith(name, "rover_wheel_")) {
       continue;
     }
     hidden_.push_back(g);
@@ -62,8 +63,9 @@ RoverPicture::RoverPicture(const mjModel& model) {
   dims_.track = env.value("track");
   dims_.wheelbase = env.value("wheelbase");
   dims_.steer_lock = env.value("steering_lock");
-  dims_.wheel_radius = rover_look::kWheelRadius;
-  dims_.wheel_half_width = rover_look::kWheelHalfWidth;
+  // The wheel the checker checks (rover_wheel_*, task 436): the envelope's tyre.
+  dims_.wheel_radius = env.value("tyre_outside_diameter") / 2.0;
+  dims_.wheel_half_width = env.value("tyre_section_width_max") / 2.0;
   // The saddles and the body are in one body (the holder): their Y apart.
   for (const Mast& m : masts_) {
     dims_.mast_y.push_back(model.geom_pos[3 * m.saddle + 1] - model.geom_pos[3 * body_ + 1]);

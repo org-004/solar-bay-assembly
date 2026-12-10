@@ -166,6 +166,17 @@ const std::vector<std::pair<std::string, std::string>>& PortalEnvelopeFigures();
 // from the working directory (a program's runfiles, a test's).
 std::string RoverEnvelopePath();
 
+// The body form's wheels (task 436): figures read from the rover's envelope,
+// never written in the layout, each {figure, envelope field}. RoverBoxes
+// draws a box at each corner from them: tyre_width_m across, tyre_diameter_m
+// along and high, centred wheelbase_m / 2 along from the body's centre and
+// wheel_track_m / 2 across, standing on the floor.
+const std::vector<std::pair<std::string, std::string>>& BodyWheelFigures();
+
+// The body form's envelope file: $ENVELOPE_PATH, else
+// interfaces/rover_envelope.json from the working directory.
+std::string BodyEnvelopePath();
+
 // Whether the rover is the portal.
 bool IsPortal(const Rover& rover);
 

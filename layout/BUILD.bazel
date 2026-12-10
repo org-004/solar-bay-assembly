@@ -36,7 +36,7 @@ MODELS_COMMON = ["//models:common.xml"]
 # (layout/layout_model.h). docs/layout.md explains the layouts.
 # The registry of versions travels with the layouts: which layout is chosen
 # is read there (layout/layout.h, ChosenLayout), not in a layout file.
-# A portal rover reads its figures from run 105's portal envelope, superseded
+# A body rover reads its wheels from the envelope (task 436); a portal rover reads its figures from run 105's portal envelope, superseded
 # by run 145 and kept for the portal cells (layout/layout_rover.h).
 #
 # The tests that never open the registry (each a test that names its layouts; traced
@@ -46,6 +46,7 @@ MODELS_COMMON = ["//models:common.xml"]
 # the registry fails on the missing file (ChosenLayout: "cannot open the file"): give
 # it LAYOUT_FILES.
 LAYOUT_ONLY_FILES = ["//rover_cell:layout_files"] + [
+    "//interfaces:rover_envelope.json",
     "//interfaces:rover_envelope_105_portal.json",
 ]
 
@@ -225,7 +226,7 @@ cc_test(
     name = "view_rover_test",
     size = "small",
     srcs = ["view_rover_test.cc"],
-    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope.json"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV | {"ENVELOPE_PATH": "$(rootpath //interfaces:rover_envelope.json)"},
     deps = [
         ":layout",
@@ -247,7 +248,7 @@ cc_binary(
         "view_line_motion.cc",
         "view_line_motion.h",
     ],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ["//interfaces:rover_envelope.json"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
@@ -542,6 +543,7 @@ cc_test(
     srcs = [
         "layout_portal_test.cc",
         "layout_rover_test.cc",
+        "layout_rover_wheels_test.cc",
         "layout_stage_rows_test.cc",
     ],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
@@ -642,7 +644,7 @@ cc_test(
     name = "envelope_bays_test",
     size = "small",
     srcs = ["envelope_bays_test.cc"],
-    data = LAYOUT_ONLY_FILES + ["//interfaces:rover_envelope.json"],
+    data = LAYOUT_ONLY_FILES,
     env = {
         "LAYOUT_DIR": "rover_cell/layouts",
         "ENVELOPE_PATH": "$(rootpath //interfaces:rover_envelope.json)",
@@ -1206,7 +1208,10 @@ exports_files(
     ],
     layout = "//rover_cell:layouts/%s.json" % n,
     layout_name = n,
-    models = LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope_105_portal.json"],
+    models = LAYOUT_MODEL_FILES + [
+        "//interfaces:rover_envelope.json",
+        "//interfaces:rover_envelope_105_portal.json",
+    ],
     tags = WEEKLY_TAGS if n in WEEKLY_ONE_POSTURE_LAYOUTS else [],
     tool = ":check_layout",
     ur10e = UR10E,

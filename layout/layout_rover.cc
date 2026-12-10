@@ -80,6 +80,20 @@ std::string RoverEnvelopePath() {
                                             : "interfaces/rover_envelope_105_portal.json";
 }
 
+const std::vector<std::pair<std::string, std::string>>& BodyWheelFigures() {
+  static const std::vector<std::pair<std::string, std::string>> figures = {
+      {"wheelbase_m", "wheelbase"},
+      {"wheel_track_m", "track"},
+      {"tyre_diameter_m", "tyre_outside_diameter"},
+      {"tyre_width_m", "tyre_section_width_max"}};
+  return figures;
+}
+
+std::string BodyEnvelopePath() {
+  const char* path = std::getenv("ENVELOPE_PATH");
+  return path != nullptr && path[0] != '\0' ? path : "interfaces/rover_envelope.json";
+}
+
 bool IsPortal(const Rover& rover) { return rover.form == "portal"; }
 
 bool HeadingChecked(const Layout& layout) {
@@ -275,7 +289,8 @@ std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube,
   }
   const double x = tube.axis_x;
   std::vector<Box> out;
-  out.push_back({"rover_body", {w, length, h}, {x, (lo + hi) / 2.0, h / 2.0}});
+  const double cy = (lo + hi) / 2.0;
+  out.push_back({"rover_body", {w, length, h}, {x, cy, h / 2.0}});
   for (int k : rover.grips) {
     if (k < 0 || k >= static_cast<int>(holds.size())) continue;
     const std::string n = std::to_string(k);
@@ -296,6 +311,20 @@ std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube,
       out.push_back({"rover_cheek_" + n + (side < 0 ? "_neg" : "_pos"),
                      {kRoverCheekWidth, rover.grip_length_m, kRoverCheekHeight},
                      {x + side * cx, y, saddle_top + kRoverCheekHeight / 2.0}});
+    }
+  }
+  // The four wheels at the corners, from the envelope (task 436): the tyre
+  // stands beyond the body's ends and above its top.
+  const double base = RoverValue(rover, "wheelbase_m");
+  const double track = RoverValue(rover, "wheel_track_m");
+  const double d = RoverValue(rover, "tyre_diameter_m");
+  const double tw = RoverValue(rover, "tyre_width_m");
+  for (double along : {-1.0, 1.0}) {
+    for (double across : {-1.0, 1.0}) {
+      out.push_back({std::string("rover_wheel_") + (along < 0 ? "ylo" : "yhi") +
+                         (across < 0 ? "_neg" : "_pos"),
+                     {tw, d, d},
+                     {x + across * track / 2.0, cy + along * base / 2.0, d / 2.0}});
     }
   }
   return out;
