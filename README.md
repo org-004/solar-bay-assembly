@@ -14,7 +14,7 @@ working system builds on a whole site.
 
 | Part | Measure | Now | Of |
 |---|---|---|---|
-| The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.03 s** | v58, `rover_cell_line_p` |
+| The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **15.90 s** | v58, `rover_cell_line_p` |
 | Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.790 s** | baseline at `7bfe127` |
 | The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **1,217** | site model at `7113ba9` |
 | On the road | Trucks that carry one working system, no crane | **3** | v58 at `85e7b51` |
