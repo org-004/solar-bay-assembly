@@ -193,6 +193,7 @@
 #include "layout/layout_bays.h"
 #include "layout/layout_plan_data.h"
 #include "layout/layout_player.h"
+#include "layout/layout_rounding.h"
 #include "layout/layout_scene.h"
 
 namespace cell::layout {
@@ -263,7 +264,8 @@ struct PlanOptions {
 // that the segments of every arm cover the time without a gap and in the
 // order of the bay's steps, that every move starts and ends at the poses the
 // steps give, that every edge of every move is free by R16's test at the
-// plan's edge resolution, that every timing is what its figures give, that
+// plan's edge resolution (and, of a move with a rounding of its own, the
+// rounded path: layout/layout_rounding.h), that every timing is what its figures give, that
 // the order of R21 holds and that the clearances of R22 hold at every
 // sample.
 VerifyReport VerifyPlan(const Layout& layout, const ModelPaths& paths,

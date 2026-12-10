@@ -53,7 +53,7 @@ Layout ReadOnPlatforms(const Json& j) {
            {"name", "title", "summary", "small_arms_stand", "base",
             "two_flat_racks", "margins", "ports", "approaches", "tube", "holder",
             "arms", "pallets", "stocks", "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
-           {"order", "staging", "retreat_legs", "approach_legs", "path_tries",
+           {"order", "staging", "retreat_legs", "approach_legs", "path_tries", "move_rounding",
             "swage_after_pins", "borrowed_last", "sample_s", "stowed_apart",
             "modules_while_bolting", "bay_modules", "first_rail_early", "ways_when_clear",
             "line"});
@@ -199,6 +199,12 @@ Layout ReadOnPlatforms(const Json& j) {
       throw LayoutError("path_tries", "is not an integer from 2 to " + std::to_string(kMaxPathTries));
     }
     l.path_tries = v;
+  }
+  if (j.contains("move_rounding")) {  // layout/layout.h
+    l.move_rounding = Number(j.at("move_rounding"), "move_rounding");
+    if (!(l.move_rounding > 0.002 && l.move_rounding <= kMaxMoveRounding)) {
+      throw LayoutError("move_rounding", "is not above 0.002 and at most " + std::to_string(kMaxMoveRounding));
+    }
   }
   if (j.contains("sample_s")) {  // layout/layout.h
     const double sample = Number(j.at("sample_s"), "sample_s");

@@ -231,12 +231,18 @@ std::string LegToppFault(const Segment& segment, double length_m, bool retreat, 
 
 std::optional<Trajectory> SegmentTrajectory(const Segment& segment, const ArmMotion& motion,
                                             const PlanFigures& f) {
-  std::optional<Trajectory> t = TrajectoryOf(segment.path, SegmentMotion(motion, segment), f);
+  std::optional<Trajectory> t =
+      segment.rounding > 0.0
+          ? TrajectoryOf(segment.path, SegmentMotion(motion, segment), RoundedFigures(f, segment.rounding))
+          : TrajectoryOf(segment.path, SegmentMotion(motion, segment), f);
   if (!t || segment.path_speed.empty()) return t;
   return t->WithPathSpeed(t->Knots(kToppLineStep, kToppBlendIntervals, nullptr), segment.path_speed);
 }
 
 double SegmentMoveDuration(const Segment& segment, const ArmMotion& motion, const PlanFigures& f) {
+  if (segment.path_speed.empty() && segment.rounding > 0.0) {
+    return MoveDuration(segment.path, SegmentMotion(motion, segment), RoundedFigures(f, segment.rounding));
+  }
   if (segment.path_speed.empty()) return MoveDuration(segment.path, SegmentMotion(motion, segment), f);
   const std::optional<Trajectory> t = SegmentTrajectory(segment, motion, f);
   return t ? t->duration() : -1.0;

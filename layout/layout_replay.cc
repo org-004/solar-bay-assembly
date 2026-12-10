@@ -507,8 +507,7 @@ class Verifier {
     const IsFree is_free = [&](const Eigen::VectorXd& v) {
       return world.Free(d, ToConfig(v));
     };
-    ++queries;
-    if (!is_free(ToVector(s.path.front()))) {
+    if (++queries; !is_free(ToVector(s.path.front()))) {
       const Nearest n = world.Least(d, s.path.front(), kSceneFar);
       Fault(where + Fmt(": its first waypoint is not free: %s at %.4f m", sc.PairText(n).c_str(),
                         n.distance));
@@ -524,6 +523,7 @@ class Verifier {
         break;
       }
     }
+    if (const std::string e = RoundingFault(s, motion, f_, run_.layouts[bay]->move_rounding, is_free, &queries); !e.empty()) Fault(where + ": " + e);
     r_->queries += queries;
   }
 

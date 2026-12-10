@@ -48,7 +48,7 @@
 <text x="573.50" y="260" text-anchor="middle" fill="#444444">v55</text>
 <text x="590.50" y="260" text-anchor="middle" fill="#444444">v56</text>
 <text x="607.50" y="260" text-anchor="middle" fill="#444444">v57</text>
-<polyline fill="none" stroke="#1f5fa8" stroke-width="1.5" points="97.50,114.48 114.50,132.67 131.50,136.66 148.50,133.20 165.50,130.07 199.50,140.62 216.50,147.87 233.50,152.77 301.50,153.66 318.50,150.34 335.50,161.10 352.50,165.84 369.50,168.11 386.50,169.29 403.50,169.75 420.50,174.15 437.50,212.51 454.50,216.70 471.50,216.59 488.50,217.99 505.50,216.77 522.50,216.77 539.50,213.33 556.50,214.07 573.50,214.08 590.50,214.38 607.50,215.91"/>
+<polyline fill="none" stroke="#1f5fa8" stroke-width="1.5" points="97.50,114.48 114.50,132.67 131.50,136.66 148.50,133.20 165.50,130.07 199.50,140.62 216.50,147.87 233.50,152.77 301.50,153.66 318.50,150.34 335.50,161.10 352.50,165.84 369.50,168.11 386.50,169.29 403.50,169.75 420.50,174.15 437.50,212.51 454.50,216.70 471.50,216.59 488.50,217.99 505.50,216.77 522.50,216.77 539.50,213.33 556.50,214.07 573.50,214.08 590.50,214.38"/>
 <circle cx="80.50" cy="113.78" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
 <text x="80.50" y="103.78" text-anchor="middle" fill="#222222">651.09</text>
 <circle cx="97.50" cy="114.48" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
@@ -111,8 +111,8 @@
 <text x="573.50" y="204.08" text-anchor="middle" fill="#222222">149.62</text>
 <circle cx="590.50" cy="214.38" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
 <text x="590.50" y="204.38" text-anchor="middle" fill="#222222">148.10</text>
-<circle cx="607.50" cy="215.91" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="607.50" y="205.91" text-anchor="middle" fill="#222222">140.44</text>
+<circle cx="607.50" cy="221.17" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
+<text x="607.50" y="211.17" text-anchor="middle" fill="#222222">114.14</text>
 <circle cx="72" cy="284" r="4" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
 <text x="82" y="288" fill="#444444">planned</text>
 <rect x="158" y="280" width="8" height="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>

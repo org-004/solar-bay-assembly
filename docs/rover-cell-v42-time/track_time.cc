@@ -70,18 +70,18 @@ int main(int argc, char** argv) {
         std::vector<double> ps;
         double t_re = -1, t_na = -1, t_fr = -1;
         std::string why;
-        if (!ToppTime(*dyn, s.path, s.tool, s.held, motion, plan->figures, arm.move_time_optimal,
+        if (!ToppTime(*dyn, s.path, s.tool, s.held, motion, RoundedFigures(plan->figures, s.rounding), arm.move_time_optimal,
                       &ps, &t_re, &why)) { std::fprintf(stderr, "%s %d: %s\n", arm.name.c_str(), s.step, why.c_str()); ++faults; }
         // A lifted timing that fails (one move of 791 on v42: "rest is not controllable") is
         // counted as the plan's own time: that move's track term is 0, said on stderr.
-        if (!ToppTime(*dyn, s.path, s.tool, s.held, noacc, plan->figures, arm.move_time_optimal,
+        if (!ToppTime(*dyn, s.path, s.tool, s.held, noacc, RoundedFigures(plan->figures, s.rounding), arm.move_time_optimal,
                       &ps, &t_na, &why)) {
           std::fprintf(stderr, "%s %d, track lifted: %s; its track term counted 0\n", arm.name.c_str(), s.step, why.c_str());
           t_na = s.planned_s;
         }
         // The track's servo force lifted too (an analysis tool: the object is not const).
         const_cast<std::array<double, 7>&>(dyn->limits())[6] = 1e9;
-        if (!ToppTime(*dyn, s.path, s.tool, s.held, free, plan->figures, arm.move_time_optimal,
+        if (!ToppTime(*dyn, s.path, s.tool, s.held, free, RoundedFigures(plan->figures, s.rounding), arm.move_time_optimal,
                       &ps, &t_fr, &why)) {
           std::fprintf(stderr, "%s %d, every track limit lifted: %s; its track term counted 0\n", arm.name.c_str(), s.step, why.c_str());
           t_fr = s.planned_s;

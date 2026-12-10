@@ -174,7 +174,7 @@ int main(int argc, char** argv) {
           ++faults;
           continue;
         }
-        const double fs = MoveDuration(s.path, full, plan->figures);
+        const double fs = MoveDuration(s.path, full, RoundedFigures(plan->figures, s.rounding));
         full_s += fs;
         Widen(&worst_full, f);
         if (f.Worst() > 1.0) {
@@ -187,7 +187,7 @@ int main(int argc, char** argv) {
           TorqueDemand l;
           if (dynamics->LargestScale(s.path, s.tool, s.held, full, plan->figures, limit, &scale,
                                      &l, &error)) {
-            const double ls = MoveDuration(s.path, ScaledMotion(full, scale), plan->figures);
+            const double ls = MoveDuration(s.path, ScaledMotion(full, scale), RoundedFigures(plan->figures, s.rounding));
             limit_s += ls;
             char buf[64];
             std::snprintf(buf, sizeof(buf), " %5.2f %7.3f", scale, ls);
