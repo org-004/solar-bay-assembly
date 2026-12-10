@@ -45,7 +45,8 @@ PAIRS = [("rover_cell_v8", "rover_cell_v8_m8"), ("rover_cell_v8_ta", "rover_cell
          ("rover_cell_line_n", "rover_cell_line_n_m8"),
          ("rover_cell_line_o", "rover_cell_line_o_m8"),
          ("rover_cell_line_p", "rover_cell_line_p_m8"),
-         ("rover_cell_line_q", "rover_cell_line_q_m8")]
+         ("rover_cell_line_q", "rover_cell_line_q_m8"),
+         ("rover_cell_line_q_saxm", "rover_cell_line_q_saxm_m8")]
 LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 # Task 464: the registry's sources (task 452, one file a version), which a branch edits and versions.json

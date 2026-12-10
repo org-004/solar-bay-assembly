@@ -87,6 +87,8 @@ cc_library(
         "physics_run.cc",
         "physics_wind.cc",
         "physics_run_impl.h",
+        "grip_limit.h",
+        "grip_limit.cc",
         "physics_text.cc",
     ],
     hdrs = [
@@ -196,6 +198,18 @@ cc_binary(
 )
 
 # The tables read and drawn as fault_table.h says (seconds, no physics).
+# The cups' exact friction limit (task 471, physics/grip_limit.h).
+cc_test(
+    name = "grip_limit_test",
+    size = "small",
+    srcs = [
+        "grip_limit.cc",
+        "grip_limit.h",
+        "grip_limit_test.cc",
+    ],
+    deps = ["@googletest//:gtest_main"],
+)
+
 cc_test(
     name = "fault_table_test",
     srcs = ["fault_table_test.cc"],
