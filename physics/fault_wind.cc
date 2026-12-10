@@ -45,6 +45,8 @@ void WindAndCups(const Draws& draws, int bay, const std::string& op, PhysicsOpti
   const double pitch_long = CaptureOr(tables, "cup_pitch_long", 0.0);
   const double pitch_short = CaptureOr(tables, "cup_pitch_short", 0.0);
   o->cup_force_n = CaptureOr(tables, "cup_force", 0.0);
+  o->grip_window_s = CaptureOr(tables, "grip_window", o->grip_window_s);
+  o->grip_support = static_cast<int>(std::lround(CaptureOr(tables, "grip_support", 1.0)));
   for (int i = 0; i < along; ++i) {
     for (int j = 0; j < across; ++j) {
       o->cups.push_back({(i - 0.5 * (along - 1)) * pitch_long, (j - 0.5 * (across - 1)) * pitch_short});

@@ -169,6 +169,14 @@ struct PhysicsOptions {
   std::vector<std::array<double, 2>> cups;
   double cup_force_n = 0.0;  // Each cup's holding force at the vacuum.
   double grip_window_s = 0.02;  // The loads are averaged over this (the cups' bellows).
+  // Task 471: the friction the cups need is the exact limit of a rigid plate
+  // on its cups (physics/grip_limit.h), each cup holding its force less its
+  // own pull. grip_support 1: the cups alone. 2: hooks under the module's long-side
+  // frame flange (two a side, clear of the rails) carry the force across the
+  // long side and the twist while the module is carried or waits (segments
+  // "move" and "wait"); they are open on the take, its retreat and the set's
+  // approach and work, where the cups hold alone.
+  int grip_support = 1;
 };
 
 // Held while a physics model is loaded: runs on several threads load one at

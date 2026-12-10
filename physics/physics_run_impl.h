@@ -374,6 +374,7 @@ struct PhysicsRun::Impl {
   struct GripLoad {
     int body = -1, weld = -1;
     long window = 1;
+    long ticks = 0;  // Ticks held in free air (task 471: the limit every 4th).
     std::deque<Eigen::Matrix<double, 6, 1>> recent;
     Eigen::Matrix<double, 6, 1> sum = Eigen::Matrix<double, 6, 1>::Zero();
     PhysicsTake::Grip figures;

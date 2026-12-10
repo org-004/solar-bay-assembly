@@ -813,10 +813,19 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.fixed = options.fixed;
   out.command = options.command;
   std::string error;
-  const std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
+  std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
   if (!tables) {
     out.error = error;
     return out;
+  }
+  for (const auto& [id, v] : options.captures) {
+    auto it = std::find_if(tables->captures.begin(), tables->captures.end(),
+                           [&](const CaptureRow& c) { return c.id == id; });
+    if (it == tables->captures.end()) {
+      out.error = "--capture " + id + ": not a capture of " + options.tables_dir + "/captures.csv";
+      return out;
+    }
+    it->value = v;
   }
   out.tables_sha256 = tables->sha256;
   std::map<std::string, double> named = options.scale;

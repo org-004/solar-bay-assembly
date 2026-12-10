@@ -96,6 +96,9 @@ struct FaultCountOptions {
   std::vector<std::string> sensitivity_rows;
   // A row's draw fixed to this value, in its unit (task 419: a case, not a count).
   std::map<std::string, double> fixed;
+  // A capture of captures.csv set to this value (task 471: a way of holding
+  // the module compared, not a count); an id not in the table is an error.
+  std::map<std::string, double> captures;
   // Each bay's runs in physics serve this many bays of outcome draws (bays
   // b, b + B, b + 2B, ... of B run): the cheap way to many modules, sound
   // only as far as the rows entering physics move the count little.
