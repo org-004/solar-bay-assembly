@@ -167,6 +167,20 @@ struct PhysicsOptions {
   std::vector<std::array<double, 2>> cups;
   double cup_force_n = 0.0;  // Each cup's holding force at the vacuum.
   double grip_window_s = 0.02;  // The loads are averaged over this (the cups' bellows).
+  // A rail set's rail as the station holds it against its tube's hole (task
+  // 428, physics/rail_hold.h): at its release, turned by rail_round (rad)
+  // about the tube's axis (+ carries its top towards the rail's designed +x)
+  // and shifted by rail_along_m along it, from its designed place; held so
+  // in the gripper from the grip (the arm's change of posture is left out,
+  // as for every look's correction). Zero changes nothing.
+  double rail_round = 0.0;
+  double rail_along_m = 0.0;
+  // A rail set's rail held where the gripper lets it go, by its strap,
+  // tightened while the arm held it (a line's rails_held, task 428): it does
+  // not settle on the tube, which physics has as a ring of boxes with no tab
+  // in a hole and no strap (a free rail rocks 0.1-0.3 deg on it). False, the
+  // default: let go free, as run_physics records it.
+  bool strap_holds_rail = false;
 };
 
 // Held while a physics model is loaded: runs on several threads load one at

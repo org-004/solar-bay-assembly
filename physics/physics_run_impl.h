@@ -46,6 +46,8 @@ Frame BodyFrame(const mjData& d, int body);
 // Puts free body `body` at body `at`'s pose and welds it to `tool` there,
 // with the anchor at site `tip`, as arm/suction.cc binds its weld.
 void PlaceAndWeld(mjModel* m, mjData* d, int body, int at, int tool, int tip, int weld);
+// The weld of PlaceAndWeld, `body` held to `tool` where it is now.
+void WeldWhereItIs(mjModel* m, mjData* d, int body, int tool, int tip, int weld);
 inline double Clamp(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
 // Widens `into` by f: the larger errors and torques, the smaller clearance.
 void Widen(PhysicsFigures* into, const PhysicsFigures& f);
@@ -183,6 +185,11 @@ struct PhysicsRun::Impl {
   // Turns the module on its pallet and the arm's base by the options'
   // disturbance (physics/physics_run.h); "" or why not.
   std::string Disturb();
+  // With options.rail_round or rail_along_m (task 428): the rail just welded
+  // to the gripper turned in its grip so that at the release it is turned
+  // about the tube's axis and shifted along it by them (the station's hold
+  // against its hole, physics/rail_hold.h); the arm keeps the plan's angles.
+  void TurnHeldRail();
   void Fail(const std::string& why) {
     if (!failed) result.error = why;
     failed = true;
