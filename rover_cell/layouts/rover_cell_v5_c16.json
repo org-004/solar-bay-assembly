@@ -1,6 +1,6 @@
 {
   "name": "rover_cell_v5_c16",
-  "title": "rover_cell_v5 under C16 (run 149): 50 mm between any two objects, 15 mm only in a working zone; checks clean, does not plan",
+  "title": "rover_cell_v5 under C16 (run 149; AC2 probe of task 450): 50 mm between any two objects, 15 mm only in a working zone; checks clean, does not plan",
   "summary": "rover_cell_v5 (run 154) under the owner's clearance rule C16 (2026-12-03, run 149): margins.clearance_m 0.050 between any two objects and margins.work_clearance_m 0.015 only in a working zone (a tool and its held part against a still workpiece and the parts directly beside it, on the approach leg, at work and on the retreat leg; layout/layout_parts.h, Margins). Five things moved, each for the rows it fixes (margins.reason); everything else, with v5's torque, overlap and wrist fixes (speed_scale 0.80 and 0.75, the pin arms' wait at [90,-20,160,0,+-90,0], wrist_turn_deg 90), is v5's. It passes every row of check_layout (1,031) but does not plan: at the end of stage 1 pin_arm_a cannot go back from swage 1/0 (joint 1 at -130 deg, joint 3 at -61 deg) to its wait pose (90, 160 deg) under modules 0 to 2 at clearance_m + plan_pad_m (0.053 m): not found in 2,560,000 iterations, nor at 0.038 m in 160,000; v5 found it at 0.018 m. Its approach pose of locate 8/0 also stands 0.0507 m from the pin lane (pin_arm_b's link 3), which checks at 0.050 m but is under the 0.053 m a move's end needs (run 149). Not registered.",
   "small_arms_stand": "below",
   "base": "rover_lane",
