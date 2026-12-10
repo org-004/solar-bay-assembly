@@ -6,8 +6,8 @@
 # re-records docs/img/bay_placement_3d.gif and its record,
 # field_placement/recording.json, at the commit checked out (HEAD; the
 # simulation's sources must be committed: a dirty field_placement/ or
-# interfaces/ is refused), then rewrites the README's generated block
-# (tools/evolution/pages.py write). TASK is the task recording it.
+# interfaces/ is refused); the README's generated block is the publish job's after the branch lands
+# (task 450). TASK is the task recording it.
 #
 # 1. bazel run //field_placement:placement_sweep -- --baseline --poses P
 #    (its output is printed and kept as $V/placement_baseline.txt; the record's
@@ -15,7 +15,7 @@
 # 2. bazel run //field_placement:placement_render: 1440x900 frames of P, 10
 #    a second of simulated time, the entry replayed before the hand-over;
 # 3. tools/video/gif.sh to 720 px at 10 fps (real time), 64 colours; refused
-#    over 2,500,000 bytes; 4. the record; 5. pages.py write.
+#    over 2,500,000 bytes; 4. the record (the README's section: the publish job, task 450).
 #
 # V is the directory for the raw frames (default $HOME/video; never a
 # memory-backed /tmp). REC_DISPLAY is the X display (default :7); an Xvfb is
@@ -104,6 +104,5 @@ record = {
 with open(path, "w", encoding="utf-8", newline="\n") as f:
     f.write(json.dumps(record, indent=2) + "\n")
 PY
-python3 -B tools/evolution/pages.py write
 echo "placement_record: $gif ($bytes bytes) and field_placement/recording.json at $commit:" \
   "$total s hand-over to release, $with_entry s with the entry"
