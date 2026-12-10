@@ -199,6 +199,17 @@ struct Tool {
   double pair_pitch_m = 0.0;
   double pair_open_m = 0.0;
   std::string pair_note;
+  // Optional "cups" (task 484): a suction gripper's own cups, a grid of
+  // along x across cups at the given pitches about the working point, each
+  // holding force_n at its vacuum. The fault count's grip (physics/fault_wind.cc)
+  // reads them in place of captures.csv's cup rows. along 0: none given.
+  int cups_along = 0;
+  int cups_across = 0;
+  double cup_pitch_along_m = 0.0;
+  double cup_pitch_across_m = 0.0;
+  double cup_force_n = 0.0;
+  double cup_mass_kg = 0.0;
+  std::string cup_part, cup_basis, cup_source;
   std::string basis, source;
 };
 

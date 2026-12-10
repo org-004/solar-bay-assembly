@@ -12,6 +12,7 @@ rail_gripper,cell,rail gripper,,each,8000,20000,USD,ours,designed here; no maker
 two_module_gripper,cell,two-module vacuum gripper,,each,25000,60000,USD,ours,"run 326's two-module gripper (90 kg), designed here; no maker",,2026-12-09,
 module_gripper,cell,module vacuum gripper,,each,15000,40000,USD,ours,designed here; vacuum frame for one module,,2026-12-09,
 ecbpi,cell,Schmalz ECBPi,,each,800,1800,USD,ours,Schmalz price not found,,2026-12-09,
+saxm_cup,cell,Schmalz SAXM 100,,each,30,120,USD,ours,"Schmalz price not found (ours: a 100 mm bell cup with its fitting)",https://www.schmalz.com/en/10.01.19.00009,2026-12-10,"16 a module gripper on line Q with SAXM cups (task 484)"
 rivet_gun,cell,rivet gun GAV HF,,each,10000,25000,USD,ours,Gesipa GAV brochure 2023: price on request,https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,2026-12-09,
 gav_supply,cell,GAV HF supply unit,,each,40000,90000,USD,ours,"Gesipa GAV brochure 2023: 'Beratung, Preis und Lieferzeit auf Anfrage'; only a used 2002 GAV 7000 at EUR 3,500 is listed",https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,2026-12-09,
 hoses,cell,hose package,,each,1000,3000,USD,ours,feed and hydraulic hoses,,2026-12-09,

@@ -31,7 +31,7 @@ def main():
     # Task 478: the start years are written on main by the publish job (site_figures.py --run start); a tree
     # without their output (a branch that adds them) shows no start-years block, any other block missing fails.
     optional = (set() if got["start"] else {"start years", "start years prose"}) | (
-        set() if got["us start"] else {"us start years"})
+        set() if got["us start"] else {"us start years"}) | (set() if got["land"] else {"land"})   # task 482: land
     check(set(bs) == {n for n, _ in site_figures.BLOCKS} - optional, "every block has its output: %s" % sorted(bs))
     st = got["start"]
     check(st is None or (len(st.get("fingerprint", "")) == 16 and bool(st.get("commit")) and len(st["months"]) == 12
@@ -43,6 +43,12 @@ def main():
     check(us is None or (len(us.get("fingerprint", "")) == 16 and bool(us.get("commit")) and len(us["months"]) == 12
                          and us.get("label") and os.path.exists(os.path.join(root, site_figures.US_START_SVG))),
           "the US case's start years carry their commit, fingerprint, label and figure (task 478, R4)")
+    ld = got["land"]
+    check(ld is None or (len(ld.get("fingerprint", "")) == 16 and bool(ld.get("commit"))
+                         and ld.get("command") == "python3 site/site_land.py"
+                         and ld["bomen"].get("drawing") and ld["reference"]["extra_m2"] > 0),
+          "the land carries its commit, fingerprint and Bomen's drawing (task 482; site_figures.py --check ties it to "
+          "the tree)")
     for name, text in bs.items():
         check(readme.count(text) == 1, "site/README.md's block '%s' is its committed output's (else: site_figures.py --write)"
               % name)

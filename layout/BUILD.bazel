@@ -2146,8 +2146,9 @@ cc_test(
     name = "cell_mass_test",
     size = "small",
     srcs = ["cell_mass_test.cc"],
-    data = SCORE_FILES,
+    data = SCORE_FILES + LAYOUT_ONLY_FILES,
     deps = [
+        ":layout",
         ":scorecard",
         "@googletest//:gtest_main",
     ],

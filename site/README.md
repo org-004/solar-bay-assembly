@@ -49,6 +49,7 @@ cell's reset cases, "Stops and uptime"; `--losses`: the mud days, the breaks and
 | `sites/fifth_standard.json` | The US case's site file (task 472), never the reference: a site laid out like Fifth Standard Solar (California), rebuilt like Bomen, worked by daylight within its permit; its soil (NRCS SSURGO) for the mud. `sites/fifth_standard.weather.md`: its weather (B3) and mud (B5) tables. Below, "A US case". |
 | `site_case.py` | A second site's case with its mud and the mud's edges, each window (task 472: the US case's table). |
 | `site_start_years.py` | The days to build the site from the 1st of each month in each weather year 2015-2023, their median, shortest and longest, and the figure of them (task 478; `--site` for the US case; `site_figures.py --run start us-start`, the publish job on `main`). |
+| `site_land.py` | The reference's land (fence, row land, corridors, roads) against Bomen as built, from Bomen's committed figures (`docs/site-layout/bomen_as_built.json`, task 479's measure of its Work As Executed drawing); task 482, `site_figures.py --run land`, the publish job on `main`. |
 | `site_windows.py` | One site's working windows side by side, the same system in each (task 380: Benban day against night). |
 | `sites_test.py` | `//site:sites_test`: a second site file is whole (every value with its basis, its label) and its windows' hours are its weather table's (task 380). |
 | `weather/era5_site.sh`, `weather/era5_site.py` | A second site's weather from ERA5 alone, at the reference's limits, for each window of its site file (task 380). |
@@ -86,9 +87,16 @@ each value with its basis and source: `reference_site.json`.
 | Size | 120.6 MWdc: 194,480 modules, 22,880 bays, 2,288 rows | published size; derived count |
 | A row | 85 modules, bays 9, 8, 9, 8 ... (the owner's mix), 99.54 m | ours (published NX rows 78-89 modules) |
 | Row pitch | 6.077 m (2.382 / 0.392); aisle 3.695 m | derived from the published GCR |
-| Blocks | 44 (one an inverter station), 52 rows each, 4 columns x 11 bands, 1.29 x 1.34 km | derived count; ours shape |
-| Tracks | east-west corridors 20 m (two one-way lanes 14 m apart, the cell's pad between); north-south roads 6 m (two lanes) | ours, from the published 4 m tracks |
+| Blocks | 44 (one an inverter station), 52 rows each, 4 columns x 11 bands (their size and land: "Land", below) | derived count; ours shape |
+| Tracks | east-west corridors each as wide as what it serves needs (task 479, the reference's since task 482): the cell's corridor (the sixth from the south, where it stands) 20 m for its pad and door; the nine between two bands that turn laden rovers into one band each 15.5 m (two one-way lanes, each 3 m in from the row ends, and a laden turn into an aisle); the two outer ones, which no route uses, none (the fence's 10 m beyond the row ends). Each width with its basis: `corridor_widths_m` in `reference_site.json`. North-south roads 6 m (two lanes) | derived (task 479's turn and door geometry), from the published 4 m tracks |
 | Laydown | outside the south-west corner | ours |
+
+**Land** (task 482), below. The layout is the never-moved cell's: a rule that moves the cell (compared in "The
+cell's move"; the reference never moves it) stands it in every second corridor, so under such a rule those are
+widened to the cell's corridor's width (`site_model.site_for`), the land that rule would need.
+
+<!-- site_figures.py --write: begin land (from docs/site-figures/; do not edit) -->
+<!-- site_figures.py --write: end land -->
 
 ## The model
 
@@ -602,7 +610,7 @@ the site stands still). Positions in metres, x east, y north, origin the south-w
 
 | `type` | Fields |
 |---|---|
-| `header` (first) | `format` "site-record 1", `rule`, `rows_per_zone`, `move_in_stop`, `move_h` (hours a move), `zone_sizes` (each strip's zone widths in building order when the cuts are timed; null otherwise), `params` (every operation value, `work_starts_h` among them), `version` (the cell), `inputs` (files read), `commit` (the tree's, 7 characters; "+changes" when the model or an input differs from it; "unknown" outside git), `case` (the params that differ from the reference case; `{}` for it), `site` (`name`, `module_w`, `latitude_deg`, `start_date`), `clock`, `cell`, `placing`, `rover` (the values read), `time`, `geometry`: `width_m`, `height_m`, `pitch_m`, `row_length_m`, `module_m`, `row_bays`, `bay_offsets_m` (bay centres from a row's south end), `bay_length_m`, `blocks` (`columns`, `bands`, `rows_each`, `x0`, `y0`), `corridors_y`, `corridor_width_m`, `lane_offset_m`, `roads_x`, `road_width_m`, `cell_pad_m`, `laydown` |
+| `header` (first) | `format` "site-record 1", `rule`, `rows_per_zone`, `move_in_stop`, `move_h` (hours a move), `zone_sizes` (each strip's zone widths in building order when the cuts are timed; null otherwise), `params` (every operation value, `work_starts_h` among them), `version` (the cell), `inputs` (files read), `commit` (the tree's, 7 characters; "+changes" when the model or an input differs from it; "unknown" outside git), `case` (the params that differ from the reference case; `{}` for it), `site` (`name`, `module_w`, `latitude_deg`, `start_date`), `clock`, `cell`, `placing`, `rover` (the values read), `time`, `geometry`: `width_m`, `height_m`, `pitch_m`, `row_length_m`, `module_m`, `row_bays`, `bay_offsets_m` (bay centres from a row's south end), `bay_length_m`, `blocks` (`columns`, `bands`, `rows_each`, `x0`, `y0`), `corridors_y`, `corridor_width_m` and `lane_offset_m` (one width for every corridor, the second sites') or `corridor_widths_m` and `lane_offsets_m` (each corridor's, south to north, the reference's since task 482; null: no lanes), `roads_x`, `road_width_m`, `cell_pad_m`, `laydown` |
 | `row` | `row` [column, band, index], `x` (its line), `y0`, `y1`, `station` the pad it is built from [x, corridor] |
 | `cell` | `t`, `x`, `y`, `state` "standing" or "moving" (then `path` and `until`) |
 | `rover` | `rover`, `trip` "cell" (through the cell), "out" (laden, ends with the entry and the placing), "back", "relocate", `laden`, `modules`, `points` [[t, x, y], ...]: linear between points; between two trips the rover stands where the first ended |
