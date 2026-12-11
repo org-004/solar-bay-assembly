@@ -878,6 +878,9 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.bays = static_cast<int>(bays.size());
   out.modules = modules;
   const Draws draws(*tables, options.seed, options.scale, options.zero, options.fixed);
+  std::vector<Fault> pallet;  // Task 487 (physics/fault_pallet.cc).
+  if (options.pallet || options.pallet_only) pallet = CountPallets(options, draws, types, bays, &out, &error);
+  if (!error.empty() || options.pallet_only) return PalletsOnly(options, *tables, types, bays, pallet, error, out);
   const std::vector<std::vector<FaultRun>> runs = RunBays(types, bays, draws, paths, options.threads);
   std::fprintf(stderr, "count_faults: %d bays' takes and rails run at %.0f s\n", out.bays, Since(t0));
   // Bay 0 of each type as planned: the grip's load without wind, for the
@@ -899,29 +902,46 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.reuse = reuse;
   out.bays *= reuse;
   out.modules *= reuse;
+  // Each bay's faults, then its looks (task 431) at `rates` (none: the table's).
   auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r,
                         FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
                         JointClosure* largest = nullptr, JointClosure* across = nullptr,
-                        std::vector<TackFigure>* tack = nullptr) {
+                        const std::map<std::string, double>* rates = nullptr,
+                        std::vector<BayLooks>* looks = nullptr, std::vector<TackFigure>* tack = nullptr) {
     std::vector<Fault> f;
     for (int j = 0; j < reuse; ++j) {
       for (size_t b = 0; b < bays.size(); ++b) {
         const int bay = bays[b].first + j * static_cast<int>(bays.size());
-        const std::vector<Fault> one =
-            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, margins, joints, largest,
-                      across, tack);
+        const BayType& type = *types[bays[b].second];
+        const std::vector<Fault> base =
+            BayFaults(type, bay, r[b], d, out.joint_capture_mm, margins, joints, largest, across, tack);
+        BayLooks seen = LooksOfBay(*tables, type.world->report, type.name, type.modules, bay, d, base,
+                                   rates != nullptr ? *rates : std::map<std::string, double>{}, margins);
+        const std::vector<Fault> one = WithLooks(base, seen);
         f.insert(f.end(), one.begin(), one.end());
+        if (looks != nullptr) looks->push_back(std::move(seen));
       }
     }
     return f;
   };
-  out.faults = all_faults(draws, runs, &out.margins, &out.joints, &out.closure, &out.closure_across, &out.tack);
+  std::vector<BayLooks> looks;
+  out.faults = all_faults(draws, runs, &out.margins, &out.joints, &out.closure, &out.closure_across, nullptr, &looks, &out.tack);
+  out.looks = SumLooks(-1.0, out.faults, looks);
+  out.look_retries = static_cast<int>(std::lround(CaptureOr(*tables, "look_retries", 2.0)));
+  out.look_retry_s = CaptureOr(*tables, "look_retry_s", 1.0);
+  for (const auto& [n, m] : out.types) out.cycle_s.push_back(ScoredCycleS(n));
+  if (!options.zero) {
+    SweepLooks(options, [&](const std::map<std::string, double>* rates, std::vector<BayLooks>* seen) {
+      return all_faults(draws, runs, nullptr, nullptr, nullptr, nullptr, rates, seen);
+    }, &out);
+  }
   for (const Fault& f : out.faults) {
     if (f.kind == "run_failed") {
       out.error = "bay " + std::to_string(f.bay) + " (" + f.type + "), " + f.operation + ": " + f.cause;
       return out;
     }
   }
+  out.faults.insert(out.faults.end(), pallet.begin(), pallet.end());
   out.by_kind = ByKind(out.faults);
   for (size_t b = 0; b < bays.size(); ++b) {
     for (const FaultRun& run : runs[b]) {

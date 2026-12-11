@@ -34,7 +34,10 @@ TEST(FaultTable, TheTableHoldsTheRowsTheTaskNames) {
   }
   int sensor = 0;
   for (const DisturbanceRow& r : t.rows) {
-    if (r.what.find("Zivid 2+ M60") != std::string::npos) ++sensor;
+    // A named sensor: the Zivid's hand-eye rows (398), the looks' cameras (task 431).
+    for (const char* name : {"Zivid 2+ M60", "Mech-Eye PRO S", "ZED X Mini", "IDS uEye"}) {
+      if (r.what.find(name) != std::string::npos) ++sensor;
+    }
     EXPECT_FALSE(r.source.empty()) << r.id;
   }
   EXPECT_GE(sensor, 4);
@@ -167,6 +170,30 @@ TEST(FaultTable, CsvQuotes) {
   ASSERT_EQ(r->size(), 2u);
   EXPECT_EQ((*r)[0][1], "b, \"c\"");
   EXPECT_FALSE(ParseCsv("a,\"b\n", &error).has_value());
+}
+
+// Task 490: the count's pallets are held as their layout docks them unless
+// told otherwise ("layout", the default); a pallet without a dock has none.
+TEST(FaultTable, ThePalletHoldComesFromTheLayoutsDock) {
+  StackHold h;
+  std::string error;
+  ASSERT_TRUE(ParsePalletHold("layout", &h, &error)) << error;
+  EXPECT_TRUE(h.from_layout);
+  EXPECT_EQ(FaultCountOptions().pallet_hold, "layout");
+  Pallet p;
+  EXPECT_EQ(LayoutHold(p).name, "none");
+  EXPECT_FALSE(LayoutHold(p).backstop);
+  EXPECT_EQ(LayoutHold(p).back_tilt_deg, 0.0);
+  p.dock = PalletDock{};
+  p.dock->lean_deg = 15.0;
+  p.dock->plate_m = 1.134;
+  const StackHold d = LayoutHold(p);
+  EXPECT_TRUE(d.backstop);
+  EXPECT_EQ(d.back_tilt_deg, 15.0);
+  EXPECT_EQ(d.backstop_m, 1.134);
+  EXPECT_EQ(d.name, "backstop:15,plate:1.134");
+  ASSERT_TRUE(ParsePalletHold("none", &h, &error));
+  EXPECT_FALSE(h.from_layout);
 }
 
 }  // namespace

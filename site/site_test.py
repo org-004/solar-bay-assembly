@@ -50,8 +50,8 @@ import site_geometry  # noqa: E402
 import site_inputs  # noqa: E402
 import site_model  # noqa: E402
 import site_picture  # noqa: E402
-import site_run  # noqa: E402
 import site_traffic  # noqa: E402
+import site_run  # noqa: E402
 
 failures = []
 
@@ -278,6 +278,28 @@ def layout_check(inp):
     g = ref.describe()
     check(g.get("corridor_widths_m") == ref.cws and len(g["lane_offsets_m"]) == ref.bands + 1,
           "the record states each corridor's width and its lanes' offset")
+    # Task 491: bands paired back to back, each band from the corridor the site file names (not the nearer end): a
+    # corridor serving two bands at least the two-lane turn into both (19.48 m), one band the turn into one (15.03 m),
+    # the corridors between pairs gaps without lanes; the file gives each corridor's basis; the record names them.
+    lay = inp["site"]["layout"]
+    bc = lay["band_corridors"]["value"]
+    check(ref.serve == bc and [ref.corridor_of(b, 0.0, 0) for b in range(ref.bands)] == bc and g["band_corridors"] == bc,
+          "each band from the corridor the site file names: %s" % bc)
+    for k in range(ref.bands + 1):
+        n = bc.count(k)
+        need = 19.48 if n == 2 else 15.03 if n == 1 else 0.0
+        check(ref.cws[k] >= need and (n > 0 or ref.lane_offs[k] is None),
+              "corridor %d serves %d bands at %s m (needs %s m)" % (k, n, ref.cws[k], need))
+    check(len(lay["corridor_widths_m"]["each"]) == ref.bands + 1, "the site file gives each corridor's width and basis")
+    check(sum(ref.cws) < 159.5 and site_model.never_station(ref)[1] == 5,
+          "the paired corridors take %.1f m north to south (159.5 m before), the cell still in corridor 5" % sum(ref.cws))
+    # A road lane holds the edge aisle beside it over the bands it passes (task 491).
+    k = 1
+    x = ref.road_lane_x(k, "S")
+    us = site_traffic.usages(ref, [(0.0, x, ref.band_y0(2) + 1.0), (60.0, x, ref.band_y0(1) - 1.0)], 5.0, "t")
+    beside = sorted(u.way for u in us if u.way[0] == "A")
+    check(beside == [("A", k - 1, 1, ref.rows_per_block), ("A", k - 1, 2, ref.rows_per_block)],
+          "a road lane beside two bands holds their edge aisles: %s" % beside)
     mv = site_model.site_for(inp, moving=True)
     check(all(mv.cws[k] == max(ref.cws) for k in range(1, ref.bands + 1, 2)), "a moving cell's corridors at the cell's")
     w = site_geometry.role_widths(ref.cws, 4)

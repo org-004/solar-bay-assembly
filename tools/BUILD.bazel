@@ -51,6 +51,12 @@ exports_files(
     visibility = ["//docs/transport:__pkg__"],
 )
 
+# Task 494: the close-ups' framing and record, for //docs/closeups:closeups_test.
+exports_files(
+    ["video/closeups.py"],
+    visibility = ["//docs/closeups:__pkg__"],
+)
+
 # The heavy-process lock of tools/bazel, with a fake Bazel and a fake holder
 # (task 286; core:heavy_lock_test is the C++ half).
 py3_test(

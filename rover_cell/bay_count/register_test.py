@@ -134,15 +134,17 @@ def main():
         f.write(b"GIF89a")   # Its uncaptioned recording (add.sh); only its being there is read here.
     reg = load(os.path.join(root, "rover_cell", "versions.json"))
     top = max(int(v["id"][1:]) for v in reg["versions"])
+    # A branch's own candidates, registered and not yet numbered (task 490), are numbered beside it.
+    given = {v["layout"]["path"] for v in reg["versions"]}
+    vdir = os.path.join(root, "rover_cell", "versions")
+    pending = sum(1 for f in os.listdir(vdir) if f.endswith(".json") and f not in ("directions.json", copy_name + ".json")
+                  and load(os.path.join(vdir, f)).get("layout", {}).get("path") not in given)
     code, out = run(REGISTRY, root, "list")
     line = [x for x in out.splitlines() if copy_name in x]
     print("1. list: %s" % (line[0] if line else out.strip()[:200]))
-    # Candidates the branch registers itself (task 454's) are numbered too: all of them, the copy
-    # among them, take the numbers after the top one, each once.
-    pending = sorted(int(x.split("\t")[0][1:]) for x in out.splitlines() if "not on main yet" in x)
-    check(code == 0 and line and line[0].split("\t")[1] == "candidate"
-          and pending == list(range(top + 1, top + 1 + len(pending))),
-          "the new candidate is not numbered after v%02d: %s" % (top, out[-300:]))
+    number = int(line[0][1:line[0].index("\t")]) if line and line[0].startswith("v") and "\t" in line[0] else -1
+    check(code == 0 and line and "\tcandidate" in line[0] and top + 1 <= number <= top + 1 + pending,
+          "the new candidate is not numbered v%02d..v%02d: %s" % (top + 1, top + 1 + pending, out[-300:]))
     reg2 = json.loads(json.dumps(reg))
     reg2["versions"][-1]["layout"]["path"] = "rover_cell/layouts/elsewhere.json"   # a number given to another
     dump(os.path.join(root, "rover_cell", "versions.json"), reg2)

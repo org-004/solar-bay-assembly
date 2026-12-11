@@ -49,6 +49,8 @@ model's fence**. At a fixed footprint that land would hold **21.5 MWdc** (17.8 %
 - **What each corridor serves** in the model: 9 turn rovers into one band, 1 (the cell's) into both, 2 (the outer)
   into none. The 20 m was sized for the cell's corridor and is applied to all twelve.
 - Not run (needs code): bands paired back to back across Bomen-like 3.8 m gaps would save 3.3-5.5 ha more (ours).
+  Task 491 ran and landed it: two-lane pairs 0/19.5/3.8/19.5/3.8/20/3.8/19.5/3.8/19.5/15.5/0 m (128.7 m against
+  159.5 m), each band's corridor named in `site/reference_site.json` (`band_corridors`); extra land 15.8 -> 11.8 ha.
   The cell on a north-south road or in the laydown was not modelled.
 
 ## R3: narrower layouts (fleet 10, v58, `main` c6efeef1 inputs)

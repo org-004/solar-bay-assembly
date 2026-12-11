@@ -88,7 +88,7 @@ each value with its basis and source: `reference_site.json`.
 | A row | 85 modules, bays 9, 8, 9, 8 ... (the owner's mix), 99.54 m | ours (published NX rows 78-89 modules) |
 | Row pitch | 6.077 m (2.382 / 0.392); aisle 3.695 m | derived from the published GCR |
 | Blocks | 44 (one an inverter station), 52 rows each, 4 columns x 11 bands (their size and land: "Land", below) | derived count; ours shape |
-| Tracks | east-west corridors each as wide as what it serves needs (task 479, the reference's since task 482): the cell's corridor (the sixth from the south, where it stands) 20 m for its pad and door; the nine between two bands that turn laden rovers into one band each 15.5 m (two one-way lanes, each 3 m in from the row ends, and a laden turn into an aisle); the two outer ones, which no route uses, none (the fence's 10 m beyond the row ends). Each width with its basis: `corridor_widths_m` in `reference_site.json`. North-south roads 6 m (two lanes) | derived (task 479's turn and door geometry), from the published 4 m tracks |
+| Tracks | east-west corridors each as wide as what it serves needs (task 479; per corridor since task 482; bands paired back to back since task 491): the cell's corridor (the sixth from the south, where it stands) 20 m for its pad and door, serving the bands either side of it; four more that turn laden rovers into the bands either side of them (bands 0-1, 2-3, 6-7, 8-9) 19.5 m (two one-way lanes, each 3 m in from the row ends, and a laden turn into either band); one that turns them into one band (band 10, from its south end) 15.5 m; between the pairs, where the unserved row ends face each other, four gaps of 3.8 m that no rover drives along (Bomen as built's median gap between tracker ends); the two outer ones, which no route uses, none (the fence's 10 m beyond the row ends). Which corridor serves each band: `band_corridors`; each width with its basis: `corridor_widths_m` in `reference_site.json`. North-south roads 6 m (two lanes) | derived (task 479's turn and door geometry, Bomen's gaps), from the published 4 m tracks |
 | Laydown | outside the south-west corner | ours |
 
 **Land** (task 482), below. The layout is the never-moved cell's: a rule that moves the cell (compared in "The
@@ -125,7 +125,8 @@ The extra land is the corridor and road land beyond Bomen's 5.9 % of the row lan
   entry's seconds) and drives back to the cell's other door. Rest-to-rest legs at the field speed
   and acceleration, corners at √(1.0 m/s² x 3.29 m) at most.
 - **Order.** Rows are built west to east inside a zone, the band south of the cell's corridor
-  first; bays from the corridor's end outward, so each bay joins the placed neck behind it heading
+  first; bays from its corridor's end outward (the corridor the site file names for its band, `band_corridors`, task
+  491; without one, the band's end nearer the cell), so each bay joins the placed neck behind it heading
   away from it (the 9 enters only that way, library `field.md`). A bay waits for the one before it.
   A row's first bay is built one row ahead (after the row before's first bay, before its other
   bays), so that the row-end crew sets it while the rovers set the row before (task 339, ours).
@@ -178,7 +179,8 @@ The extra land is the corridor and road land beyond Bomen's 5.9 % of the row lan
 - **Traffic.** A rover drives only on lanes, aisles and the short pieces across a corridor between a
   lane and an aisle's mouth or the cell's door; never across a row. Every piece of a planned route
   holds its way (lane, aisle, road, junction, corridor crossing) for the time the rover's body is on
-  it; plans are made one at a time and a plan that would bring two rovers closer than their half
+  it (a road lane also holds the block's edge aisle beside it, 1.5 m off, over the bands it passes: task 491, where a
+  band served from its far end has rovers driving alongside it); plans are made one at a time and a plan that would bring two rovers closer than their half
   lengths and 1 m, or through each other, waits at its start (at the cell's door, or under the bay
   it just set). `site_check.py` checks the result independently from the record alone.
 

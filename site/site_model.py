@@ -267,7 +267,9 @@ def site_for(inp, moving=False):
     """Task 482: the site a move rule works on. A layout whose corridors differ in width (the reference's since task
     482, task 479's widths) is laid out for the cell that never moves: only the corridor where it stands is wide
     enough for its pad and door. A rule that moves the cell stands it in each strip's corridor (zones: 2m + 1), so
-    those are widened to the widest (the cell's): the land that rule would need; the rest are kept."""
+    those are widened to the widest (the cell's): the land that rule would need; the rest are kept. Task 491: such a
+    rule serves each band from the corridor the cell stands in (its end nearer the cell), not the site file's
+    band_corridors, which are the never-moved cell's."""
     data = inp["site"]
     ws = data["layout"].get("corridor_widths_m")
     if moving and ws:
@@ -275,13 +277,17 @@ def site_for(inp, moving=False):
         cell_w = max(widths)
         for j in range(1, len(widths), 2):
             widths[j] = max(widths[j], cell_w)
-        data = dict(data, layout=dict(data["layout"], corridor_widths_m=dict(ws, value=widths)))
+        lay = {k: v for k, v in data["layout"].items() if k != "band_corridors"}
+        data = dict(data, layout=dict(lay, corridor_widths_m=dict(ws, value=widths)))
     return Site(data, inp["rover"]["bay_length"])
 
 
 def never_station(site):
-    """The one station that never moves: the corridor and x nearest the site's centre."""
-    j = min(range(site.bands + 1), key=lambda j: (abs(site.corridor_y(j) - site.height / 2), j))
+    """The one station that never moves: the corridor and x nearest the site's centre, of the widest corridors (task
+    491: a paired layout's gap may lie nearer the centre than the cell's corridor; every corridor at one width: any)."""
+    widest = max(site.cws)
+    j = min((j for j in range(site.bands + 1) if site.cws[j] == widest),
+            key=lambda j: (abs(site.corridor_y(j) - site.height / 2), j))
     return (round(site.width / 2, 3), j)
 
 

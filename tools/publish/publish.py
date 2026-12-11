@@ -283,7 +283,8 @@ print(json.dumps(sorted(cards) + [
     "tools/evolution/pages.py", "tools/evolution/gates.py", "layout/gate_rules.json", "rover_cell/versions.json",
     "field_placement/recording.json", "docs/site/site.json", "docs/transport/transport.json",
     "docs/site-cell-window/site_cell_window.txt", "docs/site-benban/benban_cases.json",
-    "docs/site-benban/benban_night.json", "docs/site-us/fifth_standard_cases.json"]))
+    "docs/site-benban/benban_night.json", "docs/site-us/fifth_standard_cases.json",
+    "docs/closeups/closeups.json"]))   # task 494: the close-ups shown while of the chosen version
 """
 IMPROVEMENT_HISTORY = ["rover_cell/versions.json", "versions/versions.json", "rover_cell/scores", "rover_cell/layouts",
                        "scores", "layouts",     # the cards and layouts before the move of 12-04
