@@ -224,19 +224,15 @@ inline constexpr double kModulePlayYaw =
     ((kModuleWidth - 2.0 * kHoleFromLongEdge) / 2.0);  // 4.0 mrad
 
 // ------------------------------------------------------------- the locator
-// The rail's tab, 10 mm across the tube and 2 mm along it, in a round hole
-// of 14 mm on top of the tube. The tab is on the web nearer the plain end.
-// Task 489 narrowed it from 12 mm: with EN 1090-2 class 1 holes (+/-2 mm) the
-// rail station then holds every rail level (0 rail_roll faults in 153 against
-// 12 mm's), and the strap's clamp, not the tab, is what holds a rail round the
-// tube (docs/rover-cell-rail-tab/). The count keeps 12 mm as `--tab 12`.
+// The rail's tab, 10 mm across the tube (12 before task 489,
+// docs/rover-cell-rail-tab/) and 2 mm along it, in a round hole of 14 mm on
+// top of the tube. The tab is on the web nearer the plain end.
 inline constexpr double kLocatingHoleDiameter = 0.014;
 inline constexpr double kTabWidth = 0.010;
 inline constexpr double kTabThickness = 0.002;
 inline constexpr double kTabLength = 0.006;
 inline constexpr double kTabOffsetY = -0.049;
-// Play of the tab in its hole: sqrt(7^2 - 1^2) - 5 and sqrt(7^2 - 5^2) - 1,
-// in millimetres (12 mm: 0.928 and 2.606).
+// Play of the tab in its hole: sqrt(7^2 - 1^2) - 5, sqrt(7^2 - 5^2) - 1 mm.
 inline constexpr double kTabPlayAcrossTube = 0.001928;
 inline constexpr double kTabPlayAlongTube = 0.003899;
 // How far a rail in its hole and on its saddle can be from its place: along
