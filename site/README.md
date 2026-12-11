@@ -1240,14 +1240,15 @@ limited to one night's bays, when the stands do. The rovers never bind: they set
 Not counted: the stands (not designed; the rover cell's machine, C13), their ground, and evening and
 night pay rates (dollars, not hours).
 
-## By region: what a builder could expect on their own ground (tasks 492, 504, 507)
+## By region: what a builder could expect on their own ground (tasks 492, 504, 507, 511)
 
 **Not the reference and not a case of its own.** The system's figure stays Bomen's (above). Builders ask what
 they would get on their own ground, and the largest site loss, the hours lost to mud, differs by region far more
 than anything else. Tasks 492 and 504 ([`docs/site-typical/README.md`](../docs/site-typical/README.md),
 [`check_504.md`](../docs/site-typical/check_504.md)) drew 32 farms built 2019-2025 by MW (24 US, 8 Australian),
 gave each its hours worked after its own weather and its own mud share, and checked the humid Midwest against
-moisture stations. Here each farm's hours and mud run on this tree's site model, so the regional figures follow
+moisture stations; task 511 ([`check_511.md`](../docs/site-typical/check_511.md)) checked the dry group and
+Darlington Point the same way. Here each farm's hours and mud run on this tree's site model, so the regional figures follow
 the chosen cell version; each region says how far its ground has been checked. A region whose chain is unchecked
 says so, and the weakest figures are shown as they are.
 
