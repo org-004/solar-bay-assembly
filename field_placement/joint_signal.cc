@@ -6,8 +6,21 @@
 
 namespace cell::field_placement {
 
+void MovingMean::Step(double dt, double f) {
+  history_.push_back({dt, f});
+  sum_ += f * dt;
+  span_ += dt;
+  while (!history_.empty() && span_ - history_.front().first >= w_ - 1e-12) {
+    span_ -= history_.front().first;
+    sum_ -= history_.front().first * history_.front().second;
+    history_.pop_front();
+  }
+  peak_ = std::max(peak_, std::abs(sum_) / std::max(span_, w_));
+}
+
 void ForceSignal::Step(double dt, double f) {
   time_ += dt;
+  frame_.Step(dt, f);
   const double a = std::abs(f);
   raw_peak_ = std::max(raw_peak_, a);
   if (a > limit_) {
@@ -106,6 +119,7 @@ std::vector<double> JointSignals::Values() const {
     v.insert(v.end(), s->lowpass_peak().begin(), s->lowpass_peak().end());
     v.insert(v.end(), {s->cfc_peak(), s->cfc_longest_over_s()});
   }
+  v.insert(v.end(), {axial.frame_peak(), drive.frame_peak()});  // task 513, after 501's
   return v;
 }
 
@@ -118,6 +132,7 @@ std::vector<std::string> JointSignals::Names() {
     n.push_back(std::string(s) + "_cfc60");
     n.push_back(std::string(s) + "_cfc60_longest_s");
   }
+  for (const char* s : {"axial", "drive"}) n.push_back(std::string(s) + "_frame");  // task 513
   return n;
 }
 
