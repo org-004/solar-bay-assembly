@@ -43,7 +43,7 @@ SLOT_X, SLOT_Y = 7.0, 9.0 # rail slots (4 at +/-395, 4 at +/-200; Y = +/-24)
 X_PIN = 66.0              # strap pins on the webs, ours: tube r 62 + strap 2.5 + 1.5
 PIN_D, PIN_E1 = 8.0, 20.0 # E strap pin diameter, end distance in the web
 STRAP_W, STRAP_T, STRAP_HOLE = 40.0, 2.5, 9.0  # as today (bay_hardware.h)
-TAB_W, TAB_H = 12.0, 6.0  # as today, now on the saddle plate, thickness T
+TAB_W, TAB_H = 10.0, 6.0  # 10 wide since task 489 (12 before), on the saddle plate, thickness T
 CLIP_T, CLIP_W, CLIP_LEG = 1.5, 25.0, 17.0     # clip, 1.4310 stainless, ours
 FLANGE_T = 1.7            # P Jinko frame flange
 RAIL_TODAY = dict(t=2.0, length=460.0, total=2.35)  # parts.md: rail + strap + pins + bolt 2.35 kg
@@ -302,7 +302,7 @@ def write_svg(path):
         arc.append(P(x, math.sqrt(R_SEAT ** 2 - x ** 2)))
     arc += [P(X_E, Z_FOOT - T), P(X_E + PLATE_FLAT, Z_FOOT - T)]
     poly(arc, "none", "#c00000")
-    text(cx, cz + 95, "saddle plate 2.5 (red) R62.5 inside, |X| &lt;= 48 + 15 flat under the feet; tab 12 x 2.5 x 6 into the tube's hole", "middle")
+    text(cx, cz + 95, "saddle plate 2.5 (red) R62.5 inside, |X| &lt;= 48 + 15 flat under the feet; tab 10 x 2.5 x 6 into the tube's hole", "middle")
     rect(*P(-TAB_W / 2, R_SEAT - 0.5), TAB_W, TAB_H, "#c00000")
     for xs in (-X_790, -X_400, X_400, X_790):
         line(*P(xs, Z_TOP + 40), *P(xs, Z_FOOT - 30), "#b000b0", 1, True)
