@@ -377,6 +377,12 @@ std::vector<Fault> PalletFaults(const std::vector<const BayType*>& types,
                                 const std::vector<std::pair<int, int>>& bays, int reuse, const Draws& draws,
                                 const StackHold& hold, int threads, FaultCount* out, std::string* error);
 
+// The count's end when its pallets failed (`error`) or with
+// options.pallet_only: the pallets' faults and sweep (PalletSweep) in `out`.
+FaultCount PalletsOnly(const FaultCountOptions& options, const FaultTables& tables,
+                       const std::vector<const BayType*>& types, const std::vector<std::pair<int, int>>& bays,
+                       const std::vector<Fault>& pallet, std::string error, FaultCount out);
+
 // The count's pallets with options.pallet_hold (PalletFaults); out's
 // pallet_hold and pallet_only set.
 std::vector<Fault> CountPallets(const FaultCountOptions& options, const Draws& draws,

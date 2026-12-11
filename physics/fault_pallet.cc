@@ -320,4 +320,22 @@ std::vector<Fault> CountPallets(const FaultCountOptions& options, const Draws& d
   return f;
 }
 
+FaultCount PalletsOnly(const FaultCountOptions& options, const FaultTables& tables,
+                       const std::vector<const BayType*>& types, const std::vector<std::pair<int, int>>& bays,
+                       const std::vector<Fault>& pallet, std::string error, FaultCount out) {
+  if (!error.empty()) {
+    out.error = error;
+    return out;
+  }
+  out.reuse = std::max(1, options.reuse);
+  out.bays *= out.reuse;
+  out.modules *= out.reuse;
+  out.faults = pallet;
+  out.by_kind.clear();
+  for (const Fault& f : out.faults) ++out.by_kind[f.kind];
+  out.ok = PalletSweep(options, tables, types, bays, out.reuse, &out, &error);
+  out.error = error;
+  return out;
+}
+
 }  // namespace cell::layout
