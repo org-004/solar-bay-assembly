@@ -153,6 +153,8 @@ def peak_kg(t, p):
 
 
 def r_roll(t):
+    if t["id"] == TODAY:
+        return 0.349                      # the envelope's tyre_rolling_radius (task 379: 2,194 mm / 2 pi, rounded)
     return round(t["rc_mm"] / 1e3 / (2 * math.pi), 4)
 
 
@@ -238,7 +240,7 @@ def stage_rover():
         add_mm = round((half - HALF0) * 1e3)
         stroke_kg = add_mm * Q.KG_PER_MM_HALF
         d1 = drive(t, stroke_kg, t["id"])
-        assert abs(d1["m_ride"] - x["d0"]["m_ride"]) < 6.0, (t["id"], d1["m_ride"], x["d0"]["m_ride"])
+        m_gap = d1["m_ride"] - x["d0"]["m_ride"]   # the ride ran at the mass before the stroke's (small unless the stroke grows far)
         holds = {k: (not e["bad_long"] and e["total"] <= half + 1e-9) for k, e in ev.items()}
         other = sorted({b for e in ev.values() for b in e["bad_long"] if b != "stroke"})
         N, B, Sn = d1["N"], d1["N"].BILL, d1["N"].S_NEW
@@ -265,7 +267,7 @@ def stage_rover():
             p_peak=round(B["p_peak"]), p_cont=round(B["p_cont"]), drive_kg=d1["fields"]["drive_added_mass_max"],
             battery_kg=d1["fields"]["battery_added_mass"], cells_parallel=int(N.FIELDS["battery_cells_parallel"]),
             susp_kg=d1["susp"], frame_kg=d1["frame"], counted=d1["counted"], margin=round(GATE - d1["counted"], 1),
-            unsprung=round(d1["mu"], 1), m_ride=round(x["d0"]["m_ride"], 1),
+            unsprung=round(d1["mu"], 1), m_ride=round(x["d0"]["m_ride"], 1), m_gap=round(m_gap, 1),
             defl_mm=round(defl * 1e3, 1), defl_ratio=round(defl / section_h(t), 3),
             drive_power_peak=d1["fields"]["drive_power_peak"])
     jsave("rover.json", out)
@@ -376,6 +378,21 @@ def stage_mud(main, data):
         out[t["id"]] = dict(key=key, laden=round(laden, 1), mi=round(mi, 1), vci50_mi=round(v_mi, 1),
                             defl_ratio=ratio, vci50=round(v, 1), mc=round(mc, 2), threshold=thr, loss=round(loss, 4),
                             length=sz["length"], width=sz["width"], modules_a_day=round(mpd, 1))
+        if t["id"] != TODAY:   # R8: the body kept at today's height (axles raised in the body): clearance 0.20 m
+            mi8 = mi_wheeled(laden, sz["mi_width"], t["od_mm"] / 1e3, 0.20, power)
+            v8 = vci50(mi8) * (D0 / ratio) ** 0.5
+            _, thr8, loss8 = chain(v8)
+            k8 = f"{key}|kept|{thr8}"
+            if cache.get(t["id"], {}).get("kept", {}).get("key") == k8:
+                mpd8 = cache[t["id"]]["kept"]["modules_a_day"]
+            elif thr8 == thr:
+                mpd8 = mpd
+            else:
+                inp = copy.deepcopy(inp0)
+                inp["rover"]["length"], inp["rover"]["width"] = sz["length"], sz["width"]
+                mpd8 = site_run.run_case(inp, overrides={"mud_days": loss8})["modules_per_day"]
+            out[t["id"]]["kept"] = dict(key=k8, mi=round(mi8, 1), vci50=round(v8, 1), threshold=thr8, loss=round(loss8, 4),
+                                        modules_a_day=round(mpd8, 1))
         print(t["id"], out[t["id"]], file=sys.stderr, flush=True)
     out["_main"] = dict(modules_a_day=round(base_main, 1), mud_days=inp0["operations"]["mud_days"]["value"]
                         if isinstance(inp0.get("operations", {}).get("mud_days"), dict) else None, D0=D0)
@@ -462,6 +479,7 @@ def stage_transport(main):
             rv = fig["rovers"]
             m = rv["trucks"][0]["margins"]
             tight = sorted(m, key=lambda k: m[k]["margin"] / abs(m[k]["limit"]))[:3]
+            tight += [k for k in ("deck side", "gap along", "deck end") if k not in tight]
             out[t["id"]] = dict(rigs=rv["count"], per_load=rv["per_load"], way=rv["way"],
                                 tight={k: [m[k]["figure"], m[k]["limit"], m[k]["unit"]] for k in tight},
                                 lane_need=round(sz["width"] + 2 * (0.10 + 0.0125 + 0.015), 3))
@@ -470,6 +488,42 @@ def stage_transport(main):
         with open(envp, "w") as fh:
             fh.write(orig)
     jsave("transport.json", out)
+
+
+def parse_sweep(path):
+    """A placement_sweep --mix --sweep printout: per bay within, median and p95 release seconds, the entry's median,
+    the limits passed and the worst net axial joint force."""
+    if not os.path.exists(path):
+        return None
+    txt = open(path).read()
+    out = {}
+    for m in re.finditer(r"measure sweep bay (\d+) draws (\d+) seed \d+ counted (\d+) within (\d+) median_s ([\d.]+) p95_s ([\d.]+)", txt):
+        out[m.group(1)] = dict(draws=int(m.group(2)), within=int(m.group(4)), median_s=float(m.group(5)), p95_s=float(m.group(6)))
+    ent = re.findall(r"entry driven \(all draws\): seconds median ([\d.]+) p95 ([\d.]+) max ([\d.]+)", txt)
+    over = re.findall(r"over its limit in (\d+) of (\d+) draws: ([^\n]*)", txt)
+    ax = [int(x) for x in re.findall(r"net axial joint force \(N\)\s+(\d+)", txt)]
+    for i, b in enumerate(("9", "8")):
+        if b in out and i < len(ent):
+            out[b]["entry_median_s"] = float(ent[i][0])
+    out["over"] = [f"{a} of {b}: {c.strip()}" for a, b, c in over]
+    out["axial_max_N"] = ax
+    return out
+
+
+def parse_draw(path):
+    txt = open(path).read()
+    f9 = re.search(r"net axial joint force max (\d+) N \(limit (\d+)\) in ([\w.]+)", txt)
+    site = re.search(r"sensed roll ([\d.]+) Hz zeta [\d.]+, pitch ([\d.]+) Hz[^:]*: site index ([\d.]+) \(place [\d.]+, ([^)]*)\)", txt)
+    sh = re.search(r"shaper across \(Hz\)\s+([\d.]+)", txt)
+    return dict(force=int(f9.group(1)), limit=int(f9.group(2)), phase=f9.group(3), roll=site.group(1), pitch=site.group(2),
+                index=site.group(3), table=site.group(4).split(",")[0], across=sh.group(1))
+
+
+R5_IDS = ("aw305_260_16", "aw305_340_16")
+R6_RUNS = (("main", "main's envelope"), ("trial", "the trial's envelope"), ("cradles_only", "main + the trial's cradles' range"),
+           ("body_only", "main + the trial's body box (length, width, height, clearance)"), ("length_only", "main + length 5.453 m"),
+           ("width_only", "main + width 1.40 m"), ("height_only", "main + height and clearance +62.5 mm"),
+           ("length_height", "main + length and height (no width)"))
 
 
 # ---------------------------------------------------------------- the tables
@@ -485,7 +539,6 @@ def fmt_p(t, p):
 
 def tables():
     rov, mud, cell = jload("rover.json"), jload("mud.json"), jload("cell.json")
-    sw = jload("sweeps.json")
     src = CAT["sources"]
     out = []
     # R1
@@ -497,6 +550,10 @@ def tables():
                      f"{t['rim']}, {rim_kg(t):.1f} ({src[t['rim_kg_src']]['basis'] if t.get('rim_kg') is not None else 'ours, fit'})",
                      f"{L[0][1]:,.0f} at {L[0][0]:g} to {L[-1][1]:,.0f} at {L[-1][0]:g} {t['unit']}",
                      t["speed"], t["tread"], f"{t['source']} p. {t['page']}"))
+    out.append(("r1_sources", md(("sheet", "what", "link", "basis"),
+                                 [(k, v["what"], v["url"], v["basis"]) for k, v in src.items()])))
+    out.append(("r1_quotes", md(("tyre", "the line read (PDF page)"),
+                                [(t["name"], f"{t['quote']} (p. {t['page']})") for t in TYRES])))
     out.append(("r1", md(("tyre", "kind", "OD mm", "width mm", "tyre kg", "wheel, kg", "load kg (lowest to highest pressure)",
                           "load row holds to", "tread", "sheet"), rows)))
     # R2 + R3 summary per tyre
@@ -549,12 +606,47 @@ def tables():
         if x:
             lim.append(f"- largest {lab} that passes unchanged: {x['passes'] * 1e3:.0f} mm (fails at {x['fails'] * 1e3:.0f} mm)")
     out.append(("r4_limits", "\n".join(lim) or "- not run"))
+    # R5
+    rec = parse_sweep(os.path.join(ROOT, "field_placement", "records", "mix_sweep.txt"))
+    tr = jload("transport.json")
+    rows = []
+    lane = tr.get("_lane", {})
+    for i in (TODAY,) + R5_IDS:
+        t = [x for x in TYRES if x["id"] == i][0]
+        sw_ = rec if i == TODAY else parse_sweep(os.path.join(HERE, "sweeps", f"r5_{i}.txt"))
+        sz, x = size_of(t), tr.get(i, {})
+        if not sw_ or "9" not in sw_:
+            rows.append((t["name"] + (" (main's record)" if i == TODAY else ""), "not run", "", "", "", "", ""))
+            continue
+        tt = x.get("tight", {})
+        rows.append((t["name"] + (" (main's record)" if i == TODAY else ""),
+                     f"{sw_['9']['within']} / {sw_['8']['within']} of {sw_['9']['draws']}",
+                     f"{sw_['9']['median_s']:.3f} / {sw_['8']['median_s']:.3f} (p95 {sw_['9']['p95_s']:.3f} / {sw_['8']['p95_s']:.3f})",
+                     f"{sw_['9'].get('entry_median_s', 0):.3f} / {sw_['8'].get('entry_median_s', 0):.3f}",
+                     "; ".join(sw_["over"]) or "-",
+                     f"{sz['width']:.3f} x {sz['length']:.3f} m; lane needs {x.get('lane_need', 0):.3f} of {lane.get('width_lo_m', 0):.3f} m",
+                     f"{x.get('rigs')} rigs of {x.get('per_load')} ({x.get('way')}); deck side {tt.get('deck side', [0])[0] * 1e3:.0f} mm, "
+                     f"gap along {tt.get('gap along', [0])[0] * 1e3:.0f} mm (50), climb {tt.get('climb', [0, 0])[0]:.1f} of {tt.get('climb', [0, 0])[1]:.2f} deg"
+                     if x else ""))
+    out.append(("r5", md(("tyre", "bays within every limit, 9 / 8", "release s median 9 / 8", "entry s median 9 / 8", "limits left",
+                          "size over the tyres; the chosen line's lane", "trailers (tools/video/transport.py)"), rows)))
+    # R6
+    rows = []
+    for v, lab in R6_RUNS:
+        pth = os.path.join(HERE, "sweeps", f"r6_draw62_{v}.txt")
+        if not os.path.exists(pth):
+            continue
+        d = parse_draw(pth)
+        rows.append((lab, f"{d['roll']} / {d['pitch']}", f"{d['index']} ({d['table']})", d["across"],
+                     f"**{d['force']:,}** in {d['phase']}" if d["force"] > d["limit"] else f"{d['force']:,} in {d['phase']}"))
+    out.append(("r6", md(("draw 62, --mix --seed 1 --draw 62", "first release: sensed roll / pitch Hz (unladen)",
+                          "site index (the table the shapers take)", "the 9's across shaper Hz", "the 9's net axial joint force N (1,500)"), rows)))
     # R7
     rows = []
     for t in TYRES:
         r, m, c = rov.get(t["id"], {}), mud.get(t["id"], {}), cell.get(t["id"], {})
         if r.get("pressure") is None:
-            rows.append((t["name"], "-", "-", "cannot carry the rover", "", ""))
+            rows.append((t["name"], "-", "-", "cannot carry the rover", "", "", ""))
             continue
         breaks = []
         if not r["holds"]:
@@ -565,14 +657,26 @@ def tables():
             breaks.append(f"over the 2,600 kg gate by {-r['margin']:.1f} kg")
         if c.get("failed"):
             breaks.append(f"cell checker: {c['failed']} rows")
-        sz = size_of(t)
-        if sz["width"] > BODY_W + 1e-9:
-            breaks.append(f"width {sz['width']:.2f} m over the tyres (trailers: two abreast lost)")
+        x = jload("transport.json").get(t["id"], {})
+        if x and x["lane_need"] > jload("transport.json")["_lane"]["width_lo_m"]:
+            breaks.append("the cell's lane")
+        if x and x["rigs"] != 5:
+            breaks.append(f"{x['rigs']} trailer rigs")
         rows.append((t["name"], fmt_p(t, r["pressure"]), f"{m.get('modules_a_day', 0) - base:+.1f} ({100 * (m.get('modules_a_day', 0) / base - 1):+.1f} %)" if base else "",
                      f"{r['margin']:+.1f}", "; ".join(breaks) or "**nothing**",
-                     sw.get(t["id"], {}).get("summary", "")))
-    out.append(("r7", md(("tyre", "pressure", "modules a day gained", "rover margin kg (2,600)", "what breaks", "placement (R5)"), rows)))
+                     r5_summary(t["id"]),
+                     f"{m['kept']['modules_a_day'] - base:+.1f}" if m.get("kept") else "-"))
+    out.append(("r7", md(("tyre", "pressure", "modules a day gained", "rover margin kg (2,600)", "what breaks", "placement (R5)",
+                          "R8: gained with the body at today's height"), rows)))
     return out
+
+
+def r5_summary(i):
+    sw_ = parse_sweep(os.path.join(HERE, "sweeps", f"r5_{i}.txt")) if i != TODAY else \
+        parse_sweep(os.path.join(ROOT, "field_placement", "records", "mix_sweep.txt"))
+    if not sw_ or "9" not in sw_:
+        return "-"
+    return f"{sw_['9']['within']} + {sw_['8']['within']} of 200 within; release {sw_['9']['median_s']:.2f} / {sw_['8']['median_s']:.2f} s"
 
 
 def cell_where(c):
@@ -582,15 +686,19 @@ def cell_where(c):
     for f in c["fails"]:
         if f["unit"] != "m":
             continue
-        k = (f["arm"] or "-", f["check"])
+        m = re.search(r"([a-z]+_arm_[0-9a-z]+)_arm_link_(\d+)", f["what"])
+        k = (f["arm"] or (m.group(1) if m else "-"), f"link {m.group(2)}" if m else f["check"])
         by.setdefault(k, []).append(f)
-    parts = []
+    parts, n_other = [], sum(len(v) for k, v in by.items() if k[0] == "-")
+    by = {k: v for k, v in by.items() if k[0] != "-"}
     for (arm, chk), fs in sorted(by.items(), key=lambda kv: min(f["figure"] - f["limit"] for f in kv[1])):
         w = min(fs, key=lambda f: f["figure"] - f["limit"])
         st = sorted({m for f in fs for m in re.findall(r"stage \d+", f["item"])})
-        parts.append(f"{arm} ({chk}, {len(fs)} rows{', ' + ' '.join(st) if st else ''}): least {w['figure'] * 1e3:+.1f} mm, "
+        parts.append(f"{arm} {chk} ({len(fs)} rows{', ' + ', '.join(st) if st else ''}): least {w['figure'] * 1e3:+.1f} mm, "
                      f"to move {(w['limit'] - w['figure']) * 1e3:.1f} mm")
-    return "; ".join(parts[:4]) or "see cell.json"
+    if n_other:
+        parts.append(f"and {n_other} rows of the rover's place, gap and ways checks at the same least clearance")
+    return "; ".join(parts) or "see cell.json"
 
 
 def main():

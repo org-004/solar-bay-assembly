@@ -1,0 +1,424 @@
+{
+ "_lane": {
+  "width_lo_m": 1.816,
+  "width_m": 1.841
+ },
+ "af302_180": {
+  "lane_need": 1.545,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.85,
+    "deg"
+   ],
+   "deck end": [
+    0.412,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.5494,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.312,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "af302_210": {
+  "lane_need": 1.573,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.8,
+    "deg"
+   ],
+   "deck end": [
+    0.3627,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.5364,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.2627,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "aw305_100_153": {
+  "lane_need": 1.629,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.76,
+    "deg"
+   ],
+   "deck end": [
+    0.3907,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.5084,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.2907,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "aw305_115_153": {
+  "lane_need": 1.651,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.73,
+    "deg"
+   ],
+   "deck end": [
+    0.3173,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.4974,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.2173,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "aw305_260_16": {
+  "lane_need": 1.62,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.77,
+    "deg"
+   ],
+   "deck end": [
+    0.38,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.5129,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.28,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "aw305_340_16": {
+  "lane_need": 1.697,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.73,
+    "deg"
+   ],
+   "deck end": [
+    0.3793,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.4744,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.2793,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "r4_1241": {
+  "lane_need": 1.68,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.6,
+    "deg"
+   ],
+   "deck end": [
+    0.2708,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.4829,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.1708,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "ss_10165": {
+  "lane_need": 1.614,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.76,
+    "deg"
+   ],
+   "deck end": [
+    0.3853,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.5159,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.2853,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "ss_12165": {
+  "lane_need": 1.655,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.71,
+    "deg"
+   ],
+   "deck end": [
+    0.3287,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.4954,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.2287,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "t404_400_155": {
+  "lane_need": 1.755,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.63,
+    "deg"
+   ],
+   "deck end": [
+    0.314,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.4454,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.214,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
+ "t539_26": {
+  "lane_need": 1.675,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.82,
+    "deg"
+   ],
+   "deck end": [
+    0.4627,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.4854,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.3627,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ }
+}
