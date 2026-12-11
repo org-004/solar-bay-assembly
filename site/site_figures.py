@@ -914,6 +914,8 @@ def assumption_rows(text):
     for line in text.splitlines()[2:]:
         m = re.match(r"^(\S+)\s+(\S+)\s+(.*?)\s{2,}(.*)$", line)
         if not m:
+            if line.strip():     # task 491: a row not understood fails, not left out of the table
+                raise ValueError("site_figures.py: assumptions' line not understood: %s" % line)
             continue
         cells = re.findall(r"\s*(.+?): (\d+) \(([+-][\d.]+) %\)", m.group(4))
         if len(cells) != 2:

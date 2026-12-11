@@ -94,7 +94,9 @@ def assumptions(inp, out=sys.stdout):
     print("%-22s %-8s %-28s %-34s %-34s" % ("assumption", "basis", "value", "halved", "doubled"), file=out)
     for worst, name, basis, v, got in rows:
         cells = ["%s%s: %.0f (%+.1f %%)" % (_fmt(x), note, m, 100 * (m - ref) / ref) for x, note, m in got]
-        print("%-22s %-8s %-28s %-34s %-34s" % (name, basis, _fmt(v), cells[0], cells[1]), file=out)
+        # Two spaces after the value, which may be wider than its column (task 491: paired corridors' widths):
+        # site_figures.assumption_rows splits there.
+        print("%-22s %-8s %-28s  %-34s %-34s" % (name, basis, _fmt(v), cells[0], cells[1]), file=out)
         out.flush()
 
 
