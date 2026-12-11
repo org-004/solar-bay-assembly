@@ -99,7 +99,8 @@ holds the same checks on v61 (`rover_cell_line_q_saxm`): identical.
 - The trailers carry two rovers **in file** since task 429 (`W2`, 5 rigs), not side by side: no tyre here changes the
   rig count; width costs deck-side margin only.
 - `main` moved during the run (task 491's land, 831.1 -> 829.5 a day; line Q docked, v62, chosen): every R2 and R4
-  figure here is at `d2c0b8b2`; at `1141e437` today's row gave 831.1, `main`'s figure then.
+  figure here is at `d2c0b8b2`; task 414's land after it (`23b5cd13`, the base of this branch) adds fault counting and
+  leaves the site model, the layouts and `--mix` sweeps' text as they were (its record `mix_sweep.txt` unchanged); at `1141e437` today's row gave 831.1, `main`'s figure then.
 
 ## Tables (printed by `tyres.py`)
 
