@@ -114,6 +114,11 @@ int Run(const Args& a) {
   rec.row_bays = fp::RowBays(rows);
   rec.lim9 = fp::LimitRows(ForBay({}, 9).model.bay);
   rec.lim8 = fp::LimitRows(ForBay({}, 8).model.bay);
+  if (rec.lim9.size() != fp::kLimitCount || rec.lim8.size() != fp::kLimitCount) {  // task 486
+    std::fprintf(stderr, "fault_count: placement_limits has %zu rows, the record %d (fault_record.h)\n",
+                 rec.lim9.size(), fp::kLimitCount);
+    return 2;
+  }
   fp::RunSettings base;
   if (a.dt_ms > 0) base.model.timestep = a.dt_ms / 1e3;
   rec.dt_ms = base.model.timestep * 1e3;

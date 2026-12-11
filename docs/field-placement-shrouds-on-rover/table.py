@@ -35,7 +35,7 @@ def read(d, name):
         if l.startswith("limit (tightest first)"):
             rows = True; continue
         if rows:
-            m = re.match(r"(.+?)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+(\d+)$", l)
+            m = re.match(r"(.+?)\s+([-\d.e+]+)\s+([-\d.e+]+)\s+([-\d.e+]+)\s+(\d+)$", l)
             if not m:
                 rows = False; continue
             r["limits"].append((m[1].strip(), float(m[2]), float(m[3]), float(m[4]), int(m[5])))
@@ -45,7 +45,9 @@ def read(d, name):
 def margin(x):
     name, peak, lim, used, draw = x
     if name.startswith("C16 shroud"):
-        return "%s %.1f %% of its C16 (d%d)" % (name.split(" to ")[0], used, draw)
+        if used >= 1000:  # least 0: the part meets the obstacle (shroud_clearance.cc)
+            return "%s in contact (d%d)" % (name.split(" to ")[0], draw)
+        return "%s %.0f %% of its C16 (d%d)" % (name.split(" to ")[0], used, draw)
     if name.startswith("C16"):
         return "%s %.1f mm (d%d)" % (name.split(",")[0].replace("C16 entry to ", "C16 to "), 5000.0 / peak, draw)
     return "%s %s / %s (d%d)" % (re.sub(r" \(.*\)$", "", name), ("%g" % peak), ("%g" % lim), draw)

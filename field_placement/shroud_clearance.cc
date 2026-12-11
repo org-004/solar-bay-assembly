@@ -202,7 +202,7 @@ void ShroudClearance::Check(const mjData* d, bool skirts, bool still, int stage)
     ShroudC16& r = p.shroud == 'J' ? report_.j : report_.f;
     for (const Solid& ob : obs) {
       const double dist = Distance(part, ob, 0.5);
-      const double use = dist <= 0 ? 1000.0 : 100.0 * limit / dist;
+      const double use = dist <= 1e-6 ? 1000.0 : 100.0 * limit / dist;  // met: the projections stall at ~1e-17
       if (use > r.use) {
         r.use = use, r.least_mm = 1e3 * dist, r.limit_mm = 1e3 * limit, r.stage = stage;
         r.what = p.name + " to " + ob.name;

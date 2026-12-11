@@ -15,7 +15,9 @@
 
 namespace cell::field_placement {
 
-inline constexpr int kLimitCount = 17;  // placement_limits.h's rows
+// placement_limits.h's rows (task 486: 19 with the shrouds' C16; fault_count
+// refuses to count when LimitRows has another number, so that no row goes uncounted).
+inline constexpr int kLimitCount = 19;
 
 struct Outcome {
   int site = 0, p = 0, type = 9;
