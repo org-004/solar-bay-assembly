@@ -11,6 +11,7 @@ one seed run twice gives the same record. Run by Bazel in the runfiles tree.
 """
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -43,7 +44,7 @@ def main():
             sys.exit("no shard written: " + s)
     run(["--merge", shards[0], "--merge", shards[1], "--record", merged])
     a, b = open(whole, "rb").read(), open(merged, "rb").read()
-    bays = {tuple(l.split()[1:4]) for l in a.decode().splitlines() if l.startswith("bay ")}
+    bays = {tuple(l.split()[1:4]) for l in a.decode().splitlines() if re.match(r"bay \d+ \d+ \d ", l)}
     if {b[0] for b in bays} != {"0", "1"}:
         sys.exit("expected bays of sites 0 and 1, got %s" % sorted(bays))
     if a != b:
