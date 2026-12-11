@@ -71,7 +71,7 @@ newest commit that touched the registry or any card, so a commit that changes no
 
 | files | generator | why the branch keeps them |
 |---|---|---|
-| `rover_cell/scores/<layout>.json` (one a scored layout, 60 at `ac4b4ed`) | `bazel run //layout:score_layout -- <layout> --write` (`--all --write`, `--all --refresh`: every card) | A version's card is a new file of its branch (R7), registered with it (`tools/evolution/add.sh`). Needs a Bazel build of the C++ scorer (about an hour on a runner without the cache) and the plan; `//layout:scorecard_test` holds every card to its plan in the suite, so a scorer change refreshes the cards in the same branch. |
+| a new layout's first `rover_cell/scores/<layout>.json` | `bazel run //layout:score_layout -- <layout> --write` | A version's card is a new file of its branch (R7), registered with it (`tools/evolution/add.sh`). Computing an *existing* card again is main's since task 509 (below). |
 | `docs/transport/{transport.json,*.png}` | `tools/video/transport.sh` (about 9 min) | Needs Bazel (`//layout:check_layout`, `//layout:viewer_layout`), Xvfb with GLX and MuJoCo's renderer; `//docs/transport:transport_test` ties it to the chosen version in the suite. |
 | `docs/closeups/{closeups.json,rail.gif,module.gif}` (task 494: the README's close-ups of the chosen version) | `tools/video/closeups.sh [VERSION]` (about 9 min), run by `tools/evolution/promote.sh` | Needs Bazel (`//layout:viewer_layout`), Xvfb with GLX and ffmpeg; `//docs/closeups:closeups_test` ties it to the chosen version and its plan. The pages generator only reads the record (declared in `PAGES_READS`) and shows the close-ups while it names the chosen version. |
 | `rover_cell/versions/<layout>.gif` (until the job captions it), `docs/landing/{cell,module,site}.mp4` (only on the owner's word, C18), `field_placement/recording.json` and its GIF | `tools/evolution/add.sh`, `tools/video/landing_films.sh`, `tools/video/placement_record.sh` | A version's or a run's own recording (R7); MuJoCo and Xvfb. |
@@ -120,3 +120,38 @@ concurrency group: it never waits for or holds a Publish run) does it on `main` 
   22 s (Bazel not set up); line Q-dock counted again 23.3 min for the job (cache restore 1.2 min, build from
   the CI's cache and count 21.4-21.8 min), 13 % of its 180 min. With no input changed the count gave the
   committed record byte for byte (GCC 13.3 on the runner, 14.2 in the slot that counted it).
+
+## The score cards: computed again on main (task 509)
+
+**A branch that moves cards (a planner, checker, verifier, torque, motor, mass-row, bound, physics-record or
+rates edit) does not compute the existing cards again** (`score_layout --all --refresh`, `<name> --write`).
+`.github/workflows/scores.yml` (workflow "Scores", its own concurrency group, never cancelled) does it on
+`main` after the change lands, the shape of the faults job above:
+
+- `python3 tools/publish/scores.py status` (seconds, no Bazel) holds each **kept** card to its stamp in
+  `rover_cell/scores_stamps.json`: the hash of every file it was computed from (the source closure of
+  `//layout:score_layout` by `bazel query`, its BUILD and `.bzl` files, `MODULE.bazel`, `.bazelrc`,
+  `rover_cell/mass/rows.csv`, the models; and the card's own layout, plan, physics record, bound file, mixed
+  run, `rates.json`, and its bay-of-8 twin's layout, plan, bound file and card, as strace shows
+  `score_layout <name> --write` opening them) and of the card that computation wrote. A card is stale when one
+  of them moved, or when it has no stamp yet.
+- Only then is Bazel set up (the CI's disk cache, read only) and `scores.py run` computes each stale kept card
+  again with `score_layout <name> --write`, the runner's 4 cores side by side, the bays of 8 first (a
+  9-module card's mix holds its twin's torque gate). `push.sh ... rover_cell/scores rover_cell/scores_stamps.json`
+  commits only the cards whose bytes changed, and the stamp, as `Publish: scores <layouts> at <short sha>`,
+  rebasing onto `main` when it moved (never forced). Sunday 05:47 UTC it computes every kept card whatever
+  the stamps say (a file a card reads that the stamp misses cannot hold it back longer than a week).
+- **Kept** (42 at task 509): the cards `//layout:scorecard_test` compared on every push before 509, every
+  layout's but the weekly ones (`rover_cell_v1`, `WEEKLY_ONE_POSTURE_LAYOUTS`, `SCORECARD_CANDIDATE_LAYOUTS`):
+  the lines and the reference v17_legs pair. **Frozen** (30): the weekly layouts' cards, superseded versions
+  and candidates no reader computes from; `scorecard_weekly_test` still holds them each Sunday, and when it is
+  red `gh workflow run Scores -f all=true` computes every card again on `main`.
+- The push no longer compares any card with the program: `scorecard_test` runs its other cases; the fast
+  tests that read a card (`cell_mass_test`, `scorecard_mix_test`, `torque_gate_test`, `physics_record_test`)
+  print a stale card's name instead of failing.
+- While a chosen version's card predates a file it was computed from, `kpi/rover_cell.py`'s notes on
+  `s_per_module`, `assumed_s` and `torque_ratio` open `STALE <layout> computed at <commit> before <file>
+  changed`, until the job's computation lands. A card the job writes is an input of the chosen version's
+  fault record and of the pages: the Faults and Publish runs of the next push take it up.
+- Still the branch's: a new layout's first card (`score_layout <layout> --write`, `tools/evolution/add.sh`);
+  `score_layout_test` fails a committed plan without one.
