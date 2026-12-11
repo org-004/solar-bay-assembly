@@ -83,7 +83,8 @@ placed modules' edge, 10 mm nearer the joint than drawn, so its C16 is conservat
 
 ### The count (`fault_count --bays 500`, seed 1, the first 500 bays of each type)
 
-`field_placement/records/fault_count.txt`, paired bay by bay with 414's record (`8b08602d`) over the same 1,000
+`field_placement/records/fault_count.txt` (counted again on the tree merged with task 501's: the record
+byte for byte the same), paired bay by bay with 414's record (`8b08602d`) over the same 1,000
 bays (`pair.py`, its output `pair_output.md` with every changed verdict):
 
 | type | bays | 414 (before) faults | per 1,000 | **486 (after)** faults | **per 1,000** |
