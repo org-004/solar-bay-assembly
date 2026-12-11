@@ -1,5 +1,5 @@
 {
-  "about": "The landing page's videos (tools/landing/build.py) and what each is a recording of. tools/video/landing_films.sh writes the cell's two and the site's. The page shows one of the cell's while its version is the chosen one, or whichever version is chosen while it is pinned (a version recorded on the owner's word in place of the chosen one, VERSION=vNN); the placement's while it is of the commit field_placement/recording.json names; the site's while the figures it carries are the page's; else the GIF the tree records.",
+  "about": "The landing page's four videos (tools/landing/build.py) and what each is a recording of. The page shows all four whatever version is chosen, whatever field_placement/recording.json names and whatever the site model's figures are, and names the version, commit and figures a film is of when they are not the page's. They change only on the owner's word (C18): docs/landing/approved.json holds their sha256 and the words; OWNER_WORDS=... tools/video/landing_films.sh records the cell's two and the site's; the placement's entry holds its commands. VERSION=vNN records a registered version in place of the chosen one (pinned).",
   "films": {
     "cell": {
       "command": "POSTER_AT=7.6 tools/video/play_mp4.sh rover_cell_line_k_seat_rails_round docs/landing/cell.mp4 1920x1200 8 0 121.19697 1280 --lookat 0,0,1.0 --distance 12 --azimuth 215 --elevation -24",
@@ -43,15 +43,15 @@
     "site": {
       "case": "the reference case",
       "command": "tools/video/landing_films.sh site",
-      "days": 210.9,
+      "days": 210.5,
       "frames_a_second": 30.0,
-      "modules_per_day": 829.5,
+      "modules_per_day": 831.1,
       "palette": "blueprint",
       "poster": "docs/landing/site.jpg",
-      "recorded_at": "b1687c0+changes",
+      "recorded_at": "41bf743+changes",
       "seconds": 24.0,
       "shows": "the reference site filling with bays from above, the site model's record played back (site/site_film.py), looping with no held last frame",
-      "version": "v62",
+      "version": "v61",
       "video": "docs/landing/site.mp4"
     }
   }

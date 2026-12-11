@@ -258,8 +258,9 @@ def _figures_proof(out, force):
     return cmds + [["site/site_figures.py", "--write"]]
 
 
+# Not docs/landing/: the landing page's films change only on the owner's word (C18, task 495).
 FILMS = ["docs/site/" + f for f in ("site.gif", "site_close.gif", "site.json", "films_fingerprint.json")] + [
-    "docs/landing/site.mp4", "docs/landing/site.jpg"] + ["docs/site-benban/" + f for f in (
+    "docs/site-benban/" + f for f in (
         "benban_night.gif", "benban_night_frames.png", "benban_night.json")] + ["docs/site-us/" + f for f in (
         "fifth_standard_permit.gif", "fifth_standard_permit_frames.png", "fifth_standard_permit.json")]
 
@@ -315,7 +316,7 @@ GENERATORS = (
     Gen("site-films", FILMS, [], STALE_FILMS,
         lambda out, force: [["tools/publish/films.py", "run"] + (["site", "benban", "us"] if force else out.split())],
         lambda out, force: [["tools/publish/films.py", "proof"] + (["site", "benban", "us"] if force else out.split())],
-        ["tools/publish/films.py", "check"], entries=[("docs/landing/films.json", ("films", "site"))],
+        ["tools/publish/films.py", "check"], entries=[],
         reads=site(SITE_READS, "site-films"), helpers=SITE_HELPERS + [("site/site_check.py", "the proof's check of a "
                                                                         "record; the job does not run it")],
         probe="site/weather/tables.md", fp=site(SITE_FP, "site-films")),

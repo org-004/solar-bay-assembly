@@ -11,9 +11,11 @@
 #    from above, 720 px, the README's), docs/site/site_close.gif (a few rows over 2 h),
 #    docs/site/site_frames.png (start, a quarter, half, the end) and docs/site/site.json; from the
 #    other, its figure only (no film of it: the owner, 2026-12-09), carried in site.json;
-# 4. the sizes against their limit (GIFs 4,000,000 bytes); 5. tools/video/landing_films.sh site:
-#    the landing page's film of the same record in its own palette (docs/landing/site.mp4, 720
-#    lines); 6. the README's site section is written from site.json by the publish job after the branch lands (task 450). No 1080p film is
+# 4. the sizes against their limit (GIFs 4,000,000 bytes); 5. only with OWNER_WORDS (the owner's
+#    words approving it; C18, task 495): tools/video/landing_films.sh site, the landing page's film
+#    of the same record in its own palette (docs/landing/site.mp4, 720 lines), with the words written
+#    into docs/landing/approved.json. Without them nothing under docs/landing/ is written: the
+#    page's film changes only on the owner's word, and the publish job never passes them; 6. the README's site section is written from site.json by the publish job after the branch lands (task 450). No 1080p film is
 #    kept (the owner, 2026-12-09).
 #
 # About 4 min (the two records 45 s each, the films 1 min). V is the directory for the records
@@ -50,4 +52,9 @@ if bad:
     sys.exit("site_film: over its limits: %s" % ", ".join(bad))
 PY
 stat -c "%n %s" docs/site/*
-SITE_RECORD="$ref" V="$V" tools/video/landing_films.sh site
+if [ -n "$(printf '%s' "${OWNER_WORDS:-}" | tr -d '[:space:]')" ] && [ -z "${FILMS_IN_PUBLISH:-}" ]; then
+  SITE_RECORD="$ref" V="$V" tools/video/landing_films.sh site
+else
+  echo "site_film: the README's films only; the landing page's film changes only on the owner's word (C18):" \
+    "OWNER_WORDS=\"...\" tools/video/site_film.sh records it too"
+fi

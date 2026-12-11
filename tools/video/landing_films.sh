@@ -1,5 +1,11 @@
 #!/bin/bash
-# landing_films.sh [cell] [module] [site]     the landing page's videos of the cell and the site
+# OWNER_WORDS="the owner's words" landing_films.sh [cell] [module] [site]     the landing page's videos
+#
+# C18 (the owner, 2026-12-10; task 495): the page's films change only on the owner's word. Without
+# OWNER_WORDS this refuses and writes nothing under docs/landing/; with them it records the films,
+# then writes the words, the date (OWNER_DATE, default today) and each new film's and poster's
+# sha256 into docs/landing/approved.json (tools/landing/approved.py record), which the page's test
+# holds the films to. No job passes them: the publish job records the README's films only.
 #
 # Records, from the committed plan of the version rover_cell/versions.json marks chosen, the
 # videos tools/landing/build.py shows in place of GIFs of 10 frames a second, and writes what
@@ -14,15 +20,13 @@
 #
 # Each is 1,280 px wide, 30 frames a second, H.264 (tools/video/play_mp4.sh; the site's by
 # site_film.py), with a poster frame (.jpg) beside it. With no argument the cell's two are
-# recorded. The site's film carries the model's figures, so it is recorded again when they move:
-# tools/video/site_film.sh does that with the record it has just made (SITE_RECORD), and the page
-# shows the film only while its figures are the page's.
+# recorded. The site's film carries its run's figures in its frames; when they are no longer the
+# page's, the page names the run and the figures it is of (tools/landing/build.py).
+# OWNER_WORDS=... tools/video/site_film.sh records it with the record it has just made (SITE_RECORD).
 #
 # VERSION=vNN records that registered version in place of the chosen one (the owner's word:
-# the design the project is moving to). Its entries then say pinned: the page shows them
-# whichever version is chosen, and says which version each is of, until this is run again
-# without VERSION. A film that is not pinned is shown while its version is the chosen one; once
-# another is chosen the page falls back to that version's GIF until this is run again.
+# the design the project is moving to). Its entries then say pinned. The page shows every film
+# whichever version is chosen and says which version each is of.
 #
 # The module film's window, camera and words are chosen by hand for each layout (the case
 # below): a layout without them is refused. The placement's film is the field placement's and
@@ -34,6 +38,15 @@
 set -e
 cd "$(dirname "$0")/../.."
 [ $# -eq 0 ] && set -- cell module
+if [ -z "$(printf '%s' "${OWNER_WORDS:-}" | tr -d '[:space:]')" ]; then
+  echo "landing_films: refused: the landing page's films and design change only on the owner's word (C18)." >&2
+  echo "landing_films: pass the owner's words that approve recording $* again: OWNER_WORDS=\"...\" $0 $*;" >&2
+  echo "landing_films: they are written into docs/landing/approved.json with the new films' sha256." >&2
+  exit 3
+fi
+for what in "$@"; do
+  case $what in cell|module|site) ;; *) echo "usage: OWNER_WORDS=... $0 [cell] [module] [site]" >&2; exit 2 ;; esac
+done
 commit=${COMMIT:-$(git rev-parse --short=7 HEAD)}
 CELL_SPEED=8
 SITE_SECONDS=24
@@ -90,12 +103,6 @@ doc = {"films": {}}
 if os.path.isfile(path):
     with open(path, encoding="utf-8") as f:
         doc = json.load(f)
-doc["about"] = ("The landing page's videos (tools/landing/build.py) and what each is a recording of. "
-                "tools/video/landing_films.sh writes the cell's two and the site's. The page shows one of the "
-                "cell's while its version is the chosen one, or whichever version is chosen while it is pinned "
-                "(a version recorded on the owner's word in place of the chosen one, VERSION=vNN); the "
-                "placement's while it is of the commit field_placement/recording.json names; the site's while "
-                "the figures it carries are the page's; else the GIF the tree records.")
 film = {
     "video": "docs/landing/%s.mp4" % key, "poster": "docs/landing/%s.jpg" % key,
     "version": version, "layout": layout, "plan_sha256": sha, "recorded_at": commit,
@@ -168,6 +175,8 @@ with open(path, "w", encoding="utf-8", newline="\n") as f:
     f.write(json.dumps(doc, indent=2, sort_keys=True) + "\n")
 PY
       ;;
-    *) echo "usage: $0 [cell] [module] [site]" >&2; exit 2 ;;
   esac
+  OWNER_DATE=${OWNER_DATE:-$(date +%F)}
+  python3 -B tools/landing/approved.py record --words "$OWNER_WORDS" --date "$OWNER_DATE" \
+    "docs/landing/$what.mp4" "docs/landing/$what.jpg"
 done
