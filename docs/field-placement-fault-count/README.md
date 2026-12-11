@@ -68,10 +68,66 @@ driven; not counted), and that shapes every bay of the site.
   215 kN/m tyre on rigid ground and noiseless sensors, so that `--zero` is `placement_sweep --mix` at those
   settings.
 - **Margins leave the drive's force out**: the drive is driven at its 2,500 N limit by design (464), every bay at
-  100 %; passing it is still a fault.
+  100 %. **Since 513 a drive at its rating is at the limit, not past it**: a0's `forcerange` is written to 0.1 N
+  about the grade's force (`placement_model.cc`), so a saturated drive read up to 0.05 N past 2,500 N, and every
+  drive fault of 414's count was that (501). A force within 0.1 N of its limit is judged at it (`AtLimit`,
+  `joint_signal.h`), on every judging. A drive held at its rating is **not a fault for any time**: 2,500 N is its
+  rated traction (run 140), which it holds continuously, and it cannot pass its `forcerange`. What saturation costs
+  (a slower move, a bay not inserted or seated) is judged by the gates and the seconds.
 - **R3b's draws**: a bay with an axial or an insertion fault, or a bay within every limit whose tightest margin
   (the drive's left out) is the net axial force within 500 N of its limit. The site's sensing is the count's
   (0.05 ms); only the placement is re-stepped.
+
+## What each limit protects (task 513)
+
+The net axial joint force (the sum along the neck's axis of every joint contact's force and the latch's) was judged
+on each physics step's value against 1,500 N, a limit of ours with no time scale (run 104, "the insertion axis's
+limit"). 501 found 61 % of its faults past 1,500 N for under 1 ms, shorter than the contact's own time constant.
+What that force could harm, the load that harms it and the time it must act (pub: published; der: derived here
+from published figures; ours: assumed):
+
+| what | the load that harms it | figure | time scale | basis |
+|---|---|---|---|---|
+| plain end (124 x 3.0, A500 grade B) | section yield, Fy A | 331 kN (Fy 290 MPa, A 1,140 mm²) | none (yield) | Fy pub (`parts.md` S11); A der |
+| swaged neck (~117 x 3.0) | section yield | 312 kN (A 1,074 mm²) | none | der |
+| the carried tube between end and grip | Euler buckling, free end to the grip 3.02 m, K = 2 | 113 kN (I 2.09e6 mm⁴, E 200 GPa) | none | der |
+| rivet holes (1/2 in, 6 a joint) | bearing, 2.4 d t Fu (AISC 360 J3.10) | 36.6 kN a hole (Fu 400 MPa) | none; not loaded while inserting (rivets set at P8) | pub formula, der |
+| modules and their clamps | the bay's acceleration in the modules' plane past what the clamps hold at the ±60° stow (0.87 g) | 3.5 kN (9, 410 kg) / 3.1 kN (8, 365 kg), held | the load reaches them through the tube (axial half period 2.1 ms); a 1 ms 3 kN peak gives the bay 7 mm/s | tilt pub (`parts.md`), der |
+| grips (SCHUNK PGN-plus-P 200-2, 6.5 kN each) | slip along the tube, μ x 13 kN | 1.3-3.9 kN (μ 0.1-0.3) | the frame's, below | grip force pub (158); μ ours; the scene's grips are rigid |
+| **the insertion path: the masts' along frame, its guide and the drive behind it** | the force the frame carries | **1,500 N** | **T = 1/ω of the frame's along mode: 6.96 Hz, 22.9 ms** | limit ours (run 104); mode der (run 160; the scene's `kMastAlongK` = 450 kg (2π 6.96)²) |
+
+Every part the raw contact peak reaches directly (the neck, the plain end, the holes) takes two orders more than
+the peaks (the largest raw peak of the count below is in its figures). The 1,500 N belongs to the rover's insertion
+path, which takes the joint's force only through the gripped bay's mass on the frame's along spring. A frame of
+mode ω at rest, struck by a pulse shorter than 1/ω, carries ω times the pulse's impulse; held longer than that,
+it carries the force itself. The mean over T = 1/ω reads both ends exactly (impulse I: I / T = ω I; held: F), so
+**the count judges the net axial force's mean over 22.9 ms against 1,500 N** (`Judged::kFrame`, `--judge frame`,
+the default; `joint_signal.h`'s `kFrameWindow`). The scene's held masses (555 kg the 8, ~600 kg the 9) give 6.27 /
+6.03 Hz (25.4 / 26.4 ms): 6.96 Hz, the shorter window, is the stricter. The window is not chosen on the count:
+it is 1/ω of a mode the scene already has. Beyond it the mean reads a held force as the raw peak does; a lightly
+damped frame struck by a sudden step of about half its period (72 ms) would carry up to twice that, and neither
+judging sees it. `--judge raw` (each step's value, 414's) and `--judge cfc60` (501's) remain; each cache line
+keeps the net axial and drive values on all three, so `fault_count --merge CACHE --judge raw` judges a count again
+without placing.
+
+## Comparing two counts (task 513)
+
+The joint's verdicts are chaotic in the draw (501): a bay's verdict is not a property of its draw, so counts are
+never compared bay by bay, only as rates with their scatter. **The rule**: `python3
+field_placement/count_rates.py A.txt [B.txt] [--sites A:B]` prints each count's faults per 1,000 by type and over
+the mix with its 95 % interval, and the difference B - A with its 95 % interval; a count **moved the figure** when
+that interval excludes zero.
+
+- The interval is over **sites**, not bays: a site's bays share its tyres, ground and sensing, and the 9 and the 8
+  are placed on the same draw. One count: f_s faults of n_s bays at site s, p = F / N, var(p) = S / (S - 1) Σ (f_s
+  - p n_s)² / N². The binomial sqrt(p (1 - p) / N) is printed beside: on 414's count the site interval is 1.18
+  times it over the mix.
+- **On the same bays** (the same seed and sites, as wind, ruts and the ground will count against this count): the
+  difference is paired by site, d_s = f_s(B) - f_s(A) on the bays both hold, var(d) = S / (S - 1) Σ (d_s - d n_s)²
+  / N². Pairing takes out the draws' spread; the chaotic flips stay in it, as they must. McNemar's bay-level
+  figure is printed beside.
+- **On different bays**: var = var(A) + var(B).
+- 95 %: 1.96 standard errors.
 
 ## Figures
 
