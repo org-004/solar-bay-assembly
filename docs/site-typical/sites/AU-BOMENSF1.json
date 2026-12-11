@@ -1,0 +1,121 @@
+{
+ "about": "Task 492: a sampled plant (sample.csv), at the reference's hours, for the mud share and the weather share by site/weather/era5_site.py; not a site the model is laid out on.",
+ "site": {
+  "name": "Bomen Solar Farm, NSW1 (AU 121.0 MW)"
+ },
+ "weather": {
+  "latitude_deg": {
+   "value": -35.06,
+   "basis": "published",
+   "source": "the reference's grid point (site/reference_site.json S27; OpenStreetMap relation 12774603 centre -35.0475 147.4411)"
+  },
+  "longitude_deg": {
+   "value": 147.42,
+   "basis": "published",
+   "source": "the reference's grid point (site/reference_site.json S27; OpenStreetMap relation 12774603 centre -35.0475 147.4411)"
+  },
+  "years": [
+   2015,
+   2024
+  ],
+  "timezone": "Australia/Sydney"
+ },
+ "operations": {
+  "hours_a_day": {
+   "default_window": "reference-hours",
+   "window_h": 11,
+   "windows": {
+    "reference-hours": {
+     "label": "the reference's hours: 07:00-18:00 every day, no public holiday off",
+     "days": [
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ]
+     ],
+     "work_starts_h": 7,
+     "move_in_stop": 0
+    }
+   }
+  }
+ },
+ "soil": {
+  "map_unit": {
+   "value": "SLGA 90 m cell",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -35.0600, 147.4200"
+  },
+  "component": {
+   "value": "SLGA estimate",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -35.0600, 147.4200"
+  },
+  "horizon": {
+   "value": "0-5 cm",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -35.0600, 147.4200"
+  },
+  "texture": {
+   "value": "C (USDA 48.0/22.4/29.6 clay/silt/sand from SLGA 48.0/15.0/37.0)",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -35.0600, 147.4200"
+  },
+  "uscs": {
+   "value": "CH",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -35.0600, 147.4200"
+  },
+  "bulk_density_g_cm3": {
+   "value": 1.37,
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -35.0600, 147.4200"
+  },
+  "field_capacity_pct": {
+   "value": 34.31,
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -35.0600, 147.4200"
+  },
+  "wilting_point_pct": {
+   "value": 20.44,
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -35.0600, 147.4200"
+  },
+  "point_deg": {
+   "value": [
+    -35.06,
+    147.42
+   ],
+   "basis": "published",
+   "source": "the reference's grid point (site/reference_site.json S27; OpenStreetMap relation 12774603 centre -35.0475 147.4411)"
+  },
+  "era5_land_texture": {
+   "value": "medium",
+   "basis": "derived",
+   "source": "ERA5 soil type 2 at the nearest 0.25 deg cell (wettest hour 0.437)"
+  }
+ }
+}

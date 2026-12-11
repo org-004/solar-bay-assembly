@@ -64,10 +64,14 @@ TZ = {'AZ': 'America/Phoenix', 'CA': 'America/Los_Angeles', 'NV': 'America/Los_A
       'FL': 'America/New_York', 'GA': 'America/New_York', 'NC': 'America/New_York', 'OH': 'America/New_York',
       'PA': 'America/New_York', 'VA': 'America/New_York', 'MI': 'America/Detroit', 'IN': 'America/Indiana/Indianapolis',
       'IL': 'America/Chicago', 'WI': 'America/Chicago', 'TX': 'America/Chicago', 'NSW1': 'Australia/Sydney',
-      'VIC1': 'Australia/Melbourne', 'QLD1': 'Australia/Brisbane', 'SA1': 'Australia/Adelaide'}
+      'VIC1': 'Australia/Melbourne', 'QLD1': 'Australia/Brisbane', 'SA1': 'Australia/Sydney'}   # SA's half hour: era5_site.py needs whole hours (ERA5 is hourly in UTC); 30 min early
 VARS = 'temperature_2m,precipitation,wind_gusts_10m,weather_code'   # the four era5_site.py reads
 BOMEN = dict(mid=0.293, low=0.313, high=0.271)    # the settled threshold (tasks 469, 477; reference_site.json mud_days)
-BOMEN_SHARE, FIFTH_SHARE = 38.30, 14.56            # the reference's mud_days; fifth_standard.weather.md B5
+BOMEN_SHARE, FIFTH_SHARE = 38.30, 14.56
+# the reference's 11 NSW public holidays (site/weather/weather.py) less Easter's four, which era5_site.py's rules
+# (fixed dates, nth weekdays) cannot express
+NSW = {'name': 'NSW public holidays but Easter', 'fixed': [[1, 1], [1, 26], [4, 25], [12, 25], [12, 26]],
+       'nth_weekday': [[6, 0, 2], [10, 0, 1]]}            # the reference's mud_days; fifth_standard.weather.md B5
 WINDOW = {'label': "the reference's hours: 07:00-18:00 every day, no public holiday off", 'days': [[7, 18]] * 7,
           'work_starts_h': 7, 'move_in_stop': 0}
 
@@ -219,6 +223,8 @@ def model(hours, mud_pct):
     import site_inputs
     import site_run
     inp = site_inputs.read(TREE)
+    if hours * (1 - mud_pct / 100.0) < 0.005:      # no hour left to work: the site is never built
+        return 0.0, 0.0, inp['version']
     r = site_run.run_case(inp, overrides={'hours_a_day': hours, 'mud_days': mud_pct / 100.0})
     return round(r['modules_per_day'], 1), r['hours_a_day'], inp['version']
 
@@ -256,7 +262,7 @@ def table(res):
         mud = '**%.2f** (%.2f-%.2f)' % (r['mid_pct'], r['low_pct'], r['high_pct']) if 'mid_pct' in r else \
             ('no relation' if r['relation'] == 'none' else r['relation'])
         P('| %s %s | %s (%s) | %s | %s | %.4f, %.4f | %.2f | %s, %s; %s | %s | %s | %s | %s | %s |' % (
-            r['country'], r['draw'], r['name'], r['year'], r['state'], r['mw'], r['lat'], r['lon'], r['weather_pct'],
+            r['country'], r['draw'], r['name'] + (' (*)' if r.get('below_wp') else ''), r['year'], r['state'], r['mw'], r['lat'], r['lon'], r['weather_pct'],
             r['uscs'], r['texture'], r['soil_source'], r['era5_class'], thr, mud,
             '%.2f' % r['hours'] if 'hours' in r else '-', r.get('modules', '-')))
     return '\n'.join(out)
@@ -265,26 +271,33 @@ def table(res):
 def summary(res):
     out = []
     P = out.append
-    ref = res['reference']
-    P('Bomen (the reference): mud %.2f %% of hours worked, %.1f modules a day (%s, this tree).' % (
-        BOMEN_SHARE, ref['modules'], ref['version']))
-    P('\n| group | draws with a share | MW they stand for | mud %: P25 / median / P75 | share of MW with mud above '
-      'Bomen\'s | Bomen\'s percentile | modules a day: P25 / median / P75 | Bomen\'s percentile (modules, low is '
-      'worse) | no relation: draws, their MW, MW they stand for |')
+    ref, be = res['reference'], res['checks']['bomen_everyday']
+    P('Bomen (the reference): mud %.2f %% of hours worked, %.1f modules a day (%s, this tree); run as the sample is '
+      '(07-18 every day, ERA5 weather): mud %.2f %%, %.1f modules a day. Each draw stands for its country\'s step of '
+      'MW (sample.csv step_mw), so the quantiles are MW-weighted; the plants with no relation are left out of them.'
+      % (BOMEN_SHARE, ref['modules'], ref['version'], be['mid_pct'], be['modules']))
+    P('\n| group | draws with a share | MW they stand for | mud %%: P25 / median / P75 | MW with mud above Bomen\'s '
+      '38.30 %% | Bomen\'s percentile (mud) | modules a day: P25 / median / P75 | MW with fewer modules a day than '
+      'Bomen as run here (%.0f) | no relation: draws, their own MW, MW they stand for |' % be['modules'])
     P('|---|---|---|---|---|---|---|---|---|')
     for g, sel in (('all (US + AU, by MW)', lambda r: True), ('US', lambda r: r['country'] == 'US'),
-                   ('AU', lambda r: r['country'] == 'AU')):
+                   ('AU', lambda r: r['country'] == 'AU'),
+                   ('all, less the chain out of range (*)', lambda r: not r.get('below_wp'))):
         ps = [r for r in res['plants'] if sel(r)]
         ok = [r for r in ps if 'mid_pct' in r]
         no = [r for r in ps if 'mid_pct' not in r]
         mud = [(r['mid_pct'], r['step_mw']) for r in ok]
         mod = [(r['modules'], r['step_mw']) for r in ok]
-        P('| %s | %d of %d | %.0f | %.1f / **%.1f** / %.1f | %.0f %% | %.0f | %.0f / **%.0f** / %.0f | %.0f | %d, %.0f MW, '
-          '%.0f MW (%.0f %%) |' % (
+        P('| %s | %d of %d | %.0f | %.1f / **%.1f** / %.1f | %.0f %% | %.0f | %.0f / **%.0f** / %.0f | %.0f %% | '
+          '%d, %.0f MW, %.0f MW (%.0f %%) |' % (
               g, len(ok), len(ps), sum(w for _, w in mud), wq(mud, .25), wq(mud, .5), wq(mud, .75),
-              100 * (1 - below(mud, BOMEN_SHARE) - 0.0), 100 * below(mud, BOMEN_SHARE), wq(mod, .25), wq(mod, .5),
-              wq(mod, .75), 100 * below(mod, ref['modules']), len(no), sum(float(r['mw']) for r in no),
+              100 * (1 - below(mud, BOMEN_SHARE)), 100 * below(mud, BOMEN_SHARE), wq(mod, .25), wq(mod, .5),
+              wq(mod, .75), 100 * below(mod, be['modules']), len(no), sum(float(r['mw']) for r in no),
               sum(r['step_mw'] for r in no), 100 * sum(r['step_mw'] for r in no) / sum(r['step_mw'] for r in ps)))
+    P('\n(*) a plant whose strength-limit moisture (the relation at VCI50, by volume) lies below its own topsoil\'s '
+      'wilting point: the chain then puts the threshold below ERA5-Land\'s wilting point, and every hour but the '
+      'driest is mud: %s.' % (', '.join('%s %s (%.3f < %.3f)' % (r['id'], r['name'], r['theta_limit'], r['wp'])
+                                       for r in res['plants'] if r.get('below_wp')) or 'none'))
     return '\n'.join(out)
 
 
@@ -292,15 +305,20 @@ def checks(res):
     c = res['checks']
     return '\n'.join([
         '| check | this code | committed | difference |', '|---|---|---|---|',
-        '| Bomen, mud %% of hours worked (07-18 every day; settled threshold 0.293) | %.2f | %.2f | %+.2f |' % (
-            c['bomen']['mid_pct'], BOMEN_SHARE, c['bomen']['mid_pct'] - BOMEN_SHARE),
+        '| Bomen, mud %% of hours worked (07-18, NSW holidays off but Easter; settled threshold 0.293; ERA5 weather) '
+        '| %.2f | %.2f | %+.2f |' % (c['bomen']['mid_pct'], BOMEN_SHARE, c['bomen']['mid_pct'] - BOMEN_SHARE),
+        '| Bomen as the sample is run (07-18 every day, no holiday off) | %.2f | %.2f | %+.2f |' % (
+            c['bomen_everyday']['mid_pct'], BOMEN_SHARE, c['bomen_everyday']['mid_pct'] - BOMEN_SHARE),
         '| Fifth Standard, mud %% at the reference\'s hours (its site file) | %.2f | %.2f | %+.2f |' % (
             c['fifth']['mid_pct'], FIFTH_SHARE, c['fifth']['mid_pct'] - FIFTH_SHARE),
         '| Bomen by the AU rule (SLGA at the grid point -> %s %s, threshold %s) | %s | %.2f | - |' % (
             c['bomen_rule']['uscs'], c['bomen_rule']['texture'], c['bomen_rule'].get('mid_thr', '-'),
             c['bomen_rule'].get('mid_pct', c['bomen_rule']['relation']), BOMEN_SHARE),
-        '| Bomen modules a day, the model at (Bomen ERA5 hours, 38.30 %%) | %.1f | %.1f (the tree\'s reference) | %+.1f |'
-        % (c['bomen']['modules'], res['reference']['modules'], c['bomen']['modules'] - res['reference']['modules'])])
+        '| Bomen modules a day as the sample is run (%.2f h after the weather, mud %.2f %%) | %.1f | %.1f (the tree\'s '
+        'reference, %s) | %+.1f |' % (c['bomen_everyday']['hours_weather'], c['bomen_everyday']['mid_pct'],
+                                     c['bomen_everyday']['modules'], res['reference']['modules'],
+                                     res['reference']['version'], c['bomen_everyday']['modules'] -
+                                     res['reference']['modules'])])
 
 
 def main(argv):
@@ -336,9 +354,16 @@ def main(argv):
                        'era5_land_texture': {'value': 'medium', 'basis': 'derived', 'source': 'tasks 466, 469'}})
     json.dump(sb, open(path, 'w'), indent=1)
     e, s = get('AU-BOMENSF1', sb)
-    b, _ = run_b5(path, e, s, threshold=BOMEN)
-    b['modules'] = model(b['hours_weather'], BOMEN_SHARE)[0]
-    res['checks']['bomen'] = b
+    b, _ = run_b5(path, e, s, threshold=BOMEN)       # like the sample: 07-18 every day, no holiday off
+    b['modules'] = model(b['hours_weather'], b['mid_pct'])[0]
+    res['checks']['bomen_everyday'] = b
+    cal = json.loads(json.dumps(sb))                   # the check: the reference's calendar, its NSW holidays off
+    cal['operations']['hours_a_day']['holidays'] = {'value': NSW, 'basis': 'published',
+                                                    'source': 'site/weather/weather.py holidays()'}
+    cal['operations']['hours_a_day']['windows']['reference-hours'].update(
+        holidays_off=True, label="the reference's hours: 07:00-18:00 every day, NSW public holidays off but Easter's four")
+    json.dump(cal, open(path, 'w'), indent=1)
+    res['checks']['bomen'], _ = run_b5(path, e, s, threshold=BOMEN)
     sb['soil'] = rule
     tex, top, how = texture(s, slt['AU-BOMENSF1']['slt'])
     sb['soil']['era5_land_texture'] = {'value': tex, 'basis': 'derived', 'source': how}
@@ -385,6 +410,9 @@ def main(argv):
         else:
             json.dump(sf, open(path, 'w'), indent=1)
             x, _ = run_b5(path, e, s)
+            c = era5_site.mud_threshold(sf['soil'])
+            row.update(mc_limit=round(c['mc'], 1), theta_limit=round(c['theta'], 3), wp=round(c['wp'], 3),
+                       fc=round(c['fc'], 3), below_wp=c['theta'] < c['wp'])
         row.update(x)
         if row['relation'] == 'gravel':
             row.update(mid_pct=0.0, low_pct=0.0, high_pct=0.0, mid_thr=float('nan'), low_thr=float('nan'),
