@@ -4,6 +4,7 @@
 // physics/fault_count.h.
 
 #include <algorithm>
+#include <cstdio>
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -200,6 +201,17 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                                        draws.Of("tack_break_impulse", bay, op));
       b.duration_s = std::max(1e-4, (CaptureOr(tables, "tack_break_time", 1.25) +
                                      draws.Of("tack_break_time", bay, op)) * 1e-3);
+      // Task 515's variant, on its branch only: SBA_515_BREAK_PEAK_KN=LO,HI ties
+      // the kick's duration to its impulse through the break load, the kick's
+      // peak: F_b drawn LO..HI from the duration's own draw, time 2 J / F_b.
+      if (const char* peak = std::getenv("SBA_515_BREAK_PEAK_KN")) {
+        double lo = 0.0, hi = 0.0;
+        if (std::sscanf(peak, "%lf,%lf", &lo, &hi) == 2 && lo > 0.0 && hi >= lo) {
+          const double u = std::clamp(draws.Of("tack_break_time", bay, op) / 0.75, -1.0, 1.0);
+          const double fb = (lo + (hi - lo) * (u + 1.0) / 2.0) * 1e3;
+          b.duration_s = std::max(2e-4, 2.0 * b.impulse_ns / fb);  // Two of the stage's steps.
+        }
+      }
       in.breaks.push_back(b);
     };
     for (const TackPlan::Rivet& r : p.rivets) {

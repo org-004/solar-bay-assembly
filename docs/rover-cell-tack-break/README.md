@@ -15,16 +15,24 @@ searched the published record for the kick, derived what it could, and counted v
 2. **The duration is tied to the impulse (derived).** The kick's peak is the break load itself (the
    mandrel's pull goes in microseconds; the nose's push stays until the tool relaxes): 8.8 to 16 kN.
    A triangle with that peak lasts 2 J / F_b: 0 to 1.14 ms, not 0.5 to 2.0 ms independent of J.
-3. **The kick causes none of v62's faults, at any value in its range.** The two `tack_hole_moved`
-   faults move the same with the kick at 0 and at 5.0 N s. One (bay 5, `_m8`, module 5) is the gust's
-   (calm: 0.34 mm against the float's 4.0); the other (bay 8, module 1) is the float's own capture
-   push on a module held by two tacks with no retained clamp (11.8 mm with no wind, no neighbours and
-   no kick; 0 without the capture forces). The cause label names the window (from the tip's entry to
-   the mandrel's break), not the break. Counts: reference COUNTS_REF; R2's range COUNTS_RANGE; R2's upper
-   end COUNTS_UPPER.
+3. **The kick causes none of v62's 6 faults.** The two `tack_hole_moved` faults move the same with
+   the kick at 0 and at 5.0 N s (replays of their dumped stages). One (bay 5, `_m8`, module 5) is the
+   gust's (calm: 0.34 mm against the float's 4.0); the other (bay 8, module 1) is the float's own
+   capture push on a module held by two tacks with no retained clamp (11.8 mm with no wind, no
+   neighbours and no kick; 0 without the capture forces). The cause label names the window (from the
+   tip's entry to the mandrel's break), not the break. The premise that 2 of the 6 are the kick's is
+   wrong: the third of the figure is real, and is the gust's and the capture push's.
+4. **The kick adds faults only where its peak beats the strap's 11 kN preload.** At R2's upper end
+   (5.0 N s, 16 kN, every break) v62 counts 11 in 153 (71.9 per 1,000): 5 more corner lifts, 2 by the
+   kick alone, 3 with a gust. Over R2's range with the duration tied to the impulse (a branch-only
+   variant) it counts COUPLED_SHORT. Drawn apart as the rows are today (`--capture`/`--scale`), R2's
+   range counts 27 in 153, an artefact: short durations meet large impulses in peaks to ~100 kN,
+   six times the break load.
+5. **510's M12 strap removes it.** Its ~35 kN preload is above any break load (16 kN): in this model
+   the rail cannot lift at any impulse.
 
 `kick.py` beside this file prints R2's figures (`python3 -I docs/rover-cell-tack-break/kick.py`);
-`counts/` holds the three counts' text.
+`counts/` holds the counts' text (`count_faults`' own output) and the replays' break terms.
 
 ## R1: the published record
 

@@ -149,7 +149,8 @@ def clopper_pearson(k, n, alpha=0.05):
 def counts():
     """R3 and R4: the counts' text in counts/ beside this file (count_faults' own output)."""
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "counts")
-    names = [("reference", "ref.txt"), ("R2's range", "range.txt"), ("R2's upper end", "upper.txt")]
+    names = [("reference", "ref.txt"), ("R2's range, drawn apart", "range.txt"),
+             ("R2's range, time = 2 J / F_b", "coupled.txt"), ("R2's upper end", "upper.txt")]
     if not os.path.isdir(here):
         return
     print("\n5. R3: v62 at look-miss 0, 153 modules (counts/; 95 % interval exact, Clopper-Pearson)")
