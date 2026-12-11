@@ -31,6 +31,16 @@ How the design improves by itself, each chosen version with the inference dollar
 
 The recording shows a bay of 9 modules (`rover_cell_line_q_saxm`).
 
+Close up, v61: its committed plan played back at real time, 25 frames a second (`viewer_layout --play`, not physics), in the middle bay of three at the line's end stations; no shade structure is drawn. Recorded by `tools/video/closeups.sh v61`.
+
+![v61: a rail held at its place while its strap is tightened from below](docs/closeups/rail.gif)
+
+**Rail 5 of bay 1**, 187.5 to 201.8 s of the plan: rail_arm_1 sets it with its tab in its hole and holds it while nut_arm_1 tightens its strap from below; the strap's closing is not drawn.
+
+![v61: a module set on its rails and riveted from below](docs/closeups/module.gif)
+
+**Module 3 of bay 1**, 215.5 to 236.8 s of the plan: module_arm_a sets it on its rails and holds it while rivet_arm_1a and rivet_arm_1b set its first 2 rivets from below, then lets go and the other 2 are set; a rivet's setting is not drawn.
+
 | Bay, v61 | Seconds a module | Cycle time | One bay | Failures per bay | Physics share | Gates |
 |---|---|---|---|---|---|---|
 | 9 modules | 15.90 s | 143.13 s per bay (planned) | 157.31 s | 0.166 | 0.869 | all 7 pass |
