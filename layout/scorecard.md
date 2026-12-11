@@ -484,6 +484,20 @@ layout, its plan or the tables change.
   A500) turns the tube between a module's centre and its rails at each joint. `--fix ROW=V`
   draws a row as V for a case (such a record is never the KPI's); `--sensitivity-rows A,B`
   limits the sensitivity to those rows. The record's `grips` lists every take's friction needed.
+- **The tacked stage (task 454).** From the moment a module's arm lets it go until its last
+  rivet is set, each module is run again in a model of its own (`physics/physics_tack.h`,
+  `physics/fault_tack.cc`), timed by bay 0's plan: its tack rivets as joints (a body in its
+  slot with task 443's room, `tack_room_along`/`_across`, and a bulb whose contact is the
+  rivet's pull; a retained clamp `tack_clamp`, 0 unless fixed), its clips on its rails at the
+  sourced friction (`mu_al_ss`, `mu_ss_galv`: the lower), each finish rivet's capture (the
+  float's side force and the tip's push up, from the tip's entry to the break), each break's
+  kick into the rail against its strap's preload, the neighbours coming down beside it, and
+  the take's gust. Three kinds: `tack_corner_lift` (a finish hole's clip off its rail by more
+  than the finish rivet's grip takes, `tack_lift_gap`, rigid plus the twist the rigid body's
+  support asks of a corner, `module_twist`), `tack_hole_moved` (out of the tip's capture, the
+  joint's passage or the float's travel) and `tack_pulled` (a set rivet past `tack_pull_out`).
+  Rows `enters` `tack:<what>` are values about their capture's (a sensitivity reruns only the
+  stage). The record's `tack` lists every module's stage; `--zero` prints it by module.
 - **Tube holes and the rail station's hold (task 428).** `tube_hole_round` and
   `tube_hole_along` (each hole on its own, EN 1090-2 class 2's +/-1 mm at 3 sigma: the proxy
   of task 424; class 1 with `--scale tube_hole_round=2 --scale tube_hole_along=2`) and

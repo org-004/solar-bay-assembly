@@ -112,6 +112,38 @@ cc_library(
     ],
 )
 
+# The tacked stage of a module (task 454, physics/physics_tack.h): from its
+# arm's release to its last rivet, held by its tacks, in a model of its own.
+cc_library(
+    name = "physics_tack",
+    srcs = ["physics_tack.cc"],
+    hdrs = ["physics_tack.h"],
+    deps = [
+        ":physics_run",
+        "//core:mj_handles",
+        "@eigen",
+        "@mujoco",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# Runs dumped tacked stages again (SBA_TACK_DUMP on count_faults), with a
+# retained clamp or a gust of its own: physics/tack_stage_replay.cc.
+cc_binary(
+    name = "tack_stage_replay",
+    srcs = ["tack_stage_replay.cc"],
+    deps = [":physics_tack"],
+)
+
+cc_test(
+    name = "physics_tack_test",
+    srcs = ["physics_tack_test.cc"],
+    deps = [
+        ":physics_tack",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # Runs it and prints the figures, or writes rover_cell/physics/<name>.json.
 #   bazel run --config=opt //physics:run_physics
 #   bazel run --config=opt //physics:run_physics -- flat_rack_3_pin_arms_ordered --write
@@ -193,12 +225,14 @@ cc_library(
         "fault_planned.cc",
         "fault_rails.cc",
         "fault_table.cc",
+        "fault_tack.cc",
         "fault_text.cc",
         "fault_wind.cc",
     ],
     hdrs = [
         "fault_count.h",
         "fault_table.h",
+        "fault_tack.h",
     ],
     deps = [
         "//bay:bay_hardware",
@@ -208,6 +242,7 @@ cc_library(
         ":physics_record",
         ":pallet_stack",
         ":physics_run",
+        ":physics_tack",
         ":rail_hold",
         "@nlohmann_json//:json",
     ],
@@ -229,6 +264,17 @@ cc_binary(
         "//core:heavy_lock",
         "//layout:layout_model",
         ":fault_count",
+    ],
+)
+
+# The tacked stage in the count (task 454): a bay of one module planned by hand.
+cc_test(
+    name = "fault_tack_test",
+    srcs = ["fault_tack_test.cc"],
+    data = ["//rover_cell:fault_tables"],
+    deps = [
+        ":fault_count",
+        "@googletest//:gtest_main",
     ],
 )
 

@@ -1,0 +1,117 @@
+plan_layout: waiting for 6178 (flock -s -o /tmp/sba-heavy.lock /root/.cache/bazelisk/downloads/sha256/615cc2509819047e4930fe6643c5f01ebd705ccadf75e8...) to finish: one heavy process at a time in this container (SBA_HEAVY_PARALLEL=1 to run beside it where both fit)
+layout: rover_cell_line_p_one
+base: rover_lane
+module_arms: 4
+pin_arms: 0
+arms: 10
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 393
+moves_found: 393
+bay_planned_s: 151.77
+bay_model_s: 239.76
+bays: 3
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 21.66 to 24.95 s
+bay_0_transfer_2_to_3: 42.53 to 45.82 s
+bay_0_transfer_3_to_4: 70.73 to 74.02 s
+bay_0_transfer_4_to_5: 96.48 to 99.77 s
+bay_0_transfer_5_to_6: 122.51 to 125.80 s
+bay_0_release: 148.35 to 148.35 s
+bay_0_bay_out: 148.35 to 151.77 s
+bay_1_tube_in: 125.80 to 129.22 s
+bay_1_clamp: 129.22 to 134.22 s
+bay_1_transfer_1_to_2: 151.77 to 155.06 s
+bay_1_transfer_2_to_3: 173.22 to 176.51 s
+bay_1_transfer_3_to_4: 202.92 to 206.21 s
+bay_1_transfer_4_to_5: 229.46 to 232.75 s
+bay_1_transfer_5_to_6: 256.61 to 259.90 s
+bay_1_release: 283.32 to 283.32 s
+bay_1_bay_out: 283.32 to 286.74 s
+bay_2_tube_in: 259.90 to 263.31 s
+bay_2_clamp: 263.31 to 268.31 s
+bay_2_transfer_1_to_2: 286.75 to 290.04 s
+bay_2_transfer_2_to_3: 308.13 to 311.42 s
+bay_2_transfer_3_to_4: 337.72 to 341.01 s
+bay_2_transfer_4_to_5: 364.23 to 367.52 s
+bay_2_transfer_5_to_6: 391.77 to 395.06 s
+bay_2_release: 418.17 to 418.17 s
+bay_2_bay_out: 418.17 to 421.58 s
+bay_0_stage_1: 8.42 to 21.66 s (13.24 s)
+bay_0_stage_2: 24.95 to 42.53 s (17.58 s)
+bay_0_stage_3: 45.82 to 70.73 s (24.91 s)
+bay_0_stage_4: 74.02 to 96.48 s (22.46 s)
+bay_0_stage_5: 99.77 to 122.51 s (22.74 s)
+bay_0_stage_6: 125.80 to 148.35 s (22.55 s)
+bay_1_stage_1: 134.22 to 151.77 s (17.55 s)
+bay_1_stage_2: 155.06 to 173.22 s (18.16 s)
+bay_1_stage_3: 176.51 to 202.92 s (26.41 s)
+bay_1_stage_4: 206.21 to 229.46 s (23.25 s)
+bay_1_stage_5: 232.75 to 256.61 s (23.86 s)
+bay_1_stage_6: 259.90 to 283.32 s (23.43 s)
+bay_2_stage_1: 268.31 to 286.75 s (18.43 s)
+bay_2_stage_2: 290.04 to 308.13 s (18.10 s)
+bay_2_stage_3: 311.42 to 337.72 s (26.30 s)
+bay_2_stage_4: 341.01 to 364.23 s (23.22 s)
+bay_2_stage_5: 367.52 to 391.77 s (24.25 s)
+bay_2_stage_6: 395.06 to 418.17 s (23.11 s)
+bay_0_out_bay_1_in_overlap_s: 25.96
+bay_1_out_bay_2_in_overlap_s: 26.84
+bay_0_modules: 9
+bay_0_interval_s: 125.80
+bay_1_modules: 9
+bay_1_interval_s: 134.10
+bay_2_modules: 9
+bay_2_interval_s: 135.16
+steady_s_m9: 134.63
+one_bay_s: 151.77
+cycle_s: 140.53
+interval_s: 134.84
+phase_bay_0_tube_in_planned_s: 3.42
+phase_bay_0_tube_in_model_s: 3.42
+phase_bay_0_clamp_planned_s: 5.00
+phase_bay_0_clamp_model_s: 5.00
+phase_bay_0_rails_planned_s: 81.93
+phase_bay_0_rails_model_s: 98.45
+phase_bay_0_modules_planned_s: 41.55
+phase_bay_0_modules_model_s: 101.21
+phase_bay_0_end_planned_s: 3.42
+phase_bay_0_end_model_s: 15.23
+phase_bay_0_transfer_planned_s: 16.45
+phase_bay_0_transfer_model_s: 16.45
+phase_bay_1_tube_in_planned_s: 3.42
+phase_bay_1_tube_in_model_s: 3.42
+phase_bay_1_clamp_planned_s: 5.00
+phase_bay_1_clamp_model_s: 5.00
+phase_bay_1_rails_planned_s: 89.25
+phase_bay_1_rails_model_s: 98.45
+phase_bay_1_modules_planned_s: 43.41
+phase_bay_1_modules_model_s: 101.21
+phase_bay_1_end_planned_s: 3.42
+phase_bay_1_end_model_s: 15.23
+phase_bay_1_transfer_planned_s: 16.45
+phase_bay_1_transfer_model_s: 16.45
+phase_bay_2_tube_in_planned_s: 3.42
+phase_bay_2_tube_in_model_s: 3.42
+phase_bay_2_clamp_planned_s: 5.00
+phase_bay_2_clamp_model_s: 5.00
+phase_bay_2_rails_planned_s: 91.23
+phase_bay_2_rails_model_s: 98.45
+phase_bay_2_modules_planned_s: 42.18
+phase_bay_2_modules_model_s: 101.21
+phase_bay_2_end_planned_s: 3.42
+phase_bay_2_end_model_s: 15.23
+phase_bay_2_transfer_planned_s: 16.45
+phase_bay_2_transfer_model_s: 16.45
+least_clearance_m: 0.0530
+least_arm_to_arm_m: 0.0534
+ways_least: held 0.5787 m, bay 0, transfer at 45.680 s, arm rail_arm_1 holding rail, rail_arm_1_arm_base_collision to holder_rover_body; holding nothing 0.0592 m, bay 1, transfer at 173.230 s, arm module_arm_b holding nothing, module_arm_b_tool_module_gripper_plate to bay_rail_2_top
+least_joint_margin_deg: 8.65
+waits: 485
+wait_s: 2553.35
+planning_s: 157.3
+planning_queries: 17739705
+complete: true
+exit: 0

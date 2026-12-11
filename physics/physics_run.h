@@ -98,6 +98,7 @@
 #include <string>
 #include <vector>
 
+#include <Eigen/Core>
 #include <mujoco/mujoco.h>
 
 #include "layout/layout.h"
@@ -192,6 +193,12 @@ struct PhysicsOptions {
   // default: let go free, as run_physics records it.
   bool strap_holds_rail = false;
 };
+
+// The wind's force on a module whose frame is (p, r), as a run puts it on
+// every module it holds or has let go (wind_*, above), and its moment about
+// `com` (task 454: the tacked stage, physics/physics_tack.h, puts it the same way).
+void ModuleWind(const PhysicsOptions& options, const Eigen::Vector3d& p, const Eigen::Matrix3d& r,
+                const Eigen::Vector3d& com, Eigen::Vector3d* force, Eigen::Vector3d* torque);
 
 // Held while a physics model is loaded: runs on several threads load one at
 // a time (physics/fault_count.h).

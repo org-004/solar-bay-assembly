@@ -171,7 +171,7 @@ std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* 
   if (!rows) return std::nullopt;
   const std::set<std::string> pers = {"operation", "arm_bay", "module", "module_side",
                                       "rail", "pallet", "platform", "bay"};
-  const std::set<std::string> enters = {"physics", "outcome", "corrected", "left_out"};
+  const std::set<std::string> enters = {"physics", "outcome", "tack", "corrected", "left_out"};
   const std::set<std::string> bases = {"published", "derived", "ours"};
   std::set<std::string> ids;
   for (const auto& m : *rows) {
@@ -224,6 +224,10 @@ std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* 
     if ((r.EntersKind() == "physics" || r.EntersKind() == "outcome") &&
         (r.Target().empty() || r.distribution == "none")) {
       *error = at + "a row that enters physics or an outcome needs a target and a distribution";
+      return std::nullopt;
+    }
+    if (r.EntersKind() == "tack" && r.Target().empty()) {
+      *error = at + "a row that enters the tacked stage needs a target";
       return std::nullopt;
     }
     if (!bases.count(r.basis) || r.source.empty()) {

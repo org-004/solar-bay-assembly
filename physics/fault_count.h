@@ -64,6 +64,10 @@
 // A module whose take or set did not run (its run's grip failed) has no
 // later faults: the line has stopped.
 //
+// Task 454 adds the tacked stage: each module from its arm's release to its
+// last rivet in a model of its own (physics/physics_tack.h; TackFaults below),
+// with three kinds: tack_corner_lift, tack_hole_moved and tack_pulled.
+//
 // Task 419 adds the wind (a gust on every take's run, on the held modules
 // and the released ones: physics/physics_run.h, wind_*), the suction grip's
 // limit (above) and a bowed tube (an outcome: the turn of the tube between a
@@ -104,6 +108,7 @@
 #include "physics/physics_record.h"
 #include "physics/pallet_stack.h"
 #include "physics/physics_run.h"
+#include "physics/fault_tack.h"
 #include "physics/rail_hold.h"
 
 namespace cell::layout {
@@ -193,6 +198,7 @@ struct BayType {
   std::map<int, double> work_error_mm;  // Step number: worst work-segment error.
   std::vector<FaultRun> nominal;          // Bay 0 as planned: every spread 0.
   RailHoldRule hold;                      // The rail station's (task 428).
+  std::vector<TackPlan> tack_plans;       // Task 454.
 };
 
 // The joint along the tube nearest to closing over the count (task 438): a
@@ -299,6 +305,7 @@ struct FaultCount {
   std::vector<Sensitivity> sensitivity;
   std::string command, tables_sha256;
   FaultMargins margins;  // Of the count itself (not of the sensitivity's reruns).
+  std::vector<TackFigure> tack;  // Each module's tacked stage (task 454).
   // The pallets (task 487): every take's stack, by pallet place and life.
   struct PalletRow {
     int bay = 0, module = -1, pallet = 0, life = 0, left = 0, faults = 0;
@@ -413,10 +420,31 @@ std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& ty
 // `joints`, its joints' figures widened into it; with `largest`, its joint
 // nearest to closing along the tube replaces *largest when nearer, and with
 // `across` the same across the tube (task 438).
+// With `tack`, each module's tacked stage (task 454) is kept there.
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm,
                              FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
-                             JointClosure* largest = nullptr, JointClosure* across = nullptr);
+                             JointClosure* largest = nullptr, JointClosure* across = nullptr,
+                             std::vector<TackFigure>* tack = nullptr);
+
+// The tacked stage's faults of a bay (task 454, physics/fault_tack.cc): each
+// module not in `skip` (its line stopped before) run from its release to its
+// last rivet in physics (physics/physics_tack.h) with the bay's draws and
+// its set-down, and held against its checks:
+//   tack_corner_lift  a finish hole's clip off its rail by more than the
+//                     finish rivet's grip takes (tack_lift_gap) while the
+//                     rivet's tip is in its hole;
+//   tack_hole_moved   a finish hole moved, between the rivet's look and its
+//                     tip's entry, out of the tip's capture (with the tip's
+//                     own error), its joint's passage closed by the stage's
+//                     slip, or the hole moved further than the float's
+//                     travel with the tip in it;
+//   tack_pulled       a set rivet's pull over its pull-out (tack_pull_out).
+// Each fault's terms are the stage without wind and the wind's share.
+void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs, const Draws& draws,
+                const std::map<int, SetDown>& set_down, const std::set<int>& skip,
+                const std::map<int, TackHoleOutcome>& holes, double joint_capture_mm, FaultMargins* margins,
+                std::vector<Fault>* out, std::vector<TackFigure>* figures);
 
 // Zero spreads (physics/fault_planned.cc): whether bay 0's runs as planned
 // give the committed record's set-downs and rail poses, to its precision; and
