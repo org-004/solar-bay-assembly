@@ -26,7 +26,19 @@
    "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
   },
   "rover_cell_line_q_dock": {
-   "commit": "d7f2f105",
+   "commit": "e9aefc2b",
+   "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
+  },
+  "rover_cell_line_q_saxm": {
+   "commit": "f9d9b322",
+   "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
+  },
+  "rover_cell_line_q_shaded": {
+   "commit": "f9d9b322",
+   "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
+  },
+  "rover_cell_line_q_shaded_dock_seat_rails_hover": {
+   "commit": "3ab3fd2c",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -203,31 +215,19 @@
     "rover_cell/faults/captures.csv": "646f59b57da33f55",
     "rover_cell/faults/disturbances.csv": "627df44e6f80e632",
     "rover_cell/faults/fault_kinds.csv": "5ea09eec974e132f",
-    "rover_cell/layouts/rover_cell_line_q_dock.json": "b6cae996536014fd",
-    "rover_cell/layouts/rover_cell_line_q_dock_m8.json": "8a99d409d0f933d5",
+    "rover_cell/layouts/rover_cell_line_q_shaded_dock_seat_rails_hover.json": "a48161c0381e4c2f",
+    "rover_cell/layouts/rover_cell_line_q_shaded_dock_seat_rails_hover_m8.json": "75a7c19901a7a66a",
     "rover_cell/mass/rows.csv": "0f6064eff76b4b54",
-    "rover_cell/physics/rover_cell_line_q_dock.json": "6675395941d7bd06",
-    "rover_cell/physics/rover_cell_line_q_dock_m8.json": "ac33b93951302de2",
-    "rover_cell/plans/rover_cell_line_q_dock.json": "639d16d2c9008c91",
-    "rover_cell/plans/rover_cell_line_q_dock_m8.json": "a7847e8380b15b5c",
-    "rover_cell/scores/rover_cell_line_q_dock.json": "32a77d309793740d",
-    "rover_cell/scores/rover_cell_line_q_dock_m8.json": "471050d7f4ab22ff",
+    "rover_cell/physics/rover_cell_line_q_shaded_dock_seat_rails_hover.json": "459a1a6ab4d14ebe",
+    "rover_cell/physics/rover_cell_line_q_shaded_dock_seat_rails_hover_m8.json": "f665299dc63ef11d",
+    "rover_cell/plans/rover_cell_line_q_shaded_dock_seat_rails_hover.json": "7c92c1643f3f0647",
+    "rover_cell/plans/rover_cell_line_q_shaded_dock_seat_rails_hover_m8.json": "af17286562b82e26",
+    "rover_cell/scores/rover_cell_line_q_shaded_dock_seat_rails_hover.json": "23ec17da9337288c",
+    "rover_cell/scores/rover_cell_line_q_shaded_dock_seat_rails_hover_m8.json": "7424fe4afb4a7e3a",
     "tools/BUILD.bazel": "3d518a669b94b63b",
     "tools/py3_test.bzl": "a118be452692b0aa"
    },
-   "output": "7239ee8b539ec415"
-  },
-  "rover_cell_line_q_saxm": {
-   "commit": "f9d9b322",
-   "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
-  },
-  "rover_cell_line_q_shaded": {
-   "commit": "f9d9b322",
-   "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
-  },
-  "rover_cell_line_q_shaded_dock_seat_rails_hover": {
-   "commit": "d7f2f105",
-   "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
+   "output": "65352687f770a81d"
   }
  }
 }

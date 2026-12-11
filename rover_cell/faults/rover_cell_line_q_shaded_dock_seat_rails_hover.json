@@ -5126,10 +5126,10 @@
   "retries": 2,
   "retry_s": 1.0,
   "scored_cycle_s": [
-   0.0,
-   0.0
+   126.318756,
+   114.883391
   ],
-  "s_a_module_scored": 0.0,
+  "s_a_module_scored": 14.188362,
   "at_table_rates": {
    "rate": "table",
    "faults": 21,
