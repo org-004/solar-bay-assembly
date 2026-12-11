@@ -26,7 +26,7 @@
    "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
   },
   "rover_cell_line_q_dock": {
-   "commit": "ee6dbf8c",
+   "commit": "35743f3f",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -69,7 +69,7 @@
     "interfaces/rover_envelope.h": "2c632a615d8b9fb6",
     "interfaces/rover_envelope.json": "1945f1755bcadbdc",
     "interfaces/rover_envelope_105_portal.json": "a329c68a35bc47d8",
-    "layout/BUILD.bazel": "b58ec73cb7354e05",
+    "layout/BUILD.bazel": "049d4ce3e6befedb",
     "layout/gate_rules.json": "aece43ba6af2266d",
     "layout/layout.cc": "ee1febb39436c63d",
     "layout/layout.h": "34719af15e618948",
@@ -207,7 +207,7 @@
     "rover_cell/plans/rover_cell_line_q_dock_m8.json": "a7847e8380b15b5c",
     "rover_cell/scores/rover_cell_line_q_dock.json": "32a77d309793740d",
     "rover_cell/scores/rover_cell_line_q_dock_m8.json": "471050d7f4ab22ff",
-    "tools/BUILD.bazel": "b2556dd0b4bcfaf3",
+    "tools/BUILD.bazel": "3d518a669b94b63b",
     "tools/py3_test.bzl": "a118be452692b0aa"
    },
    "output": "6734ed5b1636ec4b"
