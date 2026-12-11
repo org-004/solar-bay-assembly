@@ -20,7 +20,7 @@
  "zero": false,
  "scale": {},
  "hole_scatter_faults": {},
- "tables_sha256": "627df44e6f80e632cea9f2ab2aa2b9d899ca0f3793338edaa8b0d0f3cd56370f646f59b57da33f5505d1735dc3ce5d53b6988b89d9b92d81c782b3189abb6b78e3058e2e9e694e2058a929022dd2ddd7d3955449ed6d57158b0605a707509b97",
+ "tables_sha256": "627df44e6f80e632cea9f2ab2aa2b9d899ca0f3793338edaa8b0d0f3cd56370f646f59b57da33f5505d1735dc3ce5d53b6988b89d9b92d81c782b3189abb6b785ea09eec974e132fcf10e91951eb923a1b1751fcf86643e6baf65ecb2f81480e",
  "rail_hold": "level",
  "tab_mm": 10.0,
  "rail_hold_keep_mm": 0.34,

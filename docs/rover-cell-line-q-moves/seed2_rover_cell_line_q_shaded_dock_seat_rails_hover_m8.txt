@@ -1,0 +1,116 @@
+layout: rover_cell_line_q_shaded_dock_seat_rails_hover_m8
+base: rover_lane
+module_arms: 4
+pin_arms: 0
+arms: 10
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 351
+moves_found: 351
+bay_planned_s: 124.59
+bay_model_s: 223.99
+bays: 3
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 16.90 to 20.19 s
+bay_0_transfer_2_to_3: 33.42 to 36.71 s
+bay_0_transfer_3_to_4: 56.44 to 59.73 s
+bay_0_transfer_4_to_5: 79.73 to 83.02 s
+bay_0_transfer_5_to_6: 103.34 to 106.63 s
+bay_0_release: 121.17 to 121.17 s
+bay_0_bay_out: 121.17 to 124.59 s
+bay_1_tube_in: 106.63 to 110.05 s
+bay_1_clamp: 110.05 to 115.05 s
+bay_1_transfer_1_to_2: 124.60 to 127.89 s
+bay_1_transfer_2_to_3: 140.97 to 144.26 s
+bay_1_transfer_3_to_4: 164.38 to 167.67 s
+bay_1_transfer_4_to_5: 188.74 to 192.03 s
+bay_1_transfer_5_to_6: 211.70 to 214.99 s
+bay_1_release: 231.91 to 231.91 s
+bay_1_bay_out: 231.91 to 235.33 s
+bay_2_tube_in: 214.99 to 218.41 s
+bay_2_clamp: 218.41 to 223.41 s
+bay_2_transfer_1_to_2: 235.34 to 238.63 s
+bay_2_transfer_2_to_3: 251.63 to 254.92 s
+bay_2_transfer_3_to_4: 275.32 to 278.60 s
+bay_2_transfer_4_to_5: 298.68 to 301.97 s
+bay_2_transfer_5_to_6: 321.94 to 325.23 s
+bay_2_release: 341.53 to 341.53 s
+bay_2_bay_out: 341.53 to 344.94 s
+bay_0_stage_1: 8.42 to 16.90 s (8.49 s)
+bay_0_stage_2: 20.19 to 33.42 s (13.23 s)
+bay_0_stage_3: 36.71 to 56.44 s (19.73 s)
+bay_0_stage_4: 59.73 to 79.73 s (20.00 s)
+bay_0_stage_5: 83.02 to 103.34 s (20.33 s)
+bay_0_stage_6: 106.63 to 121.17 s (14.54 s)
+bay_1_stage_1: 115.05 to 124.60 s (9.55 s)
+bay_1_stage_2: 127.89 to 140.97 s (13.09 s)
+bay_1_stage_3: 144.26 to 164.38 s (20.12 s)
+bay_1_stage_4: 167.67 to 188.74 s (21.07 s)
+bay_1_stage_5: 192.03 to 211.70 s (19.67 s)
+bay_1_stage_6: 214.99 to 231.91 s (16.92 s)
+bay_2_stage_1: 223.41 to 235.34 s (11.93 s)
+bay_2_stage_2: 238.63 to 251.63 s (13.00 s)
+bay_2_stage_3: 254.92 to 275.32 s (20.39 s)
+bay_2_stage_4: 278.60 to 298.68 s (20.08 s)
+bay_2_stage_5: 301.97 to 321.94 s (19.97 s)
+bay_2_stage_6: 325.23 to 341.53 s (16.30 s)
+bay_0_out_bay_1_in_overlap_s: 17.95
+bay_1_out_bay_2_in_overlap_s: 20.33
+bay_0_modules: 8
+bay_0_interval_s: 106.63
+bay_1_modules: 8
+bay_1_interval_s: 108.36
+bay_2_modules: 8
+bay_2_interval_s: 110.23
+steady_s_m8: 109.30
+one_bay_s: 124.59
+cycle_s: 114.98
+interval_s: 109.61
+phase_bay_0_tube_in_planned_s: 3.42
+phase_bay_0_tube_in_model_s: 3.42
+phase_bay_0_clamp_planned_s: 5.00
+phase_bay_0_clamp_model_s: 5.00
+phase_bay_0_rails_planned_s: 54.70
+phase_bay_0_rails_model_s: 87.95
+phase_bay_0_modules_planned_s: 41.60
+phase_bay_0_modules_model_s: 96.14
+phase_bay_0_end_planned_s: 3.42
+phase_bay_0_end_model_s: 15.03
+phase_bay_0_transfer_planned_s: 16.45
+phase_bay_0_transfer_model_s: 16.45
+phase_bay_1_tube_in_planned_s: 3.42
+phase_bay_1_tube_in_model_s: 3.42
+phase_bay_1_clamp_planned_s: 5.00
+phase_bay_1_clamp_model_s: 5.00
+phase_bay_1_rails_planned_s: 56.05
+phase_bay_1_rails_model_s: 87.95
+phase_bay_1_modules_planned_s: 44.37
+phase_bay_1_modules_model_s: 96.14
+phase_bay_1_end_planned_s: 3.42
+phase_bay_1_end_model_s: 15.03
+phase_bay_1_transfer_planned_s: 16.45
+phase_bay_1_transfer_model_s: 16.45
+phase_bay_2_tube_in_planned_s: 3.42
+phase_bay_2_tube_in_model_s: 3.42
+phase_bay_2_clamp_planned_s: 5.00
+phase_bay_2_clamp_model_s: 5.00
+phase_bay_2_rails_planned_s: 57.96
+phase_bay_2_rails_model_s: 87.95
+phase_bay_2_modules_planned_s: 43.71
+phase_bay_2_modules_model_s: 96.14
+phase_bay_2_end_planned_s: 3.42
+phase_bay_2_end_model_s: 15.03
+phase_bay_2_transfer_planned_s: 16.45
+phase_bay_2_transfer_model_s: 16.45
+least_clearance_m: 0.0532
+least_arm_to_arm_m: 0.0542
+ways_least: held 0.5787 m, bay 0, transfer at 36.390 s, arm rail_arm_0 holding rail, rail_arm_0_arm_base_collision to holder_rover_body; holding nothing 0.0661 m, bay 1, transfer at 140.990 s, arm rivet_arm_0b holding nothing, rivet_arm_0b_tool_rivet_tool_nose to bay_rail_0_web_b_pos
+least_joint_margin_deg: 10.00
+waits: 545
+wait_s: 2000.87
+planning_s: 211.8
+planning_queries: 13488738
+complete: true
+exit: 0

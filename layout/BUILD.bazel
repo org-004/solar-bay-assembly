@@ -244,6 +244,36 @@ cc_test(
     ],
 )
 
+# The platforms as built in the viewer (skid, pedestals, presenters, rail
+# magazine, controls), drawn over the checked boxes, which are not changed
+# (layout/view_platform.h).
+cc_library(
+    name = "view_platform",
+    srcs = ["view_platform.cc"],
+    hdrs = ["view_platform.h"],
+    deps = [
+        ":layout",
+        "//core:mj_handles",
+        "@mujoco",
+    ],
+)
+
+cc_test(
+    name = "view_platform_test",
+    size = "small",
+    srcs = ["view_platform_test.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":view_platform",
+        "//core:mj_handles",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
 cc_binary(
     name = "viewer_layout",
     srcs = [
@@ -260,6 +290,7 @@ cc_binary(
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        ":view_platform",
         ":view_rover",
         "//core:mj_handles",
         "//physics:physics_run",
@@ -284,6 +315,7 @@ cc_library(
         "layout_rover_rows.cc",
         "layout_rows.cc",
         "layout_scene.cc",
+        "layout_seat_pairs.cc",
         "layout_stage_rows.cc",
         "layout_stages.cc",
         "layout_stowed.cc",
@@ -298,6 +330,7 @@ cc_library(
         "layout_rover_rows.h",
         "layout_rows.h",
         "layout_scene.h",
+        "layout_seat_pairs.h",
         "layout_stage_rows.h",
         "layout_stages.h",
         "layout_stowed.h",
@@ -1975,6 +2008,24 @@ cc_test(
         ":layout_player",
         "@googletest//:gtest_main",
         "@mujoco",
+    ],
+)
+
+# fasten_at_seat in the checker (task 476, layout/layout_seat_pairs.h): the
+# row of a fastener waiting at its work pose while its module comes down,
+# passing on line K's seat candidate and failing a tool inside 15 mm of it.
+cc_test(
+    name = "layout_seat_pairs_test",
+    size = "small",
+    srcs = ["layout_seat_pairs_test.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    tags = takes_mib(1300),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        "@googletest//:gtest_main",
     ],
 )
 

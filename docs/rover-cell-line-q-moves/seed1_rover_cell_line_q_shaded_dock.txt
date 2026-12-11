@@ -1,0 +1,122 @@
+layout: rover_cell_line_q_shaded_dock
+base: rover_lane
+module_arms: 4
+pin_arms: 0
+arms: 10
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 393
+moves_found: 393
+bay_planned_s: 148.89
+bay_model_s: 240.25
+bays: 3
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 21.66 to 24.95 s
+bay_0_transfer_2_to_3: 41.75 to 45.04 s
+bay_0_transfer_3_to_4: 69.71 to 73.00 s
+bay_0_transfer_4_to_5: 94.92 to 98.21 s
+bay_0_transfer_5_to_6: 120.72 to 124.01 s
+bay_0_release: 145.48 to 145.48 s
+bay_0_bay_out: 145.48 to 148.89 s
+bay_1_tube_in: 124.01 to 127.43 s
+bay_1_clamp: 127.43 to 132.43 s
+bay_1_transfer_1_to_2: 148.90 to 152.19 s
+bay_1_transfer_2_to_3: 171.21 to 174.49 s
+bay_1_transfer_3_to_4: 200.48 to 203.77 s
+bay_1_transfer_4_to_5: 228.24 to 231.53 s
+bay_1_transfer_5_to_6: 256.05 to 259.34 s
+bay_1_release: 283.27 to 283.27 s
+bay_1_bay_out: 283.27 to 286.69 s
+bay_2_tube_in: 262.34 to 265.76 s
+bay_2_clamp: 265.76 to 270.76 s
+bay_2_transfer_1_to_2: 289.69 to 292.98 s
+bay_2_transfer_2_to_3: 312.24 to 315.53 s
+bay_2_transfer_3_to_4: 341.84 to 345.13 s
+bay_2_transfer_4_to_5: 368.90 to 372.19 s
+bay_2_transfer_5_to_6: 396.80 to 400.09 s
+bay_2_release: 423.57 to 423.57 s
+bay_2_bay_out: 423.57 to 426.99 s
+bay_0_stage_1: 8.42 to 21.66 s (13.24 s)
+bay_0_stage_2: 24.95 to 41.75 s (16.80 s)
+bay_0_stage_3: 45.04 to 69.71 s (24.67 s)
+bay_0_stage_4: 73.00 to 94.92 s (21.92 s)
+bay_0_stage_5: 98.21 to 120.72 s (22.51 s)
+bay_0_stage_6: 124.01 to 145.48 s (21.47 s)
+bay_1_stage_1: 132.43 to 148.90 s (16.47 s)
+bay_1_stage_2: 152.19 to 171.21 s (19.02 s)
+bay_1_stage_3: 174.49 to 200.48 s (25.98 s)
+bay_1_stage_4: 203.77 to 228.24 s (24.48 s)
+bay_1_stage_5: 231.53 to 256.05 s (24.52 s)
+bay_1_stage_6: 259.34 to 283.27 s (23.93 s)
+bay_2_stage_1: 270.76 to 289.69 s (18.93 s)
+bay_2_stage_2: 292.98 to 312.24 s (19.25 s)
+bay_2_stage_3: 315.53 to 341.84 s (26.31 s)
+bay_2_stage_4: 345.13 to 368.90 s (23.77 s)
+bay_2_stage_5: 372.19 to 396.80 s (24.61 s)
+bay_2_stage_6: 400.09 to 423.57 s (23.49 s)
+bay_0_out_bay_1_in_overlap_s: 24.88
+bay_1_out_bay_2_in_overlap_s: 24.34
+bay_0_modules: 9
+bay_0_interval_s: 124.01
+bay_1_modules: 9
+bay_1_interval_s: 138.33
+bay_2_modules: 9
+bay_2_interval_s: 137.74
+steady_s_m9: 138.04
+one_bay_s: 148.89
+cycle_s: 142.33
+interval_s: 140.30
+phase_bay_0_tube_in_planned_s: 3.42
+phase_bay_0_tube_in_model_s: 3.42
+phase_bay_0_clamp_planned_s: 5.00
+phase_bay_0_clamp_model_s: 5.00
+phase_bay_0_rails_planned_s: 80.96
+phase_bay_0_rails_model_s: 98.45
+phase_bay_0_modules_planned_s: 39.53
+phase_bay_0_modules_model_s: 101.70
+phase_bay_0_end_planned_s: 3.55
+phase_bay_0_end_model_s: 15.23
+phase_bay_0_transfer_planned_s: 16.45
+phase_bay_0_transfer_model_s: 16.45
+phase_bay_1_tube_in_planned_s: 3.42
+phase_bay_1_tube_in_model_s: 3.42
+phase_bay_1_clamp_planned_s: 5.00
+phase_bay_1_clamp_model_s: 5.00
+phase_bay_1_rails_planned_s: 91.11
+phase_bay_1_rails_model_s: 98.45
+phase_bay_1_modules_planned_s: 43.29
+phase_bay_1_modules_model_s: 101.70
+phase_bay_1_end_planned_s: 3.42
+phase_bay_1_end_model_s: 15.23
+phase_bay_1_transfer_planned_s: 16.45
+phase_bay_1_transfer_model_s: 16.45
+phase_bay_2_tube_in_planned_s: 3.42
+phase_bay_2_tube_in_model_s: 3.42
+phase_bay_2_clamp_planned_s: 5.00
+phase_bay_2_clamp_model_s: 5.00
+phase_bay_2_rails_planned_s: 93.40
+phase_bay_2_rails_model_s: 98.45
+phase_bay_2_modules_planned_s: 42.96
+phase_bay_2_modules_model_s: 101.70
+phase_bay_2_end_planned_s: 3.42
+phase_bay_2_end_model_s: 15.23
+phase_bay_2_transfer_planned_s: 16.45
+phase_bay_2_transfer_model_s: 16.45
+least_clearance_m: 0.0531
+least_arm_to_arm_m: 0.0534
+ways_least: held 0.5787 m, bay 0, transfer at 44.900 s, arm rail_arm_1 holding rail, rail_arm_1_arm_base_collision to holder_rover_body; holding nothing 0.0540 m, bay 0, transfer at 42.530 s, arm module_arm_b holding nothing, module_arm_b_tool_module_gripper_plate to bay_rail_3_top
+least_joint_margin_deg: 10.00
+waits: 471
+wait_s: 2628.41
+planning_s: 146.4
+planning_queries: 17435083
+complete: true
+fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's arms
+fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's arms
+fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's arms
+fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's arms
+fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's arms
+fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's arms
+exit: 0

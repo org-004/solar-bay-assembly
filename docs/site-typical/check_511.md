@@ -14,7 +14,7 @@ ANSON's case (limit 0.022 below it, left out at 100 %); 504's unmapped chain giv
 out of the quantiles. No dry figure moves: dry median 1,145 modules a day, as published; the region's "How it was
 checked" text (site/site_regions.py) now says this, and the publish job rewrites docs/site-regions/regions.md.
 
-**Australia (R4): Darlington Point's share does not stand.** OzNet Y2 (4 km, 0-5 cm, same sandy clay loam by SLGA,
+**Australia (R4): Darlington Point's share does not stand.** (Task 514, check_514.md: Y4 never reads above 0.219 and Y2 never above 0.203 after February 2020, below the soil's field capacity 0.290, so the 20 % and 1 % below count capped probes; over Y2's readable 2.5 years the station puts 34 % and the corrected share is 29.38 %.) OzNet Y2 (4 km, 0-5 cm, same sandy clay loam by SLGA,
 4.4 years of 2015-23) puts 20.2 % of the 07-18 hours over the plant's limit where ERA5-Land through the chain puts
 56.7 %; Y4 (9 km, 5.2 years) 1.1 % against 45.2 %. ERA5-Land is wetter than both by +0.056 m3/m3 (504's Midwest
 stations: +0.007 to +0.044; 466's CHAIN_ERR 0.026), and the threshold matching Y2 is 0.303, outside the chain's band

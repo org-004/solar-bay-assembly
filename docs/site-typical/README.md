@@ -1,6 +1,6 @@
 # How typical Bomen's wet-ground loss is (task 492)
 
-Written by `python3 -I docs/site-typical/typical.py --table` from results.json; `python3 -I docs/site-typical/typical.py [DATA_DIR]` computes it all again (ERA5 fetched into DATA_DIR, ~1 h; ~15 min cached). The sampling rule is in sample.py, the method in typical.py. Checks on the ground: check_504.md (the Midwest, task 504) and check_511.md (the dry West, Texas and Southeast, and Darlington Point; task 511, `python3 -I docs/site-typical/insitu_511.py`).
+Written by `python3 -I docs/site-typical/typical.py --table` from results.json; `python3 -I docs/site-typical/typical.py [DATA_DIR]` computes it all again (ERA5 fetched into DATA_DIR, ~1 h; ~15 min cached). The sampling rule is in sample.py, the method in typical.py. Checks on the ground: check_504.md (the Midwest, task 504) and check_511.md (the dry West, Texas and Southeast, and Darlington Point; task 511, `python3 -I docs/site-typical/insitu_511.py`) and check_514.md (Darlington Point corrected by OzNet Y2 while its probe reads the wet range, 50.96 -> 29.38 %; the other Australian draws and Thunder Wolf searched; task 514, `python3 -I docs/site-typical/insitu_514.py`, into results.json 'insitu', which site/site_regions.py reads; the table below keeps 492's figures).
 
 | check | this code | committed | difference |
 |---|---|---|---|

@@ -141,11 +141,11 @@ std::vector<Box> RailBoxes(bool strap_open, const RailShape& shape) {
     }
   }
   // The strap: a square U under the tube, its inside against the tube.
-  const double half_strap = kStrapThickness / 2.0;
-  const double strap_outer = kTubeRadius + kStrapThickness;
+  const double half_strap = shape.strap_thickness / 2.0;
+  const double strap_outer = kTubeRadius + shape.strap_thickness;
   const double side_top = bottom;
   const double side_bottom = -strap_outer;
-  const double strap_y = kStrapWidth / 2.0;
+  const double strap_y = shape.strap_width / 2.0;
   if (strap_open) {
     // Each half from |x| = kTubeRadius outward, its top where the closed
     // strap's sides end at the webs' lower edges.

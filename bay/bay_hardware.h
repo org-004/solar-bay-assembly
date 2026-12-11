@@ -18,7 +18,7 @@
 // a rail, and the two end rails carry one module each. A rail
 // is a hat section, open side down, whose webs straddle the tube. It is
 // located by a tab that drops into a hole on top of the tube and held by a
-// strap that passes under the tube and is closed by one M8 bolt. A module is
+// strap that passes under the tube and is closed by one M12 bolt. A module is
 // held by four pins with swaged collars (lockbolts), two into each of its
 // rails, through the slots its frame has 400 mm apart.
 //
@@ -162,8 +162,8 @@ inline constexpr double kRailMass = 2.35;
 inline constexpr double kRailSlotAcrossTube = 0.0071;
 inline constexpr double kRailSlotAlongTube = 0.0135;
 // The strap, drawn as a square U under the tube with a block for its ears.
-inline constexpr double kStrapWidth = 0.040;  // along the tube
-inline constexpr double kStrapThickness = 0.0025;
+inline constexpr double kStrapWidth = 0.080;  // along the tube (task 510; 40 before)
+inline constexpr double kStrapThickness = 0.0030;  // 2.5 before task 510
 inline constexpr double kStrapEarHalfWidth = 0.010;  // across the tube
 // The lowest point of the bay: the ears' underside, below the tube's axis.
 inline constexpr double kStrapEarBottom = -0.095;
@@ -189,13 +189,13 @@ inline constexpr double TubeMass(int modules) {
 inline constexpr double kTubeMass = TubeMass(kModuleCount);
 
 // ----------------------------------------------- fastening: rail to tube
-// One M8 bolt through the strap's ears, along X, under the tube. The tool
-// comes from +X and travels toward -X.
+// One M12 8.8 bolt through the strap's ears, along X, under the tube (task 510,
+// docs/rover-cell-strap-hold/; M8 at 17.6 N m before). The tool comes from +X.
 inline constexpr double kStrapBoltHeight = -0.080;
-inline constexpr double kStrapBoltDiameter = 0.008;
-inline constexpr double kStrapBoltHole = 0.009;
-inline constexpr double kStrapBoltTorque = 17.6;  // N m
-inline constexpr double kStrapBoltFreeRadius = 0.012;
+inline constexpr double kStrapBoltDiameter = 0.012;
+inline constexpr double kStrapBoltHole = 0.013;
+inline constexpr double kStrapBoltTorque = 84.0;  // N m
+inline constexpr double kStrapBoltFreeRadius = 0.015;  // M12 socket; band 15.8 above
 // How far out from the ear's mouth, along the bolt's axis, that radius is
 // kept free: the length of socket and extension a tool must have before its
 // body begins. Ours; the reference gives none.
@@ -225,16 +225,16 @@ inline constexpr double kModulePlayYaw =
 
 // ------------------------------------------------------------- the locator
 // The rail's tab, 10 mm across the tube (12 before task 489,
-// docs/rover-cell-rail-tab/) and 2 mm along it, in a round hole of 14 mm on
-// top of the tube. The tab is on the web nearer the plain end.
+// docs/rover-cell-rail-tab/) and 2.5 mm along it (287's plate; 2 before 510),
+// in a round hole of 14 mm on top of the tube, nearer the plain end.
 inline constexpr double kLocatingHoleDiameter = 0.014;
 inline constexpr double kTabWidth = 0.010;
-inline constexpr double kTabThickness = 0.002;
+inline constexpr double kTabThickness = 0.0025;
 inline constexpr double kTabLength = 0.006;
 inline constexpr double kTabOffsetY = -0.049;
-// Play of the tab in its hole: sqrt(7^2 - 1^2) - 5, sqrt(7^2 - 5^2) - 1 mm.
-inline constexpr double kTabPlayAcrossTube = 0.001928;
-inline constexpr double kTabPlayAlongTube = 0.003899;
+// Play of the tab in its hole: sqrt(7^2 - 1.25^2) - 5, sqrt(7^2 - 5^2) - 1.25 mm.
+inline constexpr double kTabPlayAcrossTube = 0.0018875;
+inline constexpr double kTabPlayAlongTube = 0.003649;
 // How far a rail in its hole and on its saddle can be from its place: along
 // the tube, round it, and in yaw. Round the tube is the tab's play across at
 // the tube's radius; the yaw is the saddle's, at most.
@@ -244,7 +244,7 @@ inline constexpr double kRailPlayYaw = 0.0144;
 
 // ------------------------------------------------------- holding the tube
 // How far the tube may be turned from its place before a rail's tab misses
-// its hole (1.78 degrees), the angle a holder must keep, just inside it, and
+// its hole (1.74 degrees), the angle a holder must keep, just inside it, and
 // the moment about the tube's axis a holder must resist.
 inline constexpr double kTubeTurnLimit = kRailPlayRound;
 inline constexpr double kHoldMoment = 150.0;                    // N m

@@ -84,6 +84,10 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
     into->clearance_t = f.clearance_t;
   }
   into->plan_clearance_m = std::min(into->plan_clearance_m, f.plan_clearance_m);
+  if (f.seat_clearance_m < into->seat_clearance_m) {
+    into->seat_clearance_m = f.seat_clearance_m;
+    into->seat_pair = f.seat_pair;
+  }
   for (int j = 0; j < 7; ++j) into->torque_ratio[j] = std::max(into->torque_ratio[j], f.torque_ratio[j]);
 }
 
@@ -420,8 +424,10 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
       for (int j = 0; j < 6; ++j) pw.arms[arm].config[j] = data->qpos[h.qpos[j]];
       if (h.track_qpos >= 0) pw.arms[arm].config[6] = data->qpos[h.track_qpos];
       std::string pair;
-      f.clearance_m = least(distances.Measure(pw, measure.get()), &pair);
+      const std::vector<Closest> measured_all = distances.Measure(pw, measure.get());
+      f.clearance_m = least(measured_all, &pair);
       f.clearance_pair = pair;
+      SeatFigures(measured_all, chain.name, relief, kTouchM, &f);  // Task 476.
       f.clearance_t = now;
     }
     const double at = std::min(now, end - 1e-9);
@@ -489,6 +495,10 @@ std::vector<PhysicsStep> ArmStepsOf(const Plan& plan, const CheckReport& report,
     s.least_clearance_pair = f.clearance_pair;
     s.least_clearance_t = round(f.clearance_t, 1e-6);
     s.plan_least_clearance_m = round(f.plan_clearance_m, 1e-6);
+    if (f.seat_clearance_m < kSceneFar) {  // Task 476.
+      s.seat_clearance_m = round(f.seat_clearance_m, 1e-6);
+      s.seat_clearance_pair = f.seat_pair;
+    }
     std::array<double, 7> torque{};
     for (int j = 0; j < 7; ++j) torque[j] = round(f.torque_ratio[j], 1e-4);
     s.torque_ratio = torque;

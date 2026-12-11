@@ -9,6 +9,7 @@
 !docs/evolution/*.png
 !docs/transport/*.png
 !docs/rover-look/*.png
+!docs/rover-cell-look/*.png
 !tools/landing/*.png
 
 # Python

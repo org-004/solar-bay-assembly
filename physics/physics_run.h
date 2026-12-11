@@ -230,6 +230,12 @@ struct PhysicsFigures {
   std::string clearance_pair;
   double clearance_t = 0.0;
   double plan_clearance_m = kSceneFar;
+  // Task 476: the pairs of a fastener waiting at its work point and the part
+  // coming down onto it (fasten_at_seat; Closest::seat), each against
+  // work_clearance_m: a zone pair's own distance, any other less the zone's
+  // relief. kSceneFar where there is none. In clearance_m too, as ever.
+  double seat_clearance_m = kSceneFar;
+  std::string seat_pair;
   std::array<double, 7> torque_ratio{};  // Six joints, then the track.
 };
 
@@ -238,6 +244,12 @@ struct PhysicsFigures {
 // 268: a leg's own physics excess over its inverse dynamics, beside
 // torque_steps --segments; docs/rover-cell-v43-legs/). Nothing without it.
 void AppendSegmentTorque(const std::string& arm, const PhysicsFigures& f);
+
+// Task 476: the seat's pairs of `arm` among `all` (Closest::seat) into
+// f->seat_clearance_m and seat_pair, the least kept; a pair near by design
+// only when into each other by more than touch_m.
+void SeatFigures(const std::vector<Closest>& all, const std::string& arm, double relief, double touch_m,
+                 PhysicsFigures* f);
 
 struct PhysicsResult {
   bool ok = false;

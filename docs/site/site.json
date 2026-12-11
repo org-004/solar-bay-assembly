@@ -2,15 +2,15 @@
   "bays": 22880,
   "best": {
     "case": "fleet 15: the cell limits",
-    "commit": "cbde53f",
-    "days": 209.1,
-    "modules_per_day": 836.6,
-    "modules_per_day_whole": 837
+    "commit": "3ab3fd2+changes",
+    "days": 187.0,
+    "modules_per_day": 935.6,
+    "modules_per_day_whole": 936
   },
   "case": "the reference case",
-  "cell_alone_per_day": 1104.1,
+  "cell_alone_per_day": 1284.1,
   "command": "tools/video/site_film.sh",
-  "commit": "cbde53f",
+  "commit": "3ab3fd2+changes",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -28,13 +28,13 @@
     "cases": {
       "high": {
         "mph": {
-          "site": 6.4,
-          "system": 8.4
+          "site": 7.1,
+          "system": 9.2
         },
         "per_day": {
           "others": 44.0,
-          "site": 143.0,
-          "system": 99.0
+          "site": 143.7,
+          "system": 99.7
         },
         "shift": {
           "others": 4,
@@ -44,13 +44,13 @@
       },
       "low": {
         "mph": {
-          "site": 14.0,
-          "system": 18.9
+          "site": 15.3,
+          "system": 20.6
         },
         "per_day": {
           "others": 22.0,
-          "site": 66.0,
-          "system": 44.0
+          "site": 66.5,
+          "system": 44.5
         },
         "shift": {
           "others": 2,
@@ -60,13 +60,13 @@
       },
       "reference": {
         "mph": {
-          "site": 8.4,
-          "system": 10.8
+          "site": 9.2,
+          "system": 11.8
         },
         "per_day": {
           "others": 33.0,
-          "site": 110.0,
-          "system": 77.0
+          "site": 110.6,
+          "system": 77.6
         },
         "shift": {
           "others": 3,
@@ -134,32 +134,32 @@
       }
     ]
   },
-  "days": 210.9,
-  "days_1gw": 1748.8,
+  "days": 190.8,
+  "days_1gw": 1582.1,
   "films": {
     "close": {
       "across_m": 134,
-      "bytes": 463551,
-      "day": 84,
+      "bytes": 466273,
+      "day": 76,
       "height": 432,
       "hours": 2.0,
       "path": "docs/site/site_close.gif",
       "seconds": 80.0,
       "speedup": 92,
-      "starts": "08:32",
+      "starts": "09:00",
       "width": 720
     },
     "gif": {
-      "bytes": 541529,
+      "bytes": 805113,
       "height": 432,
       "path": "docs/site/site.gif",
       "seconds": 24.0,
-      "speedup": 828761,
+      "speedup": 748285,
       "width": 720
     },
     "last_frame": {
       "bays": "22,880 bays of 22,880",
-      "day": "Day 207  12:33  day",
+      "day": "Day 187  11:55  day",
       "modules": "194,480",
       "mw": "120.6 of 120.6 MWdc"
     }
@@ -168,29 +168,29 @@
   "hours_a_day": 5.62,
   "last_frame": {
     "bays": "22,880 bays of 22,880",
-    "day": "Day 207",
+    "day": "Day 187",
     "modules": "194,480",
     "mw": "120.6 of 120.6 MWdc"
   },
   "modules": 194480,
-  "modules_per_day": 829.5,
-  "modules_per_day_whole": 830,
-  "moves": 0,
-  "mw_per_day": 0.514,
-  "others_per_day": 92.7,
-  "row_end_share": 0.100535,
+  "modules_per_day": 918.1,
+  "modules_per_day_whole": 918,
+  "moves": 5,
+  "mw_per_day": 0.569,
+  "others_per_day": 101.4,
+  "row_end_share": 0.099465,
   "site": "Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules",
   "site_mw": 120.6,
   "speed": 2.0,
-  "systems_1gw_90d": 20,
+  "systems_1gw_90d": 18,
   "totals": {
     "bays": "22,880 bays of 22,880",
-    "day": "Day 207",
+    "day": "Day 187",
     "modules": "194,480",
     "mw": "120.6 of 120.6 MWdc"
   },
-  "uptime": 0.7699650438147593,
-  "version": "v62",
+  "uptime": 0.7428921344782359,
+  "version": "v65",
   "window": [
     "07:00",
     "18:00"

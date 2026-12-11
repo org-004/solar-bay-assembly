@@ -86,6 +86,8 @@ bay::RailShape RailShapeOf(const Layout& l) {
     r.sheet = l.line->rail_sheet_m;
     r.mass = l.line->rail_mass_kg;
     r.strap_mass = l.line->rail_strap_mass_kg;
+    if (l.line->rail_strap_width_m > 0.0) r.strap_width = l.line->rail_strap_width_m;  // Task 510.
+    if (l.line->rail_strap_width_m > 0.0) r.strap_thickness = l.line->rail_strap_thickness_m;
   }
   return r;
 }

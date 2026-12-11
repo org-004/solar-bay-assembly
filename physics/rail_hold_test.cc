@@ -19,13 +19,13 @@ TEST(RailHold, TheTabsPlayIsTask424s) {
   EXPECT_DOUBLE_EQ(RailHoldRule().tab_mm, 10.0);  // Task 489's rail.
   RailHoldRule twelve;
   twelve.tab_mm = 12.0;
-  EXPECT_NEAR(twelve.PlayAcrossMm(), 0.928, 0.001);
-  EXPECT_NEAR(twelve.PlayAlongMm(), 2.606, 0.001);
-  EXPECT_NEAR(twelve.PlayRoundDeg(), 0.8576, 0.001);
+  EXPECT_NEAR(twelve.PlayAcrossMm(), 0.8875, 0.001);
+  EXPECT_NEAR(twelve.PlayAlongMm(), 2.3556, 0.001);
+  EXPECT_NEAR(twelve.PlayRoundDeg(), 0.8202, 0.001);
   RailHoldRule ten;
   ten.tab_mm = 10.0;
-  EXPECT_NEAR(ten.PlayAcrossMm(), 1.928, 0.001);
-  EXPECT_NEAR(ten.PlayAlongMm(), 3.899, 0.001);
+  EXPECT_NEAR(ten.PlayAcrossMm(), 1.8875, 0.001);
+  EXPECT_NEAR(ten.PlayAlongMm(), 3.649, 0.001);
 }
 
 TEST(RailHold, FollowTurnsTheRailAsItsHole) {
@@ -41,7 +41,7 @@ TEST(RailHold, LevelHoldsTheRailInsideThePlayAndTurnsItOnlyByTheExcess) {
   rule.tab_mm = 12.0;
   // The 10 mm tab (task 489's rail, the default) holds that hole level.
   EXPECT_EQ(HoldRail(RailHoldRule(), 1.3, 0.0).round_rad, 0.0);
-  EXPECT_NEAR(HoldRail(RailHoldRule(), 1.7, 0.0).round_rad, (1.7 - 1.588) / 62.0, 1e-5);
+  EXPECT_NEAR(HoldRail(RailHoldRule(), 1.7, 0.0).round_rad, (1.7 - 1.5475) / 62.0, 1e-5);  // 2.5 mm tab (510)
   const double room = rule.PlayAcrossMm() - rule.keep_mm;
   EXPECT_EQ(HoldRail(rule, 0.0, 0.0).round_rad, 0.0);
   EXPECT_EQ(HoldRail(rule, room - 1e-9, 0.0).round_rad, 0.0);
@@ -51,10 +51,10 @@ TEST(RailHold, LevelHoldsTheRailInsideThePlayAndTurnsItOnlyByTheExcess) {
   EXPECT_NEAR(HoldRail(rule, -2.0, 0.0).round_rad, -(2.0 - room) / 62.0, 1e-12);
   EXPECT_NEAR(HoldRail(rule, 0.0, -3.0).along_mm, -(3.0 - (rule.PlayAlongMm() - rule.keep_mm)), 1e-12);
   // Two neighbours' holes 0.8 mm off either way (2.4 sigma of class 2):
-  // their rails within 427's 0.5 deg of each other, held (0.39); followed,
-  // 1.48. At a class 2 hole's whole 1 mm either way, held, 0.76.
+  // their rails within 427's 0.5 deg of each other, held (0.47 at the 2.5 mm
+  // tab of task 510, 0.39 at 2 mm); followed, 1.48. At a class 2 hole's whole 1 mm either way, held, 0.76.
   const double held = (HoldRail(rule, 0.8, 0.0).round_rad - HoldRail(rule, -0.8, 0.0).round_rad) / kDeg;
-  EXPECT_NEAR(held, 0.392, 0.001);
+  EXPECT_NEAR(held, 0.4667, 0.001);
   RailHoldRule follow;
   follow.policy = RailHoldPolicy::kFollow;
   EXPECT_NEAR((HoldRail(follow, 1.0, 0.0).round_rad - HoldRail(follow, -1.0, 0.0).round_rad) / kDeg, 1.848, 0.001);

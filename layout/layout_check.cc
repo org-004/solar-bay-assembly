@@ -35,6 +35,7 @@
 #include "layout/layout_rover_rows.h"
 #include "layout/layout_rows.h"
 #include "layout/layout_scene.h"
+#include "layout/layout_seat_pairs.h"
 #include "layout/layout_stage_rows.h"
 #include "layout/layout_stages.h"
 #include "layout/pair_query_cache.h"
@@ -165,12 +166,9 @@ class Checker {
   std::vector<SolvedToolChange> ToolChanges();
   // The flat rack's rows of the tool-change poses: reach, clearance.
   std::vector<CheckRow> ToolChangeRows(const std::string& check);
-  const std::vector<std::pair<std::string, double>>& phases() const {
-    return phases_;
-  }
-  std::vector<PostureChanges> postures() const {
-    return postures_;
-  }
+  const std::vector<std::pair<std::string, double>>& phases() const { return phases_; }
+  std::vector<PostureChanges> postures() const { return postures_; }
+  const LayoutScene& scene() const { return *scene_; }  // After Init.
   // The flat rack's rows of the wait poses: reach, clearance.
   std::vector<CheckRow> WaitPoseRows(const std::string& check);
 
@@ -2936,8 +2934,9 @@ CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
   if (time) append(checker.TimeRows(&report.steps, &report.bay_time_s));
   if (want("allowed")) append(AllowedRows(layout));
   append(ports);
-  if (want("approach")) append(checker.ApproachRows());
   if (poses) report.points = checker.Points();
+  if (want("approach")) append(checker.ApproachRows());
+  if (want("approach")) append(SeatRows(checker.scene(), report.points, opt.clearance_m));  // Task 476.
   report.tool_changes = checker.ToolChanges();
   report.phases = checker.phases();
   report.postures = checker.postures();
