@@ -38,7 +38,7 @@
    "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
   },
   "rover_cell_line_q_shaded_dock_seat_rails_hover": {
-   "commit": "3ab3fd2c",
+   "commit": "7a276acf",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -217,7 +217,7 @@
     "rover_cell/faults/fault_kinds.csv": "5ea09eec974e132f",
     "rover_cell/layouts/rover_cell_line_q_shaded_dock_seat_rails_hover.json": "a48161c0381e4c2f",
     "rover_cell/layouts/rover_cell_line_q_shaded_dock_seat_rails_hover_m8.json": "75a7c19901a7a66a",
-    "rover_cell/mass/rows.csv": "0f6064eff76b4b54",
+    "rover_cell/mass/rows.csv": "6cebfc3bbd074373",
     "rover_cell/physics/rover_cell_line_q_shaded_dock_seat_rails_hover.json": "459a1a6ab4d14ebe",
     "rover_cell/physics/rover_cell_line_q_shaded_dock_seat_rails_hover_m8.json": "f665299dc63ef11d",
     "rover_cell/plans/rover_cell_line_q_shaded_dock_seat_rails_hover.json": "7c92c1643f3f0647",
@@ -228,6 +228,10 @@
     "tools/py3_test.bzl": "a118be452692b0aa"
    },
    "output": "65352687f770a81d"
+  },
+  "rover_cell_line_q_shaded_dock_seat_rails_hover_held": {
+   "commit": "7a276acf",
+   "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
   }
  }
 }
