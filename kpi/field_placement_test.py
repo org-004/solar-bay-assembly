@@ -92,7 +92,8 @@ def main():
         got = run(kpis, ROOT, "placement_faults_per_1000")
         check(len(got) == 1 and abs(got[0]["value"] - float(per)) < 1e-3, "faults %r, record %s" % (got, per))
         check(abs(float(per) - 1000.0 * int(faulted) / int(bays)) < 1e-3, "per 1,000 %s of %s/%s" % (per, faulted, bays))
-        check(int(bays) >= 2000, "R3: at least 1,000 bays of each type, %s" % bays)
+        # 414's R3 asked 1,000 of each type; task 486's spec (R5) re-counts the first 500 of each.
+        check(int(bays) >= 1000, "at least 500 bays of each type (task 486), %s" % bays)
         got = run(kpis, ROOT, "placement_gate_s")
         check(len(got) == 1 and abs(got[0]["value"] - float(sec)) < 1e-3 and "gate < 15.0 s" in got[0]["note"],
               "gate s %r" % got)

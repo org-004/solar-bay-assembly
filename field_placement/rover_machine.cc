@@ -14,8 +14,6 @@ namespace {
 
 // m/s: the entry's drive speed, the envelope's speed_travel before task 355.
 constexpr double kEntryDriveSpeed = 1.0;
-// m: the scene's body width, the envelope's width before task 355.
-constexpr double kSceneBodyWidth = 1.40;
 
 const interfaces::RoverEnvelope& Envelope() {
   static const interfaces::RoverEnvelope envelope = [] {
@@ -30,10 +28,9 @@ RoverMachine Load() {
   RoverMachine r{};
   r.mass = env.value("mass");
   r.length = env.value("length");
-  // Task 355: the envelope's width is 1.29 m (run 352's body); the scene's
-  // body keeps 1.40 m, since its roll and yaw inertia move placed_s (8
-  // modules +0.088 s) and the body in the scene is a placement question.
-  r.width = kSceneBodyWidth;
+  // Task 486: the envelope's width (1.29 m, run 352's body) as the scene's
+  // body; 355 to 464 kept 1.40 m (its roll and yaw inertia move placed_s).
+  r.width = env.value("width");
   r.height = env.value("height");
   r.ground_clearance = env.value("ground_clearance");
   r.track = env.value("track");
@@ -56,6 +53,11 @@ RoverMachine Load() {
   r.grip_force = env.value("grip_force");
   r.steering_lock = env.value("steering_lock");
   r.steering_rate = env.value("steering_rate");
+  r.mass_counted = env.value("mass_counted");
+  r.shroud_joint_mass = env.value("shroud_joint_mass");
+  r.shroud_far_mass = env.value("shroud_far_mass");
+  r.shroud_close = env.value("shroud_close_time");
+  r.snapshot_capture = env.sensor_value("snapshot_camera", "capture_time");
   return r;
 }
 

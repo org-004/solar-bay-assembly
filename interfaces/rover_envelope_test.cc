@@ -151,6 +151,11 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"tie_down_added_mass", "kg"},
     {"frame_added_mass", "kg"},
     {"mass_counted", "kg"},
+    // Added by task 486: the sun shrouds of task 441 on the carriage.
+    {"shroud_joint_mass", "kg"},
+    {"shroud_far_mass", "kg"},
+    {"shroud_added_mass", "kg"},
+    {"shroud_close_time", "s"},
 };
 
 // The fields of run 105's portal, the first 21 of kFields.
@@ -377,7 +382,7 @@ TEST(RoverEnvelope, RefusesAMalformedBay) {
 // kDriveForce) does not hold it. Its power is at speed_travel (2.0 m/s).
 TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
-  constexpr double kMass = 2855.4, kG = 9.81;
+  constexpr double kMass = 2946.3, kG = 9.81;  // task 486 (was 2,855.4, task 379)
   const double theta = std::atan(0.15);
   const double weight = kMass * kG;
   EXPECT_NEAR(e.value("drive_force_hold"), weight * std::sin(theta), 1.0);
@@ -397,26 +402,28 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   EXPECT_DOUBLE_EQ(v, 2.0);
   // 2 W: the force is given to the newton.
   EXPECT_NEAR(e.value("drive_power_peak"), e.value("drive_force_start") * v / 0.85, 2.0);
-  EXPECT_NEAR(e.value("drive_power_peak"), 21710.0, 50.0);
+  EXPECT_NEAR(e.value("drive_power_peak"), 22401.0, 50.0);
   EXPECT_NEAR(e.value("drive_added_power_peak"), e.value("drive_power_peak") - 2500.0 * v / 0.85, 1.0);
   const double climb = e.value("drive_force_hold") + e.value("drive_rolling_resistance") * e.value("drive_driven_wheel_load");
   EXPECT_NEAR(e.value("drive_power_continuous"), climb * v / 0.85, 2.0);
-  EXPECT_NEAR(e.value("drive_power_continuous"), 14990.0, 50.0);
+  EXPECT_NEAR(e.value("drive_power_continuous"), 15469.0, 50.0);
   EXPECT_LT(e.value("drive_power_continuous"), e.value("drive_power_peak"));
   EXPECT_LT(e.value("drive_added_mass_min"), e.value("drive_added_mass_max"));
   EXPECT_DOUBLE_EQ(e.value("drive_added_mass_max"), e.value("drive_mass"));
-  EXPECT_DOUBLE_EQ(e.value("drive_mass"), 193.5);  // 4 x (gear 32.1 + PMS 120 12.3 + inverter 4.0)
+  EXPECT_DOUBLE_EQ(e.value("drive_mass"), 197.6);  // task 486: 4 x (gear 33.1 + PMS 120 12.3 + inverter 4.0)
   EXPECT_NEAR(e.value("drive_added_mass_min"), e.value("drive_mass") * (1.0 - 2500.0 / e.value("drive_force_start")),
               0.5);
   // The laden mass it was sized at is the rover everything counted with this
   // drive and the battery: mass 1,500 + mast tops, carriages and wheels 290
   // (the scene) + the steering + reeving 20 + the sensors + the suspension +
   // the drive + the battery, and the 9-module bay. Task 379 re-converged
-  // the drive with task 374's 0.4 kg of valving in the suspension.
+  // the drive with task 374's 0.4 kg of valving in the suspension; task 486
+  // with the lashing eyes and the shrouds, its converge counting the
+  // battery in whole 24-cell modules (253.5 kg, the field's 251.5: +2.0 kg).
   EXPECT_NEAR(kMass, e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 + e.value("sensors_mass") +
                          e.value("suspension_added_mass") + e.value("drive_mass") + e.value("battery_added_mass") +
-                         e.bay_value(9, "mass"),
-              0.1);
+                         e.value("tie_down_added_mass") + e.value("shroud_added_mass") + e.bay_value(9, "mass"),
+              2.1);
 }
 
 // Task 362 (run 360's option B): the battery charged at the cell on every
@@ -428,7 +435,7 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   constexpr double kWh = 3.6e6;
   const double series = e.value("battery_cells_series"), parallel = e.value("battery_cells_parallel");
   EXPECT_DOUBLE_EQ(series, 21.0);
-  EXPECT_DOUBLE_EQ(series * parallel, 14.0 * 24.0);  // run 360's 14 modules' cells
+  EXPECT_DOUBLE_EQ(series * parallel, 21.0 * 17.0);  // task 486: 17 strings (run 360's 14 modules' 336 cells before)
   EXPECT_NEAR(e.value("battery_energy_nominal"), series * parallel * 20.0 * 2.3 * 3600.0, 3600.0);
   EXPECT_NEAR(e.value("battery_energy_usable"), 0.85 * e.value("battery_energy_nominal"), 3600.0);
   EXPECT_NEAR(e.value("battery_string_voltage_nominal"), series * 2.3, 0.05);
@@ -441,15 +448,17 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   // 3 C of the nominal energy, for the visit less 10 s.
   EXPECT_NEAR(e.value("battery_charge_power"), 3.0 * e.value("battery_energy_nominal") / 3600.0, 2.0);
   EXPECT_DOUBLE_EQ(e.value("battery_charge_time"), 147.4 - 10.0);
-  // At the rover re-converged for the AF302 (task 379; 2.142 and 56.6 before).
-  EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.162, 0.0005);
-  EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 57.155, 0.05);
+  // At the rover re-converged with the shrouds and the eyes (task 486; 2.162 and 57.155 at task 379's).
+  EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.229, 0.0005);
+  EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 58.942, 0.05);
   const double cycles = std::ceil(e.value("battery_energy_shift") / e.value("battery_energy_cycle"));
   const double shortfall =
       e.value("battery_energy_cycle") - e.value("battery_charge_power") * e.value("battery_charge_time");
-  EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"), 0.01 * kWh);
+  // 0.02 kWh: task 486's need is 362's, at the charge power of whole 24-cell modules (15: 49.5 kW), the
+  // field's 357 cells take 49.3 kW (14 modules' 336 cells were both before).
+  EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"), 0.02 * kWh);
   EXPECT_LT(e.value("battery_shift_need"), e.value("battery_energy_usable"));
-  // 14 modules' cells x 14 kg / 24 cells x 1.15 pack + 2 collectors x 6 kg.
+  // The cells x 14 kg / 24 cells (a module's) x 1.15 pack + 2 collectors x 6 kg.
   EXPECT_NEAR(e.value("battery_added_mass"), series * parallel * 14.0 / 24.0 * 1.15 + 2 * 6.0, 0.05);
 }
 
@@ -471,10 +480,13 @@ TEST(RoverEnvelope, HandsOutThePlacementSensors) {
   }
   EXPECT_NE(e.sensor("grip_imu").part.find("ADIS16495"), std::string::npos);
   EXPECT_NE(e.sensor("profilers").part.find("Gocator 2350"), std::string::npos);
-  EXPECT_NE(e.sensor("snapshot_camera").part.find("Zivid 2+ M60"), std::string::npos);
+  // Task 486: the Mech-Eye PRO S in place of the Zivid 2+ M60 (439's F2), its capture and light rating.
+  EXPECT_NE(e.sensor("snapshot_camera").part.find("Mech-Eye PRO S"), std::string::npos);
   EXPECT_NE(e.sensor("snapshot_camera").phases.find("P1"), std::string::npos);
   EXPECT_DOUBLE_EQ(e.sensor_value("profilers", "power"), 13.0);
-  EXPECT_DOUBLE_EQ(e.sensor_value("snapshot_camera", "mass"), 1.0);
+  EXPECT_DOUBLE_EQ(e.sensor_value("snapshot_camera", "mass"), 1.6);
+  EXPECT_DOUBLE_EQ(e.sensor_value("snapshot_camera", "capture_time"), 0.6);
+  EXPECT_DOUBLE_EQ(e.sensor_value("snapshot_camera", "light_rating"), 80000.0);
   EXPECT_NEAR(mass, e.value("sensors_mass"), 1e-9);
   EXPECT_NEAR(power, e.value("sensors_power"), 0.01);
   EXPECT_THROW(e.sensor("lidar"), std::out_of_range);
@@ -499,11 +511,10 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_LT(e.value("speed_travel_locked"), e.value("speed_travel"));
   EXPECT_DOUBLE_EQ(e.value("width"), 1.29);
   EXPECT_DOUBLE_EQ(e.value("track"), 1.10);
-  EXPECT_DOUBLE_EQ(e.value("tyre_section_width_max"), 0.180);
+  // Task 486: the AF302 at its widest in service (379), 1.0 mm a side beyond the body (was the 6.50-10's 0.180).
+  EXPECT_DOUBLE_EQ(e.value("tyre_section_width_max"), 0.192);
   const double outer_wall = e.value("track") / 2.0 + e.value("tyre_section_width_max") / 2.0;
-  EXPECT_GE(e.value("width") / 2.0 - outer_wall, 0.005 - 1e-9);
-  EXPECT_LT(0.179, e.value("tyre_section_width_max"));  // Camso 6.50-10 10PR fits
-  EXPECT_GT(0.193, e.value("tyre_section_width_max"));  // BKT Power Trax HD does not
+  EXPECT_NEAR(outer_wall - e.value("width") / 2.0, 0.001, 1e-9);
   EXPECT_DOUBLE_EQ(e.value("suspension_frequency"), 1.25);
   EXPECT_DOUBLE_EQ(e.value("suspension_damping_ratio"), 0.25);  // task 379
   EXPECT_NEAR(e.value("suspension_rebound_ratio"), 1.0 / 3.0, 0.001);
@@ -535,7 +546,7 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_GT(e.value("tyre_rated_load_driving"), 732.0);
   const double section_height = (e.value("tyre_outside_diameter") - 16 * 0.0254) / 2.0;
   EXPECT_NEAR(e.value("tyre_deflection_ratio"),
-              2855.4 * 9.81 / 4.0 / e.value("tyre_vertical_stiffness") / section_height, 0.001);
+              2946.3 * 9.81 / 4.0 / e.value("tyre_vertical_stiffness") / section_height, 0.001);
   EXPECT_LT(e.value("tyre_rolling_radius"), e.value("tyre_outside_diameter") / 2.0);
   const auto locked = [](double tyre) { return 1.0 / (1.0 / tyre + 1.0 / 9.0e6); };
   EXPECT_NEAR(e.value("suspension_locked_stiffness_min"), locked(e.value("tyre_vertical_stiffness")), 1000.0);
@@ -586,8 +597,13 @@ TEST(RoverEnvelope, HandsOutTheTieDowns) {
   const double counted = e.value("mass") + e.value("steering_added_mass_max") + e.value("drive_added_mass_max") +
                          e.value("sensors_mass") + e.value("suspension_added_mass") +
                          e.value("battery_added_mass") + e.value("frame_added_mass") +
-                         e.value("tie_down_added_mass");
+                         e.value("tie_down_added_mass") + e.value("shroud_added_mass");
   EXPECT_NEAR(e.value("mass_counted"), counted, 0.05);
+  // Task 486: the shrouds of task 441 (J at the joint, F at the far saddle).
+  EXPECT_DOUBLE_EQ(e.value("shroud_added_mass"), e.value("shroud_joint_mass") + e.value("shroud_far_mass"));
+  EXPECT_DOUBLE_EQ(e.value("shroud_joint_mass"), 38.8);
+  EXPECT_DOUBLE_EQ(e.value("shroud_far_mass"), 18.8);
+  EXPECT_DOUBLE_EQ(e.value("shroud_close_time"), 0.45);
   EXPECT_LE(e.value("mass_counted"), 2600.0);  // the gate: one rover without its bay
 }
 

@@ -62,6 +62,12 @@ std::vector<LimitRow> LimitRows(const BayFigures& bay, Judged judged) {
        entry},
       {"C16 entry to placed bay or drive, 50 mm / least (%)", "c16_placed", 100.0,
        [](P p) { return EntryUse(p.entry.placed_mm); }, entry},
+      // Task 486: the sun shrouds' rigid parts, entry to release and after (shroud_clearance.h):
+      // 50 mm driving or moving the bay, 15 mm still, as a use of the limit then.
+      {"C16 shroud J (joint) to piles, placed bay or drive, limit / least (%)", "c16_shroud_j", 100.0,
+       [](P p) { return p.shroud.j.use; }, [](P p) { return p.shroud.j.stage; }},
+      {"C16 shroud F (far saddle) to piles, placed bay or drive, limit / least (%)", "c16_shroud_f", 100.0,
+       [](P p) { return p.shroud.f.use; }, [](P p) { return p.shroud.f.stage; }},
   };
   return rows;
 }

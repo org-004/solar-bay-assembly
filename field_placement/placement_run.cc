@@ -275,10 +275,10 @@ std::string SensorLine(const SensorSettings& s) {
   char line[400];
   std::snprintf(line, sizeof(line),
                 "sensor: frames %.0f Hz, latency %.0f ms (est.), sigma neck %.3f mm, %.3f deg, saddle %.2f mm, pin "
-                "%.3f mm; P1 %s %.2f s, sigma %.3f mm, %.3f deg",
+                "%.3f mm; P1 %s %.2f s after the shroud's skirts %.2f s, sigma %.3f mm, %.3f deg",
                 1.0 / s.frame_period, s.latency * 1e3, s.neck_sigma * 1e3, s.angle_sigma_deg, s.saddle_sigma * 1e3,
                 s.pin_sigma * 1e3, s.coarse_capture > 0 ? "a snapshot, held still" : "five frames, no snapshot",
-                s.coarse_capture, s.coarse_sigma * 1e3, s.coarse_angle_deg);
+                s.coarse_capture, SkirtsDelay(s), s.coarse_sigma * 1e3, s.coarse_angle_deg);
   return line;
 }
 
@@ -464,11 +464,12 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   };
   // Task 253: the snapshot's capture on the placement's clock (from the hand-over): taken at its middle, sent
   // at its end; in the entry's settle (p1_in_settle, task 388's p1_imu: p1_imu.h) back to back from the motion's end.
-  double coarse_take = sensor.coarse_capture / 2, coarse_send = sensor.coarse_capture;
+  double coarse_take = SkirtsDelay(sensor) + sensor.coarse_capture / 2, coarse_send = SkirtsDelay(sensor) + sensor.coarse_capture;
   const bool imu_fix = settings.drive_entry && settings.p1_imu && sensor.coarse_capture > 0;
   SettleCaptures captures(settings.drive_entry && (settings.p1_in_settle || imu_fix) && sensor.coarse_capture > 0,
-                          entry_plan.seconds(), sensor.coarse_capture);
+                          entry_plan.seconds() + SkirtsDelay(sensor), sensor.coarse_capture);  // task 486: J's skirts first
   ImuTrack imu;
+  ShroudClearance shrouds(m, bay, ShroudsOnCarriage());  // task 486: every 10 ms, the entry's settle and P1 with J's skirts
   SurgeBias bias(sensor.coarse_capture, kForceSigma, 0xb1a5 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   long entry_steps = 0;
   double t_release = -1;
@@ -579,8 +580,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     out.entry = DriveEntry(m, d, entry_plan, bay, settings.entry_settle, damping,
                            0x6e70 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7), [&] {
                              truth(0, false);
+                             if (++entry_steps % (20 * substeps) == 0) shrouds.CheckEntry(d, d->time >= entry_plan.seconds(), d->time >= entry_plan.seconds());
                              captures.Step(d->time, d->sensordata + a_neck, d->sensordata + a_quat, d->sensordata + a_seat);
-                             if (imu_fix && ++entry_steps % substeps == 0 && d->time >= entry_plan.seconds())  // task 388: the surge damper's bias
+                             if (imu_fix && entry_steps % substeps == 0 && d->time >= entry_plan.seconds())  // task 388: the surge damper's bias
                                bias.Step(d->time, d->sensordata[a_f[0]], d->sensordata[a_v[0]], -(mast_k * d->sensordata[a_mast_q] + mast_c * d->sensordata[a_mast_v]), kWheelMass, kControlStep);
                            }, imu_fix ? &imu : nullptr);
     // The drive's force in the entry is its traction along the heading (a0 is along the row).
@@ -595,8 +597,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       }
       coarse_send = std::max(0.0, use->end - d->time);
     } else if (captures.on()) {  // none under way by the hand-over: the next, on the placement's clock
-      coarse_take = entry_plan.seconds() + sensor.coarse_capture / 2 - d->time;
-      coarse_send = entry_plan.seconds() + sensor.coarse_capture - d->time;
+      coarse_take = entry_plan.seconds() + SkirtsDelay(sensor) + sensor.coarse_capture / 2 - d->time;
+      coarse_send = entry_plan.seconds() + SkirtsDelay(sensor) + sensor.coarse_capture - d->time;
     }
     if (imu_fix) controller.PresetSurgeBias(bias.Mean(), bias.Count());
     d->time = 0;
@@ -605,6 +607,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
 
   for (long step = 0;; ++step) {
     const double t = d->time;
+    if (step % 20 == 0) shrouds.Check(d, controller.phase() <= 1, controller.phase() <= 1 || t_release >= 0, controller.stage());
     if (poses != nullptr && step % 40 == 0) {
       std::fprintf(poses, "%.4f %d %d", t, controller.phase(), controller.stage());
       for (int k = 0; k < m->nq; ++k) std::fprintf(poses, " %.9g", d->qpos[k]);
@@ -912,7 +915,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   else if (settings.latch && out.latch_stubbed) out.gate = "latch: stubbed on the neck's end";
   else if (settings.latch && !out.latch_held) out.gate = "latch: lost after release";
   out.counts = out.gate.empty();
-  out.site = controller.SensedSite();
+  out.site = controller.SensedSite(), out.shroud = shrouds.report();  // task 486: the shrouds' C16
   return out;
 }
 
