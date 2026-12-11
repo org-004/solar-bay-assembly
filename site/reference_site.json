@@ -259,10 +259,30 @@
       "source": "S5 (single-axis trackers rotate east-west)"
     },
     "corridor_widths_m": {
-      "value": [0.0, 15.5, 15.5, 15.5, 15.5, 20.0, 15.5, 15.5, 15.5, 15.5, 15.5, 0.0],
+      "value": [0.0, 19.5, 3.8, 19.5, 3.8, 20.0, 3.8, 19.5, 3.8, 19.5, 15.5, 0.0],
       "basis": "derived",
-      "source": "task 479 (docs/site-layout/: land_479.py, D and E; README.md R2); the reference's since task 482",
-      "how": "the east-west tracks, south to north: corridor 0 below the southern band, corridor 11 above the northern one, each other between two bands; each as wide as what it serves needs. The cell's corridor (5, where it stands, never moved): 20 m, its door: a laden rover crossing from the door to its lane spans 5.31 m (half the 10.616 m bay), the other lane's laden rover must pass 6.88 m off the corridor's centre (5.31 + half the 2.382 m bay + twice the 0.193 m driving error), so with each lane 3 m in from the row ends the corridor needs 19.8 m (20 m leaves 0.12 m; site_check finds rovers overlapping at the door at 16 m and narrower). Corridors 1-4 and 6-10 turn laden rovers into one band each: 15.5 m, the one-band two-lane turn rounded up to 0.5 m: one forward turn at the rover's least radius (3.29 m) with the bay of 9 starts 8.33 m from the row ends it turns towards and sweeps 3.93 m beyond them, the bay kept 0.193 m off the placed modules (run 166's driving error), and the second one-way lane 2.77 m from the first (laden passing laden): 15.03 m. Corridors 0 and 11 carry no route (no band is served from them): 0 m, the fence's 10 m perimeter beyond the row ends. (Before task 482 every corridor was 20 m, sized as 'turning radius 3.29 m + half the 10.616 m bay = 8.6 m' of headland from a lane 3 m in: wrong, task 479 found; no manoeuvre turns the bay in under 9.0 m.) Land: site/site_land.py"
+      "source": "task 479 (docs/site-layout/: land_479.py, D and E; README.md R2; land_479.txt, Bomen's gaps); per corridor since task 482; bands paired since task 491",
+      "how": "the east-west tracks, south to north: corridor 0 below the southern band, corridor 11 above the northern one, each other between two bands; each as wide as what it serves needs (band_corridors names what each serves; 'each' gives each corridor's width and basis). Task 491 pairs the bands back to back: a corridor turns laden rovers into the bands either side of it, and the unserved row ends of neighbouring pairs face each other across a gap no rover drives along, as Bomen's tracker ends do. The laden turn (task 479): one forward turn at the rover's least radius (3.29 m) with the bay of 9 starts 8.33 m from the row ends it turns towards and sweeps 3.93 m beyond them, the bay kept 0.193 m off the placed modules (run 166's driving error); the second one-way lane 2.77 m from the first (laden passing laden). Into both bands with two lanes 19.48 m, into one 15.03 m; one-lane corridors (16.65 and 12.26 m) need one lane shared both ways by laden rovers, a traffic rule the model does not have (task 491 left it out of scope). No manoeuvre turns the bay in under 9.0 m with rows on both sides, so a gap takes no turn; a rover only crosses it on a road. (Before task 482 every corridor was 20 m; tasks 482 to 491 served each band from its end nearer the cell, 0/15.5 x4/20/15.5 x5/0 m, 159.5 m against 128.7 m now.) Land: site/site_land.py",
+      "each": [
+        "0: 0 m, no route (no band is served from it): the fence's 10 m perimeter beyond the row ends (derived)",
+        "1: 19.5 m, serves bands 0 and 1: the two-lane laden turn into both bands, 19.48 m rounded up to 0.5 m (derived, task 479)",
+        "2: 3.8 m, a gap between the unserved ends of bands 1 and 2: Bomen as built's median gap between tracker ends on a line (published drawing, measured by task 479, docs/site-layout/land_479.txt)",
+        "3: 19.5 m, serves bands 2 and 3: as corridor 1 (derived, task 479)",
+        "4: 3.8 m, a gap between bands 3 and 4: as corridor 2 (published drawing, task 479)",
+        "5: 20 m, the cell's, serves bands 4 and 5: its door, a laden rover crossing from the door to its lane spans 5.31 m (half the 10.616 m bay), the other lane's laden rover passes 6.88 m off the centre (5.31 + half the 2.382 m bay + twice the 0.193 m driving error): 19.8 m with each lane 3 m in, 20 m leaves 0.12 m (site_check finds rovers overlapping at the door at 16 m and narrower); wider than the 19.48 m both bands' turn needs (derived, task 479)",
+        "6: 3.8 m, a gap between bands 5 and 6: as corridor 2 (published drawing, task 479)",
+        "7: 19.5 m, serves bands 6 and 7: as corridor 1 (derived, task 479)",
+        "8: 3.8 m, a gap between bands 7 and 8: as corridor 2 (published drawing, task 479)",
+        "9: 19.5 m, serves bands 8 and 9: as corridor 1 (derived, task 479)",
+        "10: 15.5 m, serves band 10 alone (11 bands: five pairs and one): the two-lane laden turn into one band, 15.03 m rounded up to 0.5 m (derived, task 479)",
+        "11: 0 m, no route: as corridor 0 (derived)"
+      ]
+    },
+    "band_corridors": {
+      "value": [1, 1, 3, 3, 5, 5, 7, 7, 9, 9, 10],
+      "basis": "ours",
+      "source": "task 491 (its report: three paired layouts measured with site_run, site_check and site_land)",
+      "how": "the corridor that serves each band, south to north (band b's south end is corridor b, its north end b + 1): bands paired back to back, each pair from the corridor between them; the cell's corridor (5, where it stands, never moved) serves bands 4 and 5; bands 0-3 and 6-9 in pairs from corridors 1, 3, 7 and 9; band 10, the odd one, alone from corridor 10. Bands 1, 3, 6 and 8 are served from their end away from the cell: their laden drives run alongside them on the roads (longer by up to a row's length), which the fleet's slack absorbs (task 491: 831.6 a day against 831.1 served from the nearer ends; the rovers drive 37.8 % of their time against 36.0 %). Of the three placings of the odd band task 491 measured (bands 10, 6 or 8 alone), the same land each, this one built the most a day. A caller that changes the number of bands serves each band from its end nearer the cell (site_geometry.Site)"
     },
     "road_width_m": {
       "value": 6.0,

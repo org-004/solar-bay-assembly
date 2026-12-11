@@ -914,12 +914,29 @@ def assumption_rows(text):
     for line in text.splitlines()[2:]:
         m = re.match(r"^(\S+)\s+(\S+)\s+(.*?)\s{2,}(.*)$", line)
         if not m:
+            if line.strip():     # task 491: a row not understood fails, not left out of the table
+                raise ValueError("site_figures.py: assumptions' line not understood: %s" % line)
             continue
         cells = re.findall(r"\s*(.+?): (\d+) \(([+-][\d.]+) %\)", m.group(4))
         if len(cells) != 2:
             raise ValueError("site_figures.py: assumptions' line not understood: %s" % line)
         rows.append((m.group(1), m.group(2), m.group(3).replace(" bays a row", ""), cells))
     return ref, rows
+
+
+PAIRED_WHY = ("each as wide as what it serves needs (task 479), bands paired back to back (task 491): the cell's "
+              "corridor its pad and door, four a laden turn into the bands either side beside a second one-way lane, one "
+              "a turn into one band, Bomen's median gap between the pairs, the outer two no route (\"The reference "
+              "site\"); halved and doubled all together")
+
+
+def paired(v):
+    """Task 491: corridor widths as the sensitivity prints them ("0/19.5/3.8/.../0" or "0/15.5x4/20/..."): a gap
+    between paired bands (narrower than a corridor with lanes, 6 m) in them."""
+    try:
+        return any(0 < float(w.split("x")[0]) < 6.0 for w in str(v).split("/"))
+    except ValueError:
+        return False
 
 
 def block_assumptions(got):
@@ -931,6 +948,8 @@ def block_assumptions(got):
            "| Assumption | Value | Basis | Halved | Doubled |", "|---|---|---|---|---|"]
     for name, basis, v, cells in rows:
         label, fmt, why, unit = ASSUMPTIONS.get(name, (name, "%s", basis, ""))
+        if name == "corridor_widths_m" and paired(v):
+            why = PAIRED_WHY
         if all(int(c[1]) == ref for c in cells):
             hc = ["no change", "no change"]
         else:

@@ -15,6 +15,8 @@ version's scores, the field-placement sweep record and the rover envelope at TRE
 line {"kpi", "series": "reference", "value", "note"}.
 --site FILE (task 380): the same at another site file of TREE (e.g. site/sites/benban_16_2.json), in its
 default window or --window NAME; the series is then "second case: <file>, <window>", never "reference".
+Task 491: the reference's note ends with the layout's extra land against Bomen as built (site/site_land.py at TREE,
+"+11.8 ha land"), so that a change of layout shows in the series; left out where TREE has no such command.
 Nothing is printed when TREE has no site model (before task 333). Exit 0 also then; 1 when
 the model fails.
 """
@@ -22,11 +24,14 @@ the model fails.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
 KPIS = ("modules_per_day",)
 MODEL = os.path.join("site", "site_run.py")
+LAND = os.path.join("site", "site_land.py")                        # task 482
+BOMEN = os.path.join("docs", "site-layout", "bomen_as_built.json")   # what site_land.py measures against
 
 
 def lines(tree, site=None, window=None):
@@ -42,7 +47,22 @@ def lines(tree, site=None, window=None):
     if site:
         return [("modules_per_day", "second case: %s, %s" % (os.path.basename(got["site"]), got["window"]),
                  got["modules_per_day"], note)]
+    extra = extra_land(tree)
+    if extra is not None:
+        note += ", +%s ha land" % extra
     return [("modules_per_day", "reference", got["modules_per_day"], note)]
+
+
+def extra_land(tree):
+    """Task 491: the reference layout's extra land against Bomen as built (ha, as TREE's site/site_land.py prints
+    it), so that a change of layout shows in the series; None at a tree without it (before task 482)."""
+    land = os.path.join(tree, LAND)
+    if not (os.path.isfile(land) and os.path.isfile(os.path.join(tree, BOMEN))):
+        return None
+    out = subprocess.run([sys.executable, "-B", land, "--tree", tree], stdout=subprocess.PIPE, check=True,
+                         text=True).stdout
+    m = re.search(r"^reference: .*?extra land ([0-9.]+) ha", out, re.M)
+    return m.group(1) if m else None
 
 
 def main(argv):
