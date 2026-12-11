@@ -55,6 +55,7 @@ cell's reset cases, "Stops and uptime"; `--losses`: the mud days, the breaks and
 | `weather/era5_site.sh`, `weather/era5_site.py` | A second site's weather from ERA5 alone, at the reference's limits, for each window of its site file (task 380). |
 | `site_cell_window.py`, `cell_noise.json` | The labelled case "If the Secretary agreed" (task 389, landed by 393): the cell alone after hours, its noise at the residences and the stock it builds for the rovers; `--write` rewrites that section's figures. |
 | `cell_window_test.py` | `//site:cell_window_test`: that section's figures are the committed output's (task 393). |
+| `site_regions.py` | Modules a day by region beside the reference: the farms sampled by tasks 492 and 504 (`../docs/site-typical/results.json`) run on this tree's model (task 507); `--write` rewrites the section "By region" and its output in `docs/site-regions/`, the publish job on `main`. |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
 
 ## Inputs (read at the tree, never copied)
@@ -1238,6 +1239,28 @@ What binds: at 07-22 the cell's extra hours, whatever the stock; at 06-24 the ce
 limited to one night's bays, when the stands do. The rovers never bind: they set every bay by day.
 Not counted: the stands (not designed; the rover cell's machine, C13), their ground, and evening and
 night pay rates (dollars, not hours).
+
+## By region: what a builder could expect on their own ground (tasks 492, 504, 507)
+
+**Not the reference and not a case of its own.** The system's figure stays Bomen's (above). Builders ask what
+they would get on their own ground, and the largest site loss, the hours lost to mud, differs by region far more
+than anything else. Tasks 492 and 504 ([`docs/site-typical/README.md`](../docs/site-typical/README.md),
+[`check_504.md`](../docs/site-typical/check_504.md)) drew 32 farms built 2019-2025 by MW (24 US, 8 Australian),
+gave each its hours worked after its own weather and its own mud share, and checked the humid Midwest against
+moisture stations. Here each farm's hours and mud run on this tree's site model, so the regional figures follow
+the chosen cell version; each region says how far its ground has been checked. A region whose chain is unchecked
+says so, and the weakest figures are shown as they are.
+
+```
+python3 site/site_regions.py            # the table below, offline (about 5 min on 4 cores; --quick: Bomen's two cases only)
+python3 site/site_regions.py --write    # also docs/site-regions/regions.md, its stamp and the block below (the publish job's)
+```
+
+<!-- site_regions.py --write: begin (from docs/site-regions/regions.md; do not edit) -->
+
+Written by the publish job on `main` after task 507 lands (`python3 site/site_regions.py` prints it now).
+
+<!-- site_regions.py --write: end -->
 
 ## Assumptions of ours
 

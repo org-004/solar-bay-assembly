@@ -1,0 +1,121 @@
+{
+ "about": "Task 492: a sampled plant (sample.csv), at the reference's hours, for the mud share and the weather share by site/weather/era5_site.py; not a site the model is laid out on.",
+ "site": {
+  "name": "Darien Solar, WI (US 250.0 MW)"
+ },
+ "weather": {
+  "latitude_deg": {
+   "value": 42.622,
+   "basis": "published",
+   "source": "USPVDB case 406727 (EIA 64534)"
+  },
+  "longitude_deg": {
+   "value": -88.7564,
+   "basis": "published",
+   "source": "USPVDB case 406727 (EIA 64534)"
+  },
+  "years": [
+   2015,
+   2024
+  ],
+  "timezone": "America/Chicago"
+ },
+ "operations": {
+  "hours_a_day": {
+   "default_window": "reference-hours",
+   "window_h": 11,
+   "windows": {
+    "reference-hours": {
+     "label": "the reference's hours: 07:00-18:00 every day, no public holiday off",
+     "days": [
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ]
+     ],
+     "work_starts_h": 7,
+     "move_in_stop": 0
+    }
+   }
+  }
+ },
+ "soil": {
+  "map_unit": {
+   "value": "425667 (7748A): Plano silt loam, gravelly substratum, 0 to 2 percent slopes",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 42.6220, -88.7564"
+  },
+  "component": {
+   "value": "Plano, 85 % of the map unit (major)",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 42.6220, -88.7564"
+  },
+  "horizon": {
+   "value": "Ap 0-41 cm",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 42.6220, -88.7564"
+  },
+  "texture": {
+   "value": "SIL",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 42.6220, -88.7564"
+  },
+  "uscs": {
+   "value": "ML",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 42.6220, -88.7564"
+  },
+  "bulk_density_g_cm3": {
+   "value": 1.34,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 42.6220, -88.7564"
+  },
+  "field_capacity_pct": {
+   "value": 31.1,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 42.6220, -88.7564"
+  },
+  "wilting_point_pct": {
+   "value": 16.9,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 42.6220, -88.7564"
+  },
+  "point_deg": {
+   "value": [
+    42.622,
+    -88.7564
+   ],
+   "basis": "published",
+   "source": "USPVDB case 406727 (EIA 64534)"
+  },
+  "era5_land_texture": {
+   "value": "medium",
+   "basis": "derived",
+   "source": "ERA5-Land's wettest hour 0.439 = the class's saturation"
+  }
+ }
+}
