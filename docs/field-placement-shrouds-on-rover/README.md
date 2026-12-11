@@ -220,3 +220,29 @@ line's tools, and through them: rivet_arm_0a's link 4 151.2 mm into J's floor (s
 rivet_arm_0b's 148.5 mm into J's far wall, nut_arm_0 98 mm into F, the module frame 12.9 mm into F; 108 of the
 670 tightest rows are against J or F, on 7 arms. The cell as planned cannot work on a rover that carries its
 shrouds; it needs the shrouds clear of the lane or a re-plan (the rover cell's manager).
+
+## R7: the shrouds in the entry's motion, with the sway
+
+`placement_sweep` prints, after each placement's shroud line, each shroud's least C16 while the rover drives in
+(50 mm) and the carriage's offset then in the rover's frame since the entry began (the bay's sway on the masts;
+up includes the masts' planned 129 mm lowering). At zero errors: the 9, J 168.9 mm, F 84.0 mm; the 8, J 169.5 mm,
+F 76.1 mm; across and along within 1 mm. The entry's motion is not where the shrouds fail. Their tightest moments
+come later: the entry's settle, once J's P1 parts are out (15 mm still), then P2, P6 and P7.
+
+## R8: the two cases 464 left below 100/100, each failing draw's cause
+
+`records/rover486/r8_9_150.txt` and `r8_9_drive_215.txt` (`--each`, 2 threads; each draw's gate and its
+`draw N shrouds:` line); `r8.py` lists every failing draw and counts the causes (`r8_output.md`). The tightest
+moment of each shroud is counted, and a draw can fail on both:
+
+| cause | 9 at 150 kN/m (99 of 100 fail) | 9 onto the drive at 215 (98 of 100 fail) |
+|---|---|---|
+| F's floor ledge to saddle B | 65 | 96 |
+| J's cap to the placed modules | 33 | - |
+| J's P1 tray or skirts to the placed modules or tube (15 mm, still) | 59 | 19 (the tray's end wall to the drive's adapter) |
+| J's end wall to the placed tube / the drive's adapter | 6 | 49 |
+| gate: inserted / jammed on the neck / latch not engaged | 0 | 13 / 5 / 3 |
+
+464's failing draws were the joint's: the 9 at 150, 25 over the net axial force and 8 not inserted. Now none
+of those fail, and every failing draw fails on a shroud. Onto the drive at 215, the joint's gates fail 21 draws,
+against 49 before.
