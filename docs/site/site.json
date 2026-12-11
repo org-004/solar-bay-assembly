@@ -2,7 +2,7 @@
   "bays": 22880,
   "best": {
     "case": "fleet 15: the cell limits",
-    "commit": "b1687c0+changes",
+    "commit": "cbde53f",
     "days": 209.1,
     "modules_per_day": 836.6,
     "modules_per_day_whole": 837
@@ -10,7 +10,7 @@
   "case": "the reference case",
   "cell_alone_per_day": 1104.1,
   "command": "tools/video/site_film.sh",
-  "commit": "b1687c0+changes",
+  "commit": "cbde53f",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -139,7 +139,7 @@
   "films": {
     "close": {
       "across_m": 134,
-      "bytes": 463815,
+      "bytes": 463551,
       "day": 84,
       "height": 432,
       "hours": 2.0,
@@ -150,7 +150,7 @@
       "width": 720
     },
     "gif": {
-      "bytes": 541857,
+      "bytes": 541529,
       "height": 432,
       "path": "docs/site/site.gif",
       "seconds": 24.0,
