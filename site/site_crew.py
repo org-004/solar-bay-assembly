@@ -48,7 +48,7 @@ def paid(inp, hours_a_day, hours_weather=None):
 def crew(inp, r, case="reference"):
     """{rows: [(trade, id, part, scales_with, people, person-hours over the build)], shift: {system, others,
     site}, person_hours: {system, others, site} over the build, per_day: the same a day, mph: modules a
-    person-hour {system: rover-set over the system's crew, site: all the site's modules over everyone}}."""
+    person-hour {system: rover-placed (every module since task 525) over the system's crew, site: all the site's modules over everyone}}."""
     pay = paid(inp, r["hours_a_day"], r.get("hours_weather"))
     paid_h = r["days"] * pay["paid_h_a_day"]     # every day of the build, the ramp's included (task 408)
     rows = []
@@ -108,8 +108,8 @@ def lines(inp, r):
           c["per_day"]["system"], c["per_day"]["site"], c["shift"]["system"], c["shift"]["site"], p["paid_h_a_day"],
           sum(x[5] for x in move_rows), r["days"]))
     w("modules a person-hour (simulated): the system's own work %.1f (%.0f rover-set modules a day over %.1f "
-      "paid person-hours); everything the site gets from the system %.1f (%.0f modules a day, rover-set and the row-end "
-      "crew's, over %.1f)" % (
+      "paid person-hours); everything the site gets from the system %.1f (%.0f modules a day, every one placed by a "
+      "rover, over %.1f)" % (
           c["mph"]["system"], r["rover_modules"] / r["days"], c["per_day"]["system"], c["mph"]["site"],
           r["modules"] / r["days"], c["per_day"]["site"]))
     cs = [crew(inp, r, k) for k in CASES]

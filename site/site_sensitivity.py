@@ -39,7 +39,7 @@ import site_weather  # noqa: E402
 
 OPS = ("hours_a_day", "cell_reset_min", "rover_uptime", "move_hours", "rover_stops_a_trip", "corner_lateral_accel", "gap_m",
        "kit_bays", "yard_kits", "shuttle_speed", "shuttle_load_s", "shuttle_unload_s", "yard_s_a_bay",
-       "row_end_set_s")
+       "placement_finish_s")
 LAYOUT = ("corridor_widths_m", "corridor_width_m", "road_width_m", "row_bays", "blocks_east_west")   # a site file
 # has one of the corridors' two (task 482: the reference each corridor's width, the second sites one for all)
 BOUNDS = {"rover_uptime": (0.0, 1.0), "hours_a_day": (0.0, 24.0), "kit_bays": (1, 1e9), "yard_kits": (1, 1e9),
@@ -66,6 +66,8 @@ def case(inp, layout=None, ops=None):
     i2 = copy.deepcopy(inp)
     for k, v in (layout or {}).items():
         i2["site"]["layout"][k]["value"] = v
+        if k == "row_bays" and "drive_after_bays" in i2["site"]["layout"]:   # task 525: the drive at the row's centre
+            i2["site"]["layout"]["drive_after_bays"]["value"] = len(v) // 2
         if k == "blocks_east_west":   # keep the site's 44 blocks
             i2["site"]["layout"]["blocks_north_south"]["value"] = -(-44 // v)
     return site_run.run_case(i2, overrides=ops)
@@ -124,6 +126,8 @@ def levers(inp, out=sys.stdout):
         ("rover-cell: cycle a bay -20 %", lambda i: [c.update(cycle_s=c["cycle_s"] * 0.8) for c in i["cell"].values()]),
         ("rover-cell: failures a bay -20 %", lambda i: [c.update(failures_per_bay=c["failures_per_bay"] * 0.8) for c in i["cell"].values()]),
         ("rover-cell: a rover's time in the cell -20 %", lambda i: [c.update(one_bay_s=c["one_bay_s"] * 0.8) for c in i["cell"].values()]),
+        ("field-placement: every bay onto the drive placed (task 525)", lambda i: [x.update(success=1.0) for pl in
+                                                                                ("drive_north", "drive_south") for x in i["rates"][pl].values()]),
         ("field-placement: placing halved", lambda i: [c.update(placed_s=c["placed_s"] * 0.5, entry_s=c["entry_s"] * 0.5) for c in i["placing"].values()]),
         ("rover: field speed 2.0 m/s", lambda i: i["rover"].update(speed_travel=2.0)),
         ("rover: field speed 2.0 m/s, 2.0 m/s^2", lambda i: i["rover"].update(speed_travel=2.0, accel_travel=2.0)),

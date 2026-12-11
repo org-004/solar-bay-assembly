@@ -891,8 +891,8 @@ ASSUMPTIONS = {
     "gap_m": ("Gap kept between rovers", "%s m", "beyond their half lengths", " m"),
     "cell_hardware_q": ("The cell's hardware downtime", "%s h an hour (derived)", "`cell_parts.csv`: each part's count "
                         "x MTTR / MTBF, the arms' MTBF published (S18), the rest ours, spares on site", ""),
-    "row_end_set_s": ("The row-end crew's time a bay", "%s s", "a telehandler and two people lift the bay off the "
-                      "rover and seat it (\"Who sets a bay\")", " s"),
+    "placement_finish_s": ("A person's time to finish a placement the rover fails", "%s s", "reach the rover and seat "
+                           "the tube home while it holds the bay (\"Who places a bay\", task 525)", " s"),
     "corner_lateral_accel": ("Lateral acceleration at a corner", "%s m/s²", "about a tenth of the rover's tip limit",
                              ""),
     "road_width_m": ("Road width", "%s m", "a 4 m track (S5) and the inverter stations' pads", " m"),

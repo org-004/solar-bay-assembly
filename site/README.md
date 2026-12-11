@@ -125,23 +125,37 @@ The extra land is the corridor and road land beyond Bomen's 5.9 % of the row lan
   seconds with the entry); unladen, it leaves under the bay to the aisle west of the row (the
   entry's seconds) and drives back to the cell's other door. Rest-to-rest legs at the field speed
   and acceleration, corners at √(1.0 m/s² x 3.29 m) at most.
-- **Order.** Rows are built west to east inside a zone, the band south of the cell's corridor
-  first; bays from its corridor's end outward (the corridor the site file names for its band, `band_corridors`, task
-  491; without one, the band's end nearer the cell), so each bay joins the placed neck behind it heading
-  away from it (the 9 enters only that way, library `field.md`). A bay waits for the one before it.
-  A row's first bay is built one row ahead (after the row before's first bay, before its other
-  bays), so that the row-end crew sets it while the rovers set the row before (task 339, ours).
-- **Who sets a bay (task 339).** The rovers set every bay but each row's first: it joins no placed
-  neck, and published row-end spans (6.90-8.06 m, library `field.md`) leave no pile-free 7.20 m for
-  the rover's entry (library `rover.md`). Its rover drives it to its stop in the aisle beside its
-  place and stands there while the **row-end crew** (a telehandler with a spreader beam at the row's
-  corridor end and two people; ours) lifts it off the cradles and sets it, `row_end_set_s` 600 s
-  (ours, no published time); the rover then crosses under the end span unladen (its swept 6.80 m,
-  without the laden entry's 0.40 m drive home, fits the shortest 6.90 m; ours) and leaves as from any
-  bay. While it stands there, rovers crossing the corridor within a bay's width and the gap of that
-  aisle (at its mouth or a cell's door) wait. **The figure counts only the modules the rovers set**
-  (the manager, C15, 2026-12-08); the cell builds every bay and its time is counted; the crew's
-  modules a day are printed beside it.
+- **Order (task 525).** Rows are built west to east inside a zone, the band south of the cell's corridor
+  first. Each row is built **out from its drive both ways**, as its makers build it (run 416: NX Horizon
+  sheet M-101, Trina Agile 1P, Arctech SkyLine): the drive stands at the row's centre (`layout`
+  `drive_after_bays`, 5 of the 10 bays south of it), the first bay on each side goes onto the drive's
+  torque tube adaptor, and then a bay a side in turn outward, the side toward the row's corridor first
+  (the corridor the site file names for its band, `band_corridors`, task 491; without one, the band's end
+  nearer the cell). Each bay's neck leads into the bay beside it toward the drive (or the drive), heading
+  toward it, field placement's default since task 464. A bay waits for the bay its neck joins; the two bays
+  onto the drive go one after the other, because the model draws no gap across the drive (the rows keep
+  their length; the real 1.813 m gap at an NX drive is left out).
+- **Who places a bay (task 525).** A rover places every bay, the row's ends included. How often it
+  finishes a placement is field placement's measured rate at that place in the row, read from
+  `field_placement/records/row_drive/` (`site_inputs.placing_rates`): each record's `counted N of 100`
+  line, for interior bays (`int`), bays onto the drive on its north and south side (`drn`, `drs`) and
+  the row's last bays (`end`). The record of the default heading is picked by a rule:
+  `<place><modules>t.txt` (neck first, heading toward), else `<place><modules>lt.txt` (418's toward
+  record of the 8, its grips mirrored to lead), else the same of the place's stand-in: the drive's south
+  side as its north (418: the same draw for draw), the row end as an interior bay (418: `end9t` is `int9t`
+  draw for draw). At this commit: interior 100 / 100 % (9 / 8: `int9t`, `int8lt`), onto the drive
+  82 / 91 % (`drn9t`/`drs9t`, `drn8lt`), row end 100 / 100 % (`end9t`, `int8lt`). Whether a placement
+  fails is drawn bay by bay from its own seeded stream. **A placement the rover fails** is finished by a
+  person: the rover holds the bay where its try ended (the record's seconds a bay placed) and
+  `placement_finish_s` more, 8 min (3 to reach it, 5 to seat the tube home or back a jammed end off and
+  re-seat it; ours, 3-16 min) until the person signals the release; no machine. The fleet supervisor,
+  who already walks out to stopped rovers, does it (about 3 a day, under a tenth of a shift; crew
+  `placement_finisher`, none at the reference, one in the high case). A bay at the row's end toward its
+  corridor reaches over where rovers cross that corridor: crossings within a bay's width and the gap of
+  its aisle or the row's line (at the aisle's mouth or a cell's door) wait while it is held. **The figure
+  counts every module**: each bay is placed by a rover, finished by a person where it fails. (Before task
+  525 a row was built from its corridor's end and each row's first bay, 9.95 % of the modules, was set by
+  a row-end crew of three with a telehandler, 10 min a bay, and left out of the figure: task 339.)
 - **Where the cell stands and moves.** The site is cut into zones (a pair of bands either side of a
   corridor, and a width of rows); the cell stands at each zone's centre in that corridor; zones are
   built in a serpentine. A move starts once the last bay has left and takes the steps of
@@ -562,7 +576,7 @@ of runs 357 and 364). `site_crew.py` does the arithmetic; `site_run.py` prints i
 | cell supervision and recovery from faults | technician, based at the cell (task 400) | 1 a shift | 0 | 1 | shift | the system's |
 | cell supervision and recovery from faults | shift lead | 1 a shift | 0 | 1 | shift | the system's |
 | rover fleet supervision | fleet supervisor | 1 a shift | 1 | 2 | fleet (one for each 10 rovers) | the system's |
-| row-end bays (set by people, not the rovers) | row end crew | 3 a shift | 2 | 4 | shift | others' |
+| placements the rovers fail, finished by hand (task 525; was the row-end crew of 3, task 339) | placement finisher | 0 a shift (the fleet supervisor finishes them) | 0 | 1 | shift | others' |
 | moving the cell | move crew | 5 a move | 4 | 6 | move | the system's |
 
 - **One shift a day, 07:00-18:00, every day, the crew rotated (task 375).** People a shift are
@@ -591,12 +605,12 @@ of runs 357 and 364). `site_crew.py` does the arithmetic; `site_run.py` prints i
   (`move_hours`, 4.17 h) and 1 person-hour of prep a move (the new pad staked out, the skids' posts
   driven): person-hours = the record's `moves` x (people x `move_h` + prep). The cell's attendant runs
   the move's powered steps on shift. Outside the window nobody works (task 375).
-- **Modules a person-hour, the system's own work:** the modules the rovers set over the system's crew
-  (all but the row-end crew). **Everything the site gets from the system:** all the site's modules
-  (the rovers' and the row-end crew's) over everyone in the table. Both are simulated.
+- **Modules a person-hour, the system's own work:** the modules the rovers place (every module since
+  task 525) over the system's crew (all but the others'). **Everything the site gets from the system:**
+  all the site's modules over everyone in the table. Both are simulated.
 - **The cases:** low takes each trade's fewest (the feeders' driver also loads, no technician or lead
-  of the system's own, two at the row end, four to move); high each trade's most (two yard hands, two
-  watching the fleet, four at the row end with a signaller, six to move). Each trade's `how` says why.
+  of the system's own, four to move); high each trade's most (two yard hands, two watching the fleet, a
+  placement finisher, six to move). Each trade's `how` says why.
 - **Left out** (the project's objectives; library `field.md`): piles and their setting, electrical
   work, the fastening of the tubes' joints after placing, commissioning. No wage or cost is modelled.
 - **The bar** (claimed, by the makers or the press, S13): by hand 11-15 modules a person-hour; Maximo
@@ -631,7 +645,7 @@ the site stands still). Positions in metres, x east, y north, origin the south-w
 | `row` | `row` [column, band, index], `x` (its line), `y0`, `y1`, `station` the pad it is built from [x, corridor] |
 | `cell` | `t`, `x`, `y`, `state` "standing" or "moving" (then `path` and `until`) |
 | `rover` | `rover`, `trip` "cell" (through the cell), "out" (laden, ends with the entry and the placing), "back", "relocate", `laden`, `modules`, `points` [[t, x, y], ...]: linear between points; between two trips the rover stands where the first ended |
-| `bay` | `row`, `k` (bay in the row from its south end), `modules`, `x`, `y` (its centre), `built` (left the cell), `set` (released), `rover` (that carried it), `station`, `by` ("rover", or "crew" for a row's first bay) |
+| `bay` | `row`, `k` (bay in the row from its south end), `modules`, `x`, `y` (its centre), `built` (left the cell), `set` (released), `rover` (that carried it), `station`, `place` (`interior`, `drive_north`, `drive_south`, `row_end`; task 525), `by` ("rover", or "rover, finished by a person" when its placement failed) |
 | `wait` | `who` ("cell" or "rover:N"), `t0`, `t1`, `cause`: cell "fleet", "deliveries", "move", "fault"; rover "queue at the cell", "traffic", "row order", "fault" |
 | `delivery` | `t0` (shuttle leaves the laydown), `t1` (kit in the yard), `bays`, `pallets`, `distance_m` |
 | `day` (before the summary) | `day` (working day from 0), `date`, `sunrise_h`, `sunset_h` (local solar time at `latitude_deg`; `site_clock.py`), one a day from `start_date` |
@@ -666,7 +680,7 @@ counters); the README's site section follows from `site.json` on `main` (the pub
 The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 400 (commit e93f8ba on its
 branch, the site model as landed; the reference case, and fleet 15 for its figure, of which no film is kept). What each shows is in
 `docs/site/site.json`, written from its record, and in the root README's site section (`pages.py write`); their
-counters count every module set, the row-end crew's included; they name their commit. Their clock shows work from 07:00, the
+counters count every module set (the films before task 525 a row-end crew's too); they name their commit. Their clock shows work from 07:00, the
 cell "stopped" at the end of each day's hours worked for "weather, mud days, holidays (averaged)", then "site closed 18:00-07:00 (working
 window)". `docs/site/site.json` carries the crew (`site_crew.py`) and the window for the README's
 site section.
@@ -685,15 +699,16 @@ frame's counters are the record's totals.
 `//site:site_test`: the same inputs give the same record; the modules placed equal the site's;
 `site_check.py` finds nothing on a small site and on crowded cases; changing the tree's cell or
 rover changes the figure; the 200 m rule holds; head-on traffic in an aisle is caught; the
-rover-set modules and the crew's together are the site's, the crew sets each row's first bay
-(task 339, R1); the reference window refuses a move step outside it (task 375); with `move_in_stop` 1 a move's unpowered steps run through the stop, timed zones build the site no later
+rover-placed modules are the site's, a bay is built and set after the bay its neck joins, only the
+bays onto the drive fail at today's rates and a person finishes each, and with every drive bay placed
+none is finished and the build is no longer (task 525); the reference window refuses a move step outside it (task 375); with `move_in_stop` 1 a move's unpowered steps run through the stop, timed zones build the site no later
 than plain ones and their record passes `site_check.py` (R3); the crew's trades sum to the crew a shift, its person-hours are the record's working hours
 (with the weather's stop and the public holidays paid, tasks 371, 375) and moves times the crews, its feeders cover the model's busy shares, the low crew gives the most
 modules a person-hour (task 347); the cell's uptime is 1 / (1 + q + stops a second x reset), q is
 the parts table's, the rovers keep their own uptime, a shorter reset raises the figure and
 `--uptime` still sets one uptime for the cell and each rover (task 361). `site_check.py` on the reference
-record (task 339): ok. A back trip may pass under the row line of a bay its rover set (the crew's
-bays, from the aisle beside them).
+record (task 339): ok. A back trip may pass under the row line of a bay its rover set. Each bay is
+set after the bay its neck joins (task 525).
 
 ## The figures at this commit
 
@@ -1348,24 +1363,18 @@ machine below a world-class line's 90 %) stood here.
 
 ## Left to people (library `field.md`)
 
-Each row's first bay joins no placed neck, and published row-end spans (6.90-8.06 m) are not
-enterable: 9.9 % of the modules (one bay in ten). Since task 339 the row-end crew sets them
-(above, "Who sets a bay") and **the figure leaves them out**; `site_run.py` prints them beside it
-(modules a day set by others, and the crew's busy share). Dipped ground adds at most 0.4-1.0 % of
-bays (run 312's fleet bound); those are still counted.
+Since task 525 **no bay is left out**: each row is built out from its drive and the rover places every
+bay, its last bays included, heading toward the bay its neck joins (field placement's row-end sweep,
+`end9t`, places 100 of 100, as an interior bay). The placements it fails (today only onto the drive:
+18 % of the 9s, 9 % of the 8s) are finished by a person and counted (above, "Who places a bay");
+`site_run.py` prints how many and the person-hours a day. Dipped ground adds at most 0.4-1.0 % of bays
+(run 312's fleet bound); those are still counted.
 
-**A rover entering along the row (task 339, R6; not modelled).** The first bay has no placed bay
-behind it, so a rover could come at it along the row's line from the corridor instead of from the
-aisle. It carries the bay centred between the masts (holds 3 and 7 at 3.020 / 7.596 m from the
-bay's end): its body spans 2.708-7.908 m from the bay's end, its front 7.908 m. Driving in along
-the line, the body passes every point from the row's end to 7.908 m, so the row's end support
-(published end spans start at the row's end pile, 6.90-8.06 m to the next) must not stand on the
-line within 7.908 m + 0.075 m + 0.15 m (library `field.md`'s pile-face margins) = 8.13 m of the
-row's end: an on-line end pile blocks it at any end span. It works only if the end bay's corridor
-support is off the rover's path: a pair of posts at least 1.40 m (the body) + 2 x 0.075 m = 1.55 m
-apart under a cross beam above the body's 0.70 m, or the end pile driven after the bay is set on a
-temporary stand. Either is a change to the field's piles: a lever for field placement (Program 3),
-worth 9.9 % of the modules (the crew's 357-372 modules a day) if the crew can be dropped.
+Before task 525 a row was built from its corridor's end and its first bay, which joined no placed neck
+over a published row-end span (6.90-8.06 m), was set by a row-end crew and left out of the figure
+(9.9 % of the modules, task 339). Run 416 found that real rows are built out from the drive, so a row's
+last bay always has a placed neck to join; task 339's study of a rover entering along the row is no
+longer needed.
 
 ## Not modelled
 

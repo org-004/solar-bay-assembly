@@ -1,5 +1,5 @@
 {
- "about": "Every input of site_cost.py that is not a price of an item and not a figure of the site model (site/site_run.py and site/site_crew.py give the cell, the fleet, MW a day, the hours a day, the row-end crew's modules and the crew by trade at run time). Each has a low and a high (or one value) and its basis: published (with URL and date), derived, or ours.",
+ "about": "Every input of site_cost.py that is not a price of an item and not a figure of the site model (site/site_run.py and site/site_crew.py give the cell, the fleet, MW a day, the hours a day, others' modules (none since task 525) and the crew by trade at run time). Each has a low and a high (or one value) and its basis: published (with URL and date), derived, or ours.",
  "fx_usd": {
   "USD": 1.0,
   "EUR": 1.1,
@@ -106,24 +106,17 @@
     ],
     "mapping": "ours: robotics technicians fall in this occupation"
    },
-   "row_end_crew": {
+   "placement_finisher": {
     "occupations": [
-     {
-      "soc": "47-2073",
-      "title": "operating engineers and other construction equipment operators",
-      "usd_per_hour": 31.87,
-      "n": 1,
-      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000047207303"
-     },
      {
       "soc": "47-2231",
       "title": "solar photovoltaic installers",
       "usd_per_hour": 27.84,
-      "n": 2,
+      "n": 1,
       "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000047223103"
      }
     ],
-    "mapping": "ours: the telehandler's operator and two who seat and fasten the bay"
+    "mapping": "ours (task 525; was the row-end crew, a telehandler's operator and two installers): one who finishes the placements a rover fails, seating the tube home"
    },
    "move_crew": {
     "occupations": [

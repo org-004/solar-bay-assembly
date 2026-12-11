@@ -4,7 +4,7 @@
 
 Reads, does not copy:
   the site model         site/site_run.py's reference case (its run's summary: the cell's version,
-                         the fleet, modules and MW a day of rover-set modules, the row-end crew's
+                         the fleet, modules and MW a day of rover-placed modules, others'
                          modules a day, the hours a day, the moves) and site/site_crew.py's crew by
                          trade in its low, reference and high cases, run here at this tree
   rover_cell/mass/rows.csv   the chosen version's layout's items (rover_cell/versions.json)
@@ -267,8 +267,8 @@ def operating(a, fig, case):
 
 
 def per_watt(capital, hardware, op, mw_day, site_mw, life, util, interest=0.0, whole=False):
-    """Cents a watt: capital, people, power, wear, transport. whole: the others' people (the row-end
-    crew) added, over the site's MW a day (rover-set and the row-end crew's)."""
+    """Cents a watt: capital, people, power, wear, transport. whole: the others' people (the
+    placement finisher since task 525) added, over the site's MW a day (every module rover-placed since task 525)."""
     w_day = mw_day * 1e6
     w_year = w_day * 365 * util
     crf = 1 / life if interest == 0 else interest * (1 + interest) ** life / ((1 + interest) ** life - 1)
@@ -344,12 +344,12 @@ def report(a, prices, rows, fig):
     p("")
     p(f"cell {fig['version']} ({fig['layout']}), fleet {fleet}, {r['hours_a_day']:.2f} h worked a day, "
       f"the cell's uptime {r['uptime']:.3f}, {r['moves']} moves of the cell")
-    p(f"rover-set: {r['modules_per_day']:.0f} modules a day, {k.mw:.3f} MW a day; the row-end crew's: "
+    p(f"rover-set: {r['modules_per_day']:.0f} modules a day, {k.mw:.3f} MW a day; others': "
       f"{r['others_per_day']:.0f} modules a day; the site's whole: {r['site_modules_per_day']:.0f} modules a day, "
       f"{k.mw_site:.3f} MW a day; the site {fig['site_mw']:.1f} MWdc in {r['days']:.1f} days")
     sh = {c: fig["crews"][c]["shift"] for c in CASES}
     p("people a shift low / reference / high: the system's " + " / ".join(str(sh[c]["system"]) for c in CASES)
-      + ", the row-end crew " + " / ".join(str(sh[c]["others"]) for c in CASES)
+      + ", others' " + " / ".join(str(sh[c]["others"]) for c in CASES)
       + "; the move crew " + " / ".join(str(next(x[4] for x in fig["crews"][c]["rows"] if x[3] == "move")) for c in CASES)
       + " a move")
     p("")
@@ -416,7 +416,7 @@ def report(a, prices, rows, fig):
         ns = " / ".join(str(next(x[4] for x in fig["crews"][c]["rows"] if x[1] == tid)) for c in CASES)
         unit = " a move" if scales == "move" else " a shift"
         occ = ", ".join(f"{o['n']} {o['soc']}" for o in pp["wages"][tid]["occupations"])
-        p(f"| {tid.replace('_', ' ')} | {'the system' if part == 'system' else 'row end'} | {ns}{unit} | "
+        p(f"| {tid.replace('_', ' ')} | {'the system' if part == 'system' else 'others'} | {ns}{unit} | "
           f"{wage(a, tid):.2f} | {occ} | {om['by'][tid][2]:,.0f} |")
     p(f"| **the system's** | | | | | **{om['people']:,.0f}** |")
     p(f"| **the whole site's** | | | | | **{om['people'] + om['others']:,.0f}** |")
@@ -426,9 +426,9 @@ def report(a, prices, rows, fig):
     hb, hm = hand_cents(a)
     ol, oh = k.ops["low"], k.ops["high"]
     p(f"## Cost a watt installed, US cents (the system: {k.mw:.3f} MW a day, rover-set; the whole site: {k.mw_site:.3f}, "
-      f"the row-end crew's modules and its people added; site {fig['site_mw']:.1f} MWdc)")
+      f"others' modules and people added; site {fig['site_mw']:.1f} MWdc)")
     p("")
-    p(f"Per worked day: the system's people USD {ol['people']:,.0f}-{oh['people']:,.0f} (crew low-high), the row-end crew "
+    p(f"Per worked day: the system's people USD {ol['people']:,.0f}-{oh['people']:,.0f} (crew low-high), others' "
       f"USD {ol['others']:,.0f}-{oh['others']:,.0f}, power USD {ol['power']:,.0f}-{oh['power']:,.0f}; "
       f"wear {100 * ol['wear_share']:.0f}-{100 * oh['wear_share']:.0f} % of hardware a year (hardware USD {money(k.hw[0])}-{money(k.hw[1])}); "
       f"transport a site USD {ol['transport']:,.0f}-{oh['transport']:,.0f}.")
@@ -554,7 +554,7 @@ def summary(text):
     rovers = 100 * sum(tot[f"{fleet} rovers"]) / 2 / mid
     shares = {b: float(x) for b, x in re.findall(r"^\| (\w+) \| [\d.]+ % \| [\d.]+ % \| ([\d.]+) % \|$", text, re.M)}
     published = 100 - shares["ours"]
-    m = _one(r"^rover-set: (\d+) modules a day, ([\d.]+) MW a day; the row-end crew's: (\d+) modules a day", text, "site")
+    m = _one(r"^rover-set: (\d+) modules a day, ([\d.]+) MW a day; others': (\d+) modules a day", text, "site")
     mods, mw, rowend = int(m.group(1)), m.group(2), int(m.group(3))
     m = _one(r"^REFERENCE 5 y, 80 % of days: the system ([\d.]+)-([\d.]+) cents a watt \(mid ([\d.]+); people (\d+) % of "
              r"it\), the whole site ([\d.]+)-([\d.]+) \(mid ([\d.]+)\)", text, "reference")
@@ -564,7 +564,7 @@ def summary(text):
     hb, hm = m.group(1, 2), m.group(3, 4)
     m = _one(r"^AGAINST HAND \(tracker labour [\d.-]+\): the system ([\w ]+), the whole site ([\w ]+);", text, "verdict")
     v_sys, v_site = m.group(1, 2)
-    m = _one(r"^people a shift low / reference / high: the system's (\d+) / (\d+) / (\d+), the row-end crew (\d+) / (\d+) / "
+    m = _one(r"^people a shift low / reference / high: the system's (\d+) / (\d+) / (\d+), others' (\d+) / (\d+) / "
              r"(\d+)", text, "people")
     crew_low, crew_ref, row_ref = m.group(1), m.group(2), m.group(5)
     most = _one(r"^MOST SENSITIVE: (.*)$", text, "most sensitive").group(1)
@@ -586,8 +586,8 @@ def summary(text):
          "  sensors and scanners.",
          f"- **At 5 years and 80 % of days worked, the system costs {sys_lo}-{sys_hi} cents a watt installed (mid "
          f"{sys_mid})**,",
-         f"  over the {mods:,} modules a day ({mw} MW) the rovers set. **The whole site, with the row-end crew's",
-         f"  people and its {rowend:,} modules a day added, costs {w_lo}-{w_hi} (mid {w_mid}).** By hand, mechanical "
+         f"  over the {mods:,} modules a day ({mw} MW) the rovers set. **The whole site, with others'",
+         f"  people and their {rowend:,} modules a day added, costs {w_lo}-{w_hi} (mid {w_mid}).** By hand, mechanical "
          f"tracker",
          f"  labour costs {hb[0]}-{hb[1]} cents a watt, and setting modules alone {hm[0]}-{hm[1]} (run 335's sources).",
          f"- **At the reference the system's range {_verdict(v_sys)}, and so does the whole site's**" if v_sys == v_site else
@@ -598,7 +598,7 @@ def summary(text):
          f"({w_mid}) {_within(_f(w_mid), hlo, hhi)} it.",
          f"- **People are {people} % of the system's figure** (at the reference, low and high together): {crew_ref} a "
          f"shift on",
-         f"  the system and {row_ref} at the row end (task 347's crew).",
+         f"  the system and {row_ref} beside it (task 347's crew; the placement finisher since task 525).",
          f"- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid {sys_mid}): {most}.",
          f"  The site model's MW a day: ±10 % gives {mw_swing[0]} / {mw_swing[1]}."]
     holds = _f(sys_mid) < hlo

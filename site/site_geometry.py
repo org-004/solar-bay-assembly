@@ -59,6 +59,8 @@ class Site:
         self.row_bays = [int(m) for m in value(lay, "row_bays")]
         # Task 525: bays south of the row's drive (the row is built out from it both ways); None: the row's centre.
         self.drive_after = int(value(lay, "drive_after_bays")) if "drive_after_bays" in lay else None
+        if self.drive_after is not None and not 0 < self.drive_after < len(self.row_bays):
+            raise ValueError("drive_after_bays %d: not within a row of %d bays" % (self.drive_after, len(self.row_bays)))
         self.bay_length = bay_length
         # Bay centres along a row from its south end; the row's length.
         self.bay_offsets = []
@@ -258,6 +260,7 @@ class Site:
             "pitch_m": self.pitch, "row_length_m": round(self.row_length, 3),
             "module_m": [self.module_length, self.module_width],
             "row_bays": self.row_bays,
+            **({"drive_after_bays": self.drive_after} if self.drive_after is not None else {}),   # task 525
             "bay_offsets_m": [round(o, 3) for o in self.bay_offsets],
             "bay_length_m": {str(m): L for m, L in sorted(self.bay_length.items())},
             "blocks": {"columns": self.cols, "bands": self.bands, "rows_each": self.rows_per_block,

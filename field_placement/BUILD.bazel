@@ -273,6 +273,14 @@ exports_files(
     visibility = ["//tools/landing:__pkg__"],
 )
 
+# Task 525: the records of a row built out from its drive (task 418), whose `counted N of 100` lines the
+# site model reads as the share of placements the rover finishes at each place in a row (site/site_inputs.py).
+filegroup(
+    name = "row_drive_records",
+    srcs = glob(["records/row_drive/*.txt"]),
+    visibility = ["//site:__pkg__"],
+)
+
 # Task 200: what kpi/field_placement.py reads of this package besides the
 # binary: its source (whether it has --mix) and the committed sweep record.
 filegroup(

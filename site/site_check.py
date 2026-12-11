@@ -119,7 +119,7 @@ def check(lines, rover_len=5.2, rover_w=1.4, limit=20):
         for k in range(g["blocks"]["rows_each"] + 1):
             aisles.add(round(x0 + g["pitch_m"] * k, 3))
     # A rover leaving a bay it set passes under that bay's row line: a back trip starting beside a bay
-    # that rover set, at its y (each row's first bay, set by the crew, from the aisle beside it).
+    # that rover set, at its y.
     set_at = {}
     for b in recs:
         if b.get("type") == "bay":
@@ -135,16 +135,22 @@ def check(lines, rover_len=5.2, rover_w=1.4, limit=20):
             if s[8] in ("out", "back", "relocate") and in_band(g, s[3]) and in_band(g, s[5]) \
                     and abs(s[3] - s[5]) > EPS and round(s[2], 3) not in aisles and len(found) < limit:
                 found.append("rows: rover %d drives along a row at x=%.3f" % (r, s[2]))
-    # set: each bay once, in order along its row.
-    last = {}
+    # set: each bay once, after the bay its neck joins (task 525: each row out from its drive both ways; the two
+    # bays onto the drive join none).
+    nb = len(g["row_bays"])
+    d = g.get("drive_after_bays", nb // 2)
     rows = {tuple(r["row"]) for r in recs if r.get("type") == "row"}
-    count = {}
+    count, set_at = {}, {}
+    for b in recs:
+        if b.get("type") == "bay":
+            set_at[(tuple(b["row"]), b["k"])] = b["set"]
     for b in sorted((r for r in recs if r.get("type") == "bay"), key=lambda b: b["set"]):
         key = tuple(b["row"])
         count[key] = count.get(key, 0) + 1
-        if key in last and b["set"] < last[key]:
-            found.append("set: row %s bay %d set before the bay ahead of it" % (key, b["k"]))
-        last[key] = b["set"]
+        k = b["k"]
+        inner = None if k in (d, d - 1) else (k + 1 if k < d else k - 1)
+        if inner is not None and b["set"] < set_at.get((key, inner), float("inf")) and len(found) < limit:
+            found.append("set: row %s bay %d set before the bay its neck joins (%d)" % (key, k, inner))
     n_bays = len(g["row_bays"])
     for key in rows:
         if count.get(key, 0) != n_bays and len(found) < limit:

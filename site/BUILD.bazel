@@ -25,11 +25,12 @@ exports_files(
 )
 
 # The inputs the model reads at the current commit: the chosen rover-cell version's scores,
-# the field-placement sweep record and the rover envelope.
+# the field-placement sweep record, its row-drive records (task 525) and the rover envelope.
 filegroup(
     name = "site_inputs",
     srcs = [
         "//field_placement:kpi_field_placement_files",
+        "//field_placement:row_drive_records",
         "//interfaces:rover_envelope.json",
         "//rover_cell:kpi_rover_cell_files",
     ],

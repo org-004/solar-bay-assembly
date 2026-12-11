@@ -519,7 +519,12 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
         released = {}
         for row, n_in_row, k, j in bay_order(site, station, rows):
             inner = inner_of(site, k)
-            release_prev = released.get((row, inner), 0.0) if inner is not None else 0.0
+            if inner is None:
+                # The two bays onto the drive one after the other: the model draws no gap across the drive (the
+                # rows keep their length), so two bays held there at once would overlap (task 525).
+                d = drive_index(site)
+                inner = d - 1 if k == d else d
+            release_prev = released.get((row, inner), 0.0)
             m = site.row_bays[k]
             c_m = cell[m]
             ready = S_prev + cyc_prev if S_prev is not None else E_prev
@@ -601,12 +606,21 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
             ok = rng_place.random() < rates[place_k][m]["success"]
             finished["by_place"][place_k][1] += 1
             hold = place_m["entry_s"]
+            # A bay at the row's end toward its corridor reaches over where rovers cross that corridor at its
+            # aisles or the cell's door: crossings closer than a bay's width and the gap wait while it is held (as
+            # for the row-end crew before task 525).
+            at_mouth = k == (0 if j == row[1] else len(site.row_bays) - 1)
+            busy_s = place_m["placed_s"] + (0.0 if ok else finish_s) + place_m["entry_s"]
 
             def extra_out(wp, aisle_in=aisle_in, y_bay=y_bay, rel_prev=rel_prev, hold=hold, rvid=rv["id"],
-                          hm=laden_half[m]):
+                          hm=laden_half[m], at_mouth=at_mouth, jc=j, xa=pts[-1][0], busy_s=busy_s):
                 A = wp[-1][0]
                 P = max(A, rel_prev)
-                return [], [tr.Usage(aisle_in, y_bay, y_bay, A, P + hold, hm, rvid)]
+                us = [tr.Usage(aisle_in, y_bay, y_bay, A, P + hold, hm, rvid)]
+                if at_mouth:
+                    us.append(tr.Usage(("K", jc), xa, xa, A, P + hold, 0.0, rvid, sep=held_sep))
+                    us.append(tr.Usage(("K", jc), x_row, x_row, P, P + busy_s, 0.0, rvid, sep=held_sep))
+                return [], us
             s_out, wp, _ = plan_route(pts, E, laden_half[m], rv["id"], extra_out)
             A = wp[-1][0]
             P = max(A, release_prev)

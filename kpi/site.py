@@ -5,7 +5,9 @@ r"""site.py: the site program's KPI at a commit (kpi/README.md).
 
 modules_per_day (P0): modules placed a day by one working system (the cell and a fleet of 10
 rovers) building the whole reference site, averaged over the build, counting only the modules
-its rovers set (each row's first bay, set by the row-end crew, is left out: task 339), in the
+its rovers place (every bay since task 525, each row built out from its drive; a placement the rover fails
+is finished by a person and counted. From task 339 to 525 each row's first bay, set by a row-end crew, was
+left out), in the
 reference case: the fleet of 10, the rover envelope's field speed, the cell's reset time (its
 uptime derived from it since task 361), the rovers' uptime and the hours a day of TREE's
 site/reference_site.json, the cell moved by the best rule (plain or timed
