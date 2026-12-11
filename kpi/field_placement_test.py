@@ -67,7 +67,7 @@ def main():
     check(sum(k["timeout_s"] for k in kpis.values()) <= 900, "field-placement's job is no longer cheap")
 
     extra = []
-    prog = os.path.join(ROOT, "field_placement", "placement_sweep")
+    prog = os.path.join(ROOT, "field_placement", "placement_sweep_nolto")  # the sweep without LTO (bazel/lto.bzl)
     if os.environ.get("TEST_SRCDIR") and os.access(prog, os.X_OK):
         extra = ["--placement-sweep", prog]   # built by Bazel from this tree (no Bazel in a test)
 

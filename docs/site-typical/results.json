@@ -752,6 +752,82 @@
   },
   "stations": 3
  },
+ "insitu": {
+  "checked": {
+   "AU-DARLSF1": {
+    "band": [
+     0.183,
+     0.235
+    ],
+    "era5_share": 50.83059783149309,
+    "hours_weather": 9.28,
+    "id": "AU-DARLSF1",
+    "limit": 0.213,
+    "matched": 0.259,
+    "matched_high": 0.249,
+    "matched_low": 0.268,
+    "n": 10053,
+    "name": "Darlington Point Solar Farm",
+    "st_share": 34.22858848105043,
+    "st_share_hi": 31.801452302795184,
+    "st_share_lo": 37.30229782154581,
+    "stands": false,
+    "state": "NSW1",
+    "stations": [
+     "OzNet Y2 Yanco"
+    ],
+    "verdict": "corrected: the matched threshold 0.259 lies outside the chain's band 0.183-0.235",
+    "was_modules": 674.0,
+    "was_pct": 50.96,
+    "was_thr": 0.209
+   },
+   "AU-SUNRSF1": {
+    "band": [
+     0.292,
+     0.344
+    ],
+    "hours_weather": 9.31,
+    "id": "AU-SUNRSF1",
+    "limit": 0.232,
+    "name": "Sunraysia Solar Farm",
+    "state": "NSW1",
+    "stations": [],
+    "verdict": "no station reads the wet range: nothing to compare, nothing changed",
+    "was_modules": 1279.9,
+    "was_pct": 5.88,
+    "was_thr": 0.318
+   }
+  },
+  "plants": {
+   "AU-DARLSF1": {
+    "era5_class": "medium-fine",
+    "group": "au_insitu",
+    "high_pct": 33.66,
+    "high_thr": 0.249,
+    "hours": 6.55,
+    "hours_weather": 9.28,
+    "id": "AU-DARLSF1",
+    "low_pct": 25.7,
+    "low_thr": 0.268,
+    "matched": 0.259,
+    "mid_pct": 29.38,
+    "mid_thr": 0.259,
+    "modules": 963.9,
+    "rerun_492_pct": 50.96,
+    "rule": "insitu_514.py: ERA5-Land threshold matched to OzNet Y2 Yanco while its probe reads the wet range",
+    "stations": [
+     "OzNet Y2 Yanco"
+    ],
+    "was_modules": 674.0,
+    "was_pct": 50.96,
+    "was_thr": 0.209,
+    "weather_pct": 15.66,
+    "window_h": 11.0
+   }
+  },
+  "rule": "1. The probe reads the wet range: a station's record counts from its start to the end of the last month in which\n     it reads above its own soil's field capacity by volume (SLGA's drained upper limit at the point); after that\n     month the probe is taken as capped, and a station that never reads above it is not used. Each station's months\n     after the cut in which ERA5-Land at the plant passes the same field capacity are printed as the evidence (a\n     0-5 cm probe that stays below field capacity through months that wet is not reading the topsoil's wet hours).\n  2. On the counted hours 07:00-18:00 local with both a station value and ERA5-Land 0-7 cm at the plant (insitu_511's\n     pairs, every counted station of the draw pooled): the station's share above the plant's own limit moisture\n     unmapped (era5_site's 'theta': CRREL SR04-1 at VCI50 75.7 psi, by volume) and the ERA5-Land threshold matching\n     it (insitu.matched: ERA5-Land's share over it equals the station's share). The limit -0.02 / +0.02 (a probe's\n     accuracy) gives the matched thresholds 'high' / 'low' (more / less mud).\n  3. The draw's share stands when the matched threshold lies in the chain's own band (492's threshold +-CHAIN_ERR\n     0.026, the published low-high); else the matched threshold replaces 492's for that draw and the ten-year share\n     is run again by typical.py's run_b5 (era5_site.py, unchanged) at the draw's committed site file, and the modules\n     a day by typical.py's model. Nothing else changes; Bomen's threshold (0.293) is not touched.",
+  "task": 514
+ },
  "plants": [
   {
    "below_wp": false,

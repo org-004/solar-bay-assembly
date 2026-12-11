@@ -62,6 +62,7 @@
 #include <string>
 
 #include "field_placement/entry_drive.h"
+#include "field_placement/joint_signal.h"
 #include "field_placement/latch_model.h"
 #include "field_placement/placement_control.h"
 #include "field_placement/placement_model.h"
@@ -309,6 +310,7 @@ struct Placement {
   double penetration_mm = 0;      // deepest joint contact
   int penetration_stage = 0;      // 10 * phase + step where it was deepest
   double peak_axial_n = 0;        // net joint contact force along the axis, arrival to release
+  JointSignals joint;             // task 501: the net axial and the drive's force as signals, arrival to release
   int peak_axial_stage = 0;       // 10 * phase + step where it peaked
   double peak_axial_gap_mm = 0;   // the end face's distance from the shoulder then
   double peak_contact_n = 0;      // run 104's figure: the largest single contact's axial force, P6

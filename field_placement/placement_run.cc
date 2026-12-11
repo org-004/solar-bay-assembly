@@ -439,7 +439,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   std::deque<std::pair<double, CameraFrame>> pending;
   // The controller steps every kControlStep; the physics in `substeps` steps
   // of the model's time step between (run 117: 0.05 ms for the axial chain).
-  const int substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
+  const double base_dt = m->opt.timestep;  // task 501: contact_timestep from P6 on
+  int substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
   const SensorSettings& sensor = settings.sensor;
   const int frame_steps = std::max(1, static_cast<int>(std::lround(sensor.frame_period / kControlStep)));
   const double angle_sigma = sensor.angle_sigma_deg * kDeg;
@@ -668,6 +669,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       out.aim = AimError(d->sensordata + a_neck, d->sensordata + a_quat, controller.pitch_offset());
     if (controller.failed()) break;
     for (int a = 0; a < kAxes; ++a) d->ctrl[a] = ctrl[a];
+    model.get()->opt.timestep = controller.phase() >= 6 && settings.model.contact_timestep > 0 ? settings.model.contact_timestep : base_dt;
+    substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
     if (controller.release_requested() && t_release < 0) {
       t_release = t;
       m->eq_data[e_lock * mjNEQDATA] = d->qpos[m->jnt_qposadr[j_roll]];
@@ -785,6 +788,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       }
     }
     trace_axial = net_axial;
+    if (t_release < 0) out.joint.axial.Step(m->opt.timestep, net_axial), out.joint.drive.Step(m->opt.timestep, d->actuator_force[0] - grade_n);
     if (settings.trace && std::abs(net_axial) > 1000) {
       const Mat3 re = SiteRot(d, s_end);
       const Vec3 sh = Transpose(re) * (SitePos(d, s_shoulder) - SitePos(d, s_end));
