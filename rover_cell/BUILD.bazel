@@ -83,6 +83,7 @@ filegroup(
         "//physics:__pkg__",
     ],
     srcs = [
+        "faults/blind.csv",
         "faults/captures.csv",
         "faults/disturbances.csv",
         "faults/fault_kinds.csv",

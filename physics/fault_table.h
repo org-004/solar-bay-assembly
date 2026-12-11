@@ -78,8 +78,10 @@ std::optional<std::vector<std::vector<std::string>>> ParseCsv(const std::string&
 // Reads the three tables from `dir` (rover_cell/faults). Nothing, with
 // *error, on a missing file or column, an unknown distribution, per, enters
 // or outcome, a row without a basis of published, derived or ours, or a
-// negative spread.
-std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* error);
+// negative spread. `rows_file`: the rows' file in `dir` (task 499 reads
+// blind.csv, the rows of a skipped look's stack, so).
+std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* error,
+                                           const std::string& rows_file = "disturbances.csv");
 
 // The unit draw of a row's instance: uniform in [-1, 1) or normal with
 // standard deviation 1/3; 0 for `none`; a weibull's in [0, 1] (its draw over

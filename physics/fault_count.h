@@ -155,6 +155,10 @@ struct FaultCountOptions {
   // faults per 1,000 modules each kind's target rate is found for (R4).
   std::vector<double> look_miss = {0.0, 0.001, 0.01, 0.05};
   double look_target_per_1000 = 1.0;
+  // Task 499: looks not made ("rivet", "nut"; physics/fault_blind.h), and the
+  // chance a try after a miss misses again whatever the rate (0: each on its own).
+  std::set<std::string> skip_looks;
+  double look_retry_repeat = 0.0;
 };
 
 // One fault.
@@ -305,6 +309,8 @@ struct FaultCount {
   std::vector<std::string> set_down_along;
   std::vector<Sensitivity> sensitivity;
   std::string command, tables_sha256;
+  std::set<std::string> skip_looks;  // Task 499: as the options.
+  double look_retry_repeat = 0.0;
   FaultMargins margins;  // Of the count itself (not of the sensitivity's reruns).
   std::vector<TackFigure> tack;  // Each module's tacked stage (task 454).
   // The pallets (task 487): every take's stack, by pallet place and life.
@@ -426,7 +432,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
                              const Draws& draws, double joint_capture_mm,
                              FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
                              JointClosure* largest = nullptr, JointClosure* across = nullptr,
-                             std::vector<TackFigure>* tack = nullptr);
+                             std::vector<TackFigure>* tack = nullptr, const std::set<std::string>& skip_looks = {});
 
 // The tacked stage's faults of a bay (task 454, physics/fault_tack.cc): each
 // module not in `skip` (its line stopped before) run from its release to its
@@ -543,10 +549,13 @@ struct BayLooks {
 
 // The looks of a bay of a type (its checker report's steps, `modules` a
 // bay) after the bay's other faults. `rates`: a look kind's rate in place
-// of the table's (its row's spread times its scale).
+// of the table's (its row's spread times its scale). `skip`: kinds not
+// looked at (task 499); `repeat`: a try after a miss misses with this
+// chance whatever the rate (task 499, R3; 0: every try on its own).
 BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const std::string& type,
                     int modules, int bay, const Draws& draws, const std::vector<Fault>& faults,
-                    const std::map<std::string, double>& rates, FaultMargins* margins = nullptr);
+                    const std::map<std::string, double>& rates, FaultMargins* margins = nullptr,
+                    const std::set<std::string>& skip = {}, double repeat = 0.0);
 
 // The bay's faults with its looks: a stopped module's (and rail's) faults
 // from the step it was stopped at dropped, the looks' added.
