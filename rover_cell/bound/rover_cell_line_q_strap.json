@@ -3,7 +3,7 @@
   "form": "line",
   "about": "The line's lower bound (rover_cell/bound/line_bound.h, bound.md 'A line of fixed stations', run 291), written by line_terms.py from rover_cell_line_q_strap and its plan.",
   "reference_cycle_s": {
-    "value": 145.475289,
+    "value": 126.738831,
     "basis": "plan: the last bay_out's end / 3 bays (cycle_s)"
   },
   "bay": {
@@ -115,8 +115,8 @@
     },
     "module_set": {
       "process_s": {
-        "value": 6.3,
-        "basis": "layout: work[kind=module_set].process_s 3.000 + one rivet's work 3.300 (line.rivet_arms: the module arm holds the module until its rivets' work ends, each after the set's work) (the plan's least work segment of a set module: 6.725)"
+        "value": 3.3,
+        "basis": "layout: work[kind=module_set].process_s 3.000 + 0.300, what one rivet's work 3.300 lasts beyond the set's (line.rivet_arms with line.fasten_at_seat: the module arm holds the module until its rivets' work ends, each from the seat on) (the plan's least work segment of a set module: 3.300)"
       },
       "approach_m": {
         "value": 0.15,

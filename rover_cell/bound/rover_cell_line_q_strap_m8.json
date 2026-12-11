@@ -3,7 +3,7 @@
   "form": "line",
   "about": "The line's lower bound (rover_cell/bound/line_bound.h, bound.md 'A line of fixed stations', run 291), written by line_terms.py from rover_cell_line_q_strap_m8 and its plan.",
   "reference_cycle_s": {
-    "value": 135.128124,
+    "value": 115.437007,
     "basis": "plan: the last bay_out's end / 3 bays (cycle_s)"
   },
   "bay": {
@@ -48,11 +48,11 @@
       "basis": "plan: bay 0's clamp event (the rover's align at the first stop)"
     },
     "index_s": {
-      "value": 3.289158,
+      "value": 3.289159,
       "basis": "plan: the least of the 15 transfer events (the rover's drive over line.pitch_m x pitches_a_stop plus index_settle_s)"
     },
     "bay_out_s": {
-      "value": 3.416666,
+      "value": 3.416667,
       "basis": "plan: bay 0's bay_out event"
     }
   },
@@ -115,8 +115,8 @@
     },
     "module_set": {
       "process_s": {
-        "value": 6.3,
-        "basis": "layout: work[kind=module_set].process_s 3.000 + one rivet's work 3.300 (line.rivet_arms: the module arm holds the module until its rivets' work ends, each after the set's work) (the plan's least work segment of a set module: 6.725)"
+        "value": 3.3,
+        "basis": "layout: work[kind=module_set].process_s 3.000 + 0.300, what one rivet's work 3.300 lasts beyond the set's (line.rivet_arms with line.fasten_at_seat: the module arm holds the module until its rivets' work ends, each from the seat on) (the plan's least work segment of a set module: 3.300)"
       },
       "approach_m": {
         "value": 0.15,

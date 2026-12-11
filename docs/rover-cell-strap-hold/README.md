@@ -4,8 +4,8 @@ Task 508 (below, first landed here) found that today's strap, one M8 at 17.6 N m
 tube at the governing service moment (712 N m a rail, a stowed tracker near flat in the first row):
 margin 0.64. Task 510 makes the manager's choice O1b the design: **one M12 8.8 bolt at 84 N m on an
 80 x 3.0 band, d14 strap pins with 3.0 mm doublers, the tab 2.5 mm thick**. It is in the bay's code,
-in the rail station's tool and step, and in a new line, `rover_cell_line_q_strap` (v62 line Q docked
-with the strap), planned, scored, in physics and counted.
+in the rail station's tool and step, and in a new line, `rover_cell_line_q_strap` (v65, the shaded docked
+line, with the strap), planned, scored, in physics and counted.
 
 `python3 -I docs/rover-cell-strap-hold/hold.py` prints 508's figures and then O1b's: the hold at W6,
 B1, B2 and B3 and every strength check 508 printed for O1, each against its limit. It exits 1 if
@@ -57,35 +57,54 @@ one is under.
   M8 at 1,000 r/min. Adding 0.2 s (ours) for the higher final step gives **6.3 s**, from 6.0. Its
   basis is ours: the 6 s is the cell's own figure, and the +0.27 s is derived from the published speed.
 
-## The chosen line before and after (v62 `rover_cell_line_q_dock` -> `rover_cell_line_q_strap`)
+## The chosen line before and after (v65 `rover_cell_line_q_shaded_dock_seat_rails_hover` -> `rover_cell_line_q_strap`)
 
-| figure | v62 | with the M12 strap | gate |
+v62 line Q docked was chosen when the task began. Task 476 promoted v65, the shaded docked line,
+while this task worked, so the strap goes onto v65 (`make_line_strap.py`'s base). On v62 the same
+change gave a mix of 16.482 -> 16.506 s, platform b 6,412.1 -> 6,418.9 kg and 21 = 21 faults with
+the same kinds. Those runs are not kept: v62 carries the withdrawn canopy and cannot be chosen again.
+
+| figure | v65 | with the M12 strap | gate |
 |---|---|---|---|
-| s a module over the mix (card) | 16.482 | **16.506** | < 18.0 |
-| cycle_s, bay of 9 / bay of 8 | 145.27 / 134.93 | 145.48 / 135.13 | |
-| seed 2: bay of 9 / bay of 8 / mix | 146.02 / 134.52 / 16.502 | 146.21 / 134.73 / 16.526 | < 18.0 |
-| mixed runs 999888 / 888999: steady 8, steady 9, changeover | 127.46, 140.83, 5.84 / 126.48, 144.21, -3.60 | 127.58, 141.08, 5.71 / 126.71, 144.59, -3.72 | exit 0 |
-| platform a / b, kg | 7,229.5 / 6,412.1 | 7,229.5 / **6,418.9** | 10,700 |
+| s a module over the mix (card) | 14.188 | **14.246** | < 18.0 |
+| cycle_s, bay of 9 / bay of 8 | 126.32 / 114.88 | 126.74 / 115.44 | |
+| seed 2: bay of 9 / bay of 8 / mix | 125.69 / 114.98 / 14.157 | 126.03 / 115.48 / 14.206 | < 18.0 |
+| mixed runs 999888 / 888999: steady 8, steady 9, changeover | 107.76, 123.75, 7.43 / 108.75, 125.57, -6.84 | 107.98, 124.12, 6.99 / 109.32, 125.81, -6.83 | exit 0 |
+| platform a / b, kg | 5,679.2 / 4,861.8 | 5,679.2 / **4,868.6** | 10,700 |
+| stowed top, platforms a / b, m (the module arms set it) | 2.874 / 2.874 | 2.874 / 2.874 | 2.896 envelope |
 | least clearance / work clearance, m | 0.0530 / 0.0187 | 0.0530 / 0.0187 | 0.050 / 0.015 |
 | nut arms' motor_torque_ratio (inverse dynamics, j2) | 0.9112 of 0.93 | 0.8877 of 0.93 | 0.93 |
 | nut arms' peak torque in physics, of the motor's limit | 0.904 | 0.888 | 1.0 |
-| physics_share | 0.8873 | 0.8860 | |
+| the card's worst torque against its limit | 0.980 (nut arms) | 0.977 (module arms, 0.8596 of 0.88) | 1.0 |
+| physics_share | 0.8565 | 0.8514 | |
 | faults, seed 1, 153 modules | 21 = 137.3 / 1,000 | **21 = 137.3 / 1,000** | |
 
 The heavier tool costs no torque: the longer tool's poses load the nut arm's j2 less.
-The rail station's room absorbs most of the +0.3 s a strap step: bay of 9 +0.21 s, bay of 8 +0.20 s.
+The strap step is 0.3 s longer, and +0.42 s a bay of 9 and +0.55 s a bay of 8 reach the cycle:
+**+0.057 s a module**.
 
-**Faults by kind, the same 21 on both:** look_retried 15 (recovered), tack_corner_lift 4,
-tack_hole_moved 2 (line stops). No kind rose. The count has no kind for the bolt's torque or the
-strap's clamp: rails are held where let go (489 R5). What the strap changes in the count is the tab's
-2.5 mm, which leaves less play: ±1.8875 / 3.649 mm, was 1.928 / 3.899. At class 2 holes, the
-count's default, the least room across is 0.820 mm (1.067 of 1.8875).
+**Faults by kind** (v65's record on main, counted at 3ab3fd2, before -> this line's):
+look_retried 15 -> 15 (recovered); tack_corner_lift 3 -> **4**; tack_hole_moved 3 -> **2** (line stops).
+- The total is unchanged. One fault changed kind: the same hole of the same module (bay 8, module 1,
+  rivet hole 1/2, in the tacked stage under the count's gust). On v65 its hole moved 11.10 mm (>4.0);
+  here its corner lifted 4.49 mm (>0.67) first.
+- The other five tack faults are the same holes, with values within 0.3 mm.
+- No fault is in a place v65 had none. The tacked stage's physics differs slightly: the rail is
+  0.797 kg heavier and the tab 2.5 mm thick. Which check trips first at a hole that fails either
+  way changes with that. It is not a new fault.
+- The count has no kind for the bolt's torque or the strap's clamp: rails are held where let go
+  (489 R5). What the strap changes in the count is the tab's 2.5 mm, which leaves less play:
+  ±1.8875 / 3.649 mm, was 1.928 / 3.899. At class 2 holes, the count's default, the least room
+  across is 0.812 mm (1.076 of 1.8875).
+
 **Class 1 holes**, the count's variant `--scale tube_hole_round=2 --scale tube_hole_along=2`
-(`count_rover_cell_line_q_strap_class1.txt`), gave the same 21 faults by kind and **0** in each of
-rail_roll, rail_tab_unseated, pins_across and joint_closed. The least room across is **0.215 mm**
-(1.6725 of 1.8875; 508 predicted 0.214, and 489 measured 0.256 at 2.0 mm). The rail round its hole
-has 0.31° of room, and the rails' relative roll is at most 0.103° of 0.5°. The thicker tab does
-not matter to the count at class 1.
+(`count_rover_cell_line_q_strap_class1.txt`): the same 21 faults by kind, and **0** in each of rail_roll, rail_tab_unseated, pins_across and
+joint_closed.
+- The least room across is **0.206 mm** (1.6811 of 1.8875). 508 predicted 0.214, and 489 measured
+  0.256 at 2.0 mm.
+- The rail round its hole has 0.31° of room. The rails' relative roll is at most 0.103° of 0.5°.
+
+So the thicker tab does not matter to the count at class 1.
 
 ## What changed in the code
 
@@ -112,9 +131,6 @@ not matter to the count at class 1.
 
 - The reaction foot is drawn nowhere. A planner that fixes the tool's spin at the strap bolt would
   let the foot be checked for clearance.
-- Line Q docked carries the withdrawn canopy, so `promote.sh` refuses this line (gate "no canopy").
-  The shaded line with v62's docks (476-r5) takes the strap with
-  `make_line_strap.py --base <that line>`.
 - B3 (W6 with a dynamic magnification of 2) has a margin of only 1.03. Dynamic response stays
   outside every static figure here.
 

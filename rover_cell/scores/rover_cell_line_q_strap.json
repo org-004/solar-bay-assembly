@@ -1,14 +1,14 @@
 {
   "layout": "rover_cell_line_q_strap",
-  "layout_sha256": "466917132622d83aaedfe53813838c864b70e3289b947ebcfa8112592431ee35",
-  "plan_sha256": "02fd53eb20b5fd0f482e3867cf96ff8d306c39533f8fd2dbdc42db9f773ca7fa",
+  "layout_sha256": "65d2489dc11dc559da18ac5110a5ae39f8d68e5bfa6fb3e24cbc4e2e476860fe",
+  "plan_sha256": "ad9f67d71aca06b996918564b083874f4b24e6cabf266206910b79b7a38860d2",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "59729b738cd323cdcda33c4e1da538504b83d929e11bb7cd048831bcd4fc6129",
+  "physics_sha256": "9a021a1e1051e7f732874b9ba512a4015131c2b99d8f694f02293032ff51177b",
   "measures": [
     {
       "name": "cycle_s",
       "rank": "P0",
-      "value": 145.475289,
+      "value": 126.738831,
       "unit": "s",
       "better": "lower",
       "known": "planned",
@@ -26,11 +26,11 @@
     {
       "name": "physics_share",
       "rank": "P0",
-      "value": 0.885965,
+      "value": 0.851433,
       "unit": "1",
       "better": "higher",
       "known": "measured",
-      "basis": "physics/rover_cell_line_q_strap.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 134.115719 s of one bay's 151.378189 s counted"
+      "basis": "physics/rover_cell_line_q_strap.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 110.547913 s of one bay's 129.837484 s counted"
     },
     {
       "name": "part_count",
@@ -71,16 +71,16 @@
     {
       "name": "mass_in_transit_kg",
       "rank": "beside",
-      "value": 13648.4,
+      "value": 10547.8,
       "unit": "kg",
       "better": "gate",
       "known": "counted",
-      "basis": "the whole cell in transit, everything counted: the sum of its 141 rows of rover_cell/mass/rows.csv; published 3776.9, derived 6534.5, ours 3337.0 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower"
+      "basis": "the whole cell in transit, everything counted: the sum of its 125 rows of rover_cell/mass/rows.csv; published 3776.9, derived 5248.1, ours 1522.8 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower"
     },
     {
       "name": "transit_load_a_kg",
       "rank": "beside",
-      "value": 7229.5,
+      "value": 5679.2,
       "unit": "kg",
       "better": "gate",
       "known": "counted",
@@ -89,7 +89,7 @@
     {
       "name": "transit_load_b_kg",
       "rank": "beside",
-      "value": 6418.9,
+      "value": 4868.6,
       "unit": "kg",
       "better": "gate",
       "known": "counted",
@@ -98,16 +98,16 @@
     {
       "name": "assumed_kg",
       "rank": "P1",
-      "value": 9871.5,
+      "value": 6770.9,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
-      "basis": "kilograms whose basis is not published: derived 6534.5 + ours 3337.0"
+      "basis": "kilograms whose basis is not published: derived 5248.1 + ours 1522.8"
     },
     {
       "name": "assumed_kg_derived",
       "rank": "beside",
-      "value": 6534.5,
+      "value": 5248.1,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -116,7 +116,7 @@
     {
       "name": "assumed_kg_ours",
       "rank": "beside",
-      "value": 3337.0,
+      "value": 1522.8,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -125,7 +125,7 @@
     {
       "name": "robotics_in_transit_kg",
       "rank": "beside",
-      "value": 9063.6,
+      "value": 5963.2,
       "unit": "kg",
       "better": "gate",
       "known": "counted",
@@ -153,14 +153,14 @@
   "figures": [
     {
       "name": "one_bay_s",
-      "value": 151.378189,
+      "value": 129.837484,
       "unit": "s",
       "known": "planned",
       "basis": "bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out"
     },
     {
       "name": "interval_s",
-      "value": 144.330448,
+      "value": 126.404383,
       "unit": "s",
       "known": "planned",
       "basis": "from the end of bay 1's bay_out to the end of bay 2's"
@@ -168,28 +168,28 @@
   ],
   "mix": {
     "layout_m8": "rover_cell_line_q_strap_m8",
-    "layout_m8_sha256": "731e68e05af125b22f5b6a8e6f49793e7f7bad3eacef5ff61f062451bf8c4dea",
-    "plan_m8_sha256": "4d4a9b1a91b64f703799869138bcea6e21650a2b8bf2b0aec79edc6a4c172cd3",
-    "bound_sha256": "be586f487e080a7ab84f3203338a19174c25be2a35de508f2eab4104796cb42b",
-    "bound_m8_sha256": "027c864bc87656d31e1c6c6ff1c7e922cfc77a5b42b9fbacceefc8ee1cf748d0",
-    "cycle_s_m9": 145.475289,
-    "cycle_s_m8": 135.128124,
-    "bound_s_m9": 81.826091,
-    "bound_s_m8": 81.82609,
+    "layout_m8_sha256": "56c6cf1cb404255ab71fc78969a99df6c875cfe22346b646747b32e22233df9b",
+    "plan_m8_sha256": "c3b12d158a3b9009431294f96afc0fd9f59aee41b93a23e73b9310cba2fb1cb4",
+    "bound_sha256": "2bbf5a925d35e61f4d62403cfc5200fcdc80d7fb6e10ab86f9d192f296d88791",
+    "bound_m8_sha256": "7ac197452072d4bee39e99b35d5e5c4296a9a4458d92650e6855fa332905eb68",
+    "cycle_s_m9": 126.738831,
+    "cycle_s_m8": 115.437007,
+    "bound_s_m9": 80.826091,
+    "bound_s_m8": 80.826096,
     "measures": [
       {
         "name": "s_per_module",
         "rank": "P0",
-        "value": 16.506083,
+        "value": 14.245638,
         "unit": "s",
         "better": "lower",
         "known": "planned",
-        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q_strap) 145.48 s, at 8 (rover_cell_line_q_strap_m8) 135.13 s"
+        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q_strap) 126.74 s, at 8 (rover_cell_line_q_strap_m8) 115.44 s"
       },
       {
         "name": "s_per_module_m9",
         "rank": "beside",
-        "value": 16.163921,
+        "value": 14.082092,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -198,7 +198,7 @@
       {
         "name": "s_per_module_m8",
         "rank": "beside",
-        "value": 16.891016,
+        "value": 14.429626,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -207,7 +207,7 @@
       {
         "name": "s_per_module_worse",
         "rank": "beside",
-        "value": 16.891016,
+        "value": 14.429626,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -216,22 +216,22 @@
       {
         "name": "s_per_module_bound",
         "rank": "beside",
-        "value": 9.626599,
+        "value": 9.508952,
         "unit": "s",
         "better": "lower",
         "known": "counted",
-        "basis": "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 81.83 and 81.83 s"
+        "basis": "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 80.83 and 80.83 s"
       }
     ],
     "process_m8": {
       "bay": 0,
-      "span_s": 126.761122,
-      "pass_links": 4,
+      "span_s": 107.532064,
+      "pass_links": 11,
       "all_s": 252.3,
       "all_assumed_s": 252.3,
       "all_backed_s": 0.0,
-      "critical_s": 69.986669,
-      "critical_assumed_s": 69.986669,
+      "critical_s": 58.77444,
+      "critical_assumed_s": 58.77444,
       "critical_backed_s": 0.0,
       "kinds": [
         {
@@ -239,42 +239,42 @@
           "basis": "ours",
           "class": "assumed",
           "all_s": 18.0,
-          "critical_s": 2.0
+          "critical_s": 0.0
         },
         {
           "kind": "rail_set",
           "basis": "ours",
           "class": "assumed",
           "all_s": 27.0,
-          "critical_s": 6.0
+          "critical_s": 0.0
         },
         {
           "kind": "strap_bolt",
           "basis": "ours",
           "class": "assumed",
           "all_s": 56.7,
-          "critical_s": 12.286669
+          "critical_s": 12.575986
         },
         {
           "kind": "module_take",
           "basis": "ours",
           "class": "assumed",
           "all_s": 16.0,
-          "critical_s": 6.0
+          "critical_s": 8.0
         },
         {
           "kind": "module_set",
           "basis": "ours",
           "class": "assumed",
           "all_s": 24.0,
-          "critical_s": 9.0
+          "critical_s": 13.398454
         },
         {
           "kind": "rivet",
           "basis": "ours",
           "class": "assumed",
           "all_s": 105.6,
-          "critical_s": 29.7
+          "critical_s": 19.8
         },
         {
           "kind": "clamp",
@@ -292,18 +292,18 @@
       "unit": "1",
       "holds": "<=",
       "pass": true,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_b j2, step 146 (bay 1, retreat), 0.8595 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 48 legs), module_arm_a j3 0.8336 <= 0.88 (step 46, bay 0, 38 legs), module_arm_b j3 0.8336 <= 0.88 (step 20, bay 0, 38 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 71, bay 0, 48 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 149, bay 1, 48 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 48, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 51, bay 0, 48 legs)"
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_b j2, step 146 (bay 1, retreat), 0.8595 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 15, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 48 legs), module_arm_a j3 0.8336 <= 0.88 (step 46, bay 0, 38 legs), module_arm_b j3 0.8336 <= 0.88 (step 20, bay 0, 38 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 71, bay 0, 48 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 149, bay 1, 48 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 77, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 80, bay 0, 48 legs)"
     }
   },
   "process": {
     "bay": 0,
-    "span_s": 126.057933,
-    "pass_links": 4,
+    "span_s": 107.12822,
+    "pass_links": 11,
     "all_s": 281.8,
     "all_assumed_s": 281.8,
     "all_backed_s": 0.0,
-    "critical_s": 69.986669,
-    "critical_assumed_s": 69.986669,
+    "critical_s": 58.77444,
+    "critical_assumed_s": 58.77444,
     "critical_backed_s": 0.0,
     "kinds": [
       {
@@ -311,42 +311,42 @@
         "basis": "ours",
         "class": "assumed",
         "all_s": 20.0,
-        "critical_s": 2.0
+        "critical_s": 0.0
       },
       {
         "kind": "rail_set",
         "basis": "ours",
         "class": "assumed",
         "all_s": 30.0,
-        "critical_s": 6.0
+        "critical_s": 0.0
       },
       {
         "kind": "strap_bolt",
         "basis": "ours",
         "class": "assumed",
         "all_s": 63.0,
-        "critical_s": 12.286669
+        "critical_s": 12.575986
       },
       {
         "kind": "module_take",
         "basis": "ours",
         "class": "assumed",
         "all_s": 18.0,
-        "critical_s": 6.0
+        "critical_s": 8.0
       },
       {
         "kind": "module_set",
         "basis": "ours",
         "class": "assumed",
         "all_s": 27.0,
-        "critical_s": 9.0
+        "critical_s": 13.398454
       },
       {
         "kind": "rivet",
         "basis": "ours",
         "class": "assumed",
         "all_s": 118.8,
-        "critical_s": 29.7
+        "critical_s": 19.8
       },
       {
         "kind": "clamp",
@@ -362,7 +362,7 @@
       "name": "check_rows_failed",
       "figure": 0.0,
       "unit": "rows",
-      "basis": "rows of check_layout that do not pass, of 955"
+      "basis": "rows of check_layout that do not pass, of 999"
     },
     {
       "name": "least_clearance_m",
@@ -371,7 +371,7 @@
       "unit": "m",
       "holds": ">=",
       "pass": true,
-      "basis": "least distance outside working zones over the plan's schedule, from VerifyPlan; module_arm_b_tool_module_gripper_plate to pallet1_module_12_laminate (arm module_arm_b), step 349 at 350.40000000000003 s"
+      "basis": "least distance outside working zones over the plan's schedule, from VerifyPlan; module_arm_b_tool_module_gripper_plate to pallet1_module_6_laminate (arm module_arm_b), step 180 at 151.15 s"
     },
     {
       "name": "least_work_clearance_m",
@@ -380,17 +380,17 @@
       "unit": "m",
       "holds": ">=",
       "pass": true,
-      "basis": "least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; rivet_arm_1a_tool_rivet_tool_nose to bay_module_4_frame_long_a (arm rivet_arm_1a), step 79 at 93.77 s"
+      "basis": "least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; rivet_arm_1a_tool_rivet_tool_nose to bay_module_4_frame_long_a (arm rivet_arm_1a), step 79 at 76.93 s"
     },
     {
       "name": "transit_load_a_kg",
-      "figure": 7229.5,
+      "figure": 5679.2,
       "unit": "kg",
       "basis": "platform a's rows of rover_cell/mass/rows.csv"
     },
     {
       "name": "transit_load_b_kg",
-      "figure": 6418.9,
+      "figure": 4868.6,
       "unit": "kg",
       "basis": "platform b's rows of rover_cell/mass/rows.csv"
     },
@@ -401,11 +401,11 @@
       "unit": "1",
       "holds": "<=",
       "pass": true,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j2, step 186 (bay 1, retreat), 0.8596 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 60 legs), module_arm_a j3 0.8336 <= 0.88 (step 46, bay 0, 38 legs), module_arm_b j2 0.8518 <= 0.88 (step 401, bay 2, 47 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 71, bay 0, 60 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 124, bay 0, 60 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 48, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 51, bay 0, 48 legs)"
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j2, step 186 (bay 1, retreat), 0.8596 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 15, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 60 legs), module_arm_a j3 0.8336 <= 0.88 (step 46, bay 0, 38 legs), module_arm_b j2 0.8518 <= 0.88 (step 401, bay 2, 47 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 71, bay 0, 60 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 163, bay 1, 60 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 77, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 80, bay 0, 48 legs)"
     },
     {
       "name": "s_per_module",
-      "figure": 16.506083,
+      "figure": 14.245638,
       "unit": "s",
       "basis": "seconds a module over the mix (three bays of 8 and three of 9)"
     }
@@ -417,15 +417,15 @@
       "gated": true,
       "ratio": 0.8591,
       "limit": 0.9,
-      "axis": "j3",
-      "step": 34,
+      "axis": "j2",
+      "step": 3,
       "bay": 0,
-      "segment": "move wait -> rail_take 4 approach",
+      "segment": "move wait -> rail_take 0 approach",
       "segments": 75,
       "leg_ratio": 0.8535,
       "leg_limit": 0.87,
       "leg_axis": "j3",
-      "leg_step": 4,
+      "leg_step": 15,
       "leg_bay": 0,
       "leg_segments": 60
     },
@@ -433,12 +433,12 @@
       "arm": "rail_arm_1",
       "model": "kr20_r1810_2",
       "gated": true,
-      "ratio": 0.8594,
+      "ratio": 0.8591,
       "limit": 0.9,
-      "axis": "j1",
-      "step": 7,
+      "axis": "j2",
+      "step": 6,
       "bay": 0,
-      "segment": "move rail_take 1 retreat -> rail_set 1 approach",
+      "segment": "move wait -> rail_take 1 approach",
       "segments": 75,
       "leg_ratio": 0.8535,
       "leg_limit": 0.87,
@@ -539,8 +539,8 @@
       "leg_ratio": 0.8864,
       "leg_limit": 0.93,
       "leg_axis": "j2",
-      "leg_step": 124,
-      "leg_bay": 0,
+      "leg_step": 163,
+      "leg_bay": 1,
       "leg_segments": 60
     },
     {
@@ -557,7 +557,7 @@
       "leg_ratio": 0.8864,
       "leg_limit": 0.93,
       "leg_axis": "j2",
-      "leg_step": 48,
+      "leg_step": 77,
       "leg_bay": 0,
       "leg_segments": 48
     },
@@ -575,7 +575,7 @@
       "leg_ratio": 0.8864,
       "leg_limit": 0.93,
       "leg_axis": "j2",
-      "leg_step": 51,
+      "leg_step": 80,
       "leg_bay": 0,
       "leg_segments": 48
     }
@@ -810,16 +810,6 @@
       "component": "items inside",
       "name": "rivet_presenter_1b",
       "mass_kg": 30.6
-    },
-    {
-      "component": "canopy",
-      "name": "canopy canopy_a",
-      "mass_kg": 1550.2
-    },
-    {
-      "component": "canopy",
-      "name": "canopy canopy_b",
-      "mass_kg": 1550.2
     },
     {
       "component": "items inside",
@@ -1965,150 +1955,6 @@
       "unit_kg": 44.16,
       "kg": 88.32,
       "basis": "derived"
-    },
-    {
-      "platform": "a",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform a): fabric, roof (blockout PVC-polyester 0.80 kg/m2, pub)",
-      "qty": 1,
-      "unit_kg": 33.7,
-      "kg": 33.7,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform a): fabric, skirts (same, 0.80 kg/m2) incl. hems and pockets x1.15",
-      "qty": 1,
-      "unit_kg": 12.6,
-      "kg": 12.6,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform a): roller tubes and motors for skirts and roof (12 kg/m of edge, ours)",
-      "qty": 1,
-      "unit_kg": 159.6,
-      "kg": 159.6,
-      "basis": "ours"
-    },
-    {
-      "platform": "a",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform a): folding arms (lateral-arm awning class), aluminium 150 x 75 x 4 box, 1.5 m pitch, 5.0 kg/m (ours)",
-      "qty": 1,
-      "unit_kg": 245.0,
-      "kg": 245.0,
-      "basis": "ours"
-    },
-    {
-      "platform": "a",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform a): spine truss along Y, aluminium, 25 kg/m incl. telescoping ends (ours)",
-      "qty": 1,
-      "unit_kg": 212.5,
-      "kg": 212.5,
-      "basis": "ours"
-    },
-    {
-      "platform": "a",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform a): two telescoping steel masts, 2 stages 250/200 mm box, 8 mm wall, 2.4 m each, +10 % (der, 7850 kg/m3)",
-      "qty": 1,
-      "unit_kg": 596.9,
-      "kg": 596.9,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform a): mast base frames into the skid runners, braces, pins (ours)",
-      "qty": 1,
-      "unit_kg": 150.0,
-      "kg": 150.0,
-      "basis": "ours"
-    },
-    {
-      "platform": "a",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform a): two hydraulic cylinders, power pack, hoses, controls (ours; site power)",
-      "qty": 1,
-      "unit_kg": 140.0,
-      "kg": 140.0,
-      "basis": "ours"
-    },
-    {
-      "platform": "b",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform b): fabric, roof (blockout PVC-polyester 0.80 kg/m2, pub)",
-      "qty": 1,
-      "unit_kg": 33.7,
-      "kg": 33.7,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform b): fabric, skirts (same, 0.80 kg/m2) incl. hems and pockets x1.15",
-      "qty": 1,
-      "unit_kg": 12.6,
-      "kg": 12.6,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform b): roller tubes and motors for skirts and roof (12 kg/m of edge, ours)",
-      "qty": 1,
-      "unit_kg": 159.6,
-      "kg": 159.6,
-      "basis": "ours"
-    },
-    {
-      "platform": "b",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform b): folding arms (lateral-arm awning class), aluminium 150 x 75 x 4 box, 1.5 m pitch, 5.0 kg/m (ours)",
-      "qty": 1,
-      "unit_kg": 245.0,
-      "kg": 245.0,
-      "basis": "ours"
-    },
-    {
-      "platform": "b",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform b): spine truss along Y, aluminium, 25 kg/m incl. telescoping ends (ours)",
-      "qty": 1,
-      "unit_kg": 212.5,
-      "kg": 212.5,
-      "basis": "ours"
-    },
-    {
-      "platform": "b",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform b): two telescoping steel masts, 2 stages 250/200 mm box, 8 mm wall, 2.4 m each, +10 % (der, 7850 kg/m3)",
-      "qty": 1,
-      "unit_kg": 596.9,
-      "kg": 596.9,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform b): mast base frames into the skid runners, braces, pins (ours)",
-      "qty": 1,
-      "unit_kg": 150.0,
-      "kg": 150.0,
-      "basis": "ours"
-    },
-    {
-      "platform": "b",
-      "category": "canopy",
-      "item": "shade canopy C1 (platform b): two hydraulic cylinders, power pack, hoses, controls (ours; site power)",
-      "qty": 1,
-      "unit_kg": 140.0,
-      "kg": 140.0,
-      "basis": "ours"
     }
   ],
   "operations": [
