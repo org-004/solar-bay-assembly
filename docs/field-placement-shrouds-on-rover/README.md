@@ -1,3 +1,9 @@
+**Withdrawn 2026-12-11 (owner).** The owner decided that the field rover carries no sun shrouds, as the cell
+carries no canopy: the joint is assumed readable, and only a bench test (the owner's) reopens it
+(`directives/objectives.md`, Program 3). Task 523 took J and F off the rover, the scene and the envelope
+(`docs/field-placement-without-shrouds/`). This note stays as the record of what was tried; its code is in git
+(`cdf40043`) and its sweeps under `field_placement/records/rover486/`.
+
 # The envelope's rover in the field scene: the shrouds J and F, the PRO S, the 1.29 m body, 215 kN/m (task 486)
 
 Task 486 makes the field placement scene's rover the envelope's (C13) and puts on it the program's adopted

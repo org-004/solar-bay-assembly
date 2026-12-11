@@ -66,7 +66,6 @@
 #include "field_placement/latch_model.h"
 #include "field_placement/placement_control.h"
 #include "field_placement/placement_model.h"
-#include "field_placement/shroud_clearance.h"
 
 namespace cell::field_placement {
 
@@ -140,10 +139,9 @@ inline constexpr double kEntrySway = 0.001;
 //   80 um and 0.05 deg, taken at the capture's midpoint and delivered at its
 //   end, in place of five averaged frames. coarse_capture 0: P1 averages five
 //   profiler frames, as the scene's camera did. Task 486: the Mech-Eye PRO S
-//   (the envelope's snapshot_camera, capture_time 0.6 s, the sigma kept),
-//   its first capture starting coarse_delay after the entry's motion ends,
-//   when the joint shroud's P1 skirts and tray have closed (the envelope's
-//   shroud_close_time, 0.45 s; 0 with the shrouds off).
+//   (the envelope's snapshot_camera, capture_time 0.6 s, the sigma kept);
+//   task 523: its capture starts when the entry's motion ends, nothing to
+//   wait for (the joint is assumed readable, the owner, 2026-12-11).
 struct SensorSettings {
   double frame_period = 0.005;    // s
   double latency = 0.010;         // s, estimated
@@ -152,12 +150,9 @@ struct SensorSettings {
   double saddle_sigma = 0.0005;   // m
   double pin_sigma = 0.00005;     // m
   double coarse_capture = Rover().snapshot_capture;  // s (task 486: the PRO S's; the Zivid's 0.30 before)
-  double coarse_delay = Rover().shroud_close;  // s, task 486 (SkirtsDelay: 0 with the shrouds off)
   double coarse_sigma = 0.00008;  // m
   double coarse_angle_deg = 0.05;  // deg
 };
-// Task 486: the wait for J's skirts before P1's first capture (0 with the shrouds off).
-inline double SkirtsDelay(const SensorSettings& s) { return ShroudsOnCarriage() ? s.coarse_delay : 0.0; }
 // The scene's camera to task 219 (ours, one camera for every phase): 100 Hz,
 // 20 ms, sigma 0.05 mm / 0.01 deg, saddle 0.5 mm, pin 0.05 mm, P1 five frames.
 SensorSettings CameraSensor();
@@ -302,7 +297,6 @@ struct Placement {
   double seconds = 0;           // hand-over to release
   // Task 215: the entry as driven (entry.driven false: replayed).
   EntryReport entry;
-  ShroudReport shroud;  // task 486: the shrouds' C16 (shroud_clearance.h)
   // Seconds per bay placed, arrival (stopped in the aisle) to release: the
   // entry as driven, or kEntrySeconds when it was not.
   double PlacedSeconds() const { return seconds + (entry.driven ? entry.seconds : kEntrySeconds); }

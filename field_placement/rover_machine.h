@@ -34,12 +34,9 @@ struct RoverMachine {
   double steering_lock;     // rad, each wheel either way (counter-phase four-wheel steer)
   double steering_rate;     // rad/s, the entry's design rate (90 deg/s)
   // Task 486: the rover everything counted (mass_counted, against the gate
-  // of 2,600 kg), the sun shrouds' masses (441: J at the joint, F at the far
-  // saddle; on the carriage, shrouds.h), the time J's P1 skirts and tray take
-  // to close before P1's snapshot, and that snapshot's capture (the PRO S).
+  // of 2,600 kg) and P1's snapshot's capture (the PRO S). Task 523: nothing
+  // else is carried for the sun (the owner, 2026-12-11).
   double mass_counted;      // kg
-  double shroud_joint_mass, shroud_far_mass;  // kg
-  double shroud_close;      // s
   double snapshot_capture;  // s
 };
 

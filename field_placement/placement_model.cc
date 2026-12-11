@@ -2,8 +2,6 @@
 #include "field_placement/placement_model.h"
 
 #include <algorithm>
-#include <array>
-#include <atomic>
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
@@ -14,7 +12,6 @@
 #include "field_placement/placement_math.h"
 #include "field_placement/placement_visual.h"
 #include "field_placement/row_drive.h"
-#include "field_placement/shrouds.h"
 
 namespace cell::field_placement {
 namespace {
@@ -24,19 +21,8 @@ constexpr double kStructuralZeta = 0.02;       // bay bending (ours)
 // The cradles' axes' moving masses (ours; axis 0, the drive, is the wheels).
 constexpr double kCarriageMass[kAxes] = {kWheelMass, 50, 50, 10, 10, 10};
 // Everything above the tyres: the body, the masts' tops, the carriage, the bay.
-// Task 486: the shrouds on the carriage (zero when off), cached a thread.
-std::atomic<bool> g_shrouds{true};
-ShroudMass CarriedShrouds(const BayFigures& bay) {
-  if (!g_shrouds.load()) return {};
-  thread_local std::vector<std::pair<std::array<double, 3>, ShroudMass>> cache;
-  const std::array<double, 3> key{bay.length, bay.CgOffset(), static_cast<double>(bay.modules)};
-  for (const auto& [k, v] : cache)
-    if (k == key) return v;
-  cache.push_back({key, ShroudsMass(bay)});
-  return cache.back().second;
-}
 double AboveTyres(const BayFigures& bay) {
-  double m = Rover().mass + kMastTopMass + bay.mass + CarriedShrouds(bay).mass;
+  double m = Rover().mass + kMastTopMass + bay.mass;
   for (int a = 1; a < kAxes; ++a) m += kCarriageMass[a];
   return m;
 }
@@ -131,21 +117,17 @@ std::string Saddle(const std::string& name, Vec3 seat, double lean_along = 0, do
 
 }  // namespace
 
-bool ShroudsOnCarriage() { return g_shrouds.load(); }
-void SetShroudsOnCarriage(bool on) { g_shrouds.store(on); }
-
 AxisServo ServoOf(int axis, const BayFigures& bay) {
   const double l = HoldHalfSpan();
   const double lever = 2.0 * l * l;  // two cradles at +-l
   const double bay_turn = bay.TurnInertia();  // task 181: about the masts' midpoint
-  const ShroudMass sh = CarriedShrouds(bay);  // task 486: the shrouds the carriage carries
   switch (axis) {
     case 0: return {4e6, 6e4, kDriveForce, AboveTyres(bay) + kWheelMass};
-    case 1: return {4e6, 6e4, 6000, bay.mass + 130 + sh.mass};
-    case 2: return {4e6, 6e4, 6000, bay.mass + 80 + sh.mass};
-    case 3: return {4e6 * lever, 6e4 * lever, 3000 * 2 * l, bay_turn + sh.yaw};
-    case 4: return {4e6 * lever, 6e4 * lever, 3000 * 2 * l, bay_turn + sh.pitch};
-    default: return {2e5, 4e3, 1500, bay.roll_inertia_per_m * bay.length + bay.mass * 0.0106 + sh.roll};
+    case 1: return {4e6, 6e4, 6000, bay.mass + 130};
+    case 2: return {4e6, 6e4, 6000, bay.mass + 80};
+    case 3:
+    case 4: return {4e6 * lever, 6e4 * lever, 3000 * 2 * l, bay_turn};
+    default: return {2e5, 4e3, 1500, bay.roll_inertia_per_m * bay.length + bay.mass * 0.0106};
   }
 }
 
@@ -416,7 +398,6 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
                names[a], names[a], types[a], axes[a], kCarriageMass[a]);
   }
   xml += "<site name=\"car_site\" pos=\"0 0 0\" size=\"0.01\"/>\n";
-  if (ShroudsOnCarriage()) xml += ShroudsXml(bay);  // task 486
   if (settings.visual) xml += CradlesXml();
   for (int a = 1; a < kAxes; ++a) xml += "</body>\n";
   xml += "</body>\n</body>\n</body>\n";

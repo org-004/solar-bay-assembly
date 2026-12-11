@@ -54,9 +54,6 @@ RoverMachine Load() {
   r.steering_lock = env.value("steering_lock");
   r.steering_rate = env.value("steering_rate");
   r.mass_counted = env.value("mass_counted");
-  r.shroud_joint_mass = env.value("shroud_joint_mass");
-  r.shroud_far_mass = env.value("shroud_far_mass");
-  r.shroud_close = env.value("shroud_close_time");
   r.snapshot_capture = env.sensor_value("snapshot_camera", "capture_time");
   return r;
 }

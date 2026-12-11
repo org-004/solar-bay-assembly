@@ -108,11 +108,37 @@ TEST(FaultCount, TheUndulationKeepsItsPublishedShares) {
   EXPECT_NEAR(dips / double(n), 0.5, 0.04);
 }
 
-// Task 486: the record keeps every limit row placement_limits.h has (two
-// were added for the shrouds; a fixed 17 dropped them from the count).
+// Task 486: the record keeps every limit row placement_limits.h has (486
+// added two, a fixed 17 dropped them; task 523 took them off again).
 TEST(FaultCount, TheRecordKeepsEveryLimitRow) {
   EXPECT_EQ(LimitRows(NineModuleBay()).size(), static_cast<size_t>(kLimitCount));
   EXPECT_EQ(LimitRows(EightModuleBay()).size(), static_cast<size_t>(kLimitCount));
+}
+
+// Task 523: a cache line of task 486 (19 rows, J's and F's C16 last) is
+// still read, without those two rows, and with its signals and judgings.
+TEST(FaultCount, ReadsTask486sCacheLines) {
+  Outcome o;
+  o.site = 3, o.p = 4, o.type = 8, o.counts = true, o.stop_phase = 9, o.placed_s = 12.5, o.release_s = 10.25;
+  for (int k = 0; k < kLimitCount; ++k) o.value[k] = 10.0 * k + 0.5, o.stage[k] = k % 3;
+  o.signals = {1.5, 2.5}, o.cpu_s = 33.0, o.judged = {1, 2, 3, 4, 5, 6};
+  const std::string line = CacheLine(o);
+  std::istringstream w(line);
+  std::string tok, old;
+  for (int i = 0; w >> tok; ++i) {
+    old += (i ? " " : "") + tok;
+    if (i == 8 + 2 * kLimitCount) old += " 1000 2 98.5 7";  // 486's two rows
+  }
+  for (const std::string& l : {line, old}) {
+    Outcome back;
+    ASSERT_TRUE(ParseCacheLine(l, &back)) << l;
+    EXPECT_EQ(back.value, o.value);
+    EXPECT_EQ(back.stage, o.stage);
+    EXPECT_EQ(back.signals, o.signals);
+    EXPECT_EQ(back.cpu_s, o.cpu_s);
+    EXPECT_EQ(back.judged, o.judged);
+    EXPECT_EQ(CacheLine(back), line);
+  }
 }
 
 TEST(FaultCount, TheCommittedRecordAddsUp) {

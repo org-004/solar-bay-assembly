@@ -288,13 +288,6 @@ struct AxisServo {
 };
 AxisServo ServoOf(int axis, const BayFigures& bay);
 
-// Task 486: the sun shrouds J and F (shrouds.h) on the carriage, on unless
-// placement_sweep's --no-shrouds turns them off for the whole process: their
-// bodies in the scene, their masses in what the servos are told
-// (ServoOf, AboveTyres), their C16 and P1's wait for J's skirts.
-bool ShroudsOnCarriage();
-void SetShroudsOnCarriage(bool on);
-
 // The mass the masts carry along the row above their springs (the bay, the
 // masts' tops and the carriage): P6's force estimate is the masts' along
 // force less this mass times the carriage's acceleration.

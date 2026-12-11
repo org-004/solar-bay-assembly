@@ -165,8 +165,16 @@ bool ParseCacheLine(const std::string& line, Outcome* o) {
   o->counts = counts != 0;
   o->gate = Spaced(gate);
   if (!w) return false;
+  // Task 523: a line of task 486's cache has two more rows (J's and F's C16,
+  // withdrawn, last); they are read past, so the bay is judged without them.
+  bool more = static_cast<bool>(w >> a);
+  for (int k = 0; more && k < kWithdrawnRows && a != "sig" && a != "judged"; ++k) {
+    int stage = 0;
+    w >> stage;
+    more = static_cast<bool>(w >> a);
+  }
   size_t n = 0;  // task 501: the signals, when the line has them
-  if (w >> a && a == "sig" && w >> n) {
+  if (more && a == "sig" && w >> n) {
     o->signals.resize(n);
     for (double& v : o->signals) w >> v;
     if (w >> a && a == "cpu") w >> o->cpu_s;

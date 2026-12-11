@@ -15,9 +15,13 @@
 
 namespace cell::field_placement {
 
-// placement_limits.h's rows (task 486: 19 with the shrouds' C16; fault_count
-// refuses to count when LimitRows has another number, so that no row goes uncounted).
-inline constexpr int kLimitCount = 19;
+// placement_limits.h's rows (fault_count refuses to count when LimitRows has
+// another number, so that no row goes uncounted). Task 486 had 19, the C16
+// rows of its sun structures J and F last; task 523 took J and F off the
+// rover (the owner, 2026-12-11): 17 again. ParseCacheLine still reads
+// 486's 19-row cache lines, without those two rows (kWithdrawnRows).
+inline constexpr int kLimitCount = 17;
+inline constexpr int kWithdrawnRows = 2;
 // Task 501: the count's step from P6 on, the joint's contacts (ms; 0: the
 // physics step throughout).
 inline constexpr double kContactDtMs = 0;  // task 501 kept 0.05 ms throughout (no step converges)

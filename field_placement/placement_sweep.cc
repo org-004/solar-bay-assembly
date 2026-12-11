@@ -363,7 +363,7 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
                              : "run 161's path at 90 deg/s, lowering overlapped (162), replayed");
   std::printf("%-6s %-10.3f %-9.3f %-12s %s\n", "TOTAL", p.PlacedSeconds(), e + floor, "",
               "seconds per bay placed: stopped in the aisle to release");
-  std::printf("%s%s", fp::EntryText(p.entry).c_str(), fp::ShroudText(p.shroud).c_str());
+  std::printf("%s", fp::EntryText(p.entry).c_str());
   if (p.entry.driven)
     std::printf("replayed, for comparison (the entry not driven: %.2f s and %.0f mm of sway imposed at the hand-over): "
                 "hand-over to release %.3f s, TOTAL %.3f s%s; driven - replayed %+.3f s\n",
@@ -548,8 +548,6 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
       std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N; "
                   "P1 at P4 z %.3f mm pitch %.4f mrad x %.3f mm tip %.3f mm; settle %.3f\n", p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n,
                   p.peak_catch_gap_mm, p.tip_clear_mm, p.tip_clear_offset_mm, p.peak_seat_n, p.aim[0], p.aim[1], p.aim[2], p.aim[3], p.entry.settle_s);
-      if (p.shroud.on)  // task 486 (R8): each draw's shrouds, the tightest of each against its limit
-        std::printf("draw %d shrouds: %s", i, fp::ShroudText(p.shroud).c_str());
     }
   }
   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves, %s\n", seed, n,
@@ -768,7 +766,7 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     std::printf("\n== bay %d ==\n", types[t]);
     PrintBay(set[t].model.bay, nullptr);
     PrintPlacement("placement", p[t]);
-    std::printf("%s%s", fp::EntryText(p[t].entry).c_str(), fp::ShroudText(p[t].shroud).c_str());
+    std::printf("%s", fp::EntryText(p[t].entry).c_str());
     std::printf("%-6s", "phase");
     for (int k = 0; k < fp::kPhases; ++k) std::printf(" P%-5d", k + 1);
     std::printf("\n%-6s", "s");
@@ -803,9 +801,8 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
   // Task 486: the program's two gates (program.md): seconds a bay over the mix, the rover without its bay.
   const double kg = fp::Rover().mass_counted;
   std::printf("gates: %.3f s a bay over the mix < 15.0 s: %s; the rover %.1f kg without its bay (the envelope's "
-              "mass_counted, shrouds %s) <= 2,600 kg: %s, margin %.1f kg\n",
-              r + e, r + e < 15.0 ? "pass" : "FAIL", kg, fp::ShroudsOnCarriage() ? "on" : "OFF in this scene",
-              kg <= 2600.0 ? "pass" : "FAIL", 2600.0 - kg);
+              "mass_counted) <= 2,600 kg: %s, margin %.1f kg\n",
+              r + e, r + e < 15.0 ? "pass" : "FAIL", kg, kg <= 2600.0 ? "pass" : "FAIL", 2600.0 - kg);
   return 0;
 }
 }  // namespace

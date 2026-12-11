@@ -151,11 +151,8 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"tie_down_added_mass", "kg"},
     {"frame_added_mass", "kg"},
     {"mass_counted", "kg"},
-    // Added by task 486: the sun shrouds of task 441 on the carriage.
-    {"shroud_joint_mass", "kg"},
-    {"shroud_far_mass", "kg"},
-    {"shroud_added_mass", "kg"},
-    {"shroud_close_time", "s"},
+    // Task 486 added four fields for task 441's sun structures J and F;
+    // task 523 took them off (the owner, 2026-12-11).
 };
 
 // The fields of run 105's portal, the first 21 of kFields.
@@ -418,12 +415,20 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   // (the scene) + the steering + reeving 20 + the sensors + the suspension +
   // the drive + the battery, and the 9-module bay. Task 379 re-converged
   // the drive with task 374's 0.4 kg of valving in the suspension; task 486
-  // with the lashing eyes and the shrouds, its converge counting the
-  // battery in whole 24-cell modules (253.5 kg, the field's 251.5: +2.0 kg).
-  EXPECT_NEAR(kMass, e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 + e.value("sensors_mass") +
-                         e.value("suspension_added_mass") + e.value("drive_mass") + e.value("battery_added_mass") +
-                         e.value("tie_down_added_mass") + e.value("shroud_added_mass") + e.bay_value(9, "mass"),
-              2.1);
+  // with the lashing eyes and task 441's J and F (57.6 kg), its converge
+  // counting the battery in whole 24-cell modules (253.5 kg, the field's
+  // 251.5: +2.0 kg). Task 523 took J and F off and kept the drive: it is
+  // sized for 57.6 kg more than the rover now carries.
+  constexpr double kWithdrawn = 38.8 + 18.8;  // task 523: J and F (441, ours)
+  const double laden = e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 + e.value("sensors_mass") +
+                       e.value("suspension_added_mass") + e.value("drive_mass") + e.value("battery_added_mass") +
+                       e.value("tie_down_added_mass") + e.bay_value(9, "mass") + 2.0;  // + the converge's 2.0 kg
+  EXPECT_NEAR(kMass, laden + kWithdrawn, 2.1);
+  // The kept drive starts the rover as it is up 15 % above accel_travel (1.064 m/s^2, envelope523.py).
+  const double now = laden * kG;
+  EXPECT_GT((e.value("drive_force_start") - now * std::sin(theta) -
+             e.value("drive_rolling_resistance") * now * std::cos(theta)) / laden,
+            1.06);
 }
 
 // Task 362 (run 360's option B): the battery charged at the cell on every
@@ -448,7 +453,8 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   // 3 C of the nominal energy, for the visit less 10 s.
   EXPECT_NEAR(e.value("battery_charge_power"), 3.0 * e.value("battery_energy_nominal") / 3600.0, 2.0);
   EXPECT_DOUBLE_EQ(e.value("battery_charge_time"), 147.4 - 10.0);
-  // At the rover re-converged with the shrouds and the eyes (task 486; 2.162 and 57.155 at task 379's).
+  // At the rover re-converged with J, F and the eyes (task 486; 2.162 and 57.155 at task 379's). Task 523
+  // keeps them: the rover without J and F needs 2.187 kWh a cycle, 10.46 of 13.96 kWh a shift (envelope523.py).
   EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.229, 0.0005);
   EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 58.942, 0.05);
   const double cycles = std::ceil(e.value("battery_energy_shift") / e.value("battery_energy_cycle"));
@@ -546,7 +552,7 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_GT(e.value("tyre_rated_load_driving"), 732.0);
   const double section_height = (e.value("tyre_outside_diameter") - 16 * 0.0254) / 2.0;
   EXPECT_NEAR(e.value("tyre_deflection_ratio"),
-              2946.3 * 9.81 / 4.0 / e.value("tyre_vertical_stiffness") / section_height, 0.001);
+              2888.7 * 9.81 / 4.0 / e.value("tyre_vertical_stiffness") / section_height, 0.001);  // task 523: J and F off
   EXPECT_LT(e.value("tyre_rolling_radius"), e.value("tyre_outside_diameter") / 2.0);
   const auto locked = [](double tyre) { return 1.0 / (1.0 / tyre + 1.0 / 9.0e6); };
   EXPECT_NEAR(e.value("suspension_locked_stiffness_min"), locked(e.value("tyre_vertical_stiffness")), 1000.0);
@@ -597,13 +603,9 @@ TEST(RoverEnvelope, HandsOutTheTieDowns) {
   const double counted = e.value("mass") + e.value("steering_added_mass_max") + e.value("drive_added_mass_max") +
                          e.value("sensors_mass") + e.value("suspension_added_mass") +
                          e.value("battery_added_mass") + e.value("frame_added_mass") +
-                         e.value("tie_down_added_mass") + e.value("shroud_added_mass");
+                         e.value("tie_down_added_mass");
   EXPECT_NEAR(e.value("mass_counted"), counted, 0.05);
-  // Task 486: the shrouds of task 441 (J at the joint, F at the far saddle).
-  EXPECT_DOUBLE_EQ(e.value("shroud_added_mass"), e.value("shroud_joint_mass") + e.value("shroud_far_mass"));
-  EXPECT_DOUBLE_EQ(e.value("shroud_joint_mass"), 38.8);
-  EXPECT_DOUBLE_EQ(e.value("shroud_far_mass"), 18.8);
-  EXPECT_DOUBLE_EQ(e.value("shroud_close_time"), 0.45);
+  EXPECT_DOUBLE_EQ(e.value("mass_counted"), 2476.3);  // task 523: J and F off (2,533.9 with them, task 486)
   EXPECT_LE(e.value("mass_counted"), 2600.0);  // the gate: one rover without its bay
 }
 

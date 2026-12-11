@@ -50,7 +50,6 @@
 #include "field_placement/latch_model.h"
 #include "field_placement/placement_run.h"
 #include "field_placement/rover_machine.h"
-#include "field_placement/shrouds.h"
 #include "field_placement/site_shapers.h"
 #include "interfaces/rover_envelope.h"
 
@@ -64,15 +63,8 @@ namespace {
 constexpr double kBaselineBound[3] = {7.45, 7.05, 6.95};
 constexpr int kTestDraws = 3;
 // Task 486: the tests of the controller's tables (ShaperModesFor, the
-// sensed site's model) run on the rover those tables were made for: the
-// shrouds off the carriage and the Zivid's 0.30 s snapshot (the tables are
-// not this task's; ShroudsShiftTheModes shows how far the shrouds move them).
-struct ShroudsOff {
-  ShroudsOff() { SetShroudsOnCarriage(false); }
-  ~ShroudsOff() { SetShroudsOnCarriage(true); }
-  ShroudsOff(const ShroudsOff&) = delete;
-  ShroudsOff& operator=(const ShroudsOff&) = delete;
-};
+// sensed site's model) run with the snapshot those tables were made with,
+// the Zivid's 0.30 s (the tables are not this task's).
 constexpr double kZividCapture = 0.30;
 constexpr double kDrawsMedianBound = 8.05;
 // Task 181: the 8-module bay's baseline at 150, 300 and 500 kN/m (s; this run: 6.603, 6.146, 6.108).
@@ -126,8 +118,7 @@ TEST(PlacementModel, ModesWithinTheirBands) {
   // Task 146: the rover's roll across and its surge along on 300 kN/m tyres
   // against run 160's 12-DOF model (1.27 and 3.05 Hz), and the shapers'
   // table against the model's own ring-downs. Task 486: at 300 kN/m (the
-  // scene's default is the envelope's 215 since), the shrouds off.
-  const ShroudsOff off;
+  // scene's default is the envelope's 215 since).
   ModelSettings ms;
   ms.tyre_stiffness = 300e3;
   ms.tyre_zeta = TyreZetaFor(300e3);
@@ -373,7 +364,6 @@ TEST(Entry, PlannedAs162) {
 // field_placement/records/neck_default/9_150.txt), a fault the fault count
 // (task 414) counts and a later task fixes by its cause.
 TEST(Placement, WithinItsLimitsOnEveryTyre) {
-  const ShroudsOff off;  // task 486
   const double tyres[3] = {150e3, 300e3, 500e3};
   std::vector<Placement> first(3), base(3), draws(kTestDraws);
   std::vector<RunSettings> set(3);
@@ -500,7 +490,7 @@ TEST(EightModuleBay, FiguresAndSceneMatchRun176) {
   EXPECT_EQ(nine.length, 10.616);
   EXPECT_EQ(nine.mass, 410.3);
   EXPECT_EQ(nine.CgOffset(), 0.0);
-  const ShroudsOff off;  // task 486: the tables' rover, at 300 kN/m
+  // Task 486: the tables' rover, at 300 kN/m.
   ModelSettings ms;
   ms.bay = b;
   ms.tyre_stiffness = 300e3;
@@ -516,7 +506,6 @@ TEST(EightModuleBay, FiguresAndSceneMatchRun176) {
 }
 
 TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
-  const ShroudsOff off;  // task 486
   const double tyres[3] = {150e3, 300e3, 500e3};
   std::vector<Placement> first(3), base(3);
   std::vector<std::thread> pool;
@@ -613,11 +602,11 @@ TEST(EngageOffset, FromTheClearanceAndTheSensingBudget) {
   EXPECT_EQ(EngagePitchOffset(hold, aligned, 4.4, -4.2, 0.0, 0.060, 0.0), 0.0);
 }
 
-// Task 486: the envelope's rover (1.29 m body, 215 kN/m, the shrouds J and F
-// on the carriage, the PRO S after J's skirts) places both bays at zero
-// errors, the entry driven, within every limit, the shrouds' C16 included;
-// P1 starts after the skirts close and takes the PRO S's capture.
-TEST(Shrouds, TheEnvelopesRoverPlacesBothBays) {
+// Task 486, 523: the envelope's rover (1.29 m body, 215 kN/m, the PRO S;
+// nothing carried for the sun, the owner, 2026-12-11) places both bays at
+// zero errors, the entry driven, within every limit; P1 takes the PRO S's
+// capture and nothing else.
+TEST(EnvelopesRover, PlacesBothBays) {
   std::vector<Placement> p(2);
   std::vector<std::thread> pool;
   for (int k = 0; k < 2; ++k)
@@ -630,36 +619,9 @@ TEST(Shrouds, TheEnvelopesRoverPlacesBothBays) {
   for (int k = 0; k < 2; ++k) {
     const std::string what = k == 0 ? "9-module bay" : "8-module bay";
     ExpectWithinLimits(p[k], what);
-    ASSERT_TRUE(p[k].shroud.on) << what;
-    EXPECT_GE(p[k].shroud.j.least_mm, p[k].shroud.j.limit_mm) << what << ": " << p[k].shroud.j.what;
-    EXPECT_GE(p[k].shroud.f.least_mm, p[k].shroud.f.limit_mm) << what << ": " << p[k].shroud.f.what;
-    EXPECT_GE(p[k].phase_s[0], 0.0) << what;  // at zero errors the skirts and the capture fit in the settle
-    EXPECT_LE(p[k].phase_s[0], Rover().shroud_close + Rover().snapshot_capture + 1e-9) << what;
+    EXPECT_GE(p[k].phase_s[0], 0.0) << what;  // at zero errors the capture fits in the settle
+    EXPECT_LE(p[k].phase_s[0], Rover().snapshot_capture + 1e-9) << what;
   }
-}
-
-// Task 486: the shrouds' masses on the carriage, and how far they move the
-// rover's modes from the tables the controller was given (made without them).
-TEST(Shrouds, ShroudsShiftTheModes) {
-  const BayFigures nine = NineModuleBay();
-  EXPECT_NEAR(ShroudMassOf('J', nine).mass, 38.8, 1e-9);
-  EXPECT_NEAR(ShroudMassOf('F', nine).mass, 18.8, 1e-9);
-  EXPECT_NEAR(ShroudsMass(nine).mass, Rover().shroud_joint_mass + Rover().shroud_far_mass, 1e-9);
-  EXPECT_EQ(ShroudParts(nine).size(), 28u);
-  // J's centre beyond the near cradle, F's beyond the far one (m from the masts' midpoint).
-  EXPECT_LT(ShroudMassOf('J', nine).centre.y, -HoldHalfSpan());
-  EXPECT_GT(ShroudMassOf('F', nine).centre.y, HoldHalfSpan());
-  ModelSettings ms;
-  ms.tyre_stiffness = 300e3;
-  ms.tyre_zeta = TyreZetaFor(300e3);
-  const double along_on = RoverModeHz("tyre_y", ms);
-  double along_off = 0;
-  {
-    const ShroudsOff off;
-    along_off = RoverModeHz("tyre_y", ms);
-  }
-  EXPECT_NEAR(along_off, ShaperModesFor(300e3).along_hz, 0.02);
-  EXPECT_LT(along_on, along_off - 0.1);  // 2.71 against 2.92 Hz at 300 kN/m (task 486)
 }
 
 }  // namespace cell::field_placement
