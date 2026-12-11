@@ -1,0 +1,116 @@
+layout: rover_cell_line_q_strap_m8
+base: rover_lane
+module_arms: 4
+pin_arms: 0
+arms: 10
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 351
+moves_found: 351
+bay_planned_s: 147.74
+bay_model_s: 230.72
+bays: 3
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 22.75 to 26.04 s
+bay_0_transfer_2_to_3: 43.61 to 46.90 s
+bay_0_transfer_3_to_4: 72.44 to 75.73 s
+bay_0_transfer_4_to_5: 97.51 to 100.80 s
+bay_0_transfer_5_to_6: 122.85 to 126.14 s
+bay_0_release: 144.32 to 144.32 s
+bay_0_bay_out: 144.32 to 147.74 s
+bay_1_tube_in: 126.14 to 129.56 s
+bay_1_clamp: 129.56 to 134.56 s
+bay_1_transfer_1_to_2: 148.89 to 152.18 s
+bay_1_transfer_2_to_3: 169.75 to 173.04 s
+bay_1_transfer_3_to_4: 198.71 to 202.00 s
+bay_1_transfer_4_to_5: 224.13 to 227.41 s
+bay_1_transfer_5_to_6: 249.61 to 252.90 s
+bay_1_release: 273.09 to 273.09 s
+bay_1_bay_out: 273.09 to 276.50 s
+bay_2_tube_in: 252.90 to 256.31 s
+bay_2_clamp: 256.31 to 261.31 s
+bay_2_transfer_1_to_2: 276.51 to 279.80 s
+bay_2_transfer_2_to_3: 297.38 to 300.67 s
+bay_2_transfer_3_to_4: 325.30 to 328.59 s
+bay_2_transfer_4_to_5: 351.17 to 354.46 s
+bay_2_transfer_5_to_6: 376.92 to 380.21 s
+bay_2_release: 400.79 to 400.79 s
+bay_2_bay_out: 400.79 to 404.20 s
+bay_0_stage_1: 8.42 to 22.75 s (14.33 s)
+bay_0_stage_2: 26.04 to 43.61 s (17.57 s)
+bay_0_stage_3: 46.90 to 72.44 s (25.54 s)
+bay_0_stage_4: 75.73 to 97.51 s (21.78 s)
+bay_0_stage_5: 100.80 to 122.85 s (22.05 s)
+bay_0_stage_6: 126.14 to 144.32 s (18.17 s)
+bay_1_stage_1: 134.56 to 148.89 s (14.33 s)
+bay_1_stage_2: 152.18 to 169.75 s (17.57 s)
+bay_1_stage_3: 173.04 to 198.71 s (25.66 s)
+bay_1_stage_4: 202.00 to 224.13 s (22.13 s)
+bay_1_stage_5: 227.41 to 249.61 s (22.19 s)
+bay_1_stage_6: 252.90 to 273.09 s (20.19 s)
+bay_2_stage_1: 261.31 to 276.51 s (15.20 s)
+bay_2_stage_2: 279.80 to 297.38 s (17.57 s)
+bay_2_stage_3: 300.67 to 325.30 s (24.64 s)
+bay_2_stage_4: 328.59 to 351.17 s (22.58 s)
+bay_2_stage_5: 354.46 to 376.92 s (22.46 s)
+bay_2_stage_6: 380.21 to 400.79 s (20.57 s)
+bay_0_out_bay_1_in_overlap_s: 21.59
+bay_1_out_bay_2_in_overlap_s: 23.61
+bay_0_modules: 8
+bay_0_interval_s: 126.14
+bay_1_modules: 8
+bay_1_interval_s: 126.75
+bay_2_modules: 8
+bay_2_interval_s: 127.32
+steady_s_m8: 127.03
+one_bay_s: 147.74
+cycle_s: 134.73
+interval_s: 127.70
+phase_bay_0_tube_in_planned_s: 3.42
+phase_bay_0_tube_in_model_s: 3.42
+phase_bay_0_clamp_planned_s: 5.00
+phase_bay_0_clamp_model_s: 5.00
+phase_bay_0_rails_planned_s: 84.79
+phase_bay_0_rails_model_s: 94.48
+phase_bay_0_modules_planned_s: 34.67
+phase_bay_0_modules_model_s: 96.14
+phase_bay_0_end_planned_s: 3.42
+phase_bay_0_end_model_s: 15.23
+phase_bay_0_transfer_planned_s: 16.45
+phase_bay_0_transfer_model_s: 16.45
+phase_bay_1_tube_in_planned_s: 3.42
+phase_bay_1_tube_in_model_s: 3.42
+phase_bay_1_clamp_planned_s: 5.00
+phase_bay_1_clamp_model_s: 5.00
+phase_bay_1_rails_planned_s: 86.04
+phase_bay_1_rails_model_s: 94.48
+phase_bay_1_modules_planned_s: 36.04
+phase_bay_1_modules_model_s: 96.14
+phase_bay_1_end_planned_s: 3.42
+phase_bay_1_end_model_s: 15.23
+phase_bay_1_transfer_planned_s: 16.45
+phase_bay_1_transfer_model_s: 16.45
+phase_bay_2_tube_in_planned_s: 3.42
+phase_bay_2_tube_in_model_s: 3.42
+phase_bay_2_clamp_planned_s: 5.00
+phase_bay_2_clamp_model_s: 5.00
+phase_bay_2_rails_planned_s: 86.16
+phase_bay_2_rails_model_s: 94.48
+phase_bay_2_modules_planned_s: 36.87
+phase_bay_2_modules_model_s: 96.14
+phase_bay_2_end_planned_s: 3.42
+phase_bay_2_end_model_s: 15.23
+phase_bay_2_transfer_planned_s: 16.45
+phase_bay_2_transfer_model_s: 16.45
+least_clearance_m: 0.0531
+least_arm_to_arm_m: 0.0533
+ways_least: held 0.5787 m, bay 0, transfer at 46.760 s, arm rail_arm_1 holding rail, rail_arm_1_arm_base_collision to holder_rover_body; holding nothing 0.0602 m, bay 0, transfer at 43.750 s, arm module_arm_b holding nothing, module_arm_b_tool_module_gripper_plate to bay_module_0_laminate
+least_joint_margin_deg: 10.00
+waits: 438
+wait_s: 2541.42
+planning_s: 165.4
+planning_queries: 17914650
+complete: true
+exit: 0

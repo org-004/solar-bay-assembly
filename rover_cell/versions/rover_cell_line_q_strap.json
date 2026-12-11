@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-11",
+  "commit": "this",
+  "title": "Line Q docked with the M12 strap (task 510)",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "Each rail's strap is one M12 8.8 bolt at 84 N m on an 80 x 3.0 band (was one M8 at 17.6 N m on 40 x 2.5), d14 pins with 3.0 doublers, the tab 2.5 mm; the nut arms carry an in-line QST50-90CT nutrunner (5.8 kg, 650 r/min) with an M12 socket and a reaction foot on the strap's ear; the strap step 6.0 -> 6.3 s.",
+  "why": "Task 508 found today's strap slips round the tube in a design-strength wind (hold 0.64 of the governing 712 N m); the M12 strap holds 2.06 at the governing stow and 1.51 at a failed stow, for the owner's robust product.",
+  "competed_with": "v62",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_q_strap.json",
+    "sha256": "652077f57fe8389721f505eecd6115823f948d19ac998369d23345b230329c27"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_q_strap.json",
+    "sha256": "12b285322e9355aa4ea7807739112f738fffd8d1f979af24583883ab602cb1ac"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_q_strap.json"
+}
