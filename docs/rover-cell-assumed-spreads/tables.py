@@ -113,14 +113,17 @@ def sensitivity_table(path, title, only=None):
         lines.append(f"| {s['row']} | {r['basis']} | {r['enters']} | {cell(half)} | {cell(twice)} | {cell(zero)} |")
     if not active:
         lines.append("| (none) | | | | | |")
-    lines += ["", f"{len(quiet)} rows counted at half and twice change nothing"
-              f" ({sum(1 for s in rec['sensitivity'] if s['physics'] and s['row'] in quiet)} of them rerun in physics)."]
+    if only is not None:
+        lines += ["", f"Counted again and changing nothing at this seed: {', '.join(quiet) or 'none'}."]
+    else:
+        lines += ["", f"{len(quiet)} rows counted at half and twice change nothing"
+                  f" ({sum(1 for s in rec['sensitivity'] if s['physics'] and s['row'] in quiet)} of them rerun in physics)."]
     return lines, active
 
 
 def pallet_lines(pc):
     """The rows the opened pallets' stacks read (not in --sensitivity): half and twice."""
-    base = pc.get("P:module_lean*1")
+    base = pc.get("P:module_lean*1") or pc.get("P:wind_gust*1")
     if base is None:
         return ["(pallet stacks not counted)"]
     out = [f"Pallet stacks (task 487's physics; `--sensitivity` does not rerun them): nominal {base['total']} "
