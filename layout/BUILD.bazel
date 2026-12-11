@@ -123,6 +123,7 @@ cc_library(
         "layout_read.cc",
         "layout_rover.cc",
         "layout_rover_read.cc",
+        "pallet_dock.cc",
         "torque_limits.cc",
     ],
     hdrs = [
@@ -135,12 +136,14 @@ cc_library(
         "layout_rover.h",
         "layout_rover_parts.h",
         "layout_rover_read.h",
+        "pallet_dock.h",
         "torque_limits.h",
     ],
     deps = [
         "//arm:arm_catalog",
         "//bay:bay_hardware",
         "//interfaces:rover_envelope",
+        "@eigen",
         "@nlohmann_json//:json",
     ],
 )
@@ -2061,9 +2064,11 @@ cc_test(
     ],
 )
 
+# 15 s alone; over 60 s beside check.sh's other tests once line Q docked's two cards joined (task 490).
 cc_test(
     name = "score_layout_test",
     size = "small",
+    timeout = "moderate",
     srcs = ["score_layout_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES,
     env = LAYOUT_ENV | {
@@ -2140,6 +2145,20 @@ cc_test(
 )
 
 # The whole cell's mass in transit (task 329): rover_cell/mass/rows.csv, the
+# A pallet's dock (task 490): takes as before without one; the leaned stack.
+#   bazel test --config=opt //layout:pallet_dock_test
+cc_test(
+    name = "pallet_dock_test",
+    size = "small",
+    srcs = ["pallet_dock_test.cc"],
+    data = LAYOUT_ONLY_FILES,
+    deps = [
+        ":layout",
+        "//bay:bay_hardware",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # committed cards of the lines counted whole, the gates.
 #   bazel test --config=opt //layout:cell_mass_test
 cc_test(

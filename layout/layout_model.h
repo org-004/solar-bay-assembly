@@ -214,6 +214,9 @@ struct LayoutHandles {
   std::vector<std::vector<int>> rail_geoms;           // [rail], strap included.
   std::vector<std::vector<int>> module_geoms;         // [module]
   std::vector<int> pallet_base_geoms;  // The decks of all pallets, in order.
+  // [p]: pallet p's dock (task 490, layout/pallet_dock.h): its leaned top and
+  // plate, or, stowed, its stowed boxes; empty without one.
+  std::vector<std::vector<int>> pallet_dock_geoms;
   // Indexed as the points of module_take (layout/layout.h, Pallets): module j of
   // pallet p is entry (modules of the pallets before p) + j, j in the order
   // of taking (layout/layout.h, Pallet). An entry is empty when that module has

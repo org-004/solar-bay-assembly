@@ -104,6 +104,10 @@ class Draws {
   std::vector<std::pair<std::string, double>> Terms(
       const std::string& enters, int bay, const std::map<std::string, std::string>& instances,
       int axis) const;
+  // A row's draw as Of, a corrected row's too: what a look takes out of a
+  // take is still there in the world it looks at (task 487: the opened
+  // stack's lean and the deck's tilt, in physics).
+  double Real(const std::string& id, int bay, const std::string& instance, int axis = 0) const;
   double Scale(const std::string& id) const;
   const FaultTables& tables() const { return tables_; }
 

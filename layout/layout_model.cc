@@ -54,6 +54,7 @@
 // for the KUKA's arm_base, a half turn about z for Menagerie's base).
 
 #include "layout/layout_model.h"
+#include "layout/pallet_dock.h"
 
 #include <algorithm>
 #include <cmath>
@@ -665,8 +666,11 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   {
     for (size_t pi = 0; pi < layout.pallets.size(); ++pi) {
       const Pallet& p = layout.pallets[pi];
-      if (inside_only && p.outside) continue;
       const std::string prefix = PalletPrefix(pi);
+      if (inside_only && p.dock) {  // Task 490: the dock travels stowed on its platform.
+        t += "    <body name=\"" + prefix + "_dock\">\n" + BoxGeoms(p.dock->stowed, prefix + "_dock_", "layout_item", p.dock->mass_kg) + "    </body>\n";
+      }
+      if (inside_only && p.outside) continue;
       const int left = pi == 0 ? pallet_modules : p.modules;
       const bool upright = p.stands == "on_long_edge";
       const Eigen::Vector3d deck =
@@ -680,6 +684,11 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
            Quat(Rpy({0.0, 0.0, p.yaw_deg})) + "\">\n";
       t += "      <geom name=\"" + prefix + "_base\" class=\"layout_pallet\" pos=\"0 0 " +
            Num(p.base_height / 2.0) + "\" size=\"" + V3(deck) + "\"/>\n";
+      if (p.dock) {  // Task 490: the leaned top, its plate and the stack on it (layout/pallet_dock.h).
+        const Eigen::Isometry3d dock = DeckTurn(p);
+        const Eigen::Quaterniond q(dock.linear());
+        t += "    <body name=\"" + prefix + "_top\" pos=\"" + V3(Eigen::Vector3d(dock.translation())) + "\" quat=\"" + Num(q.w()) + " " + Num(q.x()) + " " + Num(q.y()) + " " + Num(q.z()) + "\">\n" + DockGeomsXml(p, prefix, "layout_pallet");
+      }
       const bool carries = physics && static_cast<int>(pi) == carried_pallet;
       const bool pairs = physics && static_cast<int>(pi) == pair_pallet;
       const int from = carries ? std::min(p.modules - left, carried_slot)
@@ -703,8 +712,9 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
           Eigen::Vector3d& pos = carries ? carried_pos : pair_pos;
           Eigen::Quaterniond& quat = carries ? carried_quat : pair_quat;
           std::string& body = carries ? carried : pair_body;
-          pos = Eigen::Vector3d(p.pos[0], p.pos[1], p.pos[2]) + pallet * at;
-          quat = Eigen::Quaterniond(pallet * turn).normalized();
+          const Eigen::Isometry3d dock = DeckTurn(p);  // Identity without a dock (task 490).
+          pos = Eigen::Vector3d(p.pos[0], p.pos[1], p.pos[2]) + pallet * (p.dock ? Eigen::Vector3d(dock * at) : at);
+          quat = Eigen::Quaterniond(pallet * (p.dock ? Eigen::Matrix3d(dock.linear() * turn) : turn)).normalized();
           body = bay::ModuleBodyXml(free, {pos.x(), pos.y(), pos.z()});
           const size_t open = body.find('>');
           body.insert(open + 1, "\n<freejoint name=\"" + free + "_free\"/>");
@@ -727,7 +737,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
                          bay::kModuleThickness / 2.0});
         }
       }
-      t += "    </body>\n";
+      t += p.dock ? "    </body>\n    </body>\n" : "    </body>\n";
     }
     for (const Stock& s : layout.stocks) {
       if (inside_only && s.outside) continue;

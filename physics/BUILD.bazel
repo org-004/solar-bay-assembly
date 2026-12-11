@@ -132,6 +132,36 @@ cc_binary(
     ],
 )
 
+# The modules on an opened pallet as free bodies (task 487,
+# physics/pallet_stack.h): wind on the stack and the takes that empty it.
+cc_library(
+    name = "pallet_stack",
+    srcs = ["pallet_stack.cc"],
+    hdrs = ["pallet_stack.h"],
+    deps = [
+        "//bay:bay_hardware",
+        "//core:mj_handles",
+        "@eigen",
+        "@mujoco",
+    ],
+)
+
+cc_test(
+    name = "pallet_stack_test",
+    srcs = ["pallet_stack_test.cc"],
+    deps = [
+        ":pallet_stack",
+        "@googletest//:gtest_main",
+    ],
+)
+
+#   bazel run //physics:pallet_probe -- [--gust V] [--azimuth DEG] [--lean DEG] ...
+cc_binary(
+    name = "pallet_probe",
+    srcs = ["pallet_probe.cc"],
+    deps = [":pallet_stack"],
+)
+
 # The fault count (task 410, physics/fault_count.h): a layout's bays of both
 # types in physics with the world disturbed by rover_cell/faults/'s table.
 #   bazel run --config=opt //physics:count_faults -- [<name>] [--seed S] [--modules N]
@@ -159,6 +189,7 @@ cc_library(
     srcs = [
         "fault_count.cc",
         "fault_looks.cc",
+        "fault_pallet.cc",
         "fault_planned.cc",
         "fault_rails.cc",
         "fault_table.cc",
@@ -175,6 +206,7 @@ cc_library(
         "//layout:layout",
         "//layout:layout_model",
         ":physics_record",
+        ":pallet_stack",
         ":physics_run",
         ":rail_hold",
         "@nlohmann_json//:json",

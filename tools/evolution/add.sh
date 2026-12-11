@@ -1,5 +1,5 @@
 #!/bin/bash
-# add.sh NAME "TITLE" "CHANGED" "WHY" [--commit HASH|this] [--competed-with vNN|LAYOUT]
+# add.sh NAME "TITLE" "CHANGED" "WHY" [--commit HASH|this] [--competed-with vNN|LAYOUT] [--seed2 DIR]
 #
 # Registers a layout that has a committed plan (rover_cell/plans/NAME.json) as a candidate (task 452). It adds
 # files only, none that another branch's registration edits, and gives no number: the version is numbered on
@@ -13,6 +13,8 @@
 # On main the publish job then numbers it (vNN), burns the caption with that number into
 # docs/evolution/vNN.gif, and writes rover_cell/versions.json and the pages (tools/publish/README.md).
 # Making it chosen is a step of its own, after it has landed and been read: tools/evolution/promote.sh NAME.
+# --seed2 DIR (task 490): before registering, the seed-2 screen of tools/evolution/seed2.sh: both types planned
+# at seed 2, kept as DIR/seed2_NAME{,_m8}.txt (promote.sh's gate "seed 2"), the mix printed.
 # Defaults: --commit this (the job writes the hash of the commit that lands it). Refuses (exit 2) when the
 # layout has no committed plan or is already registered. Run it from anywhere; it works in the repository
 # that holds it. Bazel commands go through flock on $HOME/bazel.lock.
@@ -22,11 +24,12 @@ if [ $# -lt 4 ]; then
   exit 2
 fi
 name=$1; title=$2; changed=$3; why=$4; shift 4
-commit=this; competed=""
+commit=this; competed=""; seed2=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --commit) commit=$2; shift 2 ;;
     --competed-with) competed=$2; shift 2 ;;
+    --seed2) seed2=$2; shift 2 ;;
     --status)
       echo "add.sh: registers candidates only (task 452); a landed candidate is made chosen by tools/evolution/promote.sh $name" >&2
       exit 2 ;;
@@ -75,6 +78,11 @@ tools/video/play_gif.sh "$name" "$raw" 960x600 16 0 "$planned" 64 \
   --lookat 0,0,0.9 --distance 16 --azimuth 215 --elevation -30
 mkdir -p rover_cell/versions
 mv "$raw" "rover_cell/versions/$name.gif"
+
+if [ -n "$seed2" ]; then  # Task 490: the seed-2 plan screen promote.sh reads (tools/evolution/seed2.sh).
+  echo "add.sh: seed 2 of $name and its twin into $seed2"
+  tools/evolution/seed2.sh "$name" "$seed2" || echo "add.sh: seed 2 screen fails (registered all the same; promote.sh will refuse)" >&2
+fi
 
 echo "add.sh: 3/3 registering $name as a candidate"
 args=(add --layout "$name" --title "$title" --changed "$changed" --why "$why" --commit "$commit")

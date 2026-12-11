@@ -628,6 +628,9 @@ std::vector<int> RackGeoms(const Layout& layout, const mjModel& m,
       if (p.rack == rack && it != h.canopy_geoms.end()) add(it->second);
     }
   }
+  for (size_t p = 0; p < layout.pallets.size() && p < h.pallet_dock_geoms.size(); ++p) {  // Task 490.
+    if (layout.pallets[p].dock && layout.pallets[p].dock->rack == rack) add(h.pallet_dock_geoms[p]);
+  }
   return out;
 }
 
@@ -861,6 +864,10 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
   if (layout.canopy) {
     for (const CanopyPart& p : layout.canopy->parts) on_deck("canopy " + p.name, p.stowed, p.rack);
   }
+  for (size_t p = 0; p < layout.pallets.size(); ++p) {  // Task 490: a pallet's dock travels stowed.
+    const Pallet& pl = layout.pallets[p];
+    if (pl.dock) on_deck("pallet " + std::to_string(p) + " dock", pl.dock->stowed, pl.dock->rack);
+  }
 
   // Mass.
   TwoRackMassRows(layout, &rows);
@@ -889,6 +896,10 @@ std::vector<MassPart> TransportMassParts(const Layout& layout) {
     for (const CanopyPart& p : layout.canopy->parts) {
       parts.push_back({"canopy", "canopy " + p.name, p.mass_kg, p.rack});
     }
+  }
+  for (size_t p = 0; p < layout.pallets.size(); ++p) {  // Task 490: what the dock adds, ours.
+    const Pallet& pl = layout.pallets[p];
+    if (pl.dock) parts.push_back({"items inside", "pallet " + std::to_string(p) + " dock", pl.dock->mass_kg, pl.dock->rack});
   }
   return parts;
 }

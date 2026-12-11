@@ -280,6 +280,53 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   return j.dump(1) + "\n";
 }
 
+// The pallets' stacks (task 487): takes and their pallet faults against the
+// take's gust at 10 m and against the modules on the pallet at the take.
+std::string PalletText(const FaultCount& c) {
+  if (c.pallet.empty()) return "";
+  std::string s = Fmt("\npallets (task 487): %d pallets emptied in physics, hold %s%s\n", c.pallet_lives,
+                      c.pallet_hold.c_str(), c.pallet_only ? "; pallets only: no other kind counted" : "");
+  const double gusts[] = {0, 2, 4, 6, 8, 10, 12.0001};
+  s += "  gust at 10 m (m/s)   takes  pallet faults\n";
+  for (int g = 0; g + 1 < 7; ++g) {
+    int takes = 0, faults = 0;
+    for (const auto& r : c.pallet) {
+      if (r.gust >= gusts[g] && r.gust < gusts[g + 1]) {
+        ++takes;
+        faults += r.faults;
+      }
+    }
+    s += Fmt("  %4.0f to %-4.0f          %5d  %5d\n", gusts[g], std::min(12.0, gusts[g + 1]), takes, faults);
+  }
+  const int lefts[] = {37, 28, 19, 10, 5, 3, 1};
+  s += "  modules left         takes  pallet faults\n";
+  for (int k = 0; k + 1 < 7; ++k) {
+    int takes = 0, faults = 0;
+    for (const auto& r : c.pallet) {
+      if (r.left < lefts[k] && r.left >= lefts[k + 1]) {
+        ++takes;
+        faults += r.faults;
+      }
+    }
+    s += Fmt("  %2d to %-2d             %5d  %5d\n", lefts[k] - 1, lefts[k + 1], takes, faults);
+  }
+  double take_turn = 0.0;
+  for (const auto& r : c.pallet) take_turn = std::max(take_turn, r.take_turn_deg);
+  s += Fmt("  the next module's turn after a take's retreat, at most %.4f deg\n", take_turn);
+  if (!c.sweep.empty()) {
+    s += Fmt("\npallet sweep: each hold and gust at 10 m over the count's %d takes (per 1,000 takes; "
+             "faults by modules left 36-28 / 27-19 / 18-10 / 9-5 / 4-3 / 2-1)\n", c.sweep.front().takes);
+    s += "  hold                         gust    fallen  moved  per 1,000   by modules left            next turn deg\n";
+    for (const auto& r : c.sweep) {
+      s += Fmt("  %-28s %-7s %6d %6d %9.1f   %3d %3d %3d %3d %3d %3d   %8.4f\n", r.hold.c_str(),
+               r.gust < 0.0 ? "drawn" : Fmt("%.1f", r.gust).c_str(), r.fallen, r.moved,
+               1000.0 * (r.fallen + r.moved) / std::max(1, r.takes), r.by_left[0], r.by_left[1], r.by_left[2],
+               r.by_left[3], r.by_left[4], r.by_left[5], r.take_turn_deg);
+    }
+  }
+  return s;
+}
+
 std::string FaultText(const FaultCount& c, const FaultTables& tables) {
   const Totals t = TotalsOf(c);
   std::string s;
@@ -338,6 +385,7 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
   }
   s += "\ncauses (the largest term of each fault)\n";
   for (const auto& [cause, n] : Ranked(Causes(c))) s += Fmt("  %5d  %s\n", n, cause.c_str());
+  s += PalletText(c);
   s += LooksText(c);
   if (!c.sensitivity.empty()) {
     s += "\nmost sensitive to (one row at a time, half and twice its spread)\n";

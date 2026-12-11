@@ -274,6 +274,7 @@ std::vector<Obstacle> LayoutScene::Obstacles(
     }
   }
   add(H.pallet_base_geoms);
+  for (const auto& g : H.pallet_dock_geoms) add(g);  // Task 490.
   // pallet_module_geoms[j] is the j-th module taken.
   const int pallet_n = static_cast<int>(H.pallet_module_geoms.size());
   for (int k = std::max(0, pallet_n - b.on_pallets); k < pallet_n; ++k) {
@@ -392,6 +393,7 @@ StepScene LayoutScene::AtWorkPointOne(const WorkPoint& p, Leg leg) const {
       // one frame's pitch, and the decks they stand on.
       for (const std::vector<int>& g : H.pallet_module_geoms) Insert(&d.zone, g);
       Insert(&d.zone, H.pallet_base_geoms);
+      for (const std::vector<int>& g : H.pallet_dock_geoms) Insert(&d.zone, g);  // Task 490: top, plate.
     } else if (kind == "module_set") {
       rails_modules(p.index, p.index + 1, p.index - 1, p.index + 1);
     } else if (IsHoleKind(kind)) {
@@ -426,6 +428,8 @@ StepScene LayoutScene::AtWorkPointOne(const WorkPoint& p, Leg leg) const {
                                                       : nullptr;
     const int n = p.pallet_modules;  // On its pallet, j included.
     if (n > 1) Insert(&d.held_skip, pallet_module(NextOnPallet(layout_, p.index)));
+    // On a dock (task 490) it stands on the leaned top and the last leans on the plate.
+    if (pi < static_cast<int>(H.pallet_dock_geoms.size())) Insert(&d.held_skip, H.pallet_dock_geoms[pi]);
     if (pallet == nullptr || pallet->stands != "flat" || n == 1) {
       if (H.pallet_base_geoms.size() == layout_.pallets.size()) {
         Insert(&d.held_skip, {H.pallet_base_geoms[pi]});
@@ -625,6 +629,7 @@ std::vector<Obstacle> LayoutScene::WayObstacles(WayKind way) const {
   add(H.base_geoms);
   add(H.holder_geoms);
   add(H.pallet_base_geoms);
+  for (const auto& g : H.pallet_dock_geoms) add(g);  // Task 490.
   for (const auto& p : H.pallet_module_geoms) add(p);
   for (const auto& s : H.stock_geoms) add(s.second);
   const std::vector<std::string> carriers = WayCarriers(way);

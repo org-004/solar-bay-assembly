@@ -84,7 +84,7 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_m_m8", "rover_cell_line_n_m8", "rover_cell_line_o",
                            "rover_cell_line_o_m8", "rover_cell_line_p", "rover_cell_line_p_m8",
                            "rover_cell_line_q", "rover_cell_line_q_m8", "rover_cell_line_q_saxm",
-                           "rover_cell_line_q_saxm_m8"}) {
+                           "rover_cell_line_q_saxm_m8", "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8"}) {
     const Scorecard card = Card(name);
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
@@ -221,6 +221,33 @@ TEST(CellMass, LineQSaxmIsLineQWithItsGrippersCups) {
     EXPECT_LE(Sum(s, platform), 10700.0) << platform;
   }
   EXPECT_EQ(grippers[0]->cup_force_n, 412.0);
+}
+
+// Task 490: line Q docked is line Q with SAXM cups with three rows of its
+// pallet's dock on each platform (top, jack, plate; ours), summing to the
+// layout's dock's mass_kg on the dock's own platform.
+TEST(CellMass, LineQDockIsLineQSaxmWithItsDocks) {
+  const std::vector<CellMassRow> s = CellMassOf(Rows(), "rover_cell_line_q_saxm");
+  const std::vector<CellMassRow> d = CellMassOf(Rows(), "rover_cell_line_q_dock");
+  std::string error;
+  const std::optional<Layout> layout = LoadLayout("rover_cell/layouts/rover_cell_line_q_dock.json", &error);
+  ASSERT_TRUE(layout.has_value()) << error;
+  ASSERT_EQ(d.size(), s.size() + 6);
+  for (const char* platform : {"a", "b"}) {
+    double dock = 0.0, rows = 0.0;
+    for (const Pallet& p : layout->pallets) {
+      ASSERT_TRUE(p.dock.has_value());
+      if (p.dock->rack == platform) dock += p.dock->mass_kg;
+    }
+    for (const CellMassRow& r : d) {
+      if (r.platform != platform || r.item.find("task 490") == std::string::npos) continue;
+      EXPECT_EQ(r.basis, "ours");
+      rows += r.qty * r.unit_kg;
+    }
+    EXPECT_NEAR(rows, dock, 1e-9) << platform;
+    EXPECT_NEAR(Sum(d, platform), Sum(s, platform) + dock, 1e-9) << platform;
+    EXPECT_LE(Sum(d, platform), 10700.0) << platform;
+  }
 }
 
 TEST(CellMass, BadRowsAreRefused) {

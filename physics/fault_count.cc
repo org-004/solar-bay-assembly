@@ -870,6 +870,9 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.bays = static_cast<int>(bays.size());
   out.modules = modules;
   const Draws draws(*tables, options.seed, options.scale, options.zero, options.fixed);
+  std::vector<Fault> pallet;  // Task 487 (physics/fault_pallet.cc).
+  if (options.pallet || options.pallet_only) pallet = CountPallets(options, draws, types, bays, &out, &error);
+  if (!error.empty() || options.pallet_only) return PalletsOnly(options, *tables, types, bays, pallet, error, out);
   const std::vector<std::vector<FaultRun>> runs = RunBays(types, bays, draws, paths, options.threads);
   std::fprintf(stderr, "count_faults: %d bays' takes and rails run at %.0f s\n", out.bays, Since(t0));
   // Bay 0 of each type as planned: the grip's load without wind, for the
@@ -930,6 +933,7 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
       return out;
     }
   }
+  out.faults.insert(out.faults.end(), pallet.begin(), pallet.end());
   out.by_kind = ByKind(out.faults);
   for (size_t b = 0; b < bays.size(); ++b) {
     for (const FaultRun& run : runs[b]) {
