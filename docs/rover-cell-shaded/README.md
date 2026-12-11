@@ -55,7 +55,7 @@ arms and are not in these figures; they stay lower than the arms' held modules.
 | physics bay 0, worst torque KR 210 / KR 20 / KR 10 (9; 8) | 0.936 / 0.861 / 0.904; 0.944 | 0.937 / 0.866 / 0.904; 0.937 | 0.936 / 0.861 / 0.904; 0.944 |
 | physics clips, bay 0 of both types | 0 | 0 | 0 |
 | physics_share (9 / 8) | 0.881 / 0.855 | 0.869 / 0.857 | 0.881 / 0.854 |
-| fault count, 153 modules, by kind (`main` after task 490) | 366: `pallet_fallen` 240, `pallet_moved` 82, `grip_slip` 30, `look_retried` 14 | 337: `pallet_fallen` 240, `pallet_moved` 82, `look_retried` 15 | **337**: `pallet_fallen` 240, `pallet_moved` 82, `look_retried` 15 |
+| fault count, 153 modules, by kind (`main` after task 454) | 368: `pallet_fallen` 240, `pallet_moved` 82, `grip_slip` 30, `look_retried` 14, `tack_corner_lift` 2 | 343: `pallet_fallen` 240, `pallet_moved` 82, `look_retried` 15, `tack_corner_lift` 4, `tack_hole_moved` 2 | **343**, the same kinds |
 | most friction a take needs (wet floor 0.20) | 0.388 | 0.1769 | 0.1503 |
 
 P's seed 2 mix is task 409's (its types' cycles not kept, its twin before task 464's); P's highest arm point is measured here
@@ -69,20 +69,21 @@ seed 2); the mixed runs gain 0.30 and 0.17 s a module.
 
 `count_faults rover_cell_line_q_shaded --slots 7.1x13.5 --threads 4 --write` (seed 1, 18 bays, 153
 modules; task 471's grip model and wet share, task 428's hole scatter, task 431's looks at 1 % a try,
-task 490's opened pallet's modules counted by default; about 30 min) on `main` after task 490:
-**337 in 153, 2,202.6 per 1,000: `pallet_fallen` 240 (spoilt), `pallet_moved` 82 (line stops),
-`look_retried` 15 (recovered)**; no `grip_slip`. v61 counted again on the same tree with the same
-rows (tables sha256 `942b969f8328...`), seed and slots (`counts/rover_cell_line_q_saxm.json.gz`,
-`--out`): 337 in 153, kind by kind the same, the same record as its committed
-`rover_cell/faults/rover_cell_line_q_saxm.json` (task 490's) but for the command line. Line P on the
-same tree (`counts/rover_cell_line_p.json.gz`): 366 in 153 (`pallet_fallen` 240, `pallet_moved` 82,
-`grip_slip` 30, `look_retried` 14). Before task 490 (task 431's tree) this line and v61 both counted
-15 `look_retried` and P 44.
+task 490's opened pallet's modules, task 454's tacked stage; about 35 min) on `main` after task 454:
+**343 in 153, 2,241.8 per 1,000: `pallet_fallen` 240 (spoilt), `pallet_moved` 82 (line stops),
+`look_retried` 15 (recovered), `tack_corner_lift` 4 and `tack_hole_moved` 2 (line stops)**; no
+`grip_slip`. v61 counted again on the same tree with the same rows (tables sha256 `627df44e6f80...`),
+seed and slots (`counts/rover_cell_line_q_saxm.json.gz`, `--out`): 343 in 153, kind by kind the same
+(written here as its committed record `rover_cell/faults/rover_cell_line_q_saxm.json`; task 490's, 337, predated task 454's stage). Line P on the same tree:
+368 in 153 (`counts/rover_cell_line_p.json.gz`: `pallet_fallen` 240,
+`pallet_moved` 82, `grip_slip` 30, `look_retried` 14, `tack_corner_lift` 2; its committed record is
+task 454's 32, counted before tasks 431 and 490 reached its tree). On the trees before (task 431's, task 490's) this line and v61 counted the same as each
+other too: 15 and 15, then 337 and 337.
 
 So the shaded line's count equals v61's: the canopy carries no fault and none comes from the arms'
 new heights. Its pallets are v61's (no dock): line Q docked (task 490, v62, chosen while this ran)
-counts 15 with the same pallets on its dock. The shade-free line with that dock is a task of its own.
-With the looks' retries the mix is 16.143 s a module (v61 16.513).
+counts 15 on task 490's tree with its pallets on a dock. The shade-free line with that dock is a task
+of its own. With the looks' retries the mix is 16.143 s a module (v61 16.513).
 
 Tightest rooms in the count: module_arm_a's motor 0.9646 of its limit (v61 0.9662), module_arm_b
 0.9591 (as v61), physics clearance 53.02 mm against 50 (v61 52.24), a rail's tab across 0.8703 of
@@ -91,7 +92,7 @@ Tightest rooms in the count: module_arm_a's motor 0.9646 of its limit (v61 0.966
 ## Whether it qualifies to be chosen
 
 Every gate of a chosen version passes (`promote.py gates rover_cell_line_q_shaded`: all but `landed`,
-which passes once the publish job numbers it) and its count, 337 in 153, is no higher than v61's 337
+which passes once the publish job numbers it) and its count, 343 in 153, is no higher than v61's 343
 on the same tree: it qualifies by task 493's rule. It is registered as a candidate only (competing
 with v61); v62 (line Q docked, 15) is chosen and has the canopy, which `promote.py` now refuses.
 
