@@ -1,0 +1,521 @@
+# fault_count: faults in placing a bay as a site leaves it (task 414; field_placement/fault_count.cc)
+# command: fault_count --bays 200 --contact-dt 0.025
+# seed 1, 200 bays of each type, sites of 10 bays (a reference row), physics step 0.050 ms
+# the net axial joint force judged on its mean over 22.9 ms, 1/omega of the masts' along frame at 6.96 Hz (task 513)
+# a drive's force within 0.1 N of its 2,500 N is at it, not past (its forcerange's write; task 513)
+# from P6 on (the joint's contacts) the step is 0.0250 ms (task 501)
+# table: field_placement/faults/spreads.csv, 34 rows, fnv1a64 of its values b3eba43779647dff
+# scene: placement_sweep's default since task 464 (neck first, heading toward the placed bay, the 8 at
+# hold_3/hold_7 from its plain end), the bought sensors; a site's tyres sensed by its first bay (not counted)
+
+spreads (id, distribution, centre, low..high or points, unit, per, basis; scale if not 1):
+spread case_drive           share      2        of the row       bays of 10  row   pub
+spread case_interior        share      6        of the row       bays of 10  row   pub
+spread case_row_end         share      2        of the row       bays of 10  row   pub
+spread stop_across          uniform    0        -100..100        mm          bay   ours
+spread stop_along           uniform    0        -100..100        mm          bay   ours
+spread stop_heading         uniform    0        -1..1            deg         bay   ours
+spread stop_pitch           uniform    0        -1.1..1.1        deg         bay   ours
+spread pile_along           uniform    0        -50..50          mm          pile  pub
+spread pile_across          uniform    0        -15..15          mm          pile  pub
+spread pile_top             uniform    0        -20..20          mm          pile  pub
+spread pile_plumb_along     uniform    0        -3..3            deg         pile  pub
+spread pile_plumb_across    uniform    0        -1.5..1.5        deg         pile  pub
+spread pile_twist           uniform    0        -5..5            deg         pile  pub
+spread drive_post_along     uniform    0        -50..50          mm          pile  pub
+spread drive_post_across    uniform    0        -15..15          mm          pile  pub
+spread drive_post_top       uniform    0        -10..10          mm          pile  pub
+spread placed_roll          uniform    0        -5..5            deg         bay   pub
+spread latch_hole_d         uniform    14.315   13.868..14.757   mm          bay   der
+spread latch_hole_around    uniform    0        -0.135..0.135    mm          bay   ours
+spread latch_hole_along     uniform    0        -0.5..0.5        mm          bay   ours
+spread latch_pin_around     uniform    0        -0.235..0.235    mm          bay   ours
+spread latch_pin_along      uniform    0        -0.6..0.6        mm          bay   ours
+spread grade                uniform    0        -15..15          %           bay   ours
+spread cross                uniform    0        0..5             %           bay   ours
+spread undulation           exceedance 0        points           deg         bay   pub
+spread pile_height          uniform    1.47     1.21..1.47       m           bay   ours
+spread tyre_k               uniform    215      195..235         kN/m        site  der
+spread ground_ci            uniform    0        0.5..3           MPa         site  ours
+spread sensor_neck          noise      0.05     sigma            mm          frame ours
+spread sensor_angle         noise      0.05     sigma            deg         frame ours
+spread sensor_saddle        noise      0.5      sigma            mm          frame ours
+spread sensor_pin           noise      0.05     sigma            mm          frame ours
+spread sensor_coarse        noise      0.17     sigma            mm          frame der
+spread sensor_coarse_angle  noise      0.05     sigma            deg         frame ours
+
+bays (site, bay of the row, type, case, ok or fault, placed s, net axial N, the tightest limit and % used,
+the gate failed, the fault kinds):
+bay 0 0 9 drive_north ok 11.3215 456.9 Z_near 80.5 - -
+bay 0 0 8 drive_north ok 12.4115 306.9 Z_far 88.1 - -
+bay 0 1 9 drive_south fault 12.2500 803.0 Z_near 80.1 inserted not_inserted:inserted
+bay 0 1 8 drive_south ok 12.3090 490.2 Z_far 87.8 - -
+bay 0 2 9 interior_north ok 11.8325 712.5 Z_far 81.7 - -
+bay 0 2 8 interior_north ok 11.4385 722.1 Z_far 89.5 - -
+bay 0 3 9 interior_north ok 13.8335 739.1 travel 90.9 - -
+bay 0 3 8 interior_north ok 13.1975 629.7 travel 90.9 - -
+bay 0 4 9 interior_north ok 14.4450 630.6 Z_far 81.3 - -
+bay 0 4 8 interior_north ok 13.3805 663.6 Z_far 90.8 - -
+bay 0 5 9 interior_south ok 13.0090 635.8 Z_far 81.9 - -
+bay 0 5 8 interior_south ok 11.8750 563.3 Z_far 90.8 - -
+bay 0 6 9 interior_south ok 13.4840 685.3 Z_far 84.3 - -
+bay 0 6 8 interior_south ok 12.9995 700.5 Z_far 90.7 - -
+bay 0 7 9 interior_south ok 12.3850 938.2 travel 85.3 - -
+bay 0 7 8 interior_south ok 12.1890 864.0 Z_far 87.8 - -
+bay 0 8 9 row_end_north ok 13.3400 699.1 Z_far 82.5 - -
+bay 0 8 8 row_end_north ok 12.0180 733.4 Z_far 91.0 - -
+bay 0 9 9 row_end_south ok 13.3645 822.9 Z_far 81.4 - -
+bay 0 9 8 row_end_south ok 12.6335 539.3 Z_far 88.8 - -
+bay 1 0 9 drive_north ok 14.2075 433.0 Z_near 81.3 - -
+bay 1 0 8 drive_north ok 12.9150 406.6 Z_far 88.5 - -
+bay 1 1 9 drive_south ok 15.8780 413.5 Z_near 87.0 - -
+bay 1 1 8 drive_south ok 14.1405 490.7 Z_far 87.3 - -
+bay 1 2 9 interior_north ok 13.7290 784.4 Z_far 82.6 - -
+bay 1 2 8 interior_north ok 13.2690 823.2 Z_far 91.4 - -
+bay 1 3 9 interior_north ok 12.3745 786.3 Z_far 81.9 - -
+bay 1 3 8 interior_north ok 11.9080 787.3 Z_far 90.8 - -
+bay 1 4 9 interior_north ok 13.3005 908.6 Z_near 81.3 - -
+bay 1 4 8 interior_north ok 11.6580 904.3 Z_far 92.5 - -
+bay 1 5 9 interior_south ok 13.5860 678.0 Z_far 81.9 - -
+bay 1 5 8 interior_south ok 12.9110 633.9 Z_far 91.4 - -
+bay 1 6 9 interior_south ok 13.5635 797.1 travel 88.7 - -
+bay 1 6 8 interior_south ok 12.2695 634.2 Z_far 90.2 - -
+bay 1 7 9 interior_south ok 13.1710 648.8 Z_far 82.0 - -
+bay 1 7 8 interior_south ok 12.5530 689.1 Z_far 91.8 - -
+bay 1 8 9 row_end_north fault 11.7415 1056.6 Z_near 82.3 inserted not_inserted:inserted
+bay 1 8 8 row_end_north ok 12.8990 765.8 Z_far 90.7 - -
+bay 1 9 9 row_end_south ok 13.4410 636.9 Z_far 82.5 - -
+bay 1 9 8 row_end_south ok 12.9595 649.1 Z_far 91.4 - -
+bay 2 0 9 drive_north ok 14.2305 605.4 Z_near 84.0 - -
+bay 2 0 8 drive_north fault 11.3420 427.5 Z_far 87.9 inserted not_inserted:inserted
+bay 2 1 9 drive_south fault 12.2010 854.0 Z_near 82.3 inserted not_inserted:inserted
+bay 2 1 8 drive_south ok 11.1395 477.3 Z_far 89.1 - -
+bay 2 2 9 interior_north ok 13.6015 686.2 Z_far 86.2 - -
+bay 2 2 8 interior_north ok 12.9920 687.9 Z_far 90.5 - -
+bay 2 3 9 interior_north ok 13.3590 662.4 stroke_near 80.3 - -
+bay 2 3 8 interior_north ok 12.7280 602.2 Z_far 89.8 - -
+bay 2 4 9 interior_north ok 12.9940 908.1 stroke_near 84.2 - -
+bay 2 4 8 interior_north ok 12.5790 906.2 Z_far 93.0 - -
+bay 2 5 9 interior_south ok 14.6665 576.0 Z_far 80.6 - -
+bay 2 5 8 interior_south ok 13.8900 522.1 Z_far 89.0 - -
+bay 2 6 9 interior_south ok 14.0155 698.9 travel 87.4 - -
+bay 2 6 8 interior_south ok 13.3635 582.7 travel 87.1 - -
+bay 2 7 9 interior_south ok 13.0160 685.1 Z_near 80.7 - -
+bay 2 7 8 interior_south ok 11.4305 659.2 Z_far 90.9 - -
+bay 2 8 9 row_end_north ok 13.1950 766.9 Z_far 81.0 - -
+bay 2 8 8 row_end_north ok 11.5350 702.7 Z_far 89.9 - -
+bay 2 9 9 row_end_south ok 12.0600 839.9 Z_far 81.4 - -
+bay 2 9 8 row_end_south ok 11.5355 821.7 Z_far 91.5 - -
+bay 3 0 9 drive_north ok 15.6995 437.5 Z_near 85.2 - -
+bay 3 0 8 drive_north ok 12.7125 456.8 Z_far 88.0 - -
+bay 3 1 9 drive_south ok 11.6925 420.8 Z_far 83.5 - -
+bay 3 1 8 drive_south ok 11.6940 487.4 Z_far 88.0 - -
+bay 3 2 9 interior_north ok 13.3245 776.6 Z_far 81.9 - -
+bay 3 2 8 interior_north ok 11.6330 570.5 Z_far 93.4 - -
+bay 3 3 9 interior_north ok 14.0785 804.0 travel 93.4 - -
+bay 3 3 8 interior_north ok 12.5470 503.7 travel 93.2 - -
+bay 3 4 9 interior_north ok 12.6875 700.0 Z_near 81.2 - -
+bay 3 4 8 interior_north ok 12.5935 503.5 Z_far 88.7 - -
+bay 3 5 9 interior_south ok 14.4510 658.2 Z_far 83.9 - -
+bay 3 5 8 interior_south ok 13.5985 680.6 Z_far 93.8 - -
+bay 3 6 9 interior_south ok 13.6990 624.9 Z_far 80.5 - -
+bay 3 6 8 interior_south ok 12.8320 749.8 Z_far 90.2 - -
+bay 3 7 9 interior_south ok 13.7250 749.6 travel 84.7 - -
+bay 3 7 8 interior_south ok 12.0805 785.8 Z_far 90.7 - -
+bay 3 8 9 row_end_north ok 12.3040 913.4 Z_near 84.4 - -
+bay 3 8 8 row_end_north ok 12.2465 800.0 Z_far 90.7 - -
+bay 3 9 9 row_end_south ok 13.5515 765.7 Z_far 82.1 - -
+bay 3 9 8 row_end_south ok 12.9560 892.0 Z_far 92.4 - -
+bay 4 0 9 drive_north ok 12.6495 711.6 travel 82.1 - -
+bay 4 0 8 drive_north ok 12.7020 497.4 Z_far 88.7 - -
+bay 4 1 9 drive_south fault 11.9790 761.9 Z_near 82.0 inserted not_inserted:inserted
+bay 4 1 8 drive_south ok 12.3640 500.3 Z_far 89.0 - -
+bay 4 2 9 interior_north ok 13.2220 846.8 Z_far 81.9 - -
+bay 4 2 8 interior_north ok 12.9345 853.1 Z_far 92.1 - -
+bay 4 3 9 interior_north ok 15.1120 538.3 stroke_near 81.4 - -
+bay 4 3 8 interior_north ok 13.8840 588.5 Z_far 90.2 - -
+bay 4 4 9 interior_north ok 12.7305 688.0 Z_near 81.1 - -
+bay 4 4 8 interior_north ok 12.5785 409.5 Z_far 88.4 - -
+bay 4 5 9 interior_south ok 13.3900 625.4 travel 83.1 - -
+bay 4 5 8 interior_south ok 13.4355 653.2 Z_far 89.4 - -
+bay 4 6 9 interior_south ok 12.6615 778.5 Z_far 80.8 - -
+bay 4 6 8 interior_south ok 13.6845 826.4 Z_far 96.7 - -
+bay 4 7 9 interior_south ok 13.0840 901.4 Z_near 81.4 - -
+bay 4 7 8 interior_south ok 12.7210 957.7 Z_far 93.1 - -
+bay 4 8 9 row_end_north ok 13.9175 629.1 Z_far 81.2 - -
+bay 4 8 8 row_end_north ok 13.0760 738.6 Z_far 95.7 - -
+bay 4 9 9 row_end_south ok 15.5660 607.9 travel 89.4 - -
+bay 4 9 8 row_end_south ok 14.6415 477.6 Z_far 90.8 - -
+bay 5 0 9 drive_north fault 11.4145 1223.8 Z_near 81.7 inserted not_inserted:inserted
+bay 5 0 8 drive_north ok 11.8535 490.6 Z_far 89.3 - -
+bay 5 1 9 drive_south ok 15.9650 402.4 travel 89.9 - -
+bay 5 1 8 drive_south ok 12.5425 486.7 travel 90.1 - -
+bay 5 2 9 interior_north ok 13.8475 660.2 Z_far 81.2 - -
+bay 5 2 8 interior_north ok 13.4525 705.3 Z_far 89.9 - -
+bay 5 3 9 interior_north ok 14.1370 703.2 Z_far 82.3 - -
+bay 5 3 8 interior_north ok 13.6255 727.2 Z_far 91.0 - -
+bay 5 4 9 interior_north ok 13.2955 750.9 c16_placed 88.3 - -
+bay 5 4 8 interior_north ok 11.6570 727.5 Z_far 88.6 - -
+bay 5 5 9 interior_south ok 14.2730 727.0 travel 89.2 - -
+bay 5 5 8 interior_south ok 13.8405 527.9 Z_far 91.4 - -
+bay 5 6 9 interior_south ok 13.9655 646.6 Z_far 80.7 - -
+bay 5 6 8 interior_south ok 13.4385 641.3 Z_far 91.6 - -
+bay 5 7 9 interior_south ok 13.6985 588.7 Z_far 83.9 - -
+bay 5 7 8 interior_south ok 12.0145 575.3 Z_far 92.3 - -
+bay 5 8 9 row_end_north ok 13.9815 622.7 Z_far 81.8 - -
+bay 5 8 8 row_end_north ok 13.3255 691.2 Z_far 91.6 - -
+bay 5 9 9 row_end_south ok 14.2055 827.4 Z_far 81.2 - -
+bay 5 9 8 row_end_south ok 13.7100 765.0 Z_far 90.5 - -
+bay 6 0 9 drive_north ok 11.8985 476.1 Z_near 80.5 - -
+bay 6 0 8 drive_north ok 11.9105 378.3 Z_far 87.9 - -
+bay 6 1 9 drive_south ok 18.0935 287.2 Z_near 87.9 - -
+bay 6 1 8 drive_south ok 15.3855 268.1 Z_far 88.9 - -
+bay 6 2 9 interior_north ok 13.8050 834.9 stroke_near 83.7 - -
+bay 6 2 8 interior_north ok 13.2985 732.4 Z_far 91.4 - -
+bay 6 3 9 interior_north ok 14.8520 652.3 Z_far 83.3 - -
+bay 6 3 8 interior_north ok 13.8670 663.4 Z_far 92.7 - -
+bay 6 4 9 interior_north ok 12.3615 858.3 Z_far 82.8 - -
+bay 6 4 8 interior_north ok 11.9485 784.2 Z_far 90.3 - -
+bay 6 5 9 interior_south ok 14.2370 641.3 Z_far 81.0 - -
+bay 6 5 8 interior_south ok 12.0960 707.1 Z_far 90.1 - -
+bay 6 6 9 interior_south ok 12.7425 825.0 travel 82.9 - -
+bay 6 6 8 interior_south ok 12.6410 773.6 Z_far 92.4 - -
+bay 6 7 9 interior_south ok 13.8030 878.0 stroke_near 85.2 - -
+bay 6 7 8 interior_south ok 13.3190 763.4 Z_far 90.3 - -
+bay 6 8 9 row_end_north ok 12.3345 770.2 Z_far 83.2 - -
+bay 6 8 8 row_end_north ok 12.1195 710.7 Z_far 88.3 - -
+bay 6 9 9 row_end_south ok 13.6115 817.6 stroke_near 83.3 - -
+bay 6 9 8 row_end_south ok 13.1670 535.0 Z_far 90.5 - -
+bay 7 0 9 drive_north ok 16.9215 119.8 Z_near 89.2 - -
+bay 7 0 8 drive_north ok 11.8315 266.8 Z_far 87.9 - -
+bay 7 1 9 drive_south ok 14.6320 549.5 Z_near 81.4 - -
+bay 7 1 8 drive_south ok 12.0570 482.3 Z_far 88.2 - -
+bay 7 2 9 interior_north ok 13.3990 688.6 Z_near 82.7 - -
+bay 7 2 8 interior_north ok 11.6425 573.4 Z_far 91.7 - -
+bay 7 3 9 interior_north ok 13.3250 825.2 Z_far 81.4 - -
+bay 7 3 8 interior_north ok 12.7470 750.2 Z_far 91.2 - -
+bay 7 4 9 interior_north ok 13.5670 584.4 Z_far 81.5 - -
+bay 7 4 8 interior_north ok 12.8615 645.8 Z_far 89.7 - -
+bay 7 5 9 interior_south fault 11.9255 1565.9 axial 104.4 inserted not_inserted:inserted,force_limit:axial
+bay 7 5 8 interior_south ok 11.6725 696.7 Z_far 90.1 - -
+bay 7 6 9 interior_south ok 13.4685 886.9 Z_far 81.1 - -
+bay 7 6 8 interior_south ok 11.8205 815.2 Z_far 91.4 - -
+bay 7 7 9 interior_south ok 12.2665 809.0 Z_far 83.2 - -
+bay 7 7 8 interior_south ok 12.8110 779.3 Z_far 90.5 - -
+bay 7 8 9 row_end_north ok 13.0210 722.2 Z_near 81.3 - -
+bay 7 8 8 row_end_north ok 12.5080 597.2 Z_far 87.3 - -
+bay 7 9 9 row_end_south ok 12.3120 707.6 Z_near 81.7 - -
+bay 7 9 8 row_end_south ok 11.7980 573.7 Z_far 88.0 - -
+bay 8 0 9 drive_north ok 15.1445 493.5 travel 87.5 - -
+bay 8 0 8 drive_north ok 11.5115 482.1 Z_far 88.5 - -
+bay 8 1 9 drive_south ok 11.3605 492.4 Z_near 81.8 - -
+bay 8 1 8 drive_south ok 11.1335 473.0 Z_far 88.3 - -
+bay 8 2 9 interior_north ok 13.5275 752.8 travel 90.4 - -
+bay 8 2 8 interior_north ok 11.8365 710.9 Z_far 93.3 - -
+bay 8 3 9 interior_north ok 12.6570 604.9 Z_far 81.9 - -
+bay 8 3 8 interior_north ok 12.5265 504.2 Z_far 88.4 - -
+bay 8 4 9 interior_north ok 14.5545 606.2 Z_far 81.6 - -
+bay 8 4 8 interior_north ok 13.6900 570.3 Z_far 90.9 - -
+bay 8 5 9 interior_south ok 13.3355 804.5 stroke_far 85.2 - -
+bay 8 5 8 interior_south ok 11.6240 750.5 Z_far 90.0 - -
+bay 8 6 9 interior_south ok 11.8045 682.4 Z_far 82.5 - -
+bay 8 6 8 interior_south ok 11.3695 745.7 Z_far 91.1 - -
+bay 8 7 9 interior_south ok 12.0695 731.8 Z_far 81.4 - -
+bay 8 7 8 interior_south ok 12.5970 721.3 Z_far 90.4 - -
+bay 8 8 9 row_end_north ok 13.6000 761.1 Z_far 81.7 - -
+bay 8 8 8 row_end_north ok 13.0095 656.6 Z_far 91.2 - -
+bay 8 9 9 row_end_south ok 13.3905 814.3 Z_far 81.6 - -
+bay 8 9 8 row_end_south ok 12.7745 712.3 Z_far 90.6 - -
+bay 9 0 9 drive_north fault 11.9670 1622.4 axial 108.2 inserted not_inserted:inserted,force_limit:axial
+bay 9 0 8 drive_north ok 10.9440 494.2 Z_far 88.7 - -
+bay 9 1 9 drive_south fault 13.1820 1393.3 axial 92.9 inserted not_inserted:inserted
+bay 9 1 8 drive_south ok 12.9730 467.9 Z_far 87.7 - -
+bay 9 2 9 interior_north ok 12.9200 734.4 Z_near 91.1 - -
+bay 9 2 8 interior_north ok 12.2335 638.3 Z_far 92.1 - -
+bay 9 3 9 interior_north ok 13.9190 710.4 Z_near 91.4 - -
+bay 9 3 8 interior_north ok 13.1735 694.6 Z_far 92.2 - -
+bay 9 4 9 interior_north ok 12.8190 901.0 Z_near 89.5 - -
+bay 9 4 8 interior_north ok 11.2205 819.1 Z_far 92.2 - -
+bay 9 5 9 interior_south ok 13.9405 798.2 Z_near 91.8 - -
+bay 9 5 8 interior_south ok 12.0410 669.9 Z_far 92.1 - -
+bay 9 6 9 interior_south ok 12.0320 879.2 Z_near 89.9 - -
+bay 9 6 8 interior_south ok 11.3410 738.7 Z_far 90.0 - -
+bay 9 7 9 interior_south ok 13.0650 883.0 Z_near 93.3 - -
+bay 9 7 8 interior_south ok 12.3890 796.5 Z_far 92.4 - -
+bay 9 8 9 row_end_north ok 12.4575 798.0 Z_near 92.6 - -
+bay 9 8 8 row_end_north ok 11.7550 840.5 Z_far 90.9 - -
+bay 9 9 9 row_end_south ok 11.5445 891.4 Z_near 92.0 - -
+bay 9 9 8 row_end_south ok 11.9635 876.1 Z_far 91.8 - -
+bay 10 0 9 drive_north fault 11.8175 989.5 Z_near 86.7 inserted not_inserted:inserted
+bay 10 0 8 drive_north fault 12.0505 878.0 Z_far 98.9 inserted not_inserted:inserted
+bay 10 1 9 drive_south fault 11.7285 1723.8 axial 114.9 inserted not_inserted:inserted,force_limit:axial
+bay 10 1 8 drive_south fault 11.1825 960.0 Z_far 100.5 inserted not_inserted:inserted,force_limit:Z_far
+bay 10 2 9 interior_north fault 13.1470 1347.4 axial 89.8 inserted not_inserted:inserted
+bay 10 2 8 interior_north fault 12.0685 1032.2 Z_far 94.4 inserted not_inserted:inserted
+bay 10 3 9 interior_north fault 12.7215 1297.9 Z_far 92.0 inserted not_inserted:inserted
+bay 10 3 8 interior_north ok 12.3165 707.5 Z_far 95.4 - -
+bay 10 4 9 interior_north fault 13.6140 1900.0 axial 126.7 inserted not_inserted:inserted,force_limit:axial
+bay 10 4 8 interior_north ok 12.1875 774.7 Z_far 91.3 - -
+bay 10 5 9 interior_south fault 14.0155 1666.6 axial 111.1 inserted not_inserted:inserted,force_limit:axial
+bay 10 5 8 interior_south ok 13.1155 872.1 Z_far 90.3 - -
+bay 10 6 9 interior_south fault 13.2105 1157.7 Z_far 82.8 inserted not_inserted:inserted
+bay 10 6 8 interior_south ok 12.8715 803.1 Z_far 91.0 - -
+bay 10 7 9 interior_south fault 14.1730 1160.7 Z_near 91.5 inserted not_inserted:inserted
+bay 10 7 8 interior_south ok 12.7635 618.9 Z_far 98.1 - -
+bay 10 8 9 row_end_north fault 14.5715 1490.4 axial 99.4 inserted not_inserted:inserted
+bay 10 8 8 row_end_north fault 11.8665 1076.2 Z_far 89.1 inserted not_inserted:inserted
+bay 10 9 9 row_end_south fault 11.2025 1816.1 axial 121.1 inserted not_inserted:inserted,force_limit:axial
+bay 10 9 8 row_end_south ok 10.7350 777.8 Z_far 95.1 - -
+bay 11 0 9 drive_north fault 12.8455 446.8 Z_near 81.1 inserted not_inserted:inserted
+bay 11 0 8 drive_north ok 12.5000 500.0 Z_far 88.3 - -
+bay 11 1 9 drive_south fault 12.6870 625.4 stroke_near 82.6 latch:_not_engaged not_fastened:latch:_not_engaged
+bay 11 1 8 drive_south ok 11.5325 388.5 Z_far 87.6 - -
+bay 11 2 9 interior_north ok 13.4670 677.0 Z_far 82.0 - -
+bay 11 2 8 interior_north ok 12.8320 688.8 Z_far 91.2 - -
+bay 11 3 9 interior_north ok 13.5755 770.0 travel 84.1 - -
+bay 11 3 8 interior_north ok 12.2625 745.1 Z_far 90.3 - -
+bay 11 4 9 interior_north ok 12.2730 738.4 Z_far 81.4 - -
+bay 11 4 8 interior_north ok 11.9985 683.4 Z_far 89.2 - -
+bay 11 5 9 interior_south ok 13.7135 919.8 stroke_near 85.7 - -
+bay 11 5 8 interior_south ok 12.0225 950.2 Z_far 91.3 - -
+bay 11 6 9 interior_south ok 13.7985 764.0 travel 90.2 - -
+bay 11 6 8 interior_south ok 13.1605 778.8 travel 90.2 - -
+bay 11 7 9 interior_south ok 12.0275 713.2 Z_far 81.7 - -
+bay 11 7 8 interior_south ok 11.4680 688.0 Z_far 91.0 - -
+bay 11 8 9 row_end_north ok 12.3405 783.2 Z_far 82.3 - -
+bay 11 8 8 row_end_north ok 11.8085 655.1 Z_far 91.8 - -
+bay 11 9 9 row_end_south ok 12.1400 719.3 Z_near 80.4 - -
+bay 11 9 8 row_end_south ok 11.6615 714.6 Z_far 90.2 - -
+bay 12 0 9 drive_north ok 11.4285 412.9 stroke_near 84.8 - -
+bay 12 0 8 drive_north ok 11.2470 427.5 Z_far 86.8 - -
+bay 12 1 9 drive_south fault 11.0295 1017.2 Z_near 83.5 inserted not_inserted:inserted
+bay 12 1 8 drive_south ok 11.3480 475.2 Z_far 87.8 - -
+bay 12 2 9 interior_north ok 11.9880 843.8 Z_far 81.7 - -
+bay 12 2 8 interior_north ok 11.4240 779.4 Z_far 87.1 - -
+bay 12 3 9 interior_north ok 14.2620 653.5 Z_far 82.2 - -
+bay 12 3 8 interior_north ok 12.5575 741.2 Z_far 90.6 - -
+bay 12 4 9 interior_north ok 13.6375 754.8 travel 88.3 - -
+bay 12 4 8 interior_north ok 12.0075 657.5 Z_far 91.0 - -
+bay 12 5 9 interior_south ok 13.5290 954.1 travel 92.1 - -
+bay 12 5 8 interior_south ok 11.7940 911.1 travel 92.0 - -
+bay 12 6 9 interior_south ok 13.6340 749.2 Z_far 81.9 - -
+bay 12 6 8 interior_south ok 12.2165 645.9 Z_far 89.3 - -
+bay 12 7 9 interior_south ok 13.5255 722.8 Z_far 81.8 - -
+bay 12 7 8 interior_south ok 11.6680 754.4 Z_far 93.4 - -
+bay 12 8 9 row_end_north ok 13.5010 823.4 stroke_near 83.7 - -
+bay 12 8 8 row_end_north ok 12.8995 691.1 Z_far 90.9 - -
+bay 12 9 9 row_end_south ok 14.4050 639.0 Z_far 81.8 - -
+bay 12 9 8 row_end_south ok 13.4640 592.9 Z_far 91.6 - -
+bay 13 0 9 drive_north fault 11.0580 955.8 Z_far 80.1 inserted not_inserted:inserted
+bay 13 0 8 drive_north ok 11.2680 237.4 Z_far 88.0 - -
+bay 13 1 9 drive_south fault 12.7095 481.3 Z_near 82.5 inserted not_inserted:inserted
+bay 13 1 8 drive_south ok 12.4465 504.8 Z_far 87.7 - -
+bay 13 2 9 interior_north ok 12.3225 751.5 Z_far 82.3 - -
+bay 13 2 8 interior_north ok 12.0105 803.2 Z_far 93.2 - -
+bay 13 3 9 interior_north ok 11.9700 724.4 Z_far 81.1 - -
+bay 13 3 8 interior_north ok 11.4275 640.3 Z_far 89.2 - -
+bay 13 4 9 interior_north ok 13.0840 676.4 Z_far 81.3 - -
+bay 13 4 8 interior_north ok 12.4955 649.2 Z_far 90.1 - -
+bay 13 5 9 interior_south ok 13.1130 685.9 Z_far 81.8 - -
+bay 13 5 8 interior_south ok 11.4100 690.4 Z_far 91.0 - -
+bay 13 6 9 interior_south ok 11.9485 745.8 Z_far 81.3 - -
+bay 13 6 8 interior_south ok 11.6565 710.7 Z_far 90.8 - -
+bay 13 7 9 interior_south ok 13.5240 754.1 travel 82.1 - -
+bay 13 7 8 interior_south ok 11.8315 773.8 Z_far 90.7 - -
+bay 13 8 9 row_end_north ok 12.0685 908.7 stroke_near 84.3 - -
+bay 13 8 8 row_end_north ok 11.4780 792.0 Z_far 89.4 - -
+bay 13 9 9 row_end_south ok 13.6880 921.8 travel 90.5 - -
+bay 13 9 8 row_end_south ok 12.9465 786.0 Z_far 91.5 - -
+bay 14 0 9 drive_north ok 15.5725 322.4 Z_near 87.8 - -
+bay 14 0 8 drive_north ok 11.6880 261.9 Z_far 87.6 - -
+bay 14 1 9 drive_south fault 15.7050 2226.7 axial 148.4 - force_limit:axial
+bay 14 1 8 drive_south ok 11.1465 489.5 Z_far 88.8 - -
+bay 14 2 9 interior_north ok 13.6935 674.6 Z_far 83.7 - -
+bay 14 2 8 interior_north ok 11.2810 677.2 Z_far 91.9 - -
+bay 14 3 9 interior_north ok 14.8310 623.4 Z_far 82.1 - -
+bay 14 3 8 interior_north ok 13.8435 569.9 Z_far 88.5 - -
+bay 14 4 9 interior_north ok 13.2180 850.3 Z_near 82.8 - -
+bay 14 4 8 interior_north ok 12.5955 839.0 Z_far 90.3 - -
+bay 14 5 9 interior_south ok 12.9690 767.3 Z_far 81.5 - -
+bay 14 5 8 interior_south ok 12.3755 781.6 Z_far 90.8 - -
+bay 14 6 9 interior_south ok 13.2950 786.5 Z_far 82.1 - -
+bay 14 6 8 interior_south ok 12.6890 751.0 Z_far 91.1 - -
+bay 14 7 9 interior_south ok 12.9895 669.1 Z_far 82.2 - -
+bay 14 7 8 interior_south ok 12.5020 636.2 Z_far 91.6 - -
+bay 14 8 9 row_end_north ok 12.1125 780.4 Z_far 82.4 - -
+bay 14 8 8 row_end_north ok 11.9070 798.6 Z_far 93.8 - -
+bay 14 9 9 row_end_south ok 13.5230 567.7 Z_near 82.3 - -
+bay 14 9 8 row_end_south ok 12.6820 197.2 Z_far 90.2 - -
+bay 15 0 9 drive_north ok 13.0245 445.4 Z_near 83.6 - -
+bay 15 0 8 drive_north ok 11.0255 463.4 Z_far 89.0 - -
+bay 15 1 9 drive_south ok 13.0105 295.5 Z_near 82.9 - -
+bay 15 1 8 drive_south ok 12.5205 441.3 Z_far 86.9 - -
+bay 15 2 9 interior_north ok 14.1365 656.9 travel 91.6 - -
+bay 15 2 8 interior_north ok 12.3475 667.7 travel 91.8 - -
+bay 15 3 9 interior_north ok 13.4960 717.5 travel 81.4 - -
+bay 15 3 8 interior_north ok 12.7770 690.4 Z_far 93.4 - -
+bay 15 4 9 interior_north ok 14.5860 637.8 Z_far 82.9 - -
+bay 15 4 8 interior_north ok 13.4830 604.5 Z_far 90.7 - -
+bay 15 5 9 interior_south ok 12.9120 490.8 Z_far 81.1 - -
+bay 15 5 8 interior_south ok 11.8090 415.2 Z_far 90.4 - -
+bay 15 6 9 interior_south ok 13.7090 650.0 travel 83.4 - -
+bay 15 6 8 interior_south ok 11.9620 692.3 Z_far 90.9 - -
+bay 15 7 9 interior_south ok 11.5815 762.1 Z_far 82.1 - -
+bay 15 7 8 interior_south ok 11.1920 807.5 Z_far 94.2 - -
+bay 15 8 9 row_end_north ok 13.4640 729.2 Z_far 81.9 - -
+bay 15 8 8 row_end_north ok 12.7400 809.1 Z_far 92.7 - -
+bay 15 9 9 row_end_south ok 13.4245 728.3 travel 83.2 - -
+bay 15 9 8 row_end_south ok 11.8585 545.7 Z_far 92.3 - -
+bay 16 0 9 drive_north fault 13.8915 898.5 Z_near 80.6 inserted not_inserted:inserted
+bay 16 0 8 drive_north ok 13.0500 422.4 Z_far 87.5 - -
+bay 16 1 9 drive_south ok 16.0500 136.3 travel 87.6 - -
+bay 16 1 8 drive_south ok 12.1275 485.9 travel 87.9 - -
+bay 16 2 9 interior_north ok 12.3650 562.9 Z_far 83.0 - -
+bay 16 2 8 interior_north ok 12.1160 576.6 Z_far 94.1 - -
+bay 16 3 9 interior_north ok 12.9185 701.9 travel 88.1 - -
+bay 16 3 8 interior_north ok 12.8900 678.3 Z_far 90.9 - -
+bay 16 4 9 interior_north ok 14.9895 608.8 Z_near 81.9 - -
+bay 16 4 8 interior_north ok 14.0570 562.0 Z_far 90.5 - -
+bay 16 5 9 interior_south ok 12.1595 716.3 Z_near 84.1 - -
+bay 16 5 8 interior_south ok 11.9170 684.6 Z_far 91.2 - -
+bay 16 6 9 interior_south ok 14.0105 718.9 Z_far 81.7 - -
+bay 16 6 8 interior_south ok 13.5150 662.9 Z_far 91.3 - -
+bay 16 7 9 interior_south ok 14.1295 657.2 travel 91.0 - -
+bay 16 7 8 interior_south ok 13.0075 427.7 travel 90.8 - -
+bay 16 8 9 row_end_north ok 13.8455 957.5 Z_far 81.7 - -
+bay 16 8 8 row_end_north ok 13.2900 786.7 Z_far 88.7 - -
+bay 16 9 9 row_end_south ok 12.6160 708.0 Z_near 80.9 - -
+bay 16 9 8 row_end_south ok 12.2535 820.0 Z_far 91.3 - -
+bay 17 0 9 drive_north fault 17.6420 558.5 Z_far 81.2 latch:_not_engaged not_fastened:latch:_not_engaged
+bay 17 0 8 drive_north ok 12.8520 439.9 Z_far 88.5 - -
+bay 17 1 9 drive_south fault 12.9235 924.3 stroke_near 84.1 inserted not_inserted:inserted
+bay 17 1 8 drive_south ok 11.9595 407.3 Z_far 88.8 - -
+bay 17 2 9 interior_north ok 12.2555 775.0 Z_near 80.4 - -
+bay 17 2 8 interior_north ok 11.7300 750.7 Z_far 90.3 - -
+bay 17 3 9 interior_north ok 13.3170 859.6 Z_near 84.0 - -
+bay 17 3 8 interior_north ok 13.0840 901.3 Z_far 88.4 - -
+bay 17 4 9 interior_north ok 13.4685 838.2 stroke_near 86.0 - -
+bay 17 4 8 interior_north ok 13.0950 585.8 Z_far 91.0 - -
+bay 17 5 9 interior_south ok 12.3745 906.7 stroke_near 82.0 - -
+bay 17 5 8 interior_south ok 12.2390 959.8 Z_far 91.0 - -
+bay 17 6 9 interior_south ok 13.2900 657.1 Z_near 81.3 - -
+bay 17 6 8 interior_south ok 12.6170 675.2 Z_far 88.2 - -
+bay 17 7 9 interior_south ok 13.8905 546.8 travel 91.6 - -
+bay 17 7 8 interior_south ok 13.3790 651.4 Z_far 91.5 - -
+bay 17 8 9 row_end_north ok 14.2040 562.2 Z_far 80.4 - -
+bay 17 8 8 row_end_north ok 13.7280 485.1 Z_far 88.3 - -
+bay 17 9 9 row_end_south ok 14.0610 905.5 travel 88.0 - -
+bay 17 9 8 row_end_south ok 13.5345 760.4 Z_far 90.3 - -
+bay 18 0 9 drive_north fault 13.4960 842.4 Z_far 81.6 inserted not_inserted:inserted
+bay 18 0 8 drive_north ok 13.7515 431.1 Z_far 89.5 - -
+bay 18 1 9 drive_south ok 13.6890 619.4 stroke_near 83.7 - -
+bay 18 1 8 drive_south ok 13.7665 701.8 Z_far 88.7 - -
+bay 18 2 9 interior_north ok 12.9550 706.9 Z_far 81.9 - -
+bay 18 2 8 interior_north ok 12.7105 553.4 Z_far 95.9 - -
+bay 18 3 9 interior_north ok 12.4370 710.8 Z_near 82.5 - -
+bay 18 3 8 interior_north ok 13.6400 724.1 Z_far 93.9 - -
+bay 18 4 9 interior_north ok 14.4415 683.6 travel 92.2 - -
+bay 18 4 8 interior_north ok 12.9040 756.0 Z_far 94.8 - -
+bay 18 5 9 interior_south ok 14.2465 745.2 Z_near 82.8 - -
+bay 18 5 8 interior_south ok 12.6925 723.5 Z_far 89.8 - -
+bay 18 6 9 interior_south ok 14.3670 542.3 Z_far 81.5 - -
+bay 18 6 8 interior_south ok 12.7520 662.5 Z_far 93.9 - -
+bay 18 7 9 interior_south ok 14.8035 513.1 travel 87.8 - -
+bay 18 7 8 interior_south ok 14.3505 327.0 Z_far 90.2 - -
+bay 18 8 9 row_end_north ok 14.3970 587.6 travel 87.4 - -
+bay 18 8 8 row_end_north ok 13.1745 544.7 Z_far 90.3 - -
+bay 18 9 9 row_end_south ok 14.3760 773.7 Z_far 81.8 - -
+bay 18 9 8 row_end_south ok 14.0175 935.5 Z_far 94.6 - -
+bay 19 0 9 drive_north ok 16.9335 447.4 Z_near 86.7 - -
+bay 19 0 8 drive_north ok 15.0295 423.5 Z_far 88.2 - -
+bay 19 1 9 drive_south ok 12.5145 685.5 stroke_near 82.4 - -
+bay 19 1 8 drive_south ok 12.5005 493.0 Z_far 87.9 - -
+bay 19 2 9 interior_north ok 14.1665 558.8 Z_near 81.5 - -
+bay 19 2 8 interior_north ok 13.9950 592.9 Z_far 90.4 - -
+bay 19 3 9 interior_north ok 14.3785 793.2 stroke_near 82.8 - -
+bay 19 3 8 interior_north ok 13.9000 810.3 Z_far 91.4 - -
+bay 19 4 9 interior_north ok 14.3780 758.7 stroke_near 82.7 - -
+bay 19 4 8 interior_north ok 14.0595 778.4 Z_far 91.4 - -
+bay 19 5 9 interior_south ok 12.9885 651.6 Z_far 81.4 - -
+bay 19 5 8 interior_south ok 12.4005 626.1 Z_far 90.7 - -
+bay 19 6 9 interior_south ok 14.2000 755.1 travel 93.4 - -
+bay 19 6 8 interior_south ok 13.9645 825.0 travel 93.4 - -
+bay 19 7 9 interior_south ok 14.0215 709.1 Z_far 81.0 - -
+bay 19 7 8 interior_south ok 12.8330 839.2 Z_far 90.2 - -
+bay 19 8 9 row_end_north ok 12.3805 629.0 Z_near 80.5 - -
+bay 19 8 8 row_end_north ok 12.0235 651.5 Z_far 88.1 - -
+bay 19 9 9 row_end_south ok 14.2930 750.1 stroke_near 84.8 - -
+bay 19 9 8 row_end_south ok 13.9200 899.6 Z_far 91.2 - -
+
+faults (site, bay, type, case | kind | phase | which gate or limit | recovered or a person):
+fault 0 1 9 drive_south | not inserted | P8 | inserted | needs a person
+fault 1 8 9 row_end_north | not inserted | P8 | inserted | needs a person
+fault 2 0 8 drive_north | not inserted | P8 | inserted | needs a person
+fault 2 1 9 drive_south | not inserted | P8 | inserted | needs a person
+fault 4 1 9 drive_south | not inserted | P8 | inserted | needs a person
+fault 5 0 9 drive_north | not inserted | P8 | inserted | needs a person
+fault 7 5 9 interior_south | not inserted | P8 | inserted | needs a person
+fault 7 5 9 interior_south | force limit | P7.2 | net axial joint force, mean over 22.9 ms (N) 1566 of 1500 | needs a person
+fault 9 0 9 drive_north | not inserted | P8 | inserted | needs a person
+fault 9 0 9 drive_north | force limit | P6.1 | net axial joint force, mean over 22.9 ms (N) 1622 of 1500 | needs a person
+fault 9 1 9 drive_south | not inserted | P8 | inserted | needs a person
+fault 10 0 9 drive_north | not inserted | P8 | inserted | needs a person
+fault 10 0 8 drive_north | not inserted | P8 | inserted | needs a person
+fault 10 1 9 drive_south | not inserted | P8 | inserted | needs a person
+fault 10 1 9 drive_south | force limit | P6.1 | net axial joint force, mean over 22.9 ms (N) 1724 of 1500 | needs a person
+fault 10 1 8 drive_south | not inserted | P8 | inserted | needs a person
+fault 10 1 8 drive_south | force limit | P2.0 | cradle Z3 force (N) 3015 of 3000 | needs a person
+fault 10 2 9 interior_north | not inserted | P8 | inserted | needs a person
+fault 10 2 8 interior_north | not inserted | P8 | inserted | needs a person
+fault 10 3 9 interior_north | not inserted | P8 | inserted | needs a person
+fault 10 4 9 interior_north | not inserted | P8 | inserted | needs a person
+fault 10 4 9 interior_north | force limit | P7.2 | net axial joint force, mean over 22.9 ms (N) 1900 of 1500 | needs a person
+fault 10 5 9 interior_south | not inserted | P8 | inserted | needs a person
+fault 10 5 9 interior_south | force limit | P7.1 | net axial joint force, mean over 22.9 ms (N) 1667 of 1500 | needs a person
+fault 10 6 9 interior_south | not inserted | P8 | inserted | needs a person
+fault 10 7 9 interior_south | not inserted | P8 | inserted | needs a person
+fault 10 8 9 row_end_north | not inserted | P8 | inserted | needs a person
+fault 10 8 8 row_end_north | not inserted | P8 | inserted | needs a person
+fault 10 9 9 row_end_south | not inserted | P8 | inserted | needs a person
+fault 10 9 9 row_end_south | force limit | P7.1 | net axial joint force, mean over 22.9 ms (N) 1816 of 1500 | needs a person
+fault 11 0 9 drive_north | not inserted | P8 | inserted | needs a person
+fault 11 1 9 drive_south | not fastened | P8 | latch: not engaged | needs a person
+fault 12 1 9 drive_south | not inserted | P8 | inserted | needs a person
+fault 13 0 9 drive_north | not inserted | P8 | inserted | needs a person
+fault 13 1 9 drive_south | not inserted | P8 | inserted | needs a person
+fault 14 1 9 drive_south | force limit | P6.1 | net axial joint force, mean over 22.9 ms (N) 2227 of 1500 | recovered: the bay placed and fastened
+fault 16 0 9 drive_north | not inserted | P8 | inserted | needs a person
+fault 17 0 9 drive_north | not fastened | P8 | latch: not engaged | needs a person
+fault 17 1 9 drive_south | not inserted | P8 | inserted | needs a person
+fault 18 0 9 drive_north | not inserted | P8 | inserted | needs a person
+
+totals (a fault: a bay not within every gate and limit; needs a person: a gate failed):
+bay 9: 28 of 200: 140.00 per 1,000; needs a person 27, recovered 1; mean 13.487 s a bay placed (173 placed)
+bay 8: 5 of 200: 25.00 per 1,000; needs a person 5, recovered 0; mean 12.550 s a bay placed (195 placed)
+mix: 33 of 400: 82.50 per 1,000; needs a person 32 (8.00 % of bays: the rover sets 92.00 %), recovered 1; mean 13.018 s a bay over the mix ((s9 + s8) / 2; gate < 15.0: pass)
+by case (bays of both types):
+  drive_north     10 of 40: 250.00 per 1,000; needs a person 10; mean 13.008 s
+  drive_south     11 of 40: 275.00 per 1,000; needs a person 10; mean 13.123 s
+  interior_north  4 of 120: 33.33 per 1,000; needs a person 4; mean 13.046 s
+  interior_south  4 of 120: 33.33 per 1,000; needs a person 4; mean 12.917 s
+  row_end_north   3 of 40: 75.00 per 1,000; needs a person 3; mean 12.811 s
+  row_end_south   1 of 40: 25.00 per 1,000; needs a person 1; mean 13.097 s
+measure faults type 9 bays 200 faulted 28 per_1000 140.0000 person 27 recovered 1 placed 173 placed_s 13.4869
+measure faults type 8 bays 200 faulted 5 per_1000 25.0000 person 5 recovered 0 placed 195 placed_s 12.5497
+measure faults mix bays 400 faulted 33 per_1000 82.5000 person 32 person_share 0.080000 recovered 1 placed_s 13.0183
+measure faults assumed rows_ours 17 rows 31 ours stop_across,stop_along,stop_heading,stop_pitch,latch_hole_around,latch_hole_along,latch_pin_around,latch_pin_along,grade,cross,pile_height,ground_ci,sensor_neck,sensor_angle,sensor_saddle,sensor_pin,sensor_coarse_angle
+measure faults zero 0 scaled 0
+left out: wind (437: Cn and gusts published, no install limit; the scene has none); mud, ruts and the ground giving under a wheel as it turns (415); damaged or out-of-round tubes (EN 10219-2's 2 % alone closes c = 1 mm, 415); sun and look misses (439: no sensor shown working at the joint by day; a miss is not a noise); the drive post's plumb and twist (its adapter's roll is a tenth of the placed roll, row_drive.h); piles' lean in the entry's C16 (their tops are placed, their shafts stand plumb); the joint's clearance (1.0 mm, the scene's; design 1.2 since turn 504); the rover leaving (its drive-off is not simulated); the site's first bay (its tyres not yet sensed); grip slip (the grips are rigid in the scene)
+
+causes ranked (bays with the fault: of 9, of 8, recovered, a person; the spreads its bays drew farthest
+out against all bays: the mean quantile of the draw's size, 0 at the centre, 1 at the bound, and the sign):
+cause not inserted (inserted)              30 (9: 25, 8: 5; recovered 0, a person 30); drew out: pile_plumb_across.b 0.58 (all 0.47, sign -0.07) pile_plumb_along.prev 0.59 (all 0.50, sign +0.20) drive_post_top.prev 0.61 (all 0.53, sign -0.27); cases: drive_north 9 drive_south 9 interior_north 4 interior_south 4 row_end_north 3 row_end_south 1; phases: P8 30
+cause force limit (axial)                   7 (9: 7, 8: 0; recovered 1, a person 6); drew out: drive_post_top.prev 0.76 (all 0.53, sign -1.00) stop_heading 0.60 (all 0.46, sign -0.14) undulation 0.66 (all 0.53, sign +0.14); cases: drive_north 1 drive_south 2 interior_north 1 interior_south 2 row_end_south 1; phases: P6.1 3 P7.1 2 P7.2 2
+cause not fastened (latch: not engaged)     2 (9: 2, 8: 0; recovered 0, a person 2); drew out: pile_plumb_along.prev 0.96 (all 0.50, sign +0.00) undulation 0.91 (all 0.53, sign +1.00) pile_along.a 0.85 (all 0.51, sign +0.00); cases: drive_north 1 drive_south 1; phases: P8 2
+cause force limit (Z_far)                   1 (9: 0, 8: 1; recovered 0, a person 1); drew out: stop_across 0.94 (all 0.48, sign +1.00) grade 0.87 (all 0.51, sign +1.00) undulation 0.87 (all 0.53, sign +1.00); cases: drive_south 1; phases: P2.0 1
+
+tightest margins among the bays within every gate and limit (% used, peak / limit, the bay; the drive's
+force left out: it is driven at its 2,500 N limit by design, 100 % in every bay):
+margin 98.1 % cradle Z3 force (N) 2943 / 3000: site 10 bay 7 type 8 interior_south
+margin 96.7 % cradle Z3 force (N) 2902 / 3000: site 4 bay 6 type 8 interior_south
+margin 95.9 % cradle Z3 force (N) 2876 / 3000: site 18 bay 2 type 8 interior_north

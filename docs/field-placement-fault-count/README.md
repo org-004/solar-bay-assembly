@@ -132,6 +132,29 @@ that interval excludes zero.
 - **On different bays**: var = var(A) + var(B).
 - 95 %: 1.96 standard errors.
 
+**The scatter, measured** (R3; `data/`: the count's cache and two counts of its first 20 sites, 200 bays of each
+type, on this tree). The control is 501's: the neck profiler's noise times 1.0001 (`--scale sensor_neck=1.0001`),
+nothing physical. The step: 0.025 ms from P6 on (`--contact-dt 0.025`), the approach at 0.05 ms.
+
+| on the first 400 bays (20 sites) | frame (the default) | raw peaks |
+|---|---|---|
+| faults per 1,000 at 0.05 ms | 90.0 (36) | 132.5 (53) |
+| noise control: rate, B - A (95 %) | 87.5, -2.5 (-19.1..+14.1) | 132.5, 0.0 (-25.6..+25.6) |
+| noise control: bays flipped | **9 (2.25 %**; 4 gained, 5 lost; 9: 4.5 %, 8: 0) | **18 (4.50 %**; 9 / 9) |
+| 0.025 ms from P6: rate, B - A (95 %) | 82.5, **-7.5 (-23.8..+8.8)** | 130.0, -2.5 (-31.4..+26.4) |
+| 0.025 ms from P6: bays flipped | 11 (2.75 %; 4 gained, 7 lost) | 27 (6.75 %; 13 / 14) |
+| SD of one count's rate from chaos alone (noise control's paired se / √2) | 6.0 | 9.2 |
+| binomial SD at 400 bays | 14.3 | 17.0 |
+| SD over sites at 400 bays (x binomial) | 30.3 (x2.11) | 30.2 (x1.78) |
+| **over the whole count, 2,000 bays: SD over sites (x binomial)** | **7.47 (x1.38)** | 8.29 (x1.22) |
+
+Read so: on fixed bays a count's rate jitters by about 6 per 1,000 at 400 bays from chaos alone (raw: 9), under a
+fifth of the binomial variance (raw: three tenths); what makes a count's interval wider than binomial is that a
+site's bays fault together (onto the drive above all), not the chaos. On the frame judging the step's halving
+flips about as many bays as the 1e-4 noise does (11 against 9), and moves the rate by less than its interval: **the
+judged rate is converged in the step** to within the count's scatter. The whole count at 0.025 ms from P6 on is
+estimated at 62.5 - 7.5 = 55.0 per 1,000, inside 62.5's interval (47.9-77.1).
+
 ## Figures
 
 **Since task 513: 62.5 faults per 1,000 bays over the mix** (125 of 2,000; 95 % 47.9-77.1 over sites): the 9
