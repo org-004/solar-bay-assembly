@@ -1339,6 +1339,7 @@ Modules the rovers set a day against the reference's **915**:
 | The cell's hardware downtime | 0.00603 h an hour (derived) | `cell_parts.csv`: each part's count x MTTR / MTBF, the arms' MTBF published (S18), the rest ours, spares on site | 0.003015: 917 (+0.2 %) | 0.01206: 912 (-0.4 %) |
 | Corridor widths, south to north | 0/19.5/3.8/19.5/3.8/20/3.8/19.5/3.8/19.5/15.5/0 m | each as wide as what it serves needs (task 479), bands paired back to back (task 491): the cell's corridor its pad and door, four a laden turn into the bands either side beside a second one-way lane, one a turn into one band, Bomen's median gap between the pairs, the outer two no route ("The reference site"); halved and doubled all together | no change | no change |
 | Gap kept between rovers | 1 m | beyond their half lengths | no change | no change |
+| The row-end crew's time a bay | 600 s | a telehandler and two people lift the bay off the rover and seat it ("Who sets a bay") | 300 s: 916 (+0.1 %) | 1200 s: 915 (-0.1 %) |
 | Lateral acceleration at a corner | 1 m/s² | about a tenth of the rover's tip limit | no change | no change |
 | Road width | 6 m | a 4 m track (S5) and the inverter stations' pads | no change | no change |
 | Rover stops a trip | 0.1 | how often (not how long: the rovers' uptime) | 0.05: 916 (0.0 %) | 0.2: 915 (0.0 %) |

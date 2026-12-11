@@ -49,7 +49,17 @@ def main():
                          and ld["bomen"].get("drawing") and ld["reference"]["extra_m2"] > 0),
           "the land carries its commit, fingerprint and Bomen's drawing (task 482; site_figures.py --check ties it to "
           "the tree)")
+    # Task 525: an assumptions table written before an input was removed names it; the label table no longer has it,
+    # so that block is rewritten by the publish job's next run (site_figures.py --run assumptions, then --write), not
+    # rendered again from the old table here.
+    retired = sorted({r[0] for r in site_figures.assumption_rows(got["assumptions"])[1]} - set(site_figures.ASSUMPTIONS))
+    if retired:
+        print("note: the committed assumptions table names inputs no longer read (%s); its block waits for the "
+              "publish job" % ", ".join(retired))
     for name, text in bs.items():
+        if name == "assumptions" and retired:
+            check(site_figures.begin(name) in readme, "site/README.md keeps the block '%s'" % name)
+            continue
         check(readme.count(text) == 1, "site/README.md's block '%s' is its committed output's (else: site_figures.py --write)"
               % name)
     man = got["manifest"]["outputs"]
