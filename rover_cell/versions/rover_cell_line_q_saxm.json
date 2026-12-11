@@ -3,7 +3,7 @@
   "commit": "this",
   "title": "Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups",
   "direction": "rover-cell",
-  "status": "chosen",
+  "status": "superseded",
   "changed": "Each module arm's gripper holds the module on 16 Schmalz SAXM 100 ED-85 bell cups (10.01.19.00009, 412 N at -0.6 bar, 4 x 4 at 0.297 x 0.112 m) in place of Q's 16 SAB 100 bellows cups (190 N), as the gripper's own data (its tool's cups, which the fault count reads); the cups' box 1.003 x 0.448 m inside the 1.2 x 0.6 m plate; a SAXM row of 16 at Schmalz's 33.8 g a platform. Nothing else of Q changes.",
   "why": "Every fault counted on Q is a suction grip slipping on wet glass: 32 in 153 modules (209 per 1,000) under task 471's grip model with Q's SAB 100 cups. With SAXM 100 cups the fault count on this tree finds 0 in 153 (fewer than 3 in 153): the most friction any take needs is 0.177 against wet glass's lowest 0.20 and dry glass's 0.5 (safety 2.83). Gates hold: mix 16.415 s a module at seed 1, 16.251 at seed 2 (Q 16.372 / 16.260: the planner's draw, not the cups), platforms 7,105.5 / 6,288.1 kg (+0.5 each), clearance 53.1 mm, torque 0.9112 of 0.93.",
   "competed_with": "rover_cell_line_q",
