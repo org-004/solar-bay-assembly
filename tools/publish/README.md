@@ -141,7 +141,7 @@ rates edit) does not compute the existing cards again** (`score_layout --all --r
   commits only the cards whose bytes changed, and the stamp, as `Publish: scores <layouts> at <short sha>`,
   rebasing onto `main` when it moved (never forced). Sunday 05:47 UTC it computes every kept card whatever
   the stamps say (a file a card reads that the stamp misses cannot hold it back longer than a week).
-- **Kept** (42 at task 509): the cards `//layout:scorecard_test` compared on every push before 509, every
+- **Kept** (44 when task 509 landed): the cards `//layout:scorecard_test` compared on every push before 509, every
   layout's but the weekly ones (`rover_cell_v1`, `WEEKLY_ONE_POSTURE_LAYOUTS`, `SCORECARD_CANDIDATE_LAYOUTS`):
   the lines and the reference v17_legs pair. **Frozen** (30): the weekly layouts' cards, superseded versions
   and candidates no reader computes from; `scorecard_weekly_test` still holds them each Sunday, and when it is
