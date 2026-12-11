@@ -148,7 +148,9 @@ text is in `counts/` (`c1_t10.txt` = class 1, 10 mm, and so on; the 10 mm counts
 `--tab 10` before the default changed; class 1 again at the new default printed the same text).
 
 Gates: no layout, plan or mass changed (the tab is 0.2 g lighter a rail, not in the mass model):
-CHOSEN_GATES.
+`score_layout -- rover_cell_line_q_dock` on this tree passes every gate: 16.482 s a module
+over the mix (< 18.0), platforms 7,229.5 / 6,412.1 kg (≤ 10,700), least clearance 0.053 m, motor
+torque 0.9112 ≤ 0.93, 0 check rows failed.
 
 ## R4: what changed
 
