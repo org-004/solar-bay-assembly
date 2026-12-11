@@ -16,7 +16,9 @@ namespace {
 constexpr double kDeg = std::numbers::pi / 180.0;
 
 TEST(RailHold, TheTabsPlayIsTask424s) {
+  EXPECT_DOUBLE_EQ(RailHoldRule().tab_mm, 10.0);  // Task 489's rail.
   RailHoldRule twelve;
+  twelve.tab_mm = 12.0;
   EXPECT_NEAR(twelve.PlayAcrossMm(), 0.928, 0.001);
   EXPECT_NEAR(twelve.PlayAlongMm(), 2.606, 0.001);
   EXPECT_NEAR(twelve.PlayRoundDeg(), 0.8576, 0.001);
@@ -35,7 +37,11 @@ TEST(RailHold, FollowTurnsTheRailAsItsHole) {
 }
 
 TEST(RailHold, LevelHoldsTheRailInsideThePlayAndTurnsItOnlyByTheExcess) {
-  const RailHoldRule rule;  // Level, 12 mm, keeps 0.34.
+  RailHoldRule rule;  // Level, keeps 0.34; the 12 mm tab (`--tab 12`).
+  rule.tab_mm = 12.0;
+  // The 10 mm tab (task 489's rail, the default) holds that hole level.
+  EXPECT_EQ(HoldRail(RailHoldRule(), 1.3, 0.0).round_rad, 0.0);
+  EXPECT_NEAR(HoldRail(RailHoldRule(), 1.7, 0.0).round_rad, (1.7 - 1.588) / 62.0, 1e-5);
   const double room = rule.PlayAcrossMm() - rule.keep_mm;
   EXPECT_EQ(HoldRail(rule, 0.0, 0.0).round_rad, 0.0);
   EXPECT_EQ(HoldRail(rule, room - 1e-9, 0.0).round_rad, 0.0);
@@ -56,7 +62,8 @@ TEST(RailHold, LevelHoldsTheRailInsideThePlayAndTurnsItOnlyByTheExcess) {
 
 // A rail released turned otherwise than the rule holds it is caught.
 TEST(RailHold, ARailReleasedOutsideItsHoldFails) {
-  const RailHoldRule rule;
+  RailHoldRule rule;
+  rule.tab_mm = 12.0;
   std::string why;
   EXPECT_TRUE(ReleasedAsHeld(rule, 0.4, 0.003, kRailHoldToleranceDeg, &why)) << why;
   EXPECT_FALSE(ReleasedAsHeld(rule, 0.4, 0.4 / 62.0 / kDeg, kRailHoldToleranceDeg, &why));

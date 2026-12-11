@@ -89,7 +89,7 @@ from standards, fastener makers and module makers, and by design.
 | Length of a section as shipped | 10,616 | 10,516 + 100. No source gives a section's length; this is the bay of nine modules under The bay | derived |
 | Mass of our section | 95.2 kg | 8.968 x 10.516 + 8.523 x 0.100 (the neck, 118 x 3.0) = 94.31 + 0.85 = 95.16; inside the maker's 67 to 105 kg | derived |
 | Feature that locates a rail | 1 hole for each rail, facing up | "Ensure that the module rail alignment holes on the torque tubes face up"; the rail's tab goes into it [S7]. The holes are drilled at the factory [S10] | published |
-| Diameter of a locating hole | 14 | Not public. A drilled round hole that takes the rail's tab (12 x 2) with the play computed under Tolerances | ours |
+| Diameter of a locating hole | 14 | Not public. A drilled round hole that takes the rail's tab (10 x 2 since task 489; 12 x 2 before) with the play computed under Tolerances | ours |
 | Locating holes on a section | 10 | One for each rail of the bay | derived |
 | Spacing of the locating holes along the tube | 1,144 | The module's width and the gap, since neighbours share a rail: 1,134 + 10 | derived |
 | Position of the first locating hole | Y = 111, on top (X = 0, Z = +62) | The first rail's centre, 160, less 49: the tab is on the rail's web nearer the plain end | ours |
@@ -182,7 +182,7 @@ loads of this document.
 | Height of the top face above the tube's axis | 124 (62 above the tube's top) | Puts the cells 62 + 30 - 2.5 = 89.5 above the tube, the published 90 | derived |
 | How it sits on the round tube | 2 arcs of radius 62.5, cut 18 deep into the webs, each about 89 long across the tube; the webs are 96 apart | A saddle that centres the rail across the tube and stops it yawing; 0.5 of play on the radius | ours |
 | Half-width of the saddle in the model | 44 | Where an arc of 62.5 resting on the tube's top meets the webs' lower edge: sqrt(62.5^2 - 44.5^2) = 43.9. The model steps the webs there | derived |
-| Locating tab | 12 wide across the tube, 2 thick, 6 long, at the middle of the web nearer the plain end | A tongue of the web's own sheet, pointing down into the tube's hole | ours |
+| Locating tab | 10 wide across the tube, 2 thick, 6 long, at the middle of the web nearer the plain end (12 wide before task 489, `docs/rover-cell-rail-tab/`) | A tongue of the web's own sheet, pointing down into the tube's hole | ours |
 | Holes for the pins | 4 slots of 7.1 x 13, long side along the tube, at X = +/-200 and 24 either side of the rail's centre line | 7.1 is a hole both lockbolt makers allow (Fastenings); the slot crosses the frame's slot, as purlins are "stamped with slots" [S28]; 24 = 10 / 2 + 19 | ours |
 | Strap | 40 wide, 2.5 thick: round the lower half of the tube and up to the webs' lower edges, where each end is rolled round a pin 8 across and 100 long that lies in notches of the two webs; its two ears, 20 across together, are closed under the tube by the bolt, 80 below the tube's axis | Sized to take the bolt's tension with a wide margin; the pins let the strap swing open to pass the tube; 80 leaves the bolt's head clear of the tube | ours |
 | Mass of rail, strap, pins and bolt | 2.35 kg | Sheet 276 developed x 2.0 x 460 less the saddle cuts: 1.96; strap 348 long (199 round the tube, 2 x 44 up to the webs, 2 x 30.5 of ear) x 40 x 2.5: 0.27; two pins: 0.08; bolt, nut and washers about 0.035; steel at 7,864 kg/m3 | derived |
@@ -399,7 +399,7 @@ equator, a tube that moves.
 | Moment from nine modules all off to one side by what their holes allow | 6.3 N m | 9 x 32.4 x 9.81 x 0.0022 m | derived |
 | Largest moment assembly can put on the tube | 73 N m | The first of the three; they do not add, since a module is put down once | derived |
 | Moment a holder must resist | 150 N m | Twice the largest, for a module that is set down with a bump | ours |
-| How far the tube may be turned before a rail's tab misses its hole | 0.86 degrees (15 mrad) | The tab's play of 0.93 mm across (Tolerances) at the tube's radius of 62 | derived |
+| How far the tube may be turned before a rail's tab misses its hole | 1.78 degrees (31 mrad); 0.86 with the 12 mm tab before task 489 | The tab's play of 1.93 mm across (Tolerances) at the tube's radius of 62 | derived |
 | How far before a module's pins miss, with the rails already on | 1.02 degrees (17.7 mrad) | The pins' play of 2.20 mm across at the rail's top, 124 from the axis | derived |
 | Angle a holder must keep | within 0.8 degrees of the holes facing up | Just inside the smaller of the two. Task 263: with rails on unclamped and modules set by a setter that sees the rails' roll, every run passes to 1.7; a blind setter passes only to 0.1 | ours |
 | Stretches a holder may grip: the plain end | Y = 0 to 100, full circle, with its 6 rivet holes | Bare until the row is joined; the holes take a pin, which fixes the angle without friction | ours |
@@ -441,19 +441,22 @@ on the tube.
 
 | Figure | Value | Source, computation or reason | Basis |
 |---|---|---|---|
-| Rail, across the tube at the tab | +/-0.93 | sqrt(7^2 - 1^2) - 6: the tab's corners meet the hole's edge | derived |
-| Rail, round the tube | +/-0.86 degrees (15 mrad) | The same motion: the saddle keeps the rail on the tube, so it can only go across by going round. 0.93 / 62 | derived |
-| Rail, along the tube | +/-2.61 | sqrt(7^2 - 6^2) - 1 | derived |
+| Rail, across the tube at the tab | +/-1.93 (12 mm tab: 0.93) | sqrt(7^2 - 1^2) - 5: the 10 mm tab's corners meet the hole's edge (task 489, `docs/rover-cell-rail-tab/`) | derived |
+| Rail, round the tube | +/-1.78 degrees (31 mrad; 12 mm tab: 0.86) | The same motion: the saddle keeps the rail on the tube, so it can only go across by going round. 1.93 / 62 | derived |
+| Rail, along the tube | +/-3.90 (12 mm tab: 2.61) | sqrt(7^2 - 5^2) - 1 | derived |
 | Rail, yaw | +/-0.83 degrees (14 mrad) at most | The tab can turn freely in its hole; the saddle's 0.5 of play, 0.71 on the flank, over the 49 from the centre to a web, taking the arc as centred on the tube. A rail resting on the tube's top has about half of this | derived |
 | Rail, round the tube, for its modules' pins to go in | +/-1.02 degrees (17.7 mrad) | 2.20 at the rail's top, 124 from the axis; the manual's rule is 1 degree | derived |
 | Rail, yaw, for its modules' pins to go in | +/-1.05 degrees (18 mrad) | 3.65 at the holes 200 from the tube's axis | derived |
 | Rail, along the tube, for its modules' pins to go in | +/-3.65 | The module's own play along the tube | derived |
 | Strap's bolt in its ears | +/-0.5 | (9.0 - 8) / 2. The bolt joins the strap's two ears and not the rail to a hole in the tube, so it goes in wherever the rail sits | derived |
 
-So a rail that is in its hole and on its saddle is close enough for its modules'
-pins: its own play (0.86 degrees, 2.61, 0.83 degrees) is inside what the pins allow
-(1.02 degrees, 3.65, 1.05 degrees). Along the tube there is little to spare: once the
-module's own 1.0 is taken, the pins allow 2.65 against the rail's 2.61.
+With the 12 mm tab a rail that is in its hole and on its saddle was close enough for its
+modules' pins: its own play (0.86 degrees, 2.61, 0.83 degrees) inside what the pins allow
+(1.02 degrees, 3.65, 1.05 degrees). The 10 mm tab (task 489) gives up that guarantee
+(1.78 degrees, 3.90): the rail station holds each rail level and at its place inside the
+play (task 428), and the fault count checks the pins against each rail as held, so the
+tab only locates; it is no longer what keeps a rail inside its pins' play. A line that let
+a rail go before its strap (task 260's unclamped rails) would need the 12 mm tab back.
 
 The figures of the first table are for holes at their nominal places; with the module's
 own tolerances 1.70 is left across the tube and 2.65 along it. In the model the two
@@ -584,10 +587,10 @@ rail's play would add to a hole's error along the tube and the capture would not
 
 | Figure | Value | Source, computation or reason | Basis |
 |---|---|---|---|
-| Rail's play along the tube | 2.606 | Tolerances | derived |
+| Rail's play along the tube | 3.899 (12 mm tab: 2.606) | Tolerances | derived |
 | Rail's yaw, and what it moves a hole along the tube | 0.825 degrees; 2.880 at the holes 200 from the tube's axis | Tolerances; the yaw in radians times 200 | derived |
-| Rail's play along the tube at a hole, in all | 5.486 | 2.606 + 2.880 | derived |
-| Largest hole error along the tube, if the gate were measured from the tube's nominal frame | 10.010, more than the capture's 7.500 | 4.524 + 5.486 | derived |
+| Rail's play along the tube at a hole, in all | 6.779 | 3.899 + 2.880 | derived |
+| Largest hole error along the tube, if the gate were measured from the tube's nominal frame | 11.303, more than the capture's 7.500 | 4.524 + 6.779 | derived |
 | What the capture assumes | the gate's offset is measured from the rails as they lie | Measured from the tube's nominal frame, the capture would be lost along the tube, so the assumption matters | ours |
 
 Which holes are located, and in what order:

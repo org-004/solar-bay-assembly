@@ -170,8 +170,13 @@ def fault_record(tree, version):
         return None
     if record.get("zero") or record.get("scale") or record.get("fixed"):
         return None
-    # Task 428: a variant of the rail station's hold or of the rail's tab.
-    if record.get("rail_hold", "level") != "level" or record.get("tab_mm", 12) != 12:
+    # Task 428: a variant of the rail station's hold or of the rail's tab. Task
+    # 489 made the 10 mm tab the rail's; a record counted before it, at the
+    # then default 12 mm (no `--tab` in its command), still stands for its line.
+    if record.get("rail_hold", "level") != "level":
+        return None
+    tab = record.get("tab_mm", 12)
+    if tab != 10 and (tab != 12 or "--tab" in record.get("command", "")):
         return None
     return record
 

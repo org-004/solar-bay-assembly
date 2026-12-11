@@ -250,10 +250,10 @@ TEST(PhysicsRecord, RailSetsBesideTheTakes) {
   const Plan plan = LoadPlan(kName);
   const std::string sha = Sha256OfFile(PlanPath(kName));
   const PhysicsRecord good = WithRails(plan, sha);
-  // The play of bay/sources.md, Tolerances.
-  EXPECT_EQ(good.rail_gate.across_mm, 0.928);
-  EXPECT_EQ(good.rail_gate.along_mm, 2.606);
-  EXPECT_EQ(good.rail_gate.round_deg, 0.8576);
+  // The play of bay/sources.md, Tolerances (the 10 mm tab since task 489).
+  EXPECT_EQ(good.rail_gate.across_mm, 1.928);
+  EXPECT_EQ(good.rail_gate.along_mm, 3.899);
+  EXPECT_EQ(good.rail_gate.round_deg, 1.7817);
   EXPECT_EQ(good.rail_gate.yaw_deg, 0.8251);
   EXPECT_TRUE(CheckPhysicsRecord(good, plan, sha).empty());
   const double take = good.takes[0].steps[0].planned_s + good.takes[0].steps[1].planned_s;
@@ -296,12 +296,12 @@ TEST(PhysicsRecord, RailSetsBesideTheTakes) {
   EXPECT_TRUE(counts([](PhysicsRailSet* s) { s->torque_ratio[1] = 0.9999; }));
   EXPECT_FALSE(counts([](PhysicsRailSet* s) { s->torque_ratio[1] = 1.0; }));
   EXPECT_FALSE(counts([](PhysicsRailSet* s) { s->torque_ratio[6] = 1.0; }));
-  EXPECT_TRUE(counts([](PhysicsRailSet* s) { s->pose.across_mm = -0.928; }));
-  EXPECT_FALSE(counts([](PhysicsRailSet* s) { s->pose.across_mm = 0.9281; }));
-  EXPECT_TRUE(counts([](PhysicsRailSet* s) { s->pose.along_mm = 2.606; }));
-  EXPECT_FALSE(counts([](PhysicsRailSet* s) { s->pose.along_mm = -2.6061; }));
-  EXPECT_TRUE(counts([](PhysicsRailSet* s) { s->pose.round_deg = -0.8576; }));
-  EXPECT_FALSE(counts([](PhysicsRailSet* s) { s->pose.round_deg = 0.8577; }));
+  EXPECT_TRUE(counts([](PhysicsRailSet* s) { s->pose.across_mm = -1.928; }));
+  EXPECT_FALSE(counts([](PhysicsRailSet* s) { s->pose.across_mm = 1.9281; }));
+  EXPECT_TRUE(counts([](PhysicsRailSet* s) { s->pose.along_mm = 3.899; }));
+  EXPECT_FALSE(counts([](PhysicsRailSet* s) { s->pose.along_mm = -3.8991; }));
+  EXPECT_TRUE(counts([](PhysicsRailSet* s) { s->pose.round_deg = -1.7817; }));
+  EXPECT_FALSE(counts([](PhysicsRailSet* s) { s->pose.round_deg = 1.7818; }));
   EXPECT_TRUE(counts([](PhysicsRailSet* s) { s->pose.yaw_deg = 0.8251; }));
   EXPECT_FALSE(counts([](PhysicsRailSet* s) { s->pose.yaw_deg = -0.8252; }));
   EXPECT_TRUE(counts([](PhysicsRailSet* s) { s->pose.height_mm = 50.0; }));  // Not gated.

@@ -109,6 +109,7 @@
 #include "physics/pallet_stack.h"
 #include "physics/physics_run.h"
 #include "physics/fault_tack.h"
+#include "bay/bay_hardware.h"
 #include "physics/rail_hold.h"
 
 namespace cell::layout {
@@ -148,7 +149,7 @@ struct FaultCountOptions {
   // The rail station's hold against its tube's hole (task 428,
   // physics/rail_hold.h): level (the default) or follow, and the tab's width.
   RailHoldPolicy rail_hold = RailHoldPolicy::kLevel;
-  double tab_mm = 12.0;
+  double tab_mm = bay::kTabWidth * 1e3;  // 10 mm since task 489; --tab 12 the variant.
   // The looks' miss rates the count is also given at (task 431), every look
   // kind at each rate, beside the record's (the table's); and the sensing
   // faults per 1,000 modules each kind's target rate is found for (R4).

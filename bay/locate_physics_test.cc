@@ -657,7 +657,7 @@ TEST_F(UnclampedRailsTest, RailAtTheEndOfItsPlay) {
                                (sign > 0 ? "+" : "-") + "0.86 deg";
       SCOPED_TRACE(name);
       const LocateRun run =
-          RunFrom(start, Sequential(), sign * bay::kRailPlayRound);
+          RunFrom(start, Sequential(), sign * kUnclampedTabPlayRound);
       Print(name.c_str(), run);
       ExpectWorks(run);
     }
