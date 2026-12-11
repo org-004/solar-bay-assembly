@@ -8,8 +8,10 @@
                                                   # site_check.py, no ffmpeg (the tree may have uncommitted changes)
     python3 tools/publish/films.py check          # exit 1 when a film is stale (the job's check after its run)
 
-site:   tools/video/site_film.sh: docs/site/{site.gif,site_close.gif,site.json} and docs/landing/{site.mp4,site.jpg}
-        with films.json's "site" entry. Its fingerprint is the site model's (site_figures.fingerprint: what
+site:   tools/video/site_film.sh: docs/site/{site.gif,site_close.gif,site.json}, the README's films only. Never the
+        landing page's (docs/landing/site.mp4, site.jpg, films.json): those change only on the owner's word (C18, task
+        495; tools/landing/README.md), so the job neither records nor stamps them, and no film here is stale because
+        of them. Its fingerprint is the site model's (site_figures.fingerprint: what
         site_inputs.read returns, the model's code, the weather tables) with the film's own code.
 benban: tools/video/site_film_second.sh with CASES=0 (benban_cases.json is site-figures'):
         docs/site-benban/{benban_night.gif,benban_night_frames.png,benban_night.json}. Its fingerprint is the
@@ -46,9 +48,8 @@ US_SITE = "site/sites/fifth_standard.json"
 # name: (the record its stamp hashes, every file it writes, the film's own code it reads, the command)
 FILMS = {
     "site": ("docs/site/site.json",
-             ["docs/site/site.gif", "docs/site/site_close.gif", "docs/site/site.json",
-              "docs/landing/site.mp4", "docs/landing/site.jpg"],
-             ("site/site_film.py", "tools/video/site_film.sh", "tools/video/landing_films.sh"),
+             ["docs/site/site.gif", "docs/site/site_close.gif", "docs/site/site.json"],
+             ("site/site_film.py", "tools/video/site_film.sh"),
              ["tools/video/site_film.sh"]),
     "benban": ("docs/site-benban/benban_night.json",
                ["docs/site-benban/benban_night.gif", "docs/site-benban/benban_night_frames.png",
@@ -63,8 +64,9 @@ FILMS = {
 }
 # The second sites' files and the window each film records (task 472).
 SECOND = {"benban": (BENBAN_SITE, "night"), "us": (US_SITE, "permit")}
-# films.json's entries the site film writes (landing_films.sh site); its other entries are the branches'.
-ENTRIES = [("docs/landing/films.json", ("films", "site"))]
+# The entries of a JSON file the films write: none. docs/landing/films.json is the owner's (C18, task 495): until then
+# the site film wrote its "site" entry and the page's film with it.
+ENTRIES = []
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 
 
@@ -145,6 +147,7 @@ def run(names):
             t0 = time.time()
             # FILMS_IN_PUBLISH: the job's earlier generators leave derived inputs (rover_cell/versions.json) uncommitted
             env = dict(os.environ, V=os.path.join(work, name), CASES="0", FILMS_IN_PUBLISH="1")
+            env.pop("OWNER_WORDS", None)   # C18: the job never records the landing page's film
             p = subprocess.run(FILMS[name][3], cwd=ROOT, env=env, stdout=subprocess.PIPE, text=True)
             sys.stderr.write(p.stdout[-3000:])
             if p.returncode != 0:

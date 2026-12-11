@@ -72,6 +72,12 @@ widen it only when the new dependency is the right one.
   by the publish job, in landing order. Making it chosen is `tools/evolution/promote.sh <layout>`,
   run by the manager or a small task after the candidate has landed and been read: it checks every
   gate of a chosen version and commits the status flip alone. A registered version never changes.
+- **The public page's look is the owner's** (C18, the owner, 2026-12-10; task 495): its figures
+  follow `main`; its films, posters, pictures, animations, layout and styling (`docs/landing/`'s
+  films, `tools/landing/`'s template, `style.css`, `drawing.py`, fonts and icons) change only on
+  the owner's word. Never record, swap or restyle them in a task or a job. An approved change is
+  recorded with the owner's words (`OWNER_WORDS=... tools/video/landing_films.sh`, or
+  `tools/landing/approved.py record`); `//tools/landing:approved_test` fails any other.
 - **Structure over prose.** A constraint becomes a test or a check first. Failing that, it
   becomes structure: a package, visibility or an API. A line in this file is the last
   resort. Do not write documents that restate the code.

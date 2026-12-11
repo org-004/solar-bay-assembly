@@ -17,8 +17,11 @@ What it reads at TREE:
                                 a module, mass in transit, process seconds) and recording; the
                                 chart of seconds a module by version
   field_placement/recording.json  the rover's placement recording and its seconds
-  docs/landing/films.json       the videos shown in place of those recordings' GIFs while each
-                                is still a recording of the same version, plan or commit
+  docs/landing/films.json       the page's four videos (cell, module, placement, site), shown
+                                whatever version, recording or figures the tree has, and what
+                                each is a recording of; one that is not of the page's figures
+                                says so (C18: they change only on the owner's word,
+                                docs/landing/approved.json)
   */landing.json                further pictures a later task adds (tools/landing/README.md)
 
 Three pictures in the joint's section are not computed from the tree: the rivet that needs no
@@ -54,8 +57,6 @@ REPO = "https://github.com/org-004/solar-bay-assembly"
 ORG = "https://github.com/org-004"
 DASHBOARD = "https://org-004.github.io/org/"
 PLACEMENT_RECORD = "field_placement/recording.json"
-SITE_FILM = "docs/site/site.gif"
-JOINT_FILM = "docs/rover-cell-line-k/module.gif"
 ICONS = ("favicon.svg", "favicon.png", "apple-touch-icon.png")   # the browser tab's sun, beside this file
 FILMS = "docs/landing/films.json"  # the page's videos and what each shows (tools/video/landing_films.sh)
 # Another maker's clip, shown as an illustration beside the project's own concept (drawing.rivet_clip):
@@ -477,17 +478,20 @@ def build(tree, out, commit_given=None):
         return name
 
     film = films(tree)
+    # C18 (the owner, 2026-12-10): the page's films change only on the owner's word
+    # (docs/landing/approved.json), so the page shows each of films.json's four whatever version is
+    # chosen, whatever recording.json names and whatever the site model's figures are; one that is
+    # not of the page's figures says what it is a recording of. Nothing here swaps a film.
+    missing = [k for k in ("cell", "module", "placement", "site") if k not in film]
+    if missing:
+        raise Error("docs/landing/films.json lacks the page's film of %s" % ", ".join(missing))
 
     def of_version(key):
-        """The film `key` and the registered version it is a recording of, when the page may show
-        it: its plan is that version's, and the version is the chosen one or the film is pinned
-        (recorded on the owner's word to be shown whichever version is chosen). Else None."""
-        f = film.get(key)
-        fv = [x for x in reg.versions if f and x["id"] == f.get("version")]
-        if not fv or fv[0]["plan"]["sha256"] != f.get("plan_sha256"):
-            return None
-        if f["version"] != v["id"] and not f.get("pinned"):
-            return None
+        """The film `key` and the registered version it is a recording of."""
+        f = film[key]
+        fv = [x for x in reg.versions if x["id"] == f.get("version")]
+        if not fv:
+            raise Error("docs/landing/films.json: the %s film is of %s, not a registered version" % (key, f.get("version")))
         return f, fv[0]
 
     def named(key, fv):
@@ -497,25 +501,28 @@ def build(tree, out, commit_given=None):
         return F.put(key, fv["id"], fv["id"], "docs/landing/films.json: the version recorded")
 
     cell = of_version("cell")
-    cell_film = (copy(cell[0]["video"]), copy(cell[0]["poster"])) if cell else (copy(v["recording"]), None)
-    cell_v = cell[1] if cell else v
+    cell_film = (copy(cell[0]["video"]), copy(cell[0]["poster"]))
+    cell_v = cell[1]
     cell_cm = cm if cell_v["id"] == v["id"] else card_measures(reg.card(cell_v))
     stands_in = "" if cell_v["id"] == v["id"] else "film_"
-    pf = film.get("placement")
-    if pf and pf.get("recorded_at") == place["recorded_at"]:
-        place_film = (copy(pf["video"]), copy(pf["poster"]))
-    else:
-        place_film = (copy(place["recording"]), None)
+    pf = film["placement"]
+    place_film = (copy(pf["video"]), copy(pf["poster"]))
+    place_of = ""
+    if pf["recorded_at"] != place["recorded_at"]:
+        place_of = (" The recording is of the simulation at commit %s: %s; with the drive in, %s. The figures above "
+                    "are those of commit %s." % (
+                        F.put("placement_film_at", pf["recorded_at"], pf["recorded_at"],
+                              "docs/landing/films.json: the commit recorded"),
+                        F.put("placement_film_s", pf["seconds_without_entry"],
+                              grouped(pf["seconds_without_entry"], 3) + " s", "docs/landing/films.json"),
+                        F.put("placement_film_with_entry_s", pf["seconds_with_entry"],
+                              grouped(pf["seconds_with_entry"], 3) + " s", "docs/landing/films.json"),
+                        F.put("placement_at", place["recorded_at"], place["recorded_at"],
+                              "field_placement/recording.json: the commit recorded")))
     joint = of_version("module")
-    if joint:
-        joint_film = (copy(joint[0]["video"]), copy(joint[0]["poster"]))
-        joint_film_words = "%s The committed plan of version %s, played back at realtime." % (
-            esc(joint[0]["caption"]), named("joint_film_version", joint[1]))
-    else:
-        joint_film = (copy(JOINT_FILM), None)
-        joint_film_words = ("An arm sets a module on its two rails and holds it while two arms below set the "
-                            "first rivets, then lets go. The committed plan of an earlier version of the cell, "
-                            "played back at realtime.")
+    joint_film = (copy(joint[0]["video"]), copy(joint[0]["poster"]))
+    joint_film_words = "%s The committed plan of version %s, played back at realtime." % (
+        esc(joint[0]["caption"]), named("joint_film_version", joint[1]))
     how = []
     cyc9 = cell_cm["cycle_s"]["value"]
     how.append(step(
@@ -538,34 +545,44 @@ def build(tree, out, commit_given=None):
         "The rover carries the bay beneath its modules along the aisle between rows, parks under its "
         "place and lowers the bay's tube onto the piles, joining it to the bay before. Simulated in "
         "physics from the hand-over to the release: %s; with the drive in under the row, replayed, %s a "
-        "bay." % (
+        "bay.%s" % (
             F.put("placement_s", place["seconds_without_entry"], grouped(place["seconds_without_entry"], 3) + " s",
                   "field_placement/recording.json"),
             F.put("placement_with_entry_s", place["seconds_with_entry"],
-                  grouped(place["seconds_with_entry"], 3) + " s", "field_placement/recording.json")),
+                  grouped(place["seconds_with_entry"], 3) + " s", "field_placement/recording.json"), place_of),
         F.tag("Simulation, physics"), place_film[0],
         "The rover setting a finished bay on its piles, in a physics simulation", "", place_film[1]))
     for d in extras(tree):
         how.append(step(esc(d["title"]), '<span class="quoted" data-src="%s">%s</span>' % (
             esc(d["file"]), esc(d["caption"])), F.tag(d.get("kind", "Simulation")), copy(d["picture"]), d["title"]))
-    # The site's film in the page's palette carries the model's figures: it is shown while they
-    # are the page's (and the version the chosen one), else the film the tree's README shows.
-    sf = film.get("site")
-    if (sf and sf.get("version") == v["id"] and sf.get("modules_per_day") == round(r["modules_per_day"], 1)
-            and sf.get("days") == round(r["days"], 1)):
-        site_film = (copy(sf["video"]), copy(sf["poster"]))
-    else:
-        site_film = (copy(SITE_FILM), None)
+    # The site's film in the page's palette carries its run's figures in its frames: when they are
+    # not the page's, the page names the run it is of and the figures burned into it.
+    sf = film["site"]
+    site_film = (copy(sf["video"]), copy(sf["poster"]))
+    site_of = ""
+    if (sf["version"] != v["id"] or sf["modules_per_day"] != round(r["modules_per_day"], 1)
+            or sf["days"] != round(r["days"], 1)):
+        site_of = (" The recording is of the run at commit %s, with version %s: %s modules a day, %s days for the "
+                   "site. The figures on this page are those of version %s." % (
+                       F.put("site_film_at", sf["recorded_at"], sf["recorded_at"],
+                             "docs/landing/films.json: the commit recorded"),
+                       F.put("site_film_version", sf["version"], sf["version"],
+                             "docs/landing/films.json: the version recorded"),
+                       F.put("site_film_modules_per_day", sf["modules_per_day"], grouped(sf["modules_per_day"], 1),
+                             "docs/landing/films.json: the figure in the film"),
+                       F.put("site_film_days", sf["days"], grouped(sf["days"], 1),
+                             "docs/landing/films.json: the figure in the film"),
+                       F.put("version", v["id"], v["id"], "site model: the cell's version")))
     how.append(step(
         "The cell moves on",
         "The cell stands on a pad in a corridor of the site and the rovers drive the bays out to their "
         "rows, %s at a time. When the rows near it are built, the cell is stowed and moved to its next "
         "station%s. Parts come to the cell on a shuttle from the laydown. "
-        "The drawing at the top of this page is this simulation, half way through." % (
+        "The drawing at the top of this page is this simulation, half way through.%s" % (
             F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
             (": %s moves on the reference site" if r["moves"] else
              "; the reference site is built from a single station, with %s moves") %
-            F.put("moves", r["moves"], "%d" % r["moves"], "site model")),
+            F.put("moves", r["moves"], "%d" % r["moves"], "site model"), site_of),
         F.tag(), site_film[0],
         "The reference site filling with bays from above, the site model's record played back",
         poster=site_film[1], whole=True))

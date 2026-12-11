@@ -40,3 +40,21 @@ py3_test(
     ],
     main = "landing_test.py",
 )
+
+# C18 (the owner, 2026-12-10; task 495): the page's films, posters, pictures, template, styling, drawings and
+# fonts are those docs/landing/approved.json records the owner approved; under a second, so in the fast tier.
+py3_test(
+    name = "approved_test",
+    size = "small",
+    srcs = ["approved.py"],
+    data = glob(["fonts/*"]) + [
+        "apple-touch-icon.png",
+        "drawing.py",
+        "favicon.png",
+        "favicon.svg",
+        "page.html",
+        "style.css",
+        "//docs/landing:films",
+    ],
+    main = "approved.py",
+)
