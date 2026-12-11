@@ -1,11 +1,11 @@
 {
   "cases": [
     {
-      "commit": "b1687c0+changes",
+      "commit": "3ab3fd2+changes",
       "days": {
-        "high": 254.3,
-        "low": 232.4,
-        "mid": 242.7
+        "high": 227.9,
+        "low": 208.3,
+        "mid": 217.5
       },
       "fleet": 10,
       "hours": {
@@ -18,9 +18,9 @@
       "label_site": "Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night.",
       "modules": 324870,
       "modules_per_day": {
-        "high": 1150.2,
-        "low": 1258.5,
-        "mid": 1205.1
+        "high": 1283.7,
+        "low": 1404.4,
+        "mid": 1344.9
       },
       "moves": 13,
       "mud": {
@@ -30,7 +30,7 @@
       },
       "mw": 201.4,
       "name": "permit",
-      "others_per_day": 133.2,
+      "others_per_day": 148.7,
       "reset": 4.08,
       "site": "Fifth Standard Solar, Fresno County, California, USA (a second case: a built US tracker farm by daylight), rebuilt with 620 W modules",
       "threshold": {
@@ -38,8 +38,8 @@
         "low": 0.307,
         "mid": 0.281
       },
-      "uptime": 0.7801,
-      "version": "v62",
+      "uptime": 0.7538,
+      "version": "v65",
       "weather": {
         "hours": 9.46,
         "label": "permit by daylight: Mon-Fri 06:00-21:00, Sat-Sun 07:00-17:00 while the sun is up, federal holidays off (U3, U5)",
@@ -55,11 +55,11 @@
       }
     },
     {
-      "commit": "b1687c0+changes",
+      "commit": "3ab3fd2+changes",
       "days": {
-        "high": 270.7,
-        "low": 244.8,
-        "mid": 256.9
+        "high": 242.5,
+        "low": 219.3,
+        "mid": 230.2
       },
       "fleet": 10,
       "hours": {
@@ -72,9 +72,9 @@
       "label_site": "Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night.",
       "modules": 324870,
       "modules_per_day": {
-        "high": 1080.7,
-        "low": 1195.0,
-        "mid": 1138.6
+        "high": 1206.3,
+        "low": 1333.7,
+        "mid": 1270.8
       },
       "moves": 13,
       "mud": {
@@ -84,7 +84,7 @@
       },
       "mw": 201.4,
       "name": "reference-hours",
-      "others_per_day": 125.9,
+      "others_per_day": 140.5,
       "reset": 4.08,
       "site": "Fifth Standard Solar, Fresno County, California, USA (a second case: a built US tracker farm by daylight), rebuilt with 620 W modules",
       "threshold": {
@@ -92,8 +92,8 @@
         "low": 0.307,
         "mid": 0.281
       },
-      "uptime": 0.7801,
-      "version": "v62",
+      "uptime": 0.7538,
+      "version": "v65",
       "weather": {
         "hours": 9.07,
         "label": "the reference's hours: 07:00-18:00 every day, federal holidays off (a comparison; Sat-Sun 17-18 is outside the permit)",
@@ -110,7 +110,7 @@
     }
   ],
   "command": "python3 site/site_case.py",
-  "commit": "b1687c0+changes",
-  "fingerprint": "71905eb120bf8f1e",
+  "commit": "3ab3fd2+changes",
+  "fingerprint": "875d4895e236f18d",
   "site_file": "site/sites/fifth_standard.json"
 }
