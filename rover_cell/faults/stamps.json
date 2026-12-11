@@ -46,7 +46,7 @@
    "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
   },
   "rover_cell_line_q_strap": {
-   "commit": "3858c13b",
+   "commit": "cdf40043",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -88,7 +88,7 @@
     "interfaces/BUILD.bazel": "4a8c3d5be254b345",
     "interfaces/rover_envelope.cc": "88206b126394dfb2",
     "interfaces/rover_envelope.h": "2c632a615d8b9fb6",
-    "interfaces/rover_envelope.json": "1945f1755bcadbdc",
+    "interfaces/rover_envelope.json": "fc8722b62ee1927e",
     "interfaces/rover_envelope_105_portal.json": "a329c68a35bc47d8",
     "layout/BUILD.bazel": "2db33f05a9e384c1",
     "layout/gate_rules.json": "aece43ba6af2266d",
