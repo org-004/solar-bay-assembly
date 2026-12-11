@@ -324,6 +324,7 @@ struct PhysicsRun::Impl {
     const std::vector<Closest> physics = distances->Measure(w, measure.get(), adjust);
     f->clearance_m = least(physics, &pair);
     f->clearance_pair = pair;
+    SeatFigures(physics, name, relief, std::max(kTouchM, options.touch_m), f);  // Task 476.
     f->clearance_t = t;
   }
 

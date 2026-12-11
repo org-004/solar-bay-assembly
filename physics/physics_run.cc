@@ -224,6 +224,19 @@ void PhysicsRun::Impl::TurnHeldRail() {
   run_internal::WeldWhereItIs(m, d, rail_body, tool_body, work_site, rail_weld);
 }
 
+void SeatFigures(const std::vector<Closest>& all, const std::string& arm, double relief, double touch_m,
+                 PhysicsFigures* f) {
+  for (const Closest& c : all) {
+    if (!c.seat || (c.arm != arm && c.other_arm != arm)) continue;
+    if (c.by_design && c.distance > -touch_m) continue;
+    const double d = c.zone || c.by_design ? c.distance : c.distance - relief;
+    if (d < f->seat_clearance_m) {
+      f->seat_clearance_m = d;
+      f->seat_pair = c.a + " to " + c.b + (c.zone ? " (in a working zone)" : "");
+    }
+  }
+}
+
 namespace run_internal {
 
 void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
@@ -238,6 +251,10 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
     into->clearance_t = f.clearance_t;
   }
   into->plan_clearance_m = std::min(into->plan_clearance_m, f.plan_clearance_m);
+  if (f.seat_clearance_m < into->seat_clearance_m) {
+    into->seat_clearance_m = f.seat_clearance_m;
+    into->seat_pair = f.seat_pair;
+  }
   for (int j = 0; j < 7; ++j) {
     into->torque_ratio[j] = std::max(into->torque_ratio[j], f.torque_ratio[j]);
   }
@@ -867,6 +884,10 @@ PhysicsStep PhysicsRun::Impl::RecordStep(const PhysicsFigures& f) const {
   s.least_clearance_pair = f.clearance_pair;
   s.least_clearance_t = round(f.clearance_t, 1e-6);
   s.plan_least_clearance_m = round(f.plan_clearance_m, 1e-6);
+  if (f.seat_clearance_m < kSceneFar) {  // Task 476.
+    s.seat_clearance_m = round(f.seat_clearance_m, 1e-6);
+    s.seat_clearance_pair = f.seat_pair;
+  }
   std::array<double, 7> torque{};
   for (int j = 0; j < 7; ++j) torque[j] = round(f.torque_ratio[j], 1e-4);
   s.torque_ratio = torque;

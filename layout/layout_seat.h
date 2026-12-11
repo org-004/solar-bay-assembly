@@ -42,15 +42,9 @@
 #include "layout/layout_check.h"
 #include "layout/layout_plan_data.h"
 #include "layout/layout_scene.h"
+#include "layout/layout_seat_pairs.h"  // SeatFastening, FastensPartOf, SeatObstacles.
 
 namespace cell::layout {
-
-// Whether a step of `kind` fastens at the seat in this layout: a strap_bolt
-// or a rivet under line.fasten_at_seat.
-bool SeatFastening(const Layout& layout, const std::string& kind);
-// Whether `fastening` (a strap_bolt or a rivet) fastens the part that `set`
-// (a rail_set or a module_set) sets. Steps of one bay.
-bool FastensPartOf(const BayStep& fastening, const BayStep& set);
 
 // R21: the wait segs[g] stands at the work pose between the approach and the
 // work of one step.
@@ -74,12 +68,6 @@ SeatArm SeatArmOf(const std::vector<Segment>& segs, int g, bool standing,
 // down (on its set's approach leg or at its work, holding it), 2 when b is
 // a's, 0 otherwise and without the field.
 int SeatPair(const Layout& layout, const SeatArm& a, const SeatArm& b);
-// Arm `other`'s moving set as the obstacles of the other arm of such a pair,
-// with the pairs' marks (layout/layout_scene.h, Obstacle). `other_sets`: it
-// is the arm that sets the part, and the fastener's set moves against these;
-// else it is the fastener, and the setter's set does.
-std::vector<Obstacle> SeatObstacles(const LayoutScene& scene, int other, const std::string& tool,
-                                    const std::string& held, bool other_sets);
 
 }  // namespace cell::layout
 

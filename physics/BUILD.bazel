@@ -225,6 +225,7 @@ cc_library(
         "fault_pallet.cc",
         "fault_planned.cc",
         "fault_rails.cc",
+        "fault_step.cc",
         "fault_table.cc",
         "fault_tack.cc",
         "fault_text.cc",
@@ -233,6 +234,7 @@ cc_library(
     hdrs = [
         "fault_blind.h",
         "fault_count.h",
+        "fault_step.h",
         "fault_table.h",
         "fault_tack.h",
     ],
@@ -321,6 +323,18 @@ cc_test(
 cc_test(
     name = "fault_table_test",
     srcs = ["fault_table_test.cc"],
+    data = ["//rover_cell:fault_tables"],
+    deps = [
+        ":fault_count",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The fault count's seat row (task 476, physics/fault_step.h).
+cc_test(
+    name = "fault_step_test",
+    size = "small",
+    srcs = ["fault_step_test.cc"],
     data = ["//rover_cell:fault_tables"],
     deps = [
         ":fault_count",
