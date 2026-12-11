@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes line P with another tack pattern (task 454, docs/rover-cell-tack-count/README.md):
+"""Writes line P (or BASE, task 500) with another tack pattern (task 454, docs/rover-cell-tack-count/README.md):
 rover_cell/layouts/<base>_<pattern>.json from <base>.json.
 
 One field changes, line.rivets_held (run 319): the holes whose rivets the module arm holds the
@@ -10,10 +10,12 @@ the cell changes. Holes 0-3 as line K's record numbers them: 0 and 1 on the modu
   diag   the diagonal: holes 0 and 3 at both places (one tack on each rail, at opposite ends;
          run 319's screen)
   one    one tack on the outer rail: hole 3 at place 0, hole 1 at place 1 (task 443's "one tack")
+  held   held through: holes 0-3 at both places (task 500): the module arm holds its module until
+         all four of its rivets are set, so there is no tacked stage
 
 Its twin of 8 is made from it by rover_cell/bay_count/make_m8.py.
 
-  python3 -I docs/rover-cell-tack-count/make_tack.py diag|one [BASE]   (from the root)
+  python3 -I docs/rover-cell-tack-count/make_tack.py diag|one|held [BASE]   (from the root)
 """
 import json
 import os
@@ -22,6 +24,8 @@ import sys
 PATTERNS = {
     "diag": ([[0, 3], [0, 3]], "a diagonal tack (holes 0 and 3: one on each rail, at opposite ends)"),
     "one": ([[3], [1]], "one tack (hole 3 at place 0, hole 1 at place 1, on the outer rail)"),
+    "held": ([[0, 1, 2, 3], [0, 1, 2, 3]],
+             "all four rivets set while held (holes 0-3 at both places: no tacked stage)"),
 }
 
 
@@ -37,8 +41,9 @@ def main(argv):
         layout = json.load(f)
     name = base + "_" + pattern
     layout["name"] = name
-    layout["title"] = layout["title"] + ", " + what.split(" (")[0] + " (task 454)"
-    layout["summary"] = layout["summary"] + " Task 454: the module arm lets go after " + what + \
+    task = "454" if base == "rover_cell_line_p" else "500"
+    layout["title"] = layout["title"] + ", " + what.split(" (")[0] + " (task " + task + ")"
+    layout["summary"] = layout["summary"] + " Task " + task + ": the module arm lets go after " + what + \
         "; the other rivets are set after it. Made from " + base + \
         " by docs/rover-cell-tack-count/make_tack.py."
     layout["line"]["rivets_held"] = held

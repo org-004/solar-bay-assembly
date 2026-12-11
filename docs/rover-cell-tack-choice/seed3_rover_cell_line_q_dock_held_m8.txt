@@ -1,0 +1,116 @@
+layout: rover_cell_line_q_dock_held_m8
+base: rover_lane
+module_arms: 4
+pin_arms: 0
+arms: 10
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 351
+moves_found: 351
+bay_planned_s: 153.80
+bay_model_s: 230.34
+bays: 3
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 22.49 to 25.78 s
+bay_0_transfer_2_to_3: 43.49 to 46.78 s
+bay_0_transfer_3_to_4: 71.55 to 74.84 s
+bay_0_transfer_4_to_5: 97.62 to 100.91 s
+bay_0_transfer_5_to_6: 125.80 to 129.09 s
+bay_0_release: 150.38 to 150.38 s
+bay_0_bay_out: 150.38 to 153.80 s
+bay_1_tube_in: 129.09 to 132.50 s
+bay_1_clamp: 132.50 to 137.50 s
+bay_1_transfer_1_to_2: 153.81 to 157.10 s
+bay_1_transfer_2_to_3: 174.81 to 178.10 s
+bay_1_transfer_3_to_4: 202.49 to 205.78 s
+bay_1_transfer_4_to_5: 228.73 to 232.02 s
+bay_1_transfer_5_to_6: 256.53 to 259.82 s
+bay_1_release: 281.54 to 281.54 s
+bay_1_bay_out: 281.54 to 284.96 s
+bay_2_tube_in: 259.82 to 263.24 s
+bay_2_clamp: 263.24 to 268.24 s
+bay_2_transfer_1_to_2: 284.96 to 288.25 s
+bay_2_transfer_2_to_3: 305.96 to 309.25 s
+bay_2_transfer_3_to_4: 333.95 to 337.24 s
+bay_2_transfer_4_to_5: 359.14 to 362.43 s
+bay_2_transfer_5_to_6: 386.82 to 390.11 s
+bay_2_release: 412.21 to 412.21 s
+bay_2_bay_out: 412.21 to 415.62 s
+bay_0_stage_1: 8.42 to 22.49 s (14.07 s)
+bay_0_stage_2: 25.78 to 43.49 s (17.71 s)
+bay_0_stage_3: 46.78 to 71.55 s (24.77 s)
+bay_0_stage_4: 74.84 to 97.62 s (22.78 s)
+bay_0_stage_5: 100.91 to 125.80 s (24.89 s)
+bay_0_stage_6: 129.09 to 150.38 s (21.30 s)
+bay_1_stage_1: 137.50 to 153.81 s (16.30 s)
+bay_1_stage_2: 157.10 to 174.81 s (17.71 s)
+bay_1_stage_3: 178.10 to 202.49 s (24.39 s)
+bay_1_stage_4: 205.78 to 228.73 s (22.95 s)
+bay_1_stage_5: 232.02 to 256.53 s (24.51 s)
+bay_1_stage_6: 259.82 to 281.54 s (21.72 s)
+bay_2_stage_1: 268.24 to 284.96 s (16.72 s)
+bay_2_stage_2: 288.25 to 305.96 s (17.71 s)
+bay_2_stage_3: 309.25 to 333.95 s (24.70 s)
+bay_2_stage_4: 337.24 to 359.14 s (21.90 s)
+bay_2_stage_5: 362.43 to 386.82 s (24.39 s)
+bay_2_stage_6: 390.11 to 412.21 s (22.09 s)
+bay_0_out_bay_1_in_overlap_s: 24.71
+bay_1_out_bay_2_in_overlap_s: 25.13
+bay_0_modules: 8
+bay_0_interval_s: 129.09
+bay_1_modules: 8
+bay_1_interval_s: 130.73
+bay_2_modules: 8
+bay_2_interval_s: 130.29
+steady_s_m8: 130.51
+one_bay_s: 153.80
+cycle_s: 138.54
+interval_s: 130.67
+phase_bay_0_tube_in_planned_s: 3.42
+phase_bay_0_tube_in_model_s: 3.42
+phase_bay_0_clamp_planned_s: 5.00
+phase_bay_0_clamp_model_s: 5.00
+phase_bay_0_rails_planned_s: 89.69
+phase_bay_0_rails_model_s: 93.87
+phase_bay_0_modules_planned_s: 33.83
+phase_bay_0_modules_model_s: 96.38
+phase_bay_0_end_planned_s: 5.41
+phase_bay_0_end_model_s: 15.23
+phase_bay_0_transfer_planned_s: 16.45
+phase_bay_0_transfer_model_s: 16.45
+phase_bay_1_tube_in_planned_s: 3.42
+phase_bay_1_tube_in_model_s: 3.42
+phase_bay_1_clamp_planned_s: 5.00
+phase_bay_1_clamp_model_s: 5.00
+phase_bay_1_rails_planned_s: 89.99
+phase_bay_1_rails_model_s: 93.87
+phase_bay_1_modules_planned_s: 35.50
+phase_bay_1_modules_model_s: 96.38
+phase_bay_1_end_planned_s: 5.52
+phase_bay_1_end_model_s: 15.23
+phase_bay_1_transfer_planned_s: 16.45
+phase_bay_1_transfer_model_s: 16.45
+phase_bay_2_tube_in_planned_s: 3.42
+phase_bay_2_tube_in_model_s: 3.42
+phase_bay_2_clamp_planned_s: 5.00
+phase_bay_2_clamp_model_s: 5.00
+phase_bay_2_rails_planned_s: 90.25
+phase_bay_2_rails_model_s: 93.87
+phase_bay_2_modules_planned_s: 35.00
+phase_bay_2_modules_model_s: 96.38
+phase_bay_2_end_planned_s: 5.69
+phase_bay_2_end_model_s: 15.23
+phase_bay_2_transfer_planned_s: 16.45
+phase_bay_2_transfer_model_s: 16.45
+least_clearance_m: 0.0530
+least_arm_to_arm_m: 0.0531
+ways_least: held 0.5787 m, bay 0, transfer at 46.640 s, arm rail_arm_1 holding rail, rail_arm_1_arm_base_collision to holder_rover_body; holding nothing 0.0533 m, bay 0, transfer at 126.180 s, arm module_arm_b holding nothing, module_arm_b_tool_module_gripper_plate to bay_rail_8_top
+least_joint_margin_deg: 10.00
+waits: 420
+wait_s: 2666.43
+planning_s: 425.1
+planning_queries: 19668519
+complete: true
+exit: 0

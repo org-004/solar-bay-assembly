@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-11",
+  "commit": "this",
+  "title": "Shaded docked line, each module held by its arm until all four of its rivets are set (task 500)",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "One field of the shaded docked line (v65, task 476) changes: line.rivets_held lists holes 0-3 at both module places, so the module arm holds its module through all four rivet sets and lets go only then; there is no tacked stage (a module held by two tack rivets until its finish rivets are set). Nothing else of the cell changes (docs/rover-cell-tack-count/make_tack.py held rover_cell_line_q_shaded_dock_seat_rails_hover).",
+  "why": "Task 500 chose how a module is held by its faults on line Q docked (v62, chosen when it started), on the same draws (seed 1, 153 modules, look miss 0): outer-rail tack 6 faults (all in the tacked stage), diagonal tack 1, held through 0; seed 2 14 / 3 / 0; the 12 m/s gust lifts 46 / 28 / 0 modules in the stage. Carried to v65 (chosen while it ran): v65 6 (3 tack_corner_lift, 3 tack_hole_moved) and held through 0 at seed 1; 14 and 0 at seed 2. Cost: 15.456 s a module at seed 1, 15.732 at seed 2 (v65 14.188 / 14.157), under the 18.0 gate; platforms as v65; physics bay 0 of both types 0 clips (docs/rover-cell-tack-choice/README.md).",
+  "competed_with": "rover_cell_line_q_shaded_dock_seat_rails_hover",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_q_shaded_dock_seat_rails_hover_held.json",
+    "sha256": "8cee7ad5481aa1ead859b7ed756b1e25d7992dc104b6c27e7d9fdb4dde9d46b9"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_q_shaded_dock_seat_rails_hover_held.json",
+    "sha256": "4a812c4b9878e4ae1aaea90d9f27a90c1a12dda21fa6aa2d0b88938521771836"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_q_shaded_dock_seat_rails_hover_held.json"
+}
