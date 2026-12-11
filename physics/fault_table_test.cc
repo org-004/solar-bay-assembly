@@ -45,7 +45,7 @@ TEST(FaultTable, TheTableHoldsTheRowsTheTaskNames) {
   EXPECT_NE(t.Capture("joint_along_7.1x13.5"), nullptr);
   EXPECT_NE(t.Capture("rivet_tip"), nullptr);
   // Every fault kind of R3 is counted or left out with what it would take.
-  for (const char* kind : {"grip_failed", "grip_slip", "motor_clip", "collision", "clearance_c16",
+  for (const char* kind : {"grip_failed", "grip_slip", "motor_clip", "collision", "clearance_c16", "seat_clearance",
                            "module_gate", "joint_closed", "rivet_nose_miss", "rail_tab_unseated"}) {
     EXPECT_NE(t.Kind(kind), nullptr) << kind;
   }

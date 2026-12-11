@@ -141,6 +141,11 @@ struct PhysicsStep {
   // track), whose every value must be below 1 for the step to count.
   std::optional<std::vector<std::pair<double, double>>> spans;
   std::optional<std::array<double, 7>> torque_ratio;
+  // Task 476, only where a fastener waits at its work point for the step's
+  // part (fasten_at_seat): PhysicsFigures::seat_clearance_m and its pair,
+  // "seat_clearance_m", "seat_clearance_pair".
+  std::optional<double> seat_clearance_m;
+  std::string seat_clearance_pair;
 };
 
 // The module's pose on its rails after release and settling, against its

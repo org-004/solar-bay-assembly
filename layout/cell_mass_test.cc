@@ -86,6 +86,7 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_q", "rover_cell_line_q_m8", "rover_cell_line_q_saxm",
                            "rover_cell_line_q_saxm_m8", "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8",
                            "rover_cell_line_q_shaded", "rover_cell_line_q_shaded_m8",
+                           "rover_cell_line_q_shaded_dock_seat_rails_hover", "rover_cell_line_q_shaded_dock_seat_rails_hover_m8",
                            "rover_cell_line_q_dock_held", "rover_cell_line_q_dock_held_m8"}) {
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
@@ -257,6 +258,26 @@ TEST(CellMass, LineQDockIsLineQSaxmWithItsDocks) {
     EXPECT_NEAR(rows, dock, 1e-9) << platform;
     EXPECT_NEAR(Sum(d, platform), Sum(s, platform) + dock, 1e-9) << platform;
     EXPECT_LE(Sum(d, platform), 10700.0) << platform;
+  }
+}
+
+// Task 476: the shaded docked line and its levers are line Q docked (v62) less
+// its canopy's rows, every other row the same (the levers move no equipment).
+TEST(CellMass, ShadedDockedLineIsLineQDockWithoutItsCanopy) {
+  const std::vector<CellMassRow> q = CellMassOf(Rows(), "rover_cell_line_q_dock");
+  std::vector<CellMassRow> kept;
+  for (const CellMassRow& r : q) {
+    if (r.category != "canopy") kept.push_back(r);
+  }
+  ASSERT_EQ(q.size(), kept.size() + 16);
+  for (const char* name : {"rover_cell_line_q_shaded_dock", "rover_cell_line_q_shaded_dock_seat_rails_hover"}) {
+    const std::vector<CellMassRow> h = CellMassOf(Rows(), name);
+    ASSERT_EQ(h.size(), kept.size()) << name;
+    for (size_t i = 0; i < h.size(); ++i) {
+      EXPECT_EQ(h[i].item, kept[i].item) << name;
+      EXPECT_EQ(h[i].qty, kept[i].qty) << name;
+      EXPECT_EQ(h[i].unit_kg, kept[i].unit_kg) << name;
+    }
   }
 }
 

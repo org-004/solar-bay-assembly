@@ -48,7 +48,7 @@ py3_test(
     ],
     data = glob(["testdata/**"]) + [
         "//field_placement:kpi_field_placement_files",
-        "//field_placement:placement_sweep",
+        "//field_placement:placement_sweep_nolto",
         "//interfaces:rover_envelope.json",
     ],
     main = "field_placement_test.py",

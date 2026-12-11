@@ -134,6 +134,11 @@ std::string CacheLine(const Outcome& o) {
   std::string s = F("bay %d %d %d %d %s %d %.17g %.17g", o.site, o.p, o.type, o.counts ? 1 : 0,
                     Underscored(o.gate).c_str(), o.stop_phase, o.placed_s, o.release_s);
   for (int k = 0; k < kLimitCount; ++k) s += F(" %.17g %d", o.value[k], o.stage[k]);
+  if (!o.signals.empty() || o.cpu_s >= 0) {  // task 501
+    s += F(" sig %zu", o.signals.size());
+    for (double v : o.signals) s += F(" %.9g", v);
+    s += F(" cpu %.3f", o.cpu_s);
+  }
   return s;
 }
 
@@ -153,7 +158,14 @@ bool ParseCacheLine(const std::string& line, Outcome* o) {
   }
   o->counts = counts != 0;
   o->gate = Spaced(gate);
-  return static_cast<bool>(w);
+  if (!w) return false;
+  size_t n = 0;  // task 501: the signals, when the line has them
+  if (w >> a && a == "sig" && w >> n) {
+    o->signals.resize(n);
+    for (double& v : o->signals) w >> v;
+    if (w >> a && a == "cpu") w >> o->cpu_s;
+  }
+  return true;
 }
 
 std::string CacheLine(int site, const SiteSense& s) {
@@ -212,6 +224,8 @@ std::string CountRecord(const RecordInput& in) {
   r += "# command: " + in.command + "\n";
   r += F("# seed %u, %d bays of each type, sites of %d bays (a reference row), physics step %.3f ms\n", in.seed,
          in.bays, in.row_bays, in.dt_ms);
+  if (!in.judged.empty()) r += "# the net axial joint force and the drive's judged through " + in.judged + "\n";
+  if (in.contact_dt_ms > 0) r += F("# from P6 on (the joint's contacts) the step is %.4f ms (task 501)\n", in.contact_dt_ms);
   r += F("# table: %s, %zu rows, fnv1a64 of its values %016llx\n", in.table_path.c_str(), in.rows.size(),
          static_cast<unsigned long long>(Fnv(table_text)));
   r += "# scene: placement_sweep's default since task 464 (neck first, heading toward the placed bay, the 8 at\n"

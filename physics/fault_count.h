@@ -41,6 +41,8 @@
 //   motor_clip       a step's peak force over a motor's limit at least 1;
 //   collision        a step's least clearance in physics below 0;
 //   clearance_c16    below clearance_m (a working zone's pairs with relief);
+//   seat_clearance   (task 476) a fastener waiting at its work point below
+//                    work_clearance_m of the part coming down (fault_step.h);
 //   joint_closed     a hole row more than the joint's capture along the tube
 //                    from its rail's slot (the rail's slots: the layout's
 //                    line.rail, "slots A x B", or --slots), one a joint
