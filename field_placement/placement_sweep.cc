@@ -548,6 +548,8 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
       std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N; "
                   "P1 at P4 z %.3f mm pitch %.4f mrad x %.3f mm tip %.3f mm; settle %.3f\n", p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n,
                   p.peak_catch_gap_mm, p.tip_clear_mm, p.tip_clear_offset_mm, p.peak_seat_n, p.aim[0], p.aim[1], p.aim[2], p.aim[3], p.entry.settle_s);
+      if (p.shroud.on)  // task 486 (R8): each draw's shrouds, the tightest of each against its limit
+        std::printf("draw %d shrouds: %s", i, fp::ShroudText(p.shroud).c_str());
     }
   }
   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves, %s\n", seed, n,

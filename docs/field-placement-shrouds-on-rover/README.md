@@ -58,7 +58,17 @@ The drive is re-sized, not the start accepted lower: `docs/rover-drive/envelope4
 - `placement_sweep --mix` prints the rover without its bay, the envelope's `mass_counted` 2,533.9 kg, against
   2,600 kg: pass, margin 66.1 kg.
 
-At zero errors (`--mix`) the tightest of each shroud: SHROUD_ZERO
+At zero errors (`--mix`, the entry driven) the tightest of each shroud, against 50 mm moving:
+
+| bay | J | F | in the entry's motion (R7): J, F; the carriage's sway then |
+|---|---|---|---|
+| 9 | 55.7 mm, J's cap to the placed modules, P7.2 | 57.7 mm, F's floor ledge (aisle side) to saddle B, P7.1 | 168.9 mm (end wall to the placed tube), 84.0 mm (floor ledge to saddle B); across -0.1 / -0.1, along -0.3 / -0.7 mm |
+| 8 | 56.8 mm, J's slot plate (far side) to the placed modules, P7.1 | 57.0 mm, F's floor ledge (aisle side) to saddle B, P7.1 | 169.5 mm, 76.1 mm; across 0.1 / -0.4, along -0.2 / -0.7 mm |
+| 9 onto the drive (`--onto drive --baseline`) | 57.2 mm, J's end wall to the drive's adapter, P7.2 | 56.7 mm, F's floor ledge to saddle B, P3.0 | 168.3 mm, 84.1 mm |
+| 9 at 150 kN/m (`--baseline --tyre-k 150`) | 55.8 mm, P7.2 | 57.0 mm, P7.1 | 168.5 mm, 87.1 mm |
+
+So no shroud breaks C16 on the geometry every draw shares: the landing goes ahead (R5). But each clears
+50 mm by 5.7-7.7 mm there, and the draws' errors take more than that (below).
 
 ## R4: the module-end slot
 
@@ -71,7 +81,136 @@ placed modules' edge, 10 mm nearer the joint than drawn, so its C16 is conservat
 
 ## R5: the landed tree on the envelope's tyre
 
-R5_TABLES
+### The count (`fault_count --bays 500`, seed 1, the first 500 bays of each type)
+
+`field_placement/records/fault_count.txt`, paired bay by bay with 414's record (`8b08602d`) over the same 1,000
+bays (`pair.py`, its output `pair_output.md` with every changed verdict):
+
+| type | bays | 414 (before) faults | per 1,000 | **486 (after)** faults | **per 1,000** |
+|---|---|---|---|---|---|
+| 9 | 500 | 106 | 212.0 | 492 | **984.0** |
+| 8 | 500 | 7 | 14.0 | 490 | **980.0** |
+| mix | 1,000 | 113 | 113.0 | 982 | **982.0** |
+
+| kind | 9 before | 9 after | 8 before | 8 after |
+|---|---|---|---|---|
+| clearance (C16; after: the shrouds' J 890 bays, F 773, the entry's own 2) | 0.0 | 984.0 | 0.0 | 980.0 |
+| force limit | 160.0 | 12.0 | 2.0 | 0.0 |
+| not inserted | 106.0 | 10.0 | 10.0 | 6.0 |
+| not fastened | 12.0 | 2.0 | 4.0 | 4.0 |
+| controller stopped | 0.0 | 2.0 | 0.0 | 0.0 |
+
+871 verdicts changed: 870 from ok to a fault, 1 from a fault to ok. 970 of the 982 are recovered (the bay
+placed and fastened, a limit passed); 12 need a person (1.2 %; 414's same bays: 66, 6.6 %).
+
+Where the shrouds break C16 (the phase of each bay's breach): J in the entry 550 (its P1 tray and skirts close
+at the rover's stopped pose, before P2 takes out the stop's error, and meet the placed bay or the drive's
+adapter; 110 of the first 200 bays in contact), P2.0 159, P7.2 126, P7.1 31, P6.1 22; F at P2.0 285, P7.1 283,
+P3.0 106, P6.1 80, P5.1 19 (its floor ledge to saddle B). The bays that breach drew no spread far out (mean
+quantile 0.50-0.52 against all bays' 0.50): it is the common error, not the tail.
+
+The same simulations judged without the shrouds' two rows (a first run whose record held 17 limit rows, so
+dropped them; `records/rover486/fault_count_without_shroud_rows.txt`): **18 per 1,000** (9: 26.0, 8: 10.0),
+against 414's 113.0 on the same bays. On the envelope's rover the joint's own faults fall by five sixths;
+which of the changes (body, tyre, the shrouds' mass, P1's 1.05 s still) does it was not separated.
+
+### The sweeps (100 draws each, seed 1)
+
+`field_placement/records/rover486/` (each opens with its command), beside 464's `records/neck_default/` (the
+same commands on `main` before, the 1.40 m rover without shrouds); `table.py` writes this table:
+
+| sweep | within before | within after | median s before | after | faults after (draws) | three tightest margins after |
+|---|---|---|---|---|---|---|
+| `9_150` | 70/100 | **1/100** | 14.338 | 14.617 | C16 shroud J 98; C16 shroud F 65 | C16 shroud J (joint) in contact (d64); C16 shroud F (far saddle) in contact (d25); C16 to placed bay or drive 50.1 mm (d47) |
+| `8_150` | 100/100 | **2/100** | 13.868 | 14.839 | C16 shroud J 93; C16 shroud F 88 | C16 shroud J (joint) in contact (d64); C16 shroud F (far saddle) in contact (d32); C16 to placed bay or drive 52.7 mm (d88) |
+| `9_200` | 100/100 | **1/100** | 13.438 | 13.440 | C16 shroud J 99; C16 shroud F 69 | C16 shroud J (joint) in contact (d29); C16 shroud F (far saddle) 891 % of its C16 (d2); C16 to placed bay or drive 50.3 mm (d88) |
+| `8_200` | 100/100 | **3/100** | 12.406 | 12.632 | C16 shroud J 90; C16 shroud F 87 | C16 shroud J (joint) in contact (d64); C16 shroud F (far saddle) in contact (d2); cradle Z3 force 2889 / 3000 (d34) |
+| `9_300` | 100/100 | **1/100** | 12.727 | 12.303 | C16 shroud J 99; C16 shroud F 65 | C16 shroud J (joint) in contact (d29); C16 shroud F (far saddle) in contact (d2); C16 to placed bay or drive 50.0 mm (d88) |
+| `8_300` | 100/100 | **4/100** | 11.597 | 11.919 | C16 shroud F 88; C16 shroud J 90 | C16 shroud F (far saddle) in contact (d27); C16 shroud J (joint) in contact (d33); cradle Z3 force 2937 / 3000 (d39) |
+| `9_400` | 100/100 | **2/100** | 12.207 | 12.083 | C16 shroud J 98; C16 shroud F 62 | C16 shroud J (joint) in contact (d4); C16 shroud F (far saddle) in contact (d2); C16 to placed bay or drive 51.5 mm (d47) |
+| `8_400` | 100/100 | **3/100** | 11.722 | 11.783 | C16 shroud F 87; C16 shroud J 90; cradle Z3 force 7 | C16 shroud F (far saddle) in contact (d27); C16 shroud J (joint) in contact (d4); cradle Z3 force 3036 / 3000 (d4) |
+| `9_500` | 100/100 | **2/100** | 11.571 | 11.905 | C16 shroud J 98; C16 shroud F 61; net axial joint force 4 | C16 shroud J (joint) in contact (d4); C16 shroud F (far saddle) in contact (d2); net axial joint force 4998 / 1500 (d33) |
+| `8_500` | 100/100 | **3/100** | 10.954 | 11.641 | C16 shroud F 87; C16 shroud J 90; cradle Z3 force 11 | C16 shroud F (far saddle) in contact (d27); C16 shroud J (joint) in contact (d27); cradle Z3 force 3085 / 3000 (d39) |
+| `9_215` | 100/100 | **1/100** | 13.312 | 13.233 | C16 shroud J 99; C16 shroud F 68 | C16 shroud J (joint) in contact (d0); C16 shroud F (far saddle) 971 % of its C16 (d2); C16 to placed bay or drive 50.1 mm (d88) |
+| `8_215` | 100/100 | **3/100** | 12.226 | 12.553 | C16 shroud F 89; C16 shroud J 90 | C16 shroud F (far saddle) in contact (d27); C16 shroud J (joint) in contact (d93); cradle Z3 force 2888 / 3000 (d34) |
+| `9_drive_215` | 50/100 | **1/100** | 12.778 | 12.695 | C16 shroud J 70; C16 shroud F 96; net axial joint force 1; insert: jammed on the neck 5; inserted 13; latch: not engaged 3 | C16 shroud J (joint) in contact (d64); C16 shroud F (far saddle) in contact (d14); net axial joint force 4850 / 1500 (d38) |
+| `8_drive_215` | 92/100 | **4/100** | 11.778 | 12.251 | C16 shroud J 58; C16 shroud F 94; inserted 1 | C16 shroud J (joint) in contact (d37); C16 shroud F (far saddle) in contact (d4); drive travel 0.3705 / 0.4 (d94) |
+| `9_drive_300` | 83/100 | **1/100** | 12.217 | 11.710 | C16 shroud F 96; C16 shroud J 68; net axial joint force 1; insert: jammed on the neck 6; inserted 7 | C16 shroud F (far saddle) in contact (d18); C16 shroud J (joint) in contact (d0); net axial joint force 2006 / 1500 (d72) |
+| `8_drive_300` | 91/100 | **2/100** | 11.088 | 12.777 | C16 shroud F 96; C16 shroud J 62; inserted 3 | C16 shroud F (far saddle) in contact (d14); C16 shroud J (joint) in contact (d0); drive travel 0.3708 / 0.4 (d94) |
+
+Onto a placed bay every sweep counts 100 of 100 draws (onto the drive 79-99), but only 1-4 of 100 are within every limit: the shrouds'
+C16 fails in nearly every draw, J in 58-99 and F in 61-96, and in most a part meets its obstacle. The sweeps'
+draws are the design case's ranges (`SampleDraw`), wider than the count's spreads. Beside the shrouds: the 8 at
+400 and 500 kN/m now passes its cradle Z3's 3 kN in 7 and 11 draws (3,036 and 3,085 N; 100/100 before, the
+shrouds' 18.8-38.8 kg on the carriage); onto the drive the joint's own faults fall (the 9 at 215: 49 draws
+failing a gate before, 21 after; at 300: 16 before, 13 after). Medians with the entry move by -0.4 to +1.7 s.
+
+Each failing gate's draw (`failures:`) and the shrouds' tightest moment over each sweep:
+and its cause (draw(gate)), the shrouds' tightest moment over the draws:
+
+- `9_150`: none failed
+  - C16 shroud J (joint) in contact (d64)
+  - C16 shroud F (far saddle) in contact (d25)
+
+- `8_150`: none failed
+  - C16 shroud J (joint) in contact (d64)
+  - C16 shroud F (far saddle) in contact (d32)
+
+- `9_200`: none failed
+  - C16 shroud J (joint) in contact (d29)
+  - C16 shroud F (far saddle) 891 % of its C16 (d2)
+
+- `8_200`: none failed
+  - C16 shroud J (joint) in contact (d64)
+  - C16 shroud F (far saddle) in contact (d2)
+
+- `9_300`: none failed
+  - C16 shroud J (joint) in contact (d29)
+  - C16 shroud F (far saddle) in contact (d2)
+
+- `8_300`: none failed
+  - C16 shroud F (far saddle) in contact (d27)
+  - C16 shroud J (joint) in contact (d33)
+
+- `9_400`: none failed
+  - C16 shroud J (joint) in contact (d4)
+  - C16 shroud F (far saddle) in contact (d2)
+
+- `8_400`: none failed
+  - C16 shroud F (far saddle) in contact (d27)
+  - C16 shroud J (joint) in contact (d4)
+
+- `9_500`: none failed
+  - C16 shroud J (joint) in contact (d4)
+  - C16 shroud F (far saddle) in contact (d2)
+
+- `8_500`: none failed
+  - C16 shroud F (far saddle) in contact (d27)
+  - C16 shroud J (joint) in contact (d27)
+
+- `9_215`: none failed
+  - C16 shroud J (joint) in contact (d0)
+  - C16 shroud F (far saddle) 971 % of its C16 (d2)
+
+- `8_215`: none failed
+  - C16 shroud F (far saddle) in contact (d27)
+  - C16 shroud J (joint) in contact (d93)
+
+- `9_drive_215`: 4(insert: jammed on the neck) 6(insert: jammed on the neck) 7(inserted) 14(inserted) 22(insert: jammed on the neck) 31(inserted) 32(insert: jammed on the neck) 36(inserted) 37(latch: not engaged) 39(inserted) 41(inserted) 42(latch: not engaged) 54(inserted) 57(inserted) 64(latch: not engaged) 67(inserted) 72(inserted) 74(inserted) 75(inserted) 79(inserted) 94(insert: jammed on the neck)
+  - C16 shroud J (joint) in contact (d64)
+  - C16 shroud F (far saddle) in contact (d14)
+
+- `8_drive_215`: 6(inserted)
+  - C16 shroud J (joint) in contact (d37)
+  - C16 shroud F (far saddle) in contact (d4)
+
+- `9_drive_300`: 6(insert: jammed on the neck) 10(inserted) 24(insert: jammed on the neck) 25(insert: jammed on the neck) 32(insert: jammed on the neck) 55(insert: jammed on the neck) 67(inserted) 71(inserted) 72(inserted) 74(inserted) 89(inserted) 90(inserted) 97(insert: jammed on the neck)
+  - C16 shroud F (far saddle) in contact (d18)
+  - C16 shroud J (joint) in contact (d0)
+
+- `8_drive_300`: 32(inserted) 55(inserted) 61(inserted)
+  - C16 shroud F (far saddle) in contact (d14)
+  - C16 shroud J (joint) in contact (d0)
 
 ## R6: the cell
 
