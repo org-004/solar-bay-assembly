@@ -74,7 +74,7 @@ newest commit that touched the registry or any card, so a commit that changes no
 | `docs/transport/{transport.json,*.png}` | `tools/video/transport.sh` (about 9 min) | Needs Bazel (`//layout:check_layout`, `//layout:viewer_layout`), Xvfb with GLX and MuJoCo's renderer; `//docs/transport:transport_test` ties it to the chosen version in the suite. |
 | `docs/closeups/{closeups.json,rail.gif,module.gif}` (task 494: the README's close-ups of the chosen version) | `tools/video/closeups.sh [VERSION]` (about 9 min), run by `tools/evolution/promote.sh` | Needs Bazel (`//layout:viewer_layout`), Xvfb with GLX and ffmpeg; `//docs/closeups:closeups_test` ties it to the chosen version and its plan. The pages generator only reads the record (declared in `PAGES_READS`) and shows the close-ups while it names the chosen version. |
 | `rover_cell/versions/<layout>.gif` (until the job captions it), `docs/landing/{cell,module,site}.mp4` (only on the owner's word, C18), `field_placement/recording.json` and its GIF | `tools/evolution/add.sh`, `tools/video/landing_films.sh`, `tools/video/placement_record.sh` | A version's or a run's own recording (R7); MuJoCo and Xvfb. |
-| `rover_cell/plans/*`, `rover_cell/bound/*.json`, physics and fault records, `field_placement/records/*` | the planner, `layout_terms.py`/`line_terms.py`, `run_physics`, `placement_sweep` | A run's records: new files of the branch that ran them (R7), minutes to hours of MuJoCo or planning each. |
+| `rover_cell/plans/*`, `rover_cell/bound/*.json`, physics records, a new layout's first fault record, `field_placement/records/*` | the planner, `layout_terms.py`/`line_terms.py`, `run_physics`, `count_faults --write`, `placement_sweep` | A run's records: new files of the branch that ran them (R7), minutes to hours of MuJoCo or planning each. Counting an *existing* fault record again is main's (below). |
 | `site/weather/tables.md`, `site/weather/day_hours.csv`, `site/sites/*.weather.md`, `site/sites/*.day_hours.csv` | the weather studies' fetch scripts | Read from outside data (ISD, ERA5), not from the tree. |
 
 The site films were kept here until task 462: ffmpeg's GIF and MP4 bytes are not the same on every machine, so a
@@ -89,3 +89,30 @@ to chosen. **A promotion needs Bazel, Xvfb with GLX and ffmpeg on the machine th
 manager's render container): `promote.sh` remakes the transport record and, since task 494, the README's close-ups
 (`tools/video/closeups.sh`, about 9 min more), which the job cannot make. Since the job writes the pages, `tools/evolution/add.sh`, `site_film.sh`, `site_film_second.sh` and
 `placement_record.sh` no longer run `pages.py write`: the README's sections follow on `main` after landing.
+
+## The fault records: counted again on main (task 506)
+
+**A branch that changes the fault count's code, its tables (`rover_cell/faults/*.csv`) or a counted layout's plan
+does not count the existing records again.** `.github/workflows/faults.yml` (workflow "Faults", its own
+concurrency group: it never waits for or holds a Publish run) does it on `main` after the change lands:
+
+- `python3 tools/publish/faults.py status` (seconds, no Bazel) holds each **kept** record to its stamp in
+  `rover_cell/faults/stamps.json`: the hash of every file it was counted from (the source closure of
+  `//physics:count_faults` by `bazel query`, its BUILD and `.bzl` files, `MODULE.bazel`, `.bazelrc`, the
+  tables, and the record's own layout, plan, score card and physics record of each type; not the other
+  layouts' files) and of the record that count wrote. A record is stale when one of them moved, or when it has
+  no stamp yet (it just became the chosen one).
+- Only then is Bazel set up (the CI's disk cache, read only) and `faults.py run` counts each stale kept record
+  again with the record's own `command` (`--threads` the runner's 4 cores), then writes its stamp.
+  `push.sh ... rover_cell/faults` commits the record only when its bytes changed, with the stamp, as
+  `Publish: faults <layout> at <short sha>`, rebasing onto `main` when it moved (never forced).
+- **Kept**: the chosen version's record (the version file with `"status": "chosen"`; a promotion makes the
+  new one's record kept, and its first run counts it again). **Frozen**: every other record, history of its
+  line as its branch counted it, its stamp naming the commit that last wrote it; `KEEP` in `faults.py` adds
+  one. Counting all eight would take hours a push (13-73 min a line on 4 cores, line O's sensitivity about
+  4 h) for records no reader computes from.
+- While a kept record predates a file it was counted from, `kpi/rover_cell.py`'s `faults_per_1000` note opens
+  `STALE counted at <commit> before <file> changed`, until the re-count lands.
+- Still the branch's: a new layout's own first record (`count_faults <layout> --write`), and any count the
+  branch's own report quotes (`--out`, not the committed file).
+- Times on the runner (`ubuntu-24.04-arm`, 4 cores): DRYRUN_TIMES.
