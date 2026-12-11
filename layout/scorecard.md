@@ -507,8 +507,10 @@ layout, its plan or the tables change.
   lies beyond; `--rail-hold follow` sets the tab at the hole's centre (the station before 428).
   On a `rails_held` line the rail is held by its strap where the gripper lets it go. New kinds:
   `pins_across` (a module fitted across to its two rails' tops, within task 438's 1.95 mm) and `rail_roll` (its two
-  rails more than 0.5 deg apart round the tube, task 427's rule). `--tab 10` is 424's narrower
-  tab. A record with `rail_hold` other than level or `tab_mm` other than 12 is never the KPI's.
+  rails more than 0.5 deg apart round the tube, task 427's rule). The rail's tab is 10 mm since
+  task 489 (`docs/rover-cell-rail-tab/`); `--tab 12` is the earlier tab, kept as a variant. A
+  record with `rail_hold` other than level, or a tab other than 10 mm, is never the KPI's, but for
+  a record counted at 12 mm before 489 (no `--tab` in its command), which stands for its line.
 - **Sensing (task 431).** Every look is rows of the table at the C1 canopy's 15.5 klux (task
   421's cameras: Mech-Eye PRO S for the rail and module looks, a 2D 5 MP camera for the rivet
   and nut looks from below, ZED X Mini stereo for the pallet and rover-stop looks): its

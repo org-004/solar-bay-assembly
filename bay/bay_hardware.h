@@ -224,17 +224,17 @@ inline constexpr double kModulePlayYaw =
     ((kModuleWidth - 2.0 * kHoleFromLongEdge) / 2.0);  // 4.0 mrad
 
 // ------------------------------------------------------------- the locator
-// The rail's tab, 12 mm across the tube and 2 mm along it, in a round hole
-// of 14 mm on top of the tube. The tab is on the web nearer the plain end.
+// The rail's tab, 10 mm across the tube (12 before task 489,
+// docs/rover-cell-rail-tab/) and 2 mm along it, in a round hole of 14 mm on
+// top of the tube. The tab is on the web nearer the plain end.
 inline constexpr double kLocatingHoleDiameter = 0.014;
-inline constexpr double kTabWidth = 0.012;
+inline constexpr double kTabWidth = 0.010;
 inline constexpr double kTabThickness = 0.002;
 inline constexpr double kTabLength = 0.006;
 inline constexpr double kTabOffsetY = -0.049;
-// Play of the tab in its hole: sqrt(7^2 - 1^2) - 6 and sqrt(7^2 - 6^2) - 1,
-// in millimetres.
-inline constexpr double kTabPlayAcrossTube = 0.000928;
-inline constexpr double kTabPlayAlongTube = 0.002606;
+// Play of the tab in its hole: sqrt(7^2 - 1^2) - 5, sqrt(7^2 - 5^2) - 1 mm.
+inline constexpr double kTabPlayAcrossTube = 0.001928;
+inline constexpr double kTabPlayAlongTube = 0.003899;
 // How far a rail in its hole and on its saddle can be from its place: along
 // the tube, round it, and in yaw. Round the tube is the tab's play across at
 // the tube's radius; the yaw is the saddle's, at most.
@@ -244,7 +244,7 @@ inline constexpr double kRailPlayYaw = 0.0144;
 
 // ------------------------------------------------------- holding the tube
 // How far the tube may be turned from its place before a rail's tab misses
-// its hole (0.86 degrees), the angle a holder must keep, just inside it, and
+// its hole (1.78 degrees), the angle a holder must keep, just inside it, and
 // the moment about the tube's axis a holder must resist.
 inline constexpr double kTubeTurnLimit = kRailPlayRound;
 inline constexpr double kHoldMoment = 150.0;                    // N m
