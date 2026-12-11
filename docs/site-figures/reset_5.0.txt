@@ -1,17 +1,17 @@
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
-inputs at solar-bay-assembly: cell v67 (cycle 126.74 / 115.44 s a bay of 9 / 8, in the cell 129.84 / 125.23 s); placing 12.727 / 11.597 s with the entry; rover 2.00 m/s, 1.00 m/s^2
+inputs at solar-bay-assembly: cell v67 (cycle 126.74 / 115.44 s a bay of 9 / 8, in the cell 129.84 / 125.23 s); placing 13.233 / 12.511 s with the entry; rover 2.00 m/s, 1.00 m/s^2
 case: fleet 10, field speed 2.0 m/s, uptime 0.71, 5.62 h a day, cell a station each 208 rows (rule best), 5 moves of 4.17 h
 uptime: the cell's 0.706, derived -- stops 0.1661 / 0.1497 a bay of 9 / 8 (4.72 an hour at the bay of 9's cycle) each cleared in 5 min (cell_reset_min), and its hardware down 0.00603 h a working hour (site/cell_parts.csv, spares on site); each rover's 0.90 (rover_uptime, ours)
 losses (task 408): mud (soil moisture over the rover's threshold, task 467) 38.30 % of the hours worked (9.11 -> 5.62 h a day with the breaks); the award's breaks staggered, the attendant and the technician covering each other: each stop 0.25 min longer; the first weeks' slower start 3.9 days of the build's 201.0
 
 modules placed a day by the working system's rovers (over the whole build): 871
-beside it, set by others: 96 modules a day, each row's first bay (2288 bays, 9.9 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 34 % of the working time); the site's whole: 968 modules a day
+beside it, set by others: 96 modules a day, each row's first bay (2288 bays, 9.9 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 34 % of the working time); the site's whole: 967 modules a day
 MW a day: 0.540 MWdc
-days to build: the site 201.0, 100 MW 166.7, 1 GW 1667.0; working systems for 1 GW in 90 days: 19
+days to build: the site 201.0, 100 MW 166.7, 1 GW 1667.1; working systems for 1 GW in 90 days: 19
 the cell alone (never waiting, same hours): 1279 a day
-limit: the cell -- the cell builds 69.5 % of the working time; it waits for the cell's stops (resets and hardware) 28.6 % (339 modules a day), the cell's moves 1.9 % (16 modules a day), the fleet 0.0 % (0 modules a day), deliveries 0.0 % (0 modules a day)
+limit: the cell -- the cell builds 69.5 % of the working time; it waits for the cell's stops (resets and hardware) 28.6 % (339 modules a day), the cell's moves 1.9 % (16 modules a day), the fleet 0.1 % (0 modules a day), deliveries 0.0 % (0 modules a day)
 idle: the cell 30.5 %, the rovers 60.2 % (waiting at the cell for a bay)
-rovers' time: in the cell 7.3 %, driving 22.6 %, placing and leaving 4.5 %, waiting for traffic 2.25 %, for the bay ahead 0.00 %, faults 3.2 %
+rovers' time: in the cell 7.3 %, driving 22.6 %, placing and leaving 4.5 %, waiting for traffic 2.18 %, for the bay ahead 0.00 %, faults 3.2 %
 longest laden drive 763 m
 to the cell a day: 24.2 pallets of 36 modules, 114 tubes, 1081 rails (2.4 shuttle loads of 48 bays)
 people a shift feeding the cell (ours): 3 -- shuttle driver busy 36 %, laydown telehandler busy 14 %, yard hand at the cell busy 40 %
@@ -19,7 +19,7 @@ left to people (library field.md): row-end bays 9.9 % of the modules (each row's
 people a shift (reference_site.json 'crew', every number ours): 10 -- the system's 7 (yard hand 1, delivery 2, cell attendant 1, technician 1, shift lead 1, fleet supervisor 1), others' 3 (row end crew 3); a move: move crew 5 (5 moves of 4.17 h)
 paid hours a day (crew 'paid'): 11.00 -- 5.62 h worked, 3.49 h of mud (paid, not worked), 1.56 of the weather's 1.56 h stop (MA000020 cl. 24.7: up to 32 h in 152 ordinary hours, 2.32 h a day of the 11 h window; the stop takes 21.5 h of them) and 0.33 h of public holidays averaged in (paid, not worked)
 person-hours a day (paid): the system's 77.5, the site's 110.5 (7 and 10 people a shift over 11.00 paid h a day; the move crew 109 person-hours over the build's 201.0 days)
-modules a person-hour (simulated): the system's own work 11.2 (871 rover-set modules a day over 77.5 paid person-hours); everything the site gets from the system 8.8 (968 modules a day, rover-set and the row-end crew's, over 110.5)
+modules a person-hour (simulated): the system's own work 11.2 (871 rover-set modules a day over 77.5 paid person-hours); everything the site gets from the system 8.8 (967 modules a day, rover-set and the row-end crew's, over 110.5)
 crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 19.6 / 11.2 / 8.7, the site's 14.6 / 8.8 / 6.7
 the published bar (claimed, run 335's study, S13): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day (3,000-4,000 for an 8-person crew; hours not published)
-move rules tried (working days): a station each 208 rows 197.1, never moved 197.4, a station each 104 rows 201.9, a station each 52 rows 210.9, a station each 26 rows 228.7, a station each 13 rows 264.6
+move rules tried (working days): a station each 208 rows 197.1, never moved 197.5, a station each 104 rows 201.9, a station each 52 rows 210.9, a station each 26 rows 228.7, a station each 13 rows 264.6

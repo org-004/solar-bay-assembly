@@ -2,7 +2,7 @@
 <rect width="800" height="500" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold" fill="#111">SIMULATED: days to build the reference site by the month it starts</text>
 <text x="20" y="50" font-size="12" fill="#333">Bomen Solar Farm rebuilt: 194,480 modules, 120.6 MWdc.</text>
-<text x="20" y="66" font-size="12" fill="#333">Site model at commit 074fc06+changes (cell v67): 916 modules a day; 191.3 days at the year's average 5.62 h a day.</text>
+<text x="20" y="66" font-size="12" fill="#333">Site model at commit cdf4004 (cell v67): 915 modules a day; 191.3 days at the year's average 5.62 h a day.</text>
 <text x="20" y="82" font-size="12" fill="#333">Each start banks those 1,075 working hours as that year's weather, mud and public holidays allow</text>
 <text x="20" y="98" font-size="12" fill="#333">(ERA5 at the site, starts 2015-2023). A simulation, not a record of a build.</text>
 <rect x="22" y="112" width="12" height="16" fill="#9ecae1" stroke="#4a90c2"/>
@@ -101,5 +101,5 @@
 <text x="759.4" y="401.4" font-size="10" fill="#08306b">145</text>
 <text x="750.4" y="458" font-size="12" fill="#333" text-anchor="middle">Dec</text>
 <text x="425.0" y="478" font-size="12" fill="#333" text-anchor="middle">starting on the 1st of the month</text>
-<text x="788" y="492" font-size="10" fill="#777" text-anchor="end">written by python3 site/site_start_years.py at 074fc06+changes, fingerprint fa7193bae7ae48e9</text>
+<text x="788" y="492" font-size="10" fill="#777" text-anchor="end">written by python3 site/site_start_years.py at cdf4004, fingerprint 78dda7695580b847</text>
 </svg>

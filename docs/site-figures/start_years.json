@@ -6,14 +6,14 @@
   2024
  ],
  "command": "python3 site/site_start_years.py",
- "commit": "074fc06+changes",
+ "commit": "cdf4004",
  "day_file": "site/weather/day_hours.csv",
  "days": 191.3,
- "fingerprint": "fa7193bae7ae48e9",
+ "fingerprint": "78dda7695580b847",
  "hours_a_day": 5.62,
  "label": "",
  "modules": 194480,
- "modules_per_day": 915.5,
+ "modules_per_day": 915.4,
  "months": [
   {
    "finish": "2027-05-30",
@@ -21,7 +21,7 @@
     362,
     2022
    ],
-   "mean_bank": 156.4,
+   "mean_bank": 156.5,
    "median": 150,
    "month": "Jan",
    "shortest": [
@@ -71,7 +71,7 @@
     351,
     2022
    ],
-   "mean_bank": 230.3,
+   "mean_bank": 230.4,
    "median": 236,
    "month": "Mar",
    "shortest": [
@@ -318,7 +318,7 @@
  ],
  "mud": 0.383,
  "mw": 120.6,
- "need_h": 1075.1,
+ "need_h": 1075.3,
  "plan_year": 2027,
  "site": "Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules",
  "version": "v67",

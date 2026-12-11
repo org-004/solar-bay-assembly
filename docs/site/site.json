@@ -2,15 +2,15 @@
   "bays": 22880,
   "best": {
     "case": "fleet 15: the cell limits",
-    "commit": "074fc06+changes",
+    "commit": "cdf4004",
     "days": 187.6,
-    "modules_per_day": 932.5,
-    "modules_per_day_whole": 933
+    "modules_per_day": 932.3,
+    "modules_per_day_whole": 932
   },
   "case": "the reference case",
   "cell_alone_per_day": 1279.0,
   "command": "tools/video/site_film.sh",
-  "commit": "074fc06+changes",
+  "commit": "cdf4004",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -135,11 +135,11 @@
     ]
   },
   "days": 191.3,
-  "days_1gw": 1586.6,
+  "days_1gw": 1586.8,
   "films": {
     "close": {
       "across_m": 134,
-      "bytes": 509004,
+      "bytes": 490291,
       "day": 76,
       "height": 432,
       "hours": 2.0,
@@ -150,16 +150,16 @@
       "width": 720
     },
     "gif": {
-      "bytes": 752021,
+      "bytes": 751711,
       "height": 432,
       "path": "docs/site/site.gif",
       "seconds": 24.0,
-      "speedup": 751875,
+      "speedup": 751896,
       "width": 720
     },
     "last_frame": {
       "bays": "22,880 bays of 22,880",
-      "day": "Day 188  09:22  day",
+      "day": "Day 188  09:30  day",
       "modules": "194,480",
       "mw": "120.6 of 120.6 MWdc"
     }
@@ -173,7 +173,7 @@
     "mw": "120.6 of 120.6 MWdc"
   },
   "modules": 194480,
-  "modules_per_day": 915.5,
+  "modules_per_day": 915.4,
   "modules_per_day_whole": 915,
   "moves": 5,
   "mw_per_day": 0.568,

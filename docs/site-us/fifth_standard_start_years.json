@@ -6,14 +6,14 @@
   2024
  ],
  "command": "python3 site/site_start_years.py --site site/sites/fifth_standard.json",
- "commit": "074fc06+changes",
+ "commit": "cdf4004",
  "day_file": "site/sites/fifth_standard.day_hours.csv",
  "days": 218.1,
- "fingerprint": "26793593db7a2891",
+ "fingerprint": "dd2add80b3263d19",
  "hours_a_day": 8.21,
  "label": "Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night.",
  "modules": 324870,
- "modules_per_day": 1341.2,
+ "modules_per_day": 1341.0,
  "months": [
   {
    "finish": "2027-08-11",
@@ -318,7 +318,7 @@
  ],
  "mud": 0.1322,
  "mw": 201.4,
- "need_h": 1790.8,
+ "need_h": 1791.0,
  "plan_year": 2027,
  "site": "Fifth Standard Solar, Fresno County, California, USA (a second case: a built US tracker farm by daylight), rebuilt with 620 W modules",
  "site_file": "site/sites/fifth_standard.json",
