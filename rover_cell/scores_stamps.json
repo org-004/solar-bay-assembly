@@ -2,7 +2,7 @@
  "about": "Task 509: the score cards the Scores workflow keeps current on main (tools/publish/scores.py): for each kept card, the hash of every file it was computed from, the hash of the card that computation wrote, and the commit it was computed at; for each frozen card, the commit that last wrote it. Written by the job, never by a branch.",
  "cards": {
   "rover_cell_line_f": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -170,7 +170,7 @@
    "output": "a59bb797ca147054"
   },
   "rover_cell_line_f_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -334,7 +334,7 @@
    "output": "74f34f15acedcc8e"
   },
   "rover_cell_line_g": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -499,7 +499,7 @@
    "output": "11dc1178ec3a033b"
   },
   "rover_cell_line_g_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -661,7 +661,7 @@
    "output": "6ce328f76718aae9"
   },
   "rover_cell_line_h": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -829,7 +829,7 @@
    "output": "7d325a49963ca8ed"
   },
   "rover_cell_line_h_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -993,7 +993,7 @@
    "output": "0ed7b98042a89721"
   },
   "rover_cell_line_i": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -1161,7 +1161,7 @@
    "output": "e58012b1732f4c34"
   },
   "rover_cell_line_i_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -1325,7 +1325,7 @@
    "output": "22d8ee35f9131289"
   },
   "rover_cell_line_j": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -1493,7 +1493,7 @@
    "output": "7c7f82fd792c30e3"
   },
   "rover_cell_line_j_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -1657,7 +1657,7 @@
    "output": "4470b327a0c53c0e"
   },
   "rover_cell_line_k": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -1825,7 +1825,7 @@
    "output": "0e44abfd50649b04"
   },
   "rover_cell_line_k_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -1989,7 +1989,7 @@
    "output": "1c6894f1d321288c"
   },
   "rover_cell_line_k_seat": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -2156,7 +2156,7 @@
    "output": "79b150c345c5547f"
   },
   "rover_cell_line_k_seat_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -2319,7 +2319,7 @@
    "output": "40e5261e2f111c54"
   },
   "rover_cell_line_k_seat_rails": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -2486,7 +2486,7 @@
    "output": "9d132bb45c003775"
   },
   "rover_cell_line_k_seat_rails_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -2649,7 +2649,7 @@
    "output": "eca8b869d22eca50"
   },
   "rover_cell_line_k_seat_rails_round": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -2816,7 +2816,7 @@
    "output": "188eaeecf9916402"
   },
   "rover_cell_line_k_seat_rails_round_hover": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -2983,7 +2983,7 @@
    "output": "d7f49d2ee0200256"
   },
   "rover_cell_line_k_seat_rails_round_hover_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -3146,7 +3146,7 @@
    "output": "be04428b86e35fc9"
   },
   "rover_cell_line_k_seat_rails_round_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -3309,7 +3309,7 @@
    "output": "a88143c4a082636e"
   },
   "rover_cell_line_l": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -3477,7 +3477,7 @@
    "output": "8b45ede5c9230ca4"
   },
   "rover_cell_line_l_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -3641,7 +3641,7 @@
    "output": "007a02821e140962"
   },
   "rover_cell_line_m": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -3808,7 +3808,7 @@
    "output": "733a2b3714b6ef62"
   },
   "rover_cell_line_m_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -3971,7 +3971,7 @@
    "output": "e96ac46716920e81"
   },
   "rover_cell_line_n": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -4139,7 +4139,7 @@
    "output": "978dda2cbcfac6c1"
   },
   "rover_cell_line_n_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -4303,7 +4303,7 @@
    "output": "d1a83f51fc21f3b0"
   },
   "rover_cell_line_o": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -4471,7 +4471,7 @@
    "output": "d43971a40a0a5e84"
   },
   "rover_cell_line_o_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -4635,7 +4635,7 @@
    "output": "36a6a17a5e914c9e"
   },
   "rover_cell_line_p": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -4803,7 +4803,7 @@
    "output": "1a010d45ddb2dd71"
   },
   "rover_cell_line_p_diag": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -4971,7 +4971,7 @@
    "output": "e050b8f160f93608"
   },
   "rover_cell_line_p_diag_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -5135,7 +5135,7 @@
    "output": "1261475c4237311f"
   },
   "rover_cell_line_p_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -5299,7 +5299,7 @@
    "output": "e4654d4f0c8f2c46"
   },
   "rover_cell_line_p_round": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -5467,7 +5467,7 @@
    "output": "39303c302a247c82"
   },
   "rover_cell_line_p_round_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -5631,7 +5631,7 @@
    "output": "7d640d54eebd2ee7"
   },
   "rover_cell_line_q": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -5799,7 +5799,7 @@
    "output": "ca7fa9a23b6ea382"
   },
   "rover_cell_line_q_dock": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -5967,7 +5967,7 @@
    "output": "32a77d309793740d"
   },
   "rover_cell_line_q_dock_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -6131,7 +6131,7 @@
    "output": "471050d7f4ab22ff"
   },
   "rover_cell_line_q_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -6295,7 +6295,7 @@
    "output": "6f4f34a73bf50bad"
   },
   "rover_cell_line_q_saxm": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -6463,7 +6463,7 @@
    "output": "27c28e1b60219aa7"
   },
   "rover_cell_line_q_saxm_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -6627,7 +6627,7 @@
    "output": "a0a460d478cb7696"
   },
   "rover_cell_line_q_shaded": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -6795,7 +6795,7 @@
    "output": "f877f161fdf86938"
   },
   "rover_cell_line_q_shaded_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -6959,71 +6959,71 @@
    "output": "d00f3ac7c5c7f3d3"
   },
   "rover_cell_v1": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v10": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v11": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v11_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v12": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v12_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v13": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v13_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v14": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v14_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v15": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v15_legs": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v15_legs_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v15_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v16_legs": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v16_legs_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v17_legs": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -7192,7 +7192,7 @@
    "output": "e26ba0b684c4cba2"
   },
   "rover_cell_v17_legs_m8": {
-   "commit": "533102a8",
+   "commit": "dd831262",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -7356,59 +7356,59 @@
    "output": "fe543487b854b104"
   },
   "rover_cell_v2": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v3": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v4": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v4_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v5": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v6": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v6_two": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v7": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v8_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v8_ta": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v8_ta_m8": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v9": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v9_two": {
-   "commit": "90443ce8",
+   "commit": "dd831262",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   }
  }
