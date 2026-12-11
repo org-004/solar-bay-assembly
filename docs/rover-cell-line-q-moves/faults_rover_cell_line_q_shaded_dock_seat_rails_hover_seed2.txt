@@ -1,0 +1,144 @@
+count_faults: rover_cell_line_q_shaded_dock_seat_rails_hover loaded, checked and its chains run at 76 s
+count_faults: rover_cell_line_q_shaded_dock_seat_rails_hover_m8 loaded, checked and its chains run at 136 s
+count_faults: 5 pallets emptied in physics
+count_faults: 18 bays' takes and rails run at 2572 s
+count_faults: bay 0 of each type as planned run at 2886 s
+fault count of rover_cell_line_q_shaded_dock_seat_rails_hover: 18 bays (rover_cell_line_q_shaded_dock_seat_rails_hover, 9 modules a bay; rover_cell_line_q_shaded_dock_seat_rails_hover_m8, 8 modules a bay), seed 2; the rail's slots 7.1x13.5, the joint takes +/-3.65 mm
+rail station: level (task 428), tab 10.0 mm (play +/-1.928 across, +/-3.899 along), keeps 0.34 mm
+modules run 153, faults 25, faults per 1,000 modules 163.4
+line stops 14 (share 0.560), recovered 11, bay spoilt 0
+the joint along the tube nearest to closing: +2.0851 mm of +/-3.65 (0.571 of the capture), bay 16 rover_cell_line_q_shaded_dock_seat_rails_hover module 0 rail 0 hole 0; terms (mm): wind_gust (with the run's tilts in physics) +1.0283; module_hole_rows +0.7803; tube_bow +0.1213; module_hole_edge +0.1113; rail_hand_eye (rail 0) +0.0975; rail_trueness (rail 0) -0.0490; rail_arm_error (rail 0) -0.0372; kr210_trueness +0.0345; rail_slot (rail 0) -0.0276; physics and set_yaw: module yaw x hole +0.0237; rail_in_gripper (rail 0) -0.0217; rail_crosstalk (rail 0) +0.0189; kr210_approach +0.0140; rail_fit (rail 0) +0.0115; rail_thermal (rail 0) -0.0091; kr210_fit +0.0079; kr210_compliance -0.0072; kr210_repeatability -0.0058; rail_compliance (rail 0) -0.0042; physics: module 0 along as planned +0.0039; rail_repeatability (rail 0) -0.0031; kr210_crosstalk -0.0013; physics: rail 0 along -0.0012; physics: rail yaw x hole -0.0007;
+the joint across the tube nearest to closing: +0.6082 mm of +/-1.95 (0.312 of the capture), bay 17 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 module 4 rail 4 hole 16; terms (mm): rail_hand_eye (rail 4) +0.1578; physics: module 4 across +0.1490; kr210_compliance +0.0782; rail_arm_error (rail 4) +0.0713; rail_crosstalk (rail 4) +0.0549; rail_trueness (rail 4) +0.0442; rail_repeatability (rail 4) +0.0159; physics and set_yaw: module yaw x hole row +0.0155; rail_thermal (rail 4) +0.0123; kr210_approach +0.0101; kr210_repeatability +0.0097; kr210_trueness -0.0068; kr210_crosstalk -0.0055; kr210_fit +0.0035; rail_compliance (rail 4) -0.0019; rail_in_gripper (rail 4) -0.0008; rail_fit (rail 4) +0.0006; physics: rail 4 across at its top +0.0002;
+tacked stage: 153 modules run from release to their last rivet; most lift of a finish hole 7.3351 mm, pull on a set rivet 174.4 N, bearing 413.4 N, a hole's move to its tip 0.0004 mm, after it 7.5001 mm
+
+by kind
+  look_retried          11      71.9 per 1,000  recovered
+  tack_hole_moved        8      52.3 per 1,000  line_stops
+  tack_corner_lift       6      39.2 per 1,000  line_stops
+
+tube hole scatter (task 428): faults of its kinds, and those whose largest term is a hole's
+  pins_across            0  by a hole     0
+  joint_closed           0  by a hole     0
+  rail_roll              0  by a hole     0
+  rail_tab_unseated      0  by a hole     0
+
+margins (each check's least room over the count; below 0 a fault)
+  clearance                     52.5390 against  50.0000 mm                   room    2.5390   2394 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 0 step 128 (set module 7), module_arm_a
+  gate offset                    1.0912 against   3.0000 mm                   room    1.9088    153 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 16 module 0
+  gate yaw                       0.0183 against   0.1500 deg                  room    0.1317    153 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 15 module 5
+  joint                          2.0851 against   3.6500 mm                   room    1.5649    306 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 16 module 0 side 0
+  modules' gap                   7.3857 against   0.0000 mm                   room    7.3857    135 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 7 modules 4/5
+  motor module_arm_a             0.9660 against   1.0000 of the motor's limit room    0.0340    216 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 14 step 128 (set module 7)
+  motor module_arm_b             0.9606 against   1.0000 of the motor's limit room    0.0394    243 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 7 step 21 (set module 0)
+  motor nut_arm_0                0.9042 against   1.0000 of the motor's limit room    0.0958    180 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 0 step 5 (bolt rail 0)
+  motor nut_arm_1                0.9042 against   1.0000 of the motor's limit room    0.0958    162 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 0 step 19 (bolt rail 3)
+  motor rail_arm_0               0.8628 against   1.0000 of the motor's limit room    0.1372    270 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 0 step 4 (set rail 0)
+  motor rail_arm_1               0.8629 against   1.0000 of the motor's limit room    0.1371    243 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 0 step 18 (set rail 3)
+  motor rivet_arm_0a             0.8920 against   1.0000 of the motor's limit room    0.1080    252 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 1 step 111 (back to wait)
+  motor rivet_arm_0b             0.8920 against   1.0000 of the motor's limit room    0.1080    252 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 0 step 45 (rivet 2/1)
+  motor rivet_arm_1a             0.8915 against   1.0000 of the motor's limit room    0.1085    288 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 1 step 120 (rivet 7/2)
+  motor rivet_arm_1b             0.8915 against   1.0000 of the motor's limit room    0.1085    288 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 0 step 51 (rivet 1/3)
+  nut socket                     0.3409 against   1.0000 mm                   room    0.6591    171 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 0 nut 4
+  pallet look                    0.6412 against  10.0000 mm                   room    9.3588    153 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 7 step 116
+  pallet_plate                   2.9739 against   6.5000 kN                   room    3.5261      5 checks  pallet 1 life 1 (the most over its life, 0.05 s means)
+  pallet_turn                    0.8103 against   3.0000 deg                  room    2.1897    153 checks  bay 0 rover_cell_line_q_shaded_dock_seat_rails_hover take 2 pallet 0, 36 left
+  pins across                    0.5449 against   1.9500 mm                   room    1.4051    306 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 15 module 7 side 1
+  rail round against its hole     0.9282 against   1.7819 deg                  room    0.8537    171 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 13 rail 1
+  rail tab across                1.1520 against   1.9282 mm                   room    0.7762    171 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 13 rail 1
+  rail tab along                -0.9946 against   3.8990 mm                   room    2.9044    171 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 6 rail 1
+  rail yaw                      -0.0014 against   0.8251 deg                  room    0.8237    171 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 3 rail 2
+  rails' relative roll          -0.0203 against   0.5000 deg                  room    0.4797    153 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 4 module 4
+  rivet tip                      0.6814 against   1.4000 mm                   room    0.7186    612 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 4 hole 1
+  rover stop look                0.4324 against  25.0000 mm                   room   24.5676    108 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 13 step 62
+  seat tool                     35.4870 against  15.0000 mm                   room   20.4870    801 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 13 step 18 (set rail 3), rail_arm_1
+  set-down across, physics       0.1908 against   3.0000 mm                   room    2.8092    153 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 14 module 0
+  set-down along, physics        1.0322 against   3.6500 mm                   room    2.6178    153 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 16 module 0
+  tack float                     7.5001 against   4.0000 mm                   room   -3.5001    300 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 7 module 6 hole 25
+  tack hole at the tip           0.6814 against   1.4000 mm                   room    0.7186    300 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 4 module 0 hole 1
+  tack joint along               2.0851 against   3.6500 mm                   room    1.5649    300 checks  rover_cell_line_q_shaded_dock_seat_rails_hover bay 16 module 0 hole 0
+  tack lift                      7.3351 against   0.6700 mm                   room   -6.6651    306 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 1 module 1 hole 6
+  tack pull                    174.3746 against 1000.0000 N                    room  825.6254    612 checks  rover_cell_line_q_shaded_dock_seat_rails_hover_m8 bay 1 module 2 hole 11 (tack)
+
+causes (the largest term of each fault)
+      8  physics: the tacked stage, the hole from the entry to the break
+      6  look_miss_rivet
+      6  wind_gust (in the tacked stage)
+      3  look_miss_module
+      1  look_miss_nut
+      1  look_miss_rail
+
+pallets (task 487): 5 pallets emptied in physics, hold layout (pallet 0 backstop:15,plate:1.134; pallet 1 backstop:15,plate:1.134)
+  gust at 10 m (m/s)   takes  pallet faults
+     0 to 2                20      0
+     2 to 4                16      0
+     4 to 6                43      0
+     6 to 8                25      0
+     8 to 10               34      0
+    10 to 12               15      0
+  modules left         takes  pallet faults
+  36 to 28                45      0
+  27 to 19                36      0
+  18 to 10                36      0
+   9 to 5                 20      0
+   4 to 3                  8      0
+   2 to 1                  8      0
+  the next module's turn after a take's retreat, at most 0.7972 deg
+
+sensing (task 431): every look's camera error at the canopy's light, and its misses
+  a missed try is tried again 2 times, 1.00 s each (on the critical path: an upper bound); a look missed on every try stops its modules
+  s a module over the mix as scored: 14.188 (rover_cell_line_q_shaded_dock_seat_rails_hover 126.319 s, rover_cell_line_q_shaded_dock_seat_rails_hover_m8 114.883 s over 17 modules); gate below 18.0
+  over 153 modules; sensing faults: a look retried or missed, a coarse look off its room, or a fault whose largest term is a look's camera row
+  miss rate   all  per 1,000  stops  recov | sensing per 1,000 retried missed coarse camera | +s a module  s a module
+  table        25    163.4     14     11 |    11     71.9     11     0     0     0 |  0.072   14.260
+  0.000 %      14     91.5     14      0 |     0      0.0      0     0     0     0 |  0.000   14.188
+  0.100 %      14     91.5     14      0 |     0      0.0      0     0     0     0 |  0.000   14.188
+  1.000 %      25    163.4     14     11 |    11     71.9     11     0     0     0 |  0.072   14.260
+  5.000 %      81    529.4     14     67 |    67    437.9     67     0     0     0 |  0.458   14.646
+  by look kind at table (looks / retried / missed / coarse off / camera-caused / retries): module 153/3/0/0/0/3; nut 171/1/0/0/0/1; pallet 153/0/0/0/0/0; rail 171/1/0/0/0/1; rivet 605/6/0/0/0/6; rover_stop 108/0/0/0/0/0;
+    faults by kind: look_retried 11; tack_corner_lift 6; tack_hole_moved 8;
+  by look kind at 0.000 % (looks / retried / missed / coarse off / camera-caused / retries): module 153/0/0/0/0/0; nut 171/0/0/0/0/0; pallet 153/0/0/0/0/0; rail 171/0/0/0/0/0; rivet 605/0/0/0/0/0; rover_stop 108/0/0/0/0/0;
+    faults by kind: tack_corner_lift 6; tack_hole_moved 8;
+  by look kind at 0.100 % (looks / retried / missed / coarse off / camera-caused / retries): module 153/0/0/0/0/0; nut 171/0/0/0/0/0; pallet 153/0/0/0/0/0; rail 171/0/0/0/0/0; rivet 605/0/0/0/0/0; rover_stop 108/0/0/0/0/0;
+    faults by kind: tack_corner_lift 6; tack_hole_moved 8;
+  by look kind at 1.000 % (looks / retried / missed / coarse off / camera-caused / retries): module 153/3/0/0/0/3; nut 171/1/0/0/0/1; pallet 153/0/0/0/0/0; rail 171/1/0/0/0/1; rivet 605/6/0/0/0/6; rover_stop 108/0/0/0/0/0;
+    faults by kind: look_retried 11; tack_corner_lift 6; tack_hole_moved 8;
+  by look kind at 5.000 % (looks / retried / missed / coarse off / camera-caused / retries): module 153/7/0/0/0/7; nut 171/8/0/0/0/8; pallet 153/8/0/0/0/8; rail 171/4/0/0/0/4; rivet 605/35/0/0/0/37; rover_stop 108/5/0/0/0/6;
+    faults by kind: look_retried 67; tack_corner_lift 6; tack_hole_moved 8;
+  target (R4): the miss rate a try at which a kind's sensing faults reach 1.0 per 1,000 modules (the kind alone, every other kind at 0)
+    rail          171 looks (1.12 a module): 0.3735 % a try (1 sensing faults, 6.54 per 1,000)
+    module        153 looks (1.00 a module): 0.3504 % a try (1 sensing faults, 6.54 per 1,000)
+    rivet         605 looks (3.95 a module): 0.2084 % a try (1 sensing faults, 6.54 per 1,000)
+    nut           171 looks (1.12 a module): 0.3448 % a try (1 sensing faults, 6.54 per 1,000)
+    pallet        153 looks (1.00 a module): 2.8888 % a try (1 sensing faults, 6.54 per 1,000)
+    rover_stop    108 looks (0.71 a module): 1.6687 % a try (1 sensing faults, 6.54 per 1,000)
+    all          1361 looks (8.90 a module): 0.2084 % a try (1 sensing faults, 6.54 per 1,000)
+
+faults
+  bay  0 rover_cell_line_q_shaded_dock_seat_rails_hover look_retried       recovered  step  24 rivet 0/0              rivet_arm_0a      1.0000 / 3.0000 tries without points, of 3 (rivet look); cause look_miss_rivet
+  bay  1 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_corner_lift   line_stops step  50 rivet 1/2              rivet_arm_1a      7.3351 / 0.6700 mm, the finish hole's clip off its rail while its rivet is in it; cause wind_gust (in the tacked stage)
+  bay  1 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_corner_lift   line_stops step  51 rivet 1/3              rivet_arm_1b      1.4428 / 0.6700 mm, the finish hole's clip off its rail while its rivet is in it; cause wind_gust (in the tacked stage)
+  bay  2 rover_cell_line_q_shaded_dock_seat_rails_hover look_retried       recovered  step 128 set module 7           module_arm_a      1.0000 / 3.0000 tries without points, of 3 (module look); cause look_miss_module
+  bay  4 rover_cell_line_q_shaded_dock_seat_rails_hover tack_hole_moved    line_stops step  73 rivet 4/0              rivet_arm_0a      5.3343 / 4.0000 mm, the hole's movement with the tip in it, against the float's travel; cause physics: the tacked stage, the hole from the entry to the break
+  bay  4 rover_cell_line_q_shaded_dock_seat_rails_hover tack_hole_moved    line_stops step  74 rivet 4/1              rivet_arm_0b      6.4627 / 4.0000 mm, the hole's movement with the tip in it, against the float's travel; cause physics: the tacked stage, the hole from the entry to the break
+  bay  6 rover_cell_line_q_shaded_dock_seat_rails_hover look_retried       recovered  step  24 rivet 0/0              rivet_arm_0a      1.0000 / 3.0000 tries without points, of 3 (rivet look); cause look_miss_rivet
+  bay  7 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_corner_lift   line_stops step  73 rivet 4/0              rivet_arm_0a      0.9499 / 0.6700 mm, the finish hole's clip off its rail while its rivet is in it; cause wind_gust (in the tacked stage)
+  bay  7 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_corner_lift   line_stops step  74 rivet 4/1              rivet_arm_0b      5.4310 / 0.6700 mm, the finish hole's clip off its rail while its rivet is in it; cause wind_gust (in the tacked stage)
+  bay  7 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_corner_lift   line_stops step 105 rivet 5/2              rivet_arm_1a      1.2099 / 0.6700 mm, the finish hole's clip off its rail while its rivet is in it; cause wind_gust (in the tacked stage)
+  bay  7 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_hole_moved    line_stops step  99 rivet 6/0              rivet_arm_0a      6.5867 / 4.0000 mm, the hole's movement with the tip in it, against the float's travel; cause physics: the tacked stage, the hole from the entry to twrote /root/work/476-put-the-rounded-moves-the-r5/solar-bay-assembly/docs/rover-cell-line-q-moves/counts/rover_cell_line_q_shaded_dock_seat_rails_hover_seed2.json
+he break
+  bay  7 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_hole_moved    line_stops step 100 rivet 6/1              rivet_arm_0b      7.5001 / 4.0000 mm, the hole's movement with the tip in it, against the float's travel; cause physics: the tacked stage, the hole from the entry to the break
+  bay  7 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 look_retried       recovered  step  49 rivet 1/1              rivet_arm_1b      1.0000 / 3.0000 tries without points, of 3 (rivet look); cause look_miss_rivet
+  bay  8 rover_cell_line_q_shaded_dock_seat_rails_hover look_retried       recovered  step  70 set module 4           module_arm_b      1.0000 / 3.0000 tries without points, of 3 (module look); cause look_miss_module
+  bay  9 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 look_retried       recovered  step   4 set rail 0             rail_arm_0        1.0000 / 3.0000 tries without points, of 3 (rail look); cause look_miss_rail
+  bay 10 rover_cell_line_q_shaded_dock_seat_rails_hover look_retried       recovered  step  25 rivet 0/1              rivet_arm_0b      1.0000 / 3.0000 tries without points, of 3 (rivet look); cause look_miss_rivet
+  bay 11 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_hole_moved    line_stops step  44 rivet 2/0              rivet_arm_0a      6.6371 / 4.0000 mm, the hole's movement with the tip in it, against the float's travel; cause physics: the tacked stage, the hole from the entry to the break
+  bay 11 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_hole_moved    line_stops step  45 rivet 2/1              rivet_arm_0b      5.5445 / 4.0000 mm, the hole's movement with the tip in it, against the float's travel; cause physics: the tacked stage, the hole from the entry to the break
+  bay 11 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 tack_corner_lift   line_stops step  74 rivet 4/1              rivet_arm_0b      0.7066 / 0.6700 mm, the finish hole's clip off its rail while its rivet is in it; cause wind_gust (in the tacked stage)
+  bay 11 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 look_retried       recovered  step  74 rivet 4/1              rivet_arm_0b      1.0000 / 3.0000 tries without points, of 3 (rivet look); cause look_miss_rivet
+  bay 13 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 look_retried       recovered  step  65 bolt rail 6            nut_arm_0         1.0000 / 3.0000 tries without points, of 3 (nut look); cause look_miss_nut
+  bay 16 rover_cell_line_q_shaded_dock_seat_rails_hover tack_hole_moved    line_stops step  44 rivet 2/0              rivet_arm_0a      5.7739 / 4.0000 mm, the hole's movement with the tip in it, against the float's travel; cause physics: the tacked stage, the hole from the entry to the break
+  bay 16 rover_cell_line_q_shaded_dock_seat_rails_hover tack_hole_moved    line_stops step  45 rivet 2/1              rivet_arm_0b      6.8224 / 4.0000 mm, the hole's movement with the tip in it, against the float's travel; cause physics: the tacked stage, the hole from the entry to the break
+  bay 17 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 look_retried       recovered  step  21 set module 0           module_arm_b      1.0000 / 3.0000 tries without points, of 3 (module look); cause look_miss_module
+  bay 17 rover_cell_line_q_shaded_dock_seat_rails_hover_m8 look_retried       recovered  step  25 rivet 0/1              rivet_arm_0b      1.0000 / 3.0000 tries without points, of 3 (rivet look); cause look_miss_rivet
+
+assumed spreads: 32 of 73 rows are ours; left out: temperature dust_packaging base_changing_tilt tack_push_seat tack_set_peak tab_contact strap_clamp rivet_set correction_posture

@@ -1,0 +1,138 @@
+count_faults: rover_cell_line_k_seat loaded, checked and its chains run at 47 s
+count_faults: rover_cell_line_k_seat_m8 loaded, checked and its chains run at 91 s
+count_faults: 2 pallets emptied in physics
+count_faults: 2 bays' takes and rails run at 144 s
+count_faults: bay 0 of each type as planned run at 426 s
+fault count of rover_cell_line_k_seat: 2 bays (rover_cell_line_k_seat, 9 modules a bay; rover_cell_line_k_seat_m8, 8 modules a bay), seed 1; the rail's slots 7.1x13.5, the joint takes +/-3.65 mm
+rail station: level (task 428), tab 10.0 mm (play +/-1.928 across, +/-3.899 along), keeps 0.34 mm
+modules run 17, faults 23, faults per 1,000 modules 1352.9
+line stops 8 (share 0.348), recovered 1, bay spoilt 14
+the joint along the tube nearest to closing: -1.2814 mm of +/-3.65 (0.351 of the capture), bay 1 rover_cell_line_k_seat_m8 module 5 rail 5 hole 20; terms (mm): module_hole_rows -0.6692; wind_gust (with the run's tilts in physics) -0.6448; physics and set_yaw: module yaw x hole -0.0706; kr210_approach +0.0593; tube_bow +0.0540; kr210_compliance +0.0361; rail_arm_error (rail 5) +0.0355; module_hole_edge +0.0339; kr210_fit -0.0290; physics: rail 5 along -0.0196; rail_slot (rail 5) -0.0186; rail_repeatability (rail 5) -0.0148; physics: module 5 along as planned +0.0148; kr210_trueness -0.0142; kr210_crosstalk -0.0117; physics: rail yaw x hole -0.0097; kr210_repeatability -0.0093; rail_in_gripper (rail 5) +0.0090; rail_hand_eye (rail 5) -0.0064; rail_compliance (rail 5) -0.0064; rail_crosstalk (rail 5) -0.0049; rail_fit (rail 5) +0.0043; rail_trueness (rail 5) +0.0012; rail_thermal (rail 5) -0.0004;
+the joint across the tube nearest to closing: -0.5487 mm of +/-1.95 (0.281 of the capture), bay 1 rover_cell_line_k_seat_m8 module 1 rail 1 hole 4; terms (mm): physics: module 1 across -0.1763; physics and set_yaw: module yaw x hole row -0.1169; rail_arm_error (rail 1) -0.1124; rail_crosstalk (rail 1) -0.0589; kr210_compliance +0.0581; rail_trueness (rail 1) -0.0544; kr210_repeatability -0.0318; rail_hand_eye (rail 1) -0.0294; rail_in_gripper (rail 1) -0.0215; rail_repeatability (rail 1) -0.0209; kr210_approach -0.0188; physics: rail 1 across at its top +0.0106; kr210_fit +0.0082; kr210_crosstalk +0.0074; rail_fit (rail 1) +0.0067; kr210_trueness +0.0034; rail_thermal (rail 1) -0.0013; rail_compliance (rail 1) -0.0004;
+tacked stage: 17 modules run from release to their last rivet; most lift of a finish hole 0.0000 mm, pull on a set rivet 180.9 N, bearing 0.0 N, a hole's move to its tip 0.0005 mm, after it 0.0102 mm
+
+by kind
+  pallet_fallen         14     823.5 per 1,000  spoilt
+  pallet_moved           8     470.6 per 1,000  line_stops
+  look_retried           1      58.8 per 1,000  recovered
+
+tube hole scatter (task 428): faults of its kinds, and those whose largest term is a hole's
+  pins_across            0  by a hole     0
+  joint_closed           0  by a hole     0
+  rail_roll              0  by a hole     0
+  rail_tab_unseated      0  by a hole     0
+
+margins (each check's least room over the count; below 0 a fault)
+  clearance                     53.0130 against  50.0000 mm                   room    3.0130    282 checks  rover_cell_line_k_seat_m8 bay 1 step 101 (take module 5), module_arm_a
+  gate offset                    0.7487 against   3.0000 mm                   room    2.2513     17 checks  rover_cell_line_k_seat_m8 bay 1 module 1
+  gate yaw                      -0.0172 against   0.1500 deg                  room    0.1328     17 checks  rover_cell_line_k_seat_m8 bay 1 module 3
+  joint                         -1.2814 against   3.6500 mm                   room    2.3686     34 checks  rover_cell_line_k_seat_m8 bay 1 module 5 side 0
+  modules' gap                   8.2130 against   0.0000 mm                   room    8.2130     15 checks  rover_cell_line_k_seat_m8 bay 1 modules 0/1
+  motor module_arm_a             0.9690 against   1.0000 of the motor's limit room    0.0310     24 checks  rover_cell_line_k_seat bay 0 step 46 (take module 1)
+  motor module_arm_b             0.9690 against   1.0000 of the motor's limit room    0.0310     27 checks  rover_cell_line_k_seat_m8 bay 1 step 20 (take module 0)
+  motor nut_arm_0                0.9042 against   1.0000 of the motor's limit room    0.0958     20 checks  rover_cell_line_k_seat_m8 bay 1 step 65 (bolt rail 6)
+  motor nut_arm_1                0.9042 against   1.0000 of the motor's limit room    0.0958     18 checks  rover_cell_line_k_seat bay 0 step 19 (bolt rail 3)
+  motor rail_arm_0               0.8628 against   1.0000 of the motor's limit room    0.1372     30 checks  rover_cell_line_k_seat bay 0 step 4 (set rail 0)
+  motor rail_arm_1               0.8737 against   1.0000 of the motor's limit room    0.1263     27 checks  rover_cell_line_k_seat bay 0 step 6 (take rail 1)
+  motor rivet_arm_0a             0.8630 against   1.0000 of the motor's limit room    0.1370     36 checks  rover_cell_line_k_seat bay 0 step 102 (rivet 6/0)
+  motor rivet_arm_0b             0.8630 against   1.0000 of the motor's limit room    0.1370     36 checks  rover_cell_line_k_seat bay 0 step 103 (rivet 6/1)
+  motor rivet_arm_1a             0.8630 against   1.0000 of the motor's limit room    0.1370     32 checks  rover_cell_line_k_seat bay 0 step 50 (rivet 1/2)
+  motor rivet_arm_1b             0.8630 against   1.0000 of the motor's limit room    0.1370     32 checks  rover_cell_line_k_seat bay 0 step 80 (rivet 3/3)
+  nut socket                     0.3324 against   1.0000 mm                   room    0.6676     19 checks  rover_cell_line_k_seat bay 0 nut 0
+  pallet look                    0.5148 against  10.0000 mm                   room    9.4852     17 checks  rover_cell_line_k_seat bay 0 step 104
+  pallet_turn                    0.0350 against   3.0000 deg                  room    2.9650      6 checks  bay 1 rover_cell_line_k_seat_m8 take 3 pallet 1, 29 left
+  pins across                   -0.3799 against   1.9500 mm                   room    1.5701     34 checks  rover_cell_line_k_seat_m8 bay 1 module 1 side 0
+  rail round against its hole     0.7249 against   1.7819 deg                  room    1.0570     19 checks  rover_cell_line_k_seat_m8 bay 1 rail 1
+  rail tab across                1.0668 against   1.9282 mm                   room    0.8614     19 checks  rover_cell_line_k_seat_m8 bay 1 rail 1
+  rail tab along                 0.5847 against   3.8990 mm                   room    3.3143     19 checks  rover_cell_line_k_seat_m8 bay 1 rail 2
+  rail yaw                       0.0014 against   0.8251 deg                  room    0.8237     19 checks  rover_cell_line_k_seat bay 0 rail 5
+  rails' relative roll           0.0077 against   0.5000 deg                  room    0.4923     17 checks  rover_cell_line_k_seat bay 0 module 3
+  rivet tip                      0.5111 against   1.4000 mm                   room    0.8889     68 checks  rover_cell_line_k_seat bay 0 hole 5
+  rover stop look                0.4263 against  25.0000 mm                   room   24.5737     12 checks  rover_cell_line_k_seat bay 0 step 2
+  seat tool                     35.5340 against  15.0000 mm                   room   20.5340     89 checks  rover_cell_line_k_seat bay 0 step 18 (set rail 3), rail_arm_1
+  set-down across, physics      -0.2313 against   3.0000 mm                   room    2.7687     17 checks  rover_cell_line_k_seat_m8 bay 1 module 5
+  set-down along, physics       -0.7444 against   3.6500 mm                   room    2.9056     17 checks  rover_cell_line_k_seat_m8 bay 1 module 1
+  tack float                     0.0102 against   4.0000 mm                   room    3.9898     34 checks  rover_cell_line_k_seat_m8 bay 1 module 7 hole 30
+  tack hole at the tip           0.4530 against   1.4000 mm                   room    0.9470     34 checks  rover_cell_line_k_seat_m8 bay 1 module 3 hole 15
+  tack joint along              -1.0486 against   3.6500 mm                   room    2.6014     34 checks  rover_cell_line_k_seat bay 0 module 4 hole 17
+  tack lift                      0.0000 against   0.6700 mm                   room    0.6700     34 checks  rover_cell_line_k_seat bay 0 module 0 hole 0
+  tack pull                    180.9333 against 1000.0000 N                    room  819.0667     68 checks  rover_cell_line_k_seat bay 0 module 5 hole 23
+
+causes (the largest term of each fault)
+     11  physics: the take
+     11  wind_gust
+      1  look_miss_rivet
+
+pallets (task 487): 2 pallets emptied in physics, hold layout (pallet 0 none; pallet 1 none)
+  gust at 10 m (m/s)   takes  pallet faults
+     0 to 2                 2      0
+     2 to 4                 2      0
+     4 to 6                 6     10
+     6 to 8                 3      6
+     8 to 10                3      4
+    10 to 12                1      2
+  modules left         takes  pallet faults
+  36 to 28                17     22
+  27 to 19                 0      0
+  18 to 10                 0      0
+   9 to 5                  0      0
+   4 to 3                  0      0
+   2 to 1                  0      0
+  the next module's turn after a take's retreat, at most 14.4124 deg
+
+sensing (task 431): every look's camera error at the canopy's light, and its misses
+  a missed try is tried again 2 times, 1.00 s each (on the critical path: an upper bound); a look missed on every try stops its modules
+  s a module over the mix as scored: 13.740 (rover_cell_line_k_seat 121.568 s, rover_cell_line_k_seat_m8 112.010 s over 17 modules); gate below 18.0
+  over 17 modules; sensing faults: a look retried or missed, a coarse look off its room, or a fault whose largest term is a look's camera row
+  miss rate   all  per 1,000  stops  recov | sensing per 1,000 retried missed coarse camera | +s a module  s a module
+  table         1     58.8      0      1 |     1     58.8      1     0     0     0 |  0.059   13.799
+  0.000 %       0      0.0      0      0 |     0      0.0      0     0     0     0 |  0.000   13.740
+  0.100 %       0      0.0      0      0 |     0      0.0      0     0     0     0 |  0.000   13.740
+  1.000 %       1     58.8      0      1 |     1     58.8      1     0     0     0 |  0.059   13.799
+  5.000 %       6    352.9      0      6 |     6    352.9      6     0     0     0 |  0.353   14.093
+  by look kind at table (looks / retried / missed / coarse off / camera-caused / retries): module 17/0/0/0/0/0; nut 19/0/0/0/0/0; pallet 17/0/0/0/0/0; rail 19/0/0/0/0/0; rivet 68/1/0/0/0/1; rover_stop 12/0/0/0/0/0;
+    faults by kind: look_retried 1;
+  by look kind at 0.000 % (looks / retried / missed / coarse off / camera-caused / retries): module 17/0/0/0/0/0; nut 19/0/0/0/0/0; pallet 17/0/0/0/0/0; rail 19/0/0/0/0/0; rivet 68/0/0/0/0/0; rover_stop 12/0/0/0/0/0;
+    faults by kind:
+  by look kind at 0.100 % (looks / retried / missed / coarse off / camera-caused / retries): module 17/0/0/0/0/0; nut 19/0/0/0/0/0; pallet 17/0/0/0/0/0; rail 19/0/0/0/0/0; rivet 68/0/0/0/0/0; rover_stop 12/0/0/0/0/0;
+    faults by kind:
+  by look kind at 1.000 % (looks / retried / missed / coarse off / camera-caused / retries): module 17/0/0/0/0/0; nut 19/0/0/0/0/0; pallet 17/0/0/0/0/0; rail 19/0/0/0/0/0; rivet 68/1/0/0/0/1; rover_stop 12/0/0/0/0/0;
+    faults by kind: look_retried 1;
+  by look kind at 5.000 % (looks / retried / missed / coarse off / camera-caused / retries): module 17/0/0/0/0/0; nut 19/1/0/0/0/1; pallet 17/1/0/0/0/1; rail 19/1/0/0/0/1; rivet 68/2/0/0/0/2; rover_stop 12/1/0/0/0/1;
+    faults by kind: look_retried 6;
+  target (R4): the miss rate a try at which a kind's sensing faults reach 1.0 per 1,000 modules (the kind alone, every other kind at 0)
+    rail           19 looks (1.12 a module): 4.5329 % a try (1 sensing faults, 58.82 per 1,000)
+    module         17 looks (1.00 a module): 6.0686 % a try (1 sensing faults, 58.82 per 1,000)
+    rivet          68 looks (4.00 a module): 0.4529 % a try (1 sensing faults, 58.82 per 1,000)
+    nut            19 looks (1.12 a module): 3.6718 % a try (1 sensing faults, 58.82 per 1,000)
+    pallet         17 looks (1.00 a module): 1.6752 % a try (1 sensing faults, 58.82 per 1,000)
+    rover_stop     12 looks (0.71 a module): 1.0480 % a try (1 sensing faults, 58.82 per 1,000)
+    all           152 looks (8.94 a module): 0.4529 % a try (1 sensing faults, 58.82 per 1,000)
+
+faults
+  bay  0 rover_cell_line_k_seat   look_retried       recovered  step 124 rivet 8/3              rivet_arm_0b      1.0000 / 3.0000 tries without points, of 3 (rivet look); cause look_miss_rivet
+  bay  0 rover_cell_line_k_seat   pallet_fallen      spoilt     step   0 module_take 2 (pallet 0 lifewrote /root/k_seat_smoke.json
+ 0, slot 0, 36 left) module_arm_a     89.9023 / 30.0000 deg; cause wind_gust
+  bay  0 rover_cell_line_k_seat   pallet_moved       line_stops step   0 module_take 2 (pallet 0 life 0, slot 1, 35 left) module_arm_a     14.4100 / 3.0000 deg; cause physics: the take
+  bay  0 rover_cell_line_k_seat   pallet_fallen      spoilt     step   0 module_take 6 (pallet 0 life 0, slot 2, 34 left) module_arm_a     90.0003 / 30.0000 deg; cause wind_gust
+  bay  0 rover_cell_line_k_seat   pallet_moved       line_stops step   0 module_take 6 (pallet 0 life 0, slot 3, 33 left) module_arm_a     14.4124 / 3.0000 deg; cause physics: the take
+  bay  0 rover_cell_line_k_seat   pallet_fallen      spoilt     step   0 module_take 8 (pallet 0 life 0, slot 3, 33 left) module_arm_a     90.0000 / 30.0000 deg; cause wind_gust
+  bay  0 rover_cell_line_k_seat   pallet_moved       line_stops step   0 module_take 8 (pallet 0 life 0, slot 4, 32 left) module_arm_a     14.4027 / 3.0000 deg; cause physics: the take
+  bay  1 rover_cell_line_k_seat_m8 pallet_fallen      spoilt     step   0 module_take 4 (pallet 0 life 0, slot 5, 31 left) module_arm_a     90.0002 / 30.0000 deg; cause wind_gust
+  bay  1 rover_cell_line_k_seat_m8 pallet_moved       line_stops step   0 module_take 4 (pallet 0 life 0, slot 6, 30 left) module_arm_a     14.4086 / 3.0000 deg; cause physics: the take
+  bay  1 rover_cell_line_k_seat_m8 pallet_fallen      spoilt     step   0 module_take 6 (pallet 0 life 0, slot 35, 30 left) module_arm_a     90.0005 / 30.0000 deg; cause wind_gust
+  bay  1 rover_cell_line_k_seat_m8 pallet_fallen      spoilt     step   0 module_take 6 (pallet 0 life 0, slot 35, 29 left) module_arm_a     94.1178 / 30.0000 deg; cause physics: the take
+  bay  1 rover_cell_line_k_seat_m8 pallet_fallen      spoilt     step   0 module_take 7 (pallet 0 life 0, slot 35, 29 left) module_arm_a     90.0000 / 30.0000 deg; cause wind_gust
+  bay  1 rover_cell_line_k_seat_m8 pallet_moved       line_stops step   0 module_take 7 (pallet 0 life 0, slot 35, 28 left) module_arm_a     20.6401 / 3.0000 deg; cause physics: the take
+  bay  0 rover_cell_line_k_seat   pallet_fallen      spoilt     step   0 module_take 0 (pallet 1 life 0, slot 35, 36 left) module_arm_b     89.8825 / 30.0000 deg; cause wind_gust
+  bay  0 rover_cell_line_k_seat   pallet_fallen      spoilt     step   0 module_take 0 (pallet 1 life 0, slot 35, 35 left) module_arm_b     43.6133 / 30.0000 deg; cause physics: the take
+  bay  0 rover_cell_line_k_seat   pallet_fallen      spoilt     step   0 module_take 1 (pallet 1 life 0, slot 35, 35 left) module_arm_b     90.0020 / 30.0000 deg; cause wind_gust
+  bay  0 rover_cell_line_k_seat   pallet_fallen      spoilt     step   0 module_take 1 (pallet 1 life 0, slot 35, 34 left) module_arm_b     89.7386 / 30.0000 deg; cause physics: the take
+  bay  0 rover_cell_line_k_seat   pallet_fallen      spoilt     step   0 module_take 7 (pallet 1 life 0, slot 4, 32 left) module_arm_b     90.0016 / 30.0000 deg; cause wind_gust
+  bay  0 rover_cell_line_k_seat   pallet_moved       line_stops step   0 module_take 7 (pallet 1 life 0, slot 5, 31 left) module_arm_b     14.0988 / 3.0000 deg; cause physics: the take
+  bay  1 rover_cell_line_k_seat_m8 pallet_fallen      spoilt     step   0 module_take 0 (pallet 1 life 0, slot 5, 31 left) module_arm_b     90.0001 / 30.0000 deg; cause wind_gust
+  bay  1 rover_cell_line_k_seat_m8 pallet_moved       line_stops step   0 module_take 0 (pallet 1 life 0, slot 6, 30 left) module_arm_b     14.3958 / 3.0000 deg; cause physics: the take
+  bay  1 rover_cell_line_k_seat_m8 pallet_fallen      spoilt     step   0 module_take 5 (pallet 1 life 0, slot 35, 28 left) module_arm_b     90.0000 / 30.0000 deg; cause wind_gust
+  bay  1 rover_cell_line_k_seat_m8 pallet_moved       line_stops step   0 module_take 5 (pallet 1 life 0, slot 35, 27 left) module_arm_b     29.9643 / 3.0000 deg; cause physics: the take
+
+assumed spreads: 32 of 73 rows are ours; left out: temperature dust_packaging base_changing_tilt tack_push_seat tack_set_peak tab_contact strap_clamp rivet_set correction_posture
