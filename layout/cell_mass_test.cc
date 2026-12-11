@@ -89,7 +89,8 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_q_shaded_dock_seat_rails_hover", "rover_cell_line_q_shaded_dock_seat_rails_hover_m8",
                            "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
                            "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
-                           "rover_cell_line_q_strap", "rover_cell_line_q_strap_m8"}) {
+                           "rover_cell_line_q_strap", "rover_cell_line_q_strap_m8",
+                           "rover_cell_line_q_strap_held", "rover_cell_line_q_strap_held_m8"}) {
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
     // Task 509: a branch that edits the rows does not compute the cards again (main's Scores job does,

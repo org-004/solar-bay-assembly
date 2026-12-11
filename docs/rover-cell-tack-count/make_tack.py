@@ -15,7 +15,10 @@ the cell changes. Holes 0-3 as line K's record numbers them: 0 and 1 on the modu
 
 Its twin of 8 is made from it by rover_cell/bay_count/make_m8.py.
 
-  python3 -I docs/rover-cell-tack-count/make_tack.py diag|one|held [BASE]   (from the root)
+  python3 -I docs/rover-cell-tack-count/make_tack.py diag|one|held [BASE [TASK]]   (from the root)
+
+TASK names the task in the title and summary (default 454 on line P, else 500; task 520 put held on
+rover_cell_line_q_strap, v67).
 """
 import json
 import os
@@ -41,7 +44,7 @@ def main(argv):
         layout = json.load(f)
     name = base + "_" + pattern
     layout["name"] = name
-    task = "454" if base == "rover_cell_line_p" else "500"
+    task = argv[3] if len(argv) > 3 else ("454" if base == "rover_cell_line_p" else "500")
     layout["title"] = layout["title"] + ", " + what.split(" (")[0] + " (task " + task + ")"
     layout["summary"] = layout["summary"] + " Task " + task + ": the module arm lets go after " + what + \
         "; the other rivets are set after it. Made from " + base + \

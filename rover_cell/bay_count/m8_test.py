@@ -51,7 +51,8 @@ PAIRS = [("rover_cell_v8", "rover_cell_v8_m8"), ("rover_cell_v8_ta", "rover_cell
          ("rover_cell_line_q_shaded", "rover_cell_line_q_shaded_m8"),
          ("rover_cell_line_q_shaded_dock_seat_rails_hover", "rover_cell_line_q_shaded_dock_seat_rails_hover_m8"),
          ("rover_cell_line_q_shaded_dock_seat_rails_hover_held", "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8"),
-         ("rover_cell_line_q_strap", "rover_cell_line_q_strap_m8")]
+         ("rover_cell_line_q_strap", "rover_cell_line_q_strap_m8"),
+         ("rover_cell_line_q_strap_held", "rover_cell_line_q_strap_held_m8")]
 LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 # Task 464: the registry's sources (task 452, one file a version), which a branch edits and versions.json

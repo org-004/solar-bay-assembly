@@ -1,0 +1,6 @@
+cups' sum 4918 N (16 x 412 x (1 - 0.254))
+worst added need for 25.0 N in plane: 0.0221 at hole (-1.200, -0.600) m, push at 120 deg
+at the rivet holes (+/-0.395 m along the rail, +/-0.567 m to the rails, either way round): 0.0140 at (-0.567, -0.567), 315 deg
+at 12.5 N: 0.0111
+count's worst need 0.153 + 0.0221 = 0.1751 against wet glass 0.20: margin 0.0249
+count's worst need 0.170 + 0.0221 = 0.1921 against wet glass 0.20: margin 0.0079
