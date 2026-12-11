@@ -60,6 +60,13 @@
 //                the module's span, rise into the rails, set and drop in each
 //                module's rivet set, drawn opaque yellow. Drawing only: the plan is
 //                not changed.
+//   --plain      draws the platforms as the checker's boxes (the flat racks'
+//                members, the items' boxes) instead of as built (the default:
+//                the steel skid, pedestals, presenters, rail magazine and
+//                controls of layout/view_platform.h). Drawing only.
+//   --unchecked-items  prints what the platforms as built draw outside every
+//                checked box (the controls stands) as a JSON list of layout
+//                items, and exits: no display needed
 //   --dress FILE draws the picture's dressing (layout/view_dress.h) over the
 //                state or the playback: trailers, a person, the platforms
 //                moved onto a deck. Drawing only: the model is not changed.
@@ -96,6 +103,7 @@
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_scene.h"
 #include "layout/view_dress.h"
+#include "layout/view_platform.h"
 #include "layout/view_rover.h"
 #include "layout/view_line_motion.h"
 #include "core/mj_handles.h"
@@ -162,6 +170,7 @@ struct PlayOptions {
   double speed = 1.0;
   double from = 0.0;
   double to = -1.0;
+  bool plain = false;  // the checker's boxes, not the platforms as built
 };
 
 // Plays the committed plan of the layout in the viewer. Returns the exit code.
@@ -349,9 +358,12 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
   if (run.quit_at >= 0.0) {
     hooks.quit = [&]() { return data->time - start >= run.quit_at; };
   }
-  // The rover in the look the field's scene draws too (task 432), then the dressing.
+  // The platforms as built, the rover in the look the field's scene draws
+  // too (task 432), then the dressing.
+  const PlatformPicture platform_picture(layout, *model);
   const RoverPicture rover_picture(*model);
   hooks.decorate = [&](mjvScene* scene) {
+    if (!play.plain) platform_picture.Draw(*model, *data, scene);
     rover_picture.Draw(*model, *data, scene);
     if (dressing != nullptr) Dress(*dressing, *model, *data, scene);
   };
@@ -412,7 +424,7 @@ int main(int argc, char** argv) {
   auto usage = [&]() {
     std::fprintf(stderr,
                  "usage: %s <layout name> [--state bare|finished|stowed] "
-                 "[--rails N] [--modules M] [--at KIND:INDEX] [--dress FILE]\n"
+                 "[--rails N] [--modules M] [--at KIND:INDEX] [--dress FILE] [--plain]\n"
                  "       %s <layout name> --play [--speed N] [--from-time T] "
                  "[--to-time T] [viewer options]\n"
                  "       %s <layout name> --physics [--take K] [viewer options]\n%s",
@@ -421,7 +433,7 @@ int main(int argc, char** argv) {
   // Take this program's options and the layout's name out; pass the rest on.
   std::string name, state_name = "finished", at, dress_path;
   int rails = -1, modules = -1;
-  bool play = false, physics = false;
+  bool play = false, physics = false, unchecked_items = false;
   int take = -1;
   PlayOptions play_options;
   std::string speed_text;
@@ -444,6 +456,10 @@ int main(int argc, char** argv) {
       play = true;
     } else if (arg == "--physics") {
       physics = true;
+    } else if (arg == "--plain") {
+      play_options.plain = true;
+    } else if (arg == "--unchecked-items") {
+      unchecked_items = true;
     } else if (arg == "--take") {
       if (!value(&v) || !ParseInt(v, &take) || take < 0) return usage(), 1;
     } else if (arg == "--speed") {
@@ -565,8 +581,26 @@ int main(int argc, char** argv) {
     const double start = data->time;
     hooks.quit = [&]() { return data->time - start >= run.quit_at; };
   }
+  const PlatformPicture platform_picture(*layout, *model);
+  if (unchecked_items) {
+    std::printf("[\n");
+    const auto& items = platform_picture.unchecked();
+    for (size_t i = 0; i < items.size(); ++i) {
+      const auto& u = items[i];
+      std::printf("  {\"name\": \"%s\", \"does\": \"picture only (layout/view_platform.h)\", "
+                  "\"travels_inside\": false, \"mass_kg\": 0.0, \"boxes\": [{\"name\": \"box\", "
+                  "\"size\": [%.4f, %.4f, %.4f], \"pos\": [%.4f, %.4f, %.4f]}], \"basis\": \"ours\", "
+                  "\"source\": \"view_platform\"}%s\n",
+                  u.name.c_str(), u.hi[0] - u.lo[0], u.hi[1] - u.lo[1], u.hi[2] - u.lo[2],
+                  (u.lo[0] + u.hi[0]) / 2, (u.lo[1] + u.hi[1]) / 2, (u.lo[2] + u.hi[2]) / 2,
+                  i + 1 < items.size() ? "," : "");
+    }
+    std::printf("]\n");
+    return 0;
+  }
   const RoverPicture rover_picture(*model);
   hooks.decorate = [&](mjvScene* scene) {
+    if (!play_options.plain) platform_picture.Draw(*model, *data, scene);
     rover_picture.Draw(*model, *data, scene);
     if (dress != nullptr) Dress(*dress, *model, *data, scene);
   };
