@@ -880,7 +880,7 @@
       "commit": "this",
       "title": "Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "Line K's module station (v52: two KUKA KR 210 R2700-2 on pedestals, one on each platform beside its own pallet, each taking one module at a time with a one-module gripper and holding it for its two tack rivets) with line M's rivet station (four KR 10 R1100-2 with twin battery rivet heads on an XY float and bowl presenters, no compressed air, the rivet move started early), run 292's rail (7.1 x 13.5 mm slots over a caged plate, rivet ABP-4U8-M9, 3.3 s a set), index_settle_s 1.15 and both KR 210s timed at 0.86 of their motors; mass rows from O's and K's, skids and pedestals sized on P's own plans.",
       "why": "The owner (2026-12-09): one module arm to each pallet, one module at a time; O's two-module gripper can no longer be chosen. Every gate passes: mix 16.034 s a module on seed 1 (140.44 s at 9, 132.14 s at 8) and 16.092 on seed 2; mixed runs 999888 / 888999 15.649 / 15.786 s a module, both exit 0; physics on bay 0 of both types, 0 clips (KR 210 worst 0.959, j2); platforms 5,554.6 / 4,737.2 kg against 10,700 each (10,291.9 kg in all); every arm within its torque limit (KR 210 0.86 of 0.88). Fault count (task 410's): 0 in 153 modules with run 292's slots (line O 65.4 per 1,000 with the 7.0 x 9.0 slots).",
       "recording": "docs/evolution/v58.gif",
@@ -932,7 +932,7 @@
       "commit": "7c1d1c54",
       "title": "Line Q: line P under task 423's skirted shade canopy C1, every arm planned under its 3.40 m ceiling",
       "direction": "rover-cell",
-      "status": "candidate",
+      "status": "superseded",
       "changed": "Task 423's canopy C1 on line P's platforms as the layout's canopy: half a roof (underside 3.45 m), a side and a +Y skirt and two masts a platform, 1,550.2 kg a platform, stowed in a 2.85 m band; the roof, skirts, masts and a cell-wide ceiling at 3.45 m are obstacles to every arm at C16's 50 mm in the checker, planner, verifier and physics; masts moved off module_arm_a's swing",
       "why": "Direct sun on the depth cameras is the largest site cause on record (411); under C1 no rail or module look sees direct sun at sun >= 15 deg (worst look 15.5 klux), and the arms must stay under the roof to have it. Every gate of task 430 holds on seed 1: mix 16.337 s a module, platforms 7,104.9 / 6,287.5 kg, C16, physics clip-free on both types; seed 2's bay of 8 blocks in the scheduler (see docs/rover-cell-line-q/README.md)",
       "recording": "docs/evolution/v60.gif",
@@ -945,7 +945,80 @@
         "path": "rover_cell/plans/rover_cell_line_q.json",
         "sha256": "b2449c9723e22fba42ebee44155e9cb68628f681495782132d3344e663c31fbd"
       },
-      "scores": "rover_cell/scores/rover_cell_line_q.json"
+      "scores": "rover_cell/scores/rover_cell_line_q.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_q_m8.json",
+          "sha256": "da9cdf580829dd44943e45c3f51a5dc9f9f636b01c03b5b5f9bc7c7c084c75bc"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_q_m8.json",
+          "sha256": "95b6d4d755535f7236e8d906c382406b0d7944a6f7a89c52a85ed59a336cf900"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_q_m8.json"
+      },
+      "rehashed": [
+        {
+          "date": "2026-12-10",
+          "commit": "this",
+          "why": "Task 464 (C13, interfaces/rover_envelope.json): the 8-module bay is gripped at hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck, which leads into the row in the field), so the twin rover_cell_line_q_m8 is make_m8.py's output with the 9-module bay's grips and was planned again (a re-gripped plan is not re-stamped: line P's passed the rivet arms' tools 23.5 mm from the hold_3 cradle): cycle 135.30 -> 135.90 s at 8, mix 16.337 -> 16.372 s a module; the 9-module layout, plan and every station unchanged.",
+          "m8_layout_sha256_was": "80dbb46f30f26e8c777e88754001f73823aec07779a9ccf992fa154f12408ee5",
+          "m8_plan_sha256_was": "4eb4a846a836f8972e3f887b87e349fb9f059591d816e750ce118ff56844cc99"
+        }
+      ]
+    },
+    {
+      "id": "v61",
+      "date": "2026-12-10",
+      "commit": "475ca574",
+      "title": "Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "Each module arm's gripper holds the module on 16 Schmalz SAXM 100 ED-85 bell cups (10.01.19.00009, 412 N at -0.6 bar, 4 x 4 at 0.297 x 0.112 m) in place of Q's 16 SAB 100 bellows cups (190 N), as the gripper's own data (its tool's cups, which the fault count reads); the cups' box 1.003 x 0.448 m inside the 1.2 x 0.6 m plate; a SAXM row of 16 at Schmalz's 33.8 g a platform. Nothing else of Q changes.",
+      "why": "Every fault counted on Q is a suction grip slipping on wet glass: 32 in 153 modules (209 per 1,000) under task 471's grip model with Q's SAB 100 cups. With SAXM 100 cups the fault count on this tree finds 0 in 153 (fewer than 3 in 153): the most friction any take needs is 0.177 against wet glass's lowest 0.20 and dry glass's 0.5 (safety 2.83). Gates hold: mix 16.415 s a module at seed 1, 16.251 at seed 2 (Q 16.372 / 16.260: the planner's draw, not the cups), platforms 7,105.5 / 6,288.1 kg (+0.5 each), clearance 53.1 mm, torque 0.9112 of 0.93.",
+      "recording": "docs/evolution/v61.gif",
+      "competed_with": "v60",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_q_saxm.json",
+        "sha256": "56dfb5da9f53dff5f427bed99a3412a1964937ee8ba322b4097e9fc2aac0a83f"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_q_saxm.json",
+        "sha256": "48029e91395beb83e04eb46a2715e0925fab88ddacd3966d67dad9299fc7ab26"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_q_saxm.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_q_saxm_m8.json",
+          "sha256": "841dbaff846eb5b984f3889b67307602d46eb788c9a343bf30f388acc002321a"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_q_saxm_m8.json",
+          "sha256": "96cbff66fef4d835653283ad367a98ad67120ace969554d6bc89f6145b60edad"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_q_saxm_m8.json"
+      }
+    },
+    {
+      "id": "v62",
+      "date": "2026-12-10",
+      "commit": "d3433798",
+      "title": "Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack",
+      "direction": "rover-cell",
+      "status": "candidate",
+      "changed": "Each module pallet's dock (pallet 0 beside platform a, pallet 1 beside platform b) now has a tilting top hinged at its back edge on the two stands (set at 0.50 m, was 0.752), lifted at the front to 15 deg, and a 1.134 m plate behind the stack, as layout data (a pallet's dock: layout/pallet_dock.h). The takes are planned at the tilt (retreat turned by the lean in the tool's frame, so it is Q's 45 deg in the world); the dock's top, jack and plate add 124 kg a platform (ours) and travel folded on the platform's outer edge.",
+      "why": "On this tree the fault count holds the opened pallets' modules in physics (task 487's model, now on main and in the count by default) and task 431's looks. Line Q with SAXM cups (v61, the chosen) counts 337 faults in 153 modules (2,202.6 per 1,000): 240 pallet_fallen and 82 pallet_moved, its modules blown off the opened stack from a 4 m/s gust, and 15 recovered look retries. On the 15 deg dock with its plate the same count finds 15 in 153 (98.0 per 1,000), every one a recovered look retry, and 0 pallet faults: every pallet module stays within 0.81 deg of its 3 deg take limit, 0 at every fixed gust 0-12 m/s, and the plate takes at most 2.97 kN of its 6.5 kN. Gates hold: mix 16.482 s a module at seed 1 (v61 16.415), 16.502 at seed 2, platforms 7,229.5 / 6,412.1 kg (+124 each), clearance 53.0 mm, work clearance 18.7 mm, torque 0.9112 of 0.93, 0 clips in physics on bay 0 of both types.",
+      "recording": "docs/evolution/v62.gif",
+      "competed_with": "v61",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_q_dock.json",
+        "sha256": "b6cae996536014fdc9b6fa3aa0430b3b30ae47873def2a86868203b3b59bac7e"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_q_dock.json",
+        "sha256": "639d16d2c9008c9162e4a8cfa0af40b45931fd183eb3b5fd7100a5feda671126"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_q_dock.json"
     }
   ]
 }

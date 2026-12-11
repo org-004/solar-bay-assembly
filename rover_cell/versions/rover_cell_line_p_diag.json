@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-10",
+  "commit": "this",
+  "title": "Line P with its tack rivets on the diagonal",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "Line P (v58) with one field changed, rivets_held: each module is tacked at holes 0 and 3 at both places (one rivet on each rail, at opposite ends) instead of v58's 2-3 at place 0 and 0-1 at place 1 (both on the outer rail); the planner sets those first and the module arm lets go after them. Nothing of the cell added or moved. Made by docs/rover-cell-tack-count/make_tack.py from rover_cell_line_p and its twin (task 454).",
+  "why": "Task 454 put the tacked stage (release to the last finish rivet) into the fault count and counted the three tack patterns at 153 modules on line P (task 484's grip model): outer rail (v58) 32 faults (30 grip_slip, 2 in the tacked stage, tack_corner_lift, both from the gust), diagonal 33 (3), one tack 34 (4). The patterns TIE within noise (95 % intervals 143-295, 149-303, 154-311 per 1,000), so today's outer-rail tack stays (the chosen lines Q, Q with SAXM cups and Q docked keep it) and this is registered as a candidate only, not proposed to be chosen on its count. Beside the count: mix 15.521 s a module on seed 1 and 15.608 on seed 2 (v58 16.034 / 16.092), mixed runs 15.136 / 15.157 (v58 15.649 / 15.786), physics on bay 0 of both types 0 clips; every gate passes (motor 0.9112, least clearance 53.0 mm, transit 5,554.6 / 4,737.2 kg, as v58); the stage alone at a fixed 12 m/s gust lifts a finish hole on 21 of 104 modules against v58's 30, the first at 9 m/s against 8; its worst lift in the count is larger (5.12 against 1.83 mm, the module twisting about the diagonal); on line Q with SAXM cups the outer tack also lets a module yaw in its tacks' slip room and swing its free edge 11 mm (3 tack_hole_moved), which tacks on both rails resist. docs/rover-cell-tack-count/README.md.",
+  "competed_with": "v58",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_p_diag.json",
+    "sha256": "caf3e0a9b1c1dd8fc90a6b0587b3c3ba111070b39f2d388c6f92f87acb7cd811"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_p_diag.json",
+    "sha256": "2779ac1b7d75b7c7a79e9cc12c60c25f4f7cd4cca0637460b0bb9dc22271d87c"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_p_diag.json"
+}

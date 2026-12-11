@@ -1,0 +1,11 @@
+takes 11, ticks judged 233792
+friction the cups need, over the takes         median      max
+exact limit, 20 ms window (the count, task 471)   0.3127   0.3643
+task 419's sum, 20 ms window                   0.3493   0.3786
+exact limit, no window                         0.3203   0.3664
+no twist (442's form), 20 ms window            0.1999   0.2205
+task 442's held loads (Newton-Euler, no twist, no window)            0.2239
+largest twist 281.9 N m, shear 628.4 N (20 ms); 442 peaks: shear 635.2 N, twist 282.6 N m, accel 18.35 m/s2
+sum419         / exact, per take: min 0.951 median 1.202 max 1.286
+exact_now      / exact, per take: min 1.002 median 1.010 max 1.024
+no_twist_avg   / exact, per take: min 0.572 median 0.642 max 0.907

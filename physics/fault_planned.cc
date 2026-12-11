@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "layout/layout_line.h"
 #include "physics/fault_count.h"
 #include "physics/physics_record.h"
 
@@ -56,7 +57,9 @@ std::string Agreement(const BayType& type, const std::vector<FaultRun>& runs) {
       }
     }
   }
-  for (const PhysicsRailSet& c : committed->rails) {
+  // The count holds a rails_held line's rails by their straps (task 428):
+  // the committed record lets them go free, so their poses are not compared.
+  for (const PhysicsRailSet& c : RailsHeld(type.layout) ? std::vector<PhysicsRailSet>{} : committed->rails) {
     ++all;
     for (const FaultRun& r : runs) {
       for (const PhysicsRailSet& t : r.record.rails) {

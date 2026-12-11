@@ -98,6 +98,7 @@
 #include <string>
 #include <vector>
 
+#include <Eigen/Core>
 #include <mujoco/mujoco.h>
 
 #include "layout/layout.h"
@@ -169,7 +170,35 @@ struct PhysicsOptions {
   std::vector<std::array<double, 2>> cups;
   double cup_force_n = 0.0;  // Each cup's holding force at the vacuum.
   double grip_window_s = 0.02;  // The loads are averaged over this (the cups' bellows).
+  // Task 471: the friction the cups need is the exact limit of a rigid plate
+  // on its cups (physics/grip_limit.h), each cup holding its force less its
+  // own pull. grip_support 1: the cups alone. 2: hooks under the module's long-side
+  // frame flange (two a side, clear of the rails) carry the force across the
+  // long side and the twist while the module is carried or waits (segments
+  // "move" and "wait"); they are open on the take, its retreat and the set's
+  // approach and work, where the cups hold alone.
+  int grip_support = 1;
+  // A rail set's rail as the station holds it against its tube's hole (task
+  // 428, physics/rail_hold.h): at its release, turned by rail_round (rad)
+  // about the tube's axis (+ carries its top towards the rail's designed +x)
+  // and shifted by rail_along_m along it, from its designed place; held so
+  // in the gripper from the grip (the arm's change of posture is left out,
+  // as for every look's correction). Zero changes nothing.
+  double rail_round = 0.0;
+  double rail_along_m = 0.0;
+  // A rail set's rail held where the gripper lets it go, by its strap,
+  // tightened while the arm held it (a line's rails_held, task 428): it does
+  // not settle on the tube, which physics has as a ring of boxes with no tab
+  // in a hole and no strap (a free rail rocks 0.1-0.3 deg on it). False, the
+  // default: let go free, as run_physics records it.
+  bool strap_holds_rail = false;
 };
+
+// The wind's force on a module whose frame is (p, r), as a run puts it on
+// every module it holds or has let go (wind_*, above), and its moment about
+// `com` (task 454: the tacked stage, physics/physics_tack.h, puts it the same way).
+void ModuleWind(const PhysicsOptions& options, const Eigen::Vector3d& p, const Eigen::Matrix3d& r,
+                const Eigen::Vector3d& com, Eigen::Vector3d* force, Eigen::Vector3d* torque);
 
 // Held while a physics model is loaded: runs on several threads load one at
 // a time (physics/fault_count.h).

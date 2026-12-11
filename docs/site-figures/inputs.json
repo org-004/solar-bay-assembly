@@ -1,24 +1,24 @@
 {
  "cell": {
   "8": {
-   "cycle_s": 132.138589,
+   "cycle_s": 135.934629,
    "failures_per_bay": 0.1497,
-   "one_bay_s": 147.791135
+   "one_bay_s": 151.431913
   },
   "9": {
-   "cycle_s": 140.443904,
+   "cycle_s": 143.127953,
    "failures_per_bay": 0.1661,
-   "one_bay_s": 151.767599
+   "one_bay_s": 157.305875
   }
  },
  "placing": {
   "8": {
    "entry_s": 6.012,
-   "placed_s": 11.56
+   "placed_s": 11.597
   },
   "9": {
    "entry_s": 6.026,
-   "placed_s": 12.731
+   "placed_s": 12.727
   }
  },
  "reset_min": 4.08,
@@ -33,7 +33,7 @@
   "turning_radius": 3.29,
   "width": 1.29
  },
- "version": "v58",
+ "version": "v61",
  "weather_lost": {
   "looser": {
    "best": [

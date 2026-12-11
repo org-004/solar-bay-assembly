@@ -143,6 +143,10 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
       const int base = geom_id(prefix + "_base");
       push_if(&h.pallet_base_geoms, base);
       push_if(&place, base);
+      std::vector<int> dock = geoms_of_body(body_id(prefix + "_top"));  // Task 490.
+      for (int g : geoms_of_body(body_id(prefix + "_dock"))) dock.push_back(g);
+      place.insert(place.end(), dock.begin(), dock.end());
+      h.pallet_dock_geoms.push_back(std::move(dock));
       any_place = any_place || base >= 0;
       for (int j = 0; j < layout.pallets[pi].modules; ++j) {
         std::vector<int> g =

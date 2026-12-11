@@ -20,6 +20,13 @@ What it reads at TREE:
   docs/landing/films.json       the videos shown in place of those recordings' GIFs while each
                                 is still a recording of the same version, plan or commit
   */landing.json                further pictures a later task adds (tools/landing/README.md)
+
+Three pictures in the joint's section are not computed from the tree: the rivet that needs no
+clip (drawing.rivet_guide(): the project's concept, marked as not yet calculated) and, beside it
+for contrast, the clip and rivet of another maker's published patent application
+(drawing.rivet_clip(), CLIP_PATENT: cited, and said to be neither ours nor simulated) and a
+lockbolt placed by hand (drawing.lockbolt(): a generic one). All three are schematics moved by
+the stylesheet alone, and each carries a boxed estimate of one joint's parts (JOINT_PRICE).
 """
 
 import argparse
@@ -28,7 +35,6 @@ import glob
 import gzip
 import hashlib
 import html
-import importlib.util
 import json
 import math
 import os
@@ -49,11 +55,16 @@ ORG = "https://github.com/org-004"
 DASHBOARD = "https://org-004.github.io/org/"
 PLACEMENT_RECORD = "field_placement/recording.json"
 SITE_FILM = "docs/site/site.gif"
-RAIL_DESIGN = "docs/rover-cell-rail-790/rail.py"
 JOINT_FILM = "docs/rover-cell-line-k/module.gif"
 ICONS = ("favicon.svg", "favicon.png", "apple-touch-icon.png")   # the browser tab's sun, beside this file
 FILMS = "docs/landing/films.json"  # the page's videos and what each shows (tools/video/landing_films.sh)
-RIVET = "ABP-4U8-M6"     # the rivet whose grip range the joint's stack is held to (the rail design)
+# Another maker's clip, shown as an illustration beside the project's own concept (drawing.rivet_clip):
+# the published application it is drawn after (number, where it is read, publication date). Not
+# ours, not simulated: the page says so beside it and cites this.
+CLIP_PATENT = ("US 2026/0085708 A1", "https://patents.google.com/patent/US20260085708A1/en", "2026-03-26")
+# One joint's parts in US dollars, the high end of an estimate, boxed on each of the three schematics.
+# None is a quote and none is computed from the tree: the README says where each comes from.
+JOINT_PRICE = {"guide": "0.60", "clip": "0.88", "lockbolt": "0.34"}
 
 # The gates of a chosen version shown on the page: scorecard name -> (words, unit shown, scale, places)
 GATES = (
@@ -141,9 +152,7 @@ def commit_of(tree, given):
                            capture_output=True, text=True).stdout.strip()
         day = subprocess.run(["git", "-C", tree, "log", "-1", "--format=%cs"], check=True,
                              capture_output=True, text=True).stdout.strip()
-        dirty = subprocess.run(["git", "-C", tree, "status", "--porcelain", "--untracked-files=no"],
-                               check=True, capture_output=True, text=True).stdout.strip()
-        return (h + " with local changes" if dirty else h), day
+        return h, day
     except (OSError, subprocess.CalledProcessError):
         sha = os.environ.get("GITHUB_SHA", "")
         if sha:
@@ -404,27 +413,13 @@ def step(title, words, tag, src=None, alt="", crop="", poster=None, whole=False)
             % (plate, title, words, tag))
 
 
-def rail_design(tree):
-    """The module rail's design (its dimensions and its checks), as its own script holds them."""
-    path = os.path.join(tree, RAIL_DESIGN)
-    if not os.path.isfile(path):
-        raise Error("the rail's design is missing: %s" % RAIL_DESIGN)
-    spec = importlib.util.spec_from_file_location("rail_design", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-def joint_words(F, rail):
-    rows = rail.checks()
-    least = min(r[5] for r in rows)
-    _, _, hi, _ = rail.grip_rows()
-    left = rail.GRIP[RIVET][1] - hi
-    return ("%s checks of strength and seating at the test load, the least margin %s; %s left in the "
-            "rivet's grip range at the worst tolerances." % (
-                F.put("joint_checks", len(rows), "%d" % len(rows), "the rail design: its checks"),
-                F.put("joint_least_margin", round(least, 2), "%.2f" % least, "the rail design: its checks"),
-                F.put("joint_grip_left_mm", round(left, 2), "%.2f mm" % left, "the rail design: grip")))
+def clip_cite():
+    """The published application the retaining clip is drawn after: its number, linked to where
+    it is read, and the day it was published. A citation, not a figure (class "cite")."""
+    number, link, day = CLIP_PATENT
+    d = datetime.date.fromisoformat(day)
+    return '<a class="cite" href="%s">%s</a>, published <time datetime="%s">%d %s</time>' % (
+        esc(link), esc(number), esc(day), d.day, d.strftime("%B %Y"))
 
 
 def gates(F, card, tree):
@@ -466,7 +461,6 @@ def build(tree, out, commit_given=None):
     if "s_per_module" not in mix:
         raise Error("version %s's scorecard has no seconds a module over the mix" % v["id"])
     place = load(tree, PLACEMENT_RECORD)
-    rail = rail_design(tree)
 
     os.makedirs(os.path.join(out, "media"), exist_ok=True)
     media = []
@@ -515,13 +509,13 @@ def build(tree, out, commit_given=None):
     joint = of_version("module")
     if joint:
         joint_film = (copy(joint[0]["video"]), copy(joint[0]["poster"]))
-        joint_film_words = "%s The committed plan of version %s, played back at its own speed." % (
+        joint_film_words = "%s The committed plan of version %s, played back at realtime." % (
             esc(joint[0]["caption"]), named("joint_film_version", joint[1]))
     else:
         joint_film = (copy(JOINT_FILM), None)
         joint_film_words = ("An arm sets a module on its two rails and holds it while two arms below set the "
                             "first rivets, then lets go. The committed plan of an earlier version of the cell, "
-                            "played back at its own speed.")
+                            "played back at realtime.")
     how = []
     cyc9 = cell_cm["cycle_s"]["value"]
     how.append(step(
@@ -597,13 +591,17 @@ def build(tree, out, commit_given=None):
         "lead_modules": F.put("modules_per_day", round(r["modules_per_day"], 1),
                               grouped(r["modules_per_day"], 0), "site model: reference case"),
         "hero_tag": F.tag(),
-        "joint": drawing.joint(rail),
-        "joint_words": joint_words(F, rail),
-        "joint_tag": F.tag("Design, calculated"),
         "joint_film": moving(joint_film[0], "Modules set on their rails and riveted from below, the "
                              "committed plan played back", joint_film[1]),
         "joint_film_words": joint_film_words,
         "joint_film_tag": F.tag("Simulation, planned motion"),
+        "rivet_guide": drawing.rivet_guide(JOINT_PRICE["guide"]),
+        "rivet_guide_tag": F.tag("Concept, not calculated"),
+        "rivet_clip": drawing.rivet_clip(JOINT_PRICE["clip"]),
+        "clip_cite": clip_cite(),
+        "rivet_clip_tag": F.tag("Illustration of a published application"),
+        "lockbolt": drawing.lockbolt(JOINT_PRICE["lockbolt"]),
+        "lockbolt_tag": F.tag("Illustration of common practice"),
         "gates": gates(F, card9, tree),
         "gates_tag": F.tag("Simulation, checked"),
         "site_name": esc(site_name),

@@ -170,6 +170,9 @@ def fault_record(tree, version):
         return None
     if record.get("zero") or record.get("scale") or record.get("fixed"):
         return None
+    # Task 428: a variant of the rail station's hold or of the rail's tab.
+    if record.get("rail_hold", "level") != "level" or record.get("tab_mm", 12) != 12:
+        return None
     return record
 
 

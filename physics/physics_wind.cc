@@ -1,9 +1,11 @@
 // Wind on the run's modules and the load on the suction grip's cups (task
-// 419). See PhysicsOptions (physics/physics_run.h): wind_* and cups. With
-// SBA_GRIP_TRACE set to a file, every tick a module is held in free air
-// appends: module, body, plan time, step, the averaged force (x, y, z) and
-// moment about the anchor in the module's frame, the friction needed, the
-// peel, and the anchor.
+// 419; the cups' limit since task 471). See PhysicsOptions
+// (physics/physics_run.h): wind_* and cups. With SBA_GRIP_TRACE set to a
+// file, every tick a module is held in free air appends: module, body, plan
+// time, step, segment kind, the averaged force (x, y, z) and moment about the
+// anchor in the module's frame, the friction needed (exact limit, averaged),
+// the peel, task 419's sum on the same load, and the exact limit on the
+// tick's load alone (docs/rover-cell-wet-grip/grip_models.py reads it).
 
 #include <algorithm>
 #include <cmath>
@@ -16,9 +18,38 @@
 #include <Eigen/Geometry>
 
 #include "bay/bay_hardware.h"
+#include "physics/grip_limit.h"
 #include "physics/physics_run_impl.h"
 
 namespace cell::layout {
+
+// The wind's force on a module (see PhysicsOptions) and its moment about `com`.
+void ModuleWind(const PhysicsOptions& options, const Eigen::Vector3d& p, const Eigen::Matrix3d& r,
+                const Eigen::Vector3d& com, Eigen::Vector3d* force, Eigen::Vector3d* torque) {
+  const double area = bay::kModuleLength * bay::kModuleWidth;
+  const double q = 0.5 * options.air_density * options.wind_mps * options.wind_mps;
+  const Eigen::Vector3d wind(std::cos(options.wind_azimuth), std::sin(options.wind_azimuth), 0.0);
+  const Eigen::Vector3d n = r.col(2);
+  const double s = std::clamp(n.dot(wind), -1.0, 1.0);  // sin of the wind's angle to the glass
+  const double flat = options.wind_flat_sign >= 0.0 ? options.wind_cn_down : -options.wind_cn_up;
+  // Positive along the wind's normal component; on a flat module "down" is
+  // against the glass's normal when the glass faces up.
+  const double cn = options.wind_cn * s + flat * (1.0 - std::abs(s)) * (n.z() >= 0.0 ? -1.0 : 1.0);
+  *force = q * area * cn * n;
+  // The centre of pressure: towards the windward edge, along the wind in
+  // the glass's plane, by wind_cp_chord of the module's chord that way.
+  Eigen::Vector3d along = wind - s * n;
+  Eigen::Vector3d at = p;
+  if (along.norm() > 1e-9) {
+    along.normalize();
+    const Eigen::Vector3d local = r.transpose() * along;
+    const double cx = std::abs(local.x()) > 1e-9 ? bay::kModuleLength / std::abs(local.x()) : 1e9;
+    const double cy = std::abs(local.y()) > 1e-9 ? bay::kModuleWidth / std::abs(local.y()) : 1e9;
+    const double chord = std::min(cx, cy);
+    at = p - options.wind_cp_chord * chord * (1.0 - std::abs(s)) * along;
+  }
+  *torque = (at - com).cross(*force);
+}
 
 void PhysicsRun::Impl::ApplyWind() {
   if (options.wind_mps <= 0.0 || rail_mode) return;
@@ -34,32 +65,11 @@ void PhysicsRun::Impl::ApplyWind() {
       (released || (pair.grip_weld >= 0 && d->eq_active[pair.grip_weld] != 0))) {
     bodies.push_back(pair.body);
   }
-  const double area = bay::kModuleLength * bay::kModuleWidth;
-  const double q = 0.5 * options.air_density * options.wind_mps * options.wind_mps;
-  const Eigen::Vector3d wind(std::cos(options.wind_azimuth), std::sin(options.wind_azimuth), 0.0);
   for (const int body : bodies) {
     const Frame f = BodyFrame(*d, body);
-    const Eigen::Vector3d n = f.r.col(2);
-    const double s = std::clamp(n.dot(wind), -1.0, 1.0);  // sin of the wind's angle to the glass
-    const double flat = options.wind_flat_sign >= 0.0 ? options.wind_cn_down : -options.wind_cn_up;
-    // Positive along the wind's normal component; on a flat module "down" is
-    // against the glass's normal when the glass faces up.
-    const double cn = options.wind_cn * s + flat * (1.0 - std::abs(s)) * (n.z() >= 0.0 ? -1.0 : 1.0);
-    const Eigen::Vector3d force = q * area * cn * n;
-    // The centre of pressure: towards the windward edge, along the wind in
-    // the glass's plane, by wind_cp_chord of the module's chord that way.
-    Eigen::Vector3d along = wind - s * n;
-    Eigen::Vector3d at = f.p;
-    if (along.norm() > 1e-9) {
-      along.normalize();
-      const Eigen::Vector3d local = f.r.transpose() * along;
-      const double cx = std::abs(local.x()) > 1e-9 ? bay::kModuleLength / std::abs(local.x()) : 1e9;
-      const double cy = std::abs(local.y()) > 1e-9 ? bay::kModuleWidth / std::abs(local.y()) : 1e9;
-      const double chord = std::min(cx, cy);
-      at = f.p - options.wind_cp_chord * chord * (1.0 - std::abs(s)) * along;
-    }
     const Eigen::Vector3d com = Eigen::Map<const Eigen::Vector3d>(d->xipos + 3 * body);
-    const Eigen::Vector3d torque = (at - com).cross(force);
+    Eigen::Vector3d force, torque;
+    ModuleWind(options, f.p, f.r, com, &force, &torque);
     for (int i = 0; i < 3; ++i) {
       d->xfrc_applied[6 * body + i] = force[i];
       d->xfrc_applied[6 * body + 3 + i] = torque[i];
@@ -83,13 +93,41 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
     for (GripLoad& g : grips) g.window = window;
   }
   const int n = static_cast<int>(options.cups.size());
-  double sxx = 0.0, syy = 0.0, sr = 0.0, srr = 0.0;
+  double sxx = 0.0, syy = 0.0;
   for (const auto& c : options.cups) {
     sxx += c[0] * c[0];
     syy += c[1] * c[1];
-    sr += std::hypot(c[0], c[1]);
-    srr += c[0] * c[0] + c[1] * c[1];
   }
+  std::vector<double> capacity(n);
+  // The friction the cups need for a load (force in the module's frame, then
+  // moment about the anchor; task 471): each cup holds its force less its own
+  // pull (a plane's share of the pull and the peel moments), and the cups
+  // together the exact limit of physics/grip_limit.h; with the support
+  // engaged the hooks take the force across the long side and the twist.
+  // *most: the largest pull on one cup.
+  auto needed = [&](const Eigen::Matrix<double, 6, 1>& a, bool supported, double* most) {
+    *most = -1e18;
+    for (int i = 0; i < n; ++i) {
+      const auto& c = options.cups[i];
+      const double fi = a[2] / n + (syy > 0.0 ? a[3] * c[1] / syy : 0.0) - (sxx > 0.0 ? a[4] * c[0] / sxx : 0.0);
+      *most = std::max(*most, fi);
+      capacity[i] = std::max(0.0, options.cup_force_n - fi);
+    }
+    if (supported) {
+      double total = 0.0;
+      for (const double c : capacity) total += c;
+      return total > 0.0 ? std::abs(a[0]) / total : 1e9;
+    }
+    return GripFrictionNeeded(options.cups, capacity, a[0], a[1], a[5]);
+  };
+  auto needed_pull = [&](const Eigen::Matrix<double, 6, 1>& a, double* most) {
+    *most = -1e18;
+    for (int i = 0; i < n; ++i) {
+      const auto& c = options.cups[i];
+      *most = std::max(*most, a[2] / n + (syy > 0.0 ? a[3] * c[1] / syy : 0.0) - (sxx > 0.0 ? a[4] * c[0] / sxx : 0.0));
+    }
+  };
+  const char* trace = std::getenv("SBA_GRIP_TRACE");
   std::vector<mjtNum> efc(std::max(1, d->nefc)), qfrc(m->nv);
   for (GripLoad& g : grips) {
     // Only in free air: a module on its seat (touching its rails) is carried
@@ -126,23 +164,29 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
       g.recent.pop_front();
     }
     const Eigen::Matrix<double, 6, 1> a = g.sum / static_cast<double>(g.recent.size());
+    const PhysicsFigures& seg = SegmentAt(std::min(t, end - 1e-9));
+    const bool supported = options.grip_support == 2 && (seg.kind == "move" || seg.kind == "wait");
     const double pull = a[2];  // Along the glass's normal, towards the tool.
     const double shear = std::hypot(a[0], a[1]);
-    double most = -1e18;
-    for (const auto& c : options.cups) {
-      const double fi = pull / n + (syy > 0.0 ? a[3] * c[1] / syy : 0.0) -
-                        (sxx > 0.0 ? a[4] * c[0] / sxx : 0.0);
-      most = std::max(most, fi);
-    }
-    const double twist = srr > 0.0 ? std::abs(a[5]) * sr / srr : 0.0;
-    const double hold = n * options.cup_force_n - pull;
-    const double friction = hold > 0.0 ? (shear + twist) / hold : 1e9;
+    double most = 0.0;
+    // The exact limit every 2 ms (a tenth of the window; it costs about 0.1
+    // ms), the pull on the cups every tick.
+    const bool judge = (++g.ticks % 4) == 0;
+    const double friction = judge ? needed(a, supported, &most) : 0.0;
+    if (!judge) needed_pull(a, &most);
     const double peel = most / options.cup_force_n;
-    if (const char* trace = std::getenv("SBA_GRIP_TRACE"); trace != nullptr) {
+    if (trace != nullptr && judge) {
+      // Task 471's comparison: task 419's sum on the same averaged load, and
+      // the exact limit on this tick's load alone (no window).
+      std::vector<double> plain(n);
+      double most_now = 0.0;
+      const double now = needed(load, supported, &most_now);
+      for (int i = 0; i < n; ++i) plain[i] = options.cup_force_n;
+      const double sum = GripFrictionSum(options.cups, plain, a[0], a[1], a[5]) * n * options.cup_force_n /
+                         std::max(1e-9, n * options.cup_force_n - pull);
       if (FILE* o = std::fopen(trace, "a")) {
-        std::fprintf(o, "%d %d %.3f %d %.1f %.1f %.1f %.1f %.1f %.1f %.3f %.3f %.3f %.3f %.3f\n", result.module, g.body, t,
-                     SegmentAt(std::min(t, end - 1e-9)).step, a[0], a[1], a[2], a[3], a[4], a[5], friction, peel,
-                     anchor.x(), anchor.y(), anchor.z());
+        std::fprintf(o, "%d %d %.4f %d %s %.1f %.1f %.1f %.1f %.1f %.1f %.4f %.4f %.4f %.4f\n", result.module, g.body,
+                     t, seg.step, seg.kind.c_str(), a[0], a[1], a[2], a[3], a[4], a[5], friction, peel, sum, now);
         std::fclose(o);
       }
     }
@@ -150,13 +194,13 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
     r.measured = true;
     if (friction > r.friction) {
       r.friction = friction;
-      r.friction_step = SegmentAt(std::min(t, end - 1e-9)).step;
+      r.friction_step = seg.step;
       r.pull_n = pull;
       r.shear_n = shear;
     }
     if (peel > r.peel) {
       r.peel = peel;
-      r.peel_step = SegmentAt(std::min(t, end - 1e-9)).step;
+      r.peel_step = seg.step;
     }
   }
 }

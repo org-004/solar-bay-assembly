@@ -2,6 +2,7 @@
 // layout/layout.h). layout/layout.cc reads the top level and calls these.
 
 #include "layout/layout_read.h"
+#include "layout/pallet_dock.h"
 
 #include <algorithm>
 #include <array>
@@ -198,8 +199,28 @@ Tool ReadTool(const Json& j, const std::string& path) {
   Fields(j, path,
          {"name", "does", "mass_kg", "length", "boxes", "waits_at",
           "wait_size", "basis", "source"},
-         {"pair"});
+         {"pair", "cups"});
   Tool t;
+  if (j.contains("cups")) {  // Task 484: the gripper's own cups.
+    const Json& cj = j.at("cups");
+    const std::string cp = Sub(path, "cups");
+    Fields(cj, cp, {"part", "along", "across", "pitch_along_m", "pitch_across_m", "force_n", "mass_kg",
+                    "basis", "source"});
+    t.cup_part = String(cj.at("part"), Sub(cp, "part"));
+    const double along = Positive(cj.at("along"), Sub(cp, "along"));
+    const double across = Positive(cj.at("across"), Sub(cp, "across"));
+    if (along != std::floor(along) || across != std::floor(across)) {
+      throw LayoutError(cp, "along and across are whole numbers of cups");
+    }
+    t.cups_along = static_cast<int>(along);
+    t.cups_across = static_cast<int>(across);
+    t.cup_pitch_along_m = Positive(cj.at("pitch_along_m"), Sub(cp, "pitch_along_m"));
+    t.cup_pitch_across_m = Positive(cj.at("pitch_across_m"), Sub(cp, "pitch_across_m"));
+    t.cup_force_n = Positive(cj.at("force_n"), Sub(cp, "force_n"));
+    t.cup_mass_kg = Positive(cj.at("mass_kg"), Sub(cp, "mass_kg"));
+    t.cup_basis = String(cj.at("basis"), Sub(cp, "basis"));
+    t.cup_source = String(cj.at("source"), Sub(cp, "source"));
+  }
   if (j.contains("pair")) {  // Run 331 (layout/layout_pair.h).
     const Json& pj = j.at("pair");
     const std::string pp = Sub(path, "pair");
@@ -565,8 +586,9 @@ Pallet ReadPallet(const Json& j, const std::string& path) {
   Fields(j, path,
          {"pos", "yaw_deg", "modules", "stands", "how", "base_height", "pitch",
           "outside", "basis", "source"},
-         {"points", "frame"});
+         {"points", "frame", "dock"});
   Pallet p;
+  if (j.contains("dock")) p.dock = ReadPalletDock(j.at("dock"), Sub(path, "dock"));  // Task 490.
   if (j.contains("frame")) {  // Run 331 (layout/layout_pair.h).
     p.frame = Integer(j.at("frame"), Sub(path, "frame"));
     if (p.frame != 1 && p.frame != 2) throw LayoutError(Sub(path, "frame"), "is 1 or 2");
@@ -592,6 +614,25 @@ Pallet ReadPallet(const Json& j, const std::string& path) {
   p.basis = String(FIELD(j, path, "basis"));
   p.source = String(FIELD(j, path, "source"));
   return p;
+}
+
+// A pallet's dock (task 490, layout/pallet_dock.h).
+PalletDock ReadPalletDock(const nlohmann::json& j, const std::string& path) {
+  Fields(j, path, {"lean_deg", "plate_m", "mass_kg", "rack", "stowed", "how", "basis", "source"}, {});
+  PalletDock d;
+  d.lean_deg = Number(j.at("lean_deg"), Sub(path, "lean_deg"));
+  if (!(d.lean_deg > 0.0 && d.lean_deg <= 30.0)) throw LayoutError(Sub(path, "lean_deg"), "is in (0, 30]");
+  d.plate_m = Number(j.at("plate_m"), Sub(path, "plate_m"));
+  if (d.plate_m < 0.0 || d.plate_m > 2.0) throw LayoutError(Sub(path, "plate_m"), "is in [0, 2]");
+  d.mass_kg = Number(j.at("mass_kg"), Sub(path, "mass_kg"));
+  if (d.mass_kg < 0.0) throw LayoutError(Sub(path, "mass_kg"), "is negative");
+  d.rack = String(j.at("rack"), Sub(path, "rack"));
+  if (d.rack != "a" && d.rack != "b") throw LayoutError(Sub(path, "rack"), "is \"a\" or \"b\"");
+  d.stowed = ReadBoxes(j.at("stowed"), Sub(path, "stowed"));
+  d.how = String(j.at("how"), Sub(path, "how"));
+  d.basis = String(j.at("basis"), Sub(path, "basis"));
+  d.source = String(j.at("source"), Sub(path, "source"));
+  return d;
 }
 
 Stock ReadStock(const Json& j, const std::string& path) {

@@ -438,8 +438,11 @@ class Film:
 
     def draw_tracks(self):
         g, v = self.rec.header["geometry"], self.view
-        for cy in g["corridors_y"]:
-            half = g["corridor_width_m"] / 2.0
+        widths = g.get("corridor_widths_m") or [g["corridor_width_m"]] * len(g["corridors_y"])   # task 482
+        for cy, w in zip(g["corridors_y"], widths):
+            if w <= 0:                       # no corridor (the reference's outer two since task 482)
+                continue
+            half = w / 2.0
             self.clip(*v.box(-50.0, cy - half, g["width_m"] + 50.0, cy + half), GRAVEL)
         for rx in g["roads_x"]:
             half = g["road_width_m"] / 2.0

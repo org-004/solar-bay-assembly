@@ -16,6 +16,9 @@
 //                    module_lean, module_tilt, arm_tilt);
 //   outcome:<what>   added to a physics outcome before it is held against its
 //                    capture (a look's residual, a part's own error);
+//   tack:<what>      into the tacked stage in physics (task 454,
+//                    physics/physics_tack.h; a value about its capture's, or
+//                    with distribution none a parameter set by --fix);
 //   corrected:<by>   taken out by a look or the calibration: listed with its
 //                    spread, never drawn (what is left is the look's rows);
 //   left_out         not modelled.
@@ -104,6 +107,10 @@ class Draws {
   std::vector<std::pair<std::string, double>> Terms(
       const std::string& enters, int bay, const std::map<std::string, std::string>& instances,
       int axis) const;
+  // A row's draw as Of, a corrected row's too: what a look takes out of a
+  // take is still there in the world it looks at (task 487: the opened
+  // stack's lean and the deck's tilt, in physics).
+  double Real(const std::string& id, int bay, const std::string& instance, int axis = 0) const;
   double Scale(const std::string& id) const;
   const FaultTables& tables() const { return tables_; }
 

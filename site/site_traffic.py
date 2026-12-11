@@ -107,6 +107,7 @@ def usages(site, way_pts, half, owner, cross_pad=3.0):
             continue
         w, s0, s1 = hit
         out.append(Usage(w, s0, s1, ta, tb, half, owner))
+        out.extend(_beside(site, w, s0, s1, ta, tb, half, owner))
         i = moves.index((kind, ta, tb, hit, v))
         if i > 0 and moves[i - 1][3][0] != w:
             out.append(Usage(w, s0, s0, ta - half / v, ta, half, owner))
@@ -124,6 +125,31 @@ def usages(site, way_pts, half, owner, cross_pad=3.0):
         if jn is not None:
             pad = (half + 5.0) / min(v1, v2)
             out.append(Usage(jn, 0.0, 0.0, tb - pad, tc + pad, half, owner))
+    return out
+
+
+def _beside(site, w, s0, s1, ta, tb, half, owner):
+    """Task 491: a road lane passes 1.5 m from the edge aisle of the block beside it (the southbound lane the west
+    block's last aisle, the northbound the east block's first), nearer than a bay's width: a piece on the lane
+    alongside a band also uses that aisle, over the part of it it passes. (Before pairs a route never ran alongside a
+    band being built: each band was served from the end nearer the cell.)"""
+    if w[0] != "R" or s1 == s0:
+        return []
+    k, d = w[1], w[2]
+    c, a = (k - 1, site.rows_per_block) if d == "S" else (k, 0)
+    if not 0 <= c < site.cols:
+        return []
+    out = []
+    lo, hi = min(s0, s1), max(s0, s1)
+    for b in range(site.bands):
+        y0 = site.band_y0(b)
+        e0, e1 = max(lo, y0), min(hi, y0 + site.row_length)
+        if e1 - e0 <= 1e-9:
+            continue
+        p0, p1 = (e0, e1) if s1 > s0 else (e1, e0)
+        t0 = ta + (p0 - s0) / (s1 - s0) * (tb - ta)
+        t1 = ta + (p1 - s0) / (s1 - s0) * (tb - ta)
+        out.append(Usage(("A", c, b, a), p0, p1, t0, t1, half, owner))
     return out
 
 

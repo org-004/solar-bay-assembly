@@ -199,6 +199,17 @@ struct Tool {
   double pair_pitch_m = 0.0;
   double pair_open_m = 0.0;
   std::string pair_note;
+  // Optional "cups" (task 484): a suction gripper's own cups, a grid of
+  // along x across cups at the given pitches about the working point, each
+  // holding force_n at its vacuum. The fault count's grip (physics/fault_wind.cc)
+  // reads them in place of captures.csv's cup rows. along 0: none given.
+  int cups_along = 0;
+  int cups_across = 0;
+  double cup_pitch_along_m = 0.0;
+  double cup_pitch_across_m = 0.0;
+  double cup_force_n = 0.0;
+  double cup_mass_kg = 0.0;
+  std::string cup_part, cup_basis, cup_source;
   std::string basis, source;
 };
 
@@ -340,6 +351,14 @@ struct ArmUse {
 // modules lie glass up in one stack on the deck, module j at the height of
 // the deck plus (modules - 1 - j) * pitch, taken from above: the working
 // point is the centre of the top module's glass, the tool's z down.
+// A pallet's dock (task 490, layout/pallet_dock.h): the top leaned back on
+// a hinge, a plate behind the stack; stowed on platform `rack`.
+struct PalletDock {
+  double lean_deg = 0.0, plate_m = 0.0, mass_kg = 0.0;
+  std::string rack, how, basis, source;
+  std::vector<Box> stowed;  // In the layout's frame.
+};
+
 struct Pallet {
   Vec3 pos{};                  // Centre of its footprint, on the ground.
   double yaw_deg = 0.0;        // 0: the modules' long side along X.
@@ -358,6 +377,7 @@ struct Pallet {
   int frame = 1;
   std::string basis;
   std::string source;
+  std::optional<PalletDock> dock;  // Optional "dock" (task 490).
 };
 
 // A stock of parts. The pick point is where the tool's working point is when

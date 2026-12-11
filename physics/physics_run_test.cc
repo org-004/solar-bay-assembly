@@ -21,11 +21,13 @@
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "layout/layout_check.h"
+#include "layout/layout_line.h"
 #include "layout/layout_player.h"
 #include "layout/layout_report_file.h"
 #include "layout/layout_scene.h"
 #include "physics/physics_record.h"
 #include "physics/physics_run.h"
+#include "physics/rail_hold.h"
 
 namespace cell::layout {
 namespace {
@@ -311,6 +313,67 @@ TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   EXPECT_NEAR(kept->pose.along_mm, run.pose.along_mm, 0.05);
   EXPECT_NEAR(kept->pose.round_deg, run.pose.round_deg, 0.005);
   EXPECT_NEAR(kept->pose.yaw_deg, run.pose.yaw_deg, 0.005);
+}
+
+// Task 428 (AC3): the rail station holds each rail level and at its place
+// inside its tab's play, and turns it round the tube only by what its hole
+// lies beyond that; physics releases the rail so held. Each case runs the
+// chosen layout's first rail set with the hold its hole gives (held by its
+// strap at the release on a rails_held line, as the fault count runs it) and
+// fails when the rail comes to rest turned round the tube outside that rule
+// (by more than kRailHoldToleranceDeg), or not seated on the tube.
+// SBA_RAIL_HOLD_LAYOUT and SBA_RAIL_HOLD_RAIL name another layout and rail.
+TEST(PhysicsRun, TheChosenLayoutsRailIsReleasedAsTheStationHoldsIt) {
+  std::string error;
+  // The chosen line (its rail arms hold each rail until its strap's bolt is
+  // run), or the layout an environment names.
+  std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  if (const char* named = std::getenv("SBA_RAIL_HOLD_LAYOUT"); named != nullptr && named[0] != '\0') name = named;
+  ASSERT_TRUE(name.has_value()) << error;
+  const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + *name + ".json";
+  const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json";
+  const std::optional<Layout> layout = LoadLayout(layout_path, &error);
+  ASSERT_TRUE(layout.has_value()) << error;
+  const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
+  ASSERT_TRUE(plan.has_value()) << error;
+  const std::unique_ptr<PhysicsWorld> world = WorldOf(*layout, layout_path, &error);
+  ASSERT_TRUE(world != nullptr) << error;
+  const std::vector<int> rails = BayRails(world->report, &error);
+  if (rails.empty()) GTEST_SKIP() << "the chosen layout's module arm sets no rail";
+  struct Case {
+    RailHoldPolicy policy;
+    double round_mm, along_mm;
+  };
+  // Inside the play less what the look keeps (level), beyond it either way,
+  // a class 1 hole's 2 mm, and the station before task 428 (follow).
+  const std::vector<Case> cases = {{RailHoldPolicy::kLevel, 0.0, 0.0},
+                                   {RailHoldPolicy::kLevel, 0.45, 0.8},
+                                   {RailHoldPolicy::kLevel, 1.30, 0.0},
+                                   {RailHoldPolicy::kLevel, -2.00, -2.0},
+                                   {RailHoldPolicy::kFollow, 1.00, 1.0}};
+  for (const Case& c : cases) {
+    RailHoldRule rule;
+    rule.policy = c.policy;
+    const RailHold hold = HoldRail(rule, c.round_mm, c.along_mm);
+    PhysicsOptions options;
+    options.rail = std::getenv("SBA_RAIL_HOLD_RAIL") ? std::atoi(std::getenv("SBA_RAIL_HOLD_RAIL")) : rails.front();
+    options.rail_round = hold.round_rad;
+    options.rail_along_m = hold.along_mm * 1e-3;
+    options.strap_holds_rail = RailsHeld(*layout);
+    const PhysicsResult r = RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), options,
+                                       Sha256OfFile(layout_path), Sha256OfFile(plan_path));
+    ASSERT_TRUE(r.ok) << r.error;
+    std::printf("%s hole %.2f round, %.2f along: held %.4f deg, %.3f mm; released %.4f deg, %.3f mm\n",
+                RailHoldName(c.policy).c_str(), c.round_mm, c.along_mm, hold.round_rad * 180.0 / M_PI,
+                hold.along_mm, r.rail_pose.round_deg, r.rail_pose.along_mm);
+    std::string why;
+    EXPECT_TRUE(ReleasedAsHeld(rule, c.round_mm, r.rail_pose.round_deg, kRailHoldToleranceDeg, &why)) << why;
+    EXPECT_NEAR(r.rail_pose.along_mm, hold.along_mm, 0.05);
+    EXPECT_GE(r.rail_tube_contacts, 1);
+    EXPECT_LT(r.rail_speed_mm_s, 1.0);
+    // Turned with its rail, the arm's tool keeps its clearance: no collision.
+    for (const PhysicsFigures& f : r.steps) EXPECT_GE(f.clearance_m, 0.0) << f.clearance_pair;
+  }
 }
 
 }  // namespace

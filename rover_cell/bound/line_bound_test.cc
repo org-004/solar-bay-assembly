@@ -109,7 +109,9 @@ void TestLineJ() {
                         "rover_cell_line_n", "rover_cell_line_n_m8",
                         "rover_cell_line_o", "rover_cell_line_o_m8",
                         "rover_cell_line_p", "rover_cell_line_p_m8",
-                        "rover_cell_line_q", "rover_cell_line_q_m8"}) {
+                        "rover_cell_line_q", "rover_cell_line_q_m8",
+                        "rover_cell_line_q_saxm", "rover_cell_line_q_saxm_m8",
+                        "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8"}) {
     const std::string path = std::string("rover_cell/bound/") + n + ".json";
     const bound::LineParams p = bound::ReadLineParams(path);
     const bound::LineResult r = bound::ComputeLine(p);

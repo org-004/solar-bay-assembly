@@ -1,14 +1,14 @@
 {
  "about": "Written by tools/video/transport.sh (tools/video/transport.py); README's transport section is written from it by tools/evolution/pages.py. Masses from the chosen version's scorecard, the rover from interfaces/rover_envelope.json, the fleet from site/reference_site.json, trucks from docs/transport/vehicles.json.",
  "command": "tools/video/transport.sh",
- "commit": "260133c+",
- "version": "v60",
- "layout": "rover_cell_line_q",
+ "commit": "5c48963+",
+ "version": "v62",
+ "layout": "rover_cell_line_q_dock",
  "cell": {
-  "mass_kg": 13392.5,
+  "mass_kg": 13641.6,
   "loads_kg": {
-   "a": 7104.9,
-   "b": 6287.5
+   "a": 7229.5,
+   "b": 6412.1
   },
   "stowed_top_m": {
    "a": 2.8736,
@@ -16,10 +16,10 @@
   },
   "centre_of_mass": {
    "a": {
-    "kg": 7104.9,
-    "com_m": -0.4827,
+    "kg": 7229.5,
+    "com_m": -0.4744,
     "placed_kg": 4568.3,
-    "assumed_kg": 2536.7,
+    "assumed_kg": 2661.2,
     "rows": [
      [
       "KUKA KR 20 R1810-2: rail arms (rail_arm_0/1)",
@@ -108,6 +108,30 @@
      [
       "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper a",
       1.55,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "suction cups Schmalz SAXM 100 ED-85 G1/4-IG (10.01.19.00009), module gripper a",
+      0.541,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 0) leaned back 15 deg (task 490): tilting top on the two stands, RHS 80x40x3 frame",
+      49.0,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 0): jack lifting the tilting top to 15 deg (task 490)",
+      15.0,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 0): plate behind the stack, RHS 60x40x3 frame and slats (task 490)",
+      60.0,
       0.0,
       "ours: mid-skid, no place in the layout"
      ],
@@ -438,10 +462,10 @@
     ]
    },
    "b": {
-    "kg": 6287.5,
-    "com_m": -0.3362,
+    "kg": 6412.1,
+    "com_m": -0.3296,
     "placed_kg": 3866.1,
-    "assumed_kg": 2421.5,
+    "assumed_kg": 2546.0,
     "rows": [
      [
       "KUKA KR 210 R2700-2: module arm (module_arm_b)",
@@ -524,6 +548,30 @@
      [
       "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper b",
       1.55,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "suction cups Schmalz SAXM 100 ED-85 G1/4-IG (10.01.19.00009), module gripper b",
+      0.541,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 1) leaned back 15 deg (task 490): tilting top on the two stands, RHS 80x40x3 frame",
+      49.0,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 1): jack lifting the tilting top to 15 deg (task 490)",
+      15.0,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 1): plate behind the stack, RHS 60x40x3 frame and slats (task 490)",
+      60.0,
       0.0,
       "ours: mid-skid, no place in the layout"
      ],
@@ -830,27 +878,27 @@
     "skids": [
      "a"
     ],
-    "load_kg": 7104.9,
-    "com_m": -0.4827,
-    "com_behind_m": 0.4827,
-    "gross_kg": 19338.3,
+    "load_kg": 7229.5,
+    "com_m": -0.4744,
+    "com_behind_m": 0.4744,
+    "gross_kg": 19462.9,
     "height_m": 4.0738,
-    "steer_lb": 14121.6,
-    "tandem_lb": 28512.0,
-    "tandem_lb_heavy_end_forward": 26222.2,
+    "steer_lb": 14173.1,
+    "tandem_lb": 28735.2,
+    "tandem_lb_heavy_end_forward": 26445.4,
     "deck_height_m": 1.20015,
     "legal": true,
     "margins": {
      "mass": {
-      "figure": 7104.9,
+      "figure": 7229.5,
       "limit": 10700.0,
-      "margin": 3595.1,
+      "margin": 3470.5,
       "unit": "kg"
      },
      "drive tandem": {
-      "figure": 28512.0068,
+      "figure": 28735.2459,
       "limit": 34000,
-      "margin": 5487.9932,
+      "margin": 5264.7541,
       "unit": "lb"
      },
      "height": {
@@ -868,12 +916,12 @@
     },
     "tightest": "height",
     "winch": {
-     "pull_lb": 15289.4,
+     "pull_lb": 15557.6,
      "winch_lb": 20000,
-     "margin_lb": 4710.6,
+     "margin_lb": 4442.4,
      "mu": 0.8,
      "angle_deg": 11.0,
-     "pull_poly_lb": 6063.9,
+     "pull_poly_lb": 6170.3,
      "winch_option_lb": 30000
     }
    },
@@ -882,27 +930,27 @@
     "skids": [
      "b"
     ],
-    "load_kg": 6287.5,
-    "com_m": -0.3362,
-    "com_behind_m": 0.3362,
-    "gross_kg": 18520.9,
+    "load_kg": 6412.1,
+    "com_m": -0.3296,
+    "com_behind_m": 0.3296,
+    "gross_kg": 18645.5,
     "height_m": 4.0738,
-    "steer_lb": 14223.0,
-    "tandem_lb": 26608.6,
-    "tandem_lb_heavy_end_forward": 25197.3,
+    "steer_lb": 14274.6,
+    "tandem_lb": 26831.7,
+    "tandem_lb_heavy_end_forward": 25420.6,
     "deck_height_m": 1.20015,
     "legal": true,
     "margins": {
      "mass": {
-      "figure": 6287.5,
+      "figure": 6412.1,
       "limit": 10700.0,
-      "margin": 4412.5,
+      "margin": 4287.9,
       "unit": "kg"
      },
      "drive tandem": {
-      "figure": 26608.606,
+      "figure": 26831.6552,
       "limit": 34000,
-      "margin": 7391.394,
+      "margin": 7168.3448,
       "unit": "lb"
      },
      "height": {
@@ -920,12 +968,12 @@
     },
     "tightest": "height",
     "winch": {
-     "pull_lb": 13530.4,
+     "pull_lb": 13798.6,
      "winch_lb": 20000,
-     "margin_lb": 6469.6,
+     "margin_lb": 6201.4,
      "mu": 0.8,
      "angle_deg": 11.0,
-     "pull_poly_lb": 5366.3,
+     "pull_poly_lb": 5472.6,
      "winch_option_lb": 30000
     }
    }
@@ -1663,7 +1711,7 @@
  "pictures": {
   "cell": {
    "path": "docs/transport/cell.png",
-   "bytes": 153293,
+   "bytes": 153589,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -1680,7 +1728,7 @@
   },
   "working": {
    "path": "docs/transport/working.png",
-   "bytes": 159536,
+   "bytes": 159446,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -1715,7 +1763,7 @@
   },
   "system": {
    "path": "docs/transport/system.png",
-   "bytes": 191710,
+   "bytes": 191809,
    "width": 1200,
    "camera": {
     "lookat": [

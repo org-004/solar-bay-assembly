@@ -82,7 +82,7 @@ def lp(lw, r):
 
 def stands(inp, rows_per_zone):
     """[(x, y, share of the bays built there)] of the cell's stands under a zone width (None: never moved)."""
-    site = Site(inp["site"], inp["rover"]["bay_length"])
+    site = site_model.site_for(inp, rows_per_zone is not None)   # task 482: a moving cell's corridors widened
     zs = site_model.zones(site, rows_per_zone)
     n = float(sum(len(rows) for _, rows in zs))
     return site, [(st[0], site.corridor_y(st[1]), len(rows) / n) for st, rows in zs]

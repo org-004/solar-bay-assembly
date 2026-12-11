@@ -46,6 +46,8 @@ Frame BodyFrame(const mjData& d, int body);
 // Puts free body `body` at body `at`'s pose and welds it to `tool` there,
 // with the anchor at site `tip`, as arm/suction.cc binds its weld.
 void PlaceAndWeld(mjModel* m, mjData* d, int body, int at, int tool, int tip, int weld);
+// The weld of PlaceAndWeld, `body` held to `tool` where it is now.
+void WeldWhereItIs(mjModel* m, mjData* d, int body, int tool, int tip, int weld);
 inline double Clamp(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
 // Widens `into` by f: the larger errors and torques, the smaller clearance.
 void Widen(PhysicsFigures* into, const PhysicsFigures& f);
@@ -183,6 +185,13 @@ struct PhysicsRun::Impl {
   // Turns the module on its pallet and the arm's base by the options'
   // disturbance (physics/physics_run.h); "" or why not.
   std::string Disturb();
+  // With options.rail_round or rail_along_m (task 428): the rail just welded
+  // to the gripper turned in its grip so that at the release it is turned
+  // about the tube's axis and shifted along it by them (the station's hold
+  // against its hole, physics/rail_hold.h); the arm keeps the plan's angles.
+  void TurnHeldRail();
+  bool rail_turned = false;   // By TurnHeldRail: the turn, as a move of
+  Frame turn_from, turn_to;   // turn_from to turn_to (MoveGeoms).
   void Fail(const std::string& why) {
     if (!failed) result.error = why;
     failed = true;
@@ -294,9 +303,16 @@ struct PhysicsRun::Impl {
     auto adjust = [&](mjData* d) {
       if (held) {
         MoveGeoms(d, H.arms[arm].held_geoms.at(part), BodyFrame(*d, scene_held_body), module);
+        // A rail the station turned against its hole (task 428), held while
+        // the plan has it on the tube already (rails_held): the bay's rail
+        // goes where the held one is, as it does once let go.
+        if (set && rail_turned) MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module_in_scene);
       } else if (set) {
         MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module_in_scene);
       }
+      // The tool turned with its rail from the grip, as the wrist would turn
+      // it (the arm's change of posture is left out: TurnHeldRail).
+      if (rail_turned && t >= grip_t) MoveGeoms(d, H.arms[arm].tool_geoms.at(tool), turn_from, turn_to);
       PairAdjust(w, d);
     };
     std::string pair;
@@ -374,6 +390,7 @@ struct PhysicsRun::Impl {
   struct GripLoad {
     int body = -1, weld = -1;
     long window = 1;
+    long ticks = 0;  // Ticks held in free air (task 471: the limit every 4th).
     std::deque<Eigen::Matrix<double, 6, 1>> recent;
     Eigen::Matrix<double, 6, 1> sum = Eigen::Matrix<double, 6, 1>::Zero();
     PhysicsTake::Grip figures;

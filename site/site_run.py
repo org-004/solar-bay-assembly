@@ -69,8 +69,7 @@ def rows_for(rule, inp, p, in_stop=None):
     """(rows_per_zone, moves in the stop, zone sizes, all the candidates' results) of a move rule. The
     best rule tries every zoning plain and with its moves timed to the daily stop (in_stop None); the
     others take in_stop as given (default plain)."""
-    from site_geometry import Site
-    site = Site(inp["site"], inp["rover"]["bay_length"])
+    site = site_model.site_for(inp, moving=True)   # task 482: the site a moving cell works on (max200)
     if rule == "never":
         return None, False, None, []
     if in_stop and not p.get("move_in_stop", 0):

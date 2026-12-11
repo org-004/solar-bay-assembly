@@ -87,6 +87,8 @@ cc_library(
         "physics_run.cc",
         "physics_wind.cc",
         "physics_run_impl.h",
+        "grip_limit.h",
+        "grip_limit.cc",
         "physics_text.cc",
     ],
     hdrs = [
@@ -110,6 +112,38 @@ cc_library(
     ],
 )
 
+# The tacked stage of a module (task 454, physics/physics_tack.h): from its
+# arm's release to its last rivet, held by its tacks, in a model of its own.
+cc_library(
+    name = "physics_tack",
+    srcs = ["physics_tack.cc"],
+    hdrs = ["physics_tack.h"],
+    deps = [
+        ":physics_run",
+        "//core:mj_handles",
+        "@eigen",
+        "@mujoco",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# Runs dumped tacked stages again (SBA_TACK_DUMP on count_faults), with a
+# retained clamp or a gust of its own: physics/tack_stage_replay.cc.
+cc_binary(
+    name = "tack_stage_replay",
+    srcs = ["tack_stage_replay.cc"],
+    deps = [":physics_tack"],
+)
+
+cc_test(
+    name = "physics_tack_test",
+    srcs = ["physics_tack_test.cc"],
+    deps = [
+        ":physics_tack",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # Runs it and prints the figures, or writes rover_cell/physics/<name>.json.
 #   bazel run --config=opt //physics:run_physics
 #   bazel run --config=opt //physics:run_physics -- flat_rack_3_pin_arms_ordered --write
@@ -130,22 +164,75 @@ cc_binary(
     ],
 )
 
+# The modules on an opened pallet as free bodies (task 487,
+# physics/pallet_stack.h): wind on the stack and the takes that empty it.
+cc_library(
+    name = "pallet_stack",
+    srcs = ["pallet_stack.cc"],
+    hdrs = ["pallet_stack.h"],
+    deps = [
+        "//bay:bay_hardware",
+        "//core:mj_handles",
+        "@eigen",
+        "@mujoco",
+    ],
+)
+
+cc_test(
+    name = "pallet_stack_test",
+    srcs = ["pallet_stack_test.cc"],
+    deps = [
+        ":pallet_stack",
+        "@googletest//:gtest_main",
+    ],
+)
+
+#   bazel run //physics:pallet_probe -- [--gust V] [--azimuth DEG] [--lean DEG] ...
+cc_binary(
+    name = "pallet_probe",
+    srcs = ["pallet_probe.cc"],
+    deps = [":pallet_stack"],
+)
+
 # The fault count (task 410, physics/fault_count.h): a layout's bays of both
 # types in physics with the world disturbed by rover_cell/faults/'s table.
 #   bazel run --config=opt //physics:count_faults -- [<name>] [--seed S] [--modules N]
 #       [--zero] [--scale ROW=K]... [--slots AxB] [--threads N] [--sensitivity] [--write]
+# The rail station's hold against its tube's hole (task 428): no physics.
+cc_library(
+    name = "rail_hold",
+    srcs = ["rail_hold.cc"],
+    hdrs = ["rail_hold.h"],
+    deps = ["//bay:bay_hardware"],
+)
+
+#   bazel test //physics:rail_hold_test
+cc_test(
+    name = "rail_hold_test",
+    srcs = ["rail_hold_test.cc"],
+    deps = [
+        ":rail_hold",
+        "@googletest//:gtest_main",
+    ],
+)
+
 cc_library(
     name = "fault_count",
     srcs = [
         "fault_count.cc",
+        "fault_looks.cc",
+        "fault_pallet.cc",
         "fault_planned.cc",
+        "fault_rails.cc",
         "fault_table.cc",
+        "fault_tack.cc",
         "fault_text.cc",
         "fault_wind.cc",
     ],
     hdrs = [
         "fault_count.h",
         "fault_table.h",
+        "fault_tack.h",
     ],
     deps = [
         "//bay:bay_hardware",
@@ -153,7 +240,10 @@ cc_library(
         "//layout:layout",
         "//layout:layout_model",
         ":physics_record",
+        ":pallet_stack",
         ":physics_run",
+        ":physics_tack",
+        ":rail_hold",
         "@nlohmann_json//:json",
     ],
 )
@@ -163,10 +253,12 @@ cc_binary(
     srcs = ["count_faults.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + [
         "//rover_cell:fault_tables",
+        "//rover_cell:score_files",
     ],
     env = LAYOUT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
         "PHYSICS_DIR": "rover_cell/physics",
+        "SCORES_DIR": "rover_cell/scores",
     },
     deps = [
         "//core:heavy_lock",
@@ -175,7 +267,42 @@ cc_binary(
     ],
 )
 
+# The tacked stage in the count (task 454): a bay of one module planned by hand.
+cc_test(
+    name = "fault_tack_test",
+    srcs = ["fault_tack_test.cc"],
+    data = ["//rover_cell:fault_tables"],
+    deps = [
+        ":fault_count",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The looks' misses, retries and stops (task 431, physics/fault_looks.cc) on a
+# made-up bay's steps: seconds, no physics.
+cc_test(
+    name = "fault_looks_test",
+    srcs = ["fault_looks_test.cc"],
+    data = ["//rover_cell:fault_tables"],
+    deps = [
+        ":fault_count",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # The tables read and drawn as fault_table.h says (seconds, no physics).
+# The cups' exact friction limit (task 471, physics/grip_limit.h).
+cc_test(
+    name = "grip_limit_test",
+    size = "small",
+    srcs = [
+        "grip_limit.cc",
+        "grip_limit.h",
+        "grip_limit_test.cc",
+    ],
+    deps = ["@googletest//:gtest_main"],
+)
+
 cc_test(
     name = "fault_table_test",
     srcs = ["fault_table_test.cc"],
@@ -211,6 +338,7 @@ PHYSICS_RUN_TEST = dict(
         "//layout:layout_player",
         ":physics_record",
         ":physics_run",
+        ":rail_hold",
         "@googletest//:gtest_main",
     ],
 )

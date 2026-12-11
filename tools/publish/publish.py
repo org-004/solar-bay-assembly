@@ -98,6 +98,8 @@ if sf.start_stale(".", got["start"], missing=True):   # task 478: the start year
     names.append("start")
 if sf.start_stale(".", got["us start"], missing=True, us=True):   # task 478: the US case's
     names.append("us-start")
+if sf.land_stale(".", got["land"], missing=True):   # task 482: the reference's land
+    names.append("land")
 readme = open(sf.README).read()
 if names:
     print(" ".join(names))
@@ -178,7 +180,8 @@ def us():                  # task 472: the US case (site_case.py)
         out += site_inputs.read(".", os.path.abspath(sf.US_SITE), name)["files"]
     return out
 if which == "site-figures":
-    out = ref + benban() + us() + list(sf.START_CODE) + list(sf.start_code(".", sf.US_SITE))   # task 478: start years
+    out = ref + benban() + us() + list(sf.START_CODE) + list(sf.start_code(".", sf.US_SITE)) + list(sf.LAND_CODE)
+    # task 478: start years; task 482: the land
 elif which == "site-cell-window":
     import site_cell_window as w
     out = ref + list(w.INPUT_FILES)
@@ -201,7 +204,8 @@ if which == "site-figures":
     print(sf.fingerprint(".")[0], sf.site_fingerprint(".", os.path.abspath(films.BENBAN_SITE))[0],
           sf.site_fingerprint(".", os.path.abspath(sf.US_SITE), code=sf.CASE_CODE)[0],
           sf.fingerprint(".", sf.START_CODE)[0],
-          sf.site_fingerprint(".", os.path.abspath(sf.US_SITE), code=sf.start_code(".", sf.US_SITE))[0])
+          sf.site_fingerprint(".", os.path.abspath(sf.US_SITE), code=sf.start_code(".", sf.US_SITE))[0],
+          sf.fingerprint(".", sf.LAND_CODE)[0])
 elif which == "site-cell-window":
     import site_cell_window as w
     print(sf.fingerprint(".", w.INPUT_FILES)[0])
@@ -242,13 +246,13 @@ def _figures_job(out, force):
 def _figures_proof(out, force):
     names = set(out.split())
     cmds = []
-    if force or names - {"benban", "us", "start", "us-start", "write"}:
+    if force or names - {"benban", "us", "start", "us-start", "land", "write"}:
         cmds.append(["site/site_figures.py", "--run", "run", "inputs"])  # the reference case, about 15 s
     if force or "benban" in names:
         cmds.append(["site/site_run.py", "--site", "site/sites/benban_16_2.json"])  # one Benban window, about 7 s
     if force or "us" in names:
         cmds.append(["site/site_run.py", "--site", "site/sites/fifth_standard.json"])  # task 472: one US window, about 35 s
-    starts = [n for n in ("start", "us-start") if force or n in names]
+    starts = [n for n in ("start", "us-start", "land") if force or n in names]   # task 482: land, under 1 s
     if starts:
         cmds.append(["site/site_figures.py", "--run"] + starts)  # task 478: the start years, about 20 s and 40 s
     return cmds + [["site/site_figures.py", "--write"]]
@@ -279,7 +283,8 @@ print(json.dumps(sorted(cards) + [
     "tools/evolution/pages.py", "tools/evolution/gates.py", "layout/gate_rules.json", "rover_cell/versions.json",
     "field_placement/recording.json", "docs/site/site.json", "docs/transport/transport.json",
     "docs/site-cell-window/site_cell_window.txt", "docs/site-benban/benban_cases.json",
-    "docs/site-benban/benban_night.json", "docs/site-us/fifth_standard_cases.json"]))
+    "docs/site-benban/benban_night.json", "docs/site-us/fifth_standard_cases.json",
+    "docs/closeups/closeups.json"]))   # task 494: the close-ups shown while of the chosen version
 """
 IMPROVEMENT_HISTORY = ["rover_cell/versions.json", "versions/versions.json", "rover_cell/scores", "rover_cell/layouts",
                        "scores", "layouts",     # the cards and layouts before the move of 12-04
@@ -332,7 +337,8 @@ GENERATORS = (
             "sweep.txt", "assumptions.txt", "losses.txt", "inputs.json", "manifest.json")]
         + ["docs/site-benban/benban_cases.json", "docs/site-us/fifth_standard_cases.json",
            "docs/site-figures/start_years.json", "docs/site-figures/start_years.svg",   # task 478
-           "docs/site-us/fifth_standard_start_years.json", "docs/site-us/fifth_standard_start_years.svg"],
+           "docs/site-us/fifth_standard_start_years.json", "docs/site-us/fifth_standard_start_years.svg",
+           "docs/site-figures/land.json"],   # task 482
         ["site/README.md"], STALE_SITE_FIGURES, _figures_job, _figures_proof, ["site/site_figures.py", "--check"],
         reads=site(SITE_READS, "site-figures"), helpers=SITE_HELPERS, probe="site/weather/start_month.csv",
         fp=site(SITE_FP, "site-figures")),

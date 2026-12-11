@@ -12,6 +12,7 @@
 
 #include <gtest/gtest.h>
 
+#include "layout/layout.h"
 #include "layout/scorecard.h"
 
 namespace cell::layout {
@@ -82,7 +83,8 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_j_m8", "rover_cell_line_k_m8", "rover_cell_line_l_m8",
                            "rover_cell_line_m_m8", "rover_cell_line_n_m8", "rover_cell_line_o",
                            "rover_cell_line_o_m8", "rover_cell_line_p", "rover_cell_line_p_m8",
-                           "rover_cell_line_q", "rover_cell_line_q_m8"}) {
+                           "rover_cell_line_q", "rover_cell_line_q_m8", "rover_cell_line_q_saxm",
+                           "rover_cell_line_q_saxm_m8", "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8"}) {
     const Scorecard card = Card(name);
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
@@ -185,6 +187,66 @@ TEST(CellMass, LineQIsLinePWithItsCanopy) {
     EXPECT_NEAR(canopy, 1550.3, 0.06) << platform;  // 423's rows, each rounded to 0.1 kg.
     EXPECT_NEAR(Sum(q, platform), Sum(p, platform) + canopy, 0.06) << platform;
     EXPECT_LE(Sum(q, platform), 10700.0) << platform;
+  }
+}
+
+// Task 484: line Q with SAXM cups is line Q with a row of its gripper's own
+// cups on each platform (16 Schmalz SAXM 100 at Schmalz's 33.8 g), the row's
+// count and mass those of the layout's module_gripper "cups".
+TEST(CellMass, LineQSaxmIsLineQWithItsGrippersCups) {
+  const std::vector<CellMassRow> q = CellMassOf(Rows(), "rover_cell_line_q");
+  const std::vector<CellMassRow> s = CellMassOf(Rows(), "rover_cell_line_q_saxm");
+  std::string error;
+  const std::optional<Layout> layout = LoadLayout("rover_cell/layouts/rover_cell_line_q_saxm.json", &error);
+  ASSERT_TRUE(layout.has_value()) << error;
+  std::vector<const Tool*> grippers;
+  for (const ArmUse& a : layout->arms) {
+    for (const Tool& t : a.tools) {
+      if (t.cups_along > 0) grippers.push_back(&t);
+    }
+  }
+  ASSERT_EQ(grippers.size(), 2u);
+  ASSERT_EQ(s.size(), q.size() + 2);
+  for (const char* platform : {"a", "b"}) {
+    int rows = 0;
+    for (const CellMassRow& r : s) {
+      if (r.platform != platform || r.item.find("SAXM 100") == std::string::npos) continue;
+      ++rows;
+      EXPECT_EQ(r.basis, "published");
+      EXPECT_EQ(r.qty, grippers[0]->cups_along * grippers[0]->cups_across);
+      EXPECT_EQ(r.unit_kg, grippers[0]->cup_mass_kg);
+    }
+    EXPECT_EQ(rows, 1) << platform;
+    EXPECT_NEAR(Sum(s, platform), Sum(q, platform) + 16 * 0.0338, 1e-9) << platform;
+    EXPECT_LE(Sum(s, platform), 10700.0) << platform;
+  }
+  EXPECT_EQ(grippers[0]->cup_force_n, 412.0);
+}
+
+// Task 490: line Q docked is line Q with SAXM cups with three rows of its
+// pallet's dock on each platform (top, jack, plate; ours), summing to the
+// layout's dock's mass_kg on the dock's own platform.
+TEST(CellMass, LineQDockIsLineQSaxmWithItsDocks) {
+  const std::vector<CellMassRow> s = CellMassOf(Rows(), "rover_cell_line_q_saxm");
+  const std::vector<CellMassRow> d = CellMassOf(Rows(), "rover_cell_line_q_dock");
+  std::string error;
+  const std::optional<Layout> layout = LoadLayout("rover_cell/layouts/rover_cell_line_q_dock.json", &error);
+  ASSERT_TRUE(layout.has_value()) << error;
+  ASSERT_EQ(d.size(), s.size() + 6);
+  for (const char* platform : {"a", "b"}) {
+    double dock = 0.0, rows = 0.0;
+    for (const Pallet& p : layout->pallets) {
+      ASSERT_TRUE(p.dock.has_value());
+      if (p.dock->rack == platform) dock += p.dock->mass_kg;
+    }
+    for (const CellMassRow& r : d) {
+      if (r.platform != platform || r.item.find("task 490") == std::string::npos) continue;
+      EXPECT_EQ(r.basis, "ours");
+      rows += r.qty * r.unit_kg;
+    }
+    EXPECT_NEAR(rows, dock, 1e-9) << platform;
+    EXPECT_NEAR(Sum(d, platform), Sum(s, platform) + dock, 1e-9) << platform;
+    EXPECT_LE(Sum(d, platform), 10700.0) << platform;
   }
 }
 

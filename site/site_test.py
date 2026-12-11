@@ -22,7 +22,9 @@
     weather's stop added as paid (task 371), times the shift crews plus the record's moves times the move crew; the feeders cover the model's busy
     shares; the low case gives more modules a person-hour than the reference, the high fewer;
   - task 408: the hours worked are the weather's less the mud days; the staggered breaks lengthen each stop by
-    the arithmetic of the site file; uncovered the cell stands through them; the first weeks add their days.
+    the arithmetic of the site file; uncovered the cell stands through them; the first weeks add their days;
+  - task 481: the start-month banks (weather/day_hours.csv and the US case's day file) average the model's own
+    hours a calendar day, the award's breaks counted as the model counts them, within 1 %.
 
 Run by Bazel in the runfiles tree (the inputs at the current commit), or by hand from the
 repository's root: python3 site/site_test.py.
@@ -48,8 +50,8 @@ import site_geometry  # noqa: E402
 import site_inputs  # noqa: E402
 import site_model  # noqa: E402
 import site_picture  # noqa: E402
-import site_run  # noqa: E402
 import site_traffic  # noqa: E402
+import site_run  # noqa: E402
 
 failures = []
 
@@ -163,7 +165,7 @@ def main():
         check(not found and r["modules"] == r["site_modules"], "site_check %s: %s" % (kw, found[:3]))
 
     # The 200 m rule on the reference site.
-    ref = site_geometry.Site(inp["site"], inp["rover"]["bay_length"])
+    ref = site_model.site_for(inp, moving=True)     # task 482: the corridors a moving cell stands in widened
     n200 = site_model.max200_rows(ref)
     longest, _ = site_model.drives(ref, site_model.zones(ref, n200))
     check(longest <= 200.0, "the 200 m rule's longest drive %.1f m" % longest)
@@ -237,6 +239,8 @@ def main():
     crew_check(s, a, rec_a)
     stock_check(s)
     losses_check(inp)
+    start_banks_check(inp)
+    layout_check(inp)
 
     print("site_test: %s" % ("ok" if not failures else "%d failures" % len(failures)))
     return 1 if failures else 0
@@ -259,6 +263,47 @@ def stock_check(s):
     check(0 < st["stock_max"] <= 20, "the stock stays within its limit: %d of 20" % st["stock_max"])
     none, _ = record(s, None, overrides=dict(short, cell_window_h=15, stock_bays=20, cell_stand_share=0.0))
     check(none["stock_max"] >= 0 and none["night_bays_max"] == 0, "no stand where it may work: no bay begun after hours")
+
+
+def layout_check(inp):
+    """Task 482: the reference's corridors (task 479's widths): the cell never moved stands in the widest, which its
+    door needs (19.8 m, task 479), every band is served from a corridor with lanes, the outer two serve none; the
+    geometry states the widths; a moving cell's corridors are widened to the cell's; other band counts keep the roles."""
+    ref = site_geometry.Site(inp["site"], inp["rover"]["bay_length"])
+    j = site_model.never_station(ref)[1]
+    check(ref.cws[j] == max(ref.cws) >= 19.8, "the cell stands in the widest corridor, %s m of %s" % (ref.cws[j], ref.cws))
+    served = {ref.corridor_of(b, ref.width / 2, j) for b in range(ref.bands)}
+    check(all(ref.lane_offs[k] is not None for k in served) and not served & {0, ref.bands},
+          "every band served from a corridor with lanes, the outer two from none: %s" % sorted(served))
+    g = ref.describe()
+    check(g.get("corridor_widths_m") == ref.cws and len(g["lane_offsets_m"]) == ref.bands + 1,
+          "the record states each corridor's width and its lanes' offset")
+    # Task 491: bands paired back to back, each band from the corridor the site file names (not the nearer end): a
+    # corridor serving two bands at least the two-lane turn into both (19.48 m), one band the turn into one (15.03 m),
+    # the corridors between pairs gaps without lanes; the file gives each corridor's basis; the record names them.
+    lay = inp["site"]["layout"]
+    bc = lay["band_corridors"]["value"]
+    check(ref.serve == bc and [ref.corridor_of(b, 0.0, 0) for b in range(ref.bands)] == bc and g["band_corridors"] == bc,
+          "each band from the corridor the site file names: %s" % bc)
+    for k in range(ref.bands + 1):
+        n = bc.count(k)
+        need = 19.48 if n == 2 else 15.03 if n == 1 else 0.0
+        check(ref.cws[k] >= need and (n > 0 or ref.lane_offs[k] is None),
+              "corridor %d serves %d bands at %s m (needs %s m)" % (k, n, ref.cws[k], need))
+    check(len(lay["corridor_widths_m"]["each"]) == ref.bands + 1, "the site file gives each corridor's width and basis")
+    check(sum(ref.cws) < 159.5 and site_model.never_station(ref)[1] == 5,
+          "the paired corridors take %.1f m north to south (159.5 m before), the cell still in corridor 5" % sum(ref.cws))
+    # A road lane holds the edge aisle beside it over the bands it passes (task 491).
+    k = 1
+    x = ref.road_lane_x(k, "S")
+    us = site_traffic.usages(ref, [(0.0, x, ref.band_y0(2) + 1.0), (60.0, x, ref.band_y0(1) - 1.0)], 5.0, "t")
+    beside = sorted(u.way for u in us if u.way[0] == "A")
+    check(beside == [("A", k - 1, 1, ref.rows_per_block), ("A", k - 1, 2, ref.rows_per_block)],
+          "a road lane beside two bands holds their edge aisles: %s" % beside)
+    mv = site_model.site_for(inp, moving=True)
+    check(all(mv.cws[k] == max(ref.cws) for k in range(1, ref.bands + 1, 2)), "a moving cell's corridors at the cell's")
+    w = site_geometry.role_widths(ref.cws, 4)
+    check(w == [ref.cws[0], max(ref.cws), ref.cws[1], ref.cws[-1]], "a site of three bands keeps the roles: %s" % w)
 
 
 def losses_check(inp):
@@ -295,6 +340,27 @@ def losses_check(inp):
     check(abs(res["days"] - res["working_s"] / (pr["hours_a_day"] * 3600.0) - site_model.ramp_days_lost(pr)) < 1e-9
           and abs(res["modules_per_day"] - res["rover_modules"] / res["days"]) < 1e-9,
           "the build's days are its working days plus the first weeks' loss, the figure over all of them")
+
+
+def start_banks_check(inp):
+    """Task 481: each day file the start-month views bank (site_start_years.py, and start_month.csv from the same
+    hours) holds over the model's years the hours a calendar day the model works, breaks counted as it counts them
+    (covered: no hour lost, break_lost_share 0; were they taken out of the model's hours, so must they be from the
+    day files'), within 1 %; the US case at its default window and the mud's mid rule, as site_start_years.py."""
+    import site_case
+    import site_start_years
+    us_file = os.path.join("site", "sites", "fifth_standard.json")
+    window = site_inputs.site(ROOT, us_file)["operations"]["hours_a_day"]["default_window"]
+    us = site_inputs.read(ROOT, us_file, window)
+    share = site_case.mud_table(os.path.join(ROOT, us_file[:-len(".json")] + ".weather.md"))[window]["mid"][0]
+    cases = (("the reference", site_model.params(inp), site_start_years.DAY_HOURS),
+             ("the US case", site_model.params(us, overrides={"mud_days": share}),
+              site_start_years.site_day_hours(ROOT, us_file)))
+    for name, p, day_file in cases:
+        avg = site_start_years.year_average(site_start_years.day_hours(os.path.join(ROOT, day_file)))
+        check(p["break_lost_share"] == 0.0 and abs(avg / p["hours_a_day"] - 1.0) < 0.01,
+              "%s: %s averages %.3f h a calendar day, the model's %.2f h (breaks covered, none of its hours lost)" % (
+                  name, day_file, avg, p["hours_a_day"]))
 
 
 def films(inp, text):

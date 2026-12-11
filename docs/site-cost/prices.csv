@@ -12,6 +12,7 @@ rail_gripper,cell,rail gripper,,each,8000,20000,USD,ours,designed here; no maker
 two_module_gripper,cell,two-module vacuum gripper,,each,25000,60000,USD,ours,"run 326's two-module gripper (90 kg), designed here; no maker",,2026-12-09,
 module_gripper,cell,module vacuum gripper,,each,15000,40000,USD,ours,designed here; vacuum frame for one module,,2026-12-09,
 ecbpi,cell,Schmalz ECBPi,,each,800,1800,USD,ours,Schmalz price not found,,2026-12-09,
+saxm_cup,cell,Schmalz SAXM 100,,each,30,120,USD,ours,"Schmalz price not found (ours: a 100 mm bell cup with its fitting)",https://www.schmalz.com/en/10.01.19.00009,2026-12-10,"16 a module gripper on line Q with SAXM cups (task 484)"
 rivet_gun,cell,rivet gun GAV HF,,each,10000,25000,USD,ours,Gesipa GAV brochure 2023: price on request,https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,2026-12-09,
 gav_supply,cell,GAV HF supply unit,,each,40000,90000,USD,ours,"Gesipa GAV brochure 2023: 'Beratung, Preis und Lieferzeit auf Anfrage'; only a used 2002 GAV 7000 at EUR 3,500 is listed",https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,2026-12-09,
 hoses,cell,hose package,,each,1000,3000,USD,ours,feed and hydraulic hoses,,2026-12-09,
@@ -32,6 +33,8 @@ magazine_frame,cell,rail magazine frame,,kg,20,40,USD,ours,80/20 1530 profile an
 magazine_fit,cell,rail magazine guides,,each,1000,3000,USD,ours,,,2026-12-09,
 uline,cell,Uline H-2508,,each,970,995,USD,list,"Uline H-2508 pallet stand USD 995, USD 970 at 3+ (search summary of uline.com)",https://www.uline.com/Product/Detail/H-2508/Stackers-and-Positioners/Pallet-Stand-5000-lb-Capacity,2026-12-09,
 dock_steel,cell,fabricated steel dock,,kg,3.31,6.61,USD,steel_kg,as pedestal_steel (fabricated structural steel per kg); task 387's module pallet docks,https://new.risingsunartscentre.org/news/cost-of-structural-steel-per-ton-2026.html ; https://www.eng-tips.com/threads/fabricated-structural-steel-cost-per-ton.518334,2026-12-09,per kg
+dock_490_steel,cell,module pallet dock \(pallet \d\).*RHS,,kg,3.31,6.61,USD,steel_kg,"as dock_steel (fabricated structural steel per kg); task 490's leaned-back docks: the tilting top's and the plate's RHS frames",https://new.risingsunartscentre.org/news/cost-of-structural-steel-per-ton-2026.html ; https://www.eng-tips.com/threads/fabricated-structural-steel-cost-per-ton.518334,2026-12-11,"per kg; added by task 491: v62's rows had no price, which stopped the publish job"
+dock_490_jack,cell,jack lifting the tilting top,,each,100,600,USD,ours,"a screw or hydraulic jack holding ~0.6 t (task 490's row, no maker chosen); no price looked up",,2026-12-11,"added by task 491 (as dock_490_steel)"
 sumner,cell,Sumner,,each,250,500,USD,ours,,,2026-12-09,
 compressor,cell,air compressor,,each,9038,20600,GBP/EUR,list,"low: Atlas Copco UK page GA11 VSD+ GBP 9,038 + VAT; high: list price EUR 20,600 quoted in a dealer listing for a GA 11 VSD S (search summary)",https://www.atlascopco.com/en-uk/compressors/customer-offers/finance-options/vsds-with-finance-options,2026-12-09,
 receiver,cell,air receiver,,each,700,1500,USD,ours,,,2026-12-09,
