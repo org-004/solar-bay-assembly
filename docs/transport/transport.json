@@ -1,14 +1,14 @@
 {
  "about": "Written by tools/video/transport.sh (tools/video/transport.py); README's transport section is written from it by tools/evolution/pages.py. Masses from the chosen version's scorecard, the rover from interfaces/rover_envelope.json, the fleet from site/reference_site.json, trucks from docs/transport/vehicles.json.",
  "command": "tools/video/transport.sh",
- "commit": "bbdac53+",
- "version": "v61",
- "layout": "rover_cell_line_q_saxm",
+ "commit": "5c48963+",
+ "version": "v62",
+ "layout": "rover_cell_line_q_dock",
  "cell": {
-  "mass_kg": 13393.6,
+  "mass_kg": 13641.6,
   "loads_kg": {
-   "a": 7105.5,
-   "b": 6288.1
+   "a": 7229.5,
+   "b": 6412.1
   },
   "stowed_top_m": {
    "a": 2.8736,
@@ -16,10 +16,10 @@
   },
   "centre_of_mass": {
    "a": {
-    "kg": 7105.5,
-    "com_m": -0.4827,
+    "kg": 7229.5,
+    "com_m": -0.4744,
     "placed_kg": 4568.3,
-    "assumed_kg": 2537.2,
+    "assumed_kg": 2661.2,
     "rows": [
      [
       "KUKA KR 20 R1810-2: rail arms (rail_arm_0/1)",
@@ -114,6 +114,24 @@
      [
       "suction cups Schmalz SAXM 100 ED-85 G1/4-IG (10.01.19.00009), module gripper a",
       0.541,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 0) leaned back 15 deg (task 490): tilting top on the two stands, RHS 80x40x3 frame",
+      49.0,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 0): jack lifting the tilting top to 15 deg (task 490)",
+      15.0,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 0): plate behind the stack, RHS 60x40x3 frame and slats (task 490)",
+      60.0,
       0.0,
       "ours: mid-skid, no place in the layout"
      ],
@@ -444,10 +462,10 @@
     ]
    },
    "b": {
-    "kg": 6288.1,
-    "com_m": -0.3361,
+    "kg": 6412.1,
+    "com_m": -0.3296,
     "placed_kg": 3866.1,
-    "assumed_kg": 2422.0,
+    "assumed_kg": 2546.0,
     "rows": [
      [
       "KUKA KR 210 R2700-2: module arm (module_arm_b)",
@@ -536,6 +554,24 @@
      [
       "suction cups Schmalz SAXM 100 ED-85 G1/4-IG (10.01.19.00009), module gripper b",
       0.541,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 1) leaned back 15 deg (task 490): tilting top on the two stands, RHS 80x40x3 frame",
+      49.0,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 1): jack lifting the tilting top to 15 deg (task 490)",
+      15.0,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "module pallet dock (pallet 1): plate behind the stack, RHS 60x40x3 frame and slats (task 490)",
+      60.0,
       0.0,
       "ours: mid-skid, no place in the layout"
      ],
@@ -842,27 +878,27 @@
     "skids": [
      "a"
     ],
-    "load_kg": 7105.5,
-    "com_m": -0.4827,
-    "com_behind_m": 0.4827,
-    "gross_kg": 19338.9,
+    "load_kg": 7229.5,
+    "com_m": -0.4744,
+    "com_behind_m": 0.4744,
+    "gross_kg": 19462.9,
     "height_m": 4.0738,
-    "steer_lb": 14121.8,
-    "tandem_lb": 28513.2,
-    "tandem_lb_heavy_end_forward": 26223.2,
+    "steer_lb": 14173.1,
+    "tandem_lb": 28735.2,
+    "tandem_lb_heavy_end_forward": 26445.4,
     "deck_height_m": 1.20015,
     "legal": true,
     "margins": {
      "mass": {
-      "figure": 7105.5,
+      "figure": 7229.5,
       "limit": 10700.0,
-      "margin": 3594.5,
+      "margin": 3470.5,
       "unit": "kg"
      },
      "drive tandem": {
-      "figure": 28513.1782,
+      "figure": 28735.2459,
       "limit": 34000,
-      "margin": 5486.8218,
+      "margin": 5264.7541,
       "unit": "lb"
      },
      "height": {
@@ -880,12 +916,12 @@
     },
     "tightest": "height",
     "winch": {
-     "pull_lb": 15290.7,
+     "pull_lb": 15557.6,
      "winch_lb": 20000,
-     "margin_lb": 4709.3,
+     "margin_lb": 4442.4,
      "mu": 0.8,
      "angle_deg": 11.0,
-     "pull_poly_lb": 6064.4,
+     "pull_poly_lb": 6170.3,
      "winch_option_lb": 30000
     }
    },
@@ -894,27 +930,27 @@
     "skids": [
      "b"
     ],
-    "load_kg": 6288.1,
-    "com_m": -0.3361,
-    "com_behind_m": 0.3361,
-    "gross_kg": 18521.5,
+    "load_kg": 6412.1,
+    "com_m": -0.3296,
+    "com_behind_m": 0.3296,
+    "gross_kg": 18645.5,
     "height_m": 4.0738,
-    "steer_lb": 14223.3,
-    "tandem_lb": 26609.5,
-    "tandem_lb_heavy_end_forward": 25198.5,
+    "steer_lb": 14274.6,
+    "tandem_lb": 26831.7,
+    "tandem_lb_heavy_end_forward": 25420.6,
     "deck_height_m": 1.20015,
     "legal": true,
     "margins": {
      "mass": {
-      "figure": 6288.1,
+      "figure": 6412.1,
       "limit": 10700.0,
-      "margin": 4411.9,
+      "margin": 4287.9,
       "unit": "kg"
      },
      "drive tandem": {
-      "figure": 26609.5382,
+      "figure": 26831.6552,
       "limit": 34000,
-      "margin": 7390.4618,
+      "margin": 7168.3448,
       "unit": "lb"
      },
      "height": {
@@ -932,12 +968,12 @@
     },
     "tightest": "height",
     "winch": {
-     "pull_lb": 13531.7,
+     "pull_lb": 13798.6,
      "winch_lb": 20000,
-     "margin_lb": 6468.3,
+     "margin_lb": 6201.4,
      "mu": 0.8,
      "angle_deg": 11.0,
-     "pull_poly_lb": 5366.8,
+     "pull_poly_lb": 5472.6,
      "winch_option_lb": 30000
     }
    }
@@ -1675,7 +1711,7 @@
  "pictures": {
   "cell": {
    "path": "docs/transport/cell.png",
-   "bytes": 153285,
+   "bytes": 153589,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -1692,7 +1728,7 @@
   },
   "working": {
    "path": "docs/transport/working.png",
-   "bytes": 159335,
+   "bytes": 159446,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -1727,7 +1763,7 @@
   },
   "system": {
    "path": "docs/transport/system.png",
-   "bytes": 191711,
+   "bytes": 191809,
    "width": 1200,
    "camera": {
     "lookat": [
