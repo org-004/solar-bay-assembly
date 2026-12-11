@@ -68,16 +68,17 @@ int main(int argc, char** argv) {
       std::fprintf(stderr, "tack_stage_replay: %s\n", r.error.c_str());
       return 1;
     }
-    double lift = 0.0, pull = 0.0;
+    double lift = 0.0, pull = 0.0, after = 0.0;
     for (const auto& h : r.holes) {
       lift = std::max(lift, h.lift_mm);
       pull = std::max(pull, h.pull_n);
+      after = std::max(after, h.after_mm);  // 515: the hole's move from the entry to the break.
     }
     ++modules;
     lifted += lift > gate;
     pulled += pull > pull_out;
-    std::printf("%s %s %s lift %.4f pull %.1f slip %.4f rail %.5f wind %.2f\n", bay.c_str(), layout.c_str(),
-                module.c_str(), lift, pull, r.slip_mm, r.rail_lift_mm, in.wind.wind_mps);
+    std::printf("%s %s %s lift %.4f pull %.1f slip %.4f rail %.5f wind %.2f after %.4f\n", bay.c_str(),
+                layout.c_str(), module.c_str(), lift, pull, r.slip_mm, r.rail_lift_mm, in.wind.wind_mps, after);
   }
   std::printf("modules %d lifted %d pulled %d\n", modules, lifted, pulled);
   return 0;

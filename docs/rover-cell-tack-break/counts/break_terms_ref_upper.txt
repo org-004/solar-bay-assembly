@@ -1,0 +1,19 @@
+tacked-stage faults: the module's figure in a replay of its dumped stage (tack_stage_replay) with its breaks as counted and with no break; break term = the difference
+count  bay layout                     module figure   with breaks  no breaks  break term  limit
+ref      4 rover_cell_line_q_dock        1   corner lift    1.561     1.561     +0.000   0.67 mm
+ref      4 rover_cell_line_q_dock        4   corner lift    1.826     1.826     +0.000   0.67 mm
+ref      5 rover_cell_line_q_dock_m8     5   corner lift    7.343     7.343     +0.000   0.67 mm
+ref      5 rover_cell_line_q_dock_m8     5   hole after     6.345     6.345     +0.000   4.0 mm
+ref      8 rover_cell_line_q_dock        1   corner lift    1.567     1.567     +0.000   0.67 mm
+ref      8 rover_cell_line_q_dock        1   hole after    11.137    11.137     +0.000   4.0 mm
+upper    4 rover_cell_line_q_dock        1   corner lift    1.561     1.561     +0.000   0.67 mm
+upper    4 rover_cell_line_q_dock        4   corner lift    1.826     1.826     +0.000   0.67 mm
+upper    5 rover_cell_line_q_dock_m8     5   corner lift    7.343     7.343     +0.000   0.67 mm
+upper    5 rover_cell_line_q_dock_m8     5   hole after     6.344     6.345     -0.001   4.0 mm
+upper    8 rover_cell_line_q_dock        1   corner lift    1.567     1.567     +0.000   0.67 mm
+upper    8 rover_cell_line_q_dock        1   hole after    11.136    11.137     -0.000   4.0 mm
+upper    0 rover_cell_line_q_dock        2   corner lift    1.675     0.000     +1.675   0.67 mm
+upper    6 rover_cell_line_q_dock        6   corner lift   23.432     0.000    +23.432   0.67 mm
+upper    8 rover_cell_line_q_dock        2   corner lift    6.430     0.000     +6.430   0.67 mm
+upper   11 rover_cell_line_q_dock_m8     2   corner lift    1.500     0.000     +1.500   0.67 mm
+upper   15 rover_cell_line_q_dock_m8     2   corner lift    3.585     0.000     +3.585   0.67 mm

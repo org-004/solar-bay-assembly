@@ -1,0 +1,10 @@
+0 rover_cell_line_q_dock 2 lift 0.6981 pull 271.2 slip 0.0062 rail 0.00498 wind 0.00 after 0.0061
+modules 1 lifted 1 pulled 0
+6 rover_cell_line_q_dock 6 lift 0.0000 pull 170.5 slip 0.0047 rail 0.00525 wind 0.00 after 0.0079
+modules 1 lifted 0 pulled 0
+8 rover_cell_line_q_dock 2 lift 0.0038 pull 270.5 slip 0.0258 rail 0.00496 wind 0.00 after 0.0495
+modules 1 lifted 0 pulled 0
+11 rover_cell_line_q_dock_m8 2 lift 0.0038 pull 270.1 slip 0.0088 rail 0.00495 wind 0.00 after 0.0089
+modules 1 lifted 0 pulled 0
+15 rover_cell_line_q_dock_m8 2 lift 0.8047 pull 270.5 slip 0.0109 rail 0.00496 wind 0.00 after 0.0145
+modules 1 lifted 1 pulled 0
