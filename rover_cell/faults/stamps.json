@@ -26,7 +26,7 @@
    "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
   },
   "rover_cell_line_q_dock": {
-   "commit": "05caf5a6",
+   "commit": "f9d9b322",
    "inputs": {
     ".bazelrc": "394e311e30b611df",
     ".bazelversion": "14ebdd5f5d8dfccb",
@@ -69,7 +69,7 @@
     "interfaces/rover_envelope.h": "2c632a615d8b9fb6",
     "interfaces/rover_envelope.json": "1945f1755bcadbdc",
     "interfaces/rover_envelope_105_portal.json": "a329c68a35bc47d8",
-    "layout/BUILD.bazel": "e2126d541a2d5f6f",
+    "layout/BUILD.bazel": "b58ec73cb7354e05",
     "layout/gate_rules.json": "aece43ba6af2266d",
     "layout/layout.cc": "ee1febb39436c63d",
     "layout/layout.h": "34719af15e618948",
@@ -197,7 +197,7 @@
     "rover_cell/faults/fault_kinds.csv": "e3058e2e9e694e20",
     "rover_cell/layouts/rover_cell_line_q_dock.json": "b6cae996536014fd",
     "rover_cell/layouts/rover_cell_line_q_dock_m8.json": "8a99d409d0f933d5",
-    "rover_cell/mass/rows.csv": "072428b30a3c9037",
+    "rover_cell/mass/rows.csv": "1b8f33fa0f5a7415",
     "rover_cell/physics/rover_cell_line_q_dock.json": "6675395941d7bd06",
     "rover_cell/physics/rover_cell_line_q_dock_m8.json": "ac33b93951302de2",
     "rover_cell/plans/rover_cell_line_q_dock.json": "639d16d2c9008c91",
@@ -210,7 +210,11 @@
    "output": "6734ed5b1636ec4b"
   },
   "rover_cell_line_q_saxm": {
-   "commit": "d3433798",
+   "commit": "f9d9b322",
+   "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
+  },
+  "rover_cell_line_q_shaded": {
+   "commit": "f9d9b322",
    "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)"
   }
  }
