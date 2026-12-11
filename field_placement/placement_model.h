@@ -96,8 +96,10 @@ inline constexpr double kArrivalGap = 0.170;     // end face to neck tip, nomina
 inline constexpr double kArrivalRise = 0.190;    // axis over the seat at arrival
 inline constexpr int kOverhangLinks = 4;
 inline constexpr int kPlacedLinks = 8;
-// The rover's tyres (run 128, pub): 300 kN/m per wheel by default.
-inline constexpr double kTyreStiffness = 3.0e5;
+// The rover's tyres per wheel by default: the envelope's tyre_vertical_stiffness,
+// the Trelleborg 180/90-16 AF302 at 2.2 bar, 215 kN/m (task 379; the scene's
+// default since task 486, 300 kN/m of run 128 before; zeta 0.14 by TyreZetaFor).
+inline constexpr double kTyreStiffness = 215e3;
 // The masts' moving stages and the cradles above the mast springs (ours).
 inline constexpr double kMastTopMass = 60.0;
 // The bays' axial compliance (run 108): the tube's EA (124 x 3.0, E 200 GPa)
@@ -163,7 +165,7 @@ struct ModelSettings {
   // Task 146: the tyres' vertical stiffness per wheel (N/m) and damping ratio
   // (run 128: 150 / 300 / 500 kN/m, zeta 0.14 / 0.10 / 0.05).
   double tyre_stiffness = kTyreStiffness;
-  double tyre_zeta = 0.10;
+  double tyre_zeta = 0.14;
   // Run 117: the bays' axial compliance as a chain along each tube (see
   // kTubeEA) at the time step it needs; false gives run 108's lumping at
   // 0.5 ms. axial_split: axial elements per link of the near overhang.
@@ -282,6 +284,13 @@ struct AxisServo {
   double kp, kv, force_limit, inertia;
 };
 AxisServo ServoOf(int axis, const BayFigures& bay);
+
+// Task 486: the sun shrouds J and F (shrouds.h) on the carriage, on unless
+// placement_sweep's --no-shrouds turns them off for the whole process: their
+// bodies in the scene, their masses in what the servos are told
+// (ServoOf, AboveTyres), their C16 and P1's wait for J's skirts.
+bool ShroudsOnCarriage();
+void SetShroudsOnCarriage(bool on);
 
 // The mass the masts carry along the row above their springs (the bay, the
 // masts' tops and the carriage): P6's force estimate is the masts' along
