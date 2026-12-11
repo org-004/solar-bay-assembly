@@ -2064,9 +2064,11 @@ cc_test(
     ],
 )
 
+# 15 s alone; over 60 s beside check.sh's other tests once line Q docked's two cards joined (task 490).
 cc_test(
     name = "score_layout_test",
     size = "small",
+    timeout = "moderate",
     srcs = ["score_layout_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES,
     env = LAYOUT_ENV | {
