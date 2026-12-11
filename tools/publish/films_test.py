@@ -41,7 +41,7 @@ def edit(tree, rel, f):
 tree = tempfile.mkdtemp(prefix="films_test-")
 try:
     for rel in ("site", "interfaces/rover_envelope.json", "rover_cell/versions.json", "rover_cell/scores",
-                "field_placement/records/mix_sweep.txt", "tools/video/site_film.sh",
+                "field_placement/records/mix_sweep.txt", "field_placement/records/row_drive", "tools/video/site_film.sh",
                 "tools/video/site_film_second.sh", "tools/video/landing_films.sh"):
         copy(tree, rel)
     for name, (record, outs, _, _) in films.FILMS.items():

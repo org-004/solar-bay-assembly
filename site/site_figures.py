@@ -210,6 +210,8 @@ def inputs_snapshot(tree):
     return {"version": inp["version"],
             "cell": {str(k): {f: v[f] for f in ("cycle_s", "one_bay_s", "failures_per_bay")} for k, v in inp["cell"].items()},
             "placing": {str(k): {f: v[f] for f in ("placed_s", "entry_s")} for k, v in inp["placing"].items()},
+            "rates": {pl: {str(m): [x["counted"], x["of"], os.path.basename(x["record"])] for m, x in per.items()}
+                      for pl, per in inp["rates"].items()},
             "rover": {"speed_travel": r["speed_travel"], "accel_travel": r["accel_travel"],
                       "turning_radius": r["turning_radius"], "length": r["length"], "width": r["width"],
                       "bay_length": {str(k): v for k, v in r["bay_length"].items()}},
@@ -399,6 +401,13 @@ def block_inputs(got):
          "%g m; %.2f x %.2f m; %.3f / %.3f m" % (r["turning_radius"], r["length"], r["width"], r["bay_length"]["9"],
                                                r["bay_length"]["8"])),
     ]
+    if "rates" in i:   # task 525: the share of placements the rover finishes at each place in a row
+        rows.insert(5, ("Placements the rover finishes, by place in a row (the rest a person finishes)",
+                        "`field_placement/records/row_drive/`: the default heading's record of each place and bay "
+                        "(\"Who places a bay\"), its `counted N of 100`", "; ".join(
+                            "%s %s" % (pl.replace("_", " "), ", ".join("%s/%s (%s %s)" % (v[0], v[1], m, v[2][:-4])
+                                                                        for m, v in sorted(per.items(), reverse=True)))
+                            for pl, per in i["rates"].items())))
     o = got["manifest"]["outputs"]["inputs"]
     out = ["| What | From | At `%s` (%s) |" % (o["commit"], i["version"]), "|---|---|---|"]
     out += ["| %s | %s | %s |" % row for row in rows]
@@ -947,7 +956,9 @@ def block_assumptions(got):
            "Modules the rovers set a day against the reference's **%s**:" % th(ref), "",
            "| Assumption | Value | Basis | Halved | Doubled |", "|---|---|---|---|---|"]
     for name, basis, v, cells in rows:
-        label, fmt, why, unit = ASSUMPTIONS.get(name, (name, "%s", basis, ""))
+        if name not in ASSUMPTIONS:   # task 525: an input the model no longer reads, in an output older than its removal
+            continue
+        label, fmt, why, unit = ASSUMPTIONS[name]
         if name == "corridor_widths_m" and paired(v):
             why = PAIRED_WHY
         if all(int(c[1]) == ref for c in cells):

@@ -554,8 +554,11 @@ def summary(text):
     rovers = 100 * sum(tot[f"{fleet} rovers"]) / 2 / mid
     shares = {b: float(x) for b, x in re.findall(r"^\| (\w+) \| [\d.]+ % \| [\d.]+ % \| ([\d.]+) % \|$", text, re.M)}
     published = 100 - shares["ours"]
-    m = _one(r"^rover-set: (\d+) modules a day, ([\d.]+) MW a day; others': (\d+) modules a day", text, "site")
+    # Task 525: "others'" since; "the row-end crew's" in an output written before it
+    m = _one(r"^rover-set: (\d+) modules a day, ([\d.]+) MW a day; (?:others'|the row-end crew's): (\d+) modules a day",
+             text, "site")
     mods, mw, rowend = int(m.group(1)), m.group(2), int(m.group(3))
+    old = "the row-end crew's:" in m.group(0)   # an output written before task 525 keeps its own words
     m = _one(r"^REFERENCE 5 y, 80 % of days: the system ([\d.]+)-([\d.]+) cents a watt \(mid ([\d.]+); people (\d+) % of "
              r"it\), the whole site ([\d.]+)-([\d.]+) \(mid ([\d.]+)\)", text, "reference")
     sys_lo, sys_hi, sys_mid, people, w_lo, w_hi, w_mid = m.groups()
@@ -564,7 +567,7 @@ def summary(text):
     hb, hm = m.group(1, 2), m.group(3, 4)
     m = _one(r"^AGAINST HAND \(tracker labour [\d.-]+\): the system ([\w ]+), the whole site ([\w ]+);", text, "verdict")
     v_sys, v_site = m.group(1, 2)
-    m = _one(r"^people a shift low / reference / high: the system's (\d+) / (\d+) / (\d+), others' (\d+) / (\d+) / "
+    m = _one(r"^people a shift low / reference / high: the system's (\d+) / (\d+) / (\d+), (?:others'|the row-end crew) (\d+) / (\d+) / "
              r"(\d+)", text, "people")
     crew_low, crew_ref, row_ref = m.group(1), m.group(2), m.group(5)
     most = _one(r"^MOST SENSITIVE: (.*)$", text, "most sensitive").group(1)
@@ -586,8 +589,9 @@ def summary(text):
          "  sensors and scanners.",
          f"- **At 5 years and 80 % of days worked, the system costs {sys_lo}-{sys_hi} cents a watt installed (mid "
          f"{sys_mid})**,",
-         f"  over the {mods:,} modules a day ({mw} MW) the rovers set. **The whole site, with others'",
-         f"  people and their {rowend:,} modules a day added, costs {w_lo}-{w_hi} (mid {w_mid}).** By hand, mechanical "
+         f"  over the {mods:,} modules a day ({mw} MW) the rovers set. **The whole site, with "
+         + ("the row-end crew's" if old else "others'"),
+         f"  people and {'its' if old else 'their'} {rowend:,} modules a day added, costs {w_lo}-{w_hi} (mid {w_mid}).** By hand, mechanical "
          f"tracker",
          f"  labour costs {hb[0]}-{hb[1]} cents a watt, and setting modules alone {hm[0]}-{hm[1]} (run 335's sources).",
          f"- **At the reference the system's range {_verdict(v_sys)}, and so does the whole site's**" if v_sys == v_site else
@@ -598,7 +602,8 @@ def summary(text):
          f"({w_mid}) {_within(_f(w_mid), hlo, hhi)} it.",
          f"- **People are {people} % of the system's figure** (at the reference, low and high together): {crew_ref} a "
          f"shift on",
-         f"  the system and {row_ref} beside it (task 347's crew; the placement finisher since task 525).",
+         f"  the system and {row_ref} " + ("at the row end (task 347's crew)." if old else
+                                            "beside it (task 347's crew; the placement finisher since task 525)."),
          f"- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid {sys_mid}): {most}.",
          f"  The site model's MW a day: ±10 % gives {mw_swing[0]} / {mw_swing[1]}."]
     holds = _f(sys_mid) < hlo
