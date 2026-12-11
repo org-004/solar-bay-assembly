@@ -80,6 +80,10 @@ seed and slots (`counts/rover_cell_line_q_saxm.json.gz`, `--out`): 343 in 153, k
 task 454's 32, counted before tasks 431 and 490 reached its tree). On the trees before (task 431's, task 490's) this line and v61 counted the same as each
 other too: 15 and 15, then 337 and 337.
 
+Both were counted at `main` 05129c37 with the rail's 12 mm tab; task 489 (10 mm tab, the count's
+default since) and task 506 (records other than the chosen one's are frozen as counted) landed after.
+On v62, task 489 found the tab's width moves only `rail_roll` at class 1 holes, none here at class 2.
+
 So the shaded line's count equals v61's: the canopy carries no fault and none comes from the arms'
 new heights. Its pallets are v61's (no dock): line Q docked (task 490, v62, chosen while this ran)
 counts 15 on task 490's tree with its pallets on a dock. The shade-free line with that dock is a task
