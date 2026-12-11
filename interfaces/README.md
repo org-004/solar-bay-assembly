@@ -52,6 +52,37 @@ metres, kilograms, seconds, radians, newtons.
 
 ## Changes
 
+### 2026-12-11, task 486 (`486-make-the-placement-scene-s`): the shrouds J and F and the Mech-Eye PRO S on the rover, the drive and battery re-sized, the AF302's width in service
+
+**What.** The field program's adopted sun fix (task 441's shrouds, task 439's F1, turn 497) goes on the rover, and
+the field scene's rover becomes the envelope's (C13). Fields added and changed (bases in `rover_envelope.json`;
+the drive's derivation is `docs/rover-drive/envelope486.py`, `--check` passes):
+
+| Field | Before | After | Basis |
+|---|---|---|---|
+| `shroud_joint_mass`, `shroud_far_mass`, `shroud_added_mass` | - | **38.8, 18.8, 57.6 kg** | ours (441 R4) |
+| `shroud_close_time` | - | **0.45 s** | ours (441 R3): the skirts and tray close before P1's snapshot |
+| `snapshot_camera` | Zivid 2+ M60, 1.0 kg, 0.30 s | **Mech-Eye PRO S**, 1.6 kg, `capture_time` 0.6 s, `light_rating` 80,000 lx | pub (Mech-Mind data sheet via 441) |
+| `sensors_mass` | 3.642 kg | 4.242 kg | the sum over `sensors` |
+| `drive_force_start` | 9,227 N | **9,520 N** | der (486, 362's method): the 2,946.3 kg laden rover up 15 % at 1.0 m/s^2; the old force gives 0.900 m/s^2 |
+| `drive_mass`, `drive_power_peak`, `drive_power_continuous` | 193.5 kg, 21,710 W, 14,991 W | 197.6 kg, 22,401 W, 15,469 W | der (486); motor 11.0 / 15.9 N m of 18.5 / 27.75 |
+| `battery_added_mass`, `battery_cells_parallel` | 237.4 kg, 16 | 251.5 kg, 17 | der (486): a shift needs 11.66 of 13.96 kWh usable |
+| `tyre_section_width_max` | 0.180 m | **0.192 m** | pub: the AF302 at its maximum in service (379's W_SERVICE); its outer wall stands 1.0 mm a side beyond the 1.29 m body |
+| `mass_counted` | 2,457.5 kg | **2,533.9 kg** | der: the sum, now with the shrouds; gate 2,600 kg, **margin 66.1 kg** |
+
+Fourteen other drive and battery figures follow from the same sizing (`envelope486_output.txt` lists them all).
+
+**Why.** Spec 486: J and F were adopted but no scene carried them; the scene's rover was 1.40 m wide on a 300 kN/m
+tyre while the envelope's is 1.29 m on the AF302 (215 kN/m); the drive was sized before 434's eyes and the shrouds.
+
+**Effect on each program.**
+
+| Program | What changes |
+|---|---|
+| Rover cell | Reads no changed field in a layout, plan or score. **J and F come within 50 mm of the chosen line's tools, and pass through them**: with the two shrouds added to the rover's boxes as the field scene places them, line Q docked's plan (v62, `rover_cell_line_q_dock --margins`) has the rivet arms' link 4 151.2 mm into J's floor (rivet_arm_0a, step 137, 143.5 s) and 148.5 mm into its far wall (rivet_arm_0b), the nut arm 98 mm into F, the module frame 12.9 mm into F; 108 of the 670 tightest pairs are against J or F, on 7 arms. The cell, as planned, cannot join a rover that carries its shrouds: it needs either the shrouds folded clear (a boom that swings J and F away from the lane, not designed) or a re-plan; queued for the rover cell's manager. |
+| Field placement | The scene carries J and F as bodies on the carriage (`field_placement/shrouds.h`), checks C16 for them against piles, the placed bay and the drive in `WithinLimits` (`c16_shroud_j`, `c16_shroud_f`), waits for the skirts (0.45 s) and the PRO S's 0.6 s capture in P1, reads the body's 1.29 m and runs on 215 kN/m. `placement_sweep --mix` 11.633 -> **12.075 s** a bay. The shrouds lower the carried rover's along mode at 300 kN/m from 2.917 to 2.712 Hz; the shapers' tables are still the unshrouded rover's (out of scope). Sweeps and the count: `docs/field-placement-shrouds-on-rover/README.md`. |
+| Site | +76.4 kg a rover; reads no changed field. The transport check (`tools/video/transport.py --check`) passes at the new mass. |
+
 ### 2026-12-10, task 464 (`464-make-neck-leading-the`): the 8-module bay gripped at hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck)
 
 **What.** The `bays` entry of 8 modules: `grips` [2, 6] -> **[3, 7]** (counted from the plain end, as

@@ -435,7 +435,7 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   constexpr double kWh = 3.6e6;
   const double series = e.value("battery_cells_series"), parallel = e.value("battery_cells_parallel");
   EXPECT_DOUBLE_EQ(series, 21.0);
-  EXPECT_DOUBLE_EQ(series * parallel, 14.0 * 24.0);  // run 360's 14 modules' cells
+  EXPECT_DOUBLE_EQ(series * parallel, 21.0 * 17.0);  // task 486: 17 strings (run 360's 14 modules' 336 cells before)
   EXPECT_NEAR(e.value("battery_energy_nominal"), series * parallel * 20.0 * 2.3 * 3600.0, 3600.0);
   EXPECT_NEAR(e.value("battery_energy_usable"), 0.85 * e.value("battery_energy_nominal"), 3600.0);
   EXPECT_NEAR(e.value("battery_string_voltage_nominal"), series * 2.3, 0.05);
@@ -448,15 +448,17 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   // 3 C of the nominal energy, for the visit less 10 s.
   EXPECT_NEAR(e.value("battery_charge_power"), 3.0 * e.value("battery_energy_nominal") / 3600.0, 2.0);
   EXPECT_DOUBLE_EQ(e.value("battery_charge_time"), 147.4 - 10.0);
-  // At the rover re-converged for the AF302 (task 379; 2.142 and 56.6 before).
-  EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.162, 0.0005);
-  EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 57.155, 0.05);
+  // At the rover re-converged with the shrouds and the eyes (task 486; 2.162 and 57.155 at task 379's).
+  EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.229, 0.0005);
+  EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 58.942, 0.05);
   const double cycles = std::ceil(e.value("battery_energy_shift") / e.value("battery_energy_cycle"));
   const double shortfall =
       e.value("battery_energy_cycle") - e.value("battery_charge_power") * e.value("battery_charge_time");
-  EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"), 0.01 * kWh);
+  // 0.02 kWh: task 486's need is 362's, at the charge power of whole 24-cell modules (15: 49.5 kW), the
+  // field's 357 cells take 49.3 kW (14 modules' 336 cells were both before).
+  EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"), 0.02 * kWh);
   EXPECT_LT(e.value("battery_shift_need"), e.value("battery_energy_usable"));
-  // 14 modules' cells x 14 kg / 24 cells x 1.15 pack + 2 collectors x 6 kg.
+  // The cells x 14 kg / 24 cells (a module's) x 1.15 pack + 2 collectors x 6 kg.
   EXPECT_NEAR(e.value("battery_added_mass"), series * parallel * 14.0 / 24.0 * 1.15 + 2 * 6.0, 0.05);
 }
 
@@ -544,7 +546,7 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_GT(e.value("tyre_rated_load_driving"), 732.0);
   const double section_height = (e.value("tyre_outside_diameter") - 16 * 0.0254) / 2.0;
   EXPECT_NEAR(e.value("tyre_deflection_ratio"),
-              2855.4 * 9.81 / 4.0 / e.value("tyre_vertical_stiffness") / section_height, 0.001);
+              2946.3 * 9.81 / 4.0 / e.value("tyre_vertical_stiffness") / section_height, 0.001);
   EXPECT_LT(e.value("tyre_rolling_radius"), e.value("tyre_outside_diameter") / 2.0);
   const auto locked = [](double tyre) { return 1.0 / (1.0 / tyre + 1.0 / 9.0e6); };
   EXPECT_NEAR(e.value("suspension_locked_stiffness_min"), locked(e.value("tyre_vertical_stiffness")), 1000.0);
