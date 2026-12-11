@@ -2,6 +2,8 @@
 
 Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft platforms stand 1.5 m apart with a lane between them, and a four-wheeled rover in the lane brings each bare tube in from a feeder, holds it centred above itself on two cradles while the arms on the platforms build the bay on it in three stages, drives it from stage to stage, carries the finished bay out and drives back empty for the next tube. One rover, so the next tube comes in only after the bay has left. The measure is cycle_s over three bays; its lower bound with a layout's own figures is in rover_cell/bound/.
 
+The cell is assumed to work in shade set up on site, which is not part of the product and is not drawn (the owner, 2026-12-10; task 493).
+
 **Limits.** Each platform carries at most 13,608 kg in transit; the rover is a vehicle of its own and travels on neither. The rover's figures are run 088's proposals (provisional) except its speeds (run 099, derived, the cell floor); the shared envelope in interfaces/ is not set. Times come from a time model and the planner, not from a run in physics.
 
 ## Where it stands
@@ -88,6 +90,7 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v61 | 2026-12-10 | Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups | 143.13 s per bay | 157.31 s | 10 | 39 | 13393.6 kg (whole cell) | planned |
 | v62 | 2026-12-10 | Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack | 145.27 s per bay | 151.25 s | 10 | 39 | 13641.6 kg (whole cell) | planned |
 | v63 | 2026-12-10 | Line P with its tack rivets on the diagonal (candidate) | 135.71 s per bay | 146.06 s | 10 | 39 | 10291.9 kg (whole cell) | planned |
+| v64 | 2026-12-10 | Shaded line: line Q with SAXM cups without its shade canopy or the arms' ceiling (candidate) | 140.44 s per bay | 151.77 s | 10 | 39 | 10293.0 kg (whole cell) | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -249,6 +252,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | v61 (this version) | 143.13 s per bay | 157.31 s | 10 | 39 | 13393.6 kg (whole cell) | 0.166 | planned | [v61.gif](../docs/evolution/v61.gif) | [rover_cell_line_q_saxm.json](../rover_cell/layouts/rover_cell_line_q_saxm.json) | [475ca574](https://github.com/org-004/solar-bay-assembly/commit/475ca574) | superseded |
 | v62 | 145.27 s per bay | 151.25 s | 10 | 39 | 13641.6 kg (whole cell) | 0.166 | planned | [v62.gif](../docs/evolution/v62.gif) | [rover_cell_line_q_dock.json](../rover_cell/layouts/rover_cell_line_q_dock.json) | [d3433798](https://github.com/org-004/solar-bay-assembly/commit/d3433798) | chosen |
+| v64 | 140.44 s per bay | 151.77 s | 10 | 39 | 10293.0 kg (whole cell) | 0.166 | planned | [v64.gif](../docs/evolution/v64.gif) | [rover_cell_line_q_shaded.json](../rover_cell/layouts/rover_cell_line_q_shaded.json) | [f9d9b322](https://github.com/org-004/solar-bay-assembly/commit/f9d9b322) | candidate |
 
 **Files.** [layout](../rover_cell/layouts/rover_cell_line_q_saxm.json), [plan](../rover_cell/plans/rover_cell_line_q_saxm.json), [scorecard](../rover_cell/scores/rover_cell_line_q_saxm.json)
 

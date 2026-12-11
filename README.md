@@ -25,6 +25,8 @@ How the design improves by itself, each chosen version with the inference dollar
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
+The cell is assumed to work in shade set up on site, which is not part of the product and is not drawn (the owner, 2026-12-10; task 493).
+
 **16.48 s** a module over the owner's mix (planned), v62: three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. The worse type is 8 modules, 16.87 s a module; the lower bound for the mix is 9.45 s. One layout builds both: `rover_cell_line_q_dock` and its 8-module twin `rover_cell_line_q_dock_m8`.
 
 ![v62  2026-12-10  Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack; cycle 145.27 s per bay (planned), 10 arms](docs/evolution/v62.gif)
