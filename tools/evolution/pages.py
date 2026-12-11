@@ -468,7 +468,8 @@ def physics_block(reg, v):
 
 def direction_page(reg, d):
     vs = reg.of_direction(d)
-    L = ["# " + d["title"], "", d["description"], "", "**Limits.** " + d["limits"], ""]
+    L = ["# " + d["title"], "", d["description"], ""] + ([d["assumed"], ""] if d.get("assumed") else []) + [
+        "**Limits.** " + d["limits"], ""]
     if not vs:
         L += ["No version yet: nothing of this direction has been built or planned.", "",
               "[Back to the README](../README.md)", ""]
@@ -661,7 +662,7 @@ def equipment_lines(reg, vs):
 def results_block(reg):
     L = []
     for d in reg.directions:
-        L += ["### " + d["title"], ""]
+        L += ["### " + d["title"], ""] + ([d["assumed"], ""] if d.get("assumed") else [])   # task 493: one source
         link = "[%s: progress and versions](%s)" % (d["title"], page_path(d))
         best, chosen = best_version(reg, d)
         candidates = [v for v in reg.of_direction(d) if v["status"] == "candidate"]

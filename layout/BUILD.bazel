@@ -730,6 +730,23 @@ cc_binary(
     ],
 )
 
+# What the site's shade must clear (task 493): the highest arm point and the
+# plan-view extent of the arms' sweeps over a committed plan.
+#   bazel run //layout:shade_envelope -- rover_cell_line_q_shaded
+cc_binary(
+    name = "shade_envelope",
+    srcs = ["shade_envelope.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_player",
+        ":layout_plan_data",
+        ":layout_report",
+    ],
+)
+
 # Line Q's plans keep every arm under the canopy and 50 mm from it; a lowered
 # roof fails (task 430).
 #   bazel test --config=agent //layout:canopy_test --test_output=all
