@@ -678,6 +678,7 @@ def results_block(reg):
         m8 = m8_of(best)
         if m8:
             L += ["The recording shows a bay of 9 modules (`%s`)." % layout_of(best), ""]
+        L += closeup_lines(reg.root, best)
         bay = of_bays(reg, [best])
         ms = mix_of(reg, best)
         types = [(best, "9 modules" if m8 else best["id"], "s_per_module_m9")] + (
@@ -699,6 +700,41 @@ def results_block(reg):
         L += mass_lines(reg, best) or ["Mass in transit: %s." % mass_cell(reg, best), ""]
         L += [link, ""]
     return "\n".join(L)
+
+
+CLOSEUPS_RECORD = "docs/closeups/closeups.json"
+
+
+def closeups_shown(record, v):
+    """Task 494: the close-ups are shown only while their record names version v and v's plan (its sha256)."""
+    return bool(record) and record.get("version") == v["id"] and \
+        record.get("plan_sha256") == (v.get("plan") or {}).get("sha256")
+
+
+def closeup_lines(root, v):
+    """The rover cell's close-ups of a rail and of a module being fastened (task 494), under its recording, from
+    docs/closeups/closeups.json (tools/video/closeups.sh): none unless the record is of version v and its plan."""
+    path = os.path.join(root, CLOSEUPS_RECORD)
+    if not os.path.isfile(path):
+        return []
+    r = load_json(path)
+    if not closeups_shown(r, v):
+        return []
+    films = [(k, r["films"][k]) for k in ("rail", "module") if k in r.get("films", {})]
+    keys = ("gif", "index", "bay", "from_s", "to_s", "shows", "not_drawn", "frames_a_second")
+    if len(films) != 2 or not all(all(k in f for k in keys) and os.path.isfile(os.path.join(root, f["gif"]))
+                                  for _, f in films):
+        return []
+    L = ["Close up, %s: its committed plan played back at real time, %g frames a second (`viewer_layout "
+         "--play`, not physics), in the middle bay of three at the line's end stations; no shade structure is "
+         "drawn. Recorded by `%s`." % (v["id"], films[0][1]["frames_a_second"], r["command"]), ""]
+    for kind, f in films:
+        what = ("a rail held at its place while its strap is tightened from below" if kind == "rail" else
+                "a module set on its rails and riveted from below")
+        L += ["![%s: %s](%s)" % (v["id"], what, f["gif"]), "",
+              "**%s %d of bay %d**, %.1f to %.1f s of the plan: %s; %s." % (
+                  kind.capitalize(), f["index"], f["bay"], f["from_s"], f["to_s"], f["shows"], f["not_drawn"]), ""]
+    return L
 
 
 SITE_RECORD = "docs/site/site.json"
