@@ -21,6 +21,7 @@
 
 #include "bay/bay_hardware.h"
 #include "physics/fault_blind.h"
+#include "physics/fault_step.h"
 #include "bay/rivet.h"
 #include "layout/layout_line.h"
 #include "layout/layout_pair.h"
@@ -268,41 +269,6 @@ void NoteMargin(FaultMargins* margins, const std::string& check, double value, d
 
 namespace {
 
-// The faults of one step's figures: its motors and its clearance.
-void StepFaults(const FaultTables& tables, int bay, const std::string& type, int number,
-                const std::string& what, const std::string& arm, double clearance_m,
-                double clearance_limit_m, double ratio,
-                const std::vector<std::pair<std::string, double>>& draws,
-                std::vector<Fault>* out, FaultMargins* margins = nullptr) {
-  const std::string where = type + " bay " + std::to_string(bay) + " step " + std::to_string(number) + " (" + what + ")";
-  NoteMargin(margins, "motor " + arm, ratio, 1.0, 1.0 - ratio, "of the motor's limit", where);
-  NoteMargin(margins, "clearance", clearance_m * 1e3, clearance_limit_m * 1e3, (clearance_m - clearance_limit_m) * 1e3,
-             "mm", where + ", " + arm);
-  Fault f;
-  f.bay = bay;
-  f.type = type;
-  f.step = number;
-  f.operation = what;
-  f.arm = arm;
-  f.terms = draws;
-  if (ratio >= 1.0) {
-    Fault c = f;
-    c.kind = "motor_clip";
-    c.value = ratio;
-    c.limit = 1.0;
-    c.unit = "of the motor's limit";
-    Add(tables, c, out);
-  }
-  if (clearance_m < clearance_limit_m) {
-    Fault c = f;
-    c.kind = clearance_m < 0.0 ? "collision" : "clearance_c16";
-    c.value = clearance_m * 1e3;
-    c.limit = clearance_m < 0.0 ? 0.0 : clearance_limit_m * 1e3;
-    c.unit = "mm";
-    Add(tables, c, out);
-  }
-}
-
 double MaxRatio(const std::optional<std::array<double, 7>>& r) {
   if (!r) return 0.0;
   return *std::max_element(r->begin(), r->end());
@@ -324,6 +290,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     return it == by_number.end() ? std::string() : it->second->what;
   };
   const double limit = type.layout.margins.clearance_m;
+  const double seat_limit = limit - ZoneRelief(type.layout.margins);  // work_clearance_m (task 476).
 
   // What each run of the bay showed in physics.
   std::map<int, SetDown> set_down;           // By module.
@@ -372,7 +339,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     for (const PhysicsTake& t : run.record.takes) {
       for (const PhysicsStep& s : t.steps) {
         StepFaults(tables, bay, type.name, s.number, s.what, s.arm, s.least_clearance_m, limit,
-                   MaxRatio(s.torque_ratio), run.physics_draws, &out, margins);
+                   MaxRatio(s.torque_ratio), run.physics_draws, &out, margins, s.seat_clearance_m, seat_limit);
       }
       set_down[t.module] = t.set_down;
       module_arm[t.module] = run.arm;
@@ -384,13 +351,14 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
       const double ratio = std::max(MaxRatio(r.step.torque_ratio),
                                     *std::max_element(r.torque_ratio.begin(), r.torque_ratio.end()));
       StepFaults(tables, bay, type.name, r.step.number, r.step.what, r.step.arm,
-                 r.step.least_clearance_m, limit, ratio, run.physics_draws, &out, margins);
+                 r.step.least_clearance_m, limit, ratio, run.physics_draws, &out, margins,
+                 r.step.seat_clearance_m, seat_limit);
       rail_pose[r.rail] = r.pose;
       rail_arm[r.rail] = run.arm;
     }
     for (const PhysicsStep& s : run.record.arm_steps) {  // A rail's take.
       StepFaults(tables, bay, type.name, s.number, s.what, s.arm, s.least_clearance_m, limit,
-                 MaxRatio(s.torque_ratio), run.physics_draws, &out, margins);
+                 MaxRatio(s.torque_ratio), run.physics_draws, &out, margins, s.seat_clearance_m, seat_limit);
     }
   }
   // The grips (task 419): a held module slips in its cups when the friction
@@ -450,7 +418,9 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
   for (const ArmChainResult& c : type.chain_results) {
     for (const auto& [number, f] : c.steps) {
       StepFaults(tables, bay, type.name, number, what(number), c.chain.name, f.clearance_m, limit,
-                 *std::max_element(f.torque_ratio.begin(), f.torque_ratio.end()), {}, &out, margins);
+                 *std::max_element(f.torque_ratio.begin(), f.torque_ratio.end()), {}, &out, margins,
+                 f.seat_clearance_m < kSceneFar ? std::optional<double>(f.seat_clearance_m) : std::nullopt,
+                 seat_limit);
     }
   }
 

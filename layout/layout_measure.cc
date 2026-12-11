@@ -179,6 +179,7 @@ class Measurer {
           // while neither arm's segment changes (between_ is cleared then).
           std::vector<Obstacle> all = SeatObstacles(scene_, k, w.arms[k].tool, w.arms[k].held, seat == 1);
           const std::vector<Obstacle> zone = SplitZone(&all);
+          const size_t first = out.size();
           Nearest nearest = between_.Least(i * n + k, scene_, d, arms_[i].moving, all);
           ++*queries;
           if (nearest.near) {
@@ -193,6 +194,7 @@ class Measurer {
                                     w, i, k, false, true));
             ++*queries;
           }
+          for (size_t c = first; c < out.size(); ++c) out[c].seat = true;
           continue;
         }
         const Nearest nearest =
