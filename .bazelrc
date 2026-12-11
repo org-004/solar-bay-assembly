@@ -31,6 +31,17 @@ build --per_file_copt=^(core|arm|bay|layout|physics|viewer|interfaces|rover_cell
 # the same under both, and a wider scope moves other packages' records.
 build --per_file_copt=^field_placement/.*\.cc$@-ffp-contract=off
 
+# The same for physics/fault_pallet.cc (task 517). In PalletFaults a take's gust
+# azimuth, `world - (pl.yaw_deg + hold.turn_deg) * kDeg` with world = a drawn
+# direction * kDeg, is one fused multiply-subtract under both compilers, but
+# GCC 14.2 fuses the drawn direction's product and GCC 13.3 the yaw's: the
+# azimuth differs in its last bit, a toppling pallet stack amplifies it, and
+# lines P and Q's fault records differed in 30 pallet_fallen values each
+# between a slot and CI. Linking 13.3's objects with only this file's 14.2
+# object gave 14.2's records. Scoped to the file: it is the only object whose
+# compilers' code changes a record, and nothing but the fault count links it.
+build --per_file_copt=^physics/fault_pallet\.cc$@-ffp-contract=off
+
 # An optimized build is the default: unoptimized tests take 5 to 70 times longer.
 # With optimization on, GCC warns that a variable in one of MuJoCo's files may
 # be used before it is set, and MuJoCo's build turns warnings into errors, so
