@@ -1,0 +1,93 @@
+diff --git a/physics/fault_count.cc b/physics/fault_count.cc
+index a1656ebc..59caebf6 100644
+--- a/physics/fault_count.cc
++++ b/physics/fault_count.cc
+@@ -950,6 +950,88 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
+       std::fprintf(stderr, "count_faults: sensitivity of %s done at %.0f s\n", row.id.c_str(), Since(t0));
+     }
+   }
++  // Task 521 (a study patch, not landed): SBA_CASES="a*K;b=V|..." reruns the
++  // faults with each case's rows scaled (*) or fixed (=), physics again when a
++  // row enters it, and writes each case's faults by kind and margins to
++  // SBA_CASES_OUT.
++  if (const char* env = std::getenv("SBA_CASES"); env != nullptr && !options.zero) {
++    const char* outp = std::getenv("SBA_CASES_OUT");
++    std::ofstream co(outp != nullptr ? outp : "/tmp/sba_cases.txt", std::ios::app);
++    std::stringstream all(env);
++    std::string cs;
++    while (std::getline(all, cs, '|')) {
++      if (cs.empty()) continue;
++      // "P:" a case of the opened pallets' stacks alone (task 487's physics).
++      const bool pallet_case = cs.rfind("P:", 0) == 0;
++      if (pallet_case) cs = cs.substr(2);
++      std::map<std::string, double> scale = options.scale, fixed = options.fixed;
++      bool physics = false, rails_only = true;
++      std::stringstream items(cs);
++      std::string it;
++      while (std::getline(items, it, ';')) {
++        const size_t k = it.find_first_of("*=");
++        const std::string id = it.substr(0, k);
++        const double v = std::stod(it.substr(k + 1));
++        const DisturbanceRow* row = tables->Row(id);
++        if (row == nullptr) {
++          co << "case " << cs << "\n  error no row " << id << "\n";
++          continue;
++        }
++        if (it[k] == '*') scale[id] = draws.Scale(id) * v; else fixed[id] = v;
++        if (row->EntersKind() == "physics") {
++          physics = true;
++          if (row->Target().rfind("tube_hole_", 0) != 0) rails_only = false;
++        }
++      }
++      const Draws d(*tables, options.seed, scale, false, fixed);
++      if (pallet_case) {
++        FaultCount tmp;
++        std::string err;
++        const std::vector<Fault> pf = CountPallets(options, d, types, bays, &tmp, &err);
++        co << "case P:" << cs << " pallet\n  total " << pf.size() << "\n";
++        for (const auto& [k, n] : ByKind(pf)) co << "  kind " << k << " " << n << "\n";
++        if (!err.empty()) co << "  error " << err << "\n";
++        for (const auto& [check, mm] : tmp.margins) {
++          char pb[512];
++          std::snprintf(pb, sizeof pb, "  margin %s|%.4f|%.4f|%.4f|%s\n", check.c_str(), mm.value, mm.limit, mm.room,
++                        mm.where.c_str());
++          co << pb;
++        }
++        co.flush();
++        std::fprintf(stderr, "count_faults: case P:%s done at %.0f s\n", cs.c_str(), Since(t0));
++        continue;
++      }
++      std::vector<std::vector<FaultRun>> again;
++      if (physics) again = RunBays(types, bays, d, paths, options.threads, rails_only ? &runs : nullptr);
++      const std::vector<std::vector<FaultRun>>& use = physics ? again : runs;
++      FaultMargins m;
++      const std::vector<Fault> f = all_faults(d, use, &m);
++      double need = 0.0, peel = 0.0, need_wet = 0.0;
++      for (size_t b = 0; b < bays.size(); ++b) {
++        const bool wet = d.Of("glass_wet", bays[b].first, "bay", 0) > 0.5;
++        for (const FaultRun& run : use[b]) {
++          for (const PhysicsTake& t : run.record.takes) {
++            if (!t.grip.measured) continue;
++            need = std::max(need, std::min(t.grip.friction, 1e3));
++            peel = std::max(peel, t.grip.peel);
++            if (wet) need_wet = std::max(need_wet, std::min(t.grip.friction, 1e3));
++          }
++        }
++      }
++      co << "case " << cs << (physics ? " physics" : " outcome") << "\n  total " << f.size() << "\n";
++      for (const auto& [k, n] : ByKind(f)) co << "  kind " << k << " " << n << "\n";
++      char buf[512];
++      std::snprintf(buf, sizeof buf, "  grip need %.4f wet %.4f peel %.4f\n", need, need_wet, peel);
++      co << buf;
++      for (const auto& [check, mm] : m) {
++        std::snprintf(buf, sizeof buf, "  margin %s|%.4f|%.4f|%.4f|%s\n", check.c_str(), mm.value, mm.limit, mm.room,
++                      mm.where.c_str());
++        co << buf;
++      }
++      co.flush();
++      std::fprintf(stderr, "count_faults: case %s done at %.0f s\n", cs.c_str(), Since(t0));
++    }
++  }
+   out.ok = true;
+   return out;
+ }
