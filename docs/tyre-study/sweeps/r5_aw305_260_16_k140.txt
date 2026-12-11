@@ -1,4 +1,4 @@
-# task 497 R5: ENVELOPE_PATH=<scratch> placement_sweep --mix --sweep 100 --seed 1 --threads 3 --tyre-k 140 (runfiles of //field_placement:placement_sweep at 1141e437); envelope as r5_aw305_260_16.txt; the scene's tyre at the 260/70-16's derived 140 kN/m
+# task 497 R5: ENVELOPE_PATH=<scratch> placement_sweep --mix --sweep 100 --seed 1 --threads 3 --tyre-k 140 (runfiles of //field_placement:placement_sweep at d2c0b8b2); envelope as r5_aw305_260_16.txt; the scene's tyre at the 260/70-16's derived 140 kN/m
 site: the first bay (seed + 1000, draw 0, robust table) 9.077 s; at its release the rover sensed roll 1.410 Hz zeta 0.15, pitch 2.425 Hz zeta 0.15 (unladen): site index 0.000 (place -0.052, robust over the 150-300 kN/m tables); later bays shaped for across 1.524 along 2.918 yaw 1.549 overhangs 2.731 Hz zeta 0.100 (the model's at 140 kN/m: 1.032 2.288 1.516 2.547, 0.14)
 mix: bays of 9 and 8 modules, tyres 140 kN/m, zeta 0.14, pile top 1.47 m
 values that differ between the types (R2; the rest of the settings are one set):

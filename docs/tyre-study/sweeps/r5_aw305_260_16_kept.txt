@@ -1,4 +1,4 @@
-# task 497 R5: ENVELOPE_PATH=<scratch> placement_sweep --mix --sweep 100 --seed 1 --threads 3 (runfiles of //field_placement:placement_sweep at 1141e437); R8: envelope main's with length 5.376 and width 1.365 only (the body, masts and cradles kept at today's height; Trelleborg 260/70-16 AW305)
+# task 497 R5: ENVELOPE_PATH=<scratch> placement_sweep --mix --sweep 100 --seed 1 --threads 3 (runfiles of //field_placement:placement_sweep at d2c0b8b2); R8: envelope main's with length 5.376 and width 1.365 only (the body, masts and cradles kept at today's height; Trelleborg 260/70-16 AW305)
 site: the first bay (seed + 1000, draw 0, robust table) 8.963 s; at its release the rover sensed roll 2.105 Hz zeta 0.10, pitch 3.260 Hz zeta 0.14 (unladen): site index 0.913 (place 0.913, sensed: the model at 279 kN/m, zeta 0.095); later bays shaped for across 1.442 along 2.851 yaw 1.544 overhangs 2.728 Hz zeta 0.095 (the model's at 300 kN/m: 1.524 2.918 1.549 2.731, 0.10)
 mix: bays of 9 and 8 modules, tyres 300 kN/m, zeta 0.10, pile top 1.47 m
 values that differ between the types (R2; the rest of the settings are one set):

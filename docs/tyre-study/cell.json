@@ -1,6 +1,7 @@
 {
  "_largest_od": {
   "fails": 0.8452,
+  "line": "rover_cell_line_q_dock",
   "passes": 0.8413,
   "tried": [
    [
@@ -27,6 +28,7 @@
  },
  "_largest_width": {
   "fails": 0.3484,
+  "line": "rover_cell_line_q_dock",
   "passes": 0.345,
   "tried": [
    [
@@ -58,22 +60,25 @@
  "af302_180": {
   "failed": 0,
   "fails": [],
+  "line": "rover_cell_line_q_dock",
   "od": 0.728,
-  "rows": 953,
+  "rows": 955,
   "width": 0.18
  },
  "af302_210": {
   "failed": 0,
   "fails": [],
+  "line": "rover_cell_line_q_dock",
   "od": 0.802,
-  "rows": 953,
+  "rows": 955,
   "width": 0.218
  },
  "aw305_100_153": {
   "failed": 0,
   "fails": [],
+  "line": "rover_cell_line_q_dock",
   "od": 0.76,
-  "rows": 953,
+  "rows": 955,
   "width": 0.274
  },
  "aw305_115_153": {
@@ -377,29 +382,33 @@
     "what": "least 0.0248 m at ways stage 3 to 4"
    }
   ],
+  "line": "rover_cell_line_q_dock",
   "od": 0.87,
-  "rows": 953,
+  "rows": 955,
   "width": 0.296
  },
  "aw305_260_16": {
   "failed": 0,
   "fails": [],
+  "line": "rover_cell_line_q_dock",
   "od": 0.776,
-  "rows": 953,
+  "rows": 955,
   "width": 0.265
  },
  "aw305_260_16_p16": {
   "failed": 0,
   "fails": [],
+  "line": "rover_cell_line_q_dock",
   "od": 0.776,
-  "rows": 953,
+  "rows": 955,
   "width": 0.265
  },
  "aw305_340_16": {
   "failed": 0,
   "fails": [],
+  "line": "rover_cell_line_q_dock",
   "od": 0.777,
-  "rows": 953,
+  "rows": 955,
   "width": 0.342
  },
  "r4_1241": {
@@ -703,15 +712,17 @@
     "what": "least -0.0450 m at ways stage 3 to 4"
    }
   ],
+  "line": "rover_cell_line_q_dock",
   "od": 0.9398,
-  "rows": 953,
+  "rows": 955,
   "width": 0.3251
  },
  "ss_10165": {
   "failed": 0,
   "fails": [],
+  "line": "rover_cell_line_q_dock",
   "od": 0.7681,
-  "rows": 953,
+  "rows": 955,
   "width": 0.2591
  },
  "ss_12165": {
@@ -1015,8 +1026,9 @@
     "what": "least 0.0418 m at ways stage 3 to 4"
    }
   ],
+  "line": "rover_cell_line_q_dock",
   "od": 0.853,
-  "rows": 953,
+  "rows": 955,
   "width": 0.3
  },
  "t404_400_155": {
@@ -1320,15 +1332,17 @@
     "what": "least 0.0198 m at ways stage 3 to 4"
    }
   ],
+  "line": "rover_cell_line_q_dock",
   "od": 0.875,
-  "rows": 953,
+  "rows": 955,
   "width": 0.4
  },
  "t539_26": {
   "failed": 0,
   "fails": [],
+  "line": "rover_cell_line_q_dock",
   "od": 0.652,
-  "rows": 953,
+  "rows": 955,
   "width": 0.32
  },
  "trial_envelope": {
@@ -1632,8 +1646,9 @@
     "what": "least 0.0418 m at ways stage 3 to 4"
    }
   ],
+  "line": "rover_cell_line_q_dock",
   "od": 0.853,
-  "rows": 953,
+  "rows": 955,
   "width": 0.3
  }
 }

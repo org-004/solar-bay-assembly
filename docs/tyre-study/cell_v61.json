@@ -1,0 +1,1639 @@
+{
+ "_largest_od": {
+  "fails": 0.8452,
+  "passes": 0.8413,
+  "tried": [
+   [
+    0.7905,
+    0
+   ],
+   [
+    0.8217,
+    0
+   ],
+   [
+    0.8374,
+    0
+   ],
+   [
+    0.8452,
+    15
+   ],
+   [
+    0.8413,
+    0
+   ]
+  ]
+ },
+ "_largest_width": {
+  "fails": 0.3484,
+  "passes": 0.345,
+  "tried": [
+   [
+    0.29,
+    0
+   ],
+   [
+    0.345,
+    0
+   ],
+   [
+    0.3725,
+    4
+   ],
+   [
+    0.3588,
+    4
+   ],
+   [
+    0.3519,
+    4
+   ],
+   [
+    0.3484,
+    4
+   ]
+  ]
+ },
+ "af302_180": {
+  "failed": 0,
+  "fails": [],
+  "od": 0.728,
+  "rows": 953,
+  "width": 0.18
+ },
+ "af302_210": {
+  "failed": 0,
+  "fails": [],
+  "od": 0.802,
+  "rows": 953,
+  "width": 0.218
+ },
+ "aw305_100_153": {
+  "failed": 0,
+  "fails": [],
+  "od": 0.76,
+  "rows": 953,
+  "width": 0.274
+ },
+ "aw305_115_153": {
+  "failed": 33,
+  "fails": [
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": 0.0285,
+    "item": "stage 3: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_3_collision to holder_rover_wheel_ylo_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": 0.0248,
+    "item": "stage 3: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_ylo_pos"
+   },
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": 0.0285,
+    "item": "stage 5: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_3_collision to holder_rover_wheel_yhi_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": 0.0248,
+    "item": "stage 5: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_yhi_pos"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0248,
+    "item": "stage 2 to 3",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -1.990, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0248,
+    "item": "stage 3: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0248,
+    "item": "stage 3 to 4",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -0.025, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0248,
+    "item": "stage 4 to 5",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -2.014, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0248,
+    "item": "stage 5: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0248,
+    "item": "stage 5 to 6",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -0.025, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0248,
+    "item": "rover back",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_neg to rivet_arm_1a_arm_link_2_collision at offset (0.000, 0.472, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0248,
+    "item": "gap 1816 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0248,
+    "item": "gap 1866 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0248,
+    "item": "misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0248,
+    "item": "misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0248,
+    "item": "gap 1816 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0248,
+    "item": "gap 1816 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0248,
+    "item": "gap 1866 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0248,
+    "item": "gap 1866 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "across +100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "across +100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "across -100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "across -100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "heading +1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "heading -1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at clearance stage 5: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "heading +1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "heading +1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "heading -1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0248,
+    "item": "heading -1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0248 m at ways stage 3 to 4"
+   }
+  ],
+  "od": 0.87,
+  "rows": 953,
+  "width": 0.296
+ },
+ "aw305_260_16": {
+  "failed": 0,
+  "fails": [],
+  "od": 0.776,
+  "rows": 953,
+  "width": 0.265
+ },
+ "aw305_260_16_p16": {
+  "failed": 0,
+  "fails": [],
+  "od": 0.776,
+  "rows": 953,
+  "width": 0.265
+ },
+ "aw305_340_16": {
+  "failed": 0,
+  "fails": [],
+  "od": 0.777,
+  "rows": 953,
+  "width": 0.342
+ },
+ "r4_1241": {
+  "failed": 33,
+  "fails": [
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": -0.0381,
+    "item": "stage 3: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_2_collision to holder_rover_wheel_ylo_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": -0.045,
+    "item": "stage 3: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_ylo_pos"
+   },
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": -0.0381,
+    "item": "stage 5: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_2_collision to holder_rover_wheel_yhi_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": -0.045,
+    "item": "stage 5: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_yhi_pos"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": -0.0381,
+    "item": "stage 2 to 3",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_neg to rivet_arm_0a_arm_link_2_collision at offset (0.000, -1.517, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": -0.0381,
+    "item": "stage 3: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_neg to rivet_arm_0a_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": -0.045,
+    "item": "stage 3 to 4",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_neg to rivet_arm_1a_arm_link_2_collision at offset (0.000, -0.920, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": -0.0381,
+    "item": "stage 4 to 5",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_neg to rivet_arm_0a_arm_link_2_collision at offset (0.000, -1.542, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": -0.0381,
+    "item": "stage 5: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_neg to rivet_arm_0a_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": -0.045,
+    "item": "stage 5 to 6",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_neg to rivet_arm_1a_arm_link_2_collision at offset (0.000, -0.945, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": -0.045,
+    "item": "rover back",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_neg to rivet_arm_1a_arm_link_2_collision at offset (0.000, 0.447, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": -0.045,
+    "item": "gap 1816 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": -0.045,
+    "item": "gap 1866 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": -0.045,
+    "item": "misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": -0.045,
+    "item": "misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": -0.045,
+    "item": "gap 1816 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": -0.045,
+    "item": "gap 1816 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": -0.045,
+    "item": "gap 1866 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": -0.045,
+    "item": "gap 1866 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "across +100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "across +100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "across -100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "across -100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "heading +1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "heading -1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "heading +1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "heading +1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "heading -1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 4 to 5"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": -0.045,
+    "item": "heading -1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least -0.0450 m at ways stage 3 to 4"
+   }
+  ],
+  "od": 0.9398,
+  "rows": 953,
+  "width": 0.3251
+ },
+ "ss_10165": {
+  "failed": 0,
+  "fails": [],
+  "od": 0.7681,
+  "rows": 953,
+  "width": 0.2591
+ },
+ "ss_12165": {
+  "failed": 33,
+  "fails": [
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": 0.0454,
+    "item": "stage 3: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_3_collision to holder_rover_wheel_ylo_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": 0.0418,
+    "item": "stage 3: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_ylo_pos"
+   },
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": 0.0454,
+    "item": "stage 5: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_3_collision to holder_rover_wheel_yhi_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": 0.0418,
+    "item": "stage 5: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_yhi_pos"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 2 to 3",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -1.617, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 3: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 3 to 4",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -0.124, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 4 to 5",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -1.641, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 5: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 5 to 6",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -0.124, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "rover back",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_neg to rivet_arm_1a_arm_link_2_collision at offset (0.000, 0.472, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1816 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1866 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1816 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1816 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1866 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1866 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across +100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across +100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across -100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across -100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading +1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading -1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at clearance stage 5: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading +1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading +1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading -1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading -1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   }
+  ],
+  "od": 0.853,
+  "rows": 953,
+  "width": 0.3
+ },
+ "t404_400_155": {
+  "failed": 33,
+  "fails": [
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": 0.0206,
+    "item": "stage 3: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_2_collision to holder_rover_wheel_ylo_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": 0.0198,
+    "item": "stage 3: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_ylo_pos"
+   },
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": 0.0206,
+    "item": "stage 5: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_2_collision to holder_rover_wheel_yhi_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": 0.0198,
+    "item": "stage 5: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_yhi_pos"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0198,
+    "item": "stage 2 to 3",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -1.617, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0198,
+    "item": "stage 3: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0198,
+    "item": "stage 3 to 4",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0198,
+    "item": "stage 4 to 5",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -1.641, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0198,
+    "item": "stage 5: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0198,
+    "item": "stage 5 to 6",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0198,
+    "item": "rover back",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_neg to rivet_arm_1a_arm_link_2_collision at offset (0.000, 0.472, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0198,
+    "item": "gap 1816 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0198,
+    "item": "gap 1866 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0198,
+    "item": "misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0198,
+    "item": "misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0198,
+    "item": "gap 1816 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0198,
+    "item": "gap 1816 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0198,
+    "item": "gap 1866 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0198,
+    "item": "gap 1866 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "across +100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "across +100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "across -100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "across -100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "heading +1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "heading -1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "heading +1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "heading +1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "heading -1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0198,
+    "item": "heading -1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0198 m at ways stage 3 to 4"
+   }
+  ],
+  "od": 0.875,
+  "rows": 953,
+  "width": 0.4
+ },
+ "t539_26": {
+  "failed": 0,
+  "fails": [],
+  "od": 0.652,
+  "rows": 953,
+  "width": 0.32
+ },
+ "trial_envelope": {
+  "failed": 33,
+  "fails": [
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": 0.0454,
+    "item": "stage 3: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_3_collision to holder_rover_wheel_ylo_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": 0.0418,
+    "item": "stage 3: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_ylo_pos"
+   },
+   {
+    "arm": "rivet_arm_0a",
+    "check": "clearance",
+    "figure": 0.0454,
+    "item": "stage 5: wait pose rivet_arm_0a",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0a_arm_link_3_collision to holder_rover_wheel_yhi_neg"
+   },
+   {
+    "arm": "rivet_arm_0b",
+    "check": "clearance",
+    "figure": 0.0418,
+    "item": "stage 5: wait pose rivet_arm_0b",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "rivet_arm_0b_arm_link_2_collision to holder_rover_wheel_yhi_pos"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 2 to 3",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -1.617, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 3: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 3 to 4",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_ylo_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -0.124, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 4 to 5",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -1.641, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 5: rover at rest",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, 0.000, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "stage 5 to 6",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_pos to rivet_arm_0b_arm_link_2_collision at offset (0.000, -0.124, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "ways",
+    "figure": 0.0418,
+    "item": "rover back",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "holder_rover_wheel_yhi_neg to rivet_arm_1a_arm_link_2_collision at offset (0.000, 0.472, 0.000)"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1816 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1866 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1816 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1816 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1866 mm, misaligned +25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "gap",
+    "figure": 0.0418,
+    "item": "gap 1866 mm, misaligned -25 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across +100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across +100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across -100 mm, along +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "across -100 mm, along -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading +1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at clearance stage 3: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading -1.00 deg",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at clearance stage 5: wait pose rivet_arm_0b"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading +1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading +1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading -1.00 deg, across +100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 2 to 3"
+   },
+   {
+    "arm": "",
+    "check": "rover",
+    "figure": 0.0418,
+    "item": "heading -1.00 deg, across -100 mm",
+    "limit": 0.05,
+    "unit": "m",
+    "what": "least 0.0418 m at ways stage 3 to 4"
+   }
+  ],
+  "od": 0.853,
+  "rows": 953,
+  "width": 0.3
+ }
+}

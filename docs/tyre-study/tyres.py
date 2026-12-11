@@ -48,7 +48,15 @@ BEFORE = 2457.5                          # kg, mass_counted on main
 GRADE_KG_BEFORE = 732.0                  # kg, the downhill wheel on 15 % at 2,867.8 kg laden (377, scaled as the trial)
 SOFT, CHECK = 285 / 325, 350 / 325       # ours: the trial's stiffness spread about its design point
 WB, TRACK, BODY_W, BODY_L = 4.60, 1.10, 1.29, 5.20
-LINE = "rover_cell_line_q_saxm"          # the chosen line (versions.json, v61)
+def chosen_line():
+    """The chosen line: the rover_cell/versions/ file whose status is chosen (its name is the layout's)."""
+    d = os.path.join(ROOT, "rover_cell", "versions")
+    names = [f[:-5] for f in sorted(os.listdir(d)) if f.endswith(".json") and json.load(open(os.path.join(d, f))).get("status") == "chosen"]
+    assert len(names) == 1, names
+    return names[0]
+
+
+LINE = chosen_line()
 C16 = 0.050                              # m, the least clearance the checker asks (C16)
 
 
@@ -415,7 +423,7 @@ def run_checker(ckdir, od, width):
                    env=dict(os.environ, ENVELOPE_PATH=path), capture_output=True, text=True)
     rows = json.load(open(rep))["report"]["rows"]
     bad = [r for r in rows if not r.get("pass", True)]
-    return dict(od=od, width=width, rows=len(rows), failed=len(bad),
+    return dict(line=LINE, od=od, width=width, rows=len(rows), failed=len(bad),
                 fails=[dict(check=r["check"], item=r["item"], arm=r["arm"], figure=round(r["figure"], 4), unit=r["unit"],
                             limit=r["limit"], what=r["detail"].split(";")[0][:160]) for r in bad])
 
@@ -426,7 +434,7 @@ def stage_cell(ckdir):
     todo[0] = (TODAY, 0.728, 0.18)                          # main's envelope as it is
     todo.append(("trial_envelope", 0.853, 0.300))           # the trial's envelope figures
     for i, od, w in todo:
-        if i in out and out[i]["od"] == od and out[i]["width"] == w:
+        if i in out and out[i]["od"] == od and out[i]["width"] == w and out[i].get("line") == LINE:
             continue
         out[i] = run_checker(ckdir, od, w)
         print(i, out[i]["failed"], "failed of", out[i]["rows"], file=sys.stderr, flush=True)
@@ -434,7 +442,7 @@ def stage_cell(ckdir):
     # the largest diameter (at today's width) and width (at today's diameter) that pass unchanged: bisection, 5 mm
     for axis in ("od", "width"):
         key = f"_largest_{axis}"
-        if key in out:
+        if key in out and out[key].get("line") == LINE:
             continue
         lo, hi = (0.728, 0.853) if axis == "od" else (0.18, 0.40)
         tried = []
@@ -444,7 +452,7 @@ def stage_cell(ckdir):
             tried.append((mid, r["failed"]))
             print(axis, mid, r["failed"], file=sys.stderr, flush=True)
             lo, hi = (mid, hi) if r["failed"] == 0 else (lo, mid)
-        out[key] = dict(passes=lo, fails=hi, tried=tried)
+        out[key] = dict(line=LINE, passes=lo, fails=hi, tried=tried)
         jsave("cell.json", out)
 
 
@@ -506,7 +514,7 @@ def parse_sweep(path):
         if b in out and i < len(ent):
             out[b]["entry_median_s"] = float(ent[i][0])
     out["over"] = [f"{a} of {b}: {c.strip()}" for a, b, c in over]
-    site = re.search(r"site index ([\d.]+) \(place [\d.]+, ([^),]*)", txt)
+    site = re.search(r"site index ([\d.]+) \(place -?[\d.]+, ([^),]*)", txt)
     out["table"] = f"{site.group(1)} ({site.group(2).replace('sensed: the model at ', '')})" if site else ""
     out["axial_max_N"] = ax
     return out
@@ -523,9 +531,10 @@ def parse_draw(path):
 
 R5_IDS = ("aw305_260_16", "aw305_340_16")
 R5_MORE = [("aw305_260_16", "aw305_260_16_k140", ", the scene's tyre at 140 kN/m"),
-           ("aw305_260_16_p16", "aw305_260_16_p16_k170", ", 1.6 bar, the scene's tyre at 170 kN/m"),
+           ("aw305_260_16_p16", "aw305_260_16_p16_k170", ", the scene's tyre at 170 kN/m"),
            ("aw305_340_16", "aw305_340_16_k307", ", the scene's tyre at 307 kN/m"),
-           ("aw305_260_16", "aw305_260_16_kept", ", R8: body at today's height")]
+           ("aw305_260_16", "aw305_260_16_kept", ", R8: body at today's height"),
+           ("af302_180", "af302_180_k215", ", control: the scene's tyre at today's 215 kN/m")]
 R6_RUNS = (("main", "main's envelope"), ("trial", "the trial's envelope"), ("cradles_only", "main + the trial's cradles' range"),
            ("body_only", "main + the trial's body box (length, width, height, clearance)"), ("length_only", "main + length 5.453 m"),
            ("width_only", "main + width 1.40 m"), ("height_only", "main + height and clearance +62.5 mm"),
@@ -605,7 +614,7 @@ def tables():
     if "trial_envelope" in cell:
         c = cell["trial_envelope"]
         rows.append(("the trial's envelope (12-16.5, 853 x 300)", "853 x 300", "**passes**" if c["failed"] == 0 else f"fails {c['failed']} of {c['rows']}", cell_where(c)))
-    out.append(("r4", md(("tyre", "wheel box OD x width mm", "chosen line's checker", "where it fails (arm, station: least clearance, to move)"), rows)))
+    out.append(("r4", md(("tyre", "wheel box OD x width mm", f"the chosen line's checker ({LINE})", "where it fails (arm, station: least clearance, to move)"), rows)))
     lim = []
     for axis, lab in (("od", "diameter (at 180 mm wide)"), ("width", "width (at 728 mm diameter)")):
         x = cell.get(f"_largest_{axis}")
@@ -619,7 +628,7 @@ def tables():
     lane = tr.get("_lane", {})
     for i, f_, lab in [(TODAY, None, " (main's record)")] + [(i, i, "") for i in R5_IDS] + R5_MORE:
         t = [x for x in TYRES if x["id"] == i][0]
-        sw_ = rec if i == TODAY else parse_sweep(os.path.join(HERE, "sweeps", f"r5_{f_}.txt"))
+        sw_ = rec if f_ is None and i == TODAY else parse_sweep(os.path.join(HERE, "sweeps", f"r5_{f_}.txt"))
         sz, x = size_of(t), tr.get(i, {})
         if not sw_ or "9" not in sw_:
             rows.append((t["name"] + lab, "not run", "", "", "", "", ""))
@@ -668,6 +677,10 @@ def tables():
             breaks.append("the cell's lane")
         if x and x["rigs"] != 5:
             breaks.append(f"{x['rigs']} trailer rigs")
+        for lab, pth in own_k_runs(t["id"]):
+            sw_ = parse_sweep(pth)
+            if sw_ and "9" in sw_ and sw_["9"]["within"] + sw_["8"]["within"] < 200:
+                breaks.append(f"placement at its own {lab[1:]} kN/m: {sw_['9']['within'] + sw_['8']['within']} of 200 bays within")
         rows.append((t["name"], fmt_p(t, r["pressure"]), f"{m.get('modules_a_day', 0) - base:+.1f} ({100 * (m.get('modules_a_day', 0) / base - 1):+.1f} %)" if base else "",
                      f"{r['margin']:+.1f}", "; ".join(breaks) or "**nothing**",
                      r5_summary(t["id"]),
@@ -677,11 +690,14 @@ def tables():
     return out
 
 
+def own_k_runs(i):
+    return [(f[len(f"r5_{i}_"):-4], os.path.join(HERE, "sweeps", f)) for f in sorted(os.listdir(os.path.join(HERE, "sweeps")))
+            if re.fullmatch(rf"r5_{i}_k\d+\.txt", f)]
+
+
 def r5_summary(i):
-    runs = [(None, os.path.join(ROOT, "field_placement", "records", "mix_sweep.txt"))] if i == TODAY else \
-        [(None, os.path.join(HERE, "sweeps", f"r5_{i}.txt"))] + \
-        [(f[len(f"r5_{i}_"):-4], os.path.join(HERE, "sweeps", f)) for f in sorted(os.listdir(os.path.join(HERE, "sweeps")))
-         if re.fullmatch(rf"r5_{i}_k\d+\.txt", f)]
+    runs = [(None, os.path.join(ROOT, "field_placement", "records", "mix_sweep.txt") if i == TODAY else
+             os.path.join(HERE, "sweeps", f"r5_{i}.txt"))] + own_k_runs(i)
     out = []
     for lab, pth in runs:
         sw_ = parse_sweep(pth)

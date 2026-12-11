@@ -1,0 +1,162 @@
+# task 497 R5: ENVELOPE_PATH=<scratch> placement_sweep --mix --sweep 100 --seed 1 --threads 3 --tyre-k 170 (runfiles of //field_placement:placement_sweep at d2c0b8b2); envelope as r5_aw305_260_16.txt; the 260/70-16 run at 1.6 bar, the scene's tyre at its derived 170 kN/m
+site: the first bay (seed + 1000, draw 0, robust table) 9.126 s; at its release the rover sensed roll 1.560 Hz zeta 0.15, pitch 2.575 Hz zeta 0.15 (unladen): site index 0.121 (place 0.121, sensed: the model at 169 kN/m, zeta 0.140); later bays shaped for across 1.144 along 2.368 yaw 1.520 overhangs 2.525 Hz zeta 0.140 (the model's at 170 kN/m: 1.032 2.288 1.516 2.547, 0.14)
+mix: bays of 9 and 8 modules, tyres 170 kN/m, zeta 0.14, pile top 1.47 m
+values that differ between the types (R2; the rest of the settings are one set):
+value                                                         bay 9      bay 8  how the rover has it
+modules                                                           9          8  told: the bay it carries
+length (m)                                                    10.62      9.472  told: the bay it carries
+mass (kg)                                                     410.3      365.3  told: the bay it carries
+CoG from the masts' midpoint (m)                                  0      0.572  told: the bay it carries
+end face from the masts' midpoint (m)                        -5.308     -4.164  told: the bay it carries
+near overhang (m)                                              3.02      1.876  told: the bay it carries
+near end's slope, P6's direction (deg)                       0.2386    0.05707  told: the bay it carries
+turning inertia (kg m^2)                                       3853       2851  told: the bay it carries
+drive accel, slide (m/s^2)                                   0.5681       0.58  told: the bay it carries
+servo feedforward mass X (kg)                                 540.3      495.3  told: the bay it carries
+servo feedforward mass Z (kg)                                 490.3      445.3  told: the bay it carries
+servo feedforward roll (kg m^2)                               142.4        127  told: the bay it carries
+shaper across (Hz)                                            1.144      1.175  sensed: the site's last release, the model's tables (first bay: robust)
+shaper along (Hz)                                             2.368      2.282  sensed: the site's last release, the model's tables (first bay: robust)
+shaper bounce (Hz)                                             2.93      2.875  sensed: the site's last release, the model's tables (first bay: robust)
+shaper yaw (Hz)                                                1.52      1.641  sensed: the site's last release, the model's tables (first bay: robust)
+shaper overhangs (Hz)                                         2.525      3.138  sensed: the site's last release, the model's tables (first bay: robust)
+P3 settle window 0.5/across (s)                               0.437     0.4254  sensed: the site's last release, the model's tables (first bay: robust)
+P3 Z window 0.5/min(along, overhangs) (s)                    0.2111     0.2191  sensed: the site's last release, the model's tables (first bay: robust)
+scene: rover's stop, masts' midpoint from the joint (m)       5.308      4.164  told: the hand-over pose of the bay it carries
+scene: far pile's seat from the joint (m)                     10.12      8.972  measured: the camera's saddle seat
+scene: placed bay's length (m)                                10.62      9.472  the scene's (the same type as the new bay)
+sensor: frames 200 Hz, latency 10 ms (est.), sigma neck 0.050 mm, 0.050 deg, saddle 0.50 mm, pin 0.050 mm; P1 a snapshot, held still 0.30 s, sigma 0.080 mm, 0.050 deg
+
+== bay 9: sweep ==
+bay: 9 modules gripped at hold_3/hold_7, 10.616 m, 410.3 kg; CoG 5.308 m from the plain end, +0.000 m from the masts' midpoint; masts -2.288 / +2.288 m from the CoG (spacing 4.576); overhangs 3.020 m (neck end) / 3.020 m (plain end); statics: hold_7 0.500 of the bay 2013 N, hold_3 0.500 2013 N
+sweep: seed 1, draws 100, c 1.0 mm, lead-in 3.0 mm, shaped moves, stabilised in P6 only (run 104)
+tyres 170 kN/m, bay 9 modules; masts 0.40 m/s, 2.00 m/s^2, P7 braking 1.00 m/s^2
+sensor: frames 200 Hz, latency 10 ms (est.), sigma neck 0.050 mm, 0.050 deg, saddle 0.50 mm, pin 0.050 mm; P1 a snapshot, held still 0.30 s, sigma 0.080 mm, 0.050 deg
+counted 99 of 100: success 99.0 %
+seconds per bay placed (arrival to release; the latch fastens, simulated): median 7.075 p95 7.542 max 7.590
+seconds per bay placed with the entry (driven in the scene, stopped in the aisle to release): median 13.716 p95 14.524 max 14.890
+entry driven (all draws): seconds median 6.564 p95 7.347 max 7.680; settle median 1.116 max 2.232 s; sway the motion left median 1.84 max 15.53 mm, at the hand-over max 0.71 mm (truth); sensed bound max 2.00 mm (0 not within its limits)
+entry: drive force max 2650 N, traction along the heading max 2499 N (of 2500); C16 (>= 50 mm) least to the piles 67.5 mm (tube to saddle B, draw 75), to the placed bay 54.3 mm (modules to placed modules, draw 88)
+settle P3 of counted: median 1.057 p95 1.060 s
+sensed after release, min / median / max over 100 draws: roll unladen 1.540 / 1.555 / 1.585 Hz zeta 0.140 / 0.150 / 0.160; pitch unladen 1.525 / 2.600 / 5.155 Hz zeta 0.010 / 0.140 / 0.250
+  the next bay's modes from them: across 1.122 / 1.170 / 1.931 Hz (model 1.032), along 2.352 / 2.387 / 3.443 Hz (model 2.288)
+placed neck's rise at arrival (all draws): min 0.90 median 1.11 max 1.43 deg; less the chord min 1.062 median 1.135 max 1.253
+phase  median_s  p95_s     max_s    
+P1     0.000     0.000     0.000    
+P2     1.127     1.359     1.375    
+P3     1.057     1.060     1.238    
+P4     0.030     0.030     0.030    
+P5     1.185     1.260     1.280    
+P6     1.705     1.730     1.739    
+P7     1.685     1.764     1.804    
+P8     0.000     0.000     0.000    
+P9     0.480     0.480     0.480    
+residual vibration at the joint, 0.5 s after P2's command (all draws): bay median 0.056 p95 0.115 mm; rover roll median 0.117 p95 0.528 mm; rover pitch median 0.094 p95 0.182 mm
+joint (counted): tilt median 0.592 max 0.597 deg; hole spread 90 deg from contact median 0.639 max 0.666 mm; penetration max (all) 0.020 mm (limit c/4 0.250) in P7.2 (draw 9)
+net axial joint force, arrival to release (all draws): median 1044 p99 1725 max 1725 N (limit 1500) in P7 step 2 (draw 74); run 104's single-contact figure in P6 max 771 N
+net axial joint force in P6 (the seat, all draws): median 554 p99 1713 max 1713 N in P6.1 (draw 69)
+net axial joint force in P6 with the face > 3 mm from the shoulder (tip, lead-in, neck): max 860 N at 96.7 mm (draw 44)
+the box rings' catch in P6 (a contact's normal within 45 deg of the axis, face > 3 mm out): max 0 N along the axis at 0.0 mm (draw 0)
+tip clearance before P6 (the face's rim to the neck's tip along its axis): least 0.61 mm with the end 1.92 mm off the axis (draw 82)
+axis  stroke_p99    stroke_max    force_p99     force_max  at (phase.step, draw)
+X7    0.1347        0.1347        2060          2060       P0.0 draw 47
+X3    0.1698        0.1698        1916          1916       P0.0 draw 47
+Z7    1.9101        1.9101        2540          2540       P3.0 draw 28
+Z3    1.9095        1.9095        2559          2559       P6.1 draw 60
+Y     0.3702        0.3702        2499          2499       P0.0 draw 15
+roll  0.0873        0.0873        167           167        P7.2 draw 90
+(stroke in m: X side-shift, Z the cradle's highest top over the ground, Y the drive's travel; roll in rad; force in N, roll in N m; X7/Z7 the cradle at hold_7)
+limit (tightest first)                       peak      limit  % used draw
+net axial joint force (N)                    1725       1500   115.0 74
+drive force (N)                              2499       2500   100.0 15
+drive travel (m)                           0.3702        0.4    92.6 94
+C16 entry to placed bay or drive, 50 mm / least (%)      92.16        100    92.2 88
+cradle Z7 height over its top (m)            1.91      2.224    85.9 34
+cradle Z3 height over its top (m)            1.91      2.224    85.9 34
+cradle Z3 force (N)                          2559       3000    85.3 60
+cradle Z7 force (N)                          2540       3000    84.7 28
+C16 entry to piles, 50 mm / least (%)       74.02        100    74.0 75
+side-shift X3 (m)                          0.1698      0.245    69.3 53
+cradle X7 force (N)                          2060       3000    68.7 47
+cradle X3 force (N)                          1916       3000    63.9 47
+cradle lowest, bottom / height (%)          61.85        100    61.8 34
+swivel (deg)                                1.112          2    55.6 60
+side-shift X7 (m)                          0.1347      0.245    55.0 60
+roll (deg)                                  5.003       14.5    34.5 60
+roll bearing torque (N m)                   166.8       1500    11.1 90
+over its limit in 18 of 100 draws: net axial joint force (N)
+within every gate and every limit: 82 of 100
+latch: engaged at release (truth) 100 of 100 (100.0 %); released 100, held 2.0 s after release 100; stubbed on the neck's end 0
+latch: check P8 of counted median 0.000 max 0.000 s; largest axial force in P6 median 91 max 918 N (draw 96, face 1.3 mm from the shoulder)
+latch: window less offset at release median 0.730 least 0.202 mm (draw 93: offset 0.806 of 1.008); tip past the neck's surface least 2.49 mm (draw 74; chamfer 2.00 mm)
+latch: snap to release least 2.156 s (draw 94; the camera needs 0.020 s)
+latch: pin load P7-P8 max 1293 N (draw 74); release to 2.0 s after max 0 N (draw 0), on the chamfer in 0 draws; allowable 11500 N in bearing, cam-out on the chamfer 189 N
+failed at 'inserted': 1
+failures: 74(inserted)
+
+== bay 8: sweep ==
+bay: 8 modules gripped at hold_3/hold_7, 9.472 m, 365.3 kg; CoG 4.736 m from the plain end, +0.572 m from the masts' midpoint; masts -2.860 / +1.716 m from the CoG (spacing 4.576); overhangs 1.876 m (neck end) / 3.020 m (plain end); statics: hold_7 0.375 of the bay 1344 N, hold_3 0.625 2240 N
+sweep: seed 1, draws 100, c 1.0 mm, lead-in 3.0 mm, shaped moves, stabilised in P6 only (run 104)
+tyres 170 kN/m, bay 8 modules; masts 0.40 m/s, 2.00 m/s^2, P7 braking 1.00 m/s^2
+sensor: frames 200 Hz, latency 10 ms (est.), sigma neck 0.050 mm, 0.050 deg, saddle 0.50 mm, pin 0.050 mm; P1 a snapshot, held still 0.30 s, sigma 0.080 mm, 0.050 deg
+counted 100 of 100: success 100.0 %
+seconds per bay placed (arrival to release; the latch fastens, simulated): median 6.417 p95 7.002 max 7.096
+seconds per bay placed with the entry (driven in the scene, stopped in the aisle to release): median 13.112 p95 13.706 max 14.007
+entry driven (all draws): seconds median 6.644 p95 6.984 max 7.470; settle median 1.195 max 2.021 s; sway the motion left median 1.61 max 7.65 mm, at the hand-over max 0.60 mm (truth); sensed bound max 2.00 mm (0 not within its limits)
+entry: drive force max 2499 N, traction along the heading max 2499 N (of 2500); C16 (>= 50 mm) least to the piles 59.9 mm (tube to saddle B, draw 99), to the placed bay 56.9 mm (modules to placed modules, draw 88)
+settle P3 of counted: median 0.983 p95 0.985 s
+sensed after release, min / median / max over 100 draws: roll unladen 1.475 / 1.555 / 1.575 Hz zeta 0.130 / 0.140 / 0.290; pitch unladen 2.510 / 2.600 / 2.795 Hz zeta 0.080 / 0.130 / 0.150
+  the next bay's modes from them: across 1.061 / 1.202 / 1.303 Hz (model 1.061), along 2.142 / 2.315 / 2.466 Hz (model 2.142)
+placed neck's rise at arrival (all draws): min 0.54 median 0.76 max 1.12 deg; less the chord min 0.719 median 0.797 max 0.919
+phase  median_s  p95_s     max_s    
+P1     0.000     0.000     0.000    
+P2     1.115     1.342     1.360    
+P3     0.983     0.985     0.985    
+P4     0.030     0.030     0.030    
+P5     1.100     1.160     1.195    
+P6     1.705     1.764     2.069    
+P7     1.300     1.397     1.436    
+P8     0.000     0.000     0.000    
+P9     0.480     0.480     0.480    
+residual vibration at the joint, 0.5 s after P2's command (all draws): bay median 0.018 p95 0.037 mm; rover roll median 0.163 p95 0.650 mm; rover pitch median 0.024 p95 0.035 mm
+joint (counted): tilt median 0.580 max 0.594 deg; hole spread 90 deg from contact median 0.622 max 0.665 mm; penetration max (all) 0.020 mm (limit c/4 0.250) in P7.2 (draw 77)
+net axial joint force, arrival to release (all draws): median 818 p99 1223 max 1223 N (limit 1500) in P7 step 1 (draw 39); run 104's single-contact figure in P6 max 862 N
+net axial joint force in P6 (the seat, all draws): median 631 p99 898 max 898 N in P6.1 (draw 92)
+net axial joint force in P6 with the face > 3 mm from the shoulder (tip, lead-in, neck): max 898 N at 95.9 mm (draw 92)
+the box rings' catch in P6 (a contact's normal within 45 deg of the axis, face > 3 mm out): max 0 N along the axis at 0.0 mm (draw 0)
+tip clearance before P6 (the face's rim to the neck's tip along its axis): least 1.75 mm with the end 1.22 mm off the axis (draw 44)
+axis  stroke_p99    stroke_max    force_p99     force_max  at (phase.step, draw)
+X7    0.1359        0.1359        1683          1683       P0.0 draw 47
+X3    0.1629        0.1629        1790          1790       P0.0 draw 21
+Z7    1.9095        1.9095        1751          1751       P2.0 draw 63
+Z3    1.9086        1.9086        2840          2840       P7.1 draw 29
+Y     0.3708        0.3708        2499          2499       P0.0 draw 34
+roll  0.0872        0.0872        170           170        P7.1 draw 2
+(stroke in m: X side-shift, Z the cradle's highest top over the ground, Y the drive's travel; roll in rad; force in N, roll in N m; X7/Z7 the cradle at hold_7)
+limit (tightest first)                       peak      limit  % used draw
+drive force (N)                              2499       2500   100.0 34
+cradle Z3 force (N)                          2840       3000    94.7 29
+drive travel (m)                           0.3708        0.4    92.7 94
+C16 entry to placed bay or drive, 50 mm / least (%)      87.88        100    87.9 88
+cradle Z7 height over its top (m)            1.91      2.224    85.9 34
+cradle Z3 height over its top (m)           1.909      2.224    85.8 34
+C16 entry to piles, 50 mm / least (%)       83.53        100    83.5 99
+net axial joint force (N)                    1223       1500    81.5 39
+side-shift X3 (m)                          0.1629      0.245    66.5 53
+cradle lowest, bottom / height (%)          61.41        100    61.4 34
+cradle X3 force (N)                          1790       3000    59.7 21
+cradle Z7 force (N)                          1751       3000    58.4 63
+cradle X7 force (N)                          1683       3000    56.1 47
+side-shift X7 (m)                          0.1359      0.245    55.5 60
+swivel (deg)                                1.109          2    55.4 82
+roll (deg)                                  4.997       14.5    34.5 60
+roll bearing torque (N m)                   169.6       1500    11.3 2
+within every gate and every limit: 100 of 100
+latch: engaged at release (truth) 100 of 100 (100.0 %); released 100, held 2.0 s after release 100; stubbed on the neck's end 0
+latch: check P8 of counted median 0.000 max 0.000 s; largest axial force in P6 median 91 max 92 N (draw 25, face 49.0 mm from the shoulder)
+latch: window less offset at release median 0.715 least 0.118 mm (draw 35: offset 0.895 of 1.013); tip past the neck's surface least 2.49 mm (draw 14; chamfer 2.00 mm)
+latch: snap to release least 1.677 s (draw 6; the camera needs 0.020 s)
+latch: pin load P7-P8 max 298 N (draw 73); release to 2.0 s after max 0 N (draw 0), on the chamfer in 0 draws; allowable 11500 N in bearing, cam-out on the chamfer 189 N
+
+measure sweep bay 9 draws 100 seed 1 counted 99 within 82 median_s 7.0750 p95_s 7.5420
+measure sweep bay 8 draws 100 seed 1 counted 100 within 100 median_s 6.4170 p95_s 7.0020
