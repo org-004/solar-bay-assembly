@@ -163,8 +163,11 @@ namespace {
 // closer than the clearance at an instant of a later bay's step, that bay and
 // every bay after it are put off by kLineDelayS and joined again (the bays'
 // plans hold: they move by whole samples), at most kLineDelayTries times.
+// 80 since task 500: a module arm that holds its module until all four of its
+// rivets are set keeps the next tube waiting 19-20 s (38 tries on seed 1, past
+// 40 on seed 2); a plan that verified within 40 tries is unchanged.
 constexpr double kLineDelayS = 0.5;
-constexpr int kLineDelayTries = 40;
+constexpr int kLineDelayTries = 80;
 
 // The bay (>= 1) of the first fault of two arms too close, or -1.
 int LineClashBay(const std::vector<std::string>& faults, int steps_per_bay) {

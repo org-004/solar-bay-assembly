@@ -1,9 +1,9 @@
 {
-  "name": "rover_cell_line_q_dock_diag",
+  "name": "rover_cell_line_q_dock_held",
   "form": "line",
-  "about": "The line's lower bound (rover_cell/bound/line_bound.h, bound.md 'A line of fixed stations', run 291), written by line_terms.py from rover_cell_line_q_dock_diag and its plan.",
+  "about": "The line's lower bound (rover_cell/bound/line_bound.h, bound.md 'A line of fixed stations', run 291), written by line_terms.py from rover_cell_line_q_dock_held and its plan.",
   "reference_cycle_s": {
-    "value": 139.774384,
+    "value": 153.076539,
     "basis": "plan: the last bay_out's end / 3 bays (cycle_s)"
   },
   "bay": {
@@ -116,7 +116,7 @@
     "module_set": {
       "process_s": {
         "value": 6.3,
-        "basis": "layout: work[kind=module_set].process_s 3.000 + one rivet's work 3.300 (line.rivet_arms: the module arm holds the module until its rivets' work ends, each after the set's work) (the plan's least work segment of a set module: 6.725)"
+        "basis": "layout: work[kind=module_set].process_s 3.000 + one rivet's work 3.300 (line.rivet_arms: the module arm holds the module until its rivets' work ends, each after the set's work) (the plan's least work segment of a set module: 11.912)"
       },
       "approach_m": {
         "value": 0.15,
