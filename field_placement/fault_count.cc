@@ -49,6 +49,7 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <ctime>
 #include <tuple>
 #include <vector>
 
@@ -67,13 +68,17 @@ struct Args {
   std::string table = "field_placement/faults/spreads.csv", record, cache, only_case, band;
   fp::SpreadScale scale;
   double dt_ms = 0;
+  double contact_dt_ms = -1;  // task 501: the step from P6 on; < 0: the count's default (kContactDtMs)
+  int shard_from = -1, shard_to = -1;  // task 501: --shard A:B, the sites A to B-1 only
+  std::vector<std::string> merge;      // task 501: --merge FILE, a shard's cache (repeated)
   std::string command;  // as the record states it (without --threads, --cache, --record)
 };
 
 int Usage() {
   std::fputs("fault_count --bays N [--seed S] [--threads K] [--table CSV] [--record FILE] [--cache FILE]\n"
              "            [--zero] [--scale ID=F|all=F] [--fix ID=V] [--case drive|interior|row_end] [--type 9|8]\n"
-             "            [--dt MS]\n"
+             "            [--dt MS] [--contact-dt MS]\n"
+             "            [--shard A:B --cache FILE] [--merge FILE ...]\n"
              "            [--band RECORD]\n",
              stderr);
   return 2;
@@ -117,6 +122,9 @@ int Run(const Args& a) {
   fp::RunSettings base;
   if (a.dt_ms > 0) base.model.timestep = a.dt_ms / 1e3;
   rec.dt_ms = base.model.timestep * 1e3;
+  const double contact_ms = a.contact_dt_ms >= 0 ? a.contact_dt_ms : fp::kContactDtMs;
+  base.model.contact_timestep = contact_ms > 0 && contact_ms < rec.dt_ms ? contact_ms / 1e3 : 0;
+  rec.contact_dt_ms = base.model.contact_timestep * 1e3;
   std::set<std::array<int, 3>> only;
   std::string base_text;
   rec.bays = a.bays;
@@ -146,15 +154,21 @@ int Run(const Args& a) {
         if ((a.only_type == 0 || t == a.only_type) && (a.band.empty() || only.count({s, p, t})))
           bays.push_back({s, p, t});
     }
-    if (bays.empty()) continue;
+    if (bays.empty() || (a.shard_from >= 0 && (s < a.shard_from || s >= a.shard_to))) continue;
     jobs.push_back({s, -1, 0});
     jobs.insert(jobs.end(), bays.begin(), bays.end());
   }
 
   std::map<std::array<int, 3>, fp::Outcome> out;
   std::map<int, fp::SiteSense> sensed;
-  if (!a.cache.empty()) {
-    std::ifstream in(a.cache);
+  std::vector<std::string> reads = a.merge;
+  if (!a.cache.empty()) reads.push_back(a.cache);
+  for (const std::string& path : reads) {
+    std::ifstream in(path);
+    if (!in && !a.merge.empty()) {
+      std::fprintf(stderr, "fault_count: cannot read %s\n", path.c_str());
+      return 2;
+    }
     for (std::string line; std::getline(in, line);) {
       fp::Outcome o;
       fp::SiteSense ss;
@@ -163,13 +177,22 @@ int Run(const Args& a) {
       else if (fp::ParseCacheLine(line, &s, &ss)) sensed[s] = ss;
     }
   }
+  if (!a.merge.empty()) {  // task 501: the shards' outcomes make the record; nothing is placed
+    int missing = 0;
+    for (const Job& j : jobs)
+      if (j.type != 0 && !out.count({j.site, j.p, j.type})) ++missing;
+    if (missing > 0) {
+      std::fprintf(stderr, "fault_count: the shards lack %d of the bays\n", missing);
+      return 2;
+    }
+  }
   std::mutex mu;
   std::FILE* cache = a.cache.empty() ? nullptr : std::fopen(a.cache.c_str(), "a");
   std::atomic<size_t> next{0};
   int finished = 0;
   const size_t total = jobs.size();
   std::vector<std::thread> pool;
-  for (int k = 0; k < a.threads; ++k)
+  for (int k = 0; a.merge.empty() && k < a.threads; ++k)
     pool.emplace_back([&] {
       for (size_t i = next++; i < total; i = next++) {
         const Job j = jobs[i];
@@ -186,6 +209,7 @@ int Run(const Args& a) {
           fp::RunSettings rs = fp::SettingsFor(b, ForBay(base, 9));
           rs.site = {};
           rs.drive_entry = false;
+          rs.model.contact_timestep = 0;  // task 501: the site's sensing at the count's step throughout
           const fp::Placement pl = fp::RunPlacement(fp::SampleDraw(a.seed + 1000, j.site), rs);
           std::lock_guard<std::mutex> lock(mu);
           sensed[j.site] = pl.site;
@@ -214,8 +238,13 @@ int Run(const Args& a) {
         const fp::BayDraw b = fp::DrawBay(rows, a.seed, j.site, j.p, a.scale);
         fp::RunSettings rs = fp::SettingsFor(b, ForBay(base, j.type));
         rs.site = ss;
+        timespec c0, c1;
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &c0);
         const fp::Placement pl = fp::RunPlacement(b.draw, rs);
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &c1);
         fp::Outcome o;
+        o.signals = pl.joint.Values();
+        o.cpu_s = (c1.tv_sec - c0.tv_sec) + 1e-9 * (c1.tv_nsec - c0.tv_nsec);
         o.site = j.site;
         o.p = j.p;
         o.type = j.type;
@@ -246,8 +275,14 @@ int Run(const Args& a) {
   for (auto& t : pool) t.join();
   if (cache) std::fclose(cache);
 
+  if (a.shard_from >= 0) return 0;  // task 501: a shard's outcomes are its cache; --merge writes the record
   for (const Job& j : jobs)
     if (j.type != 0) rec.outcomes.push_back(out.at({j.site, j.p, j.type}));
+  double cpu = 0;
+  int timed = 0;
+  for (const fp::Outcome& o : rec.outcomes)
+    if (o.cpu_s >= 0) cpu += o.cpu_s, ++timed;
+  if (timed > 0) std::fprintf(stderr, "fault_count: %.1f CPU-s a placement over %d placed here\n", cpu / timed, timed);
   const std::string text = a.band.empty() ? fp::CountRecord(rec) : fp::BandRecord(rec, base_text);
   if (a.record.empty()) {
     std::fputs(text.c_str(), stdout);
@@ -291,6 +326,10 @@ int main(int argc, char** argv) {
     else if (s == "--case" && more) a.only_case = v[++i];
     else if (s == "--type" && more) a.only_type = std::atoi(v[++i].c_str());
     else if (s == "--dt" && more) a.dt_ms = std::atof(v[++i].c_str());
+    else if (s == "--contact-dt" && more) a.contact_dt_ms = std::atof(v[++i].c_str());
+    else if (s == "--shard" && more && std::sscanf(v[i + 1].c_str(), "%d:%d", &a.shard_from, &a.shard_to) == 2 &&
+             a.shard_from >= 0 && a.shard_to > a.shard_from) { ++i; echo = false; }
+    else if (s == "--merge" && more) { a.merge.push_back(v[++i]); echo = false; }
     else if (s == "--band" && more) { a.band = v[++i]; echo = false; cmd += " --band <the count's record>"; }
     else return Usage();
     if (echo) {
@@ -299,6 +338,7 @@ int main(int argc, char** argv) {
     }
   }
   if (a.bays <= 0 && a.band.empty()) return Usage();
+  if (a.shard_from >= 0 && (a.cache.empty() || !a.merge.empty())) return Usage();
   a.command = cmd;
   return Run(a);
 }

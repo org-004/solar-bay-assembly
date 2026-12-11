@@ -1,0 +1,60 @@
+"""fault_count's shards merged write the record one run writes, byte for byte (task 501, R5).
+
+A count can be split across runs and machines: `fault_count ... --shard A:B --cache FILE`
+places the bays of sites A to B-1 only (and their sites' sensing) and keeps their outcomes in
+FILE, writing no record; `fault_count ... --merge FILE --merge FILE ...` (the same other flags)
+reads the shards' outcomes, places nothing, and writes the record. This test counts a few bays
+(the north row end of two sites, the 8 only, at 0.1 ms throughout so that it stays small: the
+step does not enter the bookkeeping) once in one run and once as two shards and a merge, and
+compares the two records. The shards are counted independently, so the test also shows that
+one seed run twice gives the same record. Run by Bazel in the runfiles tree.
+"""
+
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+
+COUNT = os.path.join("field_placement", "fault_count")
+FLAGS = ["--bays", "20", "--case", "row_end_north", "--type", "8", "--dt", "0.1", "--contact-dt", "0"]
+
+
+def run(args):
+    p = subprocess.run([COUNT] + FLAGS + args, capture_output=True, text=True)
+    if p.returncode != 0:
+        sys.exit("fault_count %s: exit %d\n%s" % (" ".join(args), p.returncode, p.stderr[-2000:]))
+
+
+def main():
+    tmp = os.environ.get("TEST_TMPDIR") or tempfile.mkdtemp()
+    whole = os.path.join(tmp, "whole.txt")
+    merged = os.path.join(tmp, "merged.txt")
+    shards = [os.path.join(tmp, "shard%d.cache" % k) for k in range(2)]
+    jobs = [threading.Thread(target=run, args=(["--threads", "2", "--record", whole],))]
+    jobs += [threading.Thread(target=run, args=(["--threads", "1", "--shard", "%d:%d" % (k, k + 1),
+                                                  "--cache", shards[k]],)) for k in range(2)]
+    for j in jobs:
+        j.start()
+    for j in jobs:
+        j.join()
+    for s in shards:
+        if not os.path.exists(s):
+            sys.exit("no shard written: " + s)
+    run(["--merge", shards[0], "--merge", shards[1], "--record", merged])
+    a, b = open(whole, "rb").read(), open(merged, "rb").read()
+    bays = [l for l in a.decode().splitlines() if l.startswith("bay ")]
+    if len(bays) != 2:
+        sys.exit("expected the 2 bays of two sites, got %d" % len(bays))
+    if a != b:
+        sys.exit("the merged record differs from the one run's:\n%s\n----\n%s" % (a.decode(), b.decode()))
+    # A merge that lacks a shard places nothing and fails.
+    p = subprocess.run([COUNT] + FLAGS + ["--merge", shards[0], "--record", os.path.join(tmp, "part.txt")],
+                       capture_output=True, text=True)
+    if p.returncode == 0:
+        sys.exit("a merge of one shard of two wrote a record")
+    print("fault_count_shard_test: %d bays, one run and two shards merged give the same %d bytes" % (len(bays), len(a)))
+
+
+if __name__ == "__main__":
+    main()
