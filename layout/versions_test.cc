@@ -27,7 +27,15 @@ namespace cell::layout {
 namespace {
 
 constexpr long long kRecordingMaxBytes = 2500000;
-constexpr long long kEvolutionMaxBytes = 30000000;
+// docs/evolution/ grows by one recording a registered version, so its bound
+// grows with the registry (task 516): at most 750,000 bytes a version (the
+// 9-11 s recordings since v47 are 0.41-0.52 MB, v26-v46's 22-42 s ones
+// 0.65-0.98 MB) plus room for 60 versions more. The fixed 20,000,000 bytes of
+// 11-26, raised to 30,000,000 at v22 (11-28), would have turned red near v77.
+// This bound fails when the recordings grow longer or larger on average, not
+// because versions keep coming.
+constexpr long long kEvolutionBytesPerVersion = 750000;
+constexpr long long kEvolutionRoomVersions = 60;
 
 std::string Env(const char* name, const char* fallback) {
   const char* value = std::getenv(name);
@@ -146,7 +154,11 @@ TEST(Versions, RecordingsExistWithinTheirSize) {
 
 TEST(Versions, TheEvolutionDirectoryIsSmall) {
   // Every file of docs/evolution/ (BUILD.bazel gives the test all of them),
-  // not only those a version names.
+  // not only those a version names, against 750,000 bytes for each version
+  // of the registry and for 60 more.
+  const long long versions = static_cast<long long>(Versions().size());
+  const long long cap =
+      kEvolutionBytesPerVersion * (versions + kEvolutionRoomVersions);
   long long total = 0;
   int files = 0;
   std::error_code ec;
@@ -158,8 +170,10 @@ TEST(Versions, TheEvolutionDirectoryIsSmall) {
   }
   EXPECT_FALSE(ec) << "cannot list docs/evolution: " << ec.message();
   EXPECT_GT(files, 0) << "docs/evolution/ holds no recording";
-  EXPECT_LE(total, kEvolutionMaxBytes)
-      << "the files of docs/evolution/ together are larger than 30,000,000 bytes";
+  EXPECT_LE(total, cap)
+      << "the files of docs/evolution/ together are " << total
+      << " bytes, more than " << cap << " (750,000 bytes for each of the "
+      << versions << " versions and for 60 more)";
 }
 
 TEST(Versions, EveryScorecardExists) {

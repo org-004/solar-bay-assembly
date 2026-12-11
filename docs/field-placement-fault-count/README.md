@@ -156,6 +156,12 @@ drive's force 28 -> 24 (7, 3), jammed on the neck 9 -> 7, the cradles' Z 4 -> 1,
 faults, the square root of 211). The Z cradles, C16, the latch and the seconds are converged (461). The KPI is the
 0.05 ms figure; the band is printed beside it.
 
+**Task 501** (`docs/field-placement-joint-step/README.md`) re-counted these 232 bays with the step refined from P6 on
+(0.05 / 0.025 / 0.0125 ms, 0.00625 on 45). It also judged the forces through SAE J211's CFC 60. No step and no
+judging makes the joint's verdicts converge bay by bay. A 0.01 % change in one sensor's noise flips as many of them
+as a halving does, so the default stays 0.05 ms with raw peaks. The count also gained `--shard A:B` and `--merge`
+(R5).
+
 ## Checks (AC3)
 
 - `fault_count --zero --case interior --bays 3`: 0 faults, mean **12.025 s** a bay over the mix, as

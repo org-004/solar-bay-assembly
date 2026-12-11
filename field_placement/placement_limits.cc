@@ -17,7 +17,7 @@ double EntryUse(double least_mm) { return least_mm >= 1e8 ? 0.0 : least_mm <= 0 
 
 }  // namespace
 
-std::vector<LimitRow> LimitRows(const BayFigures& bay) {
+std::vector<LimitRow> LimitRows(const BayFigures& bay, Judged judged) {
   const RoverMachine& r = Rover();
   const double deg = 57.29577951308232;
   using P = const Placement&;
@@ -25,14 +25,17 @@ std::vector<LimitRow> LimitRows(const BayFigures& bay) {
   auto at = [](int k) { return [k](P p) { return p.peak_stage[k]; }; };
   auto none = [](P) { return -1; };
   auto entry = [](P) { return -2; };
-  return {
-      {"net axial joint force (N)", "axial", kInsertForce, [](P p) { return p.peak_axial_n; },
-       [](P p) { return p.peak_axial_stage; }},
+  const bool cfc = judged == Judged::kCfc60;
+  // Task 501: CFC 60's peak is kept at the raw peak's stage (the phase the force was largest in).
+  std::vector<LimitRow> rows = {
+      {cfc ? "net axial joint force, CFC 60 (N)" : "net axial joint force (N)", "axial", kInsertForce,
+       [cfc](P p) { return cfc ? p.joint.axial.cfc_peak() : p.peak_axial_n; }, [](P p) { return p.peak_axial_stage; }},
       {"cradle " + ax('X', false) + " force (N)", "X_near", 3000.0, [](P p) { return p.peak_force[0]; }, at(0)},
       {"cradle " + ax('X', true) + " force (N)", "X_far", 3000.0, [](P p) { return p.peak_force[1]; }, at(1)},
       {"cradle " + ax('Z', false) + " force (N)", "Z_near", 3000.0, [](P p) { return p.peak_force[2]; }, at(2)},
       {"cradle " + ax('Z', true) + " force (N)", "Z_far", 3000.0, [](P p) { return p.peak_force[3]; }, at(3)},
-      {"drive force (N)", "drive", kDriveForce, [](P p) { return p.peak_force[4]; }, at(4)},
+      {cfc ? "drive force, CFC 60 (N)" : "drive force (N)", "drive", kDriveForce,
+       [cfc](P p) { return cfc ? std::max(p.entry.traction_n, p.joint.drive.cfc_peak()) : p.peak_force[4]; }, at(4)},
       {"roll bearing torque (N m)", "roll_torque", 1500.0, [](P p) { return p.peak_force[5]; }, at(5)},
       {"side-shift " + ax('X', false) + " (m)", "side_near", r.side_shift, [](P p) { return p.stroke[0]; }, none},
       {"side-shift " + ax('X', true) + " (m)", "side_far", r.side_shift, [](P p) { return p.stroke[1]; }, none},
@@ -57,6 +60,7 @@ std::vector<LimitRow> LimitRows(const BayFigures& bay) {
       {"C16 shroud F (far saddle) to piles, placed bay or drive, limit / least (%)", "c16_shroud_f", 100.0,
        [](P p) { return p.shroud.f.use; }, [](P p) { return p.shroud.f.stage; }},
   };
+  return rows;
 }
 
 bool WithinLimits(const Placement& p, const BayFigures& bay) {

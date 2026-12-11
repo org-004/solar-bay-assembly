@@ -254,6 +254,10 @@ OJson StepToJson(const PhysicsStep& s) {
       for (const auto& [a, b] : *s.spans) spans.push_back(OJson::array({Seconds(a), Seconds(b)}));
       e["spans"] = spans;
     }
+    if (s.seat_clearance_m) {
+      e["seat_clearance_m"] = Seconds(*s.seat_clearance_m);
+      e["seat_clearance_pair"] = s.seat_clearance_pair;
+    }
     e["counted"] = s.counted;
     return e;
 }
@@ -323,6 +327,10 @@ PhysicsStep StepFromJson(const nlohmann::json& e) {
       if (p.size() != 2) throw std::runtime_error("a step's span needs 2 values");
       s.spans->emplace_back(p.at(0).get<double>(), p.at(1).get<double>());
     }
+  }
+  if (e.contains("seat_clearance_m")) {
+    s.seat_clearance_m = e.at("seat_clearance_m").get<double>();
+    s.seat_clearance_pair = e.at("seat_clearance_pair").get<std::string>();
   }
   s.counted = e.at("counted").get<bool>();
   return s;

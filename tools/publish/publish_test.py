@@ -45,7 +45,7 @@ check(list(publish.blocks_of(text, "pages").values()) == ["A 1\n"], "pages owns 
 check(list(publish.blocks_of(text, "site-figures").values()) == ["B 2\n"], "site-figures owns its block only")
 key = "<!-- site_figures.py --write: begin run (from docs/site-figures/; do not edit) -->"
 check(publish.splice(text, key, "B 9\n") == text.replace("B 2", "B 9"), "splice replaces that block's body only")
-check(publish.owned_blocks("site/README.md") == ["site-cell-window", "site-figures"], "site/README.md's owners")
+check(publish.owned_blocks("site/README.md") == ["site-cell-window", "site-regions", "site-figures"], "site/README.md's owners")
 
 # Task 462: an entry of a JSON file whose other entries are the branches' (docs/landing/films.json's films.site).
 doc = b'{"films": {"cell": {"seconds": 9.0}, "site": {"seconds": 24.0}}}'

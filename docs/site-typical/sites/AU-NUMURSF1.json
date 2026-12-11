@@ -1,0 +1,121 @@
+{
+ "about": "Task 492: a sampled plant (sample.csv), at the reference's hours, for the mud share and the weather share by site/weather/era5_site.py; not a site the model is laid out on.",
+ "site": {
+  "name": "Numurkah Solar Farm, VIC1 (AU 101.08 MW)"
+ },
+ "weather": {
+  "latitude_deg": {
+   "value": -36.1599,
+   "basis": "published",
+   "source": "AEMO NEM Generation Information Oct 2025, DUID NUMURSF1"
+  },
+  "longitude_deg": {
+   "value": 145.477,
+   "basis": "published",
+   "source": "AEMO NEM Generation Information Oct 2025, DUID NUMURSF1"
+  },
+  "years": [
+   2015,
+   2024
+  ],
+  "timezone": "Australia/Melbourne"
+ },
+ "operations": {
+  "hours_a_day": {
+   "default_window": "reference-hours",
+   "window_h": 11,
+   "windows": {
+    "reference-hours": {
+     "label": "the reference's hours: 07:00-18:00 every day, no public holiday off",
+     "days": [
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ]
+     ],
+     "work_starts_h": 7,
+     "move_in_stop": 0
+    }
+   }
+  }
+ },
+ "soil": {
+  "map_unit": {
+   "value": "SLGA 90 m cell",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -36.1599, 145.4770"
+  },
+  "component": {
+   "value": "SLGA estimate",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -36.1599, 145.4770"
+  },
+  "horizon": {
+   "value": "0-5 cm",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -36.1599, 145.4770"
+  },
+  "texture": {
+   "value": "SCL (USDA 21.0/27.8/51.2 clay/silt/sand from SLGA 21.0/15.0/64.0)",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -36.1599, 145.4770"
+  },
+  "uscs": {
+   "value": "SC",
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -36.1599, 145.4770"
+  },
+  "bulk_density_g_cm3": {
+   "value": 1.37,
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -36.1599, 145.4770"
+  },
+  "field_capacity_pct": {
+   "value": 19.71,
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -36.1599, 145.4770"
+  },
+  "wilting_point_pct": {
+   "value": 10.22,
+   "basis": "published",
+   "source": "SLGA v2 (TERN GeoServer WMS GetFeatureInfo, 0-5 cm, estimate layers cly_ev_n_p_au_trn_n_20210902, snd_ev_n_p_au_trn_n_20210902, slt_ev_n_p_au_trn_n_20210902, bdw_ev_n_p_au_trn_n_20230607, dul_ev_n_p_au_trn_n_20210614, l15_ev_n_p_au_trn_n_20210614) at -36.1599, 145.4770"
+  },
+  "point_deg": {
+   "value": [
+    -36.1599,
+    145.477
+   ],
+   "basis": "published",
+   "source": "AEMO NEM Generation Information Oct 2025, DUID NUMURSF1"
+  },
+  "era5_land_texture": {
+   "value": "medium-fine",
+   "basis": "derived",
+   "source": "ERA5-Land's wettest hour 0.430 = the class's saturation"
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # How the design improves by itself: the rover cell, each step with what it cost
 
-**Planned and simulated, not measured.** Every figure of the cell is a planner's or scorecard's figure from a simulation; every dollar is inference spend from org's ledger. Written by `python3 site/improvement/improvement.py` from the tree at commit [`e0af2a8`](https://github.com/org-004/solar-bay-assembly/commit/e0af2a8) (the newest commit among the steps and candidates shown) and the ledger export of commit [`ac2ec8d`](https://github.com/org-004/solar-bay-assembly/commit/ac2ec8d) (runs ended to 2026-12-09 09:59 UTC). No number is typed by hand; `python3 site/improvement/improvement.py --check` fails when this page or the figure differs from what the tree gives.
+**Planned and simulated, not measured.** Every figure of the cell is a planner's or scorecard's figure from a simulation; every dollar is inference spend from org's ledger. Written by `python3 site/improvement/improvement.py` from the tree at commit [`d7f2f10`](https://github.com/org-004/solar-bay-assembly/commit/d7f2f10) (the newest commit among the steps and candidates shown) and the ledger export of commit [`ac2ec8d`](https://github.com/org-004/solar-bay-assembly/commit/ac2ec8d) (runs ended to 2026-12-09 09:59 UTC). No number is typed by hand; `python3 site/improvement/improvement.py --check` fails when this page or the figure differs from what the tree gives.
 
 ![The rover cell's measure by step, and the dollars of each period](improvement.svg)
 
@@ -45,7 +45,8 @@ A **step** is a chosen version, or a later re-scoring of the chosen version's ca
 | 33 | 2026-12-10 13:36 | [v60](https://github.com/org-004/solar-bay-assembly/commit/7c1d1c5) 7c1d1c5 | Line Q: line P under task 423's skirted shade canopy C1, every arm planned under its 3.40 m ceiling | 16.34 s (mix) | **13,392.5 kg** whole cell; 8,808.0 kg robotics | 16.34 < 18.0 s: pass | +0.30 s; +3,100.6 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 10.4 h / 0.0 h | $872.34 |
 | 34 | 2026-12-10 21:06 | [v61](https://github.com/org-004/solar-bay-assembly/commit/475ca57) 475ca57 | Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups | 16.42 s (mix) | **13,393.6 kg** whole cell; 8,808.0 kg robotics | 16.42 < 18.0 s: pass | +0.08 s; +1.1 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 7.5 h / 0.0 h | $872.34 |
 | 35 | 2026-12-11 01:51 | [v62](https://github.com/org-004/solar-bay-assembly/commit/d343379) d343379 | Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack | 16.48 s (mix) | **13,641.6 kg** whole cell; 9,056.0 kg robotics | 16.48 < 18.0 s: pass | +0.07 s; +248.0 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 4.8 h / 0.0 h | $872.34 |
-|  | to 2026-12-09 09:59 | since the newest step | no new step yet |  |  |  |  |  | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | -39.9 h / 0.0 h | $872.34 |
+| 36 | 2026-12-11 14:01 | [v65](https://github.com/org-004/solar-bay-assembly/commit/d7f2f10) d7f2f10 | Shaded docked line with fastening at the seat, rails taken as they lie and waits above the place | 14.19 s (mix) | **10,541.0 kg** whole cell; 5,955.6 kg robotics | 14.19 < 18.0 s: pass | -2.29 s; -3,100.6 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 12.2 h / 0.0 h | $872.34 |
+|  | to 2026-12-09 09:59 | since the newest step | no new step yet |  |  |  |  |  | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | -52.0 h / 0.0 h | $872.34 |
 
 ## Where the measure's definition changed
 
@@ -94,7 +95,8 @@ Each is drawn as a break in the figure: the figures on either side are not compa
 | v60 | $0.00 | none | none |
 | v61 | $0.00 | none | none |
 | v62 | $0.00 | none | none |
-| after v62 | $0.00 | none | none |
+| v65 | $0.00 | none | none |
+| after v65 | $0.00 | none | none |
 
 ## Totals
 
@@ -105,11 +107,11 @@ Each is drawn as a break in the figure: the figures on either side are not compa
 | of which manager turns | $122.87 |
 | Runs that led to no version | $455.21, **52.2 %** of all the rover cell's dollars |
 | Runs that led to a candidate never chosen | $10.69, 1.2 % |
-| From the first chosen version (v27, 2026-12-03 14:14) to the newest step (v62, 2026-12-11 01:51) | $801.02 |
-| From the first chosen version to the newest chosen version (v62, 2026-12-11 01:51) | $801.02 |
+| From the first chosen version (v27, 2026-12-03 14:14) to the newest step (v65, 2026-12-11 14:01) | $801.02 |
+| From the first chosen version to the newest chosen version (v65, 2026-12-11 14:01) | $801.02 |
 | Up to the first chosen version | $71.32 |
 | Largest single step in s a module | v47 (2026-12-08 01:52): -21.36 s, for $24.39 spent since the step before ($20.18 of it on the runs that led to it) |
-| Largest single step in kg in transit | v52 (2026-12-08 19:50): -2,732.0 kg, robotics only, for $31.97 spent since the step before ($11.45 of it on the runs that led to it) |
+| Largest single step in kg in transit | v65 (2026-12-11 14:01): -3,100.6 kg, whole cell, for $0.00 spent since the step before ($0.00 of it on the runs that led to it) |
 | Steps that made a figure worse | v30 (+1.92 s), v31 (+1.74 s), v40 (+1.59 s), v48 (+10.0 kg), v49 (+0.06 s), v51 (+0.79 s; +4,864.0 kg), v53 (+2.29 s), v58 (+2,636.7 kg), v60 (+0.30 s; +3,100.6 kg), v61 (+0.08 s; +1.1 kg), v62 (+0.07 s; +248.0 kg) |
 | Steps that moved no figure | none |
 

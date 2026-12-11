@@ -172,6 +172,9 @@ struct ModelSettings {
   bool axial_chain = true;
   int axial_split = 2;
   double timestep = 0.00005;  // s; the controller steps every 0.5 ms
+  // Task 501: the step from P6 on (the joint's contacts: slide, lower, fasten
+  // and the latch's hold after release); 0: timestep throughout. Must divide 0.5 ms.
+  double contact_timestep = 0;
   // Task 189: geometry for the picture only (placement_visual.h): the bays'
   // tubes, rails and modules, the rover's body, wheels, masts and cradles,
   // the piles and the ground, each without contact or mass. Off in every run;

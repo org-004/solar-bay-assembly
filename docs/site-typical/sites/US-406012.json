@@ -1,0 +1,121 @@
+{
+ "about": "Task 492: a sampled plant (sample.csv), at the reference's hours, for the mud share and the weather share by site/weather/era5_site.py; not a site the model is laid out on.",
+ "site": {
+  "name": "Sparkleberry, FL (US 74.5 MW)"
+ },
+ "weather": {
+  "latitude_deg": {
+   "value": 30.7624,
+   "basis": "published",
+   "source": "USPVDB case 406012 (EIA 65867)"
+  },
+  "longitude_deg": {
+   "value": -87.4369,
+   "basis": "published",
+   "source": "USPVDB case 406012 (EIA 65867)"
+  },
+  "years": [
+   2015,
+   2024
+  ],
+  "timezone": "America/New_York"
+ },
+ "operations": {
+  "hours_a_day": {
+   "default_window": "reference-hours",
+   "window_h": 11,
+   "windows": {
+    "reference-hours": {
+     "label": "the reference's hours: 07:00-18:00 every day, no public holiday off",
+     "days": [
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ]
+     ],
+     "work_starts_h": 7,
+     "move_in_stop": 0
+    }
+   }
+  }
+ },
+ "soil": {
+  "map_unit": {
+   "value": "1425321 (13): Lakeland sand, 0 to 5 percent slopes",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 30.7624, -87.4369"
+  },
+  "component": {
+   "value": "Lakeland, 85 % of the map unit (major)",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 30.7624, -87.4369"
+  },
+  "horizon": {
+   "value": "A 0-13 cm",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 30.7624, -87.4369"
+  },
+  "texture": {
+   "value": "S",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 30.7624, -87.4369"
+  },
+  "uscs": {
+   "value": "SP-SM",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 30.7624, -87.4369"
+  },
+  "bulk_density_g_cm3": {
+   "value": 1.5,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 30.7624, -87.4369"
+  },
+  "field_capacity_pct": {
+   "value": 5.2,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 30.7624, -87.4369"
+  },
+  "wilting_point_pct": {
+   "value": 1.5,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 30.7624, -87.4369"
+  },
+  "point_deg": {
+   "value": [
+    30.7624,
+    -87.4369
+   ],
+   "basis": "published",
+   "source": "USPVDB case 406012 (EIA 65867)"
+  },
+  "era5_land_texture": {
+   "value": "fine",
+   "basis": "derived",
+   "source": "ERA5-Land's wettest hour 0.520 = the class's saturation"
+  }
+ }
+}

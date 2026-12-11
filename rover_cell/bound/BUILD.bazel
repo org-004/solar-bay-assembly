@@ -108,6 +108,10 @@ cc_test(
         "rover_cell_line_q_saxm_m8.json",
         "rover_cell_line_q_dock.json",
         "rover_cell_line_q_dock_m8.json",
+        "rover_cell_line_q_shaded.json",
+        "rover_cell_line_q_shaded_m8.json",
+        "rover_cell_line_q_shaded_dock_seat_rails_hover.json",
+        "rover_cell_line_q_shaded_dock_seat_rails_hover_m8.json",
     ],
     deps = [":bound"],
 )

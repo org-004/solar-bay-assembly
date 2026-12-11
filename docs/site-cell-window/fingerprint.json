@@ -1,6 +1,6 @@
 {
  "command": "python3 site/site_cell_window.py --write",
- "commit": "b1687c0+changes",
- "fingerprint": "00e23c51a70c42d9",
- "output": "dbea28dec404fd61"
+ "commit": "3ab3fd2+changes",
+ "fingerprint": "51702025967741d7",
+ "output": "65a3e35d5bc557f6"
 }

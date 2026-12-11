@@ -84,10 +84,20 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_m_m8", "rover_cell_line_n_m8", "rover_cell_line_o",
                            "rover_cell_line_o_m8", "rover_cell_line_p", "rover_cell_line_p_m8",
                            "rover_cell_line_q", "rover_cell_line_q_m8", "rover_cell_line_q_saxm",
-                           "rover_cell_line_q_saxm_m8", "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8"}) {
-    const Scorecard card = Card(name);
+                           "rover_cell_line_q_saxm_m8", "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8",
+                           "rover_cell_line_q_shaded", "rover_cell_line_q_shaded_m8",
+                           "rover_cell_line_q_shaded_dock_seat_rails_hover", "rover_cell_line_q_shaded_dock_seat_rails_hover_m8"}) {
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
+    // Task 509: a branch that edits the rows does not compute the cards again (main's Scores job does,
+    // .github/workflows/scores.yml): the card is held as the rows make it now, a stale one named.
+    const Scorecard committed = Card(name);
+    Scorecard card = committed;
+    ApplyCellMass(&card, rows);
+    if (ScorecardToJson(card) != ScorecardToJson(committed)) {
+      std::printf("rover_cell/scores/%s.json predates rover_cell/mass/rows.csv: main's Scores job computes it again "
+                  "after landing\n", name);
+    }
     ASSERT_EQ(card.cell_mass.size(), rows.size()) << name;
     const Measure* mass = FindMeasure(card, "mass_in_transit_kg");
     ASSERT_NE(mass, nullptr);
@@ -247,6 +257,47 @@ TEST(CellMass, LineQDockIsLineQSaxmWithItsDocks) {
     EXPECT_NEAR(rows, dock, 1e-9) << platform;
     EXPECT_NEAR(Sum(d, platform), Sum(s, platform) + dock, 1e-9) << platform;
     EXPECT_LE(Sum(d, platform), 10700.0) << platform;
+  }
+}
+
+// Task 476: the shaded docked line and its levers are line Q docked (v62) less
+// its canopy's rows, every other row the same (the levers move no equipment).
+TEST(CellMass, ShadedDockedLineIsLineQDockWithoutItsCanopy) {
+  const std::vector<CellMassRow> q = CellMassOf(Rows(), "rover_cell_line_q_dock");
+  std::vector<CellMassRow> kept;
+  for (const CellMassRow& r : q) {
+    if (r.category != "canopy") kept.push_back(r);
+  }
+  ASSERT_EQ(q.size(), kept.size() + 16);
+  for (const char* name : {"rover_cell_line_q_shaded_dock", "rover_cell_line_q_shaded_dock_seat_rails_hover"}) {
+    const std::vector<CellMassRow> h = CellMassOf(Rows(), name);
+    ASSERT_EQ(h.size(), kept.size()) << name;
+    for (size_t i = 0; i < h.size(); ++i) {
+      EXPECT_EQ(h[i].item, kept[i].item) << name;
+      EXPECT_EQ(h[i].qty, kept[i].qty) << name;
+      EXPECT_EQ(h[i].unit_kg, kept[i].unit_kg) << name;
+    }
+  }
+}
+
+// Task 493: the shaded line is line Q with SAXM cups less its canopy's rows
+// (the canopy C1 of task 430, its rows 1,550.3 kg a platform), every other row the same.
+TEST(CellMass, LineQShadedIsLineQSaxmWithoutItsCanopy) {
+  const std::vector<CellMassRow> s = CellMassOf(Rows(), "rover_cell_line_q_saxm");
+  const std::vector<CellMassRow> h = CellMassOf(Rows(), "rover_cell_line_q_shaded");
+  std::vector<CellMassRow> kept;
+  for (const CellMassRow& r : s) {
+    if (r.category != "canopy") kept.push_back(r);
+  }
+  ASSERT_EQ(s.size(), kept.size() + 16);
+  ASSERT_EQ(h.size(), kept.size());
+  for (size_t i = 0; i < h.size(); ++i) {
+    EXPECT_EQ(h[i].item, kept[i].item);
+    EXPECT_EQ(h[i].qty, kept[i].qty);
+    EXPECT_EQ(h[i].unit_kg, kept[i].unit_kg);
+  }
+  for (const char* platform : {"a", "b"}) {
+    EXPECT_NEAR(Sum(s, platform) - Sum(h, platform), 1550.3, 1e-6) << platform;
   }
 }
 

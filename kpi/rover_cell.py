@@ -37,6 +37,11 @@ value. Prints JSON lines {"kpi", "series": "mix", "value", "note"}:
   assumed_spreads   P1 (task 410): the same record's disturbance rows whose
                     basis is ours, and in the note what physics leaves out
 
+Task 509: the notes of s_per_module, assumed_s and torque_ratio open "STALE
+<layout> computed at <commit> before <file> changed" while one of the chosen
+version's cards predates a file it was computed from (rover_cell/scores_stamps.json),
+until the scores job on main has computed it again.
+
 Read from the files alone, no build. Nothing is printed when TREE has no chosen
 rover-cell version, or for a KPI one of whose types has no value. Exit 0 also
 then; 1 only when a file it names is missing or bad.
@@ -122,16 +127,18 @@ def lines(tree, want):
     modules = sum(TEST_SET.values())
     bays = "%d bays, %d modules" % (3 * len(TEST_SET), 3 * modules)
     out = []
+    stale = card_stale(tree, [have[t][0] for t in sorted(have)])
+    mark = ("STALE " + stale + "; ") if stale else ""
     if "s_per_module" in want:
         got = over_types(have, lambda _, ms, __: value(ms, "cycle_s"))
         if got:
             out.append(("s_per_module", "mix", round(sum(got.values()) / modules, 6),
-                        "%s: all the seconds over all the modules, %s" % (vid, bays)))
+                        mark + "%s: all the seconds over all the modules, %s" % (vid, bays)))
     if "assumed_s" in want:
         got = over_types(have, lambda _, __, c: (c.get("process") or {}).get("critical_assumed_s"))
         if got:
             out.append(("assumed_s", "mix", round(sum(got.values()) / modules, 6),
-                        "%s: critical path seconds assumed, %s" % (vid, bays)))
+                        mark + "%s: critical path seconds assumed, %s" % (vid, bays)))
     if "torque_ratio" in want:
         gate = lambda c: ([g for g in c.get("gates", []) if g.get("name") == TORQUE_GATE] or [{}])[0]
         got = over_types(have, lambda _, __, c: gate(c).get("figure"))
@@ -139,7 +146,7 @@ def lines(tree, want):
             worst = max(TEST_SET, key=lambda t: got[t])
             g = gate(have[worst][2])
             where = re.search(r"bays: (\S+ \S+), step (\d+)", g.get("basis", ""))
-            out.append(("torque_ratio", "mix", round(got[worst], 6), "%s: %s%s, limit %g" % (
+            out.append(("torque_ratio", "mix", round(got[worst], 6), mark + "%s: %s%s, limit %g" % (
                 vid, "%s step %s" % where.groups() if where else "worst",
                 "" if g.get("pass") else " FAIL", g.get("limit", 1.0))))
     if "faults_per_1000" in want or "assumed_spreads" in want:
@@ -167,10 +174,27 @@ def fault_stale(tree, name):
     """Task 506: "counted at <commit>, before <file> changed" when the chosen record predates a file it was
     counted from (rover_cell/faults/stamps.json, written by the faults job on main, tools/publish/faults.py),
     until the job's re-count lands; None when it does not, or when no stamp or input can tell."""
-    path = os.path.join(tree, "rover_cell", "faults", "stamps.json")
+    return stamp_stale(tree, "rover_cell/faults/stamps.json", "records", "rover_cell/faults/" + name + ".json",
+                       name, "counted", "the record")
+
+
+def card_stale(tree, names):
+    """Task 509: "computed at <commit> before <file> changed" when one of the chosen version's cards predates a
+    file it was computed from (rover_cell/scores_stamps.json, written by the scores job on main,
+    tools/publish/scores.py), until the job's computation lands; None when none does or nothing can tell."""
+    for name in names:
+        why = stamp_stale(tree, "rover_cell/scores_stamps.json", "cards", "rover_cell/scores/" + name + ".json",
+                          name, "computed", "the card")
+        if why:
+            return name + " " + why
+    return None
+
+
+def stamp_stale(tree, stamps, section, output, name, verb, itself):
+    path = os.path.join(tree, stamps)
     if not os.path.isfile(path):
         return None
-    entry = (load(path).get("records") or {}).get(name) or {}
+    entry = (load(path).get(section) or {}).get(name) or {}
     moved = []
     for rel, h in sorted((entry.get("inputs") or {}).items()):
         p = os.path.join(tree, rel)
@@ -179,15 +203,15 @@ def fault_stale(tree, name):
         with open(p, "rb") as f:
             if hashlib.sha256(f.read()).hexdigest()[:16] != h:
                 moved.append(os.path.basename(rel))
-    rec = os.path.join(tree, "rover_cell", "faults", name + ".json")
+    rec = os.path.join(tree, output)
     if not moved and entry.get("output") and os.path.isfile(rec):
         with open(rec, "rb") as f:
             if hashlib.sha256(f.read()).hexdigest()[:16] != entry["output"]:
-                moved.append("the record")
+                moved.append(itself)
     if not moved:
         return None
-    return "counted at %s before %s%s changed" % (entry.get("commit"), moved[0],
-                                                  " +%d" % (len(moved) - 1) if len(moved) > 1 else "")
+    return "%s at %s before %s%s changed" % (verb, entry.get("commit"), moved[0],
+                                             " +%d" % (len(moved) - 1) if len(moved) > 1 else "")
 
 
 def fault_record(tree, version):

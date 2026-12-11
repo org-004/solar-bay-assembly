@@ -1,0 +1,121 @@
+{
+ "about": "Task 492: a sampled plant (sample.csv), at the reference's hours, for the mud share and the weather share by site/weather/era5_site.py; not a site the model is laid out on.",
+ "site": {
+  "name": "Roadrunner, LLC, TX (US 410.0 MW)"
+ },
+ "weather": {
+  "latitude_deg": {
+   "value": 31.2162,
+   "basis": "published",
+   "source": "USPVDB case 403070 (EIA 62561)"
+  },
+  "longitude_deg": {
+   "value": -102.1963,
+   "basis": "published",
+   "source": "USPVDB case 403070 (EIA 62561)"
+  },
+  "years": [
+   2015,
+   2024
+  ],
+  "timezone": "America/Chicago"
+ },
+ "operations": {
+  "hours_a_day": {
+   "default_window": "reference-hours",
+   "window_h": 11,
+   "windows": {
+    "reference-hours": {
+     "label": "the reference's hours: 07:00-18:00 every day, no public holiday off",
+     "days": [
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ]
+     ],
+     "work_starts_h": 7,
+     "move_in_stop": 0
+    }
+   }
+  }
+ },
+ "soil": {
+  "map_unit": {
+   "value": "374718 (RaA): Reagan loam, 0 to 1 percent slopes",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 31.2162, -102.1963"
+  },
+  "component": {
+   "value": "Reagan, 99 % of the map unit (major)",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 31.2162, -102.1963"
+  },
+  "horizon": {
+   "value": "H1 0-20 cm",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 31.2162, -102.1963"
+  },
+  "texture": {
+   "value": "L",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 31.2162, -102.1963"
+  },
+  "uscs": {
+   "value": "CL",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 31.2162, -102.1963"
+  },
+  "bulk_density_g_cm3": {
+   "value": 1.43,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 31.2162, -102.1963"
+  },
+  "field_capacity_pct": {
+   "value": 29.0,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 31.2162, -102.1963"
+  },
+  "wilting_point_pct": {
+   "value": 14.3,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 31.2162, -102.1963"
+  },
+  "point_deg": {
+   "value": [
+    31.2162,
+    -102.1963
+   ],
+   "basis": "published",
+   "source": "USPVDB case 403070 (EIA 62561)"
+  },
+  "era5_land_texture": {
+   "value": "coarse",
+   "basis": "derived",
+   "source": "ERA5 soil type 1 at the nearest 0.25 deg cell (wettest hour 0.404)"
+  }
+ }
+}

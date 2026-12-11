@@ -14,7 +14,9 @@ their plans, scores and physics records, and summaries of the seed-2 plans and m
   3. promote.py flip of the chosen layout made a candidate again, with another version chosen, passes every
      gate and changes two files only: the candidate's (status "chosen" and the "m8" entry the committed
      registry holds) and the other's (status "superseded"). When a committed card fails its motor torque gate
-     the promotion is refused for that gate, and is checked with that gate marked passing.
+     the promotion is refused for that gate, and is checked with that gate marked passing. A chosen layout
+     that carries a canopy (v61) is refused for the "no canopy" gate alone, naming the canopy and the owner's
+     rule (task 493); the flip is then checked on the newest version with an 8-module twin and no canopy.
 Exit 0 when all hold.
 """
 import json
@@ -57,6 +59,10 @@ def summary(path, layout, exit_code=0, cycle_s=None):
     with open(path, "w", encoding="utf-8") as f:
         f.write("layout: %s\nbays: 3\n" % layout + ("cycle_s: %.2f\n" % cycle_s if cycle_s else "")
                 + "complete: true\nexit: %d\n" % exit_code)
+
+
+def has_canopy(name):
+    return "canopy" in load(os.path.join("rover_cell", "layouts", name + ".json"))
 
 
 def scratch(name, other):
@@ -201,6 +207,24 @@ def main():
         check(load(os.path.join(r, "versions", name + ".json"))["status"] == "candidate",
               "a refused promotion changed the candidate (%s)" % what)
         shutil.rmtree(root)
+
+    # 3a. Task 493: a layout with a canopy (the chosen one, and v61 line Q with SAXM cups), a candidate on a tree
+    # where another version is chosen, is refused for that gate alone, naming the canopy and the owner's rule.
+    names = [n for n in dict.fromkeys((name, "rover_cell_line_q_saxm"))
+             if os.path.isfile(os.path.join("rover_cell", "versions", n + ".json")) and has_canopy(n)]
+    for n in names:
+        root = scratch(n, other if n == name else name)
+        code, out = run(PROMOTE, root, "gates", n)
+        last = out.strip().splitlines()[-1]
+        print("3a. %s with its canopy: exit %d: %s" % (n, code, last[:200]))
+        check(code == 1 and last.endswith("fails no canopy") and "carr" in out and "a canopy" in out
+              and "the owner's rule" in out, "%s with a canopy was not refused for it alone: %s" % (n, out))
+        shutil.rmtree(root)
+    if has_canopy(name):
+        other = name
+        name = os.path.splitext(os.path.basename([v for v in rc if v.get("m8") and not has_canopy(
+            os.path.splitext(os.path.basename(v["layout"]["path"]))[0])][-1]["layout"]["path"]))[0]
+        committed_m8 = load(os.path.join("rover_cell", "versions", name + ".json")).get("m8")
 
     # 3. The committed files: every gate passes; the flip changes two files.
     root = scratch(name, other)

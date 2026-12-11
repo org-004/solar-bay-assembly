@@ -4,7 +4,8 @@
 //   count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... [--fix ROW=V]...
 //                [--sensitivity-rows A,B] [--capture ID=V]... [--rail-hold level|follow] [--tab MM]
 //                [--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json]
-//                [--out PATH] [--look-miss R,R...] [--look-target N]
+//                [--out PATH] [--look-miss R,R...] [--look-target N] [--skip-look rivet|nut|both]
+//                [--look-retry-repeat P]
 //
 // <name>: a layout with a committed plan; without it, the chosen layout. Its
 // 8-module twin <name>_m8 is run in turn with it when it is in the tree.
@@ -18,7 +19,12 @@
 // at, every look kind at each, beside the record's table rates (task 431;
 // default 0,0.001,0.01,0.05): no physics again. --look-target N: the sensing
 // faults per 1,000 modules each look kind's target rate is found for
-// (default 1). See physics/fault_count.h, "The looks".
+// (default 1). See physics/fault_count.h, "The looks". --skip-look K (task
+// 499): the rivet look, the nut look or both not made, the tip's (socket's)
+// error the stack without it (physics/fault_blind.h, rows in
+// rover_cell/faults/blind.csv). --look-retry-repeat P (task 499, R3): a try
+// after a miss misses again with chance P whatever the rate (default 0: each
+// try on its own; ISARC 2025's rebar-tying robot gives 0.11-0.27, derived).
 // --modules: at least this many modules (default 150), bay after bay.
 // --zero: every spread 0 (the world as planned): it then says whether bay 0
 // of each type gives the committed physics record's set-downs and rail poses.
@@ -52,6 +58,7 @@
 
 #include "core/heavy_lock.h"
 #include "layout/layout_model.h"
+#include "physics/fault_blind.h"
 #include "physics/fault_count.h"
 
 namespace {
@@ -61,6 +68,7 @@ int Usage() {
                "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
                "[--fix ROW=V]... [--sensitivity-rows A,B] [--capture ID=V]... [--rail-hold level|follow] [--tab MM] "
                "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--look-miss R,R] [--look-target N] "
+               "[--skip-look rivet|nut|both] [--look-retry-repeat P] "
                "[--write] [--json] [--out PATH] "
                "[--no-pallet] [--pallet-only] [--pallet-hold HOLD] [--pallet-sweep 'HOLD;..@G,..']\n");
   return 2;
@@ -228,6 +236,18 @@ int main(int argc, char** argv) {
       if (end == nullptr || *end != '\0' || !(options.look_target_per_1000 > 0.0)) return Usage();
       command += " --look-target " + args[i];
       continue;
+    } else if (a == "--skip-look" && has) {
+      if (!cell::layout::ParseSkipLooks(args[++i], &options.skip_looks)) return Usage();
+      command += " --skip-look " + args[i];
+      continue;
+    } else if (a == "--look-retry-repeat" && has) {
+      char* end = nullptr;
+      options.look_retry_repeat = std::strtod(args[++i].c_str(), &end);
+      if (end == nullptr || *end != '\0' || !(options.look_retry_repeat >= 0.0 && options.look_retry_repeat <= 1.0)) {
+        return Usage();
+      }
+      command += " --look-retry-repeat " + args[i];
+      continue;
     } else if (a == "--sensitivity-rows" && has) {
       std::stringstream list(args[++i]);
       std::string id;
@@ -251,8 +271,9 @@ int main(int argc, char** argv) {
     return 1;
   }
   std::string error;
-  const std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
-  if (!tables) {
+  std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
+  // Task 499: a skipped look's stack is rows of blind.csv, as the count read them.
+  if (!tables || (!options.skip_looks.empty() && !AddBlindRows(options.tables_dir, &*tables, &error))) {
     std::fprintf(stderr, "count_faults: %s\n", error.c_str());
     return 1;
   }

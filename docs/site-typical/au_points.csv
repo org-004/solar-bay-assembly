@@ -1,0 +1,10 @@
+id,lat,lon,source
+AU-DARLSF1,-34.6492,146.0632,OpenStreetMap way 706999783 'Darlington Point Solar Farm' (centre)
+AU-NEVERSF1,-31.8224,147.7028,OpenStreetMap way 948343956 'Nevertire Solar Farm' (centre)
+AU-SUNRSF1,-34.8044,143.4901,OpenStreetMap way 710054263 'Sunraysia Solar Farm' (centre)
+AU-WELLSF1,-32.5155,148.9553,OpenStreetMap relation 12789236 'Wellington Solar Farm' (centre)
+AU-BLUEGSF1,-26.6834,150.5044,OpenStreetMap way 1049633704 'Blue Grass Solar Farm' (centre)
+AU-RUGBYR1,-22.1365,147.9288,OpenStreetMap relation 12352856 'Rugby Run Solar Farm' (centre)
+AU-BNGSF2,-32.4154,137.8406,OpenStreetMap way 635460074 'Bungala Solar Power Project' (One and Two; centre)
+AU-NUMURSF1,-36.1599,145.4770,OpenStreetMap relation 12771291 'Numurkah Solar Farm' (centre)
+AU-BOMENSF1,-35.0600,147.4200,the reference's grid point (site/reference_site.json S27; OpenStreetMap relation 12774603 centre -35.0475 147.4411)

@@ -151,6 +151,9 @@ struct Closest {
   // A pair in a working zone (layout/layout_parts.h, Margins): held to
   // work_clearance_m, and `distance` is its own.
   bool zone = false;
+  // A pair of a fastener at its work point and the part coming down onto it
+  // (fasten_at_seat, layout/layout_seat.h; task 476: counted on its own).
+  bool seat = false;
 };
 
 // The least distances of the cell at one instant: for every arm against the

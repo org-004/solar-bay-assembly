@@ -21,6 +21,10 @@ The gates of a chosen rover-cell version (task 409, rover_cell/README.md), each 
   mixed runs    docs/rover-cell-line-mixed/NAME_{999888,888999}.txt (run_mixed.sh): both of NAME, exit 0
   physics       rover_cell/physics/NAME{,_m8}.json of the current layout and plan, with arm steps and no clip
                 (rover_cell/physics_check/chosen_physics_test.py)
+  no canopy     NAME and NAME_m8 carry no "canopy" (task 493): the owner's rule of 2026-12-10, the cell is assumed
+                to work in shade set up on site, which is not part of the product; no canopy, mast or shade
+                structure on the platforms and no ceiling on the arms for one. Older versions with one (v60, v61)
+                still load, score and replay; they cannot be chosen again.
 A version of another direction: landed, and every gate of its scorecard passing. Standard library only.
 """
 import argparse
@@ -152,7 +156,24 @@ def gates(root, name):
         else:
             phys.extend("%s: %s" % (n, x) for x in check.faults(registry.load(rec), lay, plan))
     out.append(("physics", "; ".join(phys) or None))
+    out.append(("no canopy", canopy_gate(root, names)))
     return out
+
+
+SHADE_RULE = ("the owner's rule (2026-12-10): the cell is assumed to work in shade set up on site, which is not "
+              "part of the product; no canopy, mast or shade structure on the platforms and no ceiling on the arms")
+
+
+def canopy_gate(root, names):
+    """None when no layout of NAMES carries a "canopy"; else which do, with the owner's rule (task 493)."""
+    carry = []
+    for n in names:
+        p = os.path.join(root, "rover_cell", "layouts", n + ".json")
+        if os.path.isfile(p) and "canopy" in registry.load(p):
+            carry.append(n)
+    if not carry:
+        return None
+    return "%s carr%s a canopy: %s" % (" and ".join(carry), "ies" if len(carry) == 1 else "y", SHADE_RULE)
 
 
 def flip(root, name):
