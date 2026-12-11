@@ -3,7 +3,7 @@
 The cell is assumed to work in shade set up on site, which is not part of the product and is not drawn
 (the owner, 2026-12-10; the sentence the README's rover-cell section and `rover_cell/progress.md` are
 written from is `rover_cell/versions/directions.json`'s `assumed`). This line is line Q with SAXM cups
-(task 484, v61) without task 430's shade canopy: no masts, roof or skirts on the decks (1,550.2 kg a
+(task 484, v61) without task 430's shade canopy: no masts, roof or skirts on the decks (1,550.3 kg a
 platform), and no ceiling on the arms (the canopy's `ceiling_m` 3.45). Nothing else changes.
 
     python3 -I docs/rover-cell-shaded/make_line_shaded.py      # rover_cell/layouts/rover_cell_line_q_shaded.json
@@ -35,7 +35,7 @@ point, 3.3966 m, to the digit.
 
 So a site shade over the cell must leave the space from the deck to 4.75 m clear over at least
 8.64 x 9.10 m (x -4.28 .. 4.36, y -5.36 .. 3.74), with C16's 50 mm added on every side: under the
-canopy (v61) the arms reached 3.3966 m over 8.815 x 9.279 m. The rover, the tube and the bay are not
+canopy (v61, bay of 9) the arms reached 3.3966 m over 8.815 x 9.279 m. The rover, the tube and the bay are not
 arms and are not in these figures; they stay lower than the arms' held modules.
 
 ## Figures (committed plans, cards, physics and counts; seed 1 unless said)
