@@ -17,8 +17,8 @@ kept as the variant). It rests on:
 |---|---|---|---|
 | `rail_roll` faults, class 1 holes (153 modules) | **0** | 19 (124.2 / 1,000) | 0 |
 | `rail_roll` faults, class 2 holes | **0** | 0 | 0 |
-| tab across, least room, class 1 / class 2 | **0.256** / 0.861 mm of 1.928 | 0.060 / C2_T12_ACROSS of 0.928 | > 0 |
-| rails' relative roll, largest, class 1 / class 2 | **0.066°** / 0.019° | 1.152° / C2_T12_REL° | 0.5° (427) |
+| tab across, least room, class 1 / class 2 | **0.256** / 0.861 mm of 1.928 | 0.060 / 0.058 of 0.928 | > 0 |
+| rails' relative roll, largest, class 1 / class 2 | **0.066°** / 0.019° | 1.152° / 0.182° | 0.5° (427) |
 | strap's slip margin, assembly (all loads at once) | 2.3 floor / 3.2 design | same | 1.5 |
 | strap's slip margin, service at the site's design wind | **0.33 floor / 0.46 design** | same | 1.5 |
 | the tab's stop if the strap slips | 202 N m at 1.78° (centred) | 202 N m at 0.86° | — |
@@ -135,13 +135,17 @@ e0af2a88 with the rail station level and `rail_hold_keep` 0.34; class 1 is
 |---|---|---|---|---|---|---|---|---|
 | class 1 (±2) | **10 mm** | 21 | 137.3 | **0** | 0 | 15 look_retried, 4 tack_corner_lift, 2 tack_hole_moved | 1.673 of 1.928 (0.256) | 0.066° |
 | class 1 (±2) | 12 mm | 40 | 261.4 | **19** (124.2 / 1,000) | 0 | the same 21 | 0.868 of 0.928 (0.060) | 1.152° |
-| class 2 (±1) | **10 mm** | C2_T10_F | C2_T10_P | **C2_T10_RR** | C2_T10_OH | C2_T10_OTHER | C2_T10_TAB | 0.019° |
-| class 2 (±1) | 12 mm | C2_T12_F | C2_T12_P | **C2_T12_RR** | C2_T12_OH | C2_T12_OTHER | C2_T12_TAB | C2_T12_REL° |
+| class 2 (±1) | **10 mm** | 21 | 137.3 | **0** | 0 | the same 21 | 1.067 of 1.928 (0.861) | 0.019° |
+| class 2 (±1) | 12 mm | 21 | 137.3 | **0** | 0 | the same 21 | 0.870 of 0.928 (0.058) | 0.182° |
 
 The faults that are not of a hole kind are the same at every width: 15 look retries at the table's
 1 % miss a try (431: read the headline at `--look-miss 0`) and 6 in the tacked stage (454). The
-tab changes only the hole kinds. The committed record (`rover_cell/faults/rover_cell_line_q_dock.json`)
-is the class 2 count at the 10 mm default, written with `--write` on this tree.
+tab changes only the hole kinds. The line's committed record before this task was 15 (98.0 a
+1,000): it was counted before 454 put the tacked stage into the count; the 6 tacked-stage faults
+are 454's, not the tab's (the 12 mm tab counts the same 21 at class 2). The committed record (`rover_cell/faults/rover_cell_line_q_dock.json`)
+is the class 2 count at the 10 mm default, written with `--write` on this tree. The four counts'
+text is in `counts/` (`c1_t10.txt` = class 1, 10 mm, and so on; the 10 mm counts were run with
+`--tab 10` before the default changed; class 1 again at the new default printed the same text).
 
 Gates: no layout, plan or mass changed (the tab is 0.2 g lighter a rail, not in the mass model):
 CHOSEN_GATES.
