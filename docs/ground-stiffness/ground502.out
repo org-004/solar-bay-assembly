@@ -1,0 +1,70 @@
+wheel W=7034 N  footprint A=319.7 cm2  a=100.9 mm  b=192 x l=167 mm  p=220 kPa  bay a wheel dW=1006 N
+
+1. scene (ours): k = 2(3 CI)a/(1-nu^2): CI 0.5 MPa -> 345 kN/m, CI 1.0 MPa -> 691 kN/m, CI 1.5 MPa -> 1036 kN/m, CI 3.0 MPa -> 2072 kN/m
+   footprint shape: Gazetas rectangle 192x167 mm / rigid circle a=101 mm = 1.006 (vertical)
+
+2. elastic: k = 2Ea/(1-nu^2), E by AASHTO class (nu mid of the table's range)
+   clay soft sensitive      E   2.4- 14.3 MPa  k    605-  3628 kN/m
+   clay medium stiff-stiff  E  14.3- 47.8 MPa  k   3628- 12106 kN/m
+   clay very stiff          E  47.8- 95.8 MPa  k  12106- 24229 kN/m
+   silt                     E   1.9- 19.2 MPa  k    432-  4324 kN/m
+   fine sand loose          E   7.7- 11.5 MPa  k   1647-  2478 kN/m
+   fine sand medium dense   E  11.5- 19.2 MPa  k   2478-  4125 kN/m
+   sand loose               E   9.6- 28.8 MPa  k   2098-  6294 kN/m
+   sand medium dense        E  28.8- 47.8 MPa  k   6510- 10834 kN/m
+   gravel loose             E  28.8- 76.6 MPa  k   6294- 16770 kN/m
+
+3. CPT: alpha_E = E/(qt-sv0) at Ic: 1.31 -> 3.8, 1.5 -> 4.8, 2.05 -> 9.6, 2.6 -> 19.3, 2.95 -> 30.1
+   Schmertmann et al. (1978) sands, axisymmetric: E = 2.5 qc; the scene's E = 3 CI
+
+4. Bekker first loading at p=220 kPa, b=0.192 m: z = (p/(kc/b+kphi))^(1/n), k_tan = nW/z (workable: z <= 50 mm, ours)
+   Wong     dry sand (LLL)                      0%  n 1.10  z     171.1 mm  k_tan      45 kN/m  (b=l:    45)  beyond
+   Wong     sandy loam (LLL)                   15%  n 0.70  z      61.9 mm  k_tan      80 kN/m  (b=l:    80)  beyond
+   Wong     sandy loam (LLL)                   22%  n 0.20  z    >10 m  mm  k_tan       0 kN/m  (b=l:     0)  step (n<0.3)
+   Wong     sandy loam (Michigan)              11%  n 0.90  z      12.4 mm  k_tan     509 kN/m  (b=l:   511)  workable
+   Wong       same, kphi 1127.97 (typo?)       11%  n 0.90  z     127.8 mm  k_tan      50 kN/m  (b=l:    51)  beyond
+   Wong     sandy loam (Michigan)              23%  n 0.40  z      32.3 mm  k_tan      87 kN/m  (b=l:    89)  workable
+   Wong     sandy loam (Hanamoto)              26%  n 0.30  z    3169.5 mm  k_tan       1 kN/m  (b=l:     1)  beyond
+   Wong     sandy loam (Hanamoto)              32%  n 0.50  z    >10 m  mm  k_tan       0 kN/m  (b=l:     0)  beyond
+   Wong     clayey soil (Thailand)             38%  n 0.50  z      83.6 mm  k_tan      42 kN/m  (b=l:    43)  beyond
+   Wong     clayey soil (Thailand)             55%  n 0.70  z      75.2 mm  k_tan      65 kN/m  (b=l:    66)  beyond
+   Wong     heavy clay (WES)                   25%  n 0.13  z       0.0 mm  k_tan 4319085 kN/m  (b=l: 4530777)  step (n<0.3)
+   Wong     heavy clay (WES)                   40%  n 0.11  z    >10 m  mm  k_tan       0 kN/m  (b=l:     0)  step (n<0.3)
+   Wong     lean clay (WES)                    22%  n 0.20  z       0.0 mm  k_tan   53066 kN/m  (b=l: 55013)  step (n<0.3)
+   Wong     lean clay (WES)                    32%  n 0.15  z    >10 m  mm  k_tan       0 kN/m  (b=l:     0)  step (n<0.3)
+   Wong     LETE sand                           -%  n 0.79  z      15.8 mm  k_tan     352 kN/m  (b=l:   358)  workable
+   Wong     Upland sandy loam                  51%  n 1.10  z     111.0 mm  k_tan      70 kN/m  (b=l:    71)  beyond
+   Wong     Rubicon sandy loam                 43%  n 0.66  z     144.7 mm  k_tan      32 kN/m  (b=l:    32)  beyond
+   Wong     North Gower clayey loam            46%  n 0.73  z      32.4 mm  k_tan     158 kN/m  (b=l:   161)  workable
+   Wong     Grenville loam                     24%  n 1.01  z      38.7 mm  k_tan     184 kN/m  (b=l:   184)  workable
+   Battiato clay (C)                     27.0 vol%  n 1.01  z      28.0 mm  k_tan     253 kN/m  (b=l:   311)  workable
+   Battiato clay loam (CL)               28.4 vol%  n 0.90  z       6.4 mm  k_tan     986 kN/m  (b=l:  1180)  workable
+   Battiato silty loam (SL)              40.2 vol%  n 0.77  z      55.7 mm  k_tan      97 kN/m  (b=l:   112)  beyond
+   Battiato loamy sand (LS)              15.2 vol%  n 0.81  z      18.9 mm  k_tan     302 kN/m  (b=l:   369)  workable
+   workable soils: 8; k_tan 87-986 kN/m, geometric mean 277
+
+5. unload-reload: x(2.0, 3.0, 6.0) on the first-loading tangent -> 174-1972, 261-2958, 523-5917 kN/m
+
+6. R3: unload-reload stiffness a wheel, log-uniform 174-5917 kN/m (geometric middle 1015); soils' centre 830 kN/m; ratio hi/lo 34
+   low  (at CI 0.5)                           k    174 kN/m  E_equiv  0.76 MPa  E/CI  1.5
+   high (at CI 3.0)                           k   5917 kN/m  E_equiv 25.70 MPa  E/CI  8.6
+   centre (at CI 1.22, the scene's geometric) k    830 kN/m  E_equiv  3.60 MPa  E/CI  2.9
+   scene 345-2072 kN/m (geo centre 846); sourced centre / scene centre = 0.98; first-loading centre / scene centre = 0.33
+   in series with the 215 kN/m tyre: k_g   174 -> wheel    96 kN/m
+   in series with the 215 kN/m tyre: k_g   830 -> wheel   171 kN/m
+   in series with the 215 kN/m tyre: k_g  5917 -> wheel   207 kN/m
+   scene in series: 132-195 kN/m
+   share of the sourced log-spread below the scene's 345 kN/m: 0.19; above 2,072: 0.30
+
+7. Gazetas, E  0.76 MPa: K_z    175  K_y(across)    137  K_x(along)    136 kN/m  K_x/K_z 0.78
+7. Gazetas, E  3.60 MPa: K_z    834  K_y(across)    655  K_x(along)    646 kN/m  K_x/K_z 0.78
+7. Gazetas, E 25.70 MPa: K_z   5945  K_y(across)   4669  K_x(along)   4609 kN/m  K_x/K_z 0.78
+   Janosi (Battiato Tab 5) clay (C)         tau_max    96 kPa  K 14 mm -> initial shear stiffness A tau_max/K   219 kN/m
+   Janosi (Battiato Tab 5) clay loam (CL)   tau_max   132 kPa  K 10 mm -> initial shear stiffness A tau_max/K   422 kN/m
+   Janosi (Battiato Tab 5) loamy sand (LS)  tau_max    54 kPa  K 12 mm -> initial shear stiffness A tau_max/K   144 kN/m
+8. k_g   174 kN/m Vs  12.5 m/s f 1.0 Hz: a0 0.042 beta_z 0.027
+8. k_g   174 kN/m Vs  12.5 m/s f 5.0 Hz: a0 0.210 beta_z 0.134
+8. k_g   830 kN/m Vs  27.2 m/s f 1.0 Hz: a0 0.019 beta_z 0.012
+8. k_g   830 kN/m Vs  27.2 m/s f 5.0 Hz: a0 0.096 beta_z 0.061
+8. k_g  5917 kN/m Vs  72.7 m/s f 1.0 Hz: a0 0.007 beta_z 0.005
+8. k_g  5917 kN/m Vs  72.7 m/s f 5.0 Hz: a0 0.036 beta_z 0.023
