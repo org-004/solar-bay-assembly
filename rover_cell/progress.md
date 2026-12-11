@@ -91,6 +91,7 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v62 | 2026-12-10 | Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack | 145.27 s per bay | 151.25 s | 10 | 39 | 13641.6 kg (whole cell) | planned |
 | v63 | 2026-12-10 | Line P with its tack rivets on the diagonal (candidate) | 135.71 s per bay | 146.06 s | 10 | 39 | 10291.9 kg (whole cell) | planned |
 | v64 | 2026-12-10 | Shaded line: line Q with SAXM cups without its shade canopy or the arms' ceiling (candidate) | 140.44 s per bay | 151.77 s | 10 | 39 | 10293.0 kg (whole cell) | planned |
+| v65 | 2026-12-11 | Shaded docked line with fastening at the seat, rails taken as they lie and waits above the place (candidate) | 126.32 s per bay | 129.32 s | 10 | 39 | 10541.0 kg (whole cell) | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -170,6 +171,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | robotics_in_transit_kg | 8808.0 kg | 9056.0 kg | +248.0 kg |
 | transit_load_a_kg | 7105.5 kg | 7229.5 kg | +124.0 kg |
 | transit_load_b_kg | 6288.1 kg | 6412.1 kg | +124.0 kg |
+
+**Candidates it was chosen over.**
+
+| Version | Cycle time | One bay | Arms | Part count | Mass in transit | Failures per bay | Cycle time is | Recording | Layout | Commit | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v62 (this version) | 145.27 s per bay | 151.25 s | 10 | 39 | 13641.6 kg (whole cell) | 0.166 | planned | [v62.gif](../docs/evolution/v62.gif) | [rover_cell_line_q_dock.json](../rover_cell/layouts/rover_cell_line_q_dock.json) | [d3433798](https://github.com/org-004/solar-bay-assembly/commit/d3433798) | chosen |
+| v65 | 126.32 s per bay | 129.32 s | 10 | 39 | 10541.0 kg (whole cell) | 0.166 | planned | [v65.gif](../docs/evolution/v65.gif) | [rover_cell_line_q_shaded_dock_seat_rails_hover.json](../rover_cell/layouts/rover_cell_line_q_shaded_dock_seat_rails_hover.json) | [d7f2f105](https://github.com/org-004/solar-bay-assembly/commit/d7f2f105) | candidate |
 
 **Files.** [layout](../rover_cell/layouts/rover_cell_line_q_dock.json), [plan](../rover_cell/plans/rover_cell_line_q_dock.json), [scorecard](../rover_cell/scores/rover_cell_line_q_dock.json)
 
