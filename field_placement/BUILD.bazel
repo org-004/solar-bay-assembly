@@ -289,7 +289,8 @@ filegroup(
 )
 
 # Task 501 (R5): a count split into shards (--shard A:B --cache FILE) and merged (--merge FILE ...)
-# writes the record one run writes, byte for byte: two bays of two sites at 0.1 ms.
+# writes the record one run writes, byte for byte: two bays of two sites at 0.1 ms. Task 513: the
+# shards judged again with --judge raw give the record of a raw run byte for byte.
 py3_test(
     name = "fault_count_shard_test",
     size = "medium",
@@ -300,6 +301,14 @@ py3_test(
     ],
     main = "fault_count_shard_test.py",
     tags = TAKES_2_CPUS,
+)
+
+# Task 513 (R3): two counts' rates and their difference with its 95 % interval, over sites.
+py3_test(
+    name = "count_rates_test",
+    size = "small",
+    srcs = ["count_rates.py"],
+    main = "count_rates_test.py",
 )
 
 # Task 200: records/mix_sweep.txt (placement_sweep --mix --sweep 100, read by
