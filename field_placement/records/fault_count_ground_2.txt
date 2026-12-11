@@ -1,0 +1,177 @@
+# fault_count: faults in placing a bay as a site leaves it (task 414; field_placement/fault_count.cc)
+# command: fault_count --bays 150 --case interior --type 9 --scale ground_ci=2
+# seed 1, 150 bays of each type, sites of 10 bays (a reference row), physics step 0.050 ms
+# table: field_placement/faults/spreads.csv, 34 rows, fnv1a64 of its values b3eba43779647dff
+# scene: placement_sweep's default since task 464 (neck first, heading toward the placed bay, the 8 at
+# hold_3/hold_7 from its plain end), the bought sensors; a site's tyres sensed by its first bay (not counted)
+
+spreads (id, distribution, centre, low..high or points, unit, per, basis; scale if not 1):
+spread case_drive           share      2        of the row       bays of 10  row   pub
+spread case_interior        share      6        of the row       bays of 10  row   pub
+spread case_row_end         share      2        of the row       bays of 10  row   pub
+spread stop_across          uniform    0        -100..100        mm          bay   ours
+spread stop_along           uniform    0        -100..100        mm          bay   ours
+spread stop_heading         uniform    0        -1..1            deg         bay   ours
+spread stop_pitch           uniform    0        -1.1..1.1        deg         bay   ours
+spread pile_along           uniform    0        -50..50          mm          pile  pub
+spread pile_across          uniform    0        -15..15          mm          pile  pub
+spread pile_top             uniform    0        -20..20          mm          pile  pub
+spread pile_plumb_along     uniform    0        -3..3            deg         pile  pub
+spread pile_plumb_across    uniform    0        -1.5..1.5        deg         pile  pub
+spread pile_twist           uniform    0        -5..5            deg         pile  pub
+spread drive_post_along     uniform    0        -50..50          mm          pile  pub
+spread drive_post_across    uniform    0        -15..15          mm          pile  pub
+spread drive_post_top       uniform    0        -10..10          mm          pile  pub
+spread placed_roll          uniform    0        -5..5            deg         bay   pub
+spread latch_hole_d         uniform    14.315   13.868..14.757   mm          bay   der
+spread latch_hole_around    uniform    0        -0.135..0.135    mm          bay   ours
+spread latch_hole_along     uniform    0        -0.5..0.5        mm          bay   ours
+spread latch_pin_around     uniform    0        -0.235..0.235    mm          bay   ours
+spread latch_pin_along      uniform    0        -0.6..0.6        mm          bay   ours
+spread grade                uniform    0        -15..15          %           bay   ours
+spread cross                uniform    0        0..5             %           bay   ours
+spread undulation           exceedance 0        points           deg         bay   pub
+spread pile_height          uniform    1.47     1.21..1.47       m           bay   ours
+spread tyre_k               uniform    215      195..235         kN/m        site  der
+spread ground_ci            uniform    0        0.5..3           MPa         site  ours scale 2
+spread sensor_neck          noise      0.05     sigma            mm          frame ours
+spread sensor_angle         noise      0.05     sigma            deg         frame ours
+spread sensor_saddle        noise      0.5      sigma            mm          frame ours
+spread sensor_pin           noise      0.05     sigma            mm          frame ours
+spread sensor_coarse        noise      0.17     sigma            mm          frame der
+spread sensor_coarse_angle  noise      0.05     sigma            deg         frame ours
+
+bays (site, bay of the row, type, case, ok or fault, placed s, net axial N, the tightest limit and % used,
+the gate failed, the fault kinds):
+bay 0 2 9 interior_north ok 13.3280 1090.9 Z_far 82.0 - -
+bay 0 3 9 interior_north ok 13.0085 792.0 travel 90.9 - -
+bay 0 4 9 interior_north ok 14.7485 991.2 Z_far 81.6 - -
+bay 0 5 9 interior_south ok 13.1280 1369.4 axial 91.3 - -
+bay 0 6 9 interior_south ok 13.8695 1004.1 Z_near 82.4 - -
+bay 0 7 9 interior_south ok 12.6065 1437.6 axial 95.8 - -
+bay 1 2 9 interior_north fault 14.5885 1582.2 axial 105.5 - force_limit:axial
+bay 1 3 9 interior_north ok 13.2550 875.2 Z_far 82.6 - -
+bay 1 4 9 interior_north ok 12.8170 898.3 Z_near 81.2 - -
+bay 1 5 9 interior_south ok 14.4710 1074.0 Z_far 82.1 - -
+bay 1 6 9 interior_south ok 14.7675 1149.8 travel 88.9 - -
+bay 1 7 9 interior_south fault 13.6980 1661.4 axial 110.8 - force_limit:axial
+bay 2 2 9 interior_north ok 13.8580 866.8 Z_near 85.5 - -
+bay 2 3 9 interior_north fault 13.5430 1758.4 axial 117.2 - force_limit:axial
+bay 2 4 9 interior_north ok 13.2645 1026.0 stroke_near 84.2 - -
+bay 2 5 9 interior_south ok 14.7555 1387.1 axial 92.5 - -
+bay 2 6 9 interior_south ok 14.2125 1089.4 travel 87.3 - -
+bay 2 7 9 interior_south ok 13.2150 859.1 Z_far 81.3 - -
+bay 3 2 9 interior_north fault 13.9940 1541.7 axial 102.8 - force_limit:axial
+bay 3 3 9 interior_north ok 13.6160 810.5 travel 93.5 - -
+bay 3 4 9 interior_north ok 13.3415 704.9 Z_near 81.1 - -
+bay 3 5 9 interior_south ok 14.8230 939.0 Z_near 84.8 - -
+bay 3 6 9 interior_south ok 15.8175 1245.0 axial 83.0 - -
+bay 3 7 9 interior_south ok 14.2445 1277.8 axial 85.2 - -
+bay 4 2 9 interior_north ok 15.9800 964.9 Z_far 81.1 - -
+bay 4 3 9 interior_north ok 15.7025 1030.2 stroke_near 81.4 - -
+bay 4 4 9 interior_north ok 13.6760 1135.9 Z_near 80.6 - -
+bay 4 5 9 interior_south ok 14.4340 1254.4 axial 83.6 - -
+bay 4 6 9 interior_south ok 13.8520 889.7 Z_near 80.0 - -
+bay 4 7 9 interior_south ok 14.0070 1123.9 Z_far 81.1 - -
+bay 5 2 9 interior_north ok 15.9020 1011.9 Z_near 79.3 - -
+bay 5 3 9 interior_north ok 16.1410 1125.0 travel 81.3 - -
+bay 5 4 9 interior_north ok 15.3285 1114.9 c16_placed 90.7 - -
+bay 5 5 9 interior_south ok 16.3940 1115.5 travel 88.9 - -
+bay 5 6 9 interior_south ok 16.1220 996.4 Z_far 81.8 - -
+bay 5 7 9 interior_south ok 13.8680 1174.7 c16_placed 86.2 - -
+bay 6 2 9 interior_north fault 14.5350 1726.6 axial 115.1 - force_limit:axial
+bay 6 3 9 interior_north ok 15.1505 1177.1 Z_far 83.8 - -
+bay 6 4 9 interior_north ok 13.0645 990.2 Z_far 81.5 - -
+bay 6 5 9 interior_south ok 14.4705 1029.0 Z_far 83.0 - -
+bay 6 6 9 interior_south ok 13.4275 822.6 travel 83.0 - -
+bay 6 7 9 interior_south ok 14.5305 1153.4 stroke_near 85.2 - -
+bay 7 2 9 interior_north ok 13.9155 977.3 Z_far 81.4 - -
+bay 7 3 9 interior_north ok 13.8340 1133.0 Z_far 81.5 - -
+bay 7 4 9 interior_north fault 13.7170 1546.6 axial 103.1 - force_limit:axial
+bay 7 5 9 interior_south ok 14.0340 1009.7 stroke_near 86.1 - -
+bay 7 6 9 interior_south ok 13.9660 1185.0 Z_far 81.3 - -
+bay 7 7 9 interior_south fault 12.5855 1645.9 axial 109.7 - force_limit:axial
+bay 8 2 9 interior_north fault 13.6870 1561.6 axial 104.1 - force_limit:axial
+bay 8 3 9 interior_north ok 14.0470 905.4 Z_near 80.8 - -
+bay 8 4 9 interior_north fault 14.7010 1722.6 axial 114.8 - force_limit:axial
+bay 8 5 9 interior_south ok 13.6610 1025.7 stroke_far 85.2 - -
+bay 8 6 9 interior_south ok 13.2875 969.8 Z_far 82.4 - -
+bay 8 7 9 interior_south ok 12.3400 838.6 Z_far 81.7 - -
+bay 9 2 9 interior_north ok 15.3990 1186.4 Z_far 82.0 - -
+bay 9 3 9 interior_north ok 14.2990 1115.6 Z_far 81.5 - -
+bay 9 4 9 interior_north ok 12.9255 876.9 Z_far 80.7 - -
+bay 9 5 9 interior_south ok 14.4065 1154.8 stroke_far 83.3 - -
+bay 9 6 9 interior_south ok 13.2435 953.8 Z_far 81.5 - -
+bay 9 7 9 interior_south fault 14.6170 1520.1 axial 101.3 - force_limit:axial
+bay 10 2 9 interior_north ok 13.4940 1307.6 axial 87.2 - -
+bay 10 3 9 interior_north ok 13.5925 1055.9 Z_far 81.5 - -
+bay 10 4 9 interior_north ok 12.9190 731.1 travel 86.8 - -
+bay 10 5 9 interior_south ok 15.1130 1121.4 stroke_near 80.2 - -
+bay 10 6 9 interior_south fault 13.3820 1397.8 axial 93.2 inserted not_inserted:inserted
+bay 10 7 9 interior_south ok 14.0335 1056.9 Z_far 81.8 - -
+bay 11 2 9 interior_north ok 14.3350 1052.1 Z_far 82.2 - -
+bay 11 3 9 interior_north ok 13.1165 1023.1 travel 84.3 - -
+bay 11 4 9 interior_north ok 14.3770 1069.9 Z_far 81.8 - -
+bay 11 5 9 interior_south fault 14.6115 1505.3 axial 100.4 - force_limit:axial
+bay 11 6 9 interior_south ok 14.4570 996.8 travel 90.0 - -
+bay 11 7 9 interior_south ok 14.0565 1376.1 axial 91.7 - -
+bay 12 2 9 interior_north fault 12.1145 1648.5 axial 109.9 - force_limit:axial
+bay 12 3 9 interior_north ok 14.4650 909.4 Z_far 82.3 - -
+bay 12 4 9 interior_north ok 13.8395 755.2 travel 88.4 - -
+bay 12 5 9 interior_south ok 13.7880 990.9 travel 92.2 - -
+bay 12 6 9 interior_south ok 13.8685 775.3 Z_far 82.1 - -
+bay 12 7 9 interior_south ok 13.7150 1112.8 Z_near 81.6 - -
+bay 13 2 9 interior_north ok 13.7025 1084.5 Z_far 81.7 - -
+bay 13 3 9 interior_north ok 14.5525 984.8 Z_far 81.7 - -
+bay 13 4 9 interior_north ok 13.3190 990.9 Z_far 81.3 - -
+bay 13 5 9 interior_south ok 12.0660 1345.4 axial 89.7 - -
+bay 13 6 9 interior_south fault 13.3485 1755.9 axial 117.1 - force_limit:axial
+bay 13 7 9 interior_south ok 12.6185 882.7 Z_far 83.1 - -
+bay 14 2 9 interior_north ok 13.9645 1038.5 Z_far 86.2 - -
+bay 14 3 9 interior_north ok 15.0830 1098.0 Z_far 81.4 - -
+bay 14 4 9 interior_north ok 13.5685 1039.0 Z_near 82.7 - -
+bay 14 5 9 interior_south ok 13.2975 1156.2 Z_far 81.7 - -
+bay 14 6 9 interior_south fault 13.5495 1573.8 axial 104.9 - force_limit:axial
+bay 14 7 9 interior_south ok 13.3230 672.5 Z_far 81.9 - -
+
+faults (site, bay, type, case | kind | phase | which gate or limit | recovered or a person):
+fault 1 2 9 interior_north | force limit | P6.1 | net axial joint force (N) 1582 of 1500 | recovered: the bay placed and fastened
+fault 1 7 9 interior_south | force limit | P6.1 | net axial joint force (N) 1661 of 1500 | recovered: the bay placed and fastened
+fault 2 3 9 interior_north | force limit | P6.1 | net axial joint force (N) 1758 of 1500 | recovered: the bay placed and fastened
+fault 3 2 9 interior_north | force limit | P6.1 | net axial joint force (N) 1542 of 1500 | recovered: the bay placed and fastened
+fault 6 2 9 interior_north | force limit | P6.1 | net axial joint force (N) 1727 of 1500 | recovered: the bay placed and fastened
+fault 7 4 9 interior_north | force limit | P6.1 | net axial joint force (N) 1547 of 1500 | recovered: the bay placed and fastened
+fault 7 7 9 interior_south | force limit | P6.1 | net axial joint force (N) 1646 of 1500 | recovered: the bay placed and fastened
+fault 8 2 9 interior_north | force limit | P6.1 | net axial joint force (N) 1562 of 1500 | recovered: the bay placed and fastened
+fault 8 4 9 interior_north | force limit | P7.1 | net axial joint force (N) 1723 of 1500 | recovered: the bay placed and fastened
+fault 9 7 9 interior_south | force limit | P6.1 | net axial joint force (N) 1520 of 1500 | recovered: the bay placed and fastened
+fault 10 6 9 interior_south | not inserted | P8 | inserted | needs a person
+fault 11 5 9 interior_south | force limit | P7.1 | net axial joint force (N) 1505 of 1500 | recovered: the bay placed and fastened
+fault 12 2 9 interior_north | force limit | P6.1 | net axial joint force (N) 1648 of 1500 | recovered: the bay placed and fastened
+fault 13 6 9 interior_south | force limit | P6.1 | net axial joint force (N) 1756 of 1500 | recovered: the bay placed and fastened
+fault 14 6 9 interior_south | force limit | P6.1 | net axial joint force (N) 1574 of 1500 | recovered: the bay placed and fastened
+
+totals (a fault: a bay not within every gate and limit; needs a person: a gate failed):
+bay 9: 15 of 90: 166.67 per 1,000; needs a person 1, recovered 14; mean 14.006 s a bay placed (89 placed)
+bay 8: no bays; needs a person 0, recovered 0; mean 0.000 s a bay placed (0 placed)
+mix: 15 of 90: 166.67 per 1,000; needs a person 1 (1.11 % of bays: the rover sets 98.89 %), recovered 14; mean 14.006 s a bay over the mix ((s9 + s8) / 2; gate < 15.0: pass)
+by case (bays of both types):
+  interior_north  8 of 45: 177.78 per 1,000; needs a person 0; mean 14.040 s
+  interior_south  7 of 45: 155.56 per 1,000; needs a person 1; mean 13.970 s
+measure faults type 9 bays 90 faulted 15 per_1000 166.6667 person 1 recovered 14 placed 89 placed_s 14.0057
+measure faults type 8 bays 0 faulted 0 per_1000 0.0000 person 0 recovered 0 placed 0 placed_s 0.0000
+measure faults mix bays 90 faulted 15 per_1000 166.6667 person 1 person_share 0.011111 recovered 14 placed_s 14.0057
+measure faults assumed rows_ours 17 rows 31 ours stop_across,stop_along,stop_heading,stop_pitch,latch_hole_around,latch_hole_along,latch_pin_around,latch_pin_along,grade,cross,pile_height,ground_ci,sensor_neck,sensor_angle,sensor_saddle,sensor_pin,sensor_coarse_angle
+measure faults zero 0 scaled 1
+left out: wind (437: Cn and gusts published, no install limit; the scene has none); mud, ruts and the ground giving under a wheel as it turns (415); damaged or out-of-round tubes (EN 10219-2's 2 % alone closes c = 1 mm, 415); sun and look misses (439: no sensor shown working at the joint by day; a miss is not a noise); the drive post's plumb and twist (its adapter's roll is a tenth of the placed roll, row_drive.h); piles' lean in the entry's C16 (their tops are placed, their shafts stand plumb); the joint's clearance (1.0 mm, the scene's; design 1.2 since turn 504); the rover leaving (its drive-off is not simulated); the site's first bay (its tyres not yet sensed); grip slip (the grips are rigid in the scene)
+
+causes ranked (bays with the fault: of 9, of 8, recovered, a person; the spreads its bays drew farthest
+out against all bays: the mean quantile of the draw's size, 0 at the centre, 1 at the bound, and the sign):
+cause force limit (axial)                  14 (9: 14, 8: 0; recovered 14, a person 0); drew out: pile_plumb_across.prev 0.66 (all 0.55, sign +0.29) drive_post_top.prev 0.62 (all 0.51, sign +0.14) pile_plumb_across.b 0.60 (all 0.50, sign +0.00); cases: interior_north 8 interior_south 6; phases: P6.1 12 P7.1 2
+cause not inserted (inserted)               1 (9: 1, 8: 0; recovered 0, a person 1); drew out: drive_post_top.a 1.00 (all 0.50, sign -1.00) pile_across.a 0.95 (all 0.53, sign +1.00) pile_twist.a 0.89 (all 0.53, sign +1.00); cases: interior_south 1; phases: P8 1
+
+tightest margins among the bays within every gate and limit (% used, peak / limit, the bay; the drive's
+force left out: it is driven at its 2,500 N limit by design, 100 % in every bay):
+margin 95.8 % net axial joint force (N) 1438 / 1500: site 0 bay 7 type 9 interior_south
+margin 93.5 % drive travel (m) 0.3739 / 0.4: site 3 bay 3 type 9 interior_north
+margin 92.5 % net axial joint force (N) 1387 / 1500: site 2 bay 5 type 9 interior_south

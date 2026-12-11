@@ -418,7 +418,16 @@ std::string BandRecord(const RecordInput& in, const std::string& base) {
   r += "\nbays (key; the count's line; this step's verdict, placed s, net axial N, tightest limit, gate, kinds):\n";
   int base_faults = 0, here_faults = 0, n = 0;
   std::map<std::string, int> differ;
+  std::map<int, std::array<int, 2>> by_type;                 // type -> faults at the count's step, at this one
+  std::map<std::string, std::array<int, 4>> by_kind;  // kind:limit -> at 0.05, at this step, to ok, to fault
   std::string diff_lines;
+  auto split = [](const std::string& kinds) {
+    std::vector<std::string> out;
+    std::istringstream w(kinds);
+    for (std::string k; std::getline(w, k, ',');)
+      if (k != "-" && !k.empty()) out.push_back(k);
+    return out;
+  };
   for (const Outcome& o : in.outcomes) {
     const std::vector<LimitRow>& rows = o.type == 8 ? in.lim8 : in.lim9;
     const bool within = Within(o, rows);
@@ -430,6 +439,16 @@ std::string BandRecord(const RecordInput& in, const std::string& base) {
     here_faults += within ? 0 : 1;
     std::string kinds = KindList(o, rows);
     if (kinds == "-") kinds.clear();
+    const std::string base_kinds = it->second.substr(it->second.rfind(' ') + 1);
+    by_type[o.type][0] += was ? 0 : 1;
+    by_type[o.type][1] += within ? 0 : 1;
+    std::set<std::string> kb, kh;
+    for (const std::string& k : split(base_kinds)) kb.insert(k);
+    for (const std::string& k : split(kinds)) kh.insert(k);
+    for (const std::string& k : kb) by_kind[k][0] += 1;
+    for (const std::string& k : kh) by_kind[k][1] += 1;
+    for (const std::string& k : kb) by_kind[k][2] += kh.count(k) ? 0 : 1;
+    for (const std::string& k : kh) by_kind[k][3] += kb.count(k) ? 0 : 1;
     int tight = 0;  // the drive's force left out (driven at its limit by design)
     for (int k = 1; k < kLimitCount; ++k)
       if (rows[k].id != "drive" && o.value[k] / rows[k].limit > o.value[tight] / rows[tight].limit) tight = k;
@@ -448,6 +467,29 @@ std::string BandRecord(const RecordInput& in, const std::string& base) {
   r += F("\nband: %d bays re-counted; faults among them %d at 0.050 ms, %d at %.3f ms; %zu kinds of change\n", n,
          base_faults, here_faults, in.dt_ms, differ.size());
   for (const auto& [what, k] : differ) r += F("band change %s: %d\n", what.c_str(), k);
+  r += F("\nby kind among these bays (at 0.050 ms, at %.3f ms; gone, new):\n", in.dt_ms);
+  for (const auto& [kind, k] : by_kind)
+    r += F("band kind %-40s %4d %4d  gone %d new %d\n", kind.c_str(), k[0], k[1], k[2], k[3]);
+  // The count's figure at both steps: the bays outside the band keep their verdicts.
+  r += "\nthe count's figure at both steps (the band's bays re-counted, the rest as counted):\n";
+  int all_bays = 0, all_base = 0, all_here = 0;
+  for (int t : {9, 8}) {
+    const size_t at = base.find(F("measure faults type %d bays ", t));
+    if (at == std::string::npos) continue;
+    int bays = 0, faulted = 0;
+    std::sscanf(base.c_str() + at, "measure faults type %*d bays %d faulted %d", &bays, &faulted);
+    const int here = faulted - by_type[t][0] + by_type[t][1];
+    all_bays += bays;
+    all_base += faulted;
+    all_here += here;
+    r += F("bay %d: %d of %d at 0.050 ms (%.2f per 1,000), %d at %.3f ms (%.2f per 1,000)\n", t, faulted, bays,
+           bays ? 1000.0 * faulted / bays : 0, here, in.dt_ms, bays ? 1000.0 * here / bays : 0);
+    r += F("measure band type %d bays %d faults_base %d faults_step %d\n", t, bays, faulted, here);
+  }
+  r += F("mix: %d of %d at 0.050 ms (%.2f per 1,000), %d at %.3f ms (%.2f per 1,000)\n", all_base, all_bays,
+         all_bays ? 1000.0 * all_base / all_bays : 0, all_here, in.dt_ms, all_bays ? 1000.0 * all_here / all_bays : 0);
+  r += F("measure band mix bays %d faults_base %d faults_step %d per_1000_base %.4f per_1000_step %.4f\n", all_bays,
+         all_base, all_here, all_bays ? 1000.0 * all_base / all_bays : 0, all_bays ? 1000.0 * all_here / all_bays : 0);
   r += F("measure band bays %d faults_base %d faults_step %d dt_ms %.4f\n", n, base_faults, here_faults, in.dt_ms);
   return r;
 }
