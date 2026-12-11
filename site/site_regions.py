@@ -43,14 +43,21 @@ MIDWEST = ("US-407235", "US-407314", "US-407207", "US-406727", "US-405831", "US-
 POWELLS = "US-404814"       # humid Virginia, 492's chain (73.4 %): no correction carried to it (504)
 
 CHECKED = {
-    "dry": "Not checked on the ground: 492's chain as it is (SSURGO topsoil, ERA5-Land moisture); no station or log "
-           "was compared, and 504's correction is not carried here (it is wrong at sands and clays).",
+    "dry": "In-situ moisture at 3 of 13 farms (511, python3 -I docs/site-typical/insitu_511.py): at Robins AFB and SR "
+           "Toombs (GA), AEMN stations 11 and 17 km away on the same sandy soils put 0.3 and 0.8 % of days of a year "
+           "over the limit where the chain puts 0.6 and 6.1 % (a 30 cm sensor, daily: the only open record there); "
+           "the thresholds matching the stations lie within the chain's +-0.026 band, so the shares stand. Waco's (TX) "
+           "is unchecked: SCAN Riesel (26 km) is on a silty clay, where the chain overstates (84 % of hours against "
+           "55 %) because that clay's limit lies at its wilting point, as ANSON's does.",
     "midwest": "Corrected chain (504): in-situ moisture stations at 2 of the 6 farms (Darien WI, Arche OH) and dated "
                "boring logs near Arche (8 of 13 agree); the other 4 corrected by the same rule, unchecked.",
-    "us": "Its two parts' checks: the Midwest/Northeast at 2 farms of 6, the dry regions at none.",
+    "us": "Its two parts' checks: the Midwest/Northeast at 2 farms of 6, the dry regions at 3 of 13 (one of them, "
+          "Waco, on another soil).",
     "au": "Only with a caveat: soil classes from a texture rule (SLGA), checked by dated logs at 1 farm of 8 "
-          "(Wellington, where the logged clay leaves its share at 0 %).",
-    "all": "As its regions: checked on the ground at 3 farms of 27.",
+          "(Wellington, where the logged clay leaves its share at 0 %); at Darlington Point, OzNet stations 4 and 9 km "
+          "away (0-5 cm, 2015-23, same sandy clay loam) put 20 and 1 % of hours over its limit where the chain puts "
+          "57 and 45 % (511): its share (51 %) is overstated, so the P25 here is low; not corrected.",
+    "all": "As its regions: compared with the ground at 7 farms of 27.",
     "bomen": "Checked by 9 dated strength logs within 44 km (477).",
 }
 
