@@ -20,10 +20,13 @@ the 8 at hold_3/hold_7 from its plain end), and one count of faults by kind.
   (kind, phase, which gate or limit, recovered or a person), the totals (`measure faults ...`, which
   `kpi/field_placement.py` reads), the causes ranked and the tightest margins. Same seed, same bytes: the record
   does not depend on `--threads` or on `--cache` (a rerun with the cache of a broken run writes the same record).
+- `field_placement/count_rates.py`: the rule two counts are compared by (task 513, "Comparing two counts").
+- `--judge frame|raw|cfc60`: what the net axial joint force is judged on (task 513: `frame`, the default; "What
+  each limit protects"); `--merge CACHE --judge J` judges a count's cache again without placing.
 - `field_placement/records/fault_count_band.txt`: R3b, the joint's draws re-counted at 0.025 ms
   (`fault_count --band field_placement/records/fault_count.txt --dt 0.025`).
 - `field_placement/records/fault_count_zero.txt` and `fault_count_dip.txt`: the two checks below.
-- `field_placement/records/fault_count_ground_0.5.txt`, `fault_count_ground_2.txt`: the sensitivity of R3.
+- `field_placement/records/fault_count_ground_0.5.txt`, `fault_count_ground_2.txt`: the sensitivity of R3 (414's, raw peaks).
 - `docs/field-placement-fault-count/tables.py` prints the tables below from the records.
 
 ## What a site is
@@ -131,42 +134,51 @@ that interval excludes zero.
 
 ## Figures
 
-**105.5 faults per 1,000 bays over the mix** (211 of 2,000): the 9 **192.0** (192 of 1,000), the 8 **19.0**
-(19 of 1,000). 121 bays (6.05 %) need a person, so **the rover sets 93.95 %** of bays; 90 are recovered (placed
-and fastened, a limit passed). Mean **13.008 s** a bay over the mix on the same draws (9 13.425 s, 8 12.592 s;
-gate < 15.0 s: pass). The rover's mass without its bay is the envelope's 2,457.5 kg (gate 2,600 kg: pass).
+**Since task 513: 62.5 faults per 1,000 bays over the mix** (125 of 2,000; 95 % 47.9-77.1 over sites): the 9
+**109.0** (95 % 85.2-132.8), the 8 **16.0** (7.3-24.7). The same 2,000 bays as 414 (seed 1), the scene unchanged:
+judged on raw peaks (`--judge raw`) the same placements give **102.0**, 414's verdicts on every bay but the 7 that
+faulted on the drive's rounding alone (105.5 - 3.5). The net axial force judged as the masts' frame carries it
+takes 79 bays of the 9 off (102.0 -> 62.5, paired by site -39.5, 95 % -48.9..-30.1); none on the 8. 121 bays
+(6.05 %) need a person, as before: **the rover sets 93.95 %**; 4 are recovered (90 before: all but 4 recovered
+faults were the axial force's or the drive's). Mean **13.008 s** a bay over the mix (gate < 15.0 s: pass); the
+rover's mass without its bay is the envelope's 2,457.5 kg (gate 2,600 kg: pass).
+
+The judged rate does not hang on the window: the net axial force's mean over 5, 10, 20 or 22.9 ms, a 30 Hz
+low-pass or CFC 60 all give 62.5 on these bays (from the cache's signals); the mean over 1 ms gives 92.5, the raw
+peak 102.0. The largest raw peak is 9,561 N (site 23 bay 0, the 9), 8 % of the 113 kN the carried tube takes in
+buckling; the largest frame mean is 3,241 N. Of the 15 bays past 1,500 N on the frame, every one also fails a
+gate (a person is needed for each); 9 are in P7.2, the joint's friction under the bay's moment as it is set down.
 
 | bays | counted | faults | per 1,000 | need a person | recovered | mean s a bay placed |
 |---|---|---|---|---|---|---|
-| 9 modules | 1000 | 192 | 192.0 | 105 | 87 | 13.425 |
-| 8 modules | 1000 | 19 | 19.0 | 16 | 3 | 12.592 |
-| **mix** | 2000 | 211 | **105.5** | 121 (6.05 %) | 90 | 13.008 |
+| 9 modules | 1000 | 109 | 109.0 | 105 | 4 | 13.425 |
+| 8 modules | 1000 | 16 | 16.0 | 16 | 0 | 12.592 |
+| **mix** | 2000 | 125 | **62.5** | 121 (6.05 %) | 4 | 13.008 |
 
 | case (both types) | bays | faults, per 1,000 | need a person | mean s |
 |---|---|---|---|---|
-| drive_north | 200 | 51, 255.00 | 45 | 13.255 |
-| drive_south | 200 | 59, 295.00 | 52 | 12.801 |
-| interior_north | 600 | 37, 61.67 | 12 | 12.945 |
-| interior_south | 600 | 37, 61.67 | 8 | 12.998 |
-| row_end_north | 200 | 15, 75.00 | 3 | 13.008 |
-| row_end_south | 200 | 12, 60.00 | 1 | 13.004 |
+| drive_north | 200 | 45, 225.00 | 45 | 13.255 |
+| drive_south | 200 | 53, 265.00 | 52 | 12.801 |
+| interior_north | 600 | 12, 20.00 | 12 | 12.945 |
+| interior_south | 600 | 11, 18.33 | 8 | 12.998 |
+| row_end_north | 200 | 3, 15.00 | 3 | 13.008 |
+| row_end_south | 200 | 1, 5.00 | 1 | 13.004 |
 
 | rank | cause (kind, which gate or limit) | bays (9 / 8) | recovered / a person | phases | cases |
 |---|---|---|---|---|---|
-| 1 | force limit (axial) | 108 (108 / 0) | 81 / 27 | P6.1 84 P7.0 1 P7.1 14 P7.2 9 | drive_north 9 drive_south 8 interior_north 32 interior_south 32 row_end_north 15 row_end_south 12 |
-| 2 | not inserted (inserted) | 93 (83 / 10) | 0 / 93 | P8 93 | drive_north 33 drive_south 41 interior_north 9 interior_south 6 row_end_north 3 row_end_south 1 |
-| 3 | force limit (drive) | 40 (37 / 3) | 8 / 32 | P6.1 40 | drive_north 17 drive_south 22 interior_north 1 |
-| 4 | not fastened (latch: not engaged) | 19 (14 / 5) | 0 / 19 | P8 19 | drive_north 5 drive_south 9 interior_north 3 interior_south 2 |
-| 5 | not inserted (insert: jammed on the neck) | 9 (8 / 1) | 0 / 9 | P6 9 | drive_north 7 drive_south 2 |
-| 6 | clearance (c16_placed) | 3 (3 / 0) | 3 / 0 | entry 3 | interior_south 3 |
-| 7 | force limit (Z_far) | 2 (1 / 1) | 1 / 1 | P2.0 1 P7.1 1 | drive_south 2 |
-| 8 | force limit (Z_near) | 2 (2 / 0) | 0 / 2 | P5.1 1 P6.1 1 | drive_north 2 |
+| 1 | not inserted (inserted) | 93 (83 / 10) | 0 / 93 | P8 93 | drive_north 33 drive_south 41 interior_north 9 interior_south 6 row_end_north 3 row_end_south 1 |
+| 2 | not fastened (latch: not engaged) | 19 (14 / 5) | 0 / 19 | P8 19 | drive_north 5 drive_south 9 interior_north 3 interior_south 2 |
+| 3 | force limit (axial) | 15 (15 / 0) | 0 / 15 | P6.1 4 P7.1 2 P7.2 9 | drive_north 2 drive_south 1 interior_north 5 interior_south 4 row_end_north 2 row_end_south 1 |
+| 4 | not inserted (insert: jammed on the neck) | 9 (8 / 1) | 0 / 9 | P6 9 | drive_north 7 drive_south 2 |
+| 5 | clearance (c16_placed) | 3 (3 / 0) | 3 / 0 | entry 3 | interior_south 3 |
+| 6 | force limit (Z_far) | 2 (1 / 1) | 1 / 1 | P2.0 1 P7.1 1 | drive_south 2 |
+| 7 | force limit (Z_near) | 2 (2 / 0) | 0 / 2 | P5.1 1 P6.1 1 | drive_north 2 |
 
 Tightest margins among the bays within every limit (the drive's force left out):
 
 - 100.0 % C16 entry to placed bay or drive, 50 mm / least (%) 100 / 100: site 77 bay 7 type 8 interior_south
 - 99.9 % C16 entry to placed bay or drive, 50 mm / least (%) 99.9 / 100: site 80 bay 7 type 8 interior_south
-- 99.6 % net axial joint force (N) 1493 / 1500: site 45 bay 4 type 9 interior_north
+- 99.4 % C16 entry to placed bay or drive, 50 mm / least (%) 99.44 / 100: site 63 bay 2 type 9 interior_north
 
 R3b: 232 bays re-counted; faults among them 184 at 0.050 ms, 138 at 0.025 ms; 10 kinds of change
 
@@ -181,15 +193,11 @@ R3b: 232 bays re-counted; faults among them 184 at 0.050 ms, 138 at 0.025 ms; 10
 - ok -> fault (not_inserted:inserted): 2
 - ok -> fault (not_inserted:inserted,force_limit:drive): 1
 
-**Causes, ranked.** (1) The 9's net axial joint force past 1,500 N, mostly in P6.1 (84 of 108: the slide's
-start, the end meeting the neck), most of them recovered; its bays drew the ground farthest out (soft ground: mean
-quantile 0.61 against 0.48, every one on the soft side), then the tyre on its ground. (2) Not inserted at P8 (the
-face more than 0.43 mm from the shoulder at fastening), four in five onto the drive (74 of 93): the 9 onto the drive fails
-so even at zero spread (the post gives along the row, 464); no spread stands out. (3) The drive's force past
-2,500 N in P6.1, onto the drive. (4) The latch not engaged at P8, its bays drawing the holes' places and
-diameter out. The 8 is 10 times better than the 9 (19 against 192).
+**Before task 513** (414, `8b08602d`: raw peaks, the drive's rounding a fault): **105.5** (211 of 2,000; the 9
+192.0, the 8 19.0); 90 recovered. Its causes: the net axial force 108 (81 recovered; 84 in P6.1), not inserted
+93, the drive's force 40, the latch 19, jammed 9, C16 3, Z 4.
 
-**Sensitivity of the axial fault to the ground** (the spread its bays drew farthest out): the 9 on the interior
+**Sensitivity of the axial fault to the ground** (414, raw peaks) (the spread its bays drew farthest out): the 9 on the interior
 bays of the first 15 sites (90 bays, the same draws), the ground's compliance scaled:
 
 | ground's compliance | faults of 90 | axial | needs a person | mean s |
@@ -203,7 +211,7 @@ Halving the ground's give takes the 9's axial faults from 14 to 2 of 90; doublin
 so verdicts move draw by draw (461's scatter at the joint). Only this sensitivity was run: the other kinds' were
 dropped for the caps (the machine gave about 2 cores, below).
 
-**R3b, the step's band** (`records/fault_count_band.txt`): the 232 bays at the joint's contacts re-counted at
+**R3b, the step's band** (414, raw peaks; `records/fault_count_band.txt`, kept as 414 wrote it): the 232 bays at the joint's contacts re-counted at
 0.025 ms: **105.5 per 1,000 at 0.05 ms, 82.5 at 0.025 ms** (211 and 165 of 2,000; the 9 192 -> 148, the 8
 19 -> 17). 58 of the 232 verdicts differ: 52 faults become placements, 6 placements faults. By kind among those
 bays (0.05 -> 0.025 ms): axial 108 -> 73 (40 gone, 5 new), not inserted at P8 93 -> 79 (22 gone, 8 new), the
@@ -215,7 +223,7 @@ faults, the square root of 211). The Z cradles, C16, the latch and the seconds a
 **Task 501** (`docs/field-placement-joint-step/README.md`) re-counted these 232 bays with the step refined from P6 on
 (0.05 / 0.025 / 0.0125 ms, 0.00625 on 45). It also judged the forces through SAE J211's CFC 60. No step and no
 judging makes the joint's verdicts converge bay by bay. A 0.01 % change in one sensor's noise flips as many of them
-as a halving does, so the default stays 0.05 ms with raw peaks. The count also gained `--shard A:B` and `--merge`
+as a halving does, so the default stays 0.05 ms with raw peaks. Task 513 keeps 0.05 ms and judges the net axial force on the masts' frame (above). The count also gained `--shard A:B` and `--merge`
 (R5).
 
 ## Checks (AC3)
