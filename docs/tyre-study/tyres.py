@@ -82,7 +82,7 @@ def load_at(t, p):
 def pressure_for(t, need_kg):
     """The lowest pressure the table lists whose load carries need_kg; None if none does."""
     for p, v in sorted(loads_kg(t).items()):
-        if v >= need_kg:
+        if v >= need_kg and p >= t.get("p_min", 0.0):
             return p
     return None
 
@@ -506,6 +506,8 @@ def parse_sweep(path):
         if b in out and i < len(ent):
             out[b]["entry_median_s"] = float(ent[i][0])
     out["over"] = [f"{a} of {b}: {c.strip()}" for a, b, c in over]
+    site = re.search(r"site index ([\d.]+) \(place [\d.]+, ([^),]*)", txt)
+    out["table"] = f"{site.group(1)} ({site.group(2).replace('sensed: the model at ', '')})" if site else ""
     out["axial_max_N"] = ax
     return out
 
@@ -520,6 +522,10 @@ def parse_draw(path):
 
 
 R5_IDS = ("aw305_260_16", "aw305_340_16")
+R5_MORE = [("aw305_260_16", "aw305_260_16_k140", ", the scene's tyre at 140 kN/m"),
+           ("aw305_260_16_p16", "aw305_260_16_p16_k170", ", 1.6 bar, the scene's tyre at 170 kN/m"),
+           ("aw305_340_16", "aw305_340_16_k307", ", the scene's tyre at 307 kN/m"),
+           ("aw305_260_16", "aw305_260_16_kept", ", R8: body at today's height")]
 R6_RUNS = (("main", "main's envelope"), ("trial", "the trial's envelope"), ("cradles_only", "main + the trial's cradles' range"),
            ("body_only", "main + the trial's body box (length, width, height, clearance)"), ("length_only", "main + length 5.453 m"),
            ("width_only", "main + width 1.40 m"), ("height_only", "main + height and clearance +62.5 mm"),
@@ -611,24 +617,24 @@ def tables():
     tr = jload("transport.json")
     rows = []
     lane = tr.get("_lane", {})
-    for i in (TODAY,) + R5_IDS:
+    for i, f_, lab in [(TODAY, None, " (main's record)")] + [(i, i, "") for i in R5_IDS] + R5_MORE:
         t = [x for x in TYRES if x["id"] == i][0]
-        sw_ = rec if i == TODAY else parse_sweep(os.path.join(HERE, "sweeps", f"r5_{i}.txt"))
+        sw_ = rec if i == TODAY else parse_sweep(os.path.join(HERE, "sweeps", f"r5_{f_}.txt"))
         sz, x = size_of(t), tr.get(i, {})
         if not sw_ or "9" not in sw_:
-            rows.append((t["name"] + (" (main's record)" if i == TODAY else ""), "not run", "", "", "", "", ""))
+            rows.append((t["name"] + lab, "not run", "", "", "", "", ""))
             continue
         tt = x.get("tight", {})
-        rows.append((t["name"] + (" (main's record)" if i == TODAY else ""),
+        rows.append((t["name"] + lab,
                      f"{sw_['9']['within']} / {sw_['8']['within']} of {sw_['9']['draws']}",
                      f"{sw_['9']['median_s']:.3f} / {sw_['8']['median_s']:.3f} (p95 {sw_['9']['p95_s']:.3f} / {sw_['8']['p95_s']:.3f})",
                      f"{sw_['9'].get('entry_median_s', 0):.3f} / {sw_['8'].get('entry_median_s', 0):.3f}",
-                     "; ".join(sw_["over"]) or "-",
+                     ("; ".join(sw_["over"]) or "-") + f"; site index {sw_['table']}",
                      f"{sz['width']:.3f} x {sz['length']:.3f} m; lane needs {x.get('lane_need', 0):.3f} of {lane.get('width_lo_m', 0):.3f} m",
                      f"{x.get('rigs')} rigs of {x.get('per_load')} ({x.get('way')}); deck side {tt.get('deck side', [0])[0] * 1e3:.0f} mm, "
                      f"gap along {tt.get('gap along', [0])[0] * 1e3:.0f} mm (50), climb {tt.get('climb', [0, 0])[0]:.1f} of {tt.get('climb', [0, 0])[1]:.2f} deg"
                      if x else ""))
-    out.append(("r5", md(("tyre", "bays within every limit, 9 / 8", "release s median 9 / 8", "entry s median 9 / 8", "limits left",
+    out.append(("r5", md(("tyre", "bays within every limit, 9 / 8", "release s median 9 / 8", "entry s median 9 / 8", "limits left; the shapers' table",
                           "size over the tyres; the chosen line's lane", "trailers (tools/video/transport.py)"), rows)))
     # R6
     rows = []
@@ -672,11 +678,17 @@ def tables():
 
 
 def r5_summary(i):
-    sw_ = parse_sweep(os.path.join(HERE, "sweeps", f"r5_{i}.txt")) if i != TODAY else \
-        parse_sweep(os.path.join(ROOT, "field_placement", "records", "mix_sweep.txt"))
-    if not sw_ or "9" not in sw_:
-        return "-"
-    return f"{sw_['9']['within']} + {sw_['8']['within']} of 200 within; release {sw_['9']['median_s']:.2f} / {sw_['8']['median_s']:.2f} s"
+    runs = [(None, os.path.join(ROOT, "field_placement", "records", "mix_sweep.txt"))] if i == TODAY else \
+        [(None, os.path.join(HERE, "sweeps", f"r5_{i}.txt"))] + \
+        [(f[len(f"r5_{i}_"):-4], os.path.join(HERE, "sweeps", f)) for f in sorted(os.listdir(os.path.join(HERE, "sweeps")))
+         if re.fullmatch(rf"r5_{i}_k\d+\.txt", f)]
+    out = []
+    for lab, pth in runs:
+        sw_ = parse_sweep(pth)
+        if sw_ and "9" in sw_:
+            out.append(f"{sw_['9']['within']} + {sw_['8']['within']} of 200 within, release {sw_['9']['median_s']:.2f} / "
+                       f"{sw_['8']['median_s']:.2f} s" + (f" (scene's tyre {lab[1:]} kN/m)" if lab else " (scene's tyre 300)"))
+    return "; ".join(out) or "-"
 
 
 def cell_where(c):

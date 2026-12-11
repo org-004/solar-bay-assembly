@@ -193,6 +193,44 @@
   },
   "way": "W2"
  },
+ "aw305_260_16_p16": {
+  "lane_need": 1.62,
+  "per_load": 2,
+  "rigs": 5,
+  "tight": {
+   "climb": [
+    15.0,
+    17.77,
+    "deg"
+   ],
+   "deck end": [
+    0.38,
+    0.05,
+    "m"
+   ],
+   "deck side": [
+    0.5129,
+    0.05,
+    "m"
+   ],
+   "gap along": [
+    0.28,
+    0.05,
+    "m"
+   ],
+   "tie-down reach in": [
+    0.6504,
+    0.7,
+    "m"
+   ],
+   "tie-down reach up": [
+    1.3152,
+    1.6,
+    "m"
+   ]
+  },
+  "way": "W2"
+ },
  "aw305_340_16": {
   "lane_need": 1.697,
   "per_load": 2,
