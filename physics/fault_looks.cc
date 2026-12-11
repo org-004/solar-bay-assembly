@@ -86,7 +86,8 @@ std::string LookOfCause(const std::string& cause) {
 
 BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const std::string& type,
                     int modules, int bay, const Draws& draws, const std::vector<Fault>& faults,
-                    const std::map<std::string, double>& rates, FaultMargins* margins) {
+                    const std::map<std::string, double>& rates, FaultMargins* margins,
+                    const std::set<std::string>& skip, double repeat) {
   BayLooks out;
   const int retries = static_cast<int>(std::lround(CaptureOr(tables, "look_retries", 2.0)));
   const double retry_s = CaptureOr(tables, "look_retry_s", 1.0);
@@ -106,7 +107,7 @@ BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const 
     for (const LookKind& k : LookKinds()) {
       if (k.step_kind.empty() ? IsStop(s) : s.kind == k.step_kind) kind = &k;
     }
-    if (kind == nullptr) continue;
+    if (kind == nullptr || skip.count(kind->kind)) continue;
     std::set<int> serves;
     std::set<int> rails;
     std::string inst;
@@ -140,7 +141,10 @@ BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const 
     for (int a = 0; a <= retries; ++a) {
       const double u = 0.5 * (draws.Uniform(kind->miss_row, bay, inst, a) + 1.0);
       if (a == 0) out.first_try.emplace_back(kind->kind, u);
-      if (!(u < rate)) break;
+      // Task 499 (R3): after a miss, the cause stays with chance `repeat`.
+      const bool again = a > 0 && repeat > 0.0 &&
+                         0.5 * (draws.Uniform(kind->miss_row, bay, inst + "/repeat", a) + 1.0) < repeat;
+      if (!(u < rate) && !again) break;
       ++misses;
     }
     Fault f;
@@ -363,6 +367,14 @@ std::string LooksText(const FaultCount& c) {
   std::string s = "\nsensing (task 431): every look's camera error at the canopy's light, and its misses\n";
   s += Fmt("  a missed try is tried again %d times, %.2f s each (on the critical path: an upper bound); "
            "a look missed on every try stops its modules\n", c.look_retries, c.look_retry_s);
+  for (const std::string& k : c.skip_looks) {
+    s += Fmt("  the %s look is not made (task 499, --skip-look): its arm sets from the other looks' poses, "
+             "the stack below\n", k.c_str());
+  }
+  if (c.look_retry_repeat > 0.0) {
+    s += Fmt("  a try after a miss misses again with chance %.3f whatever the rate (task 499, --look-retry-repeat)\n",
+             c.look_retry_repeat);
+  }
   const double base = ScoredPerModule(c);
   if (base > 0.0) {
     s += Fmt("  s a module over the mix as scored: %.3f (", base);
@@ -443,7 +455,7 @@ nlohmann::ordered_json LooksJson(const FaultCount& c) {
   }
   J cycle = J::array();
   for (const double x : c.cycle_s) cycle.push_back(Round(x));
-  return J{{"retries", c.look_retries},
+  J out{{"retries", c.look_retries},
            {"retry_s", Round(c.look_retry_s)},
            {"scored_cycle_s", cycle},
            {"s_a_module_scored", Round(ScoredPerModule(c))},
@@ -451,6 +463,9 @@ nlohmann::ordered_json LooksJson(const FaultCount& c) {
            {"sweep", sweep},
            {"target_per_1000", Round(c.look_target_per_1000)},
            {"targets", targets}};
+  if (!c.skip_looks.empty()) out["skip_looks"] = c.skip_looks;  // Task 499, only when given.
+  if (c.look_retry_repeat > 0.0) out["retry_repeat"] = Round(c.look_retry_repeat);
+  return out;
 }
 
 }  // namespace cell::layout

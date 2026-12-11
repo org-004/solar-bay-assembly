@@ -159,9 +159,10 @@ std::uint64_t Hash(const std::string& s) {
 
 }  // namespace
 
-std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* error) {
+std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* error,
+                                           const std::string& rows_file) {
   FaultTables t;
-  const std::string rows_path = dir + "/disturbances.csv";
+  const std::string rows_path = dir + "/" + rows_file;
   const std::string captures_path = dir + "/captures.csv";
   const std::string kinds_path = dir + "/fault_kinds.csv";
   const auto rows = Table(rows_path,

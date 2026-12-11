@@ -3,15 +3,19 @@
 // committed physics record's set-downs and rail poses, and each module's
 // set-down along the tube. See physics/fault_count.h.
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <map>
 #include <optional>
+#include <regex>
 #include <sstream>
 #include <string>
 #include <vector>
+
+#include <nlohmann/json.hpp>
 
 #include "layout/layout_line.h"
 #include "physics/fault_count.h"
@@ -97,5 +101,26 @@ std::string SetDownAlong(const BayType& type, const std::vector<FaultRun>& runs)
   return s + end;
 }
 
+
+// Moved from physics/fault_count.cc (task 499, its file at the size cap).
+std::string LayoutSlots(const std::string& layout_path) {
+  std::ifstream in(layout_path);
+  if (!in) return "";
+  const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
+  if (j.is_discarded() || !j.contains("line") || !j["line"].contains("rail")) return "";
+  const nlohmann::json& rail = j["line"]["rail"];
+  if (rail.contains("slots") && rail["slots"].is_string()) {
+    std::string s = rail["slots"].get<std::string>();
+    s.erase(std::remove(s.begin(), s.end(), ' '), s.end());
+    return s;
+  }
+  if (!rail.contains("source") || !rail["source"].is_string()) return "";
+  std::smatch m;
+  const std::string source = rail["source"].get<std::string>();
+  if (std::regex_search(source, m, std::regex(R"(slots (\d+\.\d+) x (\d+\.\d+))"))) {
+    return m[1].str() + "x" + m[2].str();
+  }
+  return "";
+}
 
 }  // namespace cell::layout

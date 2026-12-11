@@ -13,6 +13,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "physics/fault_blind.h"
 #include "physics/fault_count.h"
 
 namespace cell::layout {
@@ -467,6 +468,7 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
   for (const auto& [cause, n] : Ranked(Causes(c))) s += Fmt("  %5d  %s\n", n, cause.c_str());
   s += PalletText(c);
   s += LooksText(c);
+  if (!c.skip_looks.empty()) s += BlindStackText(tables, c.skip_looks);
   if (!c.sensitivity.empty()) {
     s += "\nmost sensitive to (one row at a time, half and twice its spread)\n";
     for (const MostSensitive& m : MostSensitiveOf(c)) {

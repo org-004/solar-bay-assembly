@@ -219,6 +219,7 @@ cc_test(
 cc_library(
     name = "fault_count",
     srcs = [
+        "fault_blind.cc",
         "fault_count.cc",
         "fault_looks.cc",
         "fault_pallet.cc",
@@ -230,6 +231,7 @@ cc_library(
         "fault_wind.cc",
     ],
     hdrs = [
+        "fault_blind.h",
         "fault_count.h",
         "fault_table.h",
         "fault_tack.h",
@@ -271,6 +273,19 @@ cc_binary(
 cc_test(
     name = "fault_tack_test",
     srcs = ["fault_tack_test.cc"],
+    data = ["//rover_cell:fault_tables"],
+    deps = [
+        ":fault_count",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Task 499's options (no physics): the rivet and nut looks skipped, their
+# stacks without them, and a try after a miss missing again.
+cc_test(
+    name = "fault_blind_test",
+    size = "small",
+    srcs = ["fault_blind_test.cc"],
     data = ["//rover_cell:fault_tables"],
     deps = [
         ":fault_count",
