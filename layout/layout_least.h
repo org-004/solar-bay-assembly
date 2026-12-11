@@ -45,6 +45,10 @@ class LeastQuery {
   // may set after mj_kinematics; see watch_.
   Nearest Least(const mjModel& m, mjData* d, const std::vector<char>* by_hand = nullptr,
                 double far = kSceneFar);
+  // Back to the state of a query just made from its lists: the next Least
+  // boxes everything again and starts from no last answer, so it gives what
+  // a new LeastQuery would, without making the pairs' kinds again (task 473).
+  void Forget();
 
   // A box as LeastDistanceIn makes it; a plane has none.
   struct Box {
@@ -93,6 +97,10 @@ class LeastQueries {
   Nearest Least(int slot, const LayoutScene& scene, mjData* d,
                 const std::vector<MovingGeom>& moving, const std::vector<Obstacle>& obstacles);
   void Clear() { q_.clear(); }
+  // LeastQuery::Forget on each: the next answers are a new set's.
+  void Forget() {
+    for (auto& [slot, q] : q_) q.Forget();
+  }
 
  private:
   std::map<int, LeastQuery> q_;

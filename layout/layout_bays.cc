@@ -161,10 +161,8 @@ double WayFraction(double t0, double span, double t) {
   return span > 0.0 ? (t - t0) / span : 1.0;
 }
 
-namespace {
-
 // The rover's moves on "rover_lane", with the stages' offsets.
-RoverMoves MovesOfTheRover(const Layout& layout) {
+RoverMoves RoverMovesOfLayout(const Layout& layout) {
   std::vector<double> offsets = {0.0};
   if (layout.staging) {
     offsets.clear();
@@ -172,6 +170,8 @@ RoverMoves MovesOfTheRover(const Layout& layout) {
   }
   return RoverMovesOf(*layout.rover, offsets);
 }
+
+namespace {
 
 // Of `u` of a way of `total` seconds whose path takes [from, to] of them.
 double PartOf(double u, double total, double from, double to) {
@@ -183,21 +183,33 @@ double PartOf(double u, double total, double from, double to) {
 
 double TubeInPathFraction(const Layout& layout, double u) {
   if (!OnRoverLane(layout) || !layout.rover) return u;
-  const RoverMoves m = MovesOfTheRover(layout);
+  return TubeInPathFraction(layout, RoverMovesOfLayout(layout), u);
+}
+
+double TubeInPathFraction(const Layout& layout, const RoverMoves& m, double u) {
+  if (!OnRoverLane(layout) || !layout.rover) return u;
   const double grip = TwoRovers(layout) ? 0.0 : RoverValue(*layout.rover, "grip_close_s");
   return PartOf(u, m.tube_in_s, m.back_s + grip, m.tube_in_s);
 }
 
 double BayOutPathFraction(const Layout& layout, double u) {
   if (!OnRoverLane(layout) || !layout.rover) return u;
-  const RoverMoves m = MovesOfTheRover(layout);
+  return BayOutPathFraction(layout, RoverMovesOfLayout(layout), u);
+}
+
+double BayOutPathFraction(const Layout& layout, const RoverMoves& m, double u) {
+  if (!OnRoverLane(layout) || !layout.rover) return u;
   const double release = TwoRovers(layout) ? 0.0 : RoverValue(*layout.rover, "grip_release_s");
   return PartOf(u, m.bay_out_s, 0.0, m.bay_out_s - release);
 }
 
 Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, double u) {
   if (!OnRoverLane(layout) || !layout.rover) return Eigen::Vector3d::Zero();
-  const RoverMoves m = MovesOfTheRover(layout);
+  return RoverOffsetInTubeIn(layout, RoverMovesOfLayout(layout), u);
+}
+
+Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, const RoverMoves& m, double u) {
+  if (!OnRoverLane(layout) || !layout.rover) return Eigen::Vector3d::Zero();
   const Eigen::Vector3d feeder = WayOffsetAt(layout.tube_in.path, 0.0);
   if (u * m.tube_in_s < m.back_s) {
     const Eigen::Vector3d drop_off = WayOffsetAt(layout.bay_out.path, 1.0) +
@@ -205,7 +217,7 @@ Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, double u) {
     const double v = m.back_s > 0.0 ? u * m.tube_in_s / m.back_s : 1.0;
     return drop_off + (feeder - drop_off) * std::clamp(v, 0.0, 1.0);
   }
-  return WayOffsetAt(layout.tube_in.path, TubeInPathFraction(layout, u));
+  return WayOffsetAt(layout.tube_in.path, TubeInPathFraction(layout, m, u));
 }
 
 double NextTubeStart(const Layout& layout, const BayEvent& bay_out) {

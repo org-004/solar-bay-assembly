@@ -251,6 +251,18 @@ std::mutex& LoadMutex() {
   return mutex;
 }
 
+void RefreshBodyContacts(mjModel* m) {
+  for (int b = 0; b < m->nbody; ++b) {
+    int contype = 0, conaffinity = 0;
+    for (int g = m->body_geomadr[b]; g >= 0 && g < m->body_geomadr[b] + m->body_geomnum[b]; ++g) {
+      contype |= m->geom_contype[g];
+      conaffinity |= m->geom_conaffinity[g];
+    }
+    m->body_contype[b] = contype;
+    m->body_conaffinity[b] = conaffinity;
+  }
+}
+
 void AppendSegmentTorque(const std::string& arm, const PhysicsFigures& f) {
   const char* path = std::getenv("SBA_SEGMENT_TORQUE");
   if (path == nullptr || path[0] == '\0') return;
@@ -667,6 +679,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
       m->geom_gap[g] = 0.0;
     }
   }
+  RefreshBodyContacts(m);
 
   // The arm, the follower, the suction.
   const std::string prefix = take->arm + "_";

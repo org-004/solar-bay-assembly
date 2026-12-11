@@ -5,8 +5,8 @@
 <text x="600.0" y="255.0" text-anchor="middle" font-size="12" font-weight="normal">tube 124</text>
 <polyline points="175.0,206.0 552.2,206.0 552.2,206.0 554.5,203.5 556.9,201.3 559.3,199.3 561.7,197.5 564.1,195.8 566.5,194.3 568.9,192.9 571.3,191.7 573.7,190.6 576.1,189.6 578.5,188.7 580.9,187.9 583.3,187.2 585.6,186.6 588.0,186.1 590.4,185.7 592.8,185.4 595.2,185.2 597.6,185.0 600.0,185.0 602.4,185.0 604.8,185.2 607.2,185.4 609.6,185.7 612.0,186.1 614.4,186.6 616.7,187.2 619.1,187.9 621.5,188.7 623.9,189.6 626.3,190.6 628.7,191.7 631.1,192.9 633.5,194.3 635.9,195.8 638.3,197.5 640.7,199.3 643.1,201.3 645.5,203.5 647.8,206.0 647.8,206.0 1025.0,206.0 1025.0,126.0 175.0,126.0 175.0,206.0" fill="#cfe0f7" stroke="#204080"/>
 <polyline points="537.2,208.5 552.2,208.5 552.2,209.8 554.5,207.1 556.9,204.7 559.3,202.5 561.7,200.6 564.1,198.8 566.5,197.2 568.9,195.8 571.3,194.5 573.7,193.3 576.1,192.3 578.5,191.3 580.9,190.5 583.3,189.8 585.6,189.2 588.0,188.7 590.4,188.2 592.8,187.9 595.2,187.7 597.6,187.5 600.0,187.5 602.4,187.5 604.8,187.7 607.2,187.9 609.6,188.2 612.0,188.7 614.4,189.2 616.7,189.8 619.1,190.5 621.5,191.3 623.9,192.3 626.3,193.3 628.7,194.5 631.1,195.8 633.5,197.2 635.9,198.8 638.3,200.6 640.7,202.5 643.1,204.7 645.5,207.1 647.8,209.8 647.8,208.5 662.8,208.5" fill="none" stroke="#c00000"/>
-<text x="600.0" y="345.0" text-anchor="middle" font-size="12" font-weight="normal">saddle plate 2.5 (red) R62.5 inside, |X| &lt;= 48 + 15 flat under the feet; tab 12 x 2.5 x 6 into the tube's hole</text>
-<rect x="594.0" y="188.0" width="12.0" height="6.0" fill="#c00000" stroke="black"/>
+<text x="600.0" y="345.0" text-anchor="middle" font-size="12" font-weight="normal">saddle plate 2.5 (red) R62.5 inside, |X| &lt;= 48 + 15 flat under the feet; tab 10 x 2.5 x 6 into the tube's hole</text>
+<rect x="595.0" y="188.0" width="10.0" height="6.0" fill="#c00000" stroke="black"/>
 <line x1="205.0" y1="86.0" x2="205.0" y2="236.0" stroke="#b000b0" stroke-width="1" stroke-dasharray="4,3"/>
 <line x1="400.0" y1="86.0" x2="400.0" y2="236.0" stroke="#b000b0" stroke-width="1" stroke-dasharray="4,3"/>
 <line x1="800.0" y1="86.0" x2="800.0" y2="236.0" stroke="#b000b0" stroke-width="1" stroke-dasharray="4,3"/>
@@ -42,7 +42,7 @@
 <rect x="982.5" y="437.0" width="25.0" height="17.0" fill="none" stroke="#c06000"/>
 <rect x="982.5" y="486.0" width="25.0" height="17.0" fill="none" stroke="#c06000"/>
 <text x="835.0" y="390.0" text-anchor="start" font-size="12" font-weight="normal">clips (orange) 25 x 17 on each lip at X +/-395</text>
-<rect x="594.0" y="468.8" width="12.0" height="2.5" fill="#c00000" stroke="#c00000"/>
+<rect x="595.0" y="468.8" width="10.0" height="2.5" fill="#c00000" stroke="#c00000"/>
 <text x="20.0" y="600.0" text-anchor="start" font-size="15" font-weight="bold">Section at X = 395 through module A's joint (Y-Z, 4 px = 1 mm; only the top 30 mm of the hat drawn)</text>
 <rect x="400.0" y="800.0" width="400.0" height="10.0" fill="#cfe0f7" stroke="#204080"/>
 <rect x="400.0" y="800.0" width="10.0" height="120.0" fill="#cfe0f7" stroke="#204080"/>

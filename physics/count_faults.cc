@@ -32,7 +32,10 @@
 // physics move the count little: see the sensitivity). --threads: runs
 // at once (one model each; the record is the same with any number).
 // --write writes rover_cell/faults/<name>.json into the source tree
-// (BUILD_WORKSPACE_DIRECTORY), which kpi/rover_cell.py reads; --out PATH writes
+// (BUILD_WORKSPACE_DIRECTORY), which kpi/rover_cell.py reads. Task 506: on a
+// branch only a new layout's first record; counting an existing record again
+// after its code, tables or plan change is main's (the Faults workflow,
+// tools/publish/faults.py and its README section); --out PATH writes
 // the record there; --json prints it instead of the text. Exit 0 when the count
 // was made, 1 when it could not be, 2 on a wrong argument. The same arguments
 // give the same record, byte for byte.

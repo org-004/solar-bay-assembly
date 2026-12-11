@@ -118,7 +118,9 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
       for (const double c : capacity) total += c;
       return total > 0.0 ? std::abs(a[0]) / total : 1e9;
     }
-    return GripFrictionNeeded(options.cups, capacity, a[0], a[1], a[5]);
+    // GripFrictionNeeded's value, the cups' grid distances made once a run (task 473).
+    if (!grip_limit) grip_limit = std::make_unique<GripLimit>(options.cups);
+    return grip_limit->Needed(capacity, a[0], a[1], a[5]);
   };
   auto needed_pull = [&](const Eigen::Matrix<double, 6, 1>& a, double* most) {
     *most = -1e18;

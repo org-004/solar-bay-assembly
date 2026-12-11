@@ -112,8 +112,14 @@ inline std::string NoseMesh() {
 // (origin on the tube's axis): its top with the slots (a row at each Y of
 // `slot_rows`, in the rail's frame), its saddle and its tab. The saddle is each web's arc of kSaddleRadius as 61 flat pieces 1.5
 // degrees apart, each face tangent to the arc, 2 deep and the web's 2.0
-// along the tube. The tab is a box 12 x 2 x 6 hanging from web a's
-// middle piece.
+// along the tube. The tab is a box 12 x 2 x 6 hanging from web a's middle
+// piece: 260-263's unclamped rails were studied on the 12 mm tab. Task 489
+// made the rail's tab 10 mm (bay::kTabWidth), for lines whose rail station
+// holds each rail until its strap is run; a rail let go before its strap has
+// only its tab's stop round the tube (1.78 degrees at 10 mm), so these scenes
+// keep the tab the study found to work.
+inline constexpr double kUnclampedTabWidth = 0.012;
+inline constexpr double kUnclampedTabPlayRound = 0.000928 / bay::kTubeRadius;  // 0.86 deg
 inline std::string FreeRailContacts(const std::string& name,
                                     const std::vector<double>& slot_rows) {
   // One row of slots (a rail at the bay's end, or a module's rail alone):
@@ -154,7 +160,7 @@ inline std::string FreeRailContacts(const std::string& name,
              " 0.001\" mass=\"0\" rgba=\"0.9 0.6 0.2 1\"/>\n";
     }
   }
-  out += Box(name + "_tab", -bay::kTabWidth / 2.0, bay::kTabWidth / 2.0,
+  out += Box(name + "_tab", -kUnclampedTabWidth / 2.0, kUnclampedTabWidth / 2.0,
              bay::kTabOffsetY - bay::kTabThickness / 2.0,
              bay::kTabOffsetY + bay::kTabThickness / 2.0,
              bay::kTubeRadius - bay::kTabLength, bay::kTubeRadius,

@@ -56,5 +56,18 @@ TEST(GripLimit, NoHoldNoGrip) {
   EXPECT_GE(GripFrictionNeeded(cups, std::vector<double>(16, 0.0), 1.0, 0.0, 0.0), 1e9);
 }
 
+TEST(GripLimit, KeptForARunGivesTheSameBits) {
+  // One GripLimit asked again and again (a run's ticks, task 473) answers as
+  // a new one each time, to the bit, whatever it was asked before.
+  const auto cups = Grid();
+  const GripLimit kept(cups);
+  for (int k = 0; k < 20; ++k) {
+    std::vector<double> c(16);
+    for (int i = 0; i < 16; ++i) c[i] = 150.0 + 3.0 * ((i * 7 + k) % 11);
+    const double fx = 37.0 * k - 300.0, fy = 400.0 - 23.0 * k, mz = 5.0 * k - 40.0;
+    EXPECT_EQ(kept.Needed(c, fx, fy, mz), GripLimit(cups).Needed(c, fx, fy, mz));
+  }
+}
+
 }  // namespace
 }  // namespace cell::layout

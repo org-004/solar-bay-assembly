@@ -118,6 +118,10 @@ class PlanPlayer {
   // line whose rovers come back to back (layout/layout_line.h): two bays are
   // in the lane at once; elsewhere, or with bay < 0, At(t).
   WorldAt At(double t, int bay) const;
+  // Arm i of At(t), the same, without the rest of the world (the bay, its
+  // parts, the rover): for a caller that follows one arm at every tick
+  // (SmoothReference, task 473).
+  ArmAt ArmAtTime(double t, int i) const;
   // Puts every arm's pose of `w` into the data (no kinematics).
   void SetPoses(const WorldAt& w, mjData* d) const;
   // The bay as built at the instant, for LayoutScene::Obstacles.
@@ -169,13 +173,17 @@ std::vector<Closest> InstantDistances(
 // depend on changes, as the schedule's samples do, so a walk over many
 // instants (layout/layout_critical.cc) does not rebuild them at each.
 // Measures what InstantDistances does. `scene` and `player` outlive it.
+// `exact` (task 473, physics): each call gives exactly InstantDistances' result
+// at the same arguments, byte for byte (its queries start afresh at every
+// call; the lists are kept only while all they are made of is the same).
 class InstantMeasurer {
  public:
-  InstantMeasurer(const LayoutScene& scene, const PlanPlayer& player);
+  InstantMeasurer(const LayoutScene& scene, const PlanPlayer& player, bool exact = false);
   ~InstantMeasurer();
   InstantMeasurer(const InstantMeasurer&) = delete;
   InstantMeasurer& operator=(const InstantMeasurer&) = delete;
-  std::vector<Closest> Measure(const WorldAt& w, mjData* d);
+  std::vector<Closest> Measure(const WorldAt& w, mjData* d,
+                               const std::function<void(mjData*)>& adjust = {});
 
  private:
   class Impl;
