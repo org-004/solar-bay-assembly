@@ -10,6 +10,8 @@
 #include <sstream>
 #include <tuple>
 
+#include "field_placement/joint_signal.h"
+
 namespace cell::field_placement {
 namespace {
 
@@ -139,6 +141,10 @@ std::string CacheLine(const Outcome& o) {
     for (double v : o.signals) s += F(" %.9g", v);
     s += F(" cpu %.3f", o.cpu_s);
   }
+  if (!o.judged.empty()) {  // task 513
+    s += F(" judged %zu", o.judged.size());
+    for (double v : o.judged) s += F(" %.17g", v);
+  }
   return s;
 }
 
@@ -164,8 +170,37 @@ bool ParseCacheLine(const std::string& line, Outcome* o) {
     o->signals.resize(n);
     for (double& v : o->signals) w >> v;
     if (w >> a && a == "cpu") w >> o->cpu_s;
+    if (w >> a && a == "judged" && w >> n) {  // task 513
+      o->judged.resize(n);
+      for (double& v : o->judged) {
+        w >> a;
+        v = std::strtod(a.c_str(), nullptr);
+      }
+    }
   }
   return true;
+}
+
+bool Rejudge(Outcome* o, Judged judged) {
+  const size_t n = sizeof(kJudgings) / sizeof(kJudgings[0]);
+  if (o->judged.size() != 2 * n) return false;
+  for (size_t j = 0; j < n; ++j)
+    if (kJudgings[j] == judged) {
+      o->value[0] = o->judged[2 * j];
+      o->value[5] = o->judged[2 * j + 1];
+      return true;
+    }
+  return false;
+}
+
+std::string JudgedText(Judged judged) {
+  switch (judged) {
+    case Judged::kCfc60: return "SAE J211-1 CFC 60 (task 501)";
+    case Judged::kFrame:
+      return F("its mean over %.1f ms, 1/omega of the masts' along frame at %.2f Hz (task 513)", 1e3 * kFrameWindow,
+               kFrameHz);
+    default: return "each physics step's value (task 414)";
+  }
 }
 
 std::string CacheLine(int site, const SiteSense& s) {
@@ -224,7 +259,8 @@ std::string CountRecord(const RecordInput& in) {
   r += "# command: " + in.command + "\n";
   r += F("# seed %u, %d bays of each type, sites of %d bays (a reference row), physics step %.3f ms\n", in.seed,
          in.bays, in.row_bays, in.dt_ms);
-  if (!in.judged.empty()) r += "# the net axial joint force and the drive's judged through " + in.judged + "\n";
+  if (!in.judged.empty()) r += "# the net axial joint force judged on " + in.judged + "\n";
+  r += "# a drive's force within 0.1 N of its 2,500 N is at it, not past (its forcerange's write; task 513)\n";
   if (in.contact_dt_ms > 0) r += F("# from P6 on (the joint's contacts) the step is %.4f ms (task 501)\n", in.contact_dt_ms);
   r += F("# table: %s, %zu rows, fnv1a64 of its values %016llx\n", in.table_path.c_str(), in.rows.size(),
          static_cast<unsigned long long>(Fnv(table_text)));

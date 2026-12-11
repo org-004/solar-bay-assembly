@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "field_placement/joint_signal.h"
 #include "field_placement/placement_control.h"
 #include "field_placement/placement_model.h"
 #include "field_placement/rover_machine.h"
@@ -25,17 +26,25 @@ std::vector<LimitRow> LimitRows(const BayFigures& bay, Judged judged) {
   auto at = [](int k) { return [k](P p) { return p.peak_stage[k]; }; };
   auto none = [](P) { return -1; };
   auto entry = [](P) { return -2; };
-  const bool cfc = judged == Judged::kCfc60;
-  // Task 501: CFC 60's peak is kept at the raw peak's stage (the phase the force was largest in).
+  const bool cfc = judged == Judged::kCfc60, frame = judged == Judged::kFrame;
+  // Task 501: CFC 60's peak is kept at the raw peak's stage (the phase the force was largest in); so is the
+  // frame's mean (task 513).
   std::vector<LimitRow> rows = {
-      {cfc ? "net axial joint force, CFC 60 (N)" : "net axial joint force (N)", "axial", kInsertForce,
-       [cfc](P p) { return cfc ? p.joint.axial.cfc_peak() : p.peak_axial_n; }, [](P p) { return p.peak_axial_stage; }},
+      {cfc     ? "net axial joint force, CFC 60 (N)"
+       : frame ? "net axial joint force, mean over 22.9 ms (N)"
+               : "net axial joint force (N)",
+       "axial", kInsertForce,
+       [cfc, frame](P p) { return cfc ? p.joint.axial.cfc_peak() : frame ? p.joint.axial.frame_peak() : p.peak_axial_n; },
+       [](P p) { return p.peak_axial_stage; }},
       {"cradle " + ax('X', false) + " force (N)", "X_near", 3000.0, [](P p) { return p.peak_force[0]; }, at(0)},
       {"cradle " + ax('X', true) + " force (N)", "X_far", 3000.0, [](P p) { return p.peak_force[1]; }, at(1)},
       {"cradle " + ax('Z', false) + " force (N)", "Z_near", 3000.0, [](P p) { return p.peak_force[2]; }, at(2)},
       {"cradle " + ax('Z', true) + " force (N)", "Z_far", 3000.0, [](P p) { return p.peak_force[3]; }, at(3)},
       {cfc ? "drive force, CFC 60 (N)" : "drive force (N)", "drive", kDriveForce,
-       [cfc](P p) { return cfc ? std::max(p.entry.traction_n, p.joint.drive.cfc_peak()) : p.peak_force[4]; }, at(4)},
+       [cfc](P p) {  // task 513: a drive held at its rating is at it (AtLimit)
+         return AtLimit(cfc ? std::max(p.entry.traction_n, p.joint.drive.cfc_peak()) : p.peak_force[4], kDriveForce);
+       },
+       at(4)},
       {"roll bearing torque (N m)", "roll_torque", 1500.0, [](P p) { return p.peak_force[5]; }, at(5)},
       {"side-shift " + ax('X', false) + " (m)", "side_near", r.side_shift, [](P p) { return p.stroke[0]; }, none},
       {"side-shift " + ax('X', true) + " (m)", "side_far", r.side_shift, [](P p) { return p.stroke[1]; }, none},
