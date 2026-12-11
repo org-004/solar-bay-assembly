@@ -1,3 +1,8 @@
+**Withdrawn 2026-12-11 (owner).** The owner decided that the field rover carries no sun shrouds, as the cell
+carries no canopy: the joint is assumed readable, and only a bench test (the owner's) reopens it. Task 486 put J
+and F on the scene's rover (`cdf40043` on `main`); task 523 took them off. This note stays as the record of what
+was tried.
+
 # The sun shrouds at the field joint and the far saddle (task 441)
 
 A desk study over the scene's own geometry: whether a closed shroud at the joint (J) and one at the far
