@@ -1,0 +1,407 @@
+"""Task 492: how typical the reference site's wet-ground loss is among the utility PV plants built 2019-2025.
+
+    python3 -I docs/site-typical/typical.py [DATA_DIR]      the whole table again (one command; ~15 min with the
+                                                              ERA5 cached in DATA_DIR, ~1 h more to fetch it)
+    python3 -I docs/site-typical/typical.py --table         the committed results printed again (results.json)
+
+For each plant of sample.csv (drawn by sample.py's rule) this writes a site file (sites/<id>.json) with a 'weather' and a
+'soil' block and runs the committed method on it, unchanged: site/weather/era5_site.py (the weather's limits and table
+B5's mud by task 469's chain at the site's own topsoil) on ten years (2015-2024) of hourly ERA5 and ERA5-Land soil
+moisture from the Open-Meteo archive (no key), at the reference's hours: 07:00-18:00 local time every day, no public
+holiday off. Then the reference model (site/site_run.py run_case at the tree's reference site, version and fleet) at
+those hours: hours_a_day = the window's hours worked a day after the weather (B3), mud_days = B5's mid share; nothing
+else changes, so only climate and soil differ.
+
+What this adds to era5_site.py, in this file only (era5_site.py is not changed):
+  - RCI: the remoulded cone index relations of the other USCS classes, from the same table era5_site.py's CL and CH
+    come from (CRREL SR04-1, Frankenstein & Koenig 2004, Table 5.2.1, RCI c1 c2; after Sullivan et al. 1997): SM, SC
+    and SM-SC 12.542 2.955; ML 11.936 2.407; CL-ML 14.236 3.137; MH 23.641 5.191; OL 17.399 3.584; OH 12.189 1.942.
+    The table's sands (SW, SP, and SP-SM, SW-SM by their sand) have 3.987 0.815, which never reaches the rover's
+    VCI50 of 75.7 psi above 0.7 % moisture: no usable relation; peat (PT) has no strength; gravels (G*) 300 psi at any
+    moisture (no mud). A plant whose topsoil has no usable relation is reported as 'no relation' with its class and
+    never given a share.
+  - ERA5_LAND: H-TESSEL's six texture classes (Balsamo et al. 2009, J. Hydrometeorol. 10, 623; ECMWF Tech. Memo.
+    563, Table 2: saturation, field capacity, wilting point m3/m3): coarse 0.403/0.244/0.059, medium 0.439/0.347/0.151,
+    medium-fine 0.430/0.383/0.133, fine 0.520/0.448/0.279, very fine 0.614/0.541/0.335, organic 0.766/0.663/0.267.
+    The class at the plant: the one whose saturation ERA5-Land's wettest hour of the ten years reaches (within 0.001
+    m3/m3: the model holds the layer at most at saturation; as tasks 466, 469 and 472 read Bomen and Fifth Standard);
+    else ERA5's own soil type at the nearest 0.25 deg cell (era5_slt.json, from the ERA5 static field 'slt' of the
+    public ARCO-ERA5 bucket); else the finest class whose saturation the wettest hour does not pass.
+  - Australian topsoil: SLGA gives no Unified class. The rule (ours): SLGA's 0-5 cm clay (< 2 um), silt (2-20 um)
+    and sand (20 um-2 mm) to USDA fractions by putting a fifth of SLGA's sand (the 20-50 um part, log-linear between
+    20 um and 2 mm) into silt; the USDA texture class of those; the Unified class most often given to that texture
+    class in the US topsoils (SSURGO, top horizon of major components, representative classes; sda_tex_uscs.txt):
+    C, SIC -> CH; CL, SICL, SIL, L, SC (a tie with CH) -> CL; SI -> ML; SCL -> SC; SL, LS -> SM; S -> SP-SM. Field
+    capacity and wilting point by weight = SLGA's drained upper limit and 15 bar limit (volumetric) / bulk density.
+"""
+import contextlib
+import csv
+import io
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TREE = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(TREE, 'site', 'weather'))
+sys.path.insert(0, os.path.join(TREE, 'site'))
+import era5_site  # noqa: E402
+
+RCI_MORE = {'SM': (12.542, 2.955), 'SC': (12.542, 2.955), 'SC-SM': (12.542, 2.955), 'SM-SC': (12.542, 2.955),
+            'ML': (11.936, 2.407), 'CL-ML': (14.236, 3.137), 'MH': (23.641, 5.191), 'OL': (17.399, 3.584),
+            'OH': (12.189, 1.942)}
+TEXTURES = {'coarse': (0.059, 0.244, 0.403), 'medium': (0.151, 0.347, 0.439), 'medium-fine': (0.133, 0.383, 0.430),
+            'fine': (0.279, 0.448, 0.520), 'very fine': (0.335, 0.541, 0.614), 'organic': (0.267, 0.663, 0.766)}
+SLT = {1: 'coarse', 2: 'medium', 3: 'medium-fine', 4: 'fine', 5: 'very fine', 6: 'organic', 7: 'organic'}
+TEX_USCS = {'C': 'CH', 'SIC': 'CH', 'CL': 'CL', 'SICL': 'CL', 'SIL': 'CL', 'L': 'CL', 'SC': 'CL', 'SI': 'ML',
+            'SCL': 'SC', 'SL': 'SM', 'LS': 'SM', 'S': 'SP-SM'}
+TZ = {'AZ': 'America/Phoenix', 'CA': 'America/Los_Angeles', 'NV': 'America/Los_Angeles', 'CO': 'America/Denver',
+      'FL': 'America/New_York', 'GA': 'America/New_York', 'NC': 'America/New_York', 'OH': 'America/New_York',
+      'PA': 'America/New_York', 'VA': 'America/New_York', 'MI': 'America/Detroit', 'IN': 'America/Indiana/Indianapolis',
+      'IL': 'America/Chicago', 'WI': 'America/Chicago', 'TX': 'America/Chicago', 'NSW1': 'Australia/Sydney',
+      'VIC1': 'Australia/Melbourne', 'QLD1': 'Australia/Brisbane', 'SA1': 'Australia/Adelaide'}
+VARS = 'temperature_2m,precipitation,wind_gusts_10m,weather_code'   # the four era5_site.py reads
+BOMEN = dict(mid=0.293, low=0.313, high=0.271)    # the settled threshold (tasks 469, 477; reference_site.json mud_days)
+BOMEN_SHARE, FIFTH_SHARE = 38.30, 14.56            # the reference's mud_days; fifth_standard.weather.md B5
+WINDOW = {'label': "the reference's hours: 07:00-18:00 every day, no public holiday off", 'days': [[7, 18]] * 7,
+          'work_starts_h': 7, 'move_in_stop': 0}
+
+
+def usda_class(clay, silt, sand):
+    """The USDA texture triangle (Soil Survey Manual), from the fractions (%)."""
+    if silt + 1.5 * clay < 15:
+        return 'S'
+    if silt + 1.5 * clay >= 15 and silt + 2 * clay < 30:
+        return 'LS'
+    if (7 <= clay < 20 and sand > 52 and silt + 2 * clay >= 30) or (clay < 7 and silt < 50 and silt + 2 * clay >= 30):
+        return 'SL'
+    if 7 <= clay < 27 and 28 <= silt < 50 and sand <= 52:
+        return 'L'
+    if (silt >= 50 and 12 <= clay < 27) or (50 <= silt < 80 and clay < 12):
+        return 'SIL'
+    if silt >= 80 and clay < 12:
+        return 'SI'
+    if 20 <= clay < 35 and silt < 28 and sand > 45:
+        return 'SCL'
+    if 27 <= clay < 40 and 20 < sand <= 45:
+        return 'CL'
+    if 27 <= clay < 40 and sand <= 20:
+        return 'SICL'
+    if clay >= 35 and sand > 45:
+        return 'SC'
+    if clay >= 40 and silt >= 40:
+        return 'SIC'
+    return 'C'
+
+
+def au_soil(s):
+    move = s['sand'] / 5.0
+    clay, silt, sand = s['clay'], s['silt'] + move, s['sand'] - move
+    tex = usda_class(clay, silt, sand)
+    return dict(uscs=TEX_USCS[tex], texture=tex, usda=[clay, round(silt, 1), round(sand, 1)],
+                bulk_density_g_cm3=s['bd'], field_capacity_pct=round(s['dul'] / s['bd'], 2),
+                wilting_point_pct=round(s['l15'] / s['bd'], 2))
+
+
+def relation(uscs):
+    """'ok', 'none' (no usable relation) or 'gravel' (no mud)."""
+    if uscs in era5_site.RCI or uscs in RCI_MORE:
+        return 'ok'
+    if uscs and uscs[0] == 'G':
+        return 'gravel'
+    return 'none'
+
+
+def site_file(r, soil, pt):
+    lat, lon = pt
+    v = lambda x, src: {'value': x, 'basis': 'published', 'source': src}  # noqa: E731
+    src = soil.get('source', '')
+    d = {'about': 'Task 492: a sampled plant (sample.csv), at the reference\'s hours, for the mud share and the weather '
+                  'share by site/weather/era5_site.py; not a site the model is laid out on.',
+         'site': {'name': '%s, %s (%s %s MW)' % (r['name'], r['state'], r['country'], r['mw'])},
+         'weather': {'latitude_deg': v(lat, r['source']), 'longitude_deg': v(lon, r['source']), 'years': [2015, 2024],
+                     'timezone': TZ[r['state']]},
+         'operations': {'hours_a_day': {'default_window': 'reference-hours', 'window_h': 11,
+                                        'windows': {'reference-hours': dict(WINDOW)}}}}
+    if r['country'] == 'US':
+        uscs = soil.get('uscs')
+        so = {'map_unit': soil.get('map_unit'), 'component': soil.get('component'), 'horizon': soil.get('horizon'),
+              'texture': soil.get('texture')}
+    else:
+        a = au_soil(soil)
+        uscs = a['uscs']
+        so = {'map_unit': 'SLGA 90 m cell', 'component': 'SLGA estimate', 'horizon': '0-5 cm',
+              'texture': '%s (USDA %s/%s/%s clay/silt/sand from SLGA %s/%s/%s)' % (
+                  a['texture'], *a['usda'], soil['clay'], soil['silt'], soil['sand'])}
+        soil = dict(soil, **a)
+    if soil.get('status') == 'ok':
+        d['soil'] = {k: v(x, src) for k, x in so.items()}
+        d['soil'].update({'uscs': v(uscs, src), 'bulk_density_g_cm3': v(soil['bulk_density_g_cm3'], src),
+                          'field_capacity_pct': v(soil['field_capacity_pct'], src),
+                          'wilting_point_pct': v(soil['wilting_point_pct'], src),
+                          'point_deg': v([lat, lon], r['source'])})
+    return d
+
+
+def fetch(url, path, pause):
+    if os.path.exists(path) and os.path.getsize(path) > 1000:
+        return
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(url, timeout=300) as f:
+                data = f.read()
+            json.loads(data)
+            with open(path, 'wb') as f:
+                f.write(data)
+            time.sleep(pause)
+            return
+        except Exception as e:  # noqa: BLE001  rate limits: wait and try again
+            print('  fetch failed (%s), waiting' % e, file=sys.stderr)
+            time.sleep(70 * (attempt + 1))
+    raise SystemExit('typical.py: could not fetch %s' % url)
+
+
+def urls(site):
+    w = site['weather']
+    lat, lon = w['latitude_deg']['value'], w['longitude_deg']['value']
+    base = ('https://archive-api.open-meteo.com/v1/archive?latitude=%s&longitude=%s&start_date=2014-12-31'
+            '&end_date=2025-01-01&timezone=GMT' % (lat, lon))
+    return (base + '&hourly=%s&wind_speed_unit=ms&models=era5' % VARS,
+            base + '&hourly=soil_moisture_0_to_7cm&models=era5_land')
+
+
+def texture(sm_path, slt):
+    top = max(v for v in json.load(open(sm_path))['hourly']['soil_moisture_0_to_7cm'] if v is not None)
+    near = [k for k, t in TEXTURES.items() if abs(t[2] - top) <= 0.001]
+    if near:
+        return near[0], top, 'ERA5-Land\'s wettest hour %.3f = the class\'s saturation' % top
+    k = SLT[slt]
+    if top <= TEXTURES[k][2] + 0.001:
+        return k, top, 'ERA5 soil type %d at the nearest 0.25 deg cell (wettest hour %.3f)' % (slt, top)
+    k = min((t[2], k) for k, t in TEXTURES.items() if t[2] >= top)[1]
+    return k, top, 'the finest class the wettest hour %.3f does not pass' % top
+
+
+def run_b5(site_path, era5, sm, threshold=None):
+    """era5_site.py's tables for a site file; returns B3's and B5's numbers for the reference-hours window."""
+    era5_site.RCI.update(RCI_MORE)
+    era5_site.ERA5_LAND.update(TEXTURES)
+    orig = era5_site.mud_threshold
+    if threshold:
+        era5_site.mud_threshold = lambda soil: dict(orig(soil), mid=threshold['mid'], low=threshold['low'],
+                                                    high=threshold['high'])
+    out = tempfile.mktemp(suffix='.md')
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            era5_site.main([site_path, era5, out] + ([sm] if sm else []))
+    finally:
+        era5_site.mud_threshold = orig
+    text = open(out).read()
+    os.remove(out)
+    res = {}
+    m = re.search(r'^\| reference-hours \| [^|]+\| [\d.]+ \| ([\d.]+) \| [^|]+\| ([\d.]+) % \| \*\*([\d.]+)\*\* \|$', text,
+                  re.M)
+    res['window_h'], res['weather_pct'], res['hours_weather'] = float(m[1]), float(m[2]), float(m[3])
+    for rule in ('low', 'mid', 'high'):
+        m = re.search(r'^\| reference-hours \| %s: soil moisture over ([\d.]+) m3/m3 \|[^*]+\*\*([\d.]+) %%\*\*' % rule,
+                      text, re.M)
+        if m:
+            res[rule + '_thr'], res[rule + '_pct'] = float(m[1]), float(m[2])
+    return res, text
+
+
+def model(hours, mud_pct):
+    import site_inputs
+    import site_run
+    inp = site_inputs.read(TREE)
+    r = site_run.run_case(inp, overrides={'hours_a_day': hours, 'mud_days': mud_pct / 100.0})
+    return round(r['modules_per_day'], 1), r['hours_a_day'], inp['version']
+
+
+def wq(vals, p):
+    """Weighted quantile (values, weights): the inverse of the midpoint-interpolated weighted distribution."""
+    v = sorted(vals)
+    tot = sum(w for _, w in v)
+    cum, pts = 0.0, []
+    for x, w in v:
+        pts.append(((cum + w / 2) / tot, x))
+        cum += w
+    if p <= pts[0][0]:
+        return pts[0][1]
+    for (p0, x0), (p1, x1) in zip(pts, pts[1:]):
+        if p <= p1:
+            return x0 + (x1 - x0) * (p - p0) / (p1 - p0)
+    return pts[-1][1]
+
+
+def below(vals, b):
+    """The weighted share of the values below b (ties half)."""
+    tot = sum(w for _, w in vals)
+    return sum(w * (1.0 if x < b else 0.5 if x == b else 0.0) for x, w in vals) / tot
+
+
+def table(res):
+    out = []
+    P = out.append
+    P('| # | plant | state | MW | lat, lon | weather % | topsoil (USCS, texture; source) | ERA5-Land class | mud '
+      'threshold m3/m3 (low/high) | mud % of hours worked (low-high) | hours worked a day | modules a day |')
+    P('|---|---|---|---|---|---|---|---|---|---|---|---|')
+    for r in res['plants']:
+        thr = '%.3f (%.3f/%.3f)' % (r['mid_thr'], r['low_thr'], r['high_thr']) if 'mid_pct' in r else r['relation']
+        mud = '**%.2f** (%.2f-%.2f)' % (r['mid_pct'], r['low_pct'], r['high_pct']) if 'mid_pct' in r else \
+            ('no relation' if r['relation'] == 'none' else r['relation'])
+        P('| %s %s | %s (%s) | %s | %s | %.4f, %.4f | %.2f | %s, %s; %s | %s | %s | %s | %s | %s |' % (
+            r['country'], r['draw'], r['name'], r['year'], r['state'], r['mw'], r['lat'], r['lon'], r['weather_pct'],
+            r['uscs'], r['texture'], r['soil_source'], r['era5_class'], thr, mud,
+            '%.2f' % r['hours'] if 'hours' in r else '-', r.get('modules', '-')))
+    return '\n'.join(out)
+
+
+def summary(res):
+    out = []
+    P = out.append
+    ref = res['reference']
+    P('Bomen (the reference): mud %.2f %% of hours worked, %.1f modules a day (%s, this tree).' % (
+        BOMEN_SHARE, ref['modules'], ref['version']))
+    P('\n| group | draws with a share | MW they stand for | mud %: P25 / median / P75 | share of MW with mud above '
+      'Bomen\'s | Bomen\'s percentile | modules a day: P25 / median / P75 | Bomen\'s percentile (modules, low is '
+      'worse) | no relation: draws, their MW, MW they stand for |')
+    P('|---|---|---|---|---|---|---|---|---|')
+    for g, sel in (('all (US + AU, by MW)', lambda r: True), ('US', lambda r: r['country'] == 'US'),
+                   ('AU', lambda r: r['country'] == 'AU')):
+        ps = [r for r in res['plants'] if sel(r)]
+        ok = [r for r in ps if 'mid_pct' in r]
+        no = [r for r in ps if 'mid_pct' not in r]
+        mud = [(r['mid_pct'], r['step_mw']) for r in ok]
+        mod = [(r['modules'], r['step_mw']) for r in ok]
+        P('| %s | %d of %d | %.0f | %.1f / **%.1f** / %.1f | %.0f %% | %.0f | %.0f / **%.0f** / %.0f | %.0f | %d, %.0f MW, '
+          '%.0f MW (%.0f %%) |' % (
+              g, len(ok), len(ps), sum(w for _, w in mud), wq(mud, .25), wq(mud, .5), wq(mud, .75),
+              100 * (1 - below(mud, BOMEN_SHARE) - 0.0), 100 * below(mud, BOMEN_SHARE), wq(mod, .25), wq(mod, .5),
+              wq(mod, .75), 100 * below(mod, ref['modules']), len(no), sum(float(r['mw']) for r in no),
+              sum(r['step_mw'] for r in no), 100 * sum(r['step_mw'] for r in no) / sum(r['step_mw'] for r in ps)))
+    return '\n'.join(out)
+
+
+def checks(res):
+    c = res['checks']
+    return '\n'.join([
+        '| check | this code | committed | difference |', '|---|---|---|---|',
+        '| Bomen, mud %% of hours worked (07-18 every day; settled threshold 0.293) | %.2f | %.2f | %+.2f |' % (
+            c['bomen']['mid_pct'], BOMEN_SHARE, c['bomen']['mid_pct'] - BOMEN_SHARE),
+        '| Fifth Standard, mud %% at the reference\'s hours (its site file) | %.2f | %.2f | %+.2f |' % (
+            c['fifth']['mid_pct'], FIFTH_SHARE, c['fifth']['mid_pct'] - FIFTH_SHARE),
+        '| Bomen by the AU rule (SLGA at the grid point -> %s %s, threshold %s) | %s | %.2f | - |' % (
+            c['bomen_rule']['uscs'], c['bomen_rule']['texture'], c['bomen_rule'].get('mid_thr', '-'),
+            c['bomen_rule'].get('mid_pct', c['bomen_rule']['relation']), BOMEN_SHARE),
+        '| Bomen modules a day, the model at (Bomen ERA5 hours, 38.30 %%) | %.1f | %.1f (the tree\'s reference) | %+.1f |'
+        % (c['bomen']['modules'], res['reference']['modules'], c['bomen']['modules'] - res['reference']['modules'])])
+
+
+def main(argv):
+    if argv and argv[0] == '--table':
+        res = json.load(open(os.path.join(HERE, 'results.json')))
+        print(checks(res) + '\n\n' + table(res) + '\n\n' + summary(res))
+        return 0
+    data = argv[0] if argv else os.path.join(tempfile.gettempdir(), 'site-typical-era5')
+    pause = float(os.environ.get('TYPICAL_PAUSE', '45'))
+    os.makedirs(data, exist_ok=True)
+    os.makedirs(os.path.join(HERE, 'sites'), exist_ok=True)
+    soil = json.load(open(os.path.join(HERE, 'soil.json')))
+    slt = json.load(open(os.path.join(HERE, 'era5_slt.json')))
+    pts = {r['id']: r for r in csv.DictReader(open(os.path.join(HERE, 'au_points.csv')))}
+    plants = list(csv.DictReader(open(os.path.join(HERE, 'sample.csv'))))
+    res = {'plants': [], 'checks': {}}
+
+    def get(key, site):
+        u1, u2 = urls(site)
+        e, s = os.path.join(data, key + '.era5.json'), os.path.join(data, key + '.sm.json')
+        fetch(u1, e, pause)
+        fetch(u2, s, pause)
+        return e, s
+
+    # the checks first: Bomen at the settled threshold, Fifth Standard by its committed site file
+    bomen_row = dict(country='AU', draw=0, id='AU-BOMENSF1', name='Bomen Solar Farm', state='NSW1', mw='121.0',
+                     year='2020-11', source=pts['AU-BOMENSF1']['source'], step_mw=0)
+    pb = (float(pts['AU-BOMENSF1']['lat']), float(pts['AU-BOMENSF1']['lon']))
+    sb = site_file(bomen_row, soil['AU-BOMENSF1'], pb)
+    path = os.path.join(HERE, 'sites', 'AU-BOMENSF1.json')
+    rule = dict(sb['soil'])
+    sb['soil'].update({'uscs': {'value': 'CL', 'basis': 'published', 'source': 'reference_site.json mud_days (S32)'},
+                       'era5_land_texture': {'value': 'medium', 'basis': 'derived', 'source': 'tasks 466, 469'}})
+    json.dump(sb, open(path, 'w'), indent=1)
+    e, s = get('AU-BOMENSF1', sb)
+    b, _ = run_b5(path, e, s, threshold=BOMEN)
+    b['modules'] = model(b['hours_weather'], BOMEN_SHARE)[0]
+    res['checks']['bomen'] = b
+    sb['soil'] = rule
+    tex, top, how = texture(s, slt['AU-BOMENSF1']['slt'])
+    sb['soil']['era5_land_texture'] = {'value': tex, 'basis': 'derived', 'source': how}
+    json.dump(sb, open(path, 'w'), indent=1)
+    rb = dict(uscs=rule['uscs']['value'], texture=rule['texture']['value'], relation=relation(rule['uscs']['value']))
+    if rb['relation'] == 'ok':
+        x, _ = run_b5(path, e, s)
+        rb.update(x)
+    res['checks']['bomen_rule'] = rb
+    f5 = os.path.join(TREE, 'site', 'sites', 'fifth_standard.json')
+    e, s = get('US-404664', json.load(open(f5)))
+    res['checks']['fifth'], _ = run_b5(f5, e, s)
+    import site_inputs
+    ref = site_inputs.read(TREE)
+    m, h, ver = model(site_inputs.value(ref['site']['operations'], 'hours_a_day'),
+                      100 * site_inputs.value(ref['site']['operations'], 'mud_days'))
+    res['reference'] = dict(modules=m, hours=h, version=ver, commit=ref.get('commit'))
+    print(checks(res), flush=True)
+    for r in plants:
+        pt = (float(r['lat']), float(r['lon'])) if r['country'] == 'US' else \
+            (float(pts[r['id']]['lat']), float(pts[r['id']]['lon']))
+        so = soil[r['id']]
+        sf = site_file(r, so, pt)
+        e, s = get(r['id'], sf)
+        row = dict(r, lat=pt[0], lon=pt[1], step_mw=float(r['step_mw']),
+                   soil_source=('SSURGO %s, %s, %s' % (so.get('map_unit'), so.get('component'), so.get('horizon'))
+                                if r['country'] == 'US' else 'SLGA 0-5 cm at the point; class by the AU rule'))
+        if 'soil' in sf:
+            tex, top, how = texture(s, slt[r['id']]['slt'])
+            sf['soil']['era5_land_texture'] = {'value': tex, 'basis': 'derived', 'source': how}
+            row.update(uscs=sf['soil']['uscs']['value'], texture=sf['soil']['texture']['value'], era5_class=tex,
+                       relation=relation(sf['soil']['uscs']['value']))
+        else:
+            row.update(uscs='-', texture='-', era5_class='-', relation=so.get('status'))
+        path = os.path.join(HERE, 'sites', r['id'] + '.json')
+        if row['relation'] != 'ok':
+            sf_run = dict(sf)
+            sf_run.pop('soil', None)
+            json.dump(sf, open(path, 'w'), indent=1)
+            tmp = path + '.tmp'
+            json.dump(sf_run, open(tmp, 'w'), indent=1)
+            x, _ = run_b5(tmp, e, None)
+            os.remove(tmp)
+        else:
+            json.dump(sf, open(path, 'w'), indent=1)
+            x, _ = run_b5(path, e, s)
+        row.update(x)
+        if row['relation'] == 'gravel':
+            row.update(mid_pct=0.0, low_pct=0.0, high_pct=0.0, mid_thr=float('nan'), low_thr=float('nan'),
+                       high_thr=float('nan'))
+        if 'mid_pct' in row:
+            row['modules'], row['hours'], _ = model(row['hours_weather'], row['mid_pct'])
+        else:
+            row['modules_no_mud'], row['hours'], _ = model(row['hours_weather'], 0.0)
+        res['plants'].append(row)
+        print('%s %s %s %s mud %s modules %s' % (r['id'], r['name'][:30], row['uscs'], row['era5_class'],
+                                                 row.get('mid_pct'), row.get('modules')), flush=True)
+    with open(os.path.join(HERE, 'results.json'), 'w', newline='\n') as f:
+        json.dump(res, f, indent=1, sort_keys=True)
+        f.write('\n')
+    print('\n' + table(res) + '\n\n' + summary(res))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
