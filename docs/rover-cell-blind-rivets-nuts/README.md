@@ -21,7 +21,7 @@ rivet look is below (R5).
     bazel run --config=opt //physics:count_faults -- rover_cell_line_q_dock --slots 7.1x13.5 --threads 6 --skip-look both
     bazel run --config=opt //physics:count_faults -- rover_cell_line_q_dock --slots 7.1x13.5 --threads 6 --look-retry-repeat 0.25
 
-About 32 minutes each at 6 threads on 8 cores. `--skip-look` reads the stacks' own rows from
+About 11 minutes each at 6 threads on 8 cores (the `--reuse 10` count 36). `--skip-look` reads the stacks' own rows from
 `rover_cell/faults/blind.csv` (each with its basis) and prints the stacks after the sensing
 section. Neither option given, the count's text is byte-identical to `main` before this task
 (diffed on the run below). `bazel test //physics:fault_blind_test` checks both options.

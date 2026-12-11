@@ -109,7 +109,9 @@ TEST(FaultBlind, ASkippedLookIsNotMadeAndTheOthersAreUnchanged) {
     const BayLooks no_rivet = LooksOfBay(t, OneModule(), "one", 1, 0, draws, {}, Rates(rate), nullptr, {"rivet"});
     const BayLooks neither =
         LooksOfBay(t, OneModule(), "one", 1, 0, draws, {}, Rates(rate), nullptr, {"rivet", "nut"});
-    if (rate == 0.0) EXPECT_EQ(all.tally.at("rivet").looks, 4);
+    if (rate == 0.0) {
+      EXPECT_EQ(all.tally.at("rivet").looks, 4);
+    }
     EXPECT_EQ(no_rivet.tally.count("rivet"), 0u);
     EXPECT_EQ(neither.tally.count("rivet") + neither.tally.count("nut"), 0u);
     for (const char* kind : {"rail", "rover_stop"}) {
