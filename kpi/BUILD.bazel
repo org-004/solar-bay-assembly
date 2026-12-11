@@ -10,6 +10,12 @@ exports_files(
     visibility = ["//tools/landing:__pkg__"],
 )
 
+# Task 506: //tools:faults_test holds the fault record's STALE note to tools/publish/faults.py's stamp.
+exports_files(
+    ["rover_cell.py"],
+    visibility = ["//tools:__pkg__"],
+)
+
 # rover_cell.py on the current tree (the chosen rover-cell version's scores
 # files) and on the fixtures of testdata/: the lines keep the interface and the
 # manifest's ids. The scores files come by glob (rover_cell/scores/rover_cell_*.json):

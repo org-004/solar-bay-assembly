@@ -29,7 +29,11 @@ value. Prints JSON lines {"kpi", "series": "mix", "value", "note"}:
                     both types in physics with the world disturbed), its
                     faults_per_1000 and, in the note, the modules it was counted
                     over ("fewer than 3 in N" when it found none); nothing when
-                    the record is not of the chosen version's layout file
+                    the record is not of the chosen version's layout file.
+                    Task 506: the note opens "STALE counted at <commit> before
+                    <file> changed" while the record predates a file it was
+                    counted from (rover_cell/faults/stamps.json), until the
+                    faults job on main has counted it again
   assumed_spreads   P1 (task 410): the same record's disturbance rows whose
                     basis is ours, and in the note what physics leaves out
 
@@ -39,6 +43,7 @@ then; 1 only when a file it names is missing or bad.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -145,6 +150,9 @@ def lines(tree, want):
             note = ("%s: %s, both bay types" % (vid, none) if none else
                     "%s: %d faults over %d modules, both bay types; %d stop the line" % (
                         vid, n, record.get("modules", 0), record.get("line_stops", 0)))
+            stale = fault_stale(tree, layout_name(version, vid))
+            if stale:
+                note = "STALE " + stale + "; " + note
             out.append(("faults_per_1000", "mix", number(record.get("faults_per_1000")), note))
         if record is not None and "assumed_spreads" in want:
             a = record.get("assumed_spreads", {})
@@ -153,6 +161,33 @@ def lines(tree, want):
                             vid, a.get("rows_ours"), a.get("rows"),
                             ", ".join(a.get("left_out_rows", []) + a.get("left_out_kinds", [])))))
     return out
+
+
+def fault_stale(tree, name):
+    """Task 506: "counted at <commit>, before <file> changed" when the chosen record predates a file it was
+    counted from (rover_cell/faults/stamps.json, written by the faults job on main, tools/publish/faults.py),
+    until the job's re-count lands; None when it does not, or when no stamp or input can tell."""
+    path = os.path.join(tree, "rover_cell", "faults", "stamps.json")
+    if not os.path.isfile(path):
+        return None
+    entry = (load(path).get("records") or {}).get(name) or {}
+    moved = []
+    for rel, h in sorted((entry.get("inputs") or {}).items()):
+        p = os.path.join(tree, rel)
+        if not os.path.isfile(p):
+            return None      # a tree without every input (a test's runfiles): it cannot tell
+        with open(p, "rb") as f:
+            if hashlib.sha256(f.read()).hexdigest()[:16] != h:
+                moved.append(os.path.basename(rel))
+    rec = os.path.join(tree, "rover_cell", "faults", name + ".json")
+    if not moved and entry.get("output") and os.path.isfile(rec):
+        with open(rec, "rb") as f:
+            if hashlib.sha256(f.read()).hexdigest()[:16] != entry["output"]:
+                moved.append("the record")
+    if not moved:
+        return None
+    return "counted at %s before %s%s changed" % (entry.get("commit"), moved[0],
+                                                  " +%d" % (len(moved) - 1) if len(moved) > 1 else "")
 
 
 def fault_record(tree, version):
