@@ -6959,67 +6959,67 @@
    "output": "d00f3ac7c5c7f3d3"
   },
   "rover_cell_v1": {
-   "commit": "dd831262",
+   "commit": "c8238306",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v10": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v11": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v11_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v12": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v12_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v13": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v13_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v14": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v14_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v15": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v15_legs": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v15_legs_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v15_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v16_legs": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v16_legs_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v17_legs": {
@@ -7356,59 +7356,59 @@
    "output": "fe543487b854b104"
   },
   "rover_cell_v2": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v3": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v4": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v4_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v5": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v6": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v6_two": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v7": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v8_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v8_ta": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v8_ta_m8": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v9": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   },
   "rover_cell_v9_two": {
-   "commit": "dd831262",
+   "commit": "90443ce8",
    "frozen": "not kept current: written on its own branch, held weekly by scorecard_weekly_test (tools/publish/scores.py)"
   }
  }
