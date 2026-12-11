@@ -244,6 +244,36 @@ cc_test(
     ],
 )
 
+# The platforms as built in the viewer (skid, pedestals, presenters, rail
+# magazine, controls), drawn over the checked boxes, which are not changed
+# (layout/view_platform.h).
+cc_library(
+    name = "view_platform",
+    srcs = ["view_platform.cc"],
+    hdrs = ["view_platform.h"],
+    deps = [
+        ":layout",
+        "//core:mj_handles",
+        "@mujoco",
+    ],
+)
+
+cc_test(
+    name = "view_platform_test",
+    size = "small",
+    srcs = ["view_platform_test.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":view_platform",
+        "//core:mj_handles",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
 cc_binary(
     name = "viewer_layout",
     srcs = [
@@ -260,6 +290,7 @@ cc_binary(
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        ":view_platform",
         ":view_rover",
         "//core:mj_handles",
         "//physics:physics_run",

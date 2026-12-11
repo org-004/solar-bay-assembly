@@ -1,6 +1,6 @@
 {
  "command": "python3 site/site_regions.py --write",
- "commit": "3ab3fd2+changes",
- "fingerprint": "39466abb6a8ab638",
- "output": "498f8ccba3851d05"
+ "commit": "074fc06+changes",
+ "fingerprint": "777ac3cbe17eb6de",
+ "output": "48ce67f09896fbef"
 }

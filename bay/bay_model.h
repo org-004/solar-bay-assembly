@@ -74,6 +74,10 @@ struct RailShape {
   // Of the mass, the strap's with its pins and bolt; negative: every box
   // takes its share of the volume, as today's rail.
   double strap_mass = -1.0;
+  // The strap's band as drawn (task 510): the M8 strap's 40 x 2.5 for a layout that names none (every
+  // version before task 510); a line's rail may name O1b's 80 x 3.0 (kStrapWidth, kStrapThickness).
+  double strap_width = 0.040;
+  double strap_thickness = 0.0025;
 };
 
 struct BayModelOptions {

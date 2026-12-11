@@ -411,7 +411,7 @@ int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks,
   }
   mjv_defaultScene(&viewer.scene);
   mjr_defaultContext(&viewer.context);
-  mjv_makeScene(model, &viewer.scene, /*maxgeom=*/2000);
+  mjv_makeScene(model, &viewer.scene, /*maxgeom=*/8000);
   mjr_makeContext(model, &viewer.context, options.font_scale);
 
   glfwSetWindowUserPointer(window, &viewer);

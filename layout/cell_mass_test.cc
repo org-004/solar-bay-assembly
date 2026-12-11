@@ -86,7 +86,10 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_q", "rover_cell_line_q_m8", "rover_cell_line_q_saxm",
                            "rover_cell_line_q_saxm_m8", "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8",
                            "rover_cell_line_q_shaded", "rover_cell_line_q_shaded_m8",
-                           "rover_cell_line_q_shaded_dock_seat_rails_hover", "rover_cell_line_q_shaded_dock_seat_rails_hover_m8"}) {
+                           "rover_cell_line_q_shaded_dock_seat_rails_hover", "rover_cell_line_q_shaded_dock_seat_rails_hover_m8",
+                           "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+                           "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+                           "rover_cell_line_q_strap", "rover_cell_line_q_strap_m8"}) {
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
     // Task 509: a branch that edits the rows does not compute the cards again (main's Scores job does,
@@ -278,6 +281,19 @@ TEST(CellMass, ShadedDockedLineIsLineQDockWithoutItsCanopy) {
       EXPECT_EQ(h[i].unit_kg, kept[i].unit_kg) << name;
     }
   }
+}
+
+// Task 510: the chosen line with the M12 strap is that line (v65, task 476)
+// with each nut arm's QST42-20CT (3.4 kg) in place of a QST50-90CT (5.8 kg,
+// published) and a reaction foot with its socket (1.0 kg, ours): +6.8 kg on
+// platform b, 0 on a.
+TEST(CellMass, LineQStrapIsItsBaseWithItsM12Nutrunners) {
+  const std::vector<CellMassRow> d = CellMassOf(Rows(), "rover_cell_line_q_shaded_dock_seat_rails_hover");
+  const std::vector<CellMassRow> s = CellMassOf(Rows(), "rover_cell_line_q_strap");
+  ASSERT_EQ(s.size(), d.size() + 1);
+  EXPECT_NEAR(Sum(s, "a"), Sum(d, "a"), 1e-9);
+  EXPECT_NEAR(Sum(s, "b") - Sum(d, "b"), 2 * (5.8 + 1.0 - 3.4), 1e-9);
+  EXPECT_LE(Sum(s, "b"), 10700.0);
 }
 
 // Task 493: the shaded line is line Q with SAXM cups less its canopy's rows

@@ -1,14 +1,14 @@
 {
  "about": "Written by tools/video/transport.sh (tools/video/transport.py); README's transport section is written from it by tools/evolution/pages.py. Masses from the chosen version's scorecard, the rover from interfaces/rover_envelope.json, the fleet from site/reference_site.json, trucks from docs/transport/vehicles.json.",
  "command": "tools/video/transport.sh",
- "commit": "9786f87",
- "version": "v65",
- "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover",
+ "commit": "8931439+",
+ "version": "v67",
+ "layout": "rover_cell_line_q_strap",
  "cell": {
-  "mass_kg": 10541.0,
+  "mass_kg": 10547.8,
   "loads_kg": {
    "a": 5679.2,
-   "b": 4861.8
+   "b": 4868.6
   },
   "stowed_top_m": {
    "a": 2.8736,
@@ -414,9 +414,9 @@
     ]
    },
    "b": {
-    "kg": 4861.8,
-    "com_m": -0.4347,
-    "placed_kg": 3866.1,
+    "kg": 4868.6,
+    "com_m": -0.4321,
+    "placed_kg": 3872.9,
     "assumed_kg": 995.7,
     "rows": [
      [
@@ -528,8 +528,14 @@
       "ours: mid-skid, no place in the layout"
      ],
      [
-      "nutrunner Atlas Copco QST42-20CT (nut_arm_0/1)",
-      6.8,
+      "nutrunner Atlas Copco QST50-90CT-T50-L187-H13 (nut_arm_0/1)",
+      11.6,
+      1.428,
+      "layout: mean y of nut_arm_0/nut_arm_1"
+     ],
+     [
+      "reaction foot and M12 socket, nutrunners (nut_arm_0/1)",
+      2.0,
       1.428,
       "layout: mean y of nut_arm_0/nut_arm_1"
      ],
@@ -834,27 +840,27 @@
     "skids": [
      "b"
     ],
-    "load_kg": 4861.8,
-    "com_m": -0.4347,
-    "com_behind_m": 0.4347,
-    "gross_kg": 17095.2,
+    "load_kg": 4868.6,
+    "com_m": -0.4321,
+    "com_behind_m": 0.4321,
+    "gross_kg": 17102.0,
     "height_m": 4.0738,
-    "steer_lb": 13633.8,
-    "tandem_lb": 24054.6,
-    "tandem_lb_heavy_end_forward": 22643.6,
+    "steer_lb": 13639.8,
+    "tandem_lb": 24063.6,
+    "tandem_lb_heavy_end_forward": 22659.0,
     "deck_height_m": 1.20015,
     "legal": true,
     "margins": {
      "mass": {
-      "figure": 4861.8,
+      "figure": 4868.6,
       "limit": 10700.0,
-      "margin": 5838.2,
+      "margin": 5831.4,
       "unit": "kg"
      },
      "drive tandem": {
-      "figure": 24054.6441,
+      "figure": 24063.5858,
       "limit": 34000,
-      "margin": 9945.3559,
+      "margin": 9936.4142,
       "unit": "lb"
      },
      "height": {
@@ -872,12 +878,12 @@
     },
     "tightest": "height",
     "winch": {
-     "pull_lb": 10462.4,
+     "pull_lb": 10477.0,
      "winch_lb": 20000,
-     "margin_lb": 9537.6,
+     "margin_lb": 9523.0,
      "mu": 0.8,
      "angle_deg": 11.0,
-     "pull_poly_lb": 4149.5,
+     "pull_poly_lb": 4155.3,
      "winch_option_lb": 30000
     }
    }
@@ -895,8 +901,8 @@
   "steer_lock_rad": 0.6109,
   "mast_y_m": 2.288,
   "tube_axis_min_m": 0.912,
-  "mass_kg": 2533.9,
-  "drive_force_start_n": 9520.0,
+  "mass_kg": 2457.5,
+  "drive_force_start_n": 9227.0,
   "rolling_resistance": 0.08,
   "tie_downs": {
    "count": 4,
@@ -919,9 +925,9 @@
     "trailer": "Horizon FFH 25.9K full-tilt gooseneck, 40 ft deck",
     "truck": "Ford F-450 DRW 4x4 Crew Cab, 6.7 L H.O., 4.30 axle (2027)",
     "rovers": 2,
-    "load_kg": 5067.8,
-    "trailer_lb": 20622.6,
-    "pin_lb": 3093.4,
+    "load_kg": 4915.0,
+    "trailer_lb": 20285.7,
+    "pin_lb": 3042.9,
     "space_m": 0.512,
     "side_m": 0.6494,
     "over_length_m": 5.328,
@@ -929,8 +935,8 @@
     "eye_in_m": 0.6504,
     "eye_up_m": 1.3152,
     "climb_deg": {
-     "limit": 17.86,
-     "by_force": 17.86,
+     "limit": 17.85,
+     "by_force": 17.85,
      "by_grip": 22.78
     },
     "height_m": 1.8152,
@@ -993,49 +999,49 @@
       "basis": "pub: 3/8 in grade 70 chain 6,600 lb WLL (49 CFR 393.108) against the eye's 8,000 daN (RUD LRBS)"
      },
      "pickup payload": {
-      "figure": 3393.388,
+      "figure": 3342.858,
       "limit": 4473,
-      "margin": 1079.612,
+      "margin": 1130.142,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 4,473 lb payload and 15 % pin; the crew 300 lb ours; the tare pub (Big Tex) + 500 lb ours"
      },
      "trailer GVWR": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 25900,
-      "margin": 5277.4135,
+      "margin": 5614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 25,900 lb; the tare pub (Big Tex's heaviest 25GN) + 500 lb tilt gear, ours"
      },
      "trailer axles": {
-      "figure": 17529.1985,
+      "figure": 17242.8622,
       "limit": 24000,
-      "margin": 6470.8015,
+      "margin": 6757.1378,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 2 x 12,000 lb; 85 % of the loaded trailer on them (Ford's 15 % pin)"
      },
      "gooseneck towing": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 32900,
-      "margin": 12277.4135,
+      "margin": 12614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 32,900 lb gooseneck rating"
      },
      "GCWR": {
-      "figure": 33542.9745,
+      "figure": 33155.5782,
       "limit": 43500,
-      "margin": 9957.0255,
+      "margin": 10344.4218,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 43,500 lb"
      },
      "climb": {
       "figure": 15.0,
-      "limit": 17.86,
-      "margin": 2.86,
+      "limit": 17.85,
+      "margin": 2.85,
       "unit": "deg",
       "kind": "max",
       "basis": "ours: the tilted deck at most 15 deg (no maker publishes it); the climb derived from the envelope's drive_force_start and rolling resistance at the rover's mass (by grip, deck 0.5 ours, 22.8 deg)"
@@ -1055,9 +1061,9 @@
     "trailer": "Horizon FFH 25.9K full-tilt gooseneck, 40 ft deck",
     "truck": "Ford F-450 DRW 4x4 Crew Cab, 6.7 L H.O., 4.30 axle (2027)",
     "rovers": 2,
-    "load_kg": 5067.8,
-    "trailer_lb": 20622.6,
-    "pin_lb": 3093.4,
+    "load_kg": 4915.0,
+    "trailer_lb": 20285.7,
+    "pin_lb": 3042.9,
     "space_m": 0.512,
     "side_m": 0.6494,
     "over_length_m": 5.328,
@@ -1065,8 +1071,8 @@
     "eye_in_m": 0.6504,
     "eye_up_m": 1.3152,
     "climb_deg": {
-     "limit": 17.86,
-     "by_force": 17.86,
+     "limit": 17.85,
+     "by_force": 17.85,
      "by_grip": 22.78
     },
     "height_m": 1.8152,
@@ -1129,49 +1135,49 @@
       "basis": "pub: 3/8 in grade 70 chain 6,600 lb WLL (49 CFR 393.108) against the eye's 8,000 daN (RUD LRBS)"
      },
      "pickup payload": {
-      "figure": 3393.388,
+      "figure": 3342.858,
       "limit": 4473,
-      "margin": 1079.612,
+      "margin": 1130.142,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 4,473 lb payload and 15 % pin; the crew 300 lb ours; the tare pub (Big Tex) + 500 lb ours"
      },
      "trailer GVWR": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 25900,
-      "margin": 5277.4135,
+      "margin": 5614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 25,900 lb; the tare pub (Big Tex's heaviest 25GN) + 500 lb tilt gear, ours"
      },
      "trailer axles": {
-      "figure": 17529.1985,
+      "figure": 17242.8622,
       "limit": 24000,
-      "margin": 6470.8015,
+      "margin": 6757.1378,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 2 x 12,000 lb; 85 % of the loaded trailer on them (Ford's 15 % pin)"
      },
      "gooseneck towing": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 32900,
-      "margin": 12277.4135,
+      "margin": 12614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 32,900 lb gooseneck rating"
      },
      "GCWR": {
-      "figure": 33542.9745,
+      "figure": 33155.5782,
       "limit": 43500,
-      "margin": 9957.0255,
+      "margin": 10344.4218,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 43,500 lb"
      },
      "climb": {
       "figure": 15.0,
-      "limit": 17.86,
-      "margin": 2.86,
+      "limit": 17.85,
+      "margin": 2.85,
       "unit": "deg",
       "kind": "max",
       "basis": "ours: the tilted deck at most 15 deg (no maker publishes it); the climb derived from the envelope's drive_force_start and rolling resistance at the rover's mass (by grip, deck 0.5 ours, 22.8 deg)"
@@ -1191,9 +1197,9 @@
     "trailer": "Horizon FFH 25.9K full-tilt gooseneck, 40 ft deck",
     "truck": "Ford F-450 DRW 4x4 Crew Cab, 6.7 L H.O., 4.30 axle (2027)",
     "rovers": 2,
-    "load_kg": 5067.8,
-    "trailer_lb": 20622.6,
-    "pin_lb": 3093.4,
+    "load_kg": 4915.0,
+    "trailer_lb": 20285.7,
+    "pin_lb": 3042.9,
     "space_m": 0.512,
     "side_m": 0.6494,
     "over_length_m": 5.328,
@@ -1201,8 +1207,8 @@
     "eye_in_m": 0.6504,
     "eye_up_m": 1.3152,
     "climb_deg": {
-     "limit": 17.86,
-     "by_force": 17.86,
+     "limit": 17.85,
+     "by_force": 17.85,
      "by_grip": 22.78
     },
     "height_m": 1.8152,
@@ -1265,49 +1271,49 @@
       "basis": "pub: 3/8 in grade 70 chain 6,600 lb WLL (49 CFR 393.108) against the eye's 8,000 daN (RUD LRBS)"
      },
      "pickup payload": {
-      "figure": 3393.388,
+      "figure": 3342.858,
       "limit": 4473,
-      "margin": 1079.612,
+      "margin": 1130.142,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 4,473 lb payload and 15 % pin; the crew 300 lb ours; the tare pub (Big Tex) + 500 lb ours"
      },
      "trailer GVWR": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 25900,
-      "margin": 5277.4135,
+      "margin": 5614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 25,900 lb; the tare pub (Big Tex's heaviest 25GN) + 500 lb tilt gear, ours"
      },
      "trailer axles": {
-      "figure": 17529.1985,
+      "figure": 17242.8622,
       "limit": 24000,
-      "margin": 6470.8015,
+      "margin": 6757.1378,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 2 x 12,000 lb; 85 % of the loaded trailer on them (Ford's 15 % pin)"
      },
      "gooseneck towing": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 32900,
-      "margin": 12277.4135,
+      "margin": 12614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 32,900 lb gooseneck rating"
      },
      "GCWR": {
-      "figure": 33542.9745,
+      "figure": 33155.5782,
       "limit": 43500,
-      "margin": 9957.0255,
+      "margin": 10344.4218,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 43,500 lb"
      },
      "climb": {
       "figure": 15.0,
-      "limit": 17.86,
-      "margin": 2.86,
+      "limit": 17.85,
+      "margin": 2.85,
       "unit": "deg",
       "kind": "max",
       "basis": "ours: the tilted deck at most 15 deg (no maker publishes it); the climb derived from the envelope's drive_force_start and rolling resistance at the rover's mass (by grip, deck 0.5 ours, 22.8 deg)"
@@ -1327,9 +1333,9 @@
     "trailer": "Horizon FFH 25.9K full-tilt gooseneck, 40 ft deck",
     "truck": "Ford F-450 DRW 4x4 Crew Cab, 6.7 L H.O., 4.30 axle (2027)",
     "rovers": 2,
-    "load_kg": 5067.8,
-    "trailer_lb": 20622.6,
-    "pin_lb": 3093.4,
+    "load_kg": 4915.0,
+    "trailer_lb": 20285.7,
+    "pin_lb": 3042.9,
     "space_m": 0.512,
     "side_m": 0.6494,
     "over_length_m": 5.328,
@@ -1337,8 +1343,8 @@
     "eye_in_m": 0.6504,
     "eye_up_m": 1.3152,
     "climb_deg": {
-     "limit": 17.86,
-     "by_force": 17.86,
+     "limit": 17.85,
+     "by_force": 17.85,
      "by_grip": 22.78
     },
     "height_m": 1.8152,
@@ -1401,49 +1407,49 @@
       "basis": "pub: 3/8 in grade 70 chain 6,600 lb WLL (49 CFR 393.108) against the eye's 8,000 daN (RUD LRBS)"
      },
      "pickup payload": {
-      "figure": 3393.388,
+      "figure": 3342.858,
       "limit": 4473,
-      "margin": 1079.612,
+      "margin": 1130.142,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 4,473 lb payload and 15 % pin; the crew 300 lb ours; the tare pub (Big Tex) + 500 lb ours"
      },
      "trailer GVWR": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 25900,
-      "margin": 5277.4135,
+      "margin": 5614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 25,900 lb; the tare pub (Big Tex's heaviest 25GN) + 500 lb tilt gear, ours"
      },
      "trailer axles": {
-      "figure": 17529.1985,
+      "figure": 17242.8622,
       "limit": 24000,
-      "margin": 6470.8015,
+      "margin": 6757.1378,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 2 x 12,000 lb; 85 % of the loaded trailer on them (Ford's 15 % pin)"
      },
      "gooseneck towing": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 32900,
-      "margin": 12277.4135,
+      "margin": 12614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 32,900 lb gooseneck rating"
      },
      "GCWR": {
-      "figure": 33542.9745,
+      "figure": 33155.5782,
       "limit": 43500,
-      "margin": 9957.0255,
+      "margin": 10344.4218,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 43,500 lb"
      },
      "climb": {
       "figure": 15.0,
-      "limit": 17.86,
-      "margin": 2.86,
+      "limit": 17.85,
+      "margin": 2.85,
       "unit": "deg",
       "kind": "max",
       "basis": "ours: the tilted deck at most 15 deg (no maker publishes it); the climb derived from the envelope's drive_force_start and rolling resistance at the rover's mass (by grip, deck 0.5 ours, 22.8 deg)"
@@ -1463,9 +1469,9 @@
     "trailer": "Horizon FFH 25.9K full-tilt gooseneck, 40 ft deck",
     "truck": "Ford F-450 DRW 4x4 Crew Cab, 6.7 L H.O., 4.30 axle (2027)",
     "rovers": 2,
-    "load_kg": 5067.8,
-    "trailer_lb": 20622.6,
-    "pin_lb": 3093.4,
+    "load_kg": 4915.0,
+    "trailer_lb": 20285.7,
+    "pin_lb": 3042.9,
     "space_m": 0.512,
     "side_m": 0.6494,
     "over_length_m": 5.328,
@@ -1473,8 +1479,8 @@
     "eye_in_m": 0.6504,
     "eye_up_m": 1.3152,
     "climb_deg": {
-     "limit": 17.86,
-     "by_force": 17.86,
+     "limit": 17.85,
+     "by_force": 17.85,
      "by_grip": 22.78
     },
     "height_m": 1.8152,
@@ -1537,49 +1543,49 @@
       "basis": "pub: 3/8 in grade 70 chain 6,600 lb WLL (49 CFR 393.108) against the eye's 8,000 daN (RUD LRBS)"
      },
      "pickup payload": {
-      "figure": 3393.388,
+      "figure": 3342.858,
       "limit": 4473,
-      "margin": 1079.612,
+      "margin": 1130.142,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 4,473 lb payload and 15 % pin; the crew 300 lb ours; the tare pub (Big Tex) + 500 lb ours"
      },
      "trailer GVWR": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 25900,
-      "margin": 5277.4135,
+      "margin": 5614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 25,900 lb; the tare pub (Big Tex's heaviest 25GN) + 500 lb tilt gear, ours"
      },
      "trailer axles": {
-      "figure": 17529.1985,
+      "figure": 17242.8622,
       "limit": 24000,
-      "margin": 6470.8015,
+      "margin": 6757.1378,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Horizon's 2 x 12,000 lb; 85 % of the loaded trailer on them (Ford's 15 % pin)"
      },
      "gooseneck towing": {
-      "figure": 20622.5865,
+      "figure": 20285.7202,
       "limit": 32900,
-      "margin": 12277.4135,
+      "margin": 12614.2798,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 32,900 lb gooseneck rating"
      },
      "GCWR": {
-      "figure": 33542.9745,
+      "figure": 33155.5782,
       "limit": 43500,
-      "margin": 9957.0255,
+      "margin": 10344.4218,
       "unit": "lb",
       "kind": "max",
       "basis": "pub: Ford's 43,500 lb"
      },
      "climb": {
       "figure": 15.0,
-      "limit": 17.86,
-      "margin": 2.86,
+      "limit": 17.85,
+      "margin": 2.85,
       "unit": "deg",
       "kind": "max",
       "basis": "ours: the tilted deck at most 15 deg (no maker publishes it); the climb derived from the envelope's drive_force_start and rolling resistance at the rover's mass (by grip, deck 0.5 ours, 22.8 deg)"
@@ -1632,7 +1638,7 @@
   },
   "working": {
    "path": "docs/transport/working.png",
-   "bytes": 163941,
+   "bytes": 163985,
    "width": 1200,
    "camera": {
     "lookat": [

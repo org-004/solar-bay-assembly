@@ -100,7 +100,14 @@ void ReadLine(const Json& top, Layout* l) {
     const Json& r = j.at("rail");
     const std::string rp = Sub(p, "rail");
     Fields(r, rp, {"length_m", "sheet_m", "mass_kg", "strap_mass_kg", "yaw_inertia_kgm2", "rivet_span_m",
-                   "source", "basis"});
+                   "source", "basis"}, {"strap_width_m", "strap_thickness_m"});
+    for (const char* k : {"strap_width_m", "strap_thickness_m"}) {  // Task 510: optional, both or neither.
+      if (r.contains(k) != r.contains("strap_width_m") || (r.contains(k) && !(Number(r.at(k), Sub(rp, k)) > 0.0))) {
+        throw LayoutError(Sub(rp, k), "is not positive, or not given with the other of the strap's band");
+      }
+    }
+    if (r.contains("strap_width_m")) line.rail_strap_width_m = Number(r.at("strap_width_m"), Sub(rp, "strap_width_m"));
+    if (r.contains("strap_width_m")) line.rail_strap_thickness_m = Number(r.at("strap_thickness_m"), Sub(rp, "strap_thickness_m"));
     line.rail_length_m = Number(r.at("length_m"), Sub(rp, "length_m"));
     line.rail_sheet_m = Number(r.at("sheet_m"), Sub(rp, "sheet_m"));
     line.rail_mass_kg = Number(r.at("mass_kg"), Sub(rp, "mass_kg"));

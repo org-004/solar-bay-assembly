@@ -2,15 +2,15 @@
   "bays": 22880,
   "best": {
     "case": "fleet 15: the cell limits",
-    "commit": "3ab3fd2+changes",
-    "days": 187.0,
-    "modules_per_day": 935.6,
-    "modules_per_day_whole": 936
+    "commit": "074fc06+changes",
+    "days": 187.6,
+    "modules_per_day": 932.5,
+    "modules_per_day_whole": 933
   },
   "case": "the reference case",
-  "cell_alone_per_day": 1284.1,
+  "cell_alone_per_day": 1279.0,
   "command": "tools/video/site_film.sh",
-  "commit": "3ab3fd2+changes",
+  "commit": "074fc06+changes",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -134,32 +134,32 @@
       }
     ]
   },
-  "days": 190.8,
-  "days_1gw": 1582.1,
+  "days": 191.3,
+  "days_1gw": 1586.6,
   "films": {
     "close": {
       "across_m": 134,
-      "bytes": 466273,
+      "bytes": 509004,
       "day": 76,
       "height": 432,
       "hours": 2.0,
       "path": "docs/site/site_close.gif",
       "seconds": 80.0,
       "speedup": 92,
-      "starts": "09:00",
+      "starts": "10:00",
       "width": 720
     },
     "gif": {
-      "bytes": 805113,
+      "bytes": 752021,
       "height": 432,
       "path": "docs/site/site.gif",
       "seconds": 24.0,
-      "speedup": 748285,
+      "speedup": 751875,
       "width": 720
     },
     "last_frame": {
       "bays": "22,880 bays of 22,880",
-      "day": "Day 187  11:55  day",
+      "day": "Day 188  09:22  day",
       "modules": "194,480",
       "mw": "120.6 of 120.6 MWdc"
     }
@@ -168,16 +168,16 @@
   "hours_a_day": 5.62,
   "last_frame": {
     "bays": "22,880 bays of 22,880",
-    "day": "Day 187",
+    "day": "Day 188",
     "modules": "194,480",
     "mw": "120.6 of 120.6 MWdc"
   },
   "modules": 194480,
-  "modules_per_day": 918.1,
-  "modules_per_day_whole": 918,
+  "modules_per_day": 915.5,
+  "modules_per_day_whole": 915,
   "moves": 5,
-  "mw_per_day": 0.569,
-  "others_per_day": 101.4,
+  "mw_per_day": 0.568,
+  "others_per_day": 101.1,
   "row_end_share": 0.099465,
   "site": "Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules",
   "site_mw": 120.6,
@@ -185,12 +185,12 @@
   "systems_1gw_90d": 18,
   "totals": {
     "bays": "22,880 bays of 22,880",
-    "day": "Day 187",
+    "day": "Day 188",
     "modules": "194,480",
     "mw": "120.6 of 120.6 MWdc"
   },
-  "uptime": 0.7428921344782359,
-  "version": "v65",
+  "uptime": 0.7436474689771543,
+  "version": "v67",
   "window": [
     "07:00",
     "18:00"

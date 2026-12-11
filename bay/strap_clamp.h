@@ -2,19 +2,20 @@
 // on the rail through the strap (bay/shared_rail_physics_test.cc's
 // StrapClamp cases; bay/sources.md, "Holding the tube").
 //
-// The bolt's preload is F = T / (K d): 17.6 N m on an M8 (d = 8 mm) with the
+// The bolt's preload is F = T / (K d): 84 N m on an M12 (d = 12 mm; task 510,
+// docs/rover-cell-strap-hold/; 17.6 N m on an M8, 11.0 kN, before) with the
 // nut factor K = 0.20 of a zinc-plated steel bolt (Shigley's Mechanical
-// Engineering Design, table 8-15) is 11.0 kN, 52% of an 8.8 M8's 21.2 kN
-// proof load (ISO 898-1: 580 MPa on 36.6 mm2). The bolt draws the strap's
+// Engineering Design, table 8-15) is 35.0 kN, 72% of an 8.8 M12's 48.9 kN
+// proof load (ISO 898-1: 580 MPa on 84.3 mm2). The bolt draws the strap's
 // two ears together, so each half of the strap leaves the ears at tension F.
-// The strap is a band 40 wide of no stiffness and no mass: from the ears it
+// The strap is a band 80 x 3.0 of no stiffness and no mass: from the ears it
 // lies on the tube (radius R + t/2 at its mid-thickness) up each side to the
 // point where it leaves the tube on the line to its pin, and runs straight
 // to the pin in the webs' notches. As the ears close the band slides round
 // the tube towards them on both sides, so friction (the capstan, mu the
 // scene's 0.61) leaves the tension at each pin T_i = F exp(-mu theta_i),
 // theta_i the angle that side wraps. The ears sit where the two halves, of
-// equal length, meet; the bolt's play in its 9.0 hole (0.5 either way) moves
+// equal length, meet; the bolt's play in its 13.0 hole (0.5 either way) moves
 // that meeting point along the band by `offset` (shortening the +X half's
 // wrap) and the line of the clamp along the tube by the same. Everything is
 // computed from the rail's pose at each step: a rail turned or shifted on
@@ -41,7 +42,7 @@ namespace cell::bay::strap_clamp {
 
 inline constexpr double kNutFactor = 0.20;  // zinc-plated steel, Shigley
 inline constexpr double kPreload =
-    kStrapBoltTorque / (kNutFactor * kStrapBoltDiameter);  // 11,000 N
+    kStrapBoltTorque / (kNutFactor * kStrapBoltDiameter);  // 35,000 N
 // The lowest published single shear of a 1/4 in steel lockbolt: 3,050 lbf,
 // HuckBolt C6L carbon steel (the BobTail catalogue's 1/4 in rows are higher).
 inline constexpr double kPinShearRating = 3050.0 * 4.448222;  // 13,567 N
