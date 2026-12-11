@@ -5,6 +5,7 @@ kr10_set,cell,KUKA KR 10 R1100,,each,19900,39834,EUR/USD,market,"low: Polish dea
 in_arm_set,cell,KR C5|smartPAD,,each,0,0,USD,market,priced in the arm's set (Standard Bots: most models include a KR C4 or KR C5),https://standardbots.com/articles/kuka-robot-pricing,2026-12-09,
 pf6000,cell,nutrunner controller,,each,8000,15000,USD,ours,Atlas Copco publishes no price for Power Focus 6000,https://www.atlascopco.com/en-us/itba/products/assembly-solutions/electric-assembly-systems/power-focus-6000-if-sku8436180202,2026-12-09,
 qst,cell,nutrunner Atlas,,each,6000,12000,USD,ours,Atlas Copco publishes no price for QST spindles,,2026-12-09,
+reaction_foot,cell,reaction foot,,each,300,1500,USD,ours,"a machined steel foot and an M12 socket for a fixtured nutrunner, task 510; no maker",,2026-12-11,
 zivid,cell,3D camera \(Zivid,,each,10251,11390,EUR,market,"Stemmer Imaging list EUR 11,390 for the sister Zivid 2+ MR60 (M60 on request; search summary); low 10 % under (ours)",https://www.stemmer-imaging.com/fr/zivid-2plus-mr60,2026-12-09,
 cam_mount,cell,camera mount,,each,300,800,USD,ours,bracket and 10 m cable,,2026-12-09,
 arm_cables,cell,arm-to-cabinet cables,,kg,40,100,USD,ours,"KUKA cable sets, no price published; per kg of the row's mass",,2026-12-09,
