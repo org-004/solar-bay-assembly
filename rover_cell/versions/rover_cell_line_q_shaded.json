@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-10",
+  "commit": "this",
+  "title": "Shaded line: line Q with SAXM cups without its shade canopy or the arms' ceiling",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "Line Q with SAXM cups (v61) without task 430's canopy (masts, roof and skirts, 1,550.2 kg a platform) and without the arms' 3.45 m ceiling it brought; re-planned at both types so the arms use the height they are given back. The cell is assumed to work in shade set up on site, which is not part of the product (the owner, 2026-12-10).",
+  "why": "The owner, 2026-12-10: shade over the cell is the site's, standard and set up on site, not part of the product; the canopy is withdrawn. Without its roof and ceiling the arms are planned free again: 16.045 s a module over the mix (v61 16.415; seed 2 16.125, v61 16.251), platforms 5,555.2 / 4,737.8 kg (v61 7,105.5 / 6,288.1), highest arm point 4.742 m (v61 3.397 under its ceiling), clearance 53.0 mm, work clearance 18.7 mm, torque 0.9112 / 0.93, 0 clips in physics on bay 0 of both types. Faults: 337 in 153 modules (pallet_fallen 240, pallet_moved 82, look_retried 15: v61's undocked pallets), as v61's 337 counted again on the same tree with the same rows and seed, kind by kind. It qualifies to be chosen: every gate of a chosen version passes and its fault count is no higher than v61's. Registered as a candidate; not promoted (task 493).",
+  "competed_with": "rover_cell_line_q_saxm",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_q_shaded.json",
+    "sha256": "1befe4c01caf3391b07a199c268a0463366b99b06de66afb4490a5bea41a37e9"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_q_shaded.json",
+    "sha256": "11a45d3517b8cd0c2a3e289a771d86251f06afc9066744ec9368851781c50cb1"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_q_shaded.json"
+}
