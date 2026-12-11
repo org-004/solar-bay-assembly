@@ -1,0 +1,38 @@
+diff --git a/layout/layout_rover.cc b/layout/layout_rover.cc
+index 4e6fe52d..628e3a6f 100644
+--- a/layout/layout_rover.cc
++++ b/layout/layout_rover.cc
+@@ -315,6 +315,33 @@ std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube,
+   }
+   // The four wheels at the corners, from the envelope (task 436): the tyre
+   // stands beyond the body's ends and above its top.
++  if (std::getenv("SBA_SHROUD_PROBE") != nullptr) {  // task 486 probe (not landed): 441's J and F on the rover
++    const double L = bay::TubeLength(bay_modules) + 0.100, gap = 0.171;
++    const bool mirror = std::getenv("SBA_SHROUD_MIRROR") != nullptr;
++    // J from the neck tip (tube y = L), toward the plain end; x turned with y (the rover faces the neck).
++    struct P { const char* n; double x0, x1, y0, y1, z0, z1; };
++    const P j[] = {{"J_floor", -0.40, 0.65, 0.16, 0.90, -0.62, -0.60}, {"J_aisle_wall", 0.63, 0.65, 0.16, 0.90, -0.60, 0.074},
++                   {"J_far_wall", -0.40, -0.38, 0.16, 0.90, -0.60, 0.074}, {"J_end_mid_low", -0.40, 0.65, 0.16, 0.18, -0.60, -0.46},
++                   {"J_end_mid_aisle", 0.120, 0.65, 0.16, 0.18, -0.60, 0.074}, {"J_end_mid_far", -0.40, -0.120, 0.16, 0.18, -0.46, 0.074},
++                   {"J_end_out_low", -0.40, 0.65, 0.88, 0.90, -0.60, -0.112}, {"J_end_out_aisle", 0.120, 0.65, 0.88, 0.90, -0.112, 0.074},
++                   {"J_end_out_far", -0.40, -0.120, 0.88, 0.90, -0.112, 0.074},
++                   {"J_cassette_far", -0.38, -0.14, 0.185, 0.265, -0.30, -0.22}, {"J_cassette_aisle", 0.14, 0.63, 0.185, 0.265, -0.30, -0.22}};
++    const double sx = mirror ? 1.0 : -1.0;
++    for (const P& b : j) {
++      const double ya = L - (b.y0 - gap), yb = L - (b.y1 - gap), xa = sx * b.x0, xb = sx * b.x1;
++      out.push_back({b.n, {std::abs(xb - xa), std::abs(yb - ya), b.z1 - b.z0},
++                     {x + (xa + xb) / 2.0, tube.plain_end_y + (ya + yb) / 2.0, tube.axis_z + (b.z0 + b.z1) / 2.0}});
++    }
++    const P f[] = {{"F_aisle_wall", 0.38, 0.40, -0.25, 0.25, -0.075, 0.080}, {"F_far_wall", -0.65, -0.63, -0.25, 0.25, -0.075, 0.080},
++                   {"F_ledge_far", -0.65, -0.185, -0.25, 0.25, -0.075, -0.055}, {"F_ledge_aisle", 0.185, 0.40, -0.25, 0.25, -0.075, -0.055},
++                   {"F_rail_far", -0.65, -0.61, -0.25, 0.25, 0.080, 0.088}, {"F_rail_aisle", 0.36, 0.40, -0.25, 0.25, 0.080, 0.088},
++                   {"F_boom", 0.42, 0.50, -2.6, 1.10, -0.10, -0.02}};
++    for (const P& b : f) {  // F from the far point, 0.5 m from the plain end, + toward the plain end
++      const double ya = 0.5 - b.y0, yb = 0.5 - b.y1, xa = sx * b.x0, xb = sx * b.x1;
++      out.push_back({b.n, {std::abs(xb - xa), std::abs(yb - ya), b.z1 - b.z0},
++                     {x + (xa + xb) / 2.0, tube.plain_end_y + (ya + yb) / 2.0, tube.axis_z + (b.z0 + b.z1) / 2.0}});
++    }
++  }
+   if (!rover.wheels) return out;
+   const double base = RoverValue(rover, "wheelbase_m");
+   const double track = RoverValue(rover, "wheel_track_m");

@@ -108,6 +108,13 @@ TEST(FaultCount, TheUndulationKeepsItsPublishedShares) {
   EXPECT_NEAR(dips / double(n), 0.5, 0.04);
 }
 
+// Task 486: the record keeps every limit row placement_limits.h has (two
+// were added for the shrouds; a fixed 17 dropped them from the count).
+TEST(FaultCount, TheRecordKeepsEveryLimitRow) {
+  EXPECT_EQ(LimitRows(NineModuleBay()).size(), static_cast<size_t>(kLimitCount));
+  EXPECT_EQ(LimitRows(EightModuleBay()).size(), static_cast<size_t>(kLimitCount));
+}
+
 TEST(FaultCount, TheCommittedRecordAddsUp) {
   std::ifstream f("field_placement/records/fault_count.txt");
   ASSERT_TRUE(f.good());
@@ -124,7 +131,9 @@ TEST(FaultCount, TheCommittedRecordAddsUp) {
     const std::string want = "measure faults type " + std::string(t) + " bays " + std::to_string(got[t][0]) +
                              " faulted " + std::to_string(got[t][1]) + " ";
     EXPECT_NE(text.find(want), std::string::npos) << want;
-    EXPECT_GE(got[t][0], 1000) << "R3: at least 1,000 bays of each type";
+    // 414's R3 asked 1,000 bays of each type; task 486's spec (R5) re-counts
+    // the first 500 of each on 414's seeds, paired bay by bay with 414's.
+    EXPECT_GE(got[t][0], 500) << "at least 500 bays of each type (task 486)";
   }
   EXPECT_NE(text.find("measure faults zero 0 scaled 0"), std::string::npos);
 }

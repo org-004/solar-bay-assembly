@@ -96,6 +96,7 @@ cc_library(
         "placement_model.cc",
         "placement_visual.cc",
         "row_drive.cc",
+        "shrouds.cc",
     ],
     hdrs = [
         "bay_figures.h",
@@ -103,6 +104,7 @@ cc_library(
         "placement_model.h",
         "placement_visual.h",
         "row_drive.h",
+        "shrouds.h",
     ],
     deps = [
         ":joint_model",
@@ -151,6 +153,7 @@ cc_library(
         "joint_capture.cc",
         "joint_signal.cc",
         "placement_run.cc",
+        "shroud_clearance.cc",
         "site_shapers.cc",
     ],
     hdrs = [
@@ -161,6 +164,7 @@ cc_library(
         "joint_signal.h",
         "p1_imu.h",
         "placement_run.h",
+        "shroud_clearance.h",
         "site_shapers.h",
     ],
     deps = [

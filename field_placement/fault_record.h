@@ -15,7 +15,9 @@
 
 namespace cell::field_placement {
 
-inline constexpr int kLimitCount = 17;  // placement_limits.h's rows
+// placement_limits.h's rows (task 486: 19 with the shrouds' C16; fault_count
+// refuses to count when LimitRows has another number, so that no row goes uncounted).
+inline constexpr int kLimitCount = 19;
 // Task 501: the count's step from P6 on, the joint's contacts (ms; 0: the
 // physics step throughout).
 inline constexpr double kContactDtMs = 0;  // task 501 kept 0.05 ms throughout (no step converges)
