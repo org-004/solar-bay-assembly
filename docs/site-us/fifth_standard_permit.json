@@ -1,9 +1,9 @@
 {
   "bays": 38220,
   "case": "second case: permit by daylight Mon-Fri 06:00-21:00, Sat-Sun 07:00-17:00 while the sun is up, federal holidays off",
-  "cell_alone_per_day": 1875.7,
+  "cell_alone_per_day": 1868.2,
   "command": "tools/video/site_film_second.sh site/sites/fifth_standard.json permit docs/site-us fifth_standard_permit",
-  "commit": "3ab3fd2+changes",
+  "commit": "074fc06+changes",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -22,7 +22,7 @@
       "high": {
         "mph": {
           "site": 10.0,
-          "system": 13.0
+          "system": 12.9
         },
         "per_day": {
           "others": 45.4,
@@ -37,8 +37,8 @@
       },
       "low": {
         "mph": {
-          "site": 21.6,
-          "system": 29.0
+          "site": 21.5,
+          "system": 28.9
         },
         "per_day": {
           "others": 22.7,
@@ -54,7 +54,7 @@
       "reference": {
         "mph": {
           "site": 13.0,
-          "system": 16.7
+          "system": 16.6
         },
         "per_day": {
           "others": 34.1,
@@ -127,20 +127,20 @@
       }
     ]
   },
-  "days": 217.5,
-  "days_1gw": 1079.9,
+  "days": 218.1,
+  "days_1gw": 1082.9,
   "films": {
     "gif": {
-      "bytes": 395883,
+      "bytes": 396738,
       "height": 432,
       "path": "docs/site-us/fifth_standard_permit.gif",
       "seconds": 24.0,
-      "speedup": 856816,
+      "speedup": 860302,
       "width": 720
     },
     "last_frame": {
       "bays": "38,220 bays of 38,220",
-      "day": "Day 214  11:06  day",
+      "day": "Day 215  07:55  day",
       "modules": "324,870",
       "mw": "201.4 of 201.4 MWdc"
     }
@@ -149,29 +149,29 @@
   "hours_a_day": 8.21,
   "last_frame": {
     "bays": "38,220 bays of 38,220",
-    "day": "Day 214",
+    "day": "Day 215",
     "modules": "324,870",
     "mw": "201.4 of 201.4 MWdc"
   },
   "modules": 324870,
-  "modules_per_day": 1344.9,
-  "modules_per_day_whole": 1345,
+  "modules_per_day": 1341.2,
+  "modules_per_day_whole": 1341,
   "moves": 13,
-  "mw_per_day": 0.834,
-  "others_per_day": 148.7,
+  "mw_per_day": 0.832,
+  "others_per_day": 148.3,
   "row_end_share": 0.099548,
   "site": "Fifth Standard Solar, Fresno County, California, USA (a second case: a built US tracker farm by daylight), rebuilt with 620 W modules",
   "site_mw": 201.4,
   "speed": 2.0,
-  "systems_1gw_90d": 12,
+  "systems_1gw_90d": 13,
   "totals": {
     "bays": "38,220 bays of 38,220",
-    "day": "Day 214",
+    "day": "Day 215",
     "modules": "324,870",
     "mw": "201.4 of 201.4 MWdc"
   },
-  "uptime": 0.7538404894486719,
-  "version": "v65",
+  "uptime": 0.7545735059089103,
+  "version": "v67",
   "window": [
     "06:00",
     "21:00"
