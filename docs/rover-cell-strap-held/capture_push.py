@@ -6,7 +6,7 @@ cups (4 x 4 at 0.297 x 0.112 m pitch, 412 N each, the layout's tool) need for an
 hole, over every rigid slip of the plate (translation: P / sum c; rotation about q: |M_q| / sum c |r - q|).
 The need of a sum of loads is at most the sum of their needs (a maximum of linear forms over the same
 slips), so the push adds at most this figure to the count's worst need on the held line.
-Every cup's force is cut to (1 - peel) of 412 N, peel the count's worst on any cup (0.254, task 500),
+Every cup's force is cut to (1 - peel) of 412 N, peel the worst on any cup over this count's 153 takes (0.3289; task 500 had 0.254 at 12 m/s),
 the whole push is taken in the glass's plane (it is along the rivet, normal to the frame), and the hole
 anywhere within +/-0.6 m across and +/-1.2 m along the cup grid's centre (the module is 2.278 x 1.134 m), and at
 the holes themselves (+/-0.395 m from the module's middle along its rail, +/-0.567 m to its rails).
@@ -17,7 +17,7 @@ import itertools
 import math
 
 PUSH_N, PUSH_MAX_N = 12.5, 25.0     # published 12.5 N about 0-25 N (task 500's README)
-CUP_N, PEEL = 412.0, 0.254
+CUP_N, PEEL = 412.0, 0.329
 cups = [((i - 1.5) * 0.297, (j - 1.5) * 0.112) for i in range(4) for j in range(4)]
 cap = [CUP_N * (1 - PEEL)] * len(cups)
 total = sum(cap)
