@@ -88,7 +88,17 @@ std::string ShroudText(const ShroudReport& r) {
                   c.stage == -2 ? "the entry" : ("P" + std::to_string(c.stage / 10) + "." + std::to_string(c.stage % 10)).c_str());
     return std::string(t);
   };
-  return "shrouds (C16, the tightest against its limit): J " + one(r.j) + "; F " + one(r.f) + "\n";
+  std::string out = "shrouds (C16, the tightest against its limit): J " + one(r.j) + "; F " + one(r.f) + "\n";
+  auto entry = [&](const ShroudC16& c, const double* s) {
+    char t[300];
+    std::snprintf(t, sizeof t, "%.1f mm of 50 (%s; the carriage then across %.1f, along %.1f, up %.1f mm)", c.least_mm, c.what.c_str(),
+                  1e3 * s[0], 1e3 * s[1], 1e3 * s[2]);
+    return std::string(t);
+  };
+  if (r.j_entry.least_mm < 1e8)
+    out += "shrouds in the entry's motion (least, and the carriage moved in the rover's frame since the entry began: the bay's sway, and the masts' planned lowering): J " +
+           entry(r.j_entry, r.j_entry_sway) + "; F " + entry(r.f_entry, r.f_entry_sway) + "\n";
+  return out;
 }
 
 ShroudClearance::ShroudClearance(const mjModel* m, const BayFigures& bay, bool on) : bay_(bay) {
@@ -101,9 +111,42 @@ ShroudClearance::ShroudClearance(const mjModel* m, const BayFigures& bay, bool o
   drive_ = mj_name2id(m, mjOBJ_SITE, "drive_centre");
   motor_ = mj_name2id(m, mjOBJ_SITE, "drive_motor");
   other_ = mj_name2id(m, mjOBJ_SITE, "other_mouth");
+  rover_ = mj_name2id(m, mjOBJ_BODY, "rover");
   if (car_ < 0 || saddle_a_ < 0 || saddle_b_ < 0 || target_ < 0) return;
   parts_ = ShroudParts(bay);
   report_.on = true;
+}
+
+void ShroudClearance::CheckEntry(const mjData* d, bool skirts, bool still) {
+  if (!report_.on) return;
+  double sway[3] = {0, 0, 0};
+  if (rover_ >= 0) {  // the carriage in the rover's frame
+    const double* rm = d->xmat + 9 * rover_;
+    double w[3], local[3];
+    for (int k = 0; k < 3; ++k) w[k] = d->xpos[3 * car_ + k] - d->xpos[3 * rover_ + k];
+    for (int k = 0; k < 3; ++k) local[k] = rm[k] * w[0] + rm[3 + k] * w[1] + rm[6 + k] * w[2];
+    if (!entry_started_) {
+      entry_started_ = true;
+      for (int k = 0; k < 3; ++k) entry_ref_[k] = local[k];
+    }
+    for (int k = 0; k < 3; ++k) sway[k] = local[k] - entry_ref_[k];
+  }
+  const ShroudC16 j = report_.j, f = report_.f;
+  report_.j.use = report_.f.use = 0;  // this moment's least alone
+  report_.j.least_mm = report_.f.least_mm = 1e9;
+  Check(d, skirts, still, -2);
+  if (!still) {
+    if (report_.j.least_mm < report_.j_entry.least_mm) {
+      report_.j_entry = report_.j;
+      for (int k = 0; k < 3; ++k) report_.j_entry_sway[k] = sway[k];
+    }
+    if (report_.f.least_mm < report_.f_entry.least_mm) {
+      report_.f_entry = report_.f;
+      for (int k = 0; k < 3; ++k) report_.f_entry_sway[k] = sway[k];
+    }
+  }
+  if (report_.j.use < j.use) report_.j = j;
+  if (report_.f.use < f.use) report_.f = f;
 }
 
 void ShroudClearance::Check(const mjData* d, bool skirts, bool still, int stage) {

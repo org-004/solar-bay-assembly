@@ -579,7 +579,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     out.entry = DriveEntry(m, d, entry_plan, bay, settings.entry_settle, damping,
                            0x6e70 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7), [&] {
                              truth(0, false);
-                             if (++entry_steps % (20 * substeps) == 0) shrouds.Check(d, d->time >= entry_plan.seconds(), d->time >= entry_plan.seconds(), -2);
+                             if (++entry_steps % (20 * substeps) == 0) shrouds.CheckEntry(d, d->time >= entry_plan.seconds(), d->time >= entry_plan.seconds());
                              captures.Step(d->time, d->sensordata + a_neck, d->sensordata + a_quat, d->sensordata + a_seat);
                              if (imu_fix && entry_steps % substeps == 0 && d->time >= entry_plan.seconds())  // task 388: the surge damper's bias
                                bias.Step(d->time, d->sensordata[a_f[0]], d->sensordata[a_v[0]], -(mast_k * d->sensordata[a_mast_q] + mast_c * d->sensordata[a_mast_v]), kWheelMass, kControlStep);

@@ -36,6 +36,12 @@ struct ShroudC16 {
 struct ShroudReport {
   bool on = false;
   ShroudC16 j, f;
+  // The entry's own (R7): each shroud's least clearance while the rover
+  // drives in (50 mm), and the carriage's offset then in the rover's frame
+  // from where it stood as the entry began (m, x across, y along, z up: the
+  // bay's sway on the masts, and in z the masts' planned lowering too).
+  ShroudC16 j_entry, f_entry;
+  double j_entry_sway[3] = {0, 0, 0}, f_entry_sway[3] = {0, 0, 0};
 };
 
 // One line for placement_sweep: each shroud's tightest moment ("" when off).
@@ -47,13 +53,18 @@ class ShroudClearance {
   ShroudClearance(const mjModel* m, const BayFigures& bay, bool on);
   // At `d`: `skirts` J's P1 parts out, `still` the 15 mm limit, `stage` as ShroudC16's.
   void Check(const mjData* d, bool skirts, bool still, int stage);
+  // The entry's: as Check with `stage` -2, keeping the entry's least and
+  // the sway then apart (ShroudReport's j_entry, f_entry).
+  void CheckEntry(const mjData* d, bool skirts, bool still);
   const ShroudReport& report() const { return report_; }
 
  private:
   BayFigures bay_;
   std::vector<ShroudPart> parts_;
   int car_ = -1, saddle_a_ = -1, saddle_b_ = -1, pile_c_ = -1, target_ = -1;
-  int drive_ = -1, motor_ = -1, other_ = -1;
+  int drive_ = -1, motor_ = -1, other_ = -1, rover_ = -1;
+  bool entry_started_ = false;
+  double entry_ref_[3] = {0, 0, 0};
   ShroudReport report_;
 };
 

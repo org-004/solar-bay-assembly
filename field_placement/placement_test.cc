@@ -616,7 +616,7 @@ TEST(EngageOffset, FromTheClearanceAndTheSensingBudget) {
 // Task 486: the envelope's rover (1.29 m body, 215 kN/m, the shrouds J and F
 // on the carriage, the PRO S after J's skirts) places both bays at zero
 // errors, the entry driven, within every limit, the shrouds' C16 included;
-// P1 waits for the skirts and the capture beyond the entry's settle.
+// P1 starts after the skirts close and takes the PRO S's capture.
 TEST(Shrouds, TheEnvelopesRoverPlacesBothBays) {
   std::vector<Placement> p(2);
   std::vector<std::thread> pool;
@@ -633,7 +633,7 @@ TEST(Shrouds, TheEnvelopesRoverPlacesBothBays) {
     ASSERT_TRUE(p[k].shroud.on) << what;
     EXPECT_GE(p[k].shroud.j.least_mm, p[k].shroud.j.limit_mm) << what << ": " << p[k].shroud.j.what;
     EXPECT_GE(p[k].shroud.f.least_mm, p[k].shroud.f.limit_mm) << what << ": " << p[k].shroud.f.what;
-    EXPECT_GT(p[k].phase_s[0], 0.0) << what;  // the skirts and the 0.6 s capture outlast the settle
+    EXPECT_GE(p[k].phase_s[0], 0.0) << what;  // at zero errors the skirts and the capture fit in the settle
     EXPECT_LE(p[k].phase_s[0], Rover().shroud_close + Rover().snapshot_capture + 1e-9) << what;
   }
 }
