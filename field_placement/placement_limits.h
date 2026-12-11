@@ -30,7 +30,12 @@ struct LimitRow {
   std::function<int(const Placement&)> stage;
 };
 
-std::vector<LimitRow> LimitRows(const BayFigures& bay);
+// Task 501: judged on `judged`: kRawPeak (each physics step's value, as
+// since task 146; placement_sweep) or kCfc60 (the net axial joint force and
+// the drive's force after release's start through SAE J211-1's CFC 60,
+// joint_signal.h: the count's default; the entry's traction stays its peak).
+enum class Judged { kRawPeak, kCfc60 };
+std::vector<LimitRow> LimitRows(const BayFigures& bay, Judged judged = Judged::kRawPeak);
 
 // Task 200: a placement that counts (every gate) with every peak within its limit.
 bool WithinLimits(const Placement& p, const BayFigures& bay);
