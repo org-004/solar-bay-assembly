@@ -219,6 +219,12 @@ With J and F added to the rover's boxes as the scene places them (`shroud_probe.
 `plan_layout <layout> --margins` reads the chosen version's plan. The shrouds come within 50 mm of the line's
 tools, and pass through them:
 
+- **v67, `rover_cell_line_q_strap`**, chosen on `main` as this task landed (`cell_probe_margins_v67.csv`):
+  - rivet_arm_0a's link 4 runs 151.1 mm into J's floor (step 277, 246.1 s);
+  - rivet_arm_0b's link 4 runs 148.4 mm into J's far wall;
+  - nut_arm_1's M12 nutrunner runs 148.3 mm into J's far wall;
+  - the rivet tools run 64.0 mm into F's boom;
+  - 113 of the 684 tightest rows are against J or F, on 7 arms.
 - **v65, `rover_cell_line_q_shaded_dock_seat_rails_hover`**, chosen on `main` while this task ran
   (`cell_probe_margins_v65.csv`):
   - rivet_arm_0a's link 4 runs 151.4 mm into J's floor (step 277, 245.1 s);
