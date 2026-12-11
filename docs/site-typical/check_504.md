@@ -4,8 +4,8 @@
 draws (Darien WI: Wisconet 10 cm at 14 and 31 km, same silt loam; Arche OH: Enviroweather 0-30 cm at 24 km, same loam) put
 44.7-57.7 % of the 07-18 hours above the plants' own limit moisture, where 492's chain puts 72.1-89.3 % over the same hours.
 ERA5-Land's raw 0-7 cm moisture is close to the stations' (+0.007 to +0.044 m3/m3); the error is the chain's mapping of
-the real soil's limit into ERA5-Land's texture class (wilting point to field capacity), which lowers the threshold by
-0.04-0.13 at these silt loams. Corrected chain (threshold = the real soil's limit + the stations' mean bias +0.026): the
+the real soil's limit into ERA5-Land's texture class (wilting point to field capacity), which puts the threshold
+0.016-0.105 m3/m3 below the real soil's limit at the six plants (0.073 at Darien, 0.016 at Arche). Corrected chain (threshold = the real soil's limit + the stations' mean bias +0.026): the
 six Midwest shares fall from 70-93 % to 35-60 %; the US median stays 35.6 %, P75 falls 75.9 -> 54.0 %, Bomen moves from
 the 52nd to the 60th US percentile. The dated Ohio DOT logs near Arche (R2) agree with the corrected threshold in 8 of 13
 borings against 5 of 13 for 492's.
