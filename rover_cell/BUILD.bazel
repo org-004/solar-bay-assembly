@@ -104,6 +104,7 @@ filegroup(
     name = "version_files",
     srcs = glob(["versions/*.json"]),
     visibility = [
+        "//docs/closeups:__pkg__",
         "//docs/transport:__pkg__",
         "//layout:__pkg__",
     ],
@@ -115,6 +116,7 @@ filegroup(
     name = "kpi_rover_cell_files",
     srcs = glob(["scores/rover_cell_*.json"]) + ["versions.json"],
     visibility = [
+        "//docs/closeups:__pkg__",
         "//docs/transport:__pkg__",
         "//kpi:__pkg__",
         "//site:__pkg__",

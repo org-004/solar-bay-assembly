@@ -275,6 +275,7 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
                       {"cause", f.cause},
                       {"draw", draw}});
   }
+  j["looks"] = LooksJson(c);
   j["faults"] = faults;
   return j.dump(1) + "\n";
 }
@@ -385,6 +386,7 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
   s += "\ncauses (the largest term of each fault)\n";
   for (const auto& [cause, n] : Ranked(Causes(c))) s += Fmt("  %5d  %s\n", n, cause.c_str());
   s += PalletText(c);
+  s += LooksText(c);
   if (!c.sensitivity.empty()) {
     s += "\nmost sensitive to (one row at a time, half and twice its spread)\n";
     for (const MostSensitive& m : MostSensitiveOf(c)) {

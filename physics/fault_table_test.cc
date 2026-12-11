@@ -34,7 +34,10 @@ TEST(FaultTable, TheTableHoldsTheRowsTheTaskNames) {
   }
   int sensor = 0;
   for (const DisturbanceRow& r : t.rows) {
-    if (r.what.find("Zivid 2+ M60") != std::string::npos) ++sensor;
+    // A named sensor: the Zivid's hand-eye rows (398), the looks' cameras (task 431).
+    for (const char* name : {"Zivid 2+ M60", "Mech-Eye PRO S", "ZED X Mini", "IDS uEye"}) {
+      if (r.what.find(name) != std::string::npos) ++sensor;
+    }
     EXPECT_FALSE(r.source.empty()) << r.id;
   }
   EXPECT_GE(sensor, 4);
