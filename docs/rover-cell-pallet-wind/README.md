@@ -3,8 +3,8 @@
 A study on branch `org/487-find-whether-wind-or-the`, from `main` at 3b8dff28 (task 484 had not
 landed: grip figures here are 419's SAB cups and are not judged). It puts every module of an opened
 pallet into physics as a free body, empties each pallet by line Q's own takes under each take's gust,
-and counts what falls or moves past the next take's reach. Nothing on `main` changes; a later task
-lands the hold.
+and counts what falls or moves past the next take's reach. Landed by task 490: the model and its rows are in the count by default on `main`,
+and line Q docked (`docs/rover-cell-line-q-dock/README.md`) carries the 15 deg dock as layout data.
 
 ## The answer
 

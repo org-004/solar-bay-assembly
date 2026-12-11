@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-10",
+  "commit": "this",
+  "title": "Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "Each module pallet's dock (pallet 0 beside platform a, pallet 1 beside platform b) now has a tilting top hinged at its back edge on the two stands (set at 0.50 m, was 0.752), lifted at the front to 15 deg, and a 1.134 m plate behind the stack, as layout data (a pallet's dock: layout/pallet_dock.h). The takes are planned at the tilt (retreat turned by the lean in the tool's frame, so it is Q's 45 deg in the world); the dock's top, jack and plate add 124 kg a platform (ours) and travel folded on the platform's outer edge.",
+  "why": "On this tree the fault count holds the opened pallets' modules in physics (task 487's model, now on main and in the count by default). Line Q with SAXM cups (v61, the chosen) counts 322 faults in 153 modules (2,104.6 per 1,000: 240 pallet_fallen, 82 pallet_moved), its modules blown off the opened stack from a 4 m/s gust. On the 15 deg dock with its plate the same count finds 0 in 153 (fewer than 3 in 153): every pallet module stays within 0.81 deg of its 3 deg take limit, the plate takes at most 2.97 kN of its 6.5 kN. Gates hold: mix 16.482 s a module at seed 1 (v61 16.415), 16.50 at seed 2, platforms 7,229.5 / 6,412.1 kg (+124 each), clearance 53.0 mm, work clearance 18.7 mm, torque 0.9112 of 0.93, 0 clips in physics on bay 0 of both types.",
+  "competed_with": "rover_cell_line_q_saxm",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_q_dock.json",
+    "sha256": "b6cae996536014fdc9b6fa3aa0430b3b30ae47873def2a86868203b3b59bac7e"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_q_dock.json",
+    "sha256": "639d16d2c9008c9162e4a8cfa0af40b45931fd183eb3b5fd7100a5feda671126"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_q_dock.json"
+}

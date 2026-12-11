@@ -20,7 +20,7 @@
  "zero": false,
  "scale": {},
  "hole_scatter_faults": {},
- "tables_sha256": "5950198060130672f75bf98bb23700b5acaa377ca203326ca8fb9d13a6d53f1931e993e2ec9c002685ba78e2508a7cd0cb5cadc5fcd4a3a0838887c3e2b009c48bf3d11b1746aa3ec22910f50a7c0a5a5b42053b394fe075a9082c0599f106a1",
+ "tables_sha256": "5950198060130672f75bf98bb23700b5acaa377ca203326ca8fb9d13a6d53f1916e03061b7ec4c1d672323f94558ba3643a1a1679006565124e1b15b5012781c4a9ddbe622c0b73570fc70cdb6727c087ac68b0fc633ea87a508e4b98ea37495",
  "rail_hold": "level",
  "tab_mm": 12.0,
  "rail_hold_keep_mm": 0.34,
@@ -29,15 +29,37 @@
  "reuse": 1,
  "bays": 18,
  "modules": 153,
- "faults_total": 0,
- "faults_per_1000": 0.0,
- "if_none": "fewer than 3 in 153 modules",
- "line_stops": 0,
- "line_stops_share": 0.0,
+ "faults_total": 322,
+ "faults_per_1000": 2104.5752,
+ "if_none": null,
+ "line_stops": 82,
+ "line_stops_share": 0.2547,
  "recovered": 0,
- "spoilt": 0,
- "by_kind": [],
- "causes": [],
+ "spoilt": 240,
+ "by_kind": [
+  {
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "faults": 240,
+   "per_1000": 1568.6275
+  },
+  {
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "faults": 82,
+   "per_1000": 535.9477
+  }
+ ],
+ "causes": [
+  {
+   "cause": "wind_gust",
+   "faults": 170
+  },
+  {
+   "cause": "physics: the take",
+   "faults": 152
+  }
+ ],
  "most_sensitive": [],
  "sensitivity": [],
  "agreement": "",
@@ -1682,5 +1704,6124 @@
    "correction_posture"
   ]
  },
- "faults": []
+ "faults": [
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 0, 36 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9023,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.3883
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 1, 35 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.41,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 2, 34 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0003,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.9092
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 3, 33 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4124,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 0, slot 3, 33 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.2454
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 0, slot 4, 32 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4027,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 5, 31 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0002,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.1161
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 6, 30 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4086,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 30 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0005,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.928
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 29 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 94.1178,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 0, slot 35, 29 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 4.0753
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 0, slot 35, 28 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 20.6401,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 9, 27 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 134.5971,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.1501
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 10, 26 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3412,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 0, slot 11, 25 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 138.734,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.5523
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 0, slot 12, 24 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4049,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 12, 24 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 140.4447,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.4055
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 13, 23 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.1648,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 35, 23 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0003,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 4.7414
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 35, 22 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 56.046,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 16, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 95.6161,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 17, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 96.4268,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 18, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 106.765,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 19, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 109.0566,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 20, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 111.5111,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 21, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 113.2107,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 22, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 114.8495,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 23, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 116.574,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 24, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 117.2447,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 25, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 118.4699,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 26, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 119.2878,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 27, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 120.6283,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 28, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 121.594,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 29, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 123.3833,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 30, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 124.1001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 31, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 125.0006,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 32, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 126.652,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 33, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 129.0205,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 34, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 137.1024,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 35, 20 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.9331
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 17, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1362,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 18, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1367,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 19, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1387,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 20, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1394,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 21, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1398,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 22, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1395,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 23, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1406,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 24, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1419,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 25, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1431,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 26, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1447,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 27, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1459,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 28, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1482,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 29, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.148,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 30, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.148,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 31, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1494,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 32, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1495,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 33, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1525,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 34, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 11.1543,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 35, 19 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9994,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 17, 19 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.4354
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 18, 18 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2342,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 0, slot 19, 17 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.4065
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 0, slot 20, 16 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4063,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 21, 15 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.4496
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 22, 14 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.1043,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 14 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0047,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.0234
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 13 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 116.5377,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 0, slot 23, 13 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0012,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.166
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 0, slot 24, 12 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.1462,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 35, 12 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.2641
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 0, slot 35, 11 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 54.8527,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 10 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.2878
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 9 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 28.0817,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 30, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0004,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.6916
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 31, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0003,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.6916
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 32, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9998,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.6916
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 33, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9996,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.6916
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 34, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.6916
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.6916
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 31, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.1889,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 32, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2556,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 33, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2567,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 34, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2582,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2594,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 0, slot 35, 5 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0066,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.8773
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 0, slot 32, 4 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 4.1347,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 0, slot 33, 4 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 4.1155,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 0, slot 34, 4 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 4.0941,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 0, slot 35, 4 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 54.1749,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 33, 3 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0073,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.8863
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 34, 3 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0097,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.8863
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 35, 3 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0013,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.8863
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 34, 2 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 122.2674,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 0, slot 35, 2 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 123.1955,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 34, 2 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0037,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 10.7183
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 2 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0006,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 10.7183
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 0, slot 35, 1 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 9,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 35, 36 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.2141,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.8468
+   }
+  },
+  {
+   "bay": 9,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 35, 34 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0008,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.1908
+   }
+  },
+  {
+   "bay": 9,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 35, 33 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 57.6871,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 35, 32 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0027,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.0617
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 35, 31 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 125.0236,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 35, 29 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 4.7287
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 8, 28 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 132.3629,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.6107
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 9, 27 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4043,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 35, 27 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0007,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.9752
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 35, 26 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 47.8662,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 12, 24 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 141.1047,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 4.872
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 13, 23 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 6.1599,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 14, 22 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 10.9387
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 15, 21 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3929,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 15, 21 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0008,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.5121
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 18, 18 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0007,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.9444
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 19, 17 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4098,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 35, 17 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0013,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 4.9826
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 35, 16 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 34.9961,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 35, 16 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.8731
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 35, 15 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 97.7879,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 21, 15 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.5022
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 22, 14 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.0815,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 35, 14 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0012,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.2694
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 35, 13 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 38.3976,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 23, 13 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0009,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.3461
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 24, 12 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2956,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 25, 11 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0006,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.9286
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 26, 10 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2587,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 27, 9 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 107.6144,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.889
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 28, 9 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0245,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.889
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 29, 9 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.026,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.889
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 30, 9 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0239,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.889
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 31, 9 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0262,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.889
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 32, 9 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0263,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.889
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 33, 9 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0509,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.889
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 34, 9 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0131,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.889
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 35, 9 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0104,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.889
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 28, 8 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 25.7196,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 29, 8 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 25.7205,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 30, 8 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 25.7208,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 31, 8 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 25.7211,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 32, 8 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 25.7215,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 33, 8 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 25.7226,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 34, 8 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 25.7278,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 35, 8 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 94.4218,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 28, 8 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0004,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.4622
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 29, 7 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4018,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 29, 7 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0004,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.6266
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 30, 7 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9984,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.6266
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 31, 7 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9974,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.6266
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 32, 7 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.998,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.6266
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 33, 7 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9976,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.6266
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 34, 7 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9988,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.6266
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 35, 7 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9986,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.6266
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 30, 6 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.1884,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 31, 6 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.1946,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 32, 6 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.1954,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 33, 6 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.1961,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 34, 6 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2074,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 4 (pallet 0 life 1, slot 35, 6 left)",
+   "arm": "module_arm_a",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2077,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 30, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0223,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.1818
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 31, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0247,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.1818
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 32, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0135,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.1818
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 33, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0163,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.1818
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 34, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0368,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.1818
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 35, 6 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0056,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.1818
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 31, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.5469,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 32, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.5485,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 33, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.5507,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 34, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.5511,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 35, 5 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 122.9314,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 31, 5 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0141,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.838
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 32, 5 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0179,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.838
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 33, 5 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0111,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.838
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 34, 5 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0165,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.838
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 35, 5 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0021,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.838
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 32, 4 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 82.5685,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 33, 4 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 82.5628,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 34, 4 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 82.5585,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 8 (pallet 0 life 1, slot 35, 4 left)",
+   "arm": "module_arm_a",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 118.5824,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 32, 4 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0962,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.7241
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 33, 4 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0104,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.7241
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 34, 4 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0113,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.7241
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 35, 4 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0027,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.7241
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 33, 3 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 118.2698,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 34, 3 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 118.266,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 2 (pallet 0 life 1, slot 35, 3 left)",
+   "arm": "module_arm_a",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 129.435,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 34, 2 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0036,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.5891
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 35, 2 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0005,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.5891
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 6 (pallet 0 life 1, slot 35, 1 left)",
+   "arm": "module_arm_a",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 95.5643,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 0 life 1, slot 35, 1 left)",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0006,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.5226
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 36 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.8825,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.0677
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 35 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 43.6133,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 0, slot 35, 35 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.002,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 10.3453
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 0, slot 35, 34 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.7386,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 1 life 0, slot 4, 32 left)",
+   "arm": "module_arm_b",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0016,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.6257
+   }
+  },
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 1 life 0, slot 5, 31 left)",
+   "arm": "module_arm_b",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.0988,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 5, 31 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.4549
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 6, 30 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3958,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 0, slot 35, 28 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.0351
+   }
+  },
+  {
+   "bay": 1,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 0, slot 35, 27 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 29.9643,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 27 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0005,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.3661
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 26 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 94.129,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 0, slot 35, 24 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0044,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.2241
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 0, slot 35, 23 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 125.7054,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 14, 22 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.2175
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 15, 21 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.0908,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 18 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.7355
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 17 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 109.5548,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 0, slot 35, 17 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.7793
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 0, slot 35, 16 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 102.9356,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 20, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0035,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 21, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 122.3908,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 22, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 122.6914,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 23, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 127.6663,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 24, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 128.505,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 25, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 130.4839,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 26, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 130.9451,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 27, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 131.3733,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 28, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 132.0812,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 29, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 132.8468,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 30, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 135.3465,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 31, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 136.675,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 32, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 137.3531,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 33, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 137.6004,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 34, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 137.7549,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 35, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.002,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.545
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 21, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0286,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 22, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0268,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 23, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0234,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 24, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.024,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 25, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0248,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 26, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0257,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 27, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0266,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 28, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0249,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 29, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0256,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 30, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0258,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 31, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.035,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 32, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0354,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 33, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0434,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 34, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 30.0528,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 35, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9979,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 0, slot 35, 15 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0017,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.1647
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 0, slot 35, 14 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 29.3265,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 1 life 0, slot 22, 14 left)",
+   "arm": "module_arm_b",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 157.6637,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.0523
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 7 (pallet 1 life 0, slot 23, 13 left)",
+   "arm": "module_arm_b",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4083,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 0, slot 35, 12 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0007,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.1813
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 0, slot 35, 11 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 128.5612,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 35, 11 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.2168
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 0, slot 35, 10 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 101.2915,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 9 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.2394
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 8 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 19.9841,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 0, slot 35, 8 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 4.9316
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 0, slot 35, 7 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 68.4235,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 0, slot 30, 6 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0003,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.0794
+   }
+  },
+  {
+   "bay": 6,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 0, slot 31, 5 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3027,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 32, 4 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.8082
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 33, 4 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9995,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.8082
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 34, 4 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.999,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.8082
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 4 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9992,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.8082
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 33, 3 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3226,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 34, 3 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3228,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 0, slot 35, 3 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3229,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 0, slot 35, 1 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.2462
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 35, 36 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.3997,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.9629
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 35, 35 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 25.8663,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 35, 35 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0014,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.1611
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 35, 34 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9776,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 1, slot 3, 33 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0037,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 4.7416
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 1, slot 4, 32 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3884,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 1 life 1, slot 35, 32 left)",
+   "arm": "module_arm_b",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0022,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.1302
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 1 life 1, slot 35, 31 left)",
+   "arm": "module_arm_b",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 97.8595,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 9,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 6, 30 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 10.424
+   }
+  },
+  {
+   "bay": 9,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 7, 29 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.1302,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 9,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 1, slot 35, 28 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0036,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.7283
+   }
+  },
+  {
+   "bay": 9,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 1, slot 35, 27 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 8.0736,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 35, 26 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.4189
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 35, 25 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 104.0802,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 1, slot 35, 25 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0016,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.4679
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 1, slot 35, 24 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0012,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 1, slot 35, 20 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0027,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.9552
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 1, slot 35, 19 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 101.2284,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 18, 18 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.0706
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 19, 17 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3983,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 1, slot 35, 16 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0003,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 11.149
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 1, slot 35, 15 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 108.5615,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 1, slot 35, 15 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.0268
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 1, slot 35, 14 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 105.8782,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 1 life 1, slot 35, 14 left)",
+   "arm": "module_arm_b",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.7414
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 7 (pallet 1 life 1, slot 35, 13 left)",
+   "arm": "module_arm_b",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 33.4474,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 23, 13 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0008,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.4058
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 24, 12 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4077,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 35, 12 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0015,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.5876
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 35, 11 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 114.3624,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 1, slot 35, 10 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0013,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.3273
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 1, slot 35, 9 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 75.2159,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 27, 9 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0004,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.6945
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 28, 8 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.4052,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 32, 4 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.4159
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 33, 4 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9994,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.4159
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 34, 4 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.9991,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.4159
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 35, 4 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 89.999,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.4159
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 33, 3 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2253,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 34, 3 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2729,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 1, slot 35, 3 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.2731,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 33, 3 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0102,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.8074
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 34, 3 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0052,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.8074
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 35, 3 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0028,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.8074
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 34, 2 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 84.3418,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 1, slot 35, 2 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 84.3514,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 1, slot 34, 2 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.011,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.681
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 1, slot 35, 2 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0007,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 9.681
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 1, slot 35, 1 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0074,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 1, slot 35, 1 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0001,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 8.6798
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 2, slot 35, 36 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.1849,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.7095
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 0 (pallet 1 life 2, slot 35, 35 left)",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 117.8211,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 2, slot 35, 34 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.927
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_saxm",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 2, slot 35, 33 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 93.6087,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 2, slot 35, 30 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0057,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 5.7736
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 1 (pallet 1 life 2, slot 35, 29 left)",
+   "arm": "module_arm_b",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 88.2577,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 2, slot 35, 29 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 90.0,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 7.7344
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 3 (pallet 1 life 2, slot 35, 28 left)",
+   "arm": "module_arm_b",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 74.8854,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_fallen",
+   "outcome": "spoilt",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 2, slot 8, 28 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 132.2488,
+   "limit": 30.0,
+   "unit": "deg",
+   "cause": "wind_gust",
+   "draw": {
+    "wind_gust": 6.4296
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_saxm_m8",
+   "kind": "pallet_moved",
+   "outcome": "line_stops",
+   "step": 0,
+   "operation": "module_take 5 (pallet 1 life 2, slot 9, 27 left)",
+   "arm": "module_arm_b",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 14.3172,
+   "limit": 3.0,
+   "unit": "deg",
+   "cause": "physics: the take",
+   "draw": {
+    "physics: the take": 1.0
+   }
+  }
+ ]
 }
