@@ -48,6 +48,8 @@ def main():
               and g["series"] in series, "the line's fields: %r" % g)
         check(isinstance(g["value"], (int, float)) and g["value"] > 0 and len(g["note"]) < 120, "value and note")
         check(g["note"].startswith("v") and "fleet 10" in g["note"], "the note names the cell and the fleet")
+        if os.path.isfile(os.path.join(ROOT, "docs", "site-layout", "bomen_as_built.json")):   # not in Bazel's runfiles
+            check(re.search(r", \+[0-9.]+ ha land$", g["note"]), "the note names the layout's extra land (task 491)")
 
     with tempfile.TemporaryDirectory() as d:
         out = subprocess.run([sys.executable, "-B", os.path.join(ROOT, "kpi", "site.py"), d],

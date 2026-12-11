@@ -30,7 +30,9 @@ def role_widths(ws, n):
     cell = max(ws)
     if n < 3:
         return [cell] * n
-    inner = [w for w in ws[1:-1] if w != cell] or [cell]
+    # Task 491: only corridors with lanes (6 m and wider) are candidates: a paired layout's gaps serve no band, and a
+    # caller that changes the band count serves each band from its nearer end (Site.corridor_of).
+    inner = [w for w in ws[1:-1] if w != cell and w >= 6.0] or [cell]
     out = [max(set(inner), key=lambda w: (inner.count(w), w))] * n
     out[0], out[-1], out[(n - 1) // 2] = ws[0], ws[-1], cell
     return out
@@ -72,6 +74,16 @@ class Site:
         # Lanes 3 m in from each corridor's edges (none in a corridor under 6 m: no route uses one).
         self.lane_offs = [w / 2 - 3.0 if w >= 6.0 else None for w in self.cws]
         self.lane_off = self.lane_offs[0] if self.cw is not None else None
+        # Task 491: the corridor that serves each band, south to north, as the site file names it (band_corridors: b
+        # from its south end, b + 1 its north end), or None: each band from whichever end is nearer the cell. A caller
+        # that changes the number of bands (a test's small site, the sensitivity's columns) gets None, as role_widths
+        # keeps the corridors' roles.
+        bc = lay.get("band_corridors")
+        self.serve = [int(j) for j in value(bc)] if bc and len(value(bc)) == self.bands else None
+        for b, j in enumerate(self.serve or []):
+            if j not in (b, b + 1) or self.lane_offs[j] is None:
+                raise ValueError("band_corridors: band %d from corridor %d (%g m): not one of its ends with lanes"
+                                 % (b, j, self.cws[j]))
 
     # --- coordinates -------------------------------------------------------------
     def road_x(self, k):
@@ -111,7 +123,10 @@ class Site:
 
     # --- routes ------------------------------------------------------------------
     def corridor_of(self, b, x_from, j_from):
-        """The corridor a row of band b is served from: the one of its two ends nearer by track."""
+        """The corridor a row of band b is served from: the site file's (task 491), else the one of its two ends nearer
+        by track."""
+        if self.serve is not None:
+            return self.serve[b]
         return min((b, b + 1), key=lambda j: (self._ew_ns(x_from, j_from, x_from, j), j))
 
     def _ew_ns(self, x1, j1, x2, j2):
@@ -251,6 +266,7 @@ class Site:
             # corridor's lanes' offset from its centre beside them (null: a corridor with no lanes).
             **({"corridor_width_m": self.cw, "lane_offset_m": self.lane_off} if self.cw is not None
                else {"corridor_widths_m": self.cws, "lane_offsets_m": self.lane_offs}),
+            **({"band_corridors": self.serve} if self.serve is not None else {}),   # task 491: each band's corridor
             "roads_x": [round(self.road_x(k), 3) for k in range(self.cols + 1)],
             "road_width_m": self.rw,
             "cell_pad_m": [2 * CELL_HALF, CELL_WIDTH],

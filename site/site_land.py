@@ -5,7 +5,8 @@
 
 The reference's land from its site file as site_geometry.py lays it out: the fence perimeter_m outside the tracks,
 the row land (each row's length x the pitch), the east-west corridors (each its own width, across the tracks'
-width) and the north-south roads (between the corridors). Bomen's from docs/site-layout/bomen_as_built.json:
+width; since task 491 bands paired back to back, Bomen's 3.8 m gaps between the pairs) and the north-south roads
+(between the corridors). Bomen's from docs/site-layout/bomen_as_built.json:
 measured on its Work As Executed drawing (BOM-CIVIL-DWG-001 rev G) by task 479's docs/site-layout/land_479.py
 (--bomen writes the file; it downloads the drawing, this command does not). Land is counted the same way at both
 (land_479.py, B). The extra land is the reference's corridor and road land beyond Bomen's share of row land: the
