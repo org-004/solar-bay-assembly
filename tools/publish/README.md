@@ -86,7 +86,9 @@ changes none of those inputs rewrites no film byte. `docs/site/site_frames.png` 
 Since task 452 the job also writes the registry: a branch adds `rover_cell/versions/<layout>.json` and its
 uncaptioned recording (`tools/evolution/add.sh`, a candidate, no number), the job numbers it in landing order, captions
 `docs/evolution/vNN.gif` and writes `rover_cell/versions.json`; `tools/evolution/promote.sh` flips a landed candidate
-to chosen. **A promotion needs Bazel, Xvfb with GLX and ffmpeg on the machine that runs it** (an engineer's container or the
+to chosen. Since task 516 `docs/evolution/` may hold at most 750,000 bytes for each version of `rover_cell/versions.json`
+and for 60 more (`//layout:versions_test`, `TheEvolutionDirectoryIsSmall`; 74,250,000 bytes at 39 versions), in place of a
+fixed 30,000,000: the bound grows with the registry and fails only when recordings grow larger on average. **A promotion needs Bazel, Xvfb with GLX and ffmpeg on the machine that runs it** (an engineer's container or the
 manager's render container): `promote.sh` remakes the transport record and, since task 494, the README's close-ups
 (`tools/video/closeups.sh`, about 9 min more), which the job cannot make. Since the job writes the pages, `tools/evolution/add.sh`, `site_film.sh`, `site_film_second.sh` and
 `placement_record.sh` no longer run `pages.py write`: the README's sections follow on `main` after landing.
