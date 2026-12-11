@@ -115,4 +115,7 @@ concurrency group: it never waits for or holds a Publish run) does it on `main` 
   `STALE counted at <commit> before <file> changed`, until the re-count lands.
 - Still the branch's: a new layout's own first record (`count_faults <layout> --write`), and any count the
   branch's own report quotes (`--out`, not the committed file).
-- Times on the runner (`ubuntu-24.04-arm`, 4 cores): DRYRUN_TIMES.
+- Times on the runner (`ubuntu-24.04-arm`, 4 cores; dry runs on a throwaway branch, task 506): nothing stale
+  22 s (Bazel not set up); line Q-dock counted again 23.3 min for the job (cache restore 1.2 min, build from
+  the CI's cache and count 21.4-21.8 min), 13 % of its 180 min. With no input changed the count gave the
+  committed record byte for byte (GCC 13.3 on the runner, 14.2 in the slot that counted it).
