@@ -16,6 +16,7 @@
 
 #include "bay/bay_hardware.h"
 #include "core/mj_handles.h"
+#include "physics/sim_settings.h"
 
 namespace cell::layout {
 namespace {
@@ -115,7 +116,9 @@ std::string PalletStackXml(const StackOptions& o) {
   return x;
 }
 
-StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& takes) {
+StackResult RunPalletStack(const StackOptions& o_, const std::vector<StackTake>& takes) {
+  StackOptions o = o_;  // Task 519's study settings (sim_settings.h).
+  o.timestep *= sim::DtScale("PALLET");
   StackResult r;
   const std::string xml = PalletStackXml(o);
   mjSpec* spec = nullptr;
@@ -132,6 +135,7 @@ StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& 
     return r;
   }
   mjModel* m = model.get();
+  sim::Apply(m, "PALLET");
   DataPtr data = MakeData(*m);
   mjData* d = data.get();
   const int n = o.modules;
@@ -270,7 +274,7 @@ StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& 
     for (long s = 0; s < steps; ++s) {
       drive_held();
       apply_wind();
-      mj_step(m, d);
+      sim::Step(3, m, d);
       ++r.steps;
       if (plate < 0) continue;
       for (int c = 0; c < d->ncon; ++c) {  // Task 490: the force on the plate.

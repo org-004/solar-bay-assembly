@@ -24,6 +24,7 @@
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 
+#include "physics/sim_settings.h"
 #include "arm/arm.h"
 #include "layout/layout_line.h"
 #include "arm/arm_follower.h"
@@ -381,7 +382,7 @@ bool PhysicsRun::Impl::StepOnce() {
   DriveTrack(t, in_steps);
   follower->Update(*model, data.get());
   ApplyWind();
-  mj_step(model.get(), data.get());
+  sim::Step(0, model.get(), data.get());
   ++tick;
   for (int i = 0; i < model->nv; ++i) {
     if (!std::isfinite(data->qacc[i])) {
@@ -440,8 +441,11 @@ PhysicsRun::~PhysicsRun() = default;
 std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan& plan,
                                                const PhysicsWorld& world,
                                                const ModelPaths& paths,
-                                               const PhysicsOptions& options,
+                                               const PhysicsOptions& options_in,
                                                std::string* error) {
+  PhysicsOptions options = options_in;  // Task 519's study settings (sim_settings.h).
+  options.timestep *= sim::DtScale("RUN");
+  options.sample_s *= sim::Scale("SAMPLE", "RUN");
   auto fail = [&](const std::string& what) {
     if (error != nullptr) *error = what;
     return nullptr;
@@ -651,6 +655,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   // Timestep and contacts (physics/physics_run.h).
   m->opt.timestep = options.timestep;
   m->opt.cone = mjCONE_ELLIPTIC;
+  sim::Apply(m, "RUN");
   r.module_body = mj_name2id(m, mjOBJ_BODY, "carried_module");
   r.pallet_weld = mj_name2id(m, mjOBJ_EQUALITY, "pallet_hold");
   if (r.module_body < 0 || r.pallet_weld < 0) return fail("the physics model has no carried module");

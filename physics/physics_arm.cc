@@ -19,6 +19,7 @@
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 
+#include "physics/sim_settings.h"
 #include "arm/arm.h"
 #include "arm/arm_follower.h"
 #include "core/mj_handles.h"
@@ -188,8 +189,11 @@ std::vector<ArmChain> BayChains(const Layout& layout, const Plan& plan, const Ch
 }
 
 ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const PhysicsWorld& world,
-                           const ModelPaths& paths, const PhysicsOptions& options,
+                           const ModelPaths& paths, const PhysicsOptions& options_in,
                            const ArmChain& chain) {
+  PhysicsOptions options = options_in;  // Task 519's study settings (sim_settings.h).
+  options.timestep *= sim::DtScale("ARM");
+  options.sample_s *= sim::Scale("SAMPLE", "ARM");
   ArmChainResult out;
   out.chain = chain;
   auto fail = [&](const std::string& what) {
@@ -251,6 +255,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
   const LayoutHandles handles = FindHandles(*m, stage_layout);
   const ArmHandle& h = handles.arms.at(arm);
   m->opt.timestep = options.timestep;
+  sim::Apply(m, "ARM");
   for (int g = 0; g < m->ngeom; ++g) {  // Nothing touches anything (above).
     m->geom_contype[g] = 0;
     m->geom_conaffinity[g] = 0;
@@ -398,7 +403,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
       follower.SetCarrier({{h.track_dof, a[6]}});
     }
     follower.Update(*m, data.get());
-    mj_step(m, data.get());
+    sim::Step(1, m, data.get());
     for (int i = 0; i < m->nv; ++i) {
       if (!std::isfinite(data->qacc[i])) return fail("the physics diverged at plan time " + std::to_string(t));
     }

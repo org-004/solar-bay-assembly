@@ -16,6 +16,7 @@
 #include <mujoco/mujoco.h>
 
 #include "core/mj_handles.h"
+#include "physics/sim_settings.h"
 #include <nlohmann/json.hpp>
 
 namespace cell::layout {
@@ -145,7 +146,9 @@ ModelPtr Compile(const std::string& xml, std::string* error) {
 
 }  // namespace
 
-TackStageResult RunTackStage(const TackStageInput& in) {
+TackStageResult RunTackStage(const TackStageInput& in_) {
+  TackStageInput in = in_;  // Task 519's study settings (sim_settings.h).
+  in.timestep *= sim::DtScale("TACK");
   TackStageResult out;
   out.release = in.release;
   out.end = in.end;
@@ -156,6 +159,7 @@ TackStageResult RunTackStage(const TackStageInput& in) {
   }
   if (!model) return out;
   mjModel* m = model.get();
+  sim::Apply(m, "TACK");
   DataPtr data = MakeData(*m);
   mjData* d = data.get();
   auto id = [&](mjtObj type, const std::string& name) { return mj_name2id(m, type, name.c_str()); };
@@ -348,7 +352,7 @@ TackStageResult RunTackStage(const TackStageInput& in) {
             kick - in.strap_preload_n - in.strap_stiffness_n_per_mm * 1e3 * std::max(0.0, z);
       }
     }
-    mj_step(m, d);
+    sim::Step(2, m, d);
     for (int s = 0; s < 2; ++s) {  // Every step: a kick's lift lasts a millisecond.
       out.rail_lift_mm = std::max(out.rail_lift_mm, d->qpos[rail_qpos[s]] * 1e3);
     }

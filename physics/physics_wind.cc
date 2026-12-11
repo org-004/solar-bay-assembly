@@ -17,6 +17,7 @@
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 
+#include "physics/sim_settings.h"
 #include "bay/bay_hardware.h"
 #include "physics/grip_limit.h"
 #include "physics/physics_run_impl.h"
@@ -173,7 +174,8 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
     double most = 0.0;
     // The exact limit every 2 ms (a tenth of the window; it costs about 0.1
     // ms), the pull on the cups every tick.
-    const bool judge = (++g.ticks % 4) == 0;
+    static const int every = std::max(1, static_cast<int>(sim::Scale("GRIP_EVERY", "RUN") == 1.0 ? 4 : sim::Scale("GRIP_EVERY", "RUN")));  // Task 519.
+    const bool judge = (++g.ticks % every) == 0;
     const double friction = judge ? needed(a, supported, &most) : 0.0;
     if (!judge) needed_pull(a, &most);
     const double peel = most / options.cup_force_n;

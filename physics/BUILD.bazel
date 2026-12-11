@@ -73,6 +73,13 @@ CHECK_REPORT_ENV = {"CHECK_REPORT_DIR": "layout/check_reports"}
 # One module's cycle of a layout's committed plan, run in physics: the
 # module arm on its servos along the plan's own timing, the grip and the
 # release, and the figures (physics/physics_run.h).
+# Task 519's study settings (a branch only): physics/sim_settings.h.
+cc_library(
+    name = "sim_settings",
+    hdrs = ["sim_settings.h"],
+    deps = ["@mujoco"],
+)
+
 cc_library(
     name = "physics_run",
     visibility = [
@@ -107,6 +114,7 @@ cc_library(
         "//layout:layout_player",
         "//core:mj_handles",
         ":physics_record",
+        ":sim_settings",
         "//arm:suction",
         "@eigen",
         "@mujoco",
@@ -121,6 +129,7 @@ cc_library(
     hdrs = ["physics_tack.h"],
     deps = [
         ":physics_run",
+        ":sim_settings",
         "//core:mj_handles",
         "@eigen",
         "@mujoco",
@@ -172,6 +181,7 @@ cc_library(
     srcs = ["pallet_stack.cc"],
     hdrs = ["pallet_stack.h"],
     deps = [
+        ":sim_settings",
         "//bay:bay_hardware",
         "//core:mj_handles",
         "@eigen",
