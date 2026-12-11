@@ -215,11 +215,25 @@ and its cause (draw(gate)), the shrouds' tightest moment over the draws:
 ## R6: the cell
 
 With J and F added to the rover's boxes as the scene places them (`shroud_probe.patch`, not landed),
-`plan_layout rover_cell_line_q_dock --margins` (the chosen version, v62) finds the shrouds within 50 mm of the
-line's tools, and through them: rivet_arm_0a's link 4 151.2 mm into J's floor (step 137, 143.5 s),
-rivet_arm_0b's 148.5 mm into J's far wall, nut_arm_0 98 mm into F, the module frame 12.9 mm into F; 108 of the
-670 tightest rows are against J or F, on 7 arms. The cell as planned cannot work on a rover that carries its
-shrouds; it needs the shrouds clear of the lane or a re-plan (the rover cell's manager).
+`plan_layout <layout> --margins` reads the chosen version's plan. The shrouds come within 50 mm of the line's
+tools, and pass through them:
+
+- **v65, `rover_cell_line_q_shaded_dock_seat_rails_hover`**, chosen on `main` while this task ran
+  (`cell_probe_margins_v65.csv`):
+  - rivet_arm_0a's link 4 runs 151.4 mm into J's floor (step 277, 245.1 s);
+  - rivet_arm_0b's link 4 runs 148.6 mm into J's far wall;
+  - nut_arm_0 runs 98.1 mm into F's far wall;
+  - nut_arm_1's nutrunner runs 85.1 mm into J's far wall;
+  - 113 of the 684 tightest rows are against J or F, on 7 arms.
+- **v62, `rover_cell_line_q_dock`**, chosen when the task began (`cell_probe_margins_v62.csv`):
+  - rivet_arm_0a runs 151.2 mm into J's floor;
+  - the nut arm runs 98 mm into F;
+  - the module frame runs 12.9 mm into F;
+  - 108 of the 670 tightest rows are against J or F.
+
+The cell as planned cannot work on a rover that carries its shrouds. It needs the shrouds clear of the lane
+(folded or swung away while the cell works, not designed) or a re-plan. This is reported for the rover cell's
+manager, not repaired here.
 
 ## R7: the shrouds in the entry's motion, with the sway
 
