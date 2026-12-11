@@ -1,0 +1,304 @@
+// Task 414: the count of faults in placing a bay as a site leaves it. One
+// population of sites (fault_spreads.h, the table field_placement/faults/
+// spreads.csv), both bay types placed on every draw by one controller (the
+// scene's default since task 464: neck first, heading toward the placed bay),
+// and one record (fault_record.h): each fault with its kind, phase, draw and
+// case; whether the controller as written still placed the bay (recovered)
+// or a person is needed; the totals, faults per 1,000 bays and the mean
+// seconds a bay.
+//
+//   bazel run --config=opt //field_placement:fault_count -- --bays 1000
+//       --record $PWD/field_placement/records/fault_count.txt [--threads 4] [--cache FILE]
+//
+// A fault is a bay not placed within every gate and every limit
+// (placement_limits.h's WithinLimits: the gates of placement_run.h and the
+// limits placement_sweep prints, C16 in the entry included): a bay counts
+// once however many limits it passed, and each kind it showed is listed.
+// Needs a person: a gate failed (the bay is not inserted, seated or
+// fastened, or the controller stopped). Recovered: every gate held, so the
+// controller placed and fastened the bay, but a limit was passed on the way.
+//
+// Each site first senses its tyres (task 185), as placement_sweep's
+// FirstBay does: the 9-module bay placed on draw (seed + 1000, site) at the
+// site's tyres and ground and every other row at its centre, its entry not
+// driven; what it senses shapes every bay of the site; it is not counted.
+// --bays N places N bays of each type: sites of a row's 10 bays (the
+// table's shares), the last site cut short when N is not a multiple.
+//
+// Options: --seed S (1), --threads K (4), --table FILE (field_placement/
+// faults/spreads.csv), --record FILE (stdout), --cache FILE (each finished
+// placement appended; a rerun reads them back and the record is the same),
+// --zero (every row at its centre), --scale ID=F (a row's spread times F;
+// all=F every row), --fix ID=V (a row held at V in its unit), --case NAME
+// (only bays whose case starts so: drive, interior, row_end), --type 9|8
+// (only that bay type), --dt MS (the
+// physics' step; 461: count at 0.05), --band RECORD (R3b: re-count at --dt
+// the bays of the count RECORD at the joint's contacts, fault_record.h's
+// AtJoint, and compare). The record does not depend on --threads or --cache.
+// Exit 0, 1 when the record cannot be written, 2 on a wrong argument.
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <map>
+#include <mutex>
+#include <set>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <vector>
+
+#include "field_placement/fault_record.h"
+#include "field_placement/fault_spreads.h"
+#include "field_placement/placement_limits.h"
+#include "field_placement/placement_run.h"
+
+namespace fp = cell::field_placement;
+
+namespace {
+
+struct Args {
+  int bays = 0, threads = 4, only_type = 0;
+  unsigned seed = 1;
+  std::string table = "field_placement/faults/spreads.csv", record, cache, only_case, band;
+  fp::SpreadScale scale;
+  double dt_ms = 0;
+  std::string command;  // as the record states it (without --threads, --cache, --record)
+};
+
+int Usage() {
+  std::fputs("fault_count --bays N [--seed S] [--threads K] [--table CSV] [--record FILE] [--cache FILE]\n"
+             "            [--zero] [--scale ID=F|all=F] [--fix ID=V] [--case drive|interior|row_end] [--type 9|8]\n"
+             "            [--dt MS]\n"
+             "            [--band RECORD]\n",
+             stderr);
+  return 2;
+}
+
+bool KeyValue(const std::string& s, std::string* key, double* value) {
+  const size_t eq = s.find('=');
+  if (eq == std::string::npos) return false;
+  *key = s.substr(0, eq);
+  char* end = nullptr;
+  *value = std::strtod(s.c_str() + eq + 1, &end);
+  return end != s.c_str() + eq + 1 && *end == '\0';
+}
+
+// The bay types' settings, as placement_sweep --mix gives them (its ForBay).
+fp::RunSettings ForBay(fp::RunSettings rs, int modules) {
+  rs.model.bay = fp::Leading(modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay(), rs.model.bay);
+  return rs;
+}
+
+struct Job {
+  int site, p, type;  // type 0: the site's sensing
+};
+
+int Run(const Args& a) {
+  std::string error;
+  const std::vector<fp::SpreadRow> rows = fp::ReadSpreads(a.table, &error);
+  if (rows.empty()) {
+    std::fprintf(stderr, "fault_count: %s\n", error.c_str());
+    return 2;
+  }
+  fp::RecordInput rec;
+  rec.command = a.command;
+  rec.seed = a.seed;
+  rec.table_path = a.table;
+  rec.rows = rows;
+  rec.scale = a.scale;
+  rec.row_bays = fp::RowBays(rows);
+  rec.lim9 = fp::LimitRows(ForBay({}, 9).model.bay);
+  rec.lim8 = fp::LimitRows(ForBay({}, 8).model.bay);
+  fp::RunSettings base;
+  if (a.dt_ms > 0) base.model.timestep = a.dt_ms / 1e3;
+  rec.dt_ms = base.model.timestep * 1e3;
+  std::set<std::array<int, 3>> only;
+  std::string base_text;
+  rec.bays = a.bays;
+  if (!a.band.empty()) {
+    std::ifstream f(a.band);
+    std::stringstream ss;
+    ss << f.rdbuf();
+    base_text = ss.str();
+    if (base_text.empty()) {
+      std::fprintf(stderr, "fault_count: cannot read %s\n", a.band.c_str());
+      return 2;
+    }
+    for (const auto& key : fp::JointBays(base_text)) only.insert(key);
+    const size_t at = base_text.find("--bays ");
+    if (at != std::string::npos && rec.bays <= 0) rec.bays = std::atoi(base_text.c_str() + at + 7);
+  }
+  const int sites = (rec.bays + rec.row_bays - 1) / rec.row_bays;
+
+  // The jobs: each site's sensing, then its bays of both types.
+  std::vector<Job> jobs;
+  for (int s = 0; s < sites; ++s) {
+    std::vector<Job> bays;
+    for (int p = 0; p < rec.row_bays && s * rec.row_bays + p < rec.bays; ++p) {
+      const fp::BayCase c = fp::CaseOf(rows, p);
+      if (!a.only_case.empty() && c.name.rfind(a.only_case, 0) != 0) continue;
+      for (int t : {9, 8})
+        if ((a.only_type == 0 || t == a.only_type) && (a.band.empty() || only.count({s, p, t})))
+          bays.push_back({s, p, t});
+    }
+    if (bays.empty()) continue;
+    jobs.push_back({s, -1, 0});
+    jobs.insert(jobs.end(), bays.begin(), bays.end());
+  }
+
+  std::map<std::array<int, 3>, fp::Outcome> out;
+  std::map<int, fp::SiteSense> sensed;
+  if (!a.cache.empty()) {
+    std::ifstream in(a.cache);
+    for (std::string line; std::getline(in, line);) {
+      fp::Outcome o;
+      fp::SiteSense ss;
+      int s;
+      if (fp::ParseCacheLine(line, &o)) out[{o.site, o.p, o.type}] = o;
+      else if (fp::ParseCacheLine(line, &s, &ss)) sensed[s] = ss;
+    }
+  }
+  std::mutex mu;
+  std::FILE* cache = a.cache.empty() ? nullptr : std::fopen(a.cache.c_str(), "a");
+  std::atomic<size_t> next{0};
+  int finished = 0;
+  const size_t total = jobs.size();
+  std::vector<std::thread> pool;
+  for (int k = 0; k < a.threads; ++k)
+    pool.emplace_back([&] {
+      for (size_t i = next++; i < total; i = next++) {
+        const Job j = jobs[i];
+        if (j.type == 0) {
+          {
+            std::lock_guard<std::mutex> lock(mu);
+            if (sensed.count(j.site)) continue;
+          }
+          fp::SpreadScale centre = a.scale;
+          for (const fp::SpreadRow& r : rows)
+            if (r.per != "site") centre.row[r.id] = 0;
+          fp::BayDraw b = fp::DrawBay(rows, a.seed, j.site, 0, centre);
+          b.bay_case = fp::BayCase{"interior", false, false, 1};
+          fp::RunSettings rs = fp::SettingsFor(b, ForBay(base, 9));
+          rs.site = {};
+          rs.drive_entry = false;
+          const fp::Placement pl = fp::RunPlacement(fp::SampleDraw(a.seed + 1000, j.site), rs);
+          std::lock_guard<std::mutex> lock(mu);
+          sensed[j.site] = pl.site;
+          if (cache) {
+            std::fprintf(cache, "%s\n", fp::CacheLine(j.site, pl.site).c_str());
+            std::fflush(cache);
+          }
+          continue;
+        }
+        fp::SiteSense ss;
+        for (;;) {  // the site's sensing, a job before
+          {
+            std::lock_guard<std::mutex> lock(mu);
+            if (out.count({j.site, j.p, j.type})) break;
+            if (sensed.count(j.site)) {
+              ss = sensed.at(j.site);
+              break;
+            }
+          }
+          std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        {
+          std::lock_guard<std::mutex> lock(mu);
+          if (out.count({j.site, j.p, j.type})) continue;
+        }
+        const fp::BayDraw b = fp::DrawBay(rows, a.seed, j.site, j.p, a.scale);
+        fp::RunSettings rs = fp::SettingsFor(b, ForBay(base, j.type));
+        rs.site = ss;
+        const fp::Placement pl = fp::RunPlacement(b.draw, rs);
+        fp::Outcome o;
+        o.site = j.site;
+        o.p = j.p;
+        o.type = j.type;
+        o.counts = pl.counts;
+        o.gate = pl.gate;
+        for (int k = fp::kPhases - 1; k >= 0; --k)
+          if (pl.phase_s[k] > 0) {
+            o.stop_phase = k + 1;
+            break;
+          }
+        o.placed_s = pl.PlacedSeconds();
+        o.release_s = pl.seconds;
+        const std::vector<fp::LimitRow>& lr = j.type == 8 ? rec.lim8 : rec.lim9;
+        for (int k = 0; k < fp::kLimitCount; ++k) {
+          o.value[k] = lr[k].get(pl);
+          o.stage[k] = lr[k].stage(pl);
+        }
+        std::lock_guard<std::mutex> lock(mu);
+        out[{j.site, j.p, j.type}] = o;
+        if (cache) {
+          std::fprintf(cache, "%s\n", fp::CacheLine(o).c_str());
+          std::fflush(cache);
+        }
+        std::fprintf(stderr, "fault_count: %d of %zu (site %d bay %d type %d)%s\n", ++finished, total, j.site, j.p,
+                     j.type, fp::Within(o, lr) ? "" : " FAULT");
+      }
+    });
+  for (auto& t : pool) t.join();
+  if (cache) std::fclose(cache);
+
+  for (const Job& j : jobs)
+    if (j.type != 0) rec.outcomes.push_back(out.at({j.site, j.p, j.type}));
+  const std::string text = a.band.empty() ? fp::CountRecord(rec) : fp::BandRecord(rec, base_text);
+  if (a.record.empty()) {
+    std::fputs(text.c_str(), stdout);
+    return 0;
+  }
+  std::FILE* f = std::fopen(a.record.c_str(), "w");
+  if (f == nullptr) {
+    std::fprintf(stderr, "fault_count: cannot write %s\n", a.record.c_str());
+    return 1;
+  }
+  std::fputs(text.c_str(), f);
+  std::fclose(f);
+  return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  std::vector<std::string> v(argv + 1, argv + argc);
+  Args a;
+  std::string cmd = "fault_count";
+  for (size_t i = 0; i < v.size(); ++i) {
+    const std::string& s = v[i];
+    const bool more = i + 1 < v.size();
+    std::string key;
+    double x;
+    bool echo = true;
+    if (s == "--bays" && more) a.bays = std::atoi(v[++i].c_str());
+    else if (s == "--seed" && more) a.seed = static_cast<unsigned>(std::atol(v[++i].c_str()));
+    else if (s == "--threads" && more) { a.threads = std::max(1, std::atoi(v[++i].c_str())); echo = false; }
+    else if (s == "--table" && more) a.table = v[++i];
+    else if (s == "--record" && more) { a.record = v[++i]; echo = false; }
+    else if (s == "--cache" && more) { a.cache = v[++i]; echo = false; }
+    else if (s == "--zero") a.scale.all = 0;
+    else if (s == "--scale" && more && KeyValue(v[i + 1], &key, &x)) {
+      ++i;
+      if (key == "all") a.scale.all = x;
+      else a.scale.row[key] = x;
+    }
+    else if (s == "--fix" && more && KeyValue(v[i + 1], &key, &x)) { ++i; a.scale.fixed[key] = x; }
+    else if (s == "--case" && more) a.only_case = v[++i];
+    else if (s == "--type" && more) a.only_type = std::atoi(v[++i].c_str());
+    else if (s == "--dt" && more) a.dt_ms = std::atof(v[++i].c_str());
+    else if (s == "--band" && more) { a.band = v[++i]; echo = false; cmd += " --band <the count's record>"; }
+    else return Usage();
+    if (echo) {
+      cmd += " " + s;
+      if (s != "--zero") cmd += " " + v[i];
+    }
+  }
+  if (a.bays <= 0 && a.band.empty()) return Usage();
+  a.command = cmd;
+  return Run(a);
+}

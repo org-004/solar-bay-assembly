@@ -98,7 +98,15 @@ inline constexpr double kMastZeta = 0.05;  // ours
 // pub for other small tyres).
 inline constexpr double kTyreLateralRatio = 0.5;
 inline constexpr double kTyreAlongRatio = 0.85;
-double TyreZetaFor(double vertical_stiffness);  // 128's zeta for the nearest of 150/300/500
+double TyreZetaFor(double vertical_stiffness);
+// Task 414: a wheel's tyre (N/m) on ground of cone index ci_mpa: the tyre in
+// series with the ground's spring under it, 2 E a / (1 - nu^2) with E = 3 CI
+// (ours), a = 0.101 m (the wheel's 7.0 kN at 2.2 bar, der) and nu = 0.35
+// (ours); field_placement/faults/spreads.csv's ground_ci row.
+inline double GroundStiffness(double ci_mpa) { return 2.0 * (3.0 * ci_mpa * 1e6) * 0.101 / (1.0 - 0.35 * 0.35); }
+inline double OnGround(double tyre_k, double ci_mpa) {
+  return ci_mpa > 0 ? 1.0 / (1.0 / tyre_k + 1.0 / GroundStiffness(ci_mpa)) : tyre_k;
+}  // 128's zeta for the nearest of 150/300/500
 // The cradles' side-shift, a linear module (run 140: not a forklift
 // side-shifter): 2 m/s^2 at the cradle (run 104's 2 m/s^2, ours) and 0.5 m/s
 // (ours). The driven roll: run 104's 2 m/s^2 at the bay's edge (1.191 m).

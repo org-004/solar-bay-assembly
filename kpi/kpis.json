@@ -92,17 +92,77 @@
     },
     {
       "program": "field-placement",
-      "id": "placed_ok",
-      "name": "Placements within limits",
-      "unit": "%",
-      "better": "higher",
+      "id": "placement_faults_per_1000",
+      "name": "Faults per 1,000 bays placed in the field",
+      "unit": "faults",
+      "better": "lower",
       "tier": "P0",
-      "description": "The share of simulated placements that finish without breaking any safety, force or clearance limit, when the rover's stopping point and the piles are off by realistic amounts. 100% means every trial succeeded. Higher is better.",
+      "description": "How often placing a finished bay on its piles goes wrong, per 1,000 bays of both sizes. Each bay is simulated with physics on a site drawn from published, derived or assumed spreads at once: pile places, heights and lean at a maker's tolerances, slopes and dips in the ground, tyre and soil stiffness, the rover's stop, how the placed bay lies and sensor noise, in a real row's share of bays onto the drive, within the row and at its ends. A fault is a bay not placed within every gate and limit. Lower is better; zero is the aim. Read from the committed count.",
       "series": [
         {"id": "mix", "name": "chosen controller"}
       ],
-      "command": ["python3", "kpi/field_placement.py", "--kpi", "placed_ok"],
-      "paths": ["field_placement/records/mix_sweep.txt", "kpi/field_placement.py"],
+      "command": ["python3", "kpi/field_placement.py", "--kpi", "placement_faults_per_1000"],
+      "paths": ["field_placement/records/fault_count.txt", "kpi/field_placement.py"],
+      "timeout_s": 60
+    },
+    {
+      "program": "field-placement",
+      "id": "placement_gate_s",
+      "name": "Seconds per bay over the count (gate)",
+      "unit": "s",
+      "better": "lower",
+      "tier": "P0",
+      "description": "The mean time to place a bay, from stopping in the aisle to letting go, over the bays of the fault count the rover placed, the mean of the two sizes. A gate, not a figure to push: it must stay under 15.0 s; the note says pass or fail.",
+      "series": [
+        {"id": "mix", "name": "chosen controller"}
+      ],
+      "command": ["python3", "kpi/field_placement.py", "--kpi", "placement_gate_s"],
+      "paths": ["field_placement/records/fault_count.txt", "kpi/field_placement.py"],
+      "timeout_s": 60
+    },
+    {
+      "program": "field-placement",
+      "id": "rover_mass_gate",
+      "name": "Rover mass without its bay (gate)",
+      "unit": "kg",
+      "better": "lower",
+      "tier": "P0",
+      "description": "The field rover's mass with everything counted but the bay it carries, from the shared rover envelope. A gate, not a figure to push: it must stay at or under 2,600 kg; the note says pass or fail.",
+      "series": [
+        {"id": "mix", "name": "chosen controller"}
+      ],
+      "command": ["python3", "kpi/field_placement.py", "--kpi", "rover_mass_gate"],
+      "paths": ["interfaces/rover_envelope.json", "kpi/field_placement.py"],
+      "timeout_s": 60
+    },
+    {
+      "program": "field-placement",
+      "id": "rover_sets_share",
+      "name": "Bays the rover sets without a person",
+      "unit": "%",
+      "better": "higher",
+      "tier": "P0",
+      "description": "The share of the fault count's bays the rover places and fastens by itself; the rest need a person (the bay not inserted, seated or fastened, or the controller stopped). Higher is better.",
+      "series": [
+        {"id": "mix", "name": "chosen controller"}
+      ],
+      "command": ["python3", "kpi/field_placement.py", "--kpi", "rover_sets_share"],
+      "paths": ["field_placement/records/fault_count.txt", "kpi/field_placement.py"],
+      "timeout_s": 60
+    },
+    {
+      "program": "field-placement",
+      "id": "placement_assumed_spreads",
+      "name": "Assumed spreads behind the placement fault figure",
+      "unit": "rows",
+      "better": "lower",
+      "tier": "P1",
+      "description": "How many of the spreads the placement fault count is drawn from are our own estimates rather than a maker's published figure or one derived from published figures. The note names what the simulation still leaves out. Lower means the fault figure rests more on sources.",
+      "series": [
+        {"id": "mix", "name": "chosen controller"}
+      ],
+      "command": ["python3", "kpi/field_placement.py", "--kpi", "placement_assumed_spreads"],
+      "paths": ["field_placement/records/fault_count.txt", "kpi/field_placement.py"],
       "timeout_s": 60
     },
     {

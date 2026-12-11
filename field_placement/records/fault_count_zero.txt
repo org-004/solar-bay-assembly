@@ -1,0 +1,72 @@
+# fault_count: faults in placing a bay as a site leaves it (task 414; field_placement/fault_count.cc)
+# command: fault_count --zero --case interior --bays 3
+# seed 1, 3 bays of each type, sites of 10 bays (a reference row), physics step 0.050 ms
+# table: field_placement/faults/spreads.csv, 34 rows, fnv1a64 of its values b3eba43779647dff
+# scene: placement_sweep's default since task 464 (neck first, heading toward the placed bay, the 8 at
+# hold_3/hold_7 from its plain end), the bought sensors; a site's tyres sensed by its first bay (not counted)
+
+spreads (id, distribution, centre, low..high or points, unit, per, basis; scale if not 1):
+spread case_drive           share      2        of the row       bays of 10  row   pub
+spread case_interior        share      6        of the row       bays of 10  row   pub
+spread case_row_end         share      2        of the row       bays of 10  row   pub
+spread stop_across          uniform    0        -100..100        mm          bay   ours scale 0
+spread stop_along           uniform    0        -100..100        mm          bay   ours scale 0
+spread stop_heading         uniform    0        -1..1            deg         bay   ours scale 0
+spread stop_pitch           uniform    0        -1.1..1.1        deg         bay   ours scale 0
+spread pile_along           uniform    0        -50..50          mm          pile  pub scale 0
+spread pile_across          uniform    0        -15..15          mm          pile  pub scale 0
+spread pile_top             uniform    0        -20..20          mm          pile  pub scale 0
+spread pile_plumb_along     uniform    0        -3..3            deg         pile  pub scale 0
+spread pile_plumb_across    uniform    0        -1.5..1.5        deg         pile  pub scale 0
+spread pile_twist           uniform    0        -5..5            deg         pile  pub scale 0
+spread drive_post_along     uniform    0        -50..50          mm          pile  pub scale 0
+spread drive_post_across    uniform    0        -15..15          mm          pile  pub scale 0
+spread drive_post_top       uniform    0        -10..10          mm          pile  pub scale 0
+spread placed_roll          uniform    0        -5..5            deg         bay   pub scale 0
+spread latch_hole_d         uniform    14.315   13.868..14.757   mm          bay   der scale 0
+spread latch_hole_around    uniform    0        -0.135..0.135    mm          bay   ours scale 0
+spread latch_hole_along     uniform    0        -0.5..0.5        mm          bay   ours scale 0
+spread latch_pin_around     uniform    0        -0.235..0.235    mm          bay   ours scale 0
+spread latch_pin_along      uniform    0        -0.6..0.6        mm          bay   ours scale 0
+spread grade                uniform    0        -15..15          %           bay   ours scale 0
+spread cross                uniform    0        0..5             %           bay   ours scale 0
+spread undulation           exceedance 0        points           deg         bay   pub scale 0
+spread pile_height          uniform    1.47     1.21..1.47       m           bay   ours scale 0
+spread tyre_k               uniform    215      195..235         kN/m        site  der scale 0
+spread ground_ci            uniform    0        0.5..3           MPa         site  ours scale 0
+spread sensor_neck          noise      0.05     sigma            mm          frame ours scale 0
+spread sensor_angle         noise      0.05     sigma            deg         frame ours scale 0
+spread sensor_saddle        noise      0.5      sigma            mm          frame ours scale 0
+spread sensor_pin           noise      0.05     sigma            mm          frame ours scale 0
+spread sensor_coarse        noise      0.17     sigma            mm          frame der scale 0
+spread sensor_coarse_angle  noise      0.05     sigma            deg         frame ours scale 0
+
+bays (site, bay of the row, type, case, ok or fault, placed s, net axial N, the tightest limit and % used,
+the gate failed, the fault kinds):
+bay 0 2 9 interior_north ok 12.1060 758.3 stroke_near 82.5 - -
+bay 0 2 8 interior_north ok 11.9450 774.9 Z_far 90.9 - -
+
+faults (site, bay, type, case | kind | phase | which gate or limit | recovered or a person):
+
+totals (a fault: a bay not within every gate and limit; needs a person: a gate failed):
+bay 9: 0 of 1: fewer than 3 in 1 (95 %), under 3000.00 per 1,000; needs a person 0, recovered 0; mean 12.106 s a bay placed (1 placed)
+bay 8: 0 of 1: fewer than 3 in 1 (95 %), under 3000.00 per 1,000; needs a person 0, recovered 0; mean 11.945 s a bay placed (1 placed)
+mix: 0 of 2: fewer than 3 in 2 (95 %), under 1500.00 per 1,000; needs a person 0 (0.00 % of bays: the rover sets 100.00 %), recovered 0; mean 12.025 s a bay over the mix ((s9 + s8) / 2; gate < 15.0: pass)
+by case (bays of both types):
+  interior_north  0 of 2: fewer than 3 in 2 (95 %), under 1500.00 per 1,000; needs a person 0; mean 12.025 s
+measure faults type 9 bays 1 faulted 0 per_1000 0.0000 person 0 recovered 0 placed 1 placed_s 12.1060
+measure faults type 8 bays 1 faulted 0 per_1000 0.0000 person 0 recovered 0 placed 1 placed_s 11.9450
+measure faults mix bays 2 faulted 0 per_1000 0.0000 person 0 person_share 0.000000 recovered 0 placed_s 12.0255
+measure faults assumed rows_ours 17 rows 31 ours stop_across,stop_along,stop_heading,stop_pitch,latch_hole_around,latch_hole_along,latch_pin_around,latch_pin_along,grade,cross,pile_height,ground_ci,sensor_neck,sensor_angle,sensor_saddle,sensor_pin,sensor_coarse_angle
+measure faults zero 1 scaled 1
+left out: wind (437: Cn and gusts published, no install limit; the scene has none); mud, ruts and the ground giving under a wheel as it turns (415); damaged or out-of-round tubes (EN 10219-2's 2 % alone closes c = 1 mm, 415); sun and look misses (439: no sensor shown working at the joint by day; a miss is not a noise); the drive post's plumb and twist (its adapter's roll is a tenth of the placed roll, row_drive.h); piles' lean in the entry's C16 (their tops are placed, their shafts stand plumb); the joint's clearance (1.0 mm, the scene's; design 1.2 since turn 504); the rover leaving (its drive-off is not simulated); the site's first bay (its tyres not yet sensed); grip slip (the grips are rigid in the scene)
+
+causes ranked (bays with the fault: of 9, of 8, recovered, a person; the spreads its bays drew farthest
+out against all bays: the mean quantile of the draw's size, 0 at the centre, 1 at the bound, and the sign):
+none
+
+tightest margins among the bays within every gate and limit (% used, peak / limit, the bay; the drive's
+force left out: it is driven at its 2,500 N limit by design, 100 % in every bay):
+margin 90.9 % cradle Z3 force (N) 2726 / 3000: site 0 bay 2 type 8 interior_north
+margin 82.5 % cradle Z7 height over its top (m) 1.814 / 2.2: site 0 bay 2 type 8 interior_north
+margin 82.5 % cradle Z7 height over its top (m) 1.814 / 2.2: site 0 bay 2 type 9 interior_north

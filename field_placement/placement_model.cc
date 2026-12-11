@@ -82,16 +82,30 @@ std::string Tube(const std::string& name, double y0, double y1) {
 }
 
 // A 90 deg V-block whose seat holds a tube's axis at `seat` (world).
-std::string Saddle(const std::string& name, Vec3 seat) {
+// Task 414: a pile's plumb along the row (lean about X), across it (about Y)
+// and its twist (about Z) turn the saddle about its seat (rad; zero: the
+// saddle as before, the same text).
+std::string Saddle(const std::string& name, Vec3 seat, double lean_along = 0, double lean_across = 0,
+                   double twist = 0) {
   std::string xml = Fmt("<site name=\"%s\" pos=\"%.6f %.6f %.6f\" size=\"0.01\"/>\n", name.c_str(),
                         seat.x, seat.y, seat.z);
   const double s = std::sqrt(0.5);
+  const bool turned = lean_along != 0 || lean_across != 0 || twist != 0;
+  const Mat3 rot = Rz(twist) * Ry(lean_across) * Rx(lean_along);
   for (int side = -1; side <= 1; side += 2) {
     // Contact point and the face's inward normal and upward direction.
     const Vec3 contact = seat + Vec3{side * kTubeRadius * s, 0, -kTubeRadius * s};
     const Vec3 normal{-side * s, 0, s};
     const Vec3 up{side * s, 0, s};
     const Vec3 centre = contact + 0.05 * up - 0.005 * normal;
+    if (turned) {
+      const Vec3 c = seat + rot * (centre - seat), x = rot * up, y = rot * Vec3{0, 1, 0};
+      xml += Fmt("<geom name=\"%s_%s\" type=\"box\" size=\"0.1 0.15 0.005\" pos=\"%.6f %.6f %.6f\" "
+                 "xyaxes=\"%.6f %.6f %.6f %.6f %.6f %.6f\" contype=\"4\" conaffinity=\"8\" "
+                 "friction=\"0.3 0.005 0.0001\" solref=\"0.002 1\" rgba=\"0.5 0.5 0.5 1\"/>\n",
+                 name.c_str(), side < 0 ? "l" : "r", c.x, c.y, c.z, x.x, x.y, x.z, y.x, y.y, y.z);
+      continue;
+    }
     // Box axes: x along `up`, y along the row, z = x cross y = -normal.
     xml += Fmt("<geom name=\"%s_%s\" type=\"box\" size=\"0.1 0.15 0.005\" pos=\"%.6f %.6f %.6f\" "
                "xyaxes=\"%.6f 0 %.6f 0 1 0\" contype=\"4\" conaffinity=\"8\" "
@@ -189,7 +203,10 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   const Vec3 seat_a{draw.pile_a_x, -kSaddleBeforeEnd + draw.pile_a_y, seat_z + draw.pile_a_z};
   const Vec3 seat_b{draw.pile_b_x, far_end - kSaddleBeforeEnd + draw.pile_b_y,
                     seat_z + draw.pile_b_z};
-  xml += (settings.on_drive ? std::string() : Saddle("saddle_a", seat_a)) + Saddle("saddle_b", seat_b);
+  xml += (settings.on_drive ? std::string()
+                            : Saddle("saddle_a", seat_a, draw.pile_a_lean_along, draw.pile_a_lean_across,
+                                     draw.pile_a_twist)) +
+         Saddle("saddle_b", seat_b, draw.pile_b_lean_along, draw.pile_b_lean_across, draw.pile_b_twist);
   if (!settings.row_end)
     xml += Fmt("<site name=\"pile_c\" pos=\"0 %.6f %.6f\" size=\"0.01\"/>\n", seat_b.y - draw.pile_b_y + bay_length, seat_z);
   if (settings.visual) xml += WorldVisualXml(seat_a, seat_b, kSeatAboveTop);

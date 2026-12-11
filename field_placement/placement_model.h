@@ -135,6 +135,11 @@ struct Draw {
   // axis offset in the plain end (its hole's position plus the pin's place in it).
   double neck_hole_d = 0.014315, neck_hole_x = 0, neck_hole_y = 0;
   double pin_x = 0, pin_y = 0;
+  // Task 414 (fault_count.h): each pile's plumb along the row and across it
+  // and its twist (rad), turning its saddle about the seat. SampleDraw
+  // leaves them at zero.
+  double pile_a_lean_along = 0, pile_a_lean_across = 0, pile_a_twist = 0;
+  double pile_b_lean_along = 0, pile_b_lean_across = 0, pile_b_twist = 0;
 };
 
 // Task 418 (row_drive.h): the drive post's bending along the row, N/m: a
