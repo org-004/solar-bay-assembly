@@ -2,9 +2,9 @@
   "about": "Task 453: the fingerprint of what each generator read when the publish job last ran it, a hash of the outputs it wrote and the commit it ran at (tools/publish/inputs.py). Written by the job.",
   "stamps": {
     "improvement": {
-      "commit": "7a276ac",
-      "fingerprint": "d0d65fb9d2737f69",
-      "output": "9ec1d17fc2d005ee"
+      "commit": "ffca403",
+      "fingerprint": "8d829348bd864fc0",
+      "output": "4c78418f143aecc2"
     },
     "new-part": {
       "commit": "90443ce",
@@ -12,14 +12,14 @@
       "output": "e79e881b0dced50f"
     },
     "pages": {
-      "commit": "7a276ac",
-      "fingerprint": "d94256f2f2636f75",
-      "output": "c9581ba2a8246ebc"
+      "commit": "ffca403",
+      "fingerprint": "5e8162f68f8445df",
+      "output": "64ee0c037aa116eb"
     },
     "versions": {
-      "commit": "7a276ac",
-      "fingerprint": "6917efe69502310c",
-      "output": "9b6caad0add9ae65"
+      "commit": "ffca403",
+      "fingerprint": "4095c170a8055ca0",
+      "output": "317c7b63657cca28"
     }
   }
 }
