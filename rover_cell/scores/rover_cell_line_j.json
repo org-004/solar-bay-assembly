@@ -360,27 +360,27 @@
   "gates": [
     {
       "name": "check_rows_failed",
-      "figure": 0.0,
+      "figure": 2.0,
       "unit": "rows",
       "basis": "rows of check_layout that do not pass, of 1031"
     },
     {
       "name": "least_clearance_m",
-      "figure": 0.053,
+      "figure": 0.0,
       "limit": 0.05,
       "unit": "m",
       "holds": ">=",
-      "pass": true,
-      "basis": "least distance outside working zones over the plan's schedule, from VerifyPlan; rivet_arm_01_arm_link_5_collision to rivet_arm_13_arm_link_3_collision (arm rivet_arm_01, against arm rivet_arm_13), step 410 at 350.87 s"
+      "pass": false,
+      "basis": "the plan does not verify: the layout does not pass the checker: 2 rows fail (rover,heading +1.00 deg, across +100 mm; rover,heading -1.00 deg, across +100 mm)"
     },
     {
       "name": "least_work_clearance_m",
-      "figure": 0.0188,
+      "figure": 0.0,
       "limit": 0.015,
       "unit": "m",
       "holds": ">=",
-      "pass": true,
-      "basis": "least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; rivet_arm_01_tool_rivet_tool_nose to bay_module_7_flange_long_b (arm rivet_arm_01), step 138 at 135.08 s"
+      "pass": false,
+      "basis": "the plan does not verify: the layout does not pass the checker: 2 rows fail (rover,heading +1.00 deg, across +100 mm; rover,heading -1.00 deg, across +100 mm)"
     },
     {
       "name": "transit_load_a_kg",
