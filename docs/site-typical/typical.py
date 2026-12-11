@@ -3,6 +3,9 @@
     python3 -I docs/site-typical/typical.py [DATA_DIR]      the whole table again (one command; ~15 min with the
                                                               ERA5 cached in DATA_DIR, ~1 h more to fetch it)
     python3 -I docs/site-typical/typical.py --table         the committed results printed again (results.json)
+    python3 -I docs/site-typical/typical.py --corrected [DATA_DIR]   task 504: the Midwest group (and the US, as a
+                                                              sensitivity) by the corrected chain, Bomen's check, the
+                                                              AU plants with logged classes; into results.json
 
 For each plant of sample.csv (drawn by sample.py's rule) this writes a site file (sites/<id>.json) with a 'weather' and a
 'soil' block and runs the committed method on it, unchanged: site/weather/era5_site.py (the weather's limits and table
@@ -321,11 +324,169 @@ def checks(res):
                                      res['reference']['modules'])])
 
 
+# ---- Task 504: the corrected chain ------------------------------------------------------------------------------------
+# R1 (insitu.py) found ERA5-Land's 0-7 cm theta within +0.007 to +0.044 m3/m3 of in-situ topsoil moisture near Darien
+# (WI) and Arche (OH), while 492's chain maps the real soil's limit moisture into ERA5-Land's texture class between
+# wilting point and field capacity, which at these silt loams lowers the threshold by ~0.07 and puts 72-89 % of hours
+# over it where the stations put 45-58 %. The corrected chain: the threshold is the plant's real-soil limit by volume
+# (era5_site.mud_threshold's 'theta': CRREL SR04-1 at VCI50 75.7 psi x SSURGO bulk density), unmapped, plus the
+# stations' mean bias (ERA5-Land minus station, insitu/insitu.json); low/high +-CHAIN_ERR as before.
+# MIDWEST: the six humid Midwest/Northeast draws 492 names (70-93 %); the result. ALL_US: every US draw with a relation,
+# a sensitivity only (the stations check silt loams in the humid Midwest, not the dry West's soils).
+MIDWEST = ['US-407235', 'US-407314', 'US-407207', 'US-406727', 'US-405831', 'US-406959']
+# R4: Unified classes from dated borehole or geotechnical logs at or near the Australian farms. Found for one of eight:
+# Wellington (Douglas Partners 91256.00, Feb 2018, test pits and bores of 10 Jan 2018 at Goolma Road; RTS Appendix
+# D1, lightsourcebp.com): silt topsoil typically 0.02 m (0-0.25 m) over hard gravelly clay and silty clay, 'generally
+# intermediate to high plasticity clay (CI to CH) ... in accordance with the USCS'; the clay the wheels run on: CH.
+AU_BORE = {'AU-WELLSF1': dict(uscs='CH', source='Douglas Partners 91256.00 (Feb 2018), Wellington test pits 10 Jan '
+                                                '2018: thin silt topsoil over hard CI-CH clay')}
+
+
+def corrected_threshold(soil, bias):
+    c = era5_site.mud_threshold(soil)
+    mid = round(c['theta'] + bias, 3)
+    return dict(mid=mid, low=round(mid + era5_site.CHAIN_ERR, 3), high=round(mid - era5_site.CHAIN_ERR, 3))
+
+
+def corrected(argv):
+    """typical.py --corrected [DATA_DIR]: Bomen's check, the MIDWEST plants by the corrected chain, the other US plants
+    for the ALL_US sensitivity, and the AU_BORE plants by their logged class; into results.json 'corrected'."""
+    data = argv[0] if argv else os.path.join(tempfile.gettempdir(), 'site-typical-era5')
+    pause = float(os.environ.get('TYPICAL_PAUSE', '45'))
+    os.makedirs(data, exist_ok=True)
+    work = tempfile.mkdtemp()
+    soil = json.load(open(os.path.join(HERE, 'soil.json')))
+    slt = json.load(open(os.path.join(HERE, 'era5_slt.json')))
+    pts = {r['id']: r for r in csv.DictReader(open(os.path.join(HERE, 'au_points.csv')))}
+    res = json.load(open(os.path.join(HERE, 'results.json')))
+    ins = json.load(open(os.path.join(HERE, 'insitu', 'insitu.json')))
+    bias = round(sum(r['bias'] for r in ins) / len(ins), 3)
+    old = {r['id']: r for r in res['plants']}
+    cor = {'bias': bias, 'stations': len(ins), 'plants': {}, 'checks': {}}
+
+    def get(key, site):
+        u1, u2 = urls(site)
+        e, s = os.path.join(data, key + '.era5.json'), os.path.join(data, key + '.sm.json')
+        fetch(u1, e, pause)
+        fetch(u2, s, pause)
+        return e, s
+
+    # Bomen's check, as main() runs it: the settled 0.293, the reference's calendar (NSW holidays off but Easter)
+    bomen_row = dict(country='AU', draw=0, id='AU-BOMENSF1', name='Bomen Solar Farm', state='NSW1', mw='121.0',
+                     year='2020-11', source=pts['AU-BOMENSF1']['source'], step_mw=0)
+    sb = site_file(bomen_row, soil['AU-BOMENSF1'], (float(pts['AU-BOMENSF1']['lat']),
+                                                    float(pts['AU-BOMENSF1']['lon'])))
+    sb['soil'].update({'uscs': {'value': 'CL', 'basis': 'published', 'source': 'reference_site.json mud_days (S32)'},
+                       'era5_land_texture': {'value': 'medium', 'basis': 'derived', 'source': 'tasks 466, 469'}})
+    sb['operations']['hours_a_day']['holidays'] = {'value': NSW, 'basis': 'published',
+                                                   'source': 'site/weather/weather.py holidays()'}
+    sb['operations']['hours_a_day']['windows']['reference-hours'].update(holidays_off=True)
+    path = os.path.join(work, 'AU-BOMENSF1.json')
+    json.dump(sb, open(path, 'w'), indent=1)
+    e, s = get('AU-BOMENSF1', sb)
+    cor['checks']['bomen'], _ = run_b5(path, e, s, threshold=BOMEN)
+    print('Bomen check: %.2f %% (committed %.2f)' % (cor['checks']['bomen']['mid_pct'], BOMEN_SHARE), flush=True)
+    plants = list(csv.DictReader(open(os.path.join(HERE, 'sample.csv'))))
+    order = sorted(plants, key=lambda r: (r['id'] not in MIDWEST, r['country'] != 'US'))
+    for r in order:
+        o = old[r['id']]
+        if r['country'] == 'US' and o.get('relation') != 'ok':
+            continue
+        if r['country'] == 'AU' and r['id'] not in AU_BORE:
+            continue
+        pt = (o['lat'], o['lon'])
+        sf = site_file(r, soil[r['id']], pt)
+        e, s = get(r['id'], sf)
+        tex, top, how = texture(s, slt[r['id']]['slt'])
+        sf['soil']['era5_land_texture'] = {'value': tex, 'basis': 'derived', 'source': how}
+        row = {k: o[k] for k in ('id', 'name', 'state', 'country', 'mw', 'year', 'step_mw', 'lat', 'lon', 'draw')}
+        row['group'] = 'midwest' if r['id'] in MIDWEST else 'au_bore' if r['country'] == 'AU' else 'us_other'
+        if r['country'] == 'AU':
+            b = AU_BORE[r['id']]
+            sf['soil']['uscs'] = {'value': b['uscs'], 'basis': 'published', 'source': b['source']}
+            row.update(uscs=b['uscs'], uscs_rule=o['uscs'], log=b['source'], relation=relation(b['uscs']))
+            thr = None
+        else:
+            thr = corrected_threshold(sf['soil'], bias)
+            row.update(uscs=o['uscs'], relation='ok')
+        p = os.path.join(work, r['id'] + '.json')
+        json.dump(sf, open(p, 'w'), indent=1)
+        if row['relation'] == 'ok':
+            x, _ = run_b5(p, e, s, threshold=thr)
+            c = era5_site.mud_threshold(sf['soil'])
+            row.update(x, theta_limit=round(c['theta'], 3), was_thr=o.get('mid_thr'), was_pct=o.get('mid_pct'),
+                       was_modules=o.get('modules'), era5_class=tex)
+            row['modules'], row['hours'], _ = model(row['hours_weather'], row['mid_pct'])
+        cor['plants'][r['id']] = row
+        print('%s %s thr %s mud %s (was %s) modules %s' % (r['id'], r['name'][:28], row.get('mid_thr'),
+                                                        row.get('mid_pct'), o.get('mid_pct'), row.get('modules')),
+              flush=True)
+    res['corrected'] = cor
+    with open(os.path.join(HERE, 'results.json'), 'w', newline='\n') as f:
+        json.dump(res, f, indent=1, sort_keys=True)
+        f.write('\n')
+    print('\n' + corrected_table(res))
+    return 0
+
+
+def corrected_table(res):
+    cor = res['corrected']
+    out = []
+    P = out.append
+    P('## Corrected (task 504)\n')
+    P('| check | this code | committed | difference |\n|---|---|---|---|')
+    P('| Bomen, mud %% of hours worked (07-18, NSW holidays off but Easter; settled threshold 0.293; ERA5 weather), '
+      'rerun by --corrected | %.2f | %.2f | %+.2f |' % (cor['checks']['bomen']['mid_pct'], BOMEN_SHARE,
+                                                       cor['checks']['bomen']['mid_pct'] - BOMEN_SHARE))
+    P('\nCorrected chain: threshold = the plant\'s real-soil limit moisture by volume (unmapped) %+.3f m3/m3 (the mean '
+      'bias of ERA5-Land 0-7 cm over %d in-situ stations, insitu.py).\n' % (cor['bias'], cor['stations']))
+    P('| # | plant | state | group | USCS | limit theta (real soil) | threshold 492 -> corrected (low/high) | mud %% '
+      'of hours worked 492 -> corrected (low-high) | modules a day 492 -> corrected |')
+    P('|---|---|---|---|---|---|---|---|---|')
+    rows = sorted(cor['plants'].values(), key=lambda r: (r['group'] != 'midwest', r['group'], r['country'], r['draw']))
+    for r in rows:
+        if 'mid_pct' not in r:
+            P('| %s %s | %s | %s | %s | %s (rule %s; %s) | - | - | no relation | - |' % (
+                r['country'], r['draw'], r['name'], r['state'], r['group'], r['uscs'], r.get('uscs_rule'),
+                r.get('log', '')))
+            continue
+        P('| %s %s | %s | %s | %s | %s%s | %.3f | %s -> %.3f (%.3f/%.3f) | %s -> **%.2f** (%.2f-%.2f) | %s -> %.1f |' % (
+            r['country'], r['draw'], r['name'], r['state'], r['group'], r['uscs'],
+            ' (rule %s; %s)' % (r['uscs_rule'], r['log']) if r.get('uscs_rule') else '', r['theta_limit'],
+            '%.3f' % r['was_thr'] if r.get('was_thr') else '-', r['mid_thr'], r['low_thr'], r['high_thr'],
+            '%.2f' % r['was_pct'] if r.get('was_pct') is not None else '-', r['mid_pct'], r['low_pct'], r['high_pct'],
+            r.get('was_modules', '-'), r['modules']))
+    for label, groups in (('corrected: the Midwest group by the corrected chain%s' % (
+            ', AU by logged classes' if any(r['group'] == 'au_bore' for r in rows) else ''), ('midwest', 'au_bore')),
+                          ('sensitivity: every US draw by the corrected chain%s' % (
+            ', AU by logged classes' if any(r['group'] == 'au_bore' for r in rows) else ''),
+                           ('midwest', 'us_other', 'au_bore'))):
+        new = []
+        for o in res['plants']:
+            c = cor['plants'].get(o['id'])
+            if c and c['group'] in groups:
+                n = dict(o, **{k: c[k] for k in ('mid_pct', 'low_pct', 'high_pct', 'mid_thr', 'modules')
+                               if k in c})
+                if 'mid_pct' not in c:
+                    n.pop('mid_pct', None)
+                n['below_wp'] = False if c['group'] != 'au_bore' else o.get('below_wp')
+                new.append(n)
+            else:
+                new.append(o)
+        P('\n### %s\n' % label)
+        P(summary(dict(res, plants=new)))
+    return '\n'.join(out)
+
+
 def main(argv):
     if argv and argv[0] == '--table':
         res = json.load(open(os.path.join(HERE, 'results.json')))
         print(checks(res) + '\n\n' + table(res) + '\n\n' + summary(res))
+        if 'corrected' in res:
+            print('\n' + corrected_table(res))
         return 0
+    if argv and argv[0] == '--corrected':
+        return corrected(argv[1:])
     data = argv[0] if argv else os.path.join(tempfile.gettempdir(), 'site-typical-era5')
     pause = float(os.environ.get('TYPICAL_PAUSE', '45'))
     os.makedirs(data, exist_ok=True)
