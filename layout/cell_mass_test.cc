@@ -86,9 +86,17 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_q", "rover_cell_line_q_m8", "rover_cell_line_q_saxm",
                            "rover_cell_line_q_saxm_m8", "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8",
                            "rover_cell_line_q_shaded", "rover_cell_line_q_shaded_m8"}) {
-    const Scorecard card = Card(name);
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
+    // Task 509: a branch that edits the rows does not compute the cards again (main's Scores job does,
+    // .github/workflows/scores.yml): the card is held as the rows make it now, a stale one named.
+    const Scorecard committed = Card(name);
+    Scorecard card = committed;
+    ApplyCellMass(&card, rows);
+    if (ScorecardToJson(card) != ScorecardToJson(committed)) {
+      std::printf("rover_cell/scores/%s.json predates rover_cell/mass/rows.csv: main's Scores job computes it again "
+                  "after landing\n", name);
+    }
     ASSERT_EQ(card.cell_mass.size(), rows.size()) << name;
     const Measure* mass = FindMeasure(card, "mass_in_transit_kg");
     ASSERT_NE(mass, nullptr);

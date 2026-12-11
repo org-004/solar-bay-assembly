@@ -1,0 +1,94 @@
+name: Scores
+
+# Task 509 (the owner's rule C8): the committed score cards (rover_cell/scores/<layout>.json) are computed again
+# here, after a change lands, never on an engineer's branch. On each push to main, tools/publish/scores.py finds
+# the kept cards (those //layout:scorecard_test compared on every push before 509: the lines and the reference
+# v17_legs pair) whose inputs moved since the computation their stamp names (rover_cell/scores_stamps.json:
+# every file the computation reads, by hash); only then is Bazel set up (the CI's disk cache, read only) and
+# each stale card computed again (score_layout <name> --write, the runner's cores side by side, the bays of 8
+# first). tools/publish/push.sh commits a card only when its bytes changed, and the stamp, as
+# "Publish: scores ... at <short sha>", rebasing onto main when it moved meanwhile (never forced, 5 tries).
+# Its own concurrency group: it never waits for or holds a Publish or Faults run, and a push made with this
+# workflow's token starts no other workflow (the next push's CI tests what it wrote). A frozen card (the weekly
+# layouts') is left as its branch wrote it; scorecard_weekly_test holds it to the program each Sunday.
+on:
+  push:
+    branches: [main]
+  # Sunday, after CI's weekly run starts: every kept card computed again whatever its stamp says, so that a
+  # file a card reads that its stamp does not name cannot leave it behind the code for more than a week.
+  schedule:
+    - cron: "47 5 * * 0"
+  # By hand: gh workflow run Scores [--ref BRANCH] [-f force=true] [-f all=true]
+  # (force: every kept card again; all: every card, the frozen ones too, e.g. when scorecard_weekly_test is red).
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Compute every kept card again, stale or not
+        type: boolean
+        default: false
+      all:
+        description: Compute every card again, the frozen ones too
+        type: boolean
+        default: false
+
+# One at a time, never cancelled midway: a push while a run computes waits (a newer push replaces a waiting
+# one, which is harmless: each run computes at the branch's head as it finds it).
+concurrency:
+  group: scores-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  scores:
+    runs-on: ubuntu-24.04-arm
+    # Every kept card from scratch with the build from the CI's cache: about 15 min (tools/publish/README.md);
+    # every card (all=true), about 45.
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      # The branch's head as it is now, with the history (a frozen card's stamp names the commit that wrote it).
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Which kept cards are stale
+        id: stale
+        run: |
+          python3 -B tools/publish/scores.py status
+          names=$(python3 -B tools/publish/scores.py stale | tr '\n' ' ')
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        if: ${{ steps.stale.outputs.names != '' || inputs.force || inputs.all || github.event_name == 'schedule' }}
+        with:
+          bazelisk-cache: true
+          repository-cache: true
+          cache-save: false
+          bazelrc: build --disk_cache=/home/runner/.cache/bazel-disk
+
+      # The CI's cache of //... at --config=opt (ci.yml), read only.
+      - uses: actions/cache/restore@v6
+        if: ${{ steps.stale.outputs.names != '' || inputs.force || inputs.all || github.event_name == 'schedule' }}
+        with:
+          path: /home/runner/.cache/bazel-disk
+          key: bazel-disk-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bazel-disk-arm64-
+            setup-bazel-1-linux-arm64-disk-CI-arm64-
+
+      - name: Compute the stale kept cards again
+        env:
+          FORCE: ${{ (inputs.force || github.event_name == 'schedule') && '--force' || '' }}
+          ALL: ${{ inputs.all && '--all' || '' }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -B tools/publish/scores.py run $FORCE $ALL --jobs "$(nproc)" | tee "$RUNNER_TEMP/scores.log"
+          git checkout -q -- MODULE.bazel.lock
+
+      - name: Commit and push the cards that changed
+        run: tools/publish/push.sh "$GITHUB_REF_NAME" "$RUNNER_TEMP/scores.log" rover_cell/scores rover_cell/scores_stamps.json

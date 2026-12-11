@@ -26,6 +26,15 @@ program prints the figures.
   scorecard of every layout that has a committed plan.
 - The exit code is 0 when every gate passes, 1 when one fails, and 2 for a layout without
   a committed plan, an unknown layout or a usage error.
+- **An existing card is main's (task 509, the owner's rule C8).** A branch that moves cards (a planner,
+  checker, verifier, torque, motor, mass-row, bound, physics-record or rates edit) does not write them again:
+  `.github/workflows/scores.yml` computes each kept card again with `--write` on `main` after the change
+  lands, and commits it only when its bytes changed, with a stamp (`rover_cell/scores_stamps.json`) naming the
+  commit it was computed at. Kept: the cards `//layout:scorecard_test` compared on every push before 509 (the
+  lines and the reference v17_legs pair); frozen: the weekly layouts', held by `scorecard_weekly_test`.
+  `python3 tools/publish/scores.py status` says which card is stale and why. A new layout's first card is
+  still written on its branch (`--write`, or `tools/evolution/add.sh`); `score_layout_test` fails a committed
+  plan without a card. Never run `--all --write` or `--all --refresh` on a branch.
 
 A layout needs its file `rover_cell/layouts/<name>.json` and its committed plan `rover_cell/plans/<name>.json`.
 Every figure that the checker or the planner computes is taken from their code
@@ -663,8 +672,9 @@ by its layout on the branch (prose, commit messages); its `vNN` appears on `main
 
 The pages of the directions (`docs/directions/`), their charts and the README's results are
 written from the registry and the scorecards by `python3 tools/evolution/pages.py write`, run by
-the publish job after each push to `main` (task 450, `tools/publish/README.md`), not on a branch. `//layout:scorecard_test` fails when a committed `rover_cell/scores/<name>.json` is not what
-`score_layout` computes now.
+the publish job after each push to `main` (task 450, `tools/publish/README.md`), not on a branch. Since task 509
+the scores job computes the existing cards again on `main` (above); `//layout:scorecard_weekly_test` fails when a
+frozen (weekly) layout's committed `rover_cell/scores/<name>.json` is not what `score_layout` computes now.
 
 The directions:
 
