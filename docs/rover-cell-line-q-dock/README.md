@@ -41,7 +41,7 @@ docks it. Study and model: `docs/rover-cell-pallet-wind/README.md` (task 487).
 
 | | Q with SAXM cups (v61) | Q docked |
 |---|---|---|
-| fault count, 153 modules (pallets in) | **322** (2,104.6 / 1,000: 240 `pallet_fallen`, 82 `pallet_moved`; causes wind_gust 170, the take 152) | **0** (fewer than 3 in 153) |
+| fault count, 153 modules (pallets and 431's looks in) | **337** (2,202.6 / 1,000: 240 `pallet_fallen`, 82 `pallet_moved`, 15 `look_retried`; causes wind_gust 170, the take 152, look misses 15) | **15** (98.0 / 1,000: 15 `look_retried`, recovered; **0 pallet faults**) |
 | pallet room (turn, of 3 deg) | faults | 0.81 deg turned, 2.19 deg room |
 | plate load (of 6.5 kN) | - | 2.97 kN, 3.53 kN room |
 | fixed gusts 0, 2, 4, 6, 8, 10, 12 m/s (pallets only) | 487: 0, 0, 529, 1,608, 2,281, 4,059, 8,065 / 1,000 | 0 at every gust; next module's turn after a retreat 0.79 deg |
@@ -56,8 +56,10 @@ docks it. Study and model: `docs/rover-cell-pallet-wind/README.md` (task 487).
 | module arms' motors in the count (of 1.0) | a 0.9662, b 0.9591 | a 0.9578, b 0.9622 |
 
 The count: `count_faults rover_cell_line_q_dock --slots 7.1x13.5 --threads 3 --write`, 18 bays, 153
-modules, 2,923 s; Q with SAXM cups the same on this tree (2,919 s;
-`rover_cell/faults/rover_cell_line_q_saxm.json` re-recorded with the pallets in). The seconds:
+modules, 3,545 s beside the other at 3 threads; Q with SAXM cups the same on this tree (3,530 s;
+`rover_cell/faults/rover_cell_line_q_saxm.json` re-recorded with the pallets in). Before task 431's looks
+merged in: 0 against 322 (the pallets alone). At 0 % look misses the dock counts 0; at 1 % (the table's) the
+retries add 0.098 s a module (16.580 as counted, an upper bound). The seconds:
 +2.14 s on the bay of 9 and -1.00 s on the bay of 8 at seed 1, +4.14 / +0.14 at seed 2: within the
 planner's draw on changed take poses (`planner-quirks.md`: ~0.2 s a module is seed noise).
 

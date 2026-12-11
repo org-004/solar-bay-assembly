@@ -20,7 +20,7 @@
  "zero": false,
  "scale": {},
  "hole_scatter_faults": {},
- "tables_sha256": "5950198060130672f75bf98bb23700b5acaa377ca203326ca8fb9d13a6d53f1916e03061b7ec4c1d672323f94558ba3643a1a1679006565124e1b15b5012781c4a9ddbe622c0b73570fc70cdb6727c087ac68b0fc633ea87a508e4b98ea37495",
+ "tables_sha256": "942b969f8328abe5f199db0105d418c1af1a9c10b67db7ddfc186fd4e36e097f97a37156db4b33e154912dac5ac67da04512fd8a41508885c656e43ed53cd5d8d0f2b64ac7cdc1d53ebd08b41fbcb126d2f1b3d29844e18402cd7ca0c0f6ed2b",
  "rail_hold": "level",
  "tab_mm": 12.0,
  "rail_hold_keep_mm": 0.34,
@@ -29,21 +29,45 @@
  "reuse": 1,
  "bays": 18,
  "modules": 153,
- "faults_total": 0,
- "faults_per_1000": 0.0,
- "if_none": "fewer than 3 in 153 modules",
+ "faults_total": 15,
+ "faults_per_1000": 98.0392,
+ "if_none": null,
  "line_stops": 0,
  "line_stops_share": 0.0,
- "recovered": 0,
+ "recovered": 15,
  "spoilt": 0,
- "by_kind": [],
- "causes": [],
+ "by_kind": [
+  {
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "faults": 15,
+   "per_1000": 98.0392
+  }
+ ],
+ "causes": [
+  {
+   "cause": "look_miss_rivet",
+   "faults": 9
+  },
+  {
+   "cause": "look_miss_pallet",
+   "faults": 4
+  },
+  {
+   "cause": "look_miss_nut",
+   "faults": 1
+  },
+  {
+   "cause": "look_miss_rail",
+   "faults": 1
+  }
+ ],
  "most_sensitive": [],
  "sensitivity": [],
  "agreement": "",
  "joints": {
   "joints": 306,
-  "worst_mm": 2.0519,
+  "worst_mm": 2.0512,
   "worst_at": {
    "bay": 15,
    "layout": "rover_cell_line_q_dock_m8",
@@ -1448,9 +1472,9 @@
   "module": 6,
   "rail": 6,
   "hole": 25,
-  "mm": 2.0519,
+  "mm": 2.0512,
   "capture_mm": 3.65,
-  "fraction": 0.5622,
+  "fraction": 0.562,
   "terms": [
    {
     "term": "wind_gust (with the run's tilts in physics)",
@@ -1501,12 +1525,12 @@
     "mm": 0.0192
    },
    {
-    "term": "kr210_fit",
-    "mm": 0.0173
-   },
-   {
     "term": "physics: rail 6 along",
     "mm": 0.0141
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0139
    },
    {
     "term": "kr210_crosstalk",
@@ -1529,16 +1553,16 @@
     "mm": 0.0061
    },
    {
+    "term": "kr210_trueness",
+    "mm": 0.0055
+   },
+   {
     "term": "rail_in_gripper (rail 6)",
     "mm": 0.0039
    },
    {
-    "term": "kr210_trueness",
-    "mm": 0.0033
-   },
-   {
     "term": "rail_fit (rail 6)",
-    "mm": -0.0023
+    "mm": -0.0019
    },
    {
     "term": "rail_compliance (rail 6)",
@@ -1556,9 +1580,9 @@
   "module": 0,
   "rail": 0,
   "hole": 0,
-  "mm": 0.7163,
+  "mm": 0.7383,
   "capture_mm": 1.95,
-  "fraction": 0.3673,
+  "fraction": 0.3786,
   "terms": [
    {
     "term": "physics: module 0 across",
@@ -1573,6 +1597,10 @@
     "mm": 0.1224
    },
    {
+    "term": "kr210_trueness",
+    "mm": 0.059
+   },
+   {
     "term": "rail_hand_eye (rail 0)",
     "mm": 0.0435
    },
@@ -1581,16 +1609,8 @@
     "mm": -0.0429
    },
    {
-    "term": "kr210_fit",
-    "mm": 0.0372
-   },
-   {
     "term": "tube_roll_held (rail 0)",
     "mm": 0.0371
-   },
-   {
-    "term": "kr210_trueness",
-    "mm": 0.0354
    },
    {
     "term": "kr210_repeatability",
@@ -1601,8 +1621,8 @@
     "mm": 0.03
    },
    {
-    "term": "rail_fit (rail 0)",
-    "mm": -0.0294
+    "term": "kr210_fit",
+    "mm": 0.0299
    },
    {
     "term": "kr210_compliance",
@@ -1611,6 +1631,10 @@
    {
     "term": "rail_thermal (rail 0)",
     "mm": 0.0253
+   },
+   {
+    "term": "rail_fit (rail 0)",
+    "mm": -0.0237
    },
    {
     "term": "rail_repeatability (rail 0)",
@@ -1643,8 +1667,8 @@
   ]
  },
  "assumed_spreads": {
-  "rows_ours": 23,
-  "rows": 57,
+  "rows_ours": 29,
+  "rows": 65,
   "ours": [
    "module_lean",
    "pallet_tilt",
@@ -1668,6 +1692,12 @@
    "rivet_in_nose",
    "rivet_slot_edges",
    "nut_arm_error",
+   "look_miss_rail",
+   "look_miss_module",
+   "look_miss_rivet",
+   "look_miss_nut",
+   "look_miss_pallet",
+   "look_miss_rover_stop",
    "wind_direction"
   ],
   "left_out_rows": [
@@ -1682,5 +1712,650 @@
    "correction_posture"
   ]
  },
- "faults": []
+ "looks": {
+  "retries": 2,
+  "retry_s": 1.0,
+  "scored_cycle_s": [
+   145.26741,
+   134.933579
+  ],
+  "s_a_module_scored": 16.482411,
+  "at_table_rates": {
+   "rate": "table",
+   "faults": 15,
+   "faults_per_1000": 98.039216,
+   "line_stops": 0,
+   "recovered": 15,
+   "retry_s_a_module": 0.098039,
+   "by_kind": {
+    "look_retried": 15
+   },
+   "looks": {
+    "module": {
+     "looks": 153,
+     "retried": 0,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 0
+    },
+    "nut": {
+     "looks": 171,
+     "retried": 1,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 1
+    },
+    "pallet": {
+     "looks": 153,
+     "retried": 4,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 4
+    },
+    "rail": {
+     "looks": 171,
+     "retried": 1,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 1
+    },
+    "rivet": {
+     "looks": 612,
+     "retried": 9,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 9
+    },
+    "rover_stop": {
+     "looks": 108,
+     "retried": 0,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 0
+    }
+   }
+  },
+  "sweep": [
+   {
+    "rate": 0.0,
+    "faults": 0,
+    "faults_per_1000": 0.0,
+    "line_stops": 0,
+    "recovered": 0,
+    "retry_s_a_module": 0.0,
+    "by_kind": {},
+    "looks": {
+     "module": {
+      "looks": 153,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "nut": {
+      "looks": 171,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "pallet": {
+      "looks": 153,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "rail": {
+      "looks": 171,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "rivet": {
+      "looks": 612,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "rover_stop": {
+      "looks": 108,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     }
+    }
+   },
+   {
+    "rate": 0.001,
+    "faults": 1,
+    "faults_per_1000": 6.535948,
+    "line_stops": 0,
+    "recovered": 1,
+    "retry_s_a_module": 0.006536,
+    "by_kind": {
+     "look_retried": 1
+    },
+    "looks": {
+     "module": {
+      "looks": 153,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "nut": {
+      "looks": 171,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "pallet": {
+      "looks": 153,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "rail": {
+      "looks": 171,
+      "retried": 1,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 1
+     },
+     "rivet": {
+      "looks": 612,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "rover_stop": {
+      "looks": 108,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     }
+    }
+   },
+   {
+    "rate": 0.01,
+    "faults": 15,
+    "faults_per_1000": 98.039216,
+    "line_stops": 0,
+    "recovered": 15,
+    "retry_s_a_module": 0.098039,
+    "by_kind": {
+     "look_retried": 15
+    },
+    "looks": {
+     "module": {
+      "looks": 153,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "nut": {
+      "looks": 171,
+      "retried": 1,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 1
+     },
+     "pallet": {
+      "looks": 153,
+      "retried": 4,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 4
+     },
+     "rail": {
+      "looks": 171,
+      "retried": 1,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 1
+     },
+     "rivet": {
+      "looks": 612,
+      "retried": 9,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 9
+     },
+     "rover_stop": {
+      "looks": 108,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     }
+    }
+   },
+   {
+    "rate": 0.05,
+    "faults": 60,
+    "faults_per_1000": 392.156863,
+    "line_stops": 0,
+    "recovered": 60,
+    "retry_s_a_module": 0.398693,
+    "by_kind": {
+     "look_retried": 60
+    },
+    "looks": {
+     "module": {
+      "looks": 153,
+      "retried": 1,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 1
+     },
+     "nut": {
+      "looks": 171,
+      "retried": 10,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 11
+     },
+     "pallet": {
+      "looks": 153,
+      "retried": 15,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 15
+     },
+     "rail": {
+      "looks": 171,
+      "retried": 11,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 11
+     },
+     "rivet": {
+      "looks": 612,
+      "retried": 22,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 22
+     },
+     "rover_stop": {
+      "looks": 108,
+      "retried": 1,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 1
+     }
+    }
+   }
+  ],
+  "target_per_1000": 1.0,
+  "targets": [
+   {
+    "kind": "rail",
+    "looks": 171,
+    "rate": 0.000214,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "module",
+    "looks": 153,
+    "rate": 0.013821,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "rivet",
+    "looks": 612,
+    "rate": 0.00156,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "nut",
+    "looks": 171,
+    "rate": 0.002063,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "pallet",
+    "looks": 153,
+    "rate": 0.002204,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "rover_stop",
+    "looks": 108,
+    "rate": 0.01048,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "all",
+    "looks": 1368,
+    "rate": 0.000214,
+    "sensing_faults": 1
+   }
+  ]
+ },
+ "faults": [
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_dock",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 124,
+   "operation": "rivet 8/3",
+   "arm": "rivet_arm_0b",
+   "module": 8,
+   "rail": -1,
+   "hole": 35,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_dock",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 75,
+   "operation": "take module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (pallet look)",
+   "cause": "look_miss_pallet",
+   "draw": {
+    "look_miss_pallet": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_dock",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 96,
+   "operation": "set rail 9",
+   "arm": "rail_arm_1",
+   "module": 8,
+   "rail": 9,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rail look)",
+   "cause": "look_miss_rail",
+   "draw": {
+    "look_miss_rail": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_dock_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 25,
+   "operation": "rivet 0/1",
+   "arm": "rivet_arm_0b",
+   "module": 0,
+   "rail": -1,
+   "hole": 1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_dock_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 98,
+   "operation": "rivet 6/3",
+   "arm": "rivet_arm_0b",
+   "module": 6,
+   "rail": -1,
+   "hole": 27,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_dock_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 119,
+   "operation": "rivet 7/1",
+   "arm": "rivet_arm_1b",
+   "module": 7,
+   "rail": -1,
+   "hole": 29,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_q_dock",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 129,
+   "operation": "rivet 7/0",
+   "arm": "rivet_arm_1a",
+   "module": 7,
+   "rail": -1,
+   "hole": 28,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_dock_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 65,
+   "operation": "bolt rail 6",
+   "arm": "nut_arm_0",
+   "module": -1,
+   "rail": 6,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (nut look)",
+   "cause": "look_miss_nut",
+   "draw": {
+    "look_miss_nut": 1.0
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_dock_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 75,
+   "operation": "take module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (pallet look)",
+   "cause": "look_miss_pallet",
+   "draw": {
+    "look_miss_pallet": 1.0
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_dock_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 116,
+   "operation": "take module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (pallet look)",
+   "cause": "look_miss_pallet",
+   "draw": {
+    "look_miss_pallet": 1.0
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_dock",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 80,
+   "operation": "rivet 3/3",
+   "arm": "rivet_arm_1b",
+   "module": 3,
+   "rail": -1,
+   "hole": 15,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_dock_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 75,
+   "operation": "take module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (pallet look)",
+   "cause": "look_miss_pallet",
+   "draw": {
+    "look_miss_pallet": 1.0
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_dock_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 78,
+   "operation": "rivet 3/1",
+   "arm": "rivet_arm_1b",
+   "module": 3,
+   "rail": -1,
+   "hole": 13,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_dock",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 125,
+   "operation": "rivet 8/0",
+   "arm": "rivet_arm_0a",
+   "module": 8,
+   "rail": -1,
+   "hole": 32,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_dock_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 50,
+   "operation": "rivet 1/2",
+   "arm": "rivet_arm_1a",
+   "module": 1,
+   "rail": -1,
+   "hole": 6,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  }
+ ]
 }
