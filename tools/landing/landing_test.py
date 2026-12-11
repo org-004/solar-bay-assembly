@@ -188,6 +188,17 @@ def sources(got):
             if key == "cell":
                 fm = {m["name"]: m["value"] for m in load(fv[0]["scores"])["measures"]}
                 want["film_cycle_s"], want["film_arms"] = fm["cycle_s"], fm["arms"]
+        # C18: the placement's and the site's films are shown whatever the tree's figures; when they are not
+        # the page's, the page names the commit each is of and the figures it carries.
+        if "placement" in films:
+            pf = films["placement"]
+            want["placement_film_at"] = pf["recorded_at"]
+            want["placement_film_s"] = pf["seconds_without_entry"]
+            want["placement_film_with_entry_s"] = pf["seconds_with_entry"]
+        if "site" in films:
+            sf = films["site"]
+            want["site_film_at"], want["site_film_version"] = sf["recorded_at"], sf["version"]
+            want["site_film_modules_per_day"], want["site_film_days"] = sf["modules_per_day"], sf["days"]
 
     for g in gate_rules.gates(card, gate_rules.rules(TREE)):
         scale = 1000.0 if g["unit"] == "m" else 1.0
@@ -197,6 +208,7 @@ def sources(got):
     rec = load("field_placement/recording.json")
     want["placement_s"] = rec["seconds_without_entry"]
     want["placement_with_entry_s"] = rec["seconds_with_entry"]
+    want["placement_at"] = rec["recorded_at"]
 
     sitef = load("site/reference_site.json")
     for section in ("operations", "module"):
@@ -284,15 +296,33 @@ def check_figures(page, want, figures_json, commit):
             if f and os.path.basename(f["video"]) in shown and f["version"] != want["version"] and name not in seen:
                 fail("the page shows %s, a recording of %s, beside version %s without naming it"
                      % (f["video"], f["version"], want["version"]))
-        # The site's film carries the model's figures burned in: shown, they are the page's.
+        # C18 (the owner, 2026-12-10): the page shows each of its four films and posters whatever the tree's
+        # version, placement recording or site figures; nothing in build.py swaps one for another recording.
+        for key in ("cell", "module", "placement", "site"):
+            f = films.get(key)
+            if not f or os.path.basename(f["video"]) not in shown:
+                fail("the page does not show its %s film (docs/landing/films.json): its films change only on the "
+                     "owner's word (C18)" % key)
+            elif os.path.basename(f["poster"]) not in shown:   # a <video>'s src and its poster
+                fail("the page shows %s without its poster %s" % (f["video"], f["poster"]))
+        # The site's film carries its run's figures in its frames: when they are not the page's, the page
+        # names them and the run's commit and version.
         f = films.get("site")
         if f and os.path.basename(f["video"]) in shown:
+            differs = f["version"] != want["version"]
             for key, name in (("modules_per_day", "modules_per_day"), ("days", "days_site")):
                 exp = want[name][0] if isinstance(want[name], tuple) else want[name]
-                if abs(f[key] - exp) > 0.05:
-                    fail("the page shows %s, recorded at %s %s, beside the page's %s" % (f["video"], f[key], key, exp))
-            if f["version"] != want["version"]:
-                fail("the page shows %s, recorded of %s, beside version %s" % (f["video"], f["version"], want["version"]))
+                differs = differs or abs(f[key] - exp) > 0.05
+            if differs and not all(k in seen for k in ("site_film_at", "site_film_version", "site_film_modules_per_day",
+                                                         "site_film_days")):
+                fail("the page shows %s, recorded at %s (%s, %s modules a day, %s days), beside its own figures "
+                     "without naming the film's" % (f["video"], f["recorded_at"], f["version"], f["modules_per_day"],
+                                                    f["days"]))
+        f = films.get("placement")
+        if f and os.path.basename(f["video"]) in shown and f["recorded_at"] != want["placement_at"] and not all(
+                k in seen for k in ("placement_film_at", "placement_film_s", "placement_film_with_entry_s")):
+            fail("the page shows %s, recorded at %s, beside the placement of %s without naming it"
+                 % (f["video"], f["recorded_at"], want["placement_at"]))
     fj = {x["key"]: x["text"] for x in figures_json["figures"]}
     if fj != seen:
         fail("figures.json and the page's figures differ")

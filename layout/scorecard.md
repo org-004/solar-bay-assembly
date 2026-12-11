@@ -26,6 +26,15 @@ program prints the figures.
   scorecard of every layout that has a committed plan.
 - The exit code is 0 when every gate passes, 1 when one fails, and 2 for a layout without
   a committed plan, an unknown layout or a usage error.
+- **An existing card is main's (task 509, the owner's rule C8).** A branch that moves cards (a planner,
+  checker, verifier, torque, motor, mass-row, bound, physics-record or rates edit) does not write them again:
+  `.github/workflows/scores.yml` computes each kept card again with `--write` on `main` after the change
+  lands, and commits it only when its bytes changed, with a stamp (`rover_cell/scores_stamps.json`) naming the
+  commit it was computed at. Kept: the cards `//layout:scorecard_test` compared on every push before 509 (the
+  lines and the reference v17_legs pair); frozen: the weekly layouts', held by `scorecard_weekly_test`.
+  `python3 tools/publish/scores.py status` says which card is stale and why. A new layout's first card is
+  still written on its branch (`--write`, or `tools/evolution/add.sh`); `score_layout_test` fails a committed
+  plan without a card. Never run `--all --write` or `--all --refresh` on a branch.
 
 A layout needs its file `rover_cell/layouts/<name>.json` and its committed plan `rover_cell/plans/<name>.json`.
 Every figure that the checker or the planner computes is taken from their code
@@ -507,8 +516,10 @@ layout, its plan or the tables change.
   lies beyond; `--rail-hold follow` sets the tab at the hole's centre (the station before 428).
   On a `rails_held` line the rail is held by its strap where the gripper lets it go. New kinds:
   `pins_across` (a module fitted across to its two rails' tops, within task 438's 1.95 mm) and `rail_roll` (its two
-  rails more than 0.5 deg apart round the tube, task 427's rule). `--tab 10` is 424's narrower
-  tab. A record with `rail_hold` other than level or `tab_mm` other than 12 is never the KPI's.
+  rails more than 0.5 deg apart round the tube, task 427's rule). The rail's tab is 10 mm since
+  task 489 (`docs/rover-cell-rail-tab/`); `--tab 12` is the earlier tab, kept as a variant. A
+  record with `rail_hold` other than level, or a tab other than 10 mm, is never the KPI's, but for
+  a record counted at 12 mm before 489 (no `--tab` in its command), which stands for its line.
 - **Sensing (task 431).** Every look is rows of the table at the C1 canopy's 15.5 klux (task
   421's cameras: Mech-Eye PRO S for the rail and module looks, a 2D 5 MP camera for the rivet
   and nut looks from below, ZED X Mini stereo for the pallet and rover-stop looks): its
@@ -661,8 +672,9 @@ by its layout on the branch (prose, commit messages); its `vNN` appears on `main
 
 The pages of the directions (`docs/directions/`), their charts and the README's results are
 written from the registry and the scorecards by `python3 tools/evolution/pages.py write`, run by
-the publish job after each push to `main` (task 450, `tools/publish/README.md`), not on a branch. `//layout:scorecard_test` fails when a committed `rover_cell/scores/<name>.json` is not what
-`score_layout` computes now.
+the publish job after each push to `main` (task 450, `tools/publish/README.md`), not on a branch. Since task 509
+the scores job computes the existing cards again on `main` (above); `//layout:scorecard_weekly_test` fails when a
+frozen (weekly) layout's committed `rover_cell/scores/<name>.json` is not what `score_layout` computes now.
 
 The directions:
 

@@ -44,14 +44,16 @@ RESTORE = "python3 tools/publish/publish.py restore"
 # Marked blocks of the files written partly by hand: (opening line, body, closing line).
 BLOCK_RE = re.compile(
     r"(<!-- (?:BEGIN results|site_figures\.py --write: begin|site_cell_window\.py --write: begin|"
-    r"site_cost\.py --write: begin|site_cost output)[^\n]*-->\n)(.*?)"
+    r"site_regions\.py --write: begin|site_cost\.py --write: begin|site_cost output)[^\n]*-->\n)(.*?)"
     r"(<!-- (?:END results|site_figures\.py --write: end[^\n]*|site_cell_window\.py --write: end|"
+    r"site_regions\.py --write: end|"
     r"site_cost\.py --write: end[^\n]*|end) -->)", re.S)
 # The block names each mixed file's generator owns (the opening line starts with one of these).
 OWNS = {
     "pages": ("<!-- BEGIN results",),
     "site-cost": ("<!-- site_cost.py --write: begin", "<!-- site_cost output"),
     "site-cell-window": ("<!-- site_cell_window.py --write: begin",),
+    "site-regions": ("<!-- site_regions.py --write: begin",),   # task 507
     "site-figures": ("<!-- site_figures.py --write: begin",),
 }
 
@@ -79,6 +81,19 @@ old = open(txt).read() if os.path.isfile(txt) else ""
 why = sf.stamp_stale(w.STAMP, fp, old)
 if why is None and w.with_block(open(readme).read(), w.readme_block(old)) != open(readme).read():
     why = "site/README.md's section is not the committed output's"
+print(why or "")
+sys.exit(1 if why else 0)
+"""
+# Task 507: the regional table (site/site_regions.py), by its own stamp as site-cell-window.
+STALE_REGIONS = r"""
+import os, sys
+sys.path.insert(0, "site")
+import site_regions as w, site_figures as sf
+fp, _ = sf.fingerprint(".", w.INPUT_FILES)
+old = open(w.OUT).read() if os.path.isfile(w.OUT) else ""
+why = sf.stamp_stale(w.STAMP, fp, old)
+if why is None and w.with_block(open(w.README).read(), w.readme_block(old)) != open(w.README).read():
+    why = "site/README.md's regional block is not the committed output's"
 print(why or "")
 sys.exit(1 if why else 0)
 """
@@ -185,6 +200,9 @@ if which == "site-figures":
 elif which == "site-cell-window":
     import site_cell_window as w
     out = ref + list(w.INPUT_FILES)
+elif which == "site-regions":      # task 507
+    import site_regions as w
+    out = ref + list(w.INPUT_FILES)
 elif which == "site-cost":
     import site_cost
     out = ref + [str(f) for f in site_cost.INPUT_FILES] + ["rover_cell/mass/rows.csv"]
@@ -208,6 +226,9 @@ if which == "site-figures":
           sf.fingerprint(".", sf.LAND_CODE)[0])
 elif which == "site-cell-window":
     import site_cell_window as w
+    print(sf.fingerprint(".", w.INPUT_FILES)[0])
+elif which == "site-regions":      # task 507
+    import site_regions as w
     print(sf.fingerprint(".", w.INPUT_FILES)[0])
 elif which == "site-cost":
     import io, contextlib, site_cost
@@ -258,8 +279,9 @@ def _figures_proof(out, force):
     return cmds + [["site/site_figures.py", "--write"]]
 
 
+# Not docs/landing/: the landing page's films change only on the owner's word (C18, task 495).
 FILMS = ["docs/site/" + f for f in ("site.gif", "site_close.gif", "site.json", "films_fingerprint.json")] + [
-    "docs/landing/site.mp4", "docs/landing/site.jpg"] + ["docs/site-benban/" + f for f in (
+    "docs/site-benban/" + f for f in (
         "benban_night.gif", "benban_night_frames.png", "benban_night.json")] + ["docs/site-us/" + f for f in (
         "fifth_standard_permit.gif", "fifth_standard_permit_frames.png", "fifth_standard_permit.json")]
 
@@ -315,7 +337,7 @@ GENERATORS = (
     Gen("site-films", FILMS, [], STALE_FILMS,
         lambda out, force: [["tools/publish/films.py", "run"] + (["site", "benban", "us"] if force else out.split())],
         lambda out, force: [["tools/publish/films.py", "proof"] + (["site", "benban", "us"] if force else out.split())],
-        ["tools/publish/films.py", "check"], entries=[("docs/landing/films.json", ("films", "site"))],
+        ["tools/publish/films.py", "check"], entries=[],
         reads=site(SITE_READS, "site-films"), helpers=SITE_HELPERS + [("site/site_check.py", "the proof's check of a "
                                                                         "record; the job does not run it")],
         probe="site/weather/tables.md", fp=site(SITE_FP, "site-films")),
@@ -332,6 +354,14 @@ GENERATORS = (
         ["site/site_cell_window.py", "--check"],
         reads=site(SITE_READS, "site-cell-window"), helpers=SITE_HELPERS, probe="site/cell_noise.json",
         fp=site(SITE_FP, "site-cell-window")),
+    # Task 507: modules a day by region beside the reference (docs/site-typical/results.json, tasks 492 and 504).
+    Gen("site-regions", ["docs/site-regions/regions.md", "docs/site-regions/fingerprint.json"],
+        ["site/README.md"], STALE_REGIONS,
+        lambda out, force: [["site/site_regions.py", "--write"]],
+        lambda out, force: [["site/site_regions.py", "--quick"]],     # Bomen's two cases only, about 20 s
+        ["site/site_regions.py", "--check"],
+        reads=site(SITE_READS, "site-regions"), helpers=SITE_HELPERS, probe="docs/site-typical/results.json",
+        fp=site(SITE_FP, "site-regions")),
     Gen("site-figures", ["docs/site-figures/" + f for f in (
             "site_run.txt", "reset.txt", "reset_2.0.txt", "reset_5.0.txt", "move.txt", "weather.txt", "levers.txt",
             "sweep.txt", "assumptions.txt", "losses.txt", "inputs.json", "manifest.json")]

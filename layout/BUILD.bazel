@@ -730,6 +730,23 @@ cc_binary(
     ],
 )
 
+# What the site's shade must clear (task 493): the highest arm point and the
+# plan-view extent of the arms' sweeps over a committed plan.
+#   bazel run //layout:shade_envelope -- rover_cell_line_q_shaded
+cc_binary(
+    name = "shade_envelope",
+    srcs = ["shade_envelope.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_player",
+        ":layout_plan_data",
+        ":layout_report",
+    ],
+)
+
 # Line Q's plans keep every arm under the canopy and 50 mm from it; a lowered
 # roof fails (task 430).
 #   bazel test --config=agent //layout:canopy_test --test_output=all
@@ -1717,11 +1734,18 @@ SCORECARD_WEEKLY = ":".join([
 # Since line M (task 368) the push cards take 771 s on an engineer's machine,
 # about 1,420 s on CI at 1.84x: past large's 900 s on every push (CI on
 # 9d96389 and f50432f), so the timeout is eternal's, as the weekly test's.
+# Task 509 (the owner's rule C8): the push no longer compares any committed
+# card with the program. The cards it compared (every layout's but the weekly
+# ones above: the lines and the reference v17_legs pair) are computed again on
+# main after a change lands, by .github/workflows/scores.yml
+# (tools/publish/scores.py), and committed when they changed; a branch that
+# moves them does not refresh them. The test's other cases run on every push;
+# the weekly layouts' cards stay in scorecard_weekly_test.
 cc_test_of(
     name = "scorecard_test",
     timeout = "eternal",
     tags = takes_mib(1500),
-    args = ["--gtest_filter=-" + SCORECARD_WEEKLY],
+    args = ["--gtest_filter=-EveryPlan/CommittedFile.*:" + SCORECARD_WEEKLY],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + CHECK_REPORT_FILES,
     common = SCORECARD_TEST,
 )

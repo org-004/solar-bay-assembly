@@ -1,3 +1,5 @@
+**Withdrawn on 2026-12-10:** the cell is assumed shaded (shade set up on site, not part of the product; task 493); kept as a record.
+
 # Line Q: line P under the shade canopy (task 430)
 
 Task 423 designed a skirted shade canopy for the stations (C1, `docs/rover-cell-canopy/`). It

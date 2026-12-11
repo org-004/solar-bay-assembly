@@ -13,7 +13,6 @@
 #include <fstream>
 #include <functional>
 #include <numbers>
-#include <regex>
 #include <set>
 #include <sstream>
 #include <thread>
@@ -21,6 +20,7 @@
 #include <nlohmann/json.hpp>
 
 #include "bay/bay_hardware.h"
+#include "physics/fault_blind.h"
 #include "bay/rivet.h"
 #include "layout/layout_line.h"
 #include "layout/layout_pair.h"
@@ -108,28 +108,7 @@ int RackPlatform(const Layout& layout, const std::string& arm, std::string* rack
   return -1;
 }
 
-
 }  // namespace
-
-std::string LayoutSlots(const std::string& layout_path) {
-  std::ifstream in(layout_path);
-  if (!in) return "";
-  const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
-  if (j.is_discarded() || !j.contains("line") || !j["line"].contains("rail")) return "";
-  const nlohmann::json& rail = j["line"]["rail"];
-  if (rail.contains("slots") && rail["slots"].is_string()) {
-    std::string s = rail["slots"].get<std::string>();
-    s.erase(std::remove(s.begin(), s.end(), ' '), s.end());
-    return s;
-  }
-  if (!rail.contains("source") || !rail["source"].is_string()) return "";
-  std::smatch m;
-  const std::string source = rail["source"].get<std::string>();
-  if (std::regex_search(source, m, std::regex(R"(slots (\d+\.\d+) x (\d+\.\d+))"))) {
-    return m[1].str() + "x" + m[2].str();
-  }
-  return "";
-}
 
 std::unique_ptr<BayType> LoadBayType(const std::string& name, const ModelPaths& paths,
                                      int threads, std::string* error) {
@@ -334,7 +313,7 @@ double MaxRatio(const std::optional<std::array<double, 7>>& r) {
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm, FaultMargins* margins,
                              JointFigures* joints, JointClosure* largest, JointClosure* across,
-                             std::vector<TackFigure>* tack) {
+                             std::vector<TackFigure>* tack, const std::set<std::string>& skip_looks) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
   std::vector<Fault> out;
@@ -638,8 +617,11 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
         if (s == nullptr) continue;
         const std::map<std::string, std::string> rinst = {
             {"operation", "rivet" + std::to_string(hole)}, {"arm_bay", s->arm}};
-        const auto rx = draws.Terms("outcome:rivet_xy", bay, rinst, 0);
-        const auto ry = draws.Terms("outcome:rivet_xy", bay, rinst, 1);
+        const BlindHole bh{{sd.across_mm, sd.along_mm}, {&look_x, &look_y}, sd.yaw_deg * kDeg,
+                           (i % 2 == 0 ? -0.5 : 0.5) * span_mm, yh, side == 0 ? -0.5 : 0.5, &rows, &edge, ex};
+        const bool blind = skip_looks.count("rivet") > 0;  // Task 499: no rivet look (physics/fault_blind.h).
+        const auto rx = blind ? RivetBlindTerms(draws, bay, rinst, bh, 0) : draws.Terms("outcome:rivet_xy", bay, rinst, 0);
+        const auto ry = blind ? RivetBlindTerms(draws, bay, rinst, bh, 1) : draws.Terms("outcome:rivet_xy", bay, rinst, 1);
         const auto it = type.work_error_mm.find(s->number);
         const double tracking = it == type.work_error_mm.end() ? 0.0 : it->second;
         const double miss = std::hypot(Sum(rx), Sum(ry)) + tracking;
@@ -732,8 +714,10 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     if (s.kind != "strap_bolt" || socket == nullptr) continue;
     const std::map<std::string, std::string> inst = {{"operation", "nut" + std::to_string(s.index)},
                                                      {"arm_bay", s.arm}};
-    const auto nx = draws.Terms("outcome:nut_xy", bay, inst, 0);
-    const auto ny = draws.Terms("outcome:nut_xy", bay, inst, 1);
+    const bool blind = skip_looks.count("nut") > 0 && rails.y_terms.count(s.index);  // Task 499.
+    const auto& rail_y_terms = blind ? rails.y_terms.at(s.index) : BlindTerms{};
+    const auto nx = blind ? NutBlindTerms(draws, bay, inst, rail_y_terms, 0) : draws.Terms("outcome:nut_xy", bay, inst, 0);
+    const auto ny = blind ? NutBlindTerms(draws, bay, inst, rail_y_terms, 1) : draws.Terms("outcome:nut_xy", bay, inst, 1);
     const auto it = type.work_error_mm.find(s.number);
     const double tracking = it == type.work_error_mm.end() ? 0.0 : it->second;
     const double miss = std::hypot(Sum(nx), Sum(ny)) + tracking;
@@ -786,9 +770,10 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.scale = options.scale;
   out.fixed = options.fixed;
   out.command = options.command;
+  out.skip_looks = options.skip_looks, out.look_retry_repeat = options.look_retry_repeat;
   std::string error;
   std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
-  if (!tables) {
+  if (!tables || (!options.skip_looks.empty() && !AddBlindRows(options.tables_dir, &*tables, &error))) {
     out.error = error;
     return out;
   }
@@ -914,9 +899,11 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
         const int bay = bays[b].first + j * static_cast<int>(bays.size());
         const BayType& type = *types[bays[b].second];
         const std::vector<Fault> base =
-            BayFaults(type, bay, r[b], d, out.joint_capture_mm, margins, joints, largest, across, tack);
+            BayFaults(type, bay, r[b], d, out.joint_capture_mm, margins, joints, largest, across, tack,
+                      options.skip_looks);
         BayLooks seen = LooksOfBay(*tables, type.world->report, type.name, type.modules, bay, d, base,
-                                   rates != nullptr ? *rates : std::map<std::string, double>{}, margins);
+                                   rates != nullptr ? *rates : std::map<std::string, double>{}, margins,
+                                   options.skip_looks, options.look_retry_repeat);
         const std::vector<Fault> one = WithLooks(base, seen);
         f.insert(f.end(), one.begin(), one.end());
         if (looks != nullptr) looks->push_back(std::move(seen));

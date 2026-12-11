@@ -23,6 +23,8 @@
 
 #include <string>
 
+#include "bay/bay_hardware.h"
+
 namespace cell::layout {
 
 enum class RailHoldPolicy { kFollow, kLevel };
@@ -33,7 +35,9 @@ std::string RailHoldName(RailHoldPolicy policy);
 
 struct RailHoldRule {
   RailHoldPolicy policy = RailHoldPolicy::kLevel;
-  double tab_mm = 12.0;          // The tab's width across the tube.
+  // The tab's width across the tube: the rail's (10 mm since task 489, which
+  // kept 12 mm as `count_faults --tab 12`).
+  double tab_mm = bay::kTabWidth * 1e3;
   double keep_mm = 0.34;         // Of the play kept for the rail look's own error.
   double PlayAcrossMm() const;   // The tab's play in its hole, across the tube.
   double PlayAlongMm() const;    // And along it.

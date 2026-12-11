@@ -55,6 +55,7 @@ cell's reset cases, "Stops and uptime"; `--losses`: the mud days, the breaks and
 | `weather/era5_site.sh`, `weather/era5_site.py` | A second site's weather from ERA5 alone, at the reference's limits, for each window of its site file (task 380). |
 | `site_cell_window.py`, `cell_noise.json` | The labelled case "If the Secretary agreed" (task 389, landed by 393): the cell alone after hours, its noise at the residences and the stock it builds for the rovers; `--write` rewrites that section's figures. |
 | `cell_window_test.py` | `//site:cell_window_test`: that section's figures are the committed output's (task 393). |
+| `site_regions.py` | Modules a day by region beside the reference: the farms sampled by tasks 492 and 504 (`../docs/site-typical/results.json`) run on this tree's model (task 507); `--write` rewrites the section "By region" and its output in `docs/site-regions/`, the publish job on `main`. |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
 
 ## Inputs (read at the tree, never copied)
@@ -1238,6 +1239,66 @@ What binds: at 07-22 the cell's extra hours, whatever the stock; at 06-24 the ce
 limited to one night's bays, when the stands do. The rovers never bind: they set every bay by day.
 Not counted: the stands (not designed; the rover cell's machine, C13), their ground, and evening and
 night pay rates (dollars, not hours).
+
+## By region: what a builder could expect on their own ground (tasks 492, 504, 507)
+
+**Not the reference and not a case of its own.** The system's figure stays Bomen's (above). Builders ask what
+they would get on their own ground, and the largest site loss, the hours lost to mud, differs by region far more
+than anything else. Tasks 492 and 504 ([`docs/site-typical/README.md`](../docs/site-typical/README.md),
+[`check_504.md`](../docs/site-typical/check_504.md)) drew 32 farms built 2019-2025 by MW (24 US, 8 Australian),
+gave each its hours worked after its own weather and its own mud share, and checked the humid Midwest against
+moisture stations. Here each farm's hours and mud run on this tree's site model, so the regional figures follow
+the chosen cell version; each region says how far its ground has been checked. A region whose chain is unchecked
+says so, and the weakest figures are shown as they are.
+
+```
+python3 site/site_regions.py            # the table below, offline (about 5 min on 4 cores; --quick: Bomen's two cases only)
+python3 site/site_regions.py --write    # also docs/site-regions/regions.md, its stamp and the block below (the publish job's)
+```
+
+<!-- site_regions.py --write: begin (from docs/site-regions/regions.md; do not edit) -->
+
+Simulation: the site model at `18e53e1` (cell v62, one working system: 10 rovers, the reference's layout and uptime) run at each sampled farm's hours worked after its weather and its mud share. Not a build record; the farms' weather and ground are ERA5 and ERA5-Land with soil maps, checked on the ground only where the last column says.
+
+| Region | Draws counted (of drawn) | MW they stand for | Mud, % of hours worked: P25 / median / P75 | Modules a day: P25 / median / P75 | Share of its MW below Bomen run alike (869 a day) | How it was checked on the ground |
+|---|---|---|---|---|---|---|
+| US dry: West, Texas and Southeast (492's chain) | 13 of 18 | 46,274 | 1.2 / **7.5** / 35.6 | 910 / **1,145** / 1,212 | 15 % | Not checked on the ground: 492's chain as it is (SSURGO topsoil, ERA5-Land moisture); no station or log was compared, and 504's correction is not carried here (it is wrong at sands and clays). |
+| US Midwest/Northeast (504's corrected chain) | 6 of 6 | 21,357 | 38.3 / **50.5** / 56.4 | 591 / **662** / 860 | 100 % | Corrected chain (504): in-situ moisture stations at 2 of the 6 farms (Darien WI, Arche OH) and dated boring logs near Arche (8 of 13 agree); the other 4 corrected by the same rule, unchecked. |
+| US, both above | 19 of 24 | 67,630 | 2.5 / **35.2** / 47.7 | 707 / **916** / 1,187 | 42 % | Its two parts' checks: the Midwest/Northeast at 2 farms of 6, the dry regions at none. |
+| Australia (492's chain, AU soil rule) | 8 of 8 | 8,879 | 1.1 / **4.8** / 20.9 | 1,073 / **1,262** / 1,349 | 12 % | Only with a caveat: soil classes from a texture rule (SLGA), checked by dated logs at 1 farm of 8 (Wellington, where the logged clay leaves its share at 0 %). |
+| All shown, US and Australia by MW | 27 of 32 | 76,510 | 1.9 / **24.9** / 47.7 | 729 / **1,008** / 1,209 | 39 % | As its regions: checked on the ground at 3 farms of 27. |
+| Bomen (NSW), run as the farms are: 07-18 every day, ERA5 weather at its point, no holiday off | - | 120.6 MWdc | **37.6** | **869** | - | Checked by 9 dated strength logs within 44 km (477). |
+| **The reference figure**: Bomen as the site figure runs it, NSW public holidays off, the reference's weather tables | - | 120.6 MWdc | 38.3 | **830** | - | Checked by 9 dated strength logs within 44 km (477). |
+
+The two Bomen rows differ by +39.1 modules a day (869 against 830) only in how the days are counted, not in the ground: the farms are all run at 07-18 every day with no holiday off and their weather from ERA5 at their own point (Bomen so: 9.44 h a day after the weather, mud 37.62 %), while the reference keeps NSW public holidays off and the weather tables of the reference site (9.11 h a day after the weather, mud 38.30 %). Compare a region with the first Bomen row; the second is the site figure as published.
+
+Each draw stands for its country's step of MW in the sample (sample.csv `step_mw`: each US draw 3,560 MW, each Australian 1,110 MW), so the quantiles are MW-weighted, and Australia's 8 draws weigh 12 % of all shown.
+
+Left out of every quantile above:
+
+| Draw | State | Its own MW | MW it stands for | Why |
+|---|---|---|---|---|
+| Oberon Solar Project | CA | 250 | 3,560 | no relation: topsoil SP, a sand whose strength never falls to the rover's limit, so the chain gives no mud share |
+| Duette Solar Power Plant | FL | 74 | 3,560 | no relation: topsoil SP, a sand whose strength never falls to the rover's limit, so the chain gives no mud share |
+| Sparkleberry | FL | 74 | 3,560 | no relation: topsoil SP-SM, a sand whose strength never falls to the rover's limit, so the chain gives no mud share |
+| ANSON Solar Center, LLC | TX | 200 | 3,560 | out of the chain's range: its limit moisture (0.325) lies below its topsoil's wilting point (0.347), so every hour but the driest is mud (100.0 %) |
+| Powells Creek Solar - Hybrid | VA | 70 | 3,560 | humid and not corrected: 492's chain gives 73.4 % mud; 504's station check does not reach its sandy clay (SC), so no checked figure exists |
+
+So the US rows stand for 67,630 of the 85,428 MW the US draws stand for (79 %).
+
+How far one draw moves each figure (the margin): the largest change of modules a day at P25 / median / P75 when any one draw of the region is left out, and the draw.
+
+| Region | P25 | Median | P75 |
+|---|---|---|---|
+| US dry: West, Texas and Southeast (492's chain) | 910: +80 (Thunder Wolf Energy Center Hybrid) | 1,145: -27 (San Pablo Raceway) | 1,212: -9 (Robins Air Force Base Solar) |
+| US Midwest/Northeast (504's corrected chain) | 591: +33 (Wolf Run Solar) | 662: +27 (Wolf Run Solar) | 860: -129 (Fairbanks Solar Project) |
+| US, both above | 707: +55 (Wolf Run Solar) | 916: +73 (Thunder Wolf Energy Center Hybrid) | 1,187: -35 (San Pablo Raceway) |
+| Australia (492's chain, AU soil rule) | 1,073: +168 (Darlington Point Solar Farm) | 1,262: +18 (Darlington Point Solar Farm) | 1,349: -40 (Wellington Solar Farm) |
+| All shown, US and Australia by MW | 729: +63 (Wolf Run Solar) | 1,008: -73 (Storey Solar and Storage) | 1,209: -8 (Robins Air Force Base Solar) |
+
+For continuity with 504's table (US with ANSON counted at its 100 % and Powells Creek by 492's chain, 21 draws): 624 / 890 / 1,163 modules a day.
+
+<!-- site_regions.py --write: end -->
 
 ## Assumptions of ours
 

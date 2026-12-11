@@ -98,7 +98,7 @@ connections fu / gamma_M2 (1.25); inner rail, 790 mm span. Margin = resistance /
 | S2 | strap net section at the bolt hole | 14242 | 23436 | N | **1.65** | 0.9 fu A_net / gamma_M2 |
 | S3 | strap pin bearing in the rail web | 7442 | 14000 | N | **1.88** | EN 1993-1-3 table 8.4, d 8 (E), e1 20 |
 | S4 | rail stays seated: strap clamp against net uplift | 6484 | 8400 | N | **1.30** | 2 x 4.2 kN clamp (265) vs 4 x 1,621 N; no factor |
-| T1 | tab shear (rotation, no friction) | 51 | 202 | MPa | **3.99** | 94 N m -> 1520 N at r 62 |
+| T1 | tab shear (rotation, no friction) | 61 | 202 | MPa | **3.32** | 94 N m -> 1520 N at r 62; the 10 mm tab since task 489 (12 mm: 51 MPa, 3.99) |
 | T2 | tab bearing on the tube's hole edge | 203 | 435 | MPa | **2.15** | on 2.5 x 3.0 wall; 1.5 fy (EN 1993-1-8 table 3.10) |
 | R1 | rivet tension | 1621 | 5693 | N | **3.51** | ABP-4U8 min 1,600 lbf / gamma_M2 |
 

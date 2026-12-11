@@ -1,3 +1,5 @@
+**Withdrawn on 2026-12-10:** the cell is assumed shaded (shade set up on site, not part of the product; task 493); kept as a record.
+
 # A shade canopy over the rail and module stations (task 423)
 
 **Since task 430:** C1 is in line Q (a candidate version, `docs/rover-cell-line-q/`), as the

@@ -1,0 +1,54 @@
+{
+  "about": "What the owner last approved of the public page (tools/landing/README.md; C18): the sha256 of each film and poster under docs/landing/ and of tools/landing/'s template, styling, drawings, fonts and icons, and each approval with its date and the owner's words. tools/landing/approved.py (//tools/landing:approved_test) fails when one differs; 'approved.py record --words ...' records an approved change, and tools/video/landing_films.sh does that when given OWNER_WORDS. The page's figures are not here: they follow main.",
+  "approvals": [
+    {
+      "at": "1141e437",
+      "date": "2026-12-10",
+      "files": [
+        "docs/landing/cell.jpg",
+        "docs/landing/cell.mp4",
+        "docs/landing/module.jpg",
+        "docs/landing/module.mp4",
+        "docs/landing/placement.jpg",
+        "docs/landing/placement.mp4",
+        "docs/landing/site.jpg",
+        "docs/landing/site.mp4",
+        "tools/landing/apple-touch-icon.png",
+        "tools/landing/drawing.py",
+        "tools/landing/favicon.png",
+        "tools/landing/favicon.svg",
+        "tools/landing/fonts/OFL-Archivo.txt",
+        "tools/landing/fonts/OFL-IBM-Plex-Mono.txt",
+        "tools/landing/fonts/archivo-latin.woff2",
+        "tools/landing/fonts/plexmono-400-latin.woff2",
+        "tools/landing/fonts/plexmono-500-latin.woff2",
+        "tools/landing/page.html",
+        "tools/landing/style.css"
+      ],
+      "note": "The page as it stood when the owner spoke: these files at main 1141e437 (task 495).",
+      "words": "I don't want automated systems updating the landing page animations and design. Updating the numbers as they come in is fine but not the layout or material."
+    }
+  ],
+  "files": {
+    "docs/landing/cell.jpg": "143d5c5e893675ce39d88ec650266a1247cebadb4c7cca28ba4af1565e399035",
+    "docs/landing/cell.mp4": "5f581318fbdc173aa60d9a51f8d46713744292da70ce951d59d8c71c7b47cd92",
+    "docs/landing/module.jpg": "b33a2b95cebbda759e47e87a1aacf7c780c4935cc58d09d3986b686ff328ec32",
+    "docs/landing/module.mp4": "fa298b8cdc59baa6ba3f11f0854a73ee7109c13ef0fc4de417ea5d679f29dba9",
+    "docs/landing/placement.jpg": "85239979f7d297675923625ba5c26a6f459e80bf65acb6936299324007c77eaf",
+    "docs/landing/placement.mp4": "ee2f5dfe6b0bd1e278004cd21f12de77e58903f3f64be585b529e3135ee9cf61",
+    "docs/landing/site.jpg": "fed45dfab48015cccdf319ce7132794a1b8cd95130f465dd435b9b1d6cc561a5",
+    "docs/landing/site.mp4": "1c2bd008b36e353686311faa435467268afdc8b24d0b85f00f428915f10f5a18",
+    "tools/landing/apple-touch-icon.png": "f0c275e043de715ba7179d1f487286741a8de76a4dbbe51f0bc06851d5c0b1fb",
+    "tools/landing/drawing.py": "f9ab00c18abd6b32cb97fb25d3cfe8e6c002d7f81e6064956339dd5801cb7155",
+    "tools/landing/favicon.png": "db00a74bd0dfd73870231a0d7ec4f7bd31c8fb3c0e9c2bf4fbcf0e3b97c376ac",
+    "tools/landing/favicon.svg": "ffdc8b02f418a1c124ac6323c4ff0a50252ee4a7ca1c5ef973d82a15737b376d",
+    "tools/landing/fonts/OFL-Archivo.txt": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
+    "tools/landing/fonts/OFL-IBM-Plex-Mono.txt": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+    "tools/landing/fonts/archivo-latin.woff2": "e3a28eade21a900c7155a247757f4b2834c07bb7ef07ad7efa55cebaac1e8f5e",
+    "tools/landing/fonts/plexmono-400-latin.woff2": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+    "tools/landing/fonts/plexmono-500-latin.woff2": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+    "tools/landing/page.html": "1b621fb4040fd7897fa34518e02fb8c9551c4aff7dea725806e74e803babbdbd",
+    "tools/landing/style.css": "d8550fcc043d0416563b3415a5ab1d2461c8a8e93fc5404c9a9ecbae8348b1ac"
+  },
+  "rule": "The public page's films, pictures, animations, layout and styling change only on the owner's word (C18, the owner, 2026-12-10); its figures follow main."
+}

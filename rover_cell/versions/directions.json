@@ -5,6 +5,7 @@
       "id": "rover-cell",
       "title": "The rover cell: two 20 ft platforms and a rover in the lane",
       "description": "Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft platforms stand 1.5 m apart with a lane between them, and a four-wheeled rover in the lane brings each bare tube in from a feeder, holds it centred above itself on two cradles while the arms on the platforms build the bay on it in three stages, drives it from stage to stage, carries the finished bay out and drives back empty for the next tube. One rover, so the next tube comes in only after the bay has left. The measure is cycle_s over three bays; its lower bound with a layout's own figures is in rover_cell/bound/.",
+      "assumed": "The cell is assumed to work in shade set up on site, which is not part of the product and is not drawn (the owner, 2026-12-10; task 493).",
       "limits": "Each platform carries at most 13,608 kg in transit; the rover is a vehicle of its own and travels on neither. The rover's figures are run 088's proposals (provisional) except its speeds (run 099, derived, the cell floor); the shared envelope in interfaces/ is not set. Times come from a time model and the planner, not from a run in physics."
     }
   ]

@@ -9,7 +9,18 @@ the top and beside each figure that it is a simulation and names the commit it w
 ```
 python3 tools/landing/build.py --out DIR      # about 45 s; prints the files and their sizes
 python3 tools/landing/landing_test.py         # or bazel test //tools/landing:landing_test
+python3 tools/landing/approved.py             # or bazel test //tools/landing:approved_test
 ```
+
+**What may change without the owner (C18, the owner, 2026-12-10; task 495).** The page's figures
+follow `main`: every number on it is read again at each build. Its films and posters
+(`docs/landing/`), pictures, animations, layout and styling (`page.html`, `style.css`,
+`drawing.py`, `fonts/`, the icons) change only on the owner's word. `docs/landing/approved.json`
+holds the sha256 of each as the owner last approved them, with the date and their words;
+`approved.py` (the fast tier's `approved_test`) fails when one differs. An approved change is
+recorded with it: `OWNER_WORDS="..." tools/video/landing_films.sh cell|module|site` records a
+film and writes the words, or `python3 tools/landing/approved.py record --words "..." PATH...`.
+No job records the page's films: the publish job remakes the README's only.
 
 | File | What |
 |---|---|
@@ -18,7 +29,8 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
 | `page.html` | The template: words only, each gap filled by `build.py`; a digit in it fails the test |
 | `style.css` | A light blueprint, one theme, from a phone of 360 px up; no scripts, nothing from outside; a recording is a silent looping `<video>` or a GIF; the three schematics move by its keyframes |
 | `fonts/` | Archivo and IBM Plex Mono (SIL Open Font License, texts beside them), served with the page |
-| `landing_test.py` | Builds the page beside `kpi/site.py` and `site/site_run.py` and holds each figure to its source |
+| `landing_test.py` | Builds the page beside `kpi/site.py` and `site/site_run.py` and holds each figure to its source, and the page to its four films |
+| `approved.py` | The record of what the owner approved (`docs/landing/approved.json`): its test, and `record` for an approved change |
 
 ## What it reads
 
@@ -30,19 +42,15 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
   recording; seconds a module of every version that was chosen, for the chart.
 - `field_placement/recording.json`: the rover's placement recording and its seconds.
 - The chosen version's scorecard gates, for the verification table.
-- `docs/landing/films.json`: the page's videos (30 frames a second, 1,280 px, with a poster
-  frame) and what each is a recording of. The cell's two are shown while their version is the
-  chosen one, or whichever version is chosen while they are pinned
-  (`pinned`: an earlier version recorded on the owner's word, `VERSION=vNN`); the page then
-  names the version the recording is of, with that version's cycle and arms, and says whose the
-  page's figures are. The placement's is shown while it is of the commit `recording.json` names.
-  The site's, in the page's palette, is shown while the figures it carries are the page's
-  (`tools/video/site_film.sh` records it again with the README's film).
-  Otherwise the page falls back to the GIF the tree records. `tools/video/landing_films.sh`
-  records the cell's two after a new version is chosen, with the close-up's words; the
-  placement's entry holds its commands.
-- `docs/rover-cell-line-k/module.gif` (shown only when there is no film of the joint) and
-  `docs/site/site.gif`: the joint's close-up and the site's timelapse.
+- `docs/landing/films.json`: the page's four videos (30 frames a second, 1,280 px, with a poster
+  frame) and what each is a recording of. All four are shown whatever version is chosen, whatever
+  `recording.json` names and whatever the site model's figures are; nothing falls back to another
+  recording (C18). A film that is not of the page's design or figures says so: the cell's two
+  name the version they are of (`pinned`, `VERSION=vNN`), with that version's cycle and arms,
+  and say whose the page's figures are; the placement's names its commit and seconds beside
+  `recording.json`'s; the site's names the commit, version and the figures burned into its frames
+  (modules a day, days) beside the page's. `OWNER_WORDS=... tools/video/landing_films.sh`
+  records the cell's two or the site's; the placement's entry holds its commands.
 - `site/reference_site.json`: the assumptions shown, with their value and basis. The page is a
   summary: it shows the few that move the figure most with one line of why each (`SHOWN` in
   `build.py`) and links to the file for the full reasons.
@@ -86,8 +94,8 @@ The still drawing of the joint with a clip plate under each rivet, and the figur
 checks, were taken off the page on 2026-12-10 (the owner): the rail's design is still
 `docs/rover-cell-rail-790/rail.py`.
 
-A new chosen version, a new placement recording or a change of the site model reaches the page
-when it is rebuilt: the workflow does that on every push to `main`.
+A new chosen version, a new placement recording or a change of the site model reaches the page's
+figures when it is rebuilt (the workflow does that on every push to `main`); never its films.
 
 ## Adding a picture from a later task
 

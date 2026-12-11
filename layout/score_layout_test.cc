@@ -5,6 +5,8 @@
 // it reads the committed scorecards; nothing is written.
 
 #include <cstddef>
+#include <cstdlib>
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <vector>
@@ -130,6 +132,25 @@ TEST(ScoreLayout, AllListsEveryScoredLayout) {
   for (const char* name : {"cycle_s", "one_bay_s", "interval_s"}) {
     EXPECT_NE(run.out.find(name), std::string::npos) << name << " in\n" << run.out;
   }
+}
+
+// Task 509: an existing card is computed again on main after a change lands
+// (.github/workflows/scores.yml), but a new layout's first card is its
+// branch's: every committed plan has its committed card.
+TEST(ScoreLayout, EveryPlanHasItsCard) {
+  const char* plans = std::getenv("PLAN_DIR");
+  const char* scores = std::getenv("SCORES_DIR");
+  ASSERT_TRUE(plans != nullptr && scores != nullptr);
+  int seen = 0;
+  for (const auto& e : std::filesystem::directory_iterator(plans)) {
+    if (!e.is_regular_file() || e.path().extension() != ".json") continue;
+    ++seen;
+    const std::string name = e.path().stem().string();
+    EXPECT_TRUE(std::filesystem::is_regular_file(std::string(scores) + "/" + name + ".json"))
+        << "rover_cell/plans/" << name << ".json has no card: bazel run --config=opt "
+        << "//layout:score_layout -- " << name << " --write (a new layout's first card is its branch's)";
+  }
+  EXPECT_GT(seen, 0);
 }
 
 TEST(ScoreLayout, JsonReadsBack) {

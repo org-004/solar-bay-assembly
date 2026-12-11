@@ -87,6 +87,31 @@ py3_test(
     main = "publish/publish_test.py",
 )
 
+# Task 506: the faults job (tools/publish/faults.py) keeps the chosen version's fault record and freezes the
+# others; a record is stale when, and only when, a file it was counted from moved; kpi/rover_cell.py's note says so.
+py3_test(
+    name = "faults_test",
+    size = "small",
+    srcs = [
+        "publish/faults.py",
+        "//kpi:rover_cell.py",
+    ],
+    main = "publish/faults_test.py",
+)
+
+# Task 509: the scores job (tools/publish/scores.py) keeps the cards scorecard_test compared on each push and
+# freezes the weekly layouts'; a card is stale when, and only when, a file it was computed from moved;
+# kpi/rover_cell.py's notes say so.
+py3_test(
+    name = "scores_test",
+    size = "small",
+    srcs = [
+        "publish/scores.py",
+        "//kpi:rover_cell.py",
+    ],
+    main = "publish/scores_test.py",
+)
+
 # Task 462: the site films' generator (tools/publish/films.py) is stale when, and only when, what their records
 # read moved: a docs-only change keeps them fresh, a change to the site or a film's script does not.
 py3_test(

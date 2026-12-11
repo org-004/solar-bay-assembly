@@ -1,5 +1,6 @@
 #!/bin/sh
-# push.sh BRANCH LOG: the publish job's commit (task 450). Run after tools/publish/publish.py run, whose output
+# push.sh BRANCH LOG [PATH ...]: the publish job's commit (task 450); with PATHs, of those paths only (task 506,
+# the faults job: tools/publish/faults.py). Run after tools/publish/publish.py run, whose output
 # is in LOG, in a checkout of BRANCH's head. Stages only the paths the job owns (publish.py list), and fails when a
 # generator wrote anything else (the inventory would be incomplete). Commits them as one commit
 # "Publish: <generators> at <short sha of the commit they ran at>", pushes it to BRANCH, and when BRANCH moved
@@ -12,7 +13,13 @@ log=$2
 cd "$(dirname "$0")/../.."
 out=${GITHUB_OUTPUT:-/dev/null}
 at=$(git rev-parse --short=7 HEAD)
-paths=$(python3 -B tools/publish/publish.py list | cut -f2 | sed 's/ (blocks)$//; s/ (entry [^)]*)$//' | sort -u)
+if [ $# -gt 2 ]; then
+  # Task 506: the faults job names its own paths (rover_cell/faults/), which publish.py's inventory does not hold.
+  shift 2
+  paths=$*
+else
+  paths=$(python3 -B tools/publish/publish.py list | cut -f2 | sed 's/ (blocks)$//; s/ (entry [^)]*)$//' | sort -u)
+fi
 # shellcheck disable=SC2086
 git add -- $paths
 stray=$(git status --porcelain --untracked-files=all | grep -v '^[MAD]  ' || true)

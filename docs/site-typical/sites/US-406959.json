@@ -1,0 +1,121 @@
+{
+ "about": "Task 492: a sampled plant (sample.csv), at the reference's hours, for the mud share and the weather share by site/weather/era5_site.py; not a site the model is laid out on.",
+ "site": {
+  "name": "Great Cove Solar II, PA (US 150.0 MW)"
+ },
+ "weather": {
+  "latitude_deg": {
+   "value": 39.8924,
+   "basis": "published",
+   "source": "USPVDB case 406959 (EIA 67137)"
+  },
+  "longitude_deg": {
+   "value": -77.8551,
+   "basis": "published",
+   "source": "USPVDB case 406959 (EIA 67137)"
+  },
+  "years": [
+   2015,
+   2024
+  ],
+  "timezone": "America/New_York"
+ },
+ "operations": {
+  "hours_a_day": {
+   "default_window": "reference-hours",
+   "window_h": 11,
+   "windows": {
+    "reference-hours": {
+     "label": "the reference's hours: 07:00-18:00 every day, no public holiday off",
+     "days": [
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ]
+     ],
+     "work_starts_h": 7,
+     "move_in_stop": 0
+    }
+   }
+  }
+ },
+ "soil": {
+  "map_unit": {
+   "value": "545133 (HaB): Hagerstown silt loam, 3 to 8 percent slopes",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 39.8924, -77.8551"
+  },
+  "component": {
+   "value": "Hagerstown, 85 % of the map unit (major)",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 39.8924, -77.8551"
+  },
+  "horizon": {
+   "value": "Ap 0-25 cm",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 39.8924, -77.8551"
+  },
+  "texture": {
+   "value": "SIL",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 39.8924, -77.8551"
+  },
+  "uscs": {
+   "value": "CL",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 39.8924, -77.8551"
+  },
+  "bulk_density_g_cm3": {
+   "value": 1.38,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 39.8924, -77.8551"
+  },
+  "field_capacity_pct": {
+   "value": 32.0,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 39.8924, -77.8551"
+  },
+  "wilting_point_pct": {
+   "value": 14.2,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 39.8924, -77.8551"
+  },
+  "point_deg": {
+   "value": [
+    39.8924,
+    -77.8551
+   ],
+   "basis": "published",
+   "source": "USPVDB case 406959 (EIA 67137)"
+  },
+  "era5_land_texture": {
+   "value": "medium-fine",
+   "basis": "derived",
+   "source": "ERA5-Land's wettest hour 0.430 = the class's saturation"
+  }
+ }
+}

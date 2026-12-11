@@ -1,0 +1,121 @@
+{
+ "about": "Task 492: a sampled plant (sample.csv), at the reference's hours, for the mud share and the weather share by site/weather/era5_site.py; not a site the model is laid out on.",
+ "site": {
+  "name": "Ellis Solar, LLC, TX (US 80.0 MW)"
+ },
+ "weather": {
+  "latitude_deg": {
+   "value": 32.4668,
+   "basis": "published",
+   "source": "USPVDB case 405540 (EIA 63797)"
+  },
+  "longitude_deg": {
+   "value": -97.0476,
+   "basis": "published",
+   "source": "USPVDB case 405540 (EIA 63797)"
+  },
+  "years": [
+   2015,
+   2024
+  ],
+  "timezone": "America/Chicago"
+ },
+ "operations": {
+  "hours_a_day": {
+   "default_window": "reference-hours",
+   "window_h": 11,
+   "windows": {
+    "reference-hours": {
+     "label": "the reference's hours: 07:00-18:00 every day, no public holiday off",
+     "days": [
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ]
+     ],
+     "work_starts_h": 7,
+     "move_in_stop": 0
+    }
+   }
+  }
+ },
+ "soil": {
+  "map_unit": {
+   "value": "365294 (EhC2): Ellis and Heiden clay, 3 to 5 percent slopes, eroded",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 32.4668, -97.0476"
+  },
+  "component": {
+   "value": "Ellis, 70 % of the map unit (major)",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 32.4668, -97.0476"
+  },
+  "horizon": {
+   "value": "H1 0-18 cm",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 32.4668, -97.0476"
+  },
+  "texture": {
+   "value": "C",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 32.4668, -97.0476"
+  },
+  "uscs": {
+   "value": "CH",
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 32.4668, -97.0476"
+  },
+  "bulk_density_g_cm3": {
+   "value": 1.45,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 32.4668, -97.0476"
+  },
+  "field_capacity_pct": {
+   "value": 35.8,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 32.4668, -97.0476"
+  },
+  "wilting_point_pct": {
+   "value": 26.1,
+   "basis": "published",
+   "source": "USDA NRCS SSURGO by Soil Data Access (no key) at 32.4668, -97.0476"
+  },
+  "point_deg": {
+   "value": [
+    32.4668,
+    -97.0476
+   ],
+   "basis": "published",
+   "source": "USPVDB case 405540 (EIA 63797)"
+  },
+  "era5_land_texture": {
+   "value": "fine",
+   "basis": "derived",
+   "source": "ERA5-Land's wettest hour 0.520 = the class's saturation"
+  }
+ }
+}
