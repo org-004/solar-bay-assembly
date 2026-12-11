@@ -204,6 +204,15 @@ void ModuleWind(const PhysicsOptions& options, const Eigen::Vector3d& p, const E
 // a time (physics/fault_count.h).
 std::mutex& LoadMutex();
 
+// After a run turns its geoms' contype and conaffinity off (all but the
+// carried part and what it may touch): each body's, which MuJoCo's broadphase
+// reads (mj_setConst made them the OR of the compiled geoms'), made the OR of
+// its geoms' again (task 473). A body none of whose geoms can collide then
+// leaves the sweep and prune instead of entering it every tick to have all its
+// pairs dropped by the geoms' own bits; the contacts are the same, in the same
+// order, so the run is the same byte for byte. Margins are left as compiled.
+void RefreshBodyContacts(mjModel* m);
+
 // Central differences of the plan's angles, for speed and acceleration.
 inline constexpr double kDifference = 1e-3;  // s
 

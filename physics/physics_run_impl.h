@@ -31,6 +31,7 @@
 #include "layout/layout_model.h"
 #include "layout/layout_player.h"
 #include "layout/layout_scene.h"
+#include "physics/grip_limit.h"
 #include "physics/physics_frames.h"
 #include "physics/physics_record.h"
 #include "physics/physics_run.h"
@@ -112,6 +113,10 @@ struct PhysicsRun::Impl {
   const LayoutScene* scene = nullptr;
   std::unique_ptr<PlanPlayer> player;
   DataPtr measure;
+  // GripFrictionNeeded for the run's cups (physics/grip_limit.h, task 473).
+  std::unique_ptr<GripLimit> grip_limit;
+  // InstantDistances' answers, its lists kept from sample to sample (task 473).
+  std::unique_ptr<InstantMeasurer> distances;
   int arm = -1;            // Index of the module arm.
   std::string tool;        // On its flange through the two steps.
 
@@ -200,16 +205,16 @@ struct PhysicsRun::Impl {
 
   // Every other arm where the plan has it at plan time t, at rest.
   void PoseOthers(double t) {
-    const WorldAt w = player->At(t);
     for (int i = 0; i < static_cast<int>(handles.arms.size()); ++i) {
       if (i == arm) continue;
       const ArmHandle& h = handles.arms[i];
+      const ArmAt other = player->ArmAtTime(t, i);  // At(t).arms[i] (task 473).
       for (int j = 0; j < 6; ++j) {
-        data->qpos[h.qpos[j]] = w.arms[i].config[j];
+        data->qpos[h.qpos[j]] = other.config[j];
         data->qvel[h.dof[j]] = 0.0;
       }
       if (h.track_qpos >= 0) {
-        data->qpos[h.track_qpos] = w.arms[i].config[6];
+        data->qpos[h.track_qpos] = other.config[6];
         data->qvel[h.track_dof] = 0.0;
       }
     }
@@ -264,8 +269,8 @@ struct PhysicsRun::Impl {
       return best;
     };
     // The plan's world; its kinematics stay in `measure` for the frames.
-    const std::vector<Closest> planned =
-        InstantDistances(*scene, *report_, *player, w, measure.get());
+    if (!distances) distances = std::make_unique<InstantMeasurer>(*scene, *player, true);
+    const std::vector<Closest> planned = distances->Measure(w, measure.get());
     f->plan_clearance_m = least(planned, nullptr);
     // After a rail set's release the plan's held rail is the magazine's
     // next one, and the carried rail is on the tube.
@@ -316,16 +321,14 @@ struct PhysicsRun::Impl {
       PairAdjust(w, d);
     };
     std::string pair;
-    const std::vector<Closest> physics =
-        InstantDistances(*scene, *report_, *player, w, measure.get(), adjust);
+    const std::vector<Closest> physics = distances->Measure(w, measure.get(), adjust);
     f->clearance_m = least(physics, &pair);
     f->clearance_pair = pair;
     f->clearance_t = t;
   }
 
   PhysicsFigures& SegmentAt(double t) {
-    const WorldAt w = player->At(t);
-    const int index = w.arms[arm].segment;
+    const int index = player->ArmAtTime(t, arm).segment;
     auto it = by_segment.find(index);
     if (it == by_segment.end()) {
       PhysicsFigures f;

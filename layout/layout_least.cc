@@ -252,6 +252,13 @@ void LeastQuery::Collect(double bound, bool cull) {
   }
 }
 
+void LeastQuery::Forget() {
+  watch_.clear();
+  shifted_.clear();
+  started_ = false;
+  last_ = kSceneFar;
+}
+
 Nearest LeastQuery::Least(const mjModel& m, mjData* d, const std::vector<char>* by_hand,
                           double far) {
   MakeBoxes(m, *d, by_hand);

@@ -66,8 +66,12 @@ namespace {
 // lists while nothing they depend on changes.
 class Measurer {
  public:
-  Measurer(const LayoutScene& scene, const PlanPlayer& player)
-      : scene_(scene), player_(player), arms_(scene.ArmCount()) {
+  // `exact` (task 473): every Measure gives what a new Measurer's first
+  // would (InstantDistances): the obstacle lists are kept only while
+  // everything they are made from is the same (the bay's parts by index, not
+  // their counts), and the queries forget their last answers and boxes.
+  Measurer(const LayoutScene& scene, const PlanPlayer& player, bool exact = false)
+      : scene_(scene), player_(player), arms_(scene.ArmCount()), exact_(exact) {
     const LayoutHandles& H = scene.handles();
     way_geoms_.insert(H.tube_geoms.begin(), H.tube_geoms.end());
     for (const auto& r : H.rail_geoms) way_geoms_.insert(r.begin(), r.end());
@@ -106,6 +110,12 @@ class Measurer {
         options.tools[k] = w.arms[k].tool;
         key += "|" + w.arms[k].tool;
       }
+      if (exact_) {
+        key += "|r";
+        for (int r : built.rails) key += "," + std::to_string(r);
+        key += "|m";
+        for (int k : built.modules) key += "," + std::to_string(k);
+      }
       if (key != c.key) {
         c.key = key;
         c.moving = scene_.Moving(i, a.tool, a.held);
@@ -121,6 +131,10 @@ class Measurer {
         c.q.Clear();  // Kept from instant to instant until here (run 186).
         between_.Clear();
       }
+    }
+    if (exact_) {
+      for (ArmCache& c : arms_) c.q.Forget();
+      between_.Forget();
     }
     // The tube and the bay at their stage's place, and on their way.
     const Eigen::Vector3d shift =
@@ -269,24 +283,27 @@ class Measurer {
   LeastQueries between_;  // Arm i's moving geoms against arm k's, at i * n + k.
   std::map<std::string, std::vector<WorkPoint>> points_;
   std::set<int> way_geoms_;
+  bool exact_ = false;
 };
 
 }  // namespace
 
 class InstantMeasurer::Impl {
  public:
-  Impl(const LayoutScene& scene, const PlanPlayer& player) : measurer_(scene, player) {}
+  Impl(const LayoutScene& scene, const PlanPlayer& player, bool exact)
+      : measurer_(scene, player, exact) {}
   Measurer measurer_;
 };
 
-InstantMeasurer::InstantMeasurer(const LayoutScene& scene, const PlanPlayer& player)
-    : impl_(std::make_unique<Impl>(scene, player)) {}
+InstantMeasurer::InstantMeasurer(const LayoutScene& scene, const PlanPlayer& player, bool exact)
+    : impl_(std::make_unique<Impl>(scene, player, exact)) {}
 
 InstantMeasurer::~InstantMeasurer() = default;
 
-std::vector<Closest> InstantMeasurer::Measure(const WorldAt& w, mjData* d) {
+std::vector<Closest> InstantMeasurer::Measure(const WorldAt& w, mjData* d,
+                                              const std::function<void(mjData*)>& adjust) {
   std::int64_t queries = 0;
-  return impl_->measurer_.Measure(w, d, &queries);
+  return impl_->measurer_.Measure(w, d, &queries, adjust);
 }
 
 std::vector<Closest> InstantDistances(const LayoutScene& scene, const CheckReport& /*report*/,
