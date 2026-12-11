@@ -18,7 +18,10 @@ namespace cell::field_placement {
 inline constexpr int kLimitCount = 17;  // placement_limits.h's rows
 // Task 501: the count's step from P6 on, the joint's contacts (ms; 0: the
 // physics step throughout).
-inline constexpr double kContactDtMs = 0;
+inline constexpr double kContactDtMs = 0;  // task 501 kept 0.05 ms throughout (no step converges)
+// Task 501: the net axial joint force and the drive's judged through CFC 60
+// (placement_limits.h's Judged::kCfc60), not on each physics step's value.
+inline constexpr bool kJudgedCfc60 = false;  // task 501 kept raw peaks: neither converges bay by bay
 
 struct Outcome {
   int site = 0, p = 0, type = 9;
@@ -58,6 +61,7 @@ struct RecordInput {
   unsigned seed = 1;
   int bays = 0, row_bays = 10;
   double dt_ms = 0.05;
+  std::string judged;        // task 501: what the joint's forces are judged on ("": each step's value)
   double contact_dt_ms = 0;  // task 501: the step from P6 on (0: dt_ms throughout)
   std::string table_path;
   std::vector<SpreadRow> rows;

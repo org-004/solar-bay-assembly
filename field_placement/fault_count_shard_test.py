@@ -43,9 +43,9 @@ def main():
             sys.exit("no shard written: " + s)
     run(["--merge", shards[0], "--merge", shards[1], "--record", merged])
     a, b = open(whole, "rb").read(), open(merged, "rb").read()
-    bays = [l for l in a.decode().splitlines() if l.startswith("bay ")]
-    if len(bays) != 2:
-        sys.exit("expected the 2 bays of two sites, got %d" % len(bays))
+    bays = {tuple(l.split()[1:4]) for l in a.decode().splitlines() if l.startswith("bay ")}
+    if {b[0] for b in bays} != {"0", "1"}:
+        sys.exit("expected bays of sites 0 and 1, got %s" % sorted(bays))
     if a != b:
         sys.exit("the merged record differs from the one run's:\n%s\n----\n%s" % (a.decode(), b.decode()))
     # A merge that lacks a shard places nothing and fails.

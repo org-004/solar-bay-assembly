@@ -34,7 +34,18 @@
 // (only that bay type), --dt MS (the
 // physics' step; 461: count at 0.05), --band RECORD (R3b: re-count at --dt
 // the bays of the count RECORD at the joint's contacts, fault_record.h's
-// AtJoint, and compare). The record does not depend on --threads or --cache.
+// AtJoint, and compare). Task 501: --contact-dt MS (the step from P6 on, the
+// joint's contacts; the site's sensing stays at --dt), --judge raw|cfc60 (the
+// net axial joint force and the drive's force judged on each physics step's
+// value, as since 414, or through SAE J211-1's CFC 60, joint_signal.h),
+// --shard A:B --cache FILE (only the bays of sites A to B-1; their outcomes
+// in FILE, no record) and --merge FILE (repeated: the shards' caches make the
+// record, byte for byte the one run's; nothing is placed, and a bay missing
+// from them is an error). The count's default stays 0.05 ms and raw peaks:
+// task 501 found the joint's verdicts not converged bay by bay at any step to
+// 0.00625 ms (docs/field-placement-joint-step/). Each cache line also keeps
+// the joint's signals and the placement's CPU seconds (not in the record).
+// The record does not depend on --threads, --cache or the shards.
 // Exit 0, 1 when the record cannot be written, 2 on a wrong argument.
 #include <algorithm>
 #include <array>
@@ -71,13 +82,14 @@ struct Args {
   double contact_dt_ms = -1;  // task 501: the step from P6 on; < 0: the count's default (kContactDtMs)
   int shard_from = -1, shard_to = -1;  // task 501: --shard A:B, the sites A to B-1 only
   std::vector<std::string> merge;      // task 501: --merge FILE, a shard's cache (repeated)
+  std::string judge;                   // task 501: raw or cfc60; "": the count's default (kJudgedCfc60)
   std::string command;  // as the record states it (without --threads, --cache, --record)
 };
 
 int Usage() {
   std::fputs("fault_count --bays N [--seed S] [--threads K] [--table CSV] [--record FILE] [--cache FILE]\n"
              "            [--zero] [--scale ID=F|all=F] [--fix ID=V] [--case drive|interior|row_end] [--type 9|8]\n"
-             "            [--dt MS] [--contact-dt MS]\n"
+             "            [--dt MS] [--contact-dt MS] [--judge raw|cfc60]\n"
              "            [--shard A:B --cache FILE] [--merge FILE ...]\n"
              "            [--band RECORD]\n",
              stderr);
@@ -117,8 +129,11 @@ int Run(const Args& a) {
   rec.rows = rows;
   rec.scale = a.scale;
   rec.row_bays = fp::RowBays(rows);
-  rec.lim9 = fp::LimitRows(ForBay({}, 9).model.bay);
-  rec.lim8 = fp::LimitRows(ForBay({}, 8).model.bay);
+  const bool cfc = a.judge.empty() ? fp::kJudgedCfc60 : a.judge == "cfc60";
+  const fp::Judged judged = cfc ? fp::Judged::kCfc60 : fp::Judged::kRawPeak;
+  rec.judged = cfc ? "SAE J211-1 CFC 60 (task 501)" : "";
+  rec.lim9 = fp::LimitRows(ForBay({}, 9).model.bay, judged);
+  rec.lim8 = fp::LimitRows(ForBay({}, 8).model.bay, judged);
   fp::RunSettings base;
   if (a.dt_ms > 0) base.model.timestep = a.dt_ms / 1e3;
   rec.dt_ms = base.model.timestep * 1e3;
@@ -244,6 +259,10 @@ int Run(const Args& a) {
         clock_gettime(CLOCK_THREAD_CPUTIME_ID, &c1);
         fp::Outcome o;
         o.signals = pl.joint.Values();
+        // Task 501: the insertion's depth and the latch, as the gates judge them.
+        o.signals.insert(o.signals.end(), {pl.face_gap_mm, pl.hole_spread_mm, pl.penetration_mm,
+                                           pl.latch_engaged ? 1.0 : 0.0, pl.latch_held ? 1.0 : 0.0, pl.latch_depth_mm,
+                                           pl.latch_offset_mm, pl.latch_window_mm, pl.seconds});
         o.cpu_s = (c1.tv_sec - c0.tv_sec) + 1e-9 * (c1.tv_nsec - c0.tv_nsec);
         o.site = j.site;
         o.p = j.p;
@@ -326,6 +345,7 @@ int main(int argc, char** argv) {
     else if (s == "--case" && more) a.only_case = v[++i];
     else if (s == "--type" && more) a.only_type = std::atoi(v[++i].c_str());
     else if (s == "--dt" && more) a.dt_ms = std::atof(v[++i].c_str());
+    else if (s == "--judge" && more && (v[i + 1] == "raw" || v[i + 1] == "cfc60")) a.judge = v[++i];
     else if (s == "--contact-dt" && more) a.contact_dt_ms = std::atof(v[++i].c_str());
     else if (s == "--shard" && more && std::sscanf(v[i + 1].c_str(), "%d:%d", &a.shard_from, &a.shard_to) == 2 &&
              a.shard_from >= 0 && a.shard_to > a.shard_from) { ++i; echo = false; }

@@ -224,6 +224,7 @@ std::string CountRecord(const RecordInput& in) {
   r += "# command: " + in.command + "\n";
   r += F("# seed %u, %d bays of each type, sites of %d bays (a reference row), physics step %.3f ms\n", in.seed,
          in.bays, in.row_bays, in.dt_ms);
+  if (!in.judged.empty()) r += "# the net axial joint force and the drive's judged through " + in.judged + "\n";
   if (in.contact_dt_ms > 0) r += F("# from P6 on (the joint's contacts) the step is %.4f ms (task 501)\n", in.contact_dt_ms);
   r += F("# table: %s, %zu rows, fnv1a64 of its values %016llx\n", in.table_path.c_str(), in.rows.size(),
          static_cast<unsigned long long>(Fnv(table_text)));
