@@ -973,7 +973,7 @@
       "commit": "475ca574",
       "title": "Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "Each module arm's gripper holds the module on 16 Schmalz SAXM 100 ED-85 bell cups (10.01.19.00009, 412 N at -0.6 bar, 4 x 4 at 0.297 x 0.112 m) in place of Q's 16 SAB 100 bellows cups (190 N), as the gripper's own data (its tool's cups, which the fault count reads); the cups' box 1.003 x 0.448 m inside the 1.2 x 0.6 m plate; a SAXM row of 16 at Schmalz's 33.8 g a platform. Nothing else of Q changes.",
       "why": "Every fault counted on Q is a suction grip slipping on wet glass: 32 in 153 modules (209 per 1,000) under task 471's grip model with Q's SAB 100 cups. With SAXM 100 cups the fault count on this tree finds 0 in 153 (fewer than 3 in 153): the most friction any take needs is 0.177 against wet glass's lowest 0.20 and dry glass's 0.5 (safety 2.83). Gates hold: mix 16.415 s a module at seed 1, 16.251 at seed 2 (Q 16.372 / 16.260: the planner's draw, not the cups), platforms 7,105.5 / 6,288.1 kg (+0.5 each), clearance 53.1 mm, torque 0.9112 of 0.93.",
       "recording": "docs/evolution/v61.gif",
@@ -1005,7 +1005,7 @@
       "commit": "d3433798",
       "title": "Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack",
       "direction": "rover-cell",
-      "status": "candidate",
+      "status": "chosen",
       "changed": "Each module pallet's dock (pallet 0 beside platform a, pallet 1 beside platform b) now has a tilting top hinged at its back edge on the two stands (set at 0.50 m, was 0.752), lifted at the front to 15 deg, and a 1.134 m plate behind the stack, as layout data (a pallet's dock: layout/pallet_dock.h). The takes are planned at the tilt (retreat turned by the lean in the tool's frame, so it is Q's 45 deg in the world); the dock's top, jack and plate add 124 kg a platform (ours) and travel folded on the platform's outer edge.",
       "why": "On this tree the fault count holds the opened pallets' modules in physics (task 487's model, now on main and in the count by default) and task 431's looks. Line Q with SAXM cups (v61, the chosen) counts 337 faults in 153 modules (2,202.6 per 1,000): 240 pallet_fallen and 82 pallet_moved, its modules blown off the opened stack from a 4 m/s gust, and 15 recovered look retries. On the 15 deg dock with its plate the same count finds 15 in 153 (98.0 per 1,000), every one a recovered look retry, and 0 pallet faults: every pallet module stays within 0.81 deg of its 3 deg take limit, 0 at every fixed gust 0-12 m/s, and the plate takes at most 2.97 kN of its 6.5 kN. Gates hold: mix 16.482 s a module at seed 1 (v61 16.415), 16.502 at seed 2, platforms 7,229.5 / 6,412.1 kg (+124 each), clearance 53.0 mm, work clearance 18.7 mm, torque 0.9112 of 0.93, 0 clips in physics on bay 0 of both types.",
       "recording": "docs/evolution/v62.gif",
@@ -1018,7 +1018,18 @@
         "path": "rover_cell/plans/rover_cell_line_q_dock.json",
         "sha256": "639d16d2c9008c9162e4a8cfa0af40b45931fd183eb3b5fd7100a5feda671126"
       },
-      "scores": "rover_cell/scores/rover_cell_line_q_dock.json"
+      "scores": "rover_cell/scores/rover_cell_line_q_dock.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_q_dock_m8.json",
+          "sha256": "8a99d409d0f933d5eb19790f4d8f026c31f29d86fb1702c50182611e74dae6f6"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_q_dock_m8.json",
+          "sha256": "a7847e8380b15b5c458480a9944ab82d3ed2dcf42a4b6ad06f4ba88fe1928b2c"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_q_dock_m8.json"
+      }
     }
   ]
 }

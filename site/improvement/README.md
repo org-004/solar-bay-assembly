@@ -44,7 +44,8 @@ A **step** is a chosen version, or a later re-scoring of the chosen version's ca
 | 32 | 2026-12-10 03:14 | [v58](https://github.com/org-004/solar-bay-assembly/commit/714ef90) 714ef90 | Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail | 16.03 s (mix) | **10,291.9 kg** whole cell; 5,707.6 kg robotics | 16.03 < 18.0 s: pass | -1.02 s; +2,636.7 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 7.5 h / 0.0 h | $872.34 |
 | 33 | 2026-12-10 13:36 | [v60](https://github.com/org-004/solar-bay-assembly/commit/7c1d1c5) 7c1d1c5 | Line Q: line P under task 423's skirted shade canopy C1, every arm planned under its 3.40 m ceiling | 16.34 s (mix) | **13,392.5 kg** whole cell; 8,808.0 kg robotics | 16.34 < 18.0 s: pass | +0.30 s; +3,100.6 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 10.4 h / 0.0 h | $872.34 |
 | 34 | 2026-12-10 21:06 | [v61](https://github.com/org-004/solar-bay-assembly/commit/475ca57) 475ca57 | Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups | 16.42 s (mix) | **13,393.6 kg** whole cell; 8,808.0 kg robotics | 16.42 < 18.0 s: pass | +0.08 s; +1.1 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 7.5 h / 0.0 h | $872.34 |
-|  | to 2026-12-09 09:59 | since the newest step | no new step yet |  |  |  |  |  | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | -35.1 h / 0.0 h | $872.34 |
+| 35 | 2026-12-11 01:51 | [v62](https://github.com/org-004/solar-bay-assembly/commit/d343379) d343379 | Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack | 16.48 s (mix) | **13,641.6 kg** whole cell; 9,056.0 kg robotics | 16.48 < 18.0 s: pass | +0.07 s; +248.0 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 4.8 h / 0.0 h | $872.34 |
+|  | to 2026-12-09 09:59 | since the newest step | no new step yet |  |  |  |  |  | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | -39.9 h / 0.0 h | $872.34 |
 
 ## Where the measure's definition changed
 
@@ -92,7 +93,8 @@ Each is drawn as a break in the figure: the figures on either side are not compa
 | v58 | $0.00 | none | none |
 | v60 | $0.00 | none | none |
 | v61 | $0.00 | none | none |
-| after v61 | $0.00 | none | none |
+| v62 | $0.00 | none | none |
+| after v62 | $0.00 | none | none |
 
 ## Totals
 
@@ -103,12 +105,12 @@ Each is drawn as a break in the figure: the figures on either side are not compa
 | of which manager turns | $122.87 |
 | Runs that led to no version | $455.21, **52.2 %** of all the rover cell's dollars |
 | Runs that led to a candidate never chosen | $10.69, 1.2 % |
-| From the first chosen version (v27, 2026-12-03 14:14) to the newest step (v61, 2026-12-10 21:06) | $801.02 |
-| From the first chosen version to the newest chosen version (v61, 2026-12-10 21:06) | $801.02 |
+| From the first chosen version (v27, 2026-12-03 14:14) to the newest step (v62, 2026-12-11 01:51) | $801.02 |
+| From the first chosen version to the newest chosen version (v62, 2026-12-11 01:51) | $801.02 |
 | Up to the first chosen version | $71.32 |
 | Largest single step in s a module | v47 (2026-12-08 01:52): -21.36 s, for $24.39 spent since the step before ($20.18 of it on the runs that led to it) |
 | Largest single step in kg in transit | v52 (2026-12-08 19:50): -2,732.0 kg, robotics only, for $31.97 spent since the step before ($11.45 of it on the runs that led to it) |
-| Steps that made a figure worse | v30 (+1.92 s), v31 (+1.74 s), v40 (+1.59 s), v48 (+10.0 kg), v49 (+0.06 s), v51 (+0.79 s; +4,864.0 kg), v53 (+2.29 s), v58 (+2,636.7 kg), v60 (+0.30 s; +3,100.6 kg), v61 (+0.08 s; +1.1 kg) |
+| Steps that made a figure worse | v30 (+1.92 s), v31 (+1.74 s), v40 (+1.59 s), v48 (+10.0 kg), v49 (+0.06 s), v51 (+0.79 s; +4,864.0 kg), v53 (+2.29 s), v58 (+2,636.7 kg), v60 (+0.30 s; +3,100.6 kg), v61 (+0.08 s; +1.1 kg), v62 (+0.07 s; +248.0 kg) |
 | Steps that moved no figure | none |
 
 Every program in the export, for scale. Runs before programs predate the split into programs (some delivered to `org-004/solar-panel-pick-place`, the project's earlier repository); they are shown here as before programs and not attributed to the rover cell.

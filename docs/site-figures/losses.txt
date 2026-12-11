@@ -1,10 +1,10 @@
-loss all three | the reference: mud mid, breaks staggered and covered, ramp mid | mud 38.30 %, 5.62 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days:  831 modules a day (+0.0 %), site 210.5 days
-loss none      | none of the three (the figure before task 408) | mud 0.00 %, 9.11 h a day, stop +0.00 min, breaks 0.00 % of the hours, ramp 0.0 days: 1389 modules a day (+67.1 %), site 125.9 days
-loss mud days  | low: soil moisture 0-7 cm over 0.313 m3/m3 (29.06 %) | mud 29.06 %, 6.46 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days:  953 modules a day (+14.6 %), site 183.6 days
-loss mud days  | high: soil moisture 0-7 cm over 0.271 m3/m3 (47.35 %) | mud 47.35 %, 4.80 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days:  712 modules a day (-14.4 %), site 245.8 days
-loss mud days  | left out | mud 0.00 %, 9.11 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days: 1332 modules a day (+60.3 %), site 131.3 days
-loss breaks    | uncovered: both away together, nobody clears a stop (a case, not the reference) | mud 38.30 %, 5.44 h a day, stop +0.00 min, breaks 3.30 % of the hours, ramp 3.9 days:  815 modules a day (-2.0 %), site 214.7 days
-loss breaks    | left out | mud 38.30 %, 5.62 h a day, stop +0.00 min, breaks 0.00 % of the hours, ramp 3.9 days:  841 modules a day (+1.2 %), site 208.0 days
-loss ramp      | low: from 0.8 over 7 days | mud 38.30 %, 5.62 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 0.7 days:  844 modules a day (+1.5 %), site 207.3 days
-loss ramp      | high: from 0.5 over 42 days | mud 38.30 %, 5.62 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 10.5 days:  806 modules a day (-3.0 %), site 217.1 days
-loss ramp      | left out | mud 38.30 %, 5.62 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 0.0 days:  847 modules a day (+1.9 %), site 206.6 days
+loss all three | the reference: mud mid, breaks staggered and covered, ramp mid | mud 38.30 %, 5.62 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days:  830 modules a day (+0.0 %), site 210.9 days
+loss none      | none of the three (the figure before task 408) | mud 0.00 %, 9.11 h a day, stop +0.00 min, breaks 0.00 % of the hours, ramp 0.0 days: 1387 modules a day (+67.2 %), site 126.1 days
+loss mud days  | low: soil moisture 0-7 cm over 0.313 m3/m3 (29.06 %) | mud 29.06 %, 6.46 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days:  951 modules a day (+14.6 %), site 184.0 days
+loss mud days  | high: soil moisture 0-7 cm over 0.271 m3/m3 (47.35 %) | mud 47.35 %, 4.80 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days:  710 modules a day (-14.4 %), site 246.2 days
+loss mud days  | left out | mud 0.00 %, 9.11 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days: 1329 modules a day (+60.3 %), site 131.6 days
+loss breaks    | uncovered: both away together, nobody clears a stop (a case, not the reference) | mud 38.30 %, 5.44 h a day, stop +0.00 min, breaks 3.27 % of the hours, ramp 3.9 days:  813 modules a day (-2.0 %), site 215.1 days
+loss breaks    | left out | mud 38.30 %, 5.62 h a day, stop +0.00 min, breaks 0.00 % of the hours, ramp 3.9 days:  840 modules a day (+1.2 %), site 208.3 days
+loss ramp      | low: from 0.8 over 7 days | mud 38.30 %, 5.62 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 0.7 days:  842 modules a day (+1.5 %), site 207.7 days
+loss ramp      | high: from 0.5 over 42 days | mud 38.30 %, 5.62 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 10.5 days:  804 modules a day (-3.0 %), site 217.5 days
+loss ramp      | left out | mud 38.30 %, 5.62 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 0.0 days:  845 modules a day (+1.9 %), site 207.0 days

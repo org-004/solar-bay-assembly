@@ -43,15 +43,15 @@
     "site": {
       "case": "the reference case",
       "command": "tools/video/landing_films.sh site",
-      "days": 210.5,
+      "days": 210.9,
       "frames_a_second": 30.0,
-      "modules_per_day": 831.1,
+      "modules_per_day": 829.5,
       "palette": "blueprint",
       "poster": "docs/landing/site.jpg",
-      "recorded_at": "41bf743+changes",
+      "recorded_at": "b1687c0+changes",
       "seconds": 24.0,
       "shows": "the reference site filling with bays from above, the site model's record played back (site/site_film.py), looping with no held last frame",
-      "version": "v61",
+      "version": "v62",
       "video": "docs/landing/site.mp4"
     }
   }
