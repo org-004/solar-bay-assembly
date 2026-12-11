@@ -1,14 +1,14 @@
 {
  "cell": {
   "8": {
-   "cycle_s": 135.934629,
+   "cycle_s": 134.933579,
    "failures_per_bay": 0.1497,
-   "one_bay_s": 151.431913
+   "one_bay_s": 148.810061
   },
   "9": {
-   "cycle_s": 143.127953,
+   "cycle_s": 145.26741,
    "failures_per_bay": 0.1661,
-   "one_bay_s": 157.305875
+   "one_bay_s": 151.25031
   }
  },
  "placing": {
@@ -33,7 +33,7 @@
   "turning_radius": 3.29,
   "width": 1.29
  },
- "version": "v61",
+ "version": "v62",
  "weather_lost": {
   "looser": {
    "best": [

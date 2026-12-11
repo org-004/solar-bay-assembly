@@ -6,43 +6,43 @@ Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft plat
 
 ## Where it stands
 
-The chosen version is v61, "Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups".
+The chosen version is v62, "Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack".
 
 | Rank | Measure | Value | Unit | Better | How known | Basis |
 |---|---|---|---|---|---|---|
-| P0 | cycle_s | 143.13 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
-| not ranked | one_bay_s | 157.31 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
-| not ranked | interval_s | 136.11 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | cycle_s | 145.27 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 151.25 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 144.08 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.166 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.869 | - | higher | measured | physics/rover_cell_line_q_saxm.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 136.730197 s of one bay's 157.305875 s counted |
+| P0 | physics_share | 0.887 | - | higher | measured | physics/rover_cell_line_q_dock.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 134.207302 s of one bay's 151.250310 s counted |
 | P1 | part_count | 39 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 10 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 73 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| beside | mass_in_transit_kg | 13393.6 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 134 rows of rover_cell/mass/rows.csv; published 3772.1, derived 6534.5, ours 3087.0 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
-| beside | transit_load_a_kg | 7105.5 | kg | gate | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 6288.1 | kg | gate | counted | platform b's rows (its skid and all it carries) |
-| P1 | assumed_kg | 9621.5 | kg | lower | counted | kilograms whose basis is not published: derived 6534.5 + ours 3087.0 |
+| beside | mass_in_transit_kg | 13641.6 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 140 rows of rover_cell/mass/rows.csv; published 3772.1, derived 6534.5, ours 3335.0 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 7229.5 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 6412.1 | kg | gate | counted | platform b's rows (its skid and all it carries) |
+| P1 | assumed_kg | 9869.5 | kg | lower | counted | kilograms whose basis is not published: derived 6534.5 + ours 3335.0 |
 | beside | assumed_kg_derived | 6534.5 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
-| beside | assumed_kg_ours | 3087 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 8808.0 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| beside | assumed_kg_ours | 3335 | kg | lower | counted | basis ours: an estimate with its reasoning |
+| beside | robotics_in_transit_kg | 9056.0 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
-| P0 | s_per_module | 16.42 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q_saxm) 143.13 s, at 8 (rover_cell_line_q_saxm_m8) 135.93 s |
-| mix | s_per_module_m9 | 15.90 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_q_saxm |
-| mix | s_per_module_m8 | 16.99 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_q_saxm_m8's committed plan |
-| mix | s_per_module_worse | 16.99 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| P0 | s_per_module | 16.48 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q_dock) 145.27 s, at 8 (rover_cell_line_q_dock_m8) 134.93 s |
+| mix | s_per_module_m9 | 16.14 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_q_dock |
+| mix | s_per_module_m8 | 16.87 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_q_dock_m8's committed plan |
+| mix | s_per_module_worse | 16.87 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
 | mix | s_per_module_bound | 9.45 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 80.33 and 80.33 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
-| least_clearance_m | 0.0531 m | >= 0.05 m | pass |
+| least_clearance_m | 0.053 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| transit_load_a_kg | 7105.5 kg | <= 10700.0 kg | pass |
-| transit_load_b_kg | 6288.1 kg | <= 10700.0 kg | pass |
+| transit_load_a_kg | 7229.5 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 6412.1 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.9112 1 | <= 0.93 1 | pass |
-| s_per_module | 16.4154 s | < 18 s | pass |
+| s_per_module | 16.4824 s | < 18 s | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -86,7 +86,8 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v59 | 2026-12-10 | Line P with its moves rounded at their corners (candidate) | 132.96 s per bay | 143.05 s | 10 | 39 | 10291.9 kg (whole cell) | planned |
 | v60 | 2026-12-10 | Line Q: line P under task 423's skirted shade canopy C1, every arm planned under its 3.40 m ceiling | 142.42 s per bay | 155.20 s | 10 | 39 | 13392.5 kg (whole cell) | planned |
 | v61 | 2026-12-10 | Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups | 143.13 s per bay | 157.31 s | 10 | 39 | 13393.6 kg (whole cell) | planned |
-| v62 | 2026-12-10 | Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack (candidate) | 145.27 s per bay | 151.25 s | 10 | 39 | 13641.6 kg (whole cell) | planned |
+| v62 | 2026-12-10 | Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack | 145.27 s per bay | 151.25 s | 10 | 39 | 13641.6 kg (whole cell) | planned |
+| v63 | 2026-12-10 | Line P with its tack rivets on the diagonal (candidate) | 135.71 s per bay | 146.06 s | 10 | 39 | 10291.9 kg (whole cell) | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -94,11 +95,86 @@ The cycle time of a version with a plan is the average bay of three bays planned
 
 A filled circle is a cycle time that is planned, a square one that is measured, a hollow circle one that is modelled; a lighter marker is a candidate that was not chosen. A value marked "1 bay" is one bay's; the others are the average of three bays back to back.
 
+## v62 Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack
+
+![v62  2026-12-10  Line Q docked (task 490): line Q with SAXM cups, each module pallet on a dock leaned back 15 deg against a plate behind the stack; cycle 145.27 s per bay (planned), 10 arms](../docs/evolution/v62.gif)
+
+2026-12-10, chosen, commit [d3433798](https://github.com/org-004/solar-bay-assembly/commit/d3433798)
+
+**What changed.** Each module pallet's dock (pallet 0 beside platform a, pallet 1 beside platform b) now has a tilting top hinged at its back edge on the two stands (set at 0.50 m, was 0.752), lifted at the front to 15 deg, and a 1.134 m plate behind the stack, as layout data (a pallet's dock: layout/pallet_dock.h). The takes are planned at the tilt (retreat turned by the lean in the tool's frame, so it is Q's 45 deg in the world); the dock's top, jack and plate add 124 kg a platform (ours) and travel folded on the platform's outer edge.
+
+**Why.** On this tree the fault count holds the opened pallets' modules in physics (task 487's model, now on main and in the count by default) and task 431's looks. Line Q with SAXM cups (v61, the chosen) counts 337 faults in 153 modules (2,202.6 per 1,000): 240 pallet_fallen and 82 pallet_moved, its modules blown off the opened stack from a 4 m/s gust, and 15 recovered look retries. On the 15 deg dock with its plate the same count finds 15 in 153 (98.0 per 1,000), every one a recovered look retry, and 0 pallet faults: every pallet module stays within 0.81 deg of its 3 deg take limit, 0 at every fixed gust 0-12 m/s, and the plate takes at most 2.97 kN of its 6.5 kN. Gates hold: mix 16.482 s a module at seed 1 (v61 16.415), 16.502 at seed 2, platforms 7,229.5 / 6,412.1 kg (+124 each), clearance 53.0 mm, work clearance 18.7 mm, torque 0.9112 of 0.93, 0 clips in physics on bay 0 of both types.
+
+| Rank | Measure | Value | Unit | Better | How known | Basis |
+|---|---|---|---|---|---|---|
+| P0 | cycle_s | 145.27 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 151.25 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 144.08 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.166 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0.887 | - | higher | measured | physics/rover_cell_line_q_dock.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 134.207302 s of one bay's 151.250310 s counted |
+| P1 | part_count | 39 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 10 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 73 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
+| beside | mass_in_transit_kg | 13641.6 | kg | gate | counted | the whole cell in transit, everything counted: the sum of its 140 rows of rover_cell/mass/rows.csv; published 3772.1, derived 6534.5, ours 3335.0 kg; no generator (the cell runs on site power); a gate on each platform since 2026-12-09, not a measure to lower |
+| beside | transit_load_a_kg | 7229.5 | kg | gate | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 6412.1 | kg | gate | counted | platform b's rows (its skid and all it carries) |
+| P1 | assumed_kg | 9869.5 | kg | lower | counted | kilograms whose basis is not published: derived 6534.5 + ours 3335.0 |
+| beside | assumed_kg_derived | 6534.5 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
+| beside | assumed_kg_ours | 3335 | kg | lower | counted | basis ours: an estimate with its reasoning |
+| beside | robotics_in_transit_kg | 9056.0 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
+| P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+| P0 | s_per_module | 16.48 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q_dock) 145.27 s, at 8 (rover_cell_line_q_dock_m8) 134.93 s |
+| mix | s_per_module_m9 | 16.14 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_q_dock |
+| mix | s_per_module_m8 | 16.87 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_q_dock_m8's committed plan |
+| mix | s_per_module_worse | 16.87 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 9.45 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 80.33 and 80.33 s |
+
+| Gate | Figure | Limit | Result |
+|---|---|---|---|
+| check_rows_failed | 0 rows | <= 0 rows | pass |
+| least_clearance_m | 0.053 m | >= 0.05 m | pass |
+| least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
+| transit_load_a_kg | 7229.5 kg | <= 10700.0 kg | pass |
+| transit_load_b_kg | 6412.1 kg | <= 10700.0 kg | pass |
+| motor_torque_ratio | 0.9112 1 | <= 0.93 1 | pass |
+| s_per_module | 16.4824 s | < 18 s | pass |
+
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
+
+**Against v61.**
+
+Each figure as the two versions' own sources report it; the conditions of a run may differ between them (see each figure's source).
+
+| Measure | Before (v61) | Now (v62) | Difference |
+|---|---|---|---|
+| arms | 10 arms | 10 arms | 0 arms |
+| assumed_kg | 9621.5 kg | 9869.5 kg | +248.0 kg |
+| assumed_kg_derived | 6534.5 kg | 6534.5 kg | 0 kg |
+| assumed_kg_ours | 3087 kg | 3335 kg | +248 kg |
+| cycle_s | 143.13 s per bay | 145.27 s per bay | +2.14 s per bay |
+| driven_axes | 73 | 73 | 0 |
+| failures_per_bay | 0.166 | 0.166 | 0 |
+| input_tolerance | none | none | not comparable: not known |
+| interval_s | 136.11 s | 144.08 s | +7.97 s |
+| mass_in_transit_kg | 13393.6 kg | 13641.6 kg | +248.0 kg |
+| one_bay_s | 157.31 s | 151.25 s | -6.06 s |
+| part_count | 39 | 39 | 0 |
+| physics_share | 0.869 | 0.887 | +0.0181 |
+| placement_mm | none | none | not comparable: not known |
+| plan_s | none | none | not comparable: not known |
+| robotics_in_transit_kg | 8808.0 kg | 9056.0 kg | +248.0 kg |
+| transit_load_a_kg | 7105.5 kg | 7229.5 kg | +124.0 kg |
+| transit_load_b_kg | 6288.1 kg | 6412.1 kg | +124.0 kg |
+
+**Files.** [layout](../rover_cell/layouts/rover_cell_line_q_dock.json), [plan](../rover_cell/plans/rover_cell_line_q_dock.json), [scorecard](../rover_cell/scores/rover_cell_line_q_dock.json)
+
 ## v61 Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups
 
 ![v61  2026-12-10  Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups; cycle 143.13 s per bay (planned), 10 arms](../docs/evolution/v61.gif)
 
-2026-12-10, chosen, commit [475ca574](https://github.com/org-004/solar-bay-assembly/commit/475ca574)
+2026-12-10, superseded, commit [475ca574](https://github.com/org-004/solar-bay-assembly/commit/475ca574)
 
 **What changed.** Each module arm's gripper holds the module on 16 Schmalz SAXM 100 ED-85 bell cups (10.01.19.00009, 412 N at -0.6 bar, 4 x 4 at 0.297 x 0.112 m) in place of Q's 16 SAB 100 bellows cups (190 N), as the gripper's own data (its tool's cups, which the fault count reads); the cups' box 1.003 x 0.448 m inside the 1.2 x 0.6 m plate; a SAXM row of 16 at Schmalz's 33.8 g a platform. Nothing else of Q changes.
 
@@ -171,8 +247,8 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 
 | Version | Cycle time | One bay | Arms | Part count | Mass in transit | Failures per bay | Cycle time is | Recording | Layout | Commit | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| v61 (this version) | 143.13 s per bay | 157.31 s | 10 | 39 | 13393.6 kg (whole cell) | 0.166 | planned | [v61.gif](../docs/evolution/v61.gif) | [rover_cell_line_q_saxm.json](../rover_cell/layouts/rover_cell_line_q_saxm.json) | [475ca574](https://github.com/org-004/solar-bay-assembly/commit/475ca574) | chosen |
-| v62 | 145.27 s per bay | 151.25 s | 10 | 39 | 13641.6 kg (whole cell) | 0.166 | planned | [v62.gif](../docs/evolution/v62.gif) | [rover_cell_line_q_dock.json](../rover_cell/layouts/rover_cell_line_q_dock.json) | [d3433798](https://github.com/org-004/solar-bay-assembly/commit/d3433798) | candidate |
+| v61 (this version) | 143.13 s per bay | 157.31 s | 10 | 39 | 13393.6 kg (whole cell) | 0.166 | planned | [v61.gif](../docs/evolution/v61.gif) | [rover_cell_line_q_saxm.json](../rover_cell/layouts/rover_cell_line_q_saxm.json) | [475ca574](https://github.com/org-004/solar-bay-assembly/commit/475ca574) | superseded |
+| v62 | 145.27 s per bay | 151.25 s | 10 | 39 | 13641.6 kg (whole cell) | 0.166 | planned | [v62.gif](../docs/evolution/v62.gif) | [rover_cell_line_q_dock.json](../rover_cell/layouts/rover_cell_line_q_dock.json) | [d3433798](https://github.com/org-004/solar-bay-assembly/commit/d3433798) | chosen |
 
 **Files.** [layout](../rover_cell/layouts/rover_cell_line_q_saxm.json), [plan](../rover_cell/plans/rover_cell_line_q_saxm.json), [scorecard](../rover_cell/scores/rover_cell_line_q_saxm.json)
 
@@ -254,7 +330,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | Version | Cycle time | One bay | Arms | Part count | Mass in transit | Failures per bay | Cycle time is | Recording | Layout | Commit | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | v60 (this version) | 142.42 s per bay | 155.20 s | 10 | 39 | 13392.5 kg (whole cell) | 0.166 | planned | [v60.gif](../docs/evolution/v60.gif) | [rover_cell_line_q.json](../rover_cell/layouts/rover_cell_line_q.json) | [7c1d1c54](https://github.com/org-004/solar-bay-assembly/commit/7c1d1c54) | superseded |
-| v61 | 143.13 s per bay | 157.31 s | 10 | 39 | 13393.6 kg (whole cell) | 0.166 | planned | [v61.gif](../docs/evolution/v61.gif) | [rover_cell_line_q_saxm.json](../rover_cell/layouts/rover_cell_line_q_saxm.json) | [475ca574](https://github.com/org-004/solar-bay-assembly/commit/475ca574) | chosen |
+| v61 | 143.13 s per bay | 157.31 s | 10 | 39 | 13393.6 kg (whole cell) | 0.166 | planned | [v61.gif](../docs/evolution/v61.gif) | [rover_cell_line_q_saxm.json](../rover_cell/layouts/rover_cell_line_q_saxm.json) | [475ca574](https://github.com/org-004/solar-bay-assembly/commit/475ca574) | superseded |
 
 **Files.** [layout](../rover_cell/layouts/rover_cell_line_q.json), [plan](../rover_cell/plans/rover_cell_line_q.json), [scorecard](../rover_cell/scores/rover_cell_line_q.json)
 
@@ -338,6 +414,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | v58 (this version) | 140.44 s per bay | 151.77 s | 10 | 39 | 10291.9 kg (whole cell) | 0.166 | planned | [v58.gif](../docs/evolution/v58.gif) | [rover_cell_line_p.json](../rover_cell/layouts/rover_cell_line_p.json) | the commit that added v58: `git log --format=%h -S '"id": "v58"' -- rover_cell/versions.json \| tail -1` | superseded |
 | v59 | 132.96 s per bay | 143.05 s | 10 | 39 | 10291.9 kg (whole cell) | 0.166 | planned | [v59.gif](../docs/evolution/v59.gif) | [rover_cell_line_p_round.json](../rover_cell/layouts/rover_cell_line_p_round.json) | the commit that added v59: `git log --format=%h -S '"id": "v59"' -- rover_cell/versions.json \| tail -1` | candidate |
 | v60 | 142.42 s per bay | 155.20 s | 10 | 39 | 13392.5 kg (whole cell) | 0.166 | planned | [v60.gif](../docs/evolution/v60.gif) | [rover_cell_line_q.json](../rover_cell/layouts/rover_cell_line_q.json) | [7c1d1c54](https://github.com/org-004/solar-bay-assembly/commit/7c1d1c54) | superseded |
+| v63 | 135.71 s per bay | 146.06 s | 10 | 39 | 10291.9 kg (whole cell) | 0.166 | planned | [v63.gif](../docs/evolution/v63.gif) | [rover_cell_line_p_diag.json](../rover_cell/layouts/rover_cell_line_p_diag.json) | [e0af2a88](https://github.com/org-004/solar-bay-assembly/commit/e0af2a88) | candidate |
 
 **Files.** [layout](../rover_cell/layouts/rover_cell_line_p.json), [plan](../rover_cell/plans/rover_cell_line_p.json), [scorecard](../rover_cell/scores/rover_cell_line_p.json)
 
