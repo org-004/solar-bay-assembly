@@ -1,14 +1,14 @@
 {
  "about": "Written by tools/video/transport.sh (tools/video/transport.py); README's transport section is written from it by tools/evolution/pages.py. Masses from the chosen version's scorecard, the rover from interfaces/rover_envelope.json, the fleet from site/reference_site.json, trucks from docs/transport/vehicles.json.",
  "command": "tools/video/transport.sh",
- "commit": "5c48963+",
- "version": "v62",
- "layout": "rover_cell_line_q_dock",
+ "commit": "e9aefc2+",
+ "version": "v65",
+ "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover",
  "cell": {
-  "mass_kg": 13641.6,
+  "mass_kg": 10541.0,
   "loads_kg": {
-   "a": 7229.5,
-   "b": 6412.1
+   "a": 5679.2,
+   "b": 4861.8
   },
   "stowed_top_m": {
    "a": 2.8736,
@@ -16,10 +16,10 @@
   },
   "centre_of_mass": {
    "a": {
-    "kg": 7229.5,
-    "com_m": -0.4744,
+    "kg": 5679.2,
+    "com_m": -0.6039,
     "placed_kg": 4568.3,
-    "assumed_kg": 2661.2,
+    "assumed_kg": 1110.9,
     "rows": [
      [
       "KUKA KR 20 R1810-2: rail arms (rail_arm_0/1)",
@@ -410,62 +410,14 @@
       88.32,
       0.0,
       "derived: a member or fitting symmetric about the skid's middle"
-     ],
-     [
-      "shade canopy C1 (platform a): fabric, roof (blockout PVC-polyester 0.80 kg/m2, pub)",
-      33.7,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform a): fabric, skirts (same, 0.80 kg/m2) incl. hems and pockets x1.15",
-      12.6,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform a): roller tubes and motors for skirts and roof (12 kg/m of edge, ours)",
-      159.6,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform a): folding arms (lateral-arm awning class), aluminium 150 x 75 x 4 box, 1.5 m pitch, 5.0 kg/m (ours)",
-      245.0,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform a): spine truss along Y, aluminium, 25 kg/m incl. telescoping ends (ours)",
-      212.5,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform a): two telescoping steel masts, 2 stages 250/200 mm box, 8 mm wall, 2.4 m each, +10 % (der, 7850 kg/m3)",
-      596.9,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform a): mast base frames into the skid runners, braces, pins (ours)",
-      150.0,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform a): two hydraulic cylinders, power pack, hoses, controls (ours; site power)",
-      140.0,
-      0.0,
-      "ours: mid-skid, no place in the layout"
      ]
     ]
    },
    "b": {
-    "kg": 6412.1,
-    "com_m": -0.3296,
+    "kg": 4861.8,
+    "com_m": -0.4347,
     "placed_kg": 3866.1,
-    "assumed_kg": 2546.0,
+    "assumed_kg": 995.7,
     "rows": [
      [
       "KUKA KR 210 R2700-2: module arm (module_arm_b)",
@@ -820,54 +772,6 @@
       88.32,
       0.0,
       "derived: a member or fitting symmetric about the skid's middle"
-     ],
-     [
-      "shade canopy C1 (platform b): fabric, roof (blockout PVC-polyester 0.80 kg/m2, pub)",
-      33.7,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform b): fabric, skirts (same, 0.80 kg/m2) incl. hems and pockets x1.15",
-      12.6,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform b): roller tubes and motors for skirts and roof (12 kg/m of edge, ours)",
-      159.6,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform b): folding arms (lateral-arm awning class), aluminium 150 x 75 x 4 box, 1.5 m pitch, 5.0 kg/m (ours)",
-      245.0,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform b): spine truss along Y, aluminium, 25 kg/m incl. telescoping ends (ours)",
-      212.5,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform b): two telescoping steel masts, 2 stages 250/200 mm box, 8 mm wall, 2.4 m each, +10 % (der, 7850 kg/m3)",
-      596.9,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform b): mast base frames into the skid runners, braces, pins (ours)",
-      150.0,
-      0.0,
-      "ours: mid-skid, no place in the layout"
-     ],
-     [
-      "shade canopy C1 (platform b): two hydraulic cylinders, power pack, hoses, controls (ours; site power)",
-      140.0,
-      0.0,
-      "ours: mid-skid, no place in the layout"
      ]
     ]
    }
@@ -878,27 +782,27 @@
     "skids": [
      "a"
     ],
-    "load_kg": 7229.5,
-    "com_m": -0.4744,
-    "com_behind_m": 0.4744,
-    "gross_kg": 19462.9,
+    "load_kg": 5679.2,
+    "com_m": -0.6039,
+    "com_behind_m": 0.6039,
+    "gross_kg": 17912.6,
     "height_m": 4.0738,
-    "steer_lb": 14173.1,
-    "tandem_lb": 28735.2,
-    "tandem_lb_heavy_end_forward": 26445.4,
+    "steer_lb": 13532.3,
+    "tandem_lb": 25958.2,
+    "tandem_lb_heavy_end_forward": 23668.4,
     "deck_height_m": 1.20015,
     "legal": true,
     "margins": {
      "mass": {
-      "figure": 7229.5,
+      "figure": 5679.2,
       "limit": 10700.0,
-      "margin": 3470.5,
+      "margin": 5020.8,
       "unit": "kg"
      },
      "drive tandem": {
-      "figure": 28735.2459,
+      "figure": 25958.2341,
       "limit": 34000,
-      "margin": 5264.7541,
+      "margin": 8041.7659,
       "unit": "lb"
      },
      "height": {
@@ -916,12 +820,12 @@
     },
     "tightest": "height",
     "winch": {
-     "pull_lb": 15557.6,
+     "pull_lb": 12221.4,
      "winch_lb": 20000,
-     "margin_lb": 4442.4,
+     "margin_lb": 7778.6,
      "mu": 0.8,
      "angle_deg": 11.0,
-     "pull_poly_lb": 6170.3,
+     "pull_poly_lb": 4847.1,
      "winch_option_lb": 30000
     }
    },
@@ -930,27 +834,27 @@
     "skids": [
      "b"
     ],
-    "load_kg": 6412.1,
-    "com_m": -0.3296,
-    "com_behind_m": 0.3296,
-    "gross_kg": 18645.5,
+    "load_kg": 4861.8,
+    "com_m": -0.4347,
+    "com_behind_m": 0.4347,
+    "gross_kg": 17095.2,
     "height_m": 4.0738,
-    "steer_lb": 14274.6,
-    "tandem_lb": 26831.7,
-    "tandem_lb_heavy_end_forward": 25420.6,
+    "steer_lb": 13633.8,
+    "tandem_lb": 24054.6,
+    "tandem_lb_heavy_end_forward": 22643.6,
     "deck_height_m": 1.20015,
     "legal": true,
     "margins": {
      "mass": {
-      "figure": 6412.1,
+      "figure": 4861.8,
       "limit": 10700.0,
-      "margin": 4287.9,
+      "margin": 5838.2,
       "unit": "kg"
      },
      "drive tandem": {
-      "figure": 26831.6552,
+      "figure": 24054.6441,
       "limit": 34000,
-      "margin": 7168.3448,
+      "margin": 9945.3559,
       "unit": "lb"
      },
      "height": {
@@ -968,12 +872,12 @@
     },
     "tightest": "height",
     "winch": {
-     "pull_lb": 13798.6,
+     "pull_lb": 10462.4,
      "winch_lb": 20000,
-     "margin_lb": 6201.4,
+     "margin_lb": 9537.6,
      "mu": 0.8,
      "angle_deg": 11.0,
-     "pull_poly_lb": 5472.6,
+     "pull_poly_lb": 4149.5,
      "winch_option_lb": 30000
     }
    }
@@ -1711,7 +1615,7 @@
  "pictures": {
   "cell": {
    "path": "docs/transport/cell.png",
-   "bytes": 153589,
+   "bytes": 151486,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -1728,7 +1632,7 @@
   },
   "working": {
    "path": "docs/transport/working.png",
-   "bytes": 159446,
+   "bytes": 164099,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -1763,7 +1667,7 @@
   },
   "system": {
    "path": "docs/transport/system.png",
-   "bytes": 191809,
+   "bytes": 194658,
    "width": 1200,
    "camera": {
     "lookat": [

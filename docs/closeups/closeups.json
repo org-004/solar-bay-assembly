@@ -1,6 +1,6 @@
 {
   "about": "The README's close-ups of the chosen version (task 494): written by tools/video/closeups.sh (run by tools/evolution/promote.sh); tools/evolution/pages.py shows them under the cell's recording while version and plan_sha256 are the chosen version's.",
-  "command": "tools/video/closeups.sh v62",
+  "command": "tools/video/closeups.sh v65",
   "films": {
     "module": {
       "arms": [
@@ -9,7 +9,7 @@
         "rivet_arm_1b"
       ],
       "bay": 1,
-      "bytes": 3100301,
+      "bytes": 2969804,
       "camera": [
         "--lookat",
         "0,-2.004,1.8",
@@ -20,18 +20,18 @@
         "--elevation",
         "3"
       ],
-      "frames": 522,
+      "frames": 507,
       "frames_a_second": 25,
       "frames_a_second_shown": 25.0,
-      "from_s": 212.67,
+      "from_s": 179.77,
       "gif": "docs/closeups/module.gif",
       "height": 450,
       "index": 3,
       "not_drawn": "a rivet's setting is not drawn",
       "played": "the committed plan played back at real time (viewer_layout --play, not physics)",
-      "seconds": 20.88,
+      "seconds": 20.28,
       "shows": "module_arm_a sets it on its rails and holds it while rivet_arm_1a and rivet_arm_1b set its first 2 rivets from below, then lets go and the other 2 are set",
-      "to_s": 233.55,
+      "to_s": 200.05,
       "width": 720
     },
     "rail": {
@@ -40,7 +40,7 @@
         "nut_arm_1"
       ],
       "bay": 1,
-      "bytes": 2238310,
+      "bytes": 1928461,
       "camera": [
         "--lookat",
         "0,2,1.9",
@@ -51,29 +51,25 @@
         "--elevation",
         "-12"
       ],
-      "frames": 359,
+      "frames": 250,
       "frames_a_second": 25,
       "frames_a_second_shown": 25.0,
-      "from_s": 181.48,
+      "from_s": 154.22,
       "gif": "docs/closeups/rail.gif",
       "height": 450,
       "index": 5,
       "not_drawn": "the strap's closing is not drawn",
       "played": "the committed plan played back at real time (viewer_layout --play, not physics)",
-      "seconds": 14.36,
+      "seconds": 10.0,
       "shows": "rail_arm_1 sets it with its tab in its hole and holds it while nut_arm_1 tightens its strap from below",
-      "to_s": 195.84,
+      "to_s": 164.21,
       "width": 720
     }
   },
-  "hidden_bodies": [
-    "canopy_canopy_a",
-    "canopy_canopy_b",
-    "canopy_ceiling"
-  ],
-  "layout": "rover_cell_line_q_dock",
-  "plan": "rover_cell/plans/rover_cell_line_q_dock.json",
-  "plan_sha256": "639d16d2c9008c9162e4a8cfa0af40b45931fd183eb3b5fd7100a5feda671126",
-  "recorded_at": "5c48963",
-  "version": "v62"
+  "hidden_bodies": [],
+  "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover",
+  "plan": "rover_cell/plans/rover_cell_line_q_shaded_dock_seat_rails_hover.json",
+  "plan_sha256": "7c92c1643f3f0647fda4ede90929b3755162a82adf5829bebdfbca98a183cd8d",
+  "recorded_at": "e9aefc2",
+  "version": "v65"
 }
