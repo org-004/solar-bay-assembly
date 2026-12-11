@@ -25,7 +25,7 @@ searched the published record for the kick, derived what it could, and counted v
 4. **The kick adds faults only where its peak beats the strap's 11 kN preload.** At R2's upper end
    (5.0 N s, 16 kN, every break) v62 counts 11 in 153 (71.9 per 1,000): 5 more corner lifts, 2 by the
    kick alone, 3 with a gust. Over R2's range with the duration tied to the impulse (a branch-only
-   variant) it counts COUPLED_SHORT. Drawn apart as the rows are today (`--capture`/`--scale`), R2's
+   variant) it counts 6 in 153 (39.2 per 1,000), the reference's 6. Drawn apart as the rows are today (`--capture`/`--scale`), R2's
    range counts 27 in 153, an artefact: short durations meet large impulses in peaks to ~100 kN,
    six times the break load.
 5. **510's M12 strap removes it.** Its ~35 kN preload is above any break load (16 kN): in this model
@@ -107,9 +107,35 @@ pairs have a peak far below F_b, under the 11 kN preload, where the model's rail
 
 ## R3: the counts
 
-On `main` at COMMIT, `--look-miss 0`, 4 threads, one at a time; `--threads` does not change the record.
+Each command is `bazel run --config=opt //physics:count_faults -- rover_cell_line_q_dock --slots 7.1x13.5
+--look-miss 0 --modules 153` followed by the settings below (run at `--threads 4`, which the record does
+not depend on), one at a time, on `main` at `a084b8f9` (the branch's base; its first three counts with
+`main`'s `count_faults` unchanged). The tied range ran on this branch at `dfb9d1ec`, `main` plus the
+variant in `physics/fault_tack.cc` (unset, it changes nothing). 95 % intervals are exact (Clopper-Pearson).
 
-COUNT_TABLE
+| Setting | Added to the command | Faults in 153 | Per 1,000 (95 %) | By kind | By cause (largest term) |
+|---|---|---|---|---|---|
+| Reference (today's middles) | none | 6 | 39.2 (14.5-83.4) | corner lift 4, hole moved 2 | gust 4; "entry to break" window 2 |
+| R2's range, drawn apart (as R3 asks) | `--capture tack_break_time=0.57 --scale tack_break_time=0.76` | 27 | 176.5 (119.6-246.3) | corner lift 17, pulled 8, hole moved 2 | without wind, tip's push 11; without wind, captures/breaks/neighbours 8; gust 6; window 2 |
+| R2's range, time = 2 J / F_b (physical) | environment `SBA_515_BREAK_PEAK_KN=8.8,16` (branch `dfb9d1ec`) | 6 | 39.2 (14.5-83.4) | corner lift 4, hole moved 2 | gust 4; window 2 |
+| R2's upper end (5.0 N s, 0.625 ms, 16 kN) | `--capture tack_break_impulse=5.0 --fix tack_break_impulse=0 --capture tack_break_time=0.625 --fix tack_break_time=0` | 11 | 71.9 (36.4-125.0) | corner lift 9, hole moved 2 | gust 9; window 2 |
+
+The drawn-apart range is not R2's physics: the rows draw the time apart from the impulse, so a 5 N s
+kick meets a 0.1 ms floor in a 100 kN peak (the break is at most 16 kN); its 21 extra faults come from
+those pairs. Tied through the break load, the same range adds none.
+
+**The tacked-stage faults' break terms** (`counts/break_terms_ref_upper.txt`): each fault's figure
+replayed (`tack_stage_replay`, its stage dumped by `SBA_TACK_DUMP`) with its breaks as counted and with
+none.
+
+| Count | Fault (bay, layout, module) | With breaks | No breaks | Break term |
+|---|---|---|---|---|
+| reference | corner lift 4, Q_dock, 1 / 4, Q_dock, 4 / 5, `_m8`, 5 / 8, Q_dock, 1 | 1.561 / 1.826 / 7.343 / 1.567 mm | the same | 0 |
+| reference | hole moved 5, `_m8`, 5 / 8, Q_dock, 1 | 6.345 / 11.137 mm (fault holes 5.19, 11.14) | the same | 0 |
+| upper end | the reference's 6 | the same | the same | 0 (±0.001) |
+| upper end | corner lift 0, Q_dock, 2 / 6, Q_dock, 6 / 8, Q_dock, 2 / 11, `_m8`, 2 / 15, `_m8`, 2 | 1.675 / 23.432 / 6.430 / 1.500 / 3.585 mm | 0 | all of it; calm, the kick alone lifts 0.698 and 0.805 mm (0, 2 and 15, 2) past the 0.67 gate |
+
+The tied range's 6 faults are the reference's, at the same figures (11.1371 mm against 11.1367).
 
 ## R4: proposed rows (text only, not applied)
 
@@ -133,7 +159,12 @@ and breaks, as the corner lift does (with and without wind).
 
 ## The tacked stage's tightest margins
 
-MARGINS
+`kick.py` prints them from the counts. The hole's movement against the rivet's capture at the break
+(the float's travel, 4.0 mm, from the tip's entry to the break) is the tightest: 11.1367 mm in the
+reference (bay 8, Q_dock, module 1, hole 7; room -7.14, the fault above), unchanged at every kick.
+Before the entry, the hole at the tip: 0.6636 of 1.4 mm (room 0.736; bay 9, `_m8`, module 5, hole 22);
+along the joint 2.0513 of 3.65 mm (room 1.599); the pull 137.3 of 1,000 N in the reference, 468.8 at the
+upper end.
 
 ## R5: design changes that remove the kick at the module
 
