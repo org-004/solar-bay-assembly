@@ -1,3 +1,117 @@
+# The rail's strap: task 510 lands an M12 strap at 84 N m (O1b); task 508's study below
+
+Task 508 (below, first landed here) found that today's strap, one M8 at 17.6 N m, slips round the
+tube at the governing service moment (712 N m a rail, a stowed tracker near flat in the first row):
+margin 0.64. Task 510 makes the manager's choice O1b the design: **one M12 8.8 bolt at 84 N m on an
+80 x 3.0 band, d14 strap pins with 3.0 mm doublers, the tab 2.5 mm thick**. It is in the bay's code,
+in the rail station's tool and step, and in a new line, `rover_cell_line_q_strap` (v62 line Q docked
+with the strap), planned, scored, in physics and counted.
+
+`python3 -I docs/rover-cell-strap-hold/hold.py` prints 508's figures and then O1b's: the hold at W6,
+B1, B2 and B3 and every strength check 508 printed for O1, each against its limit. It exits 1 if
+one is under.
+
+## The strap that lands (hold.py, section "Task 510")
+
+| check (preload +10 % + one side's uplift, 41.7 kN) | value | limit | margin |
+|---|---|---|---|
+| hold at W6, floor (mu 0.20, torque -10 %) | 1,465 N m of 712 | 1.5 | **2.06** |
+| hold at B1 failed stow / B2 high-tilt stow / B3 dynamic x2, floor | 971 / 906 / 1,424 N m | 1.0 | 1.51 / 1.62 / **1.03** |
+| band gross, 80 x 3.0 S350 | 41.7 kN | 84.0 kN | 2.01 |
+| band net at the 13 mm hole (0.9 fu A / 1.25) | 41.7 kN | 60.8 kN | 1.46 |
+| tube wall's ring compression under the band, 2.2 / 3.0 wall | 237 / 174 MPa | 290 MPa | 1.22 / 1.67 |
+| pins, 508's form (14 kN x d/8 x 2) | 41.7 kN | 49.0 kN | 1.17 |
+| pins, EN 1993-1-3 table 8.4 bearing: web 2.5 at e1 20 + doubler 3.0 at e1 3d | 41.7 kN | 49.3 kN | 1.18 |
+| pin's single shear, d14 8.8 | 41.7 kN | 59.1 kN | 1.42 |
+| M12 8.8 at preload +10 % against its proof load | 38.5 kN | 48.9 kN | 1.27 |
+| the strap's ear under the reaction foot (3.7 kN on a 3 x 10 mm edge) | 123 MPa | 525 MPa (1.5 fy) | 4.26 |
+
+- **Pins: d14 with 3.0 doublers, not 508's d12 with 2.5.** 508's form scales 287's 14 kN bearing
+  by d/8. EN 1993-1-3 table 8.4 reduces bearing by e1/3d, and the web's e1 is 287's 20 mm.
+  That form reproduces 287's 14,000 N for d8. For d12 with 2.5 doublers it gives 39.2 kN against
+  41.7: 0.94, under. d14 with 3.0 doublers whose e1 is 3d gives 1.18.
+- **Band at 3.0 mm** sits 0.25 mm further out than 508's 2.5 mm band: the hold is 1,465 N m, not 508's 1,461.
+- **Kilograms:** +0.797 kg a rail (band 0.42, bolt 0.05, pins 0.16, doublers 0.17), more than
+  508's 0.613 because of the bigger pins and doublers: rail 5.191 -> 5.988 kg in the line, +7.97 kg a bay of 9.
+
+## The rail station's tool and how the torque is taken
+
+- **How the model applies the tightening torque today: it does not.** A `strap_bolt` step is a
+  work segment of `process_s` (6.0 s, the cell's, ours) in which the arm holds the tool still.
+  Physics carries it as dwell (`physics_arm_text.cc`, "process dwell"). No torque about the bolt
+  reaches the arm's joints in the plan or in physics; the KR 10's joints see only the tool's weight.
+- **The tool:** an in-line fixtured Atlas Copco QST50-90CT-T50-L187-H13. The maker's page gives
+  20-90 N m, 650 r/min, 5.8 kg, 464 mm long and a 1/2 in drive. Ours: an M12 socket and a reaction
+  foot, 1.0 kg together. On the flange that is 6.8 kg against the KR 10 R1100-2's 10 kg payload.
+  It is drawn as its 70 mm body (bracketed, as the QST34's was), its 23 mm spindle, and the socket,
+  0.504 m long (QST34: 0.25).
+- **Reaction:** 84 N m (92 at +10 %) is 3.3 times the KR 10's joint-6 torque in the model
+  (28.0 N m). The socket's foot bears on the lower edge of the strap's +X ear, 25 mm aside the
+  bolt (3.7 kN). The torque closes through the strap and the rail, which its rail arm holds, so
+  the nut arm's joints carry none of it. The foot lies below the ears' underside, the bay's lowest
+  point, so it cannot meet the bay. It is not drawn in the clearance model, because the planner
+  turns a socket tool freely about the bolt's axis. The free radius round the bolt is 15 mm
+  (`kStrapBoltFreeRadius`, was 12), for the M12 socket. The band is 15.8 mm above the axis at the
+  ear's mouth.
+- **Seconds:** a 15 mm rundown of M12 (pitch 1.75) at 650 r/min takes 0.79 s, against 0.72 s for the
+  M8 at 1,000 r/min. Adding 0.2 s (ours) for the higher final step gives **6.3 s**, from 6.0. Its
+  basis is ours: the 6 s is the cell's own figure, and the +0.27 s is derived from the published speed.
+
+## The chosen line before and after (v62 `rover_cell_line_q_dock` -> `rover_cell_line_q_strap`)
+
+| figure | v62 | with the M12 strap | gate |
+|---|---|---|---|
+| s a module over the mix (card) | 16.482 | **16.506** | < 18.0 |
+| cycle_s, bay of 9 / bay of 8 | 145.27 / 134.93 | 145.48 / 135.13 | |
+| seed 2: bay of 9 / bay of 8 / mix | 146.02 / 134.52 / 16.502 | 146.21 / 134.73 / 16.526 | < 18.0 |
+| mixed runs 999888 / 888999: steady 8, steady 9, changeover | 127.46, 140.83, 5.84 / 126.48, 144.21, -3.60 | 127.58, 141.08, 5.71 / 126.71, 144.59, -3.72 | exit 0 |
+| platform a / b, kg | 7,229.5 / 6,412.1 | 7,229.5 / **6,418.9** | 10,700 |
+| least clearance / work clearance, m | 0.0530 / 0.0187 | 0.0530 / 0.0187 | 0.050 / 0.015 |
+| nut arms' motor_torque_ratio (inverse dynamics, j2) | 0.9112 of 0.93 | 0.8877 of 0.93 | 0.93 |
+| nut arms' peak torque in physics, of the motor's limit | 0.904 | 0.888 | 1.0 |
+| physics_share | 0.8873 | 0.8860 | |
+| faults, seed 1, 153 modules | 21 = 137.3 / 1,000 | **21 = 137.3 / 1,000** | |
+
+The heavier tool costs no torque: the longer tool's poses load the nut arm's j2 less.
+The rail station's room absorbs most of the +0.3 s a strap step: bay of 9 +0.21 s, bay of 8 +0.20 s.
+
+**Faults by kind, the same 21 on both:** look_retried 15 (recovered), tack_corner_lift 4,
+tack_hole_moved 2 (line stops). No kind rose. The count has no kind for the bolt's torque or the
+strap's clamp: rails are held where let go (489 R5). What the strap changes in the count is the tab's
+2.5 mm, which leaves less play: ±1.8875 / 3.649 mm, was 1.928 / 3.899. At class 2 holes, the
+count's default, the least room across is 0.820 mm (1.067 of 1.8875).
+**Class 1 holes**, the count's variant `--scale tube_hole_round=2 --scale tube_hole_along=2`
+(`count_rover_cell_line_q_strap_class1.txt`), gave the same 21 faults by kind and **0** in each of
+rail_roll, rail_tab_unseated, pins_across and joint_closed. The least room across is **0.215 mm**
+(1.6725 of 1.8875; 508 predicted 0.214, and 489 measured 0.256 at 2.0 mm). The rail round its hole
+has 0.31° of room, and the rails' relative roll is at most 0.103° of 0.5°. The thicker tab does
+not matter to the count at class 1.
+
+## What changed in the code
+
+- `bay/bay_hardware.h`: `kStrapBoltDiameter` 0.012, `kStrapBoltHole` 0.013, `kStrapBoltTorque` 84,
+  `kStrapWidth` 0.080, `kStrapThickness` 0.0030, `kStrapBoltFreeRadius` 0.015, `kTabThickness`
+  0.0025 and its plays. `bay/strap_clamp.h`: preload 35.0 kN. `models/bay.xml` regenerated.
+- `layout/scorecard_process.cc`: the card's critical path now goes through an arm that waits for
+  another arm's step when a third arm waits for it to pass. The line's bay of 8 had a rail arm
+  holding its rail for the strap; before this change the card stopped with an error.
+- New layouts `rover_cell_line_q_strap{,_m8}` (`make_line_strap.py`; `--base` takes another line),
+  plans, physics records, bounds, cards and the fault record. Mass rows: the QST50-90CT (5.8 kg,
+  published) and the foot with its socket (1.0 kg, ours) on platform b. The foot's price row is in
+  `docs/site-cost/prices.csv`.
+
+## What is left open
+
+- The reaction foot is drawn nowhere. A planner that fixes the tool's spin at the strap bolt would
+  let the foot be checked for clearance.
+- Line Q docked carries the withdrawn canopy, so `promote.sh` refuses this line (gate "no canopy").
+  The shaded line with v62's docks (476-r5) takes the strap with
+  `make_line_strap.py --base <that line>`.
+- B3 (W6 with a dynamic magnification of 2) has a margin of only 1.03. Dynamic response stays
+  outside every static figure here.
+
+---
+
 # The rail's strap in service: an M10 strap at 52 N m holds the rail at design wind (task 508)
 
 Task 489 found that the strap clamping each rail to the round tube slips in service (margin 0.33
