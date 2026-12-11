@@ -1,0 +1,2175 @@
+{
+ "what": "faults physics shows over the bays of a layout's two types with the world disturbed (physics/fault_count.h; rover_cell/faults/)",
+ "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+ "types": [
+  {
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+   "modules_a_bay": 9,
+   "layout_sha256": "8cee7ad5481aa1ead859b7ed756b1e25d7992dc104b6c27e7d9fdb4dde9d46b9",
+   "plan_sha256": "4a812c4b9878e4ae1aaea90d9f27a90c1a12dda21fa6aa2d0b88938521771836"
+  },
+  {
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "modules_a_bay": 8,
+   "layout_sha256": "8abe9a9a42c9a5411c60f45e262395ec546afe68885ef843a39851498f958015",
+   "plan_sha256": "23f27eaa561f5ee4e5b6b5b06082ccd7aa2a0bbeaa9e9c299d5a9a5befc8eaab"
+  }
+ ],
+ "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_q_shaded_dock_seat_rails_hover_held --slots 7.1x13.5 --modules 153 --seed 1 --look-miss 0",
+ "seed": 1,
+ "zero": false,
+ "scale": {},
+ "hole_scatter_faults": {},
+ "tables_sha256": "627df44e6f80e632cea9f2ab2aa2b9d899ca0f3793338edaa8b0d0f3cd56370f646f59b57da33f5505d1735dc3ce5d53b6988b89d9b92d81c782b3189abb6b785ea09eec974e132fcf10e91951eb923a1b1751fcf86643e6baf65ecb2f81480e",
+ "rail_hold": "level",
+ "tab_mm": 10.0,
+ "rail_hold_keep_mm": 0.34,
+ "slots": "7.1x13.5",
+ "joint_capture_mm": 3.65,
+ "reuse": 1,
+ "bays": 18,
+ "modules": 153,
+ "faults_total": 15,
+ "faults_per_1000": 98.0392,
+ "if_none": null,
+ "line_stops": 0,
+ "line_stops_share": 0.0,
+ "recovered": 15,
+ "spoilt": 0,
+ "by_kind": [
+  {
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "faults": 15,
+   "per_1000": 98.0392
+  }
+ ],
+ "causes": [
+  {
+   "cause": "look_miss_rivet",
+   "faults": 9
+  },
+  {
+   "cause": "look_miss_pallet",
+   "faults": 4
+  },
+  {
+   "cause": "look_miss_nut",
+   "faults": 1
+  },
+  {
+   "cause": "look_miss_rail",
+   "faults": 1
+  }
+ ],
+ "most_sensitive": [],
+ "sensitivity": [],
+ "agreement": "",
+ "joints": {
+  "joints": 306,
+  "worst_mm": 2.0486,
+  "worst_at": {
+   "bay": 15,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "module": 6
+  },
+  "capture_mm": 3.65,
+  "tube_bow_largest_mm": 0.2827
+ },
+ "grips": {
+  "columns": [
+   "bay",
+   "layout",
+   "module",
+   "friction_needed",
+   "peel",
+   "gust_10m_mps",
+   "wet"
+  ],
+  "takes": [
+   [
+    12,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    5,
+    0.153,
+    0.2854,
+    10.9387,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    5,
+    0.1528,
+    0.2447,
+    10.7183,
+    true
+   ],
+   [
+    0,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    5,
+    0.1526,
+    0.2525,
+    8.9092,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    5,
+    0.1524,
+    0.2491,
+    8.2878,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    5,
+    0.1508,
+    0.2458,
+    7.1818,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    5,
+    0.1508,
+    0.2477,
+    3.0563,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    5,
+    0.1507,
+    0.2481,
+    1.8862,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    5,
+    0.1506,
+    0.2481,
+    4.1701,
+    true
+   ],
+   [
+    14,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    5,
+    0.1504,
+    0.2444,
+    5.2694,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    5,
+    0.1457,
+    0.254,
+    8.928,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    5,
+    0.1449,
+    0.2681,
+    8.6916,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    5,
+    0.1448,
+    0.2607,
+    5.1908,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    5,
+    0.1446,
+    0.2698,
+    5.468,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    5,
+    0.1441,
+    0.2662,
+    1.1444,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    5,
+    0.1436,
+    0.2706,
+    4.8648,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    7,
+    0.1434,
+    0.2889,
+    9.889,
+    false
+   ],
+   [
+    17,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    5,
+    0.1431,
+    0.2627,
+    5.5891,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    7,
+    0.1431,
+    0.3136,
+    8.166,
+    true
+   ],
+   [
+    2,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    1,
+    0.143,
+    0.3018,
+    8.8345,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    1,
+    0.1428,
+    0.3247,
+    8.8468,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    1,
+    0.1426,
+    0.3106,
+    8.4055,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    7,
+    0.1426,
+    0.2755,
+    5.8773,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    1,
+    0.1426,
+    0.3097,
+    8.0617,
+    true
+   ],
+   [
+    13,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    7,
+    0.1425,
+    0.2835,
+    4.9826,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    5,
+    0.1423,
+    0.2643,
+    9.0234,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    7,
+    0.1423,
+    0.2867,
+    4.0753,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    7,
+    0.1423,
+    0.29,
+    3.4437,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    1,
+    0.1422,
+    0.3044,
+    4.7065,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    1,
+    0.1422,
+    0.3072,
+    5.3883,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    1,
+    0.1422,
+    0.3023,
+    4.872,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    1,
+    0.1421,
+    0.3027,
+    5.4622,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    5,
+    0.1421,
+    0.3039,
+    9.9444,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    1,
+    0.142,
+    0.3074,
+    3.9515,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    7,
+    0.1418,
+    0.2825,
+    3.5167,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    7,
+    0.1418,
+    0.2933,
+    3.7497,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    1,
+    0.1418,
+    0.3068,
+    1.9049,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    1,
+    0.1417,
+    0.3087,
+    3.1287,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    1,
+    0.1417,
+    0.3065,
+    1.87,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    1,
+    0.1415,
+    0.3058,
+    3.4704,
+    true
+   ],
+   [
+    11,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    1,
+    0.1415,
+    0.3161,
+    5.6107,
+    false
+   ],
+   [
+    17,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    7,
+    0.1414,
+    0.3014,
+    7.5226,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    1,
+    0.1408,
+    0.3043,
+    5.8731,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    1,
+    0.1407,
+    0.3008,
+    8.2641,
+    false
+   ],
+   [
+    17,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    1,
+    0.1405,
+    0.3033,
+    6.7241,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    1,
+    0.1393,
+    0.3054,
+    11.9331,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    7,
+    0.1358,
+    0.242,
+    7.5121,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    3,
+    0.1354,
+    0.2967,
+    10.9436,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    7,
+    0.1352,
+    0.2582,
+    7.4065,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    3,
+    0.1349,
+    0.3168,
+    11.6266,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    3,
+    0.1347,
+    0.3289,
+    9.4354,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    3,
+    0.1346,
+    0.305,
+    7.9752,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    3,
+    0.1345,
+    0.3165,
+    8.9286,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    7,
+    0.1345,
+    0.25,
+    6.2454,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    7,
+    0.1344,
+    0.2494,
+    3.7696,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    7,
+    0.1344,
+    0.2416,
+    4.7287,
+    true
+   ],
+   [
+    14,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    3,
+    0.1343,
+    0.3161,
+    7.5022,
+    true
+   ],
+   [
+    8,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    7,
+    0.1342,
+    0.2446,
+    1.7381,
+    true
+   ],
+   [
+    2,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    7,
+    0.1341,
+    0.2472,
+    5.5523,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    3,
+    0.134,
+    0.3161,
+    4.7414,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    3,
+    0.1338,
+    0.3154,
+    4.0314,
+    true
+   ],
+   [
+    14,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    7,
+    0.1338,
+    0.2658,
+    8.3461,
+    true
+   ],
+   [
+    13,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    3,
+    0.1338,
+    0.3149,
+    2.6105,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    3,
+    0.1336,
+    0.3158,
+    2.8732,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    3,
+    0.1335,
+    0.3159,
+    3.4315,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    3,
+    0.1335,
+    0.3117,
+    3.2354,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    3,
+    0.1334,
+    0.3158,
+    5.1161,
+    false
+   ],
+   [
+    17,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    3,
+    0.1334,
+    0.3156,
+    5.5489,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    3,
+    0.1331,
+    0.3158,
+    7.4496,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    3,
+    0.1327,
+    0.291,
+    6.6572,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    3,
+    0.1327,
+    0.2891,
+    7.1501,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    3,
+    0.1324,
+    0.2992,
+    6.8863,
+    true
+   ],
+   [
+    16,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    7,
+    0.1318,
+    0.2243,
+    11.838,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    2,
+    0.1231,
+    0.1452,
+    11.1611,
+    true
+   ],
+   [
+    0,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    2,
+    0.1229,
+    0.1439,
+    10.3453,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    2,
+    0.1217,
+    0.136,
+    8.7793,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    2,
+    0.1215,
+    0.1304,
+    7.5876,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    2,
+    0.1211,
+    0.1215,
+    9.1813,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    2,
+    0.1209,
+    0.1273,
+    5.7736,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    2,
+    0.1209,
+    0.1266,
+    4.9316,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    2,
+    0.1208,
+    0.1341,
+    6.4189,
+    true
+   ],
+   [
+    15,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    2,
+    0.1206,
+    0.1349,
+    5.8074,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    2,
+    0.1205,
+    0.1207,
+    5.7763,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    2,
+    0.1204,
+    0.1368,
+    6.8512,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    2,
+    0.1203,
+    0.1273,
+    1.797,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    2,
+    0.1203,
+    0.1232,
+    4.5875,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    2,
+    0.1202,
+    0.1241,
+    2.4426,
+    true
+   ],
+   [
+    9,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    2,
+    0.1201,
+    0.156,
+    10.424,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    2,
+    0.1201,
+    0.1249,
+    3.2582,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    2,
+    0.1198,
+    0.1269,
+    4.3587,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    2,
+    0.1178,
+    0.1018,
+    9.1435,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    8,
+    0.1092,
+    0.174,
+    9.1302,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    8,
+    0.1088,
+    0.1863,
+    7.7414,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    8,
+    0.1076,
+    0.1564,
+    3.2529,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    8,
+    0.1073,
+    0.1522,
+    2.0704,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    8,
+    0.1072,
+    0.1508,
+    3.3147,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    8,
+    0.1064,
+    0.1478,
+    7.6257,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    8,
+    0.106,
+    0.1217,
+    7.6759,
+    true
+   ],
+   [
+    10,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    8,
+    0.106,
+    0.1139,
+    7.6378,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    8,
+    0.1055,
+    0.1143,
+    9.0523,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    0,
+    0.1044,
+    0.1265,
+    8.3661,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    0,
+    0.1039,
+    0.1174,
+    7.7095,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    0,
+    0.1036,
+    0.1242,
+    5.7355,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    0,
+    0.1032,
+    0.1443,
+    5.0677,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    0,
+    0.1032,
+    0.1456,
+    5.9629,
+    true
+   ],
+   [
+    9,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    0,
+    0.103,
+    0.144,
+    5.4849,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    0,
+    0.103,
+    0.1407,
+    3.829,
+    false
+   ],
+   [
+    17,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    0,
+    0.103,
+    0.134,
+    2.453,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    0,
+    0.1029,
+    0.1562,
+    8.6945,
+    true
+   ],
+   [
+    5,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    0,
+    0.1029,
+    0.1368,
+    1.3908,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    0,
+    0.1028,
+    0.1116,
+    8.2394,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    0,
+    0.1027,
+    0.1286,
+    5.8214,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    0,
+    0.1021,
+    0.2033,
+    6.4549,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    0,
+    0.1021,
+    0.1248,
+    6.8082,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    0,
+    0.102,
+    0.1369,
+    7.2175,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    0,
+    0.102,
+    0.1448,
+    6.4058,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    0,
+    0.1015,
+    0.1339,
+    9.4159,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    0,
+    0.0999,
+    0.1622,
+    11.0706,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    6,
+    0.0983,
+    0.1383,
+    11.2462,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    4,
+    0.0976,
+    0.1713,
+    11.149,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    4,
+    0.0975,
+    0.1967,
+    11.4679,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    4,
+    0.0974,
+    0.1731,
+    11.545,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    6,
+    0.0966,
+    0.1053,
+    5.3273,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    6,
+    0.0964,
+    0.1092,
+    5.0351,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    6,
+    0.0964,
+    0.1018,
+    5.7283,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    4,
+    0.0963,
+    0.1684,
+    8.9552,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    6,
+    0.0961,
+    0.1325,
+    8.6798,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    6,
+    0.0961,
+    0.1056,
+    1.9948,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    6,
+    0.096,
+    0.1055,
+    2.2537,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    4,
+    0.096,
+    0.1593,
+    9.681,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    6,
+    0.0958,
+    0.1056,
+    4.0289,
+    true
+   ],
+   [
+    16,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    4,
+    0.0956,
+    0.1512,
+    5.927,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    4,
+    0.0955,
+    0.1595,
+    6.2168,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    6,
+    0.0954,
+    0.106,
+    6.4296,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    4,
+    0.0953,
+    0.1526,
+    3.021,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    4,
+    0.0952,
+    0.1584,
+    7.7344,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    4,
+    0.0952,
+    0.1518,
+    1.4834,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    4,
+    0.0952,
+    0.1505,
+    1.1123,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    4,
+    0.0951,
+    0.151,
+    1.2947,
+    true
+   ],
+   [
+    7,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    4,
+    0.0951,
+    0.1488,
+    3.3742,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    4,
+    0.095,
+    0.1513,
+    3.2817,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    4,
+    0.0949,
+    0.1504,
+    2.8611,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    4,
+    0.0948,
+    0.1549,
+    4.7228,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    4,
+    0.0947,
+    0.1466,
+    4.3668,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    4,
+    0.0939,
+    0.1411,
+    8.1432,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    6,
+    0.0897,
+    0.2003,
+    9.0268,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    6,
+    0.0893,
+    0.194,
+    7.2241,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    6,
+    0.0888,
+    0.1899,
+    6.1647,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    6,
+    0.0886,
+    0.1891,
+    6.4198,
+    true
+   ],
+   [
+    16,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    6,
+    0.0886,
+    0.185,
+    2.7051,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    6,
+    0.0885,
+    0.1831,
+    0.8201,
+    true
+   ],
+   [
+    0,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    6,
+    0.0885,
+    0.1833,
+    0.8689,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    6,
+    0.0882,
+    0.184,
+    4.7416,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+    6,
+    0.0875,
+    0.1842,
+    8.0794,
+    false
+   ]
+  ]
+ },
+ "largest_joint_closure": {
+  "bay": 15,
+  "type": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+  "module": 6,
+  "rail": 6,
+  "hole": 25,
+  "mm": 2.0486,
+  "capture_mm": 3.65,
+  "fraction": 0.5613,
+  "terms": [
+   {
+    "term": "wind_gust (with the run's tilts in physics)",
+    "mm": 0.8296
+   },
+   {
+    "term": "module_hole_rows",
+    "mm": 0.7937
+   },
+   {
+    "term": "tube_bow",
+    "mm": 0.2599
+   },
+   {
+    "term": "rail_crosstalk (rail 6)",
+    "mm": 0.1131
+   },
+   {
+    "term": "rail_hand_eye (rail 6)",
+    "mm": -0.0904
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole",
+    "mm": -0.0474
+   },
+   {
+    "term": "kr210_approach",
+    "mm": 0.0432
+   },
+   {
+    "term": "rail_slot (rail 6)",
+    "mm": 0.0361
+   },
+   {
+    "term": "rail_arm_error (rail 6)",
+    "mm": 0.0327
+   },
+   {
+    "term": "rail_trueness (rail 6)",
+    "mm": 0.0321
+   },
+   {
+    "term": "module_hole_edge",
+    "mm": -0.0243
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0192
+   },
+   {
+    "term": "physics: rail 6 along",
+    "mm": 0.014
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0139
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": 0.0133
+   },
+   {
+    "term": "rail_repeatability (rail 6)",
+    "mm": 0.01
+   },
+   {
+    "term": "physics: module 6 along as planned",
+    "mm": 0.0069
+   },
+   {
+    "term": "rail_thermal (rail 6)",
+    "mm": -0.0063
+   },
+   {
+    "term": "physics: rail yaw x hole",
+    "mm": -0.0062
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.0055
+   },
+   {
+    "term": "rail_in_gripper (rail 6)",
+    "mm": 0.0039
+   },
+   {
+    "term": "rail_fit (rail 6)",
+    "mm": -0.0019
+   },
+   {
+    "term": "rail_compliance (rail 6)",
+    "mm": -0.0017
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": -0.0004
+   }
+  ]
+ },
+ "largest_joint_closure_across": {
+  "bay": 17,
+  "type": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+  "module": 0,
+  "rail": 0,
+  "hole": 0,
+  "mm": 0.5396,
+  "capture_mm": 1.95,
+  "fraction": 0.2767,
+  "terms": [
+   {
+    "term": "physics: module 0 across",
+    "mm": 0.2009
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole row",
+    "mm": 0.1224
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.059
+   },
+   {
+    "term": "rail_hand_eye (rail 0)",
+    "mm": 0.0435
+   },
+   {
+    "term": "kr210_approach",
+    "mm": -0.0429
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": 0.0337
+   },
+   {
+    "term": "rail_crosstalk (rail 0)",
+    "mm": 0.03
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0299
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0281
+   },
+   {
+    "term": "rail_thermal (rail 0)",
+    "mm": 0.0253
+   },
+   {
+    "term": "rail_fit (rail 0)",
+    "mm": -0.0237
+   },
+   {
+    "term": "rail_repeatability (rail 0)",
+    "mm": 0.0149
+   },
+   {
+    "term": "rail_trueness (rail 0)",
+    "mm": 0.0129
+   },
+   {
+    "term": "rail_in_gripper (rail 0)",
+    "mm": 0.0118
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": -0.0099
+   },
+   {
+    "term": "rail_arm_error (rail 0)",
+    "mm": 0.0078
+   },
+   {
+    "term": "rail_compliance (rail 0)",
+    "mm": -0.0043
+   },
+   {
+    "term": "physics: rail 0 across at its top",
+    "mm": 0.0003
+   }
+  ]
+ },
+ "assumed_spreads": {
+  "rows_ours": 32,
+  "rows": 73,
+  "ours": [
+   "module_lean",
+   "pallet_tilt",
+   "platform_tilt",
+   "platform_place",
+   "platform_settlement",
+   "rover_stop_along",
+   "rover_stop_across",
+   "rover_heading",
+   "pallet_place",
+   "module_lie",
+   "module_outline",
+   "module_hole_edge",
+   "tube_roll_held",
+   "rail_slot",
+   "kr210_approach",
+   "kr210_look_yaw",
+   "rail_arm_error",
+   "rail_in_gripper",
+   "rivet_arm_error",
+   "rivet_in_nose",
+   "rivet_slot_edges",
+   "nut_arm_error",
+   "look_miss_rail",
+   "look_miss_module",
+   "look_miss_rivet",
+   "look_miss_nut",
+   "look_miss_pallet",
+   "look_miss_rover_stop",
+   "wind_direction",
+   "tack_break_impulse",
+   "tack_break_time",
+   "tack_clamp"
+  ],
+  "left_out_rows": [
+   "temperature",
+   "dust_packaging",
+   "base_changing_tilt",
+   "tack_push_seat",
+   "tack_set_peak"
+  ],
+  "left_out_kinds": [
+   "tab_contact",
+   "strap_clamp",
+   "rivet_set",
+   "correction_posture"
+  ]
+ },
+ "looks": {
+  "retries": 2,
+  "retry_s": 1.0,
+  "scored_cycle_s": [
+   0.0,
+   0.0
+  ],
+  "s_a_module_scored": 0.0,
+  "at_table_rates": {
+   "rate": "table",
+   "faults": 15,
+   "faults_per_1000": 98.039216,
+   "line_stops": 0,
+   "recovered": 15,
+   "retry_s_a_module": 0.098039,
+   "by_kind": {
+    "look_retried": 15
+   },
+   "looks": {
+    "module": {
+     "looks": 153,
+     "retried": 0,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 0
+    },
+    "nut": {
+     "looks": 171,
+     "retried": 1,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 1
+    },
+    "pallet": {
+     "looks": 153,
+     "retried": 4,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 4
+    },
+    "rail": {
+     "looks": 171,
+     "retried": 1,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 1
+    },
+    "rivet": {
+     "looks": 612,
+     "retried": 9,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 9
+    },
+    "rover_stop": {
+     "looks": 108,
+     "retried": 0,
+     "missed": 0,
+     "coarse_off": 0,
+     "camera": 0,
+     "retries": 0
+    }
+   }
+  },
+  "sweep": [
+   {
+    "rate": 0.0,
+    "faults": 0,
+    "faults_per_1000": 0.0,
+    "line_stops": 0,
+    "recovered": 0,
+    "retry_s_a_module": 0.0,
+    "by_kind": {},
+    "looks": {
+     "module": {
+      "looks": 153,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "nut": {
+      "looks": 171,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "pallet": {
+      "looks": 153,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "rail": {
+      "looks": 171,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "rivet": {
+      "looks": 612,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     },
+     "rover_stop": {
+      "looks": 108,
+      "retried": 0,
+      "missed": 0,
+      "coarse_off": 0,
+      "camera": 0,
+      "retries": 0
+     }
+    }
+   }
+  ],
+  "target_per_1000": 1.0,
+  "targets": [
+   {
+    "kind": "rail",
+    "looks": 171,
+    "rate": 0.000214,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "module",
+    "looks": 153,
+    "rate": 0.013821,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "rivet",
+    "looks": 612,
+    "rate": 0.00156,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "nut",
+    "looks": 171,
+    "rate": 0.002063,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "pallet",
+    "looks": 153,
+    "rate": 0.002204,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "rover_stop",
+    "looks": 108,
+    "rate": 0.01048,
+    "sensing_faults": 1
+   },
+   {
+    "kind": "all",
+    "looks": 1368,
+    "rate": 0.000214,
+    "sensing_faults": 1
+   }
+  ]
+ },
+ "faults": [
+  {
+   "bay": 0,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 126,
+   "operation": "rivet 8/3",
+   "arm": "rivet_arm_0b",
+   "module": 8,
+   "rail": -1,
+   "hole": 35,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 75,
+   "operation": "take module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (pallet look)",
+   "cause": "look_miss_pallet",
+   "draw": {
+    "look_miss_pallet": 1.0
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 96,
+   "operation": "set rail 9",
+   "arm": "rail_arm_1",
+   "module": 8,
+   "rail": 9,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rail look)",
+   "cause": "look_miss_rail",
+   "draw": {
+    "look_miss_rail": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 23,
+   "operation": "rivet 0/1",
+   "arm": "rivet_arm_0b",
+   "module": 0,
+   "rail": -1,
+   "hole": 1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 100,
+   "operation": "rivet 6/3",
+   "arm": "rivet_arm_0b",
+   "module": 6,
+   "rail": -1,
+   "hole": 27,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 7,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 119,
+   "operation": "rivet 7/1",
+   "arm": "rivet_arm_1b",
+   "module": 7,
+   "rail": -1,
+   "hole": 29,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 129,
+   "operation": "rivet 7/0",
+   "arm": "rivet_arm_1a",
+   "module": 7,
+   "rail": -1,
+   "hole": 28,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 65,
+   "operation": "bolt rail 6",
+   "arm": "nut_arm_0",
+   "module": -1,
+   "rail": 6,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (nut look)",
+   "cause": "look_miss_nut",
+   "draw": {
+    "look_miss_nut": 1.0
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 75,
+   "operation": "take module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (pallet look)",
+   "cause": "look_miss_pallet",
+   "draw": {
+    "look_miss_pallet": 1.0
+   }
+  },
+  {
+   "bay": 11,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 116,
+   "operation": "take module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (pallet look)",
+   "cause": "look_miss_pallet",
+   "draw": {
+    "look_miss_pallet": 1.0
+   }
+  },
+  {
+   "bay": 12,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 80,
+   "operation": "rivet 3/3",
+   "arm": "rivet_arm_1b",
+   "module": 3,
+   "rail": -1,
+   "hole": 15,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 75,
+   "operation": "take module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (pallet look)",
+   "cause": "look_miss_pallet",
+   "draw": {
+    "look_miss_pallet": 1.0
+   }
+  },
+  {
+   "bay": 13,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 78,
+   "operation": "rivet 3/1",
+   "arm": "rivet_arm_1b",
+   "module": 3,
+   "rail": -1,
+   "hole": 13,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 16,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 123,
+   "operation": "rivet 8/0",
+   "arm": "rivet_arm_0a",
+   "module": 8,
+   "rail": -1,
+   "hole": 32,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  },
+  {
+   "bay": 17,
+   "layout": "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+   "kind": "look_retried",
+   "outcome": "recovered",
+   "step": 50,
+   "operation": "rivet 1/2",
+   "arm": "rivet_arm_1a",
+   "module": 1,
+   "rail": -1,
+   "hole": 6,
+   "value": 1.0,
+   "limit": 3.0,
+   "unit": "tries without points, of 3 (rivet look)",
+   "cause": "look_miss_rivet",
+   "draw": {
+    "look_miss_rivet": 1.0
+   }
+  }
+ ]
+}

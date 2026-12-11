@@ -10,7 +10,7 @@ of holding the module:
 |---|---|---|
 | outer rail (today's) | [2, 3] at place 0, [0, 1] at place 1 | `rover_cell_line_q_dock` (v62) |
 | diagonal | [0, 3] at both places | `docs/rover-cell-tack-choice/diag/layout_rover_cell_line_q_dock_diag.json` |
-| held through | [0, 1, 2, 3] at both places | `rover_cell/layouts/rover_cell_line_q_dock_held.json` (candidate) |
+| held through | [0, 1, 2, 3] at both places | `docs/rover-cell-tack-choice/held_v62/layout_rover_cell_line_q_dock_held.json` |
 
 `docs/rover-cell-tack-count/make_tack.py diag|held rover_cell_line_q_dock` writes them (one field
 changes); `rover_cell/bay_count/make_m8.py` their twins. Listing all four holes is accepted by the
@@ -30,6 +30,10 @@ table's rates: 15 `look_retried` (recovered), 4 `tack_corner_lift`, 2 `tack_hole
 miss of 0 (the program's figure) **6 in 153 = 39.2 / 1,000, all 6 in the tacked stage (100 %)**.
 This study's own count of v62 on the same tree (seed 1, 153, `--look-miss 0`) gives the same record
 row for row (the 153 tack rows equal).
+The line chosen since (v65, below) has the same: its committed record
+(`rover_cell/faults/rover_cell_line_q_shaded_dock_seat_rails_hover.json`, 476's count) has the `tack`
+block, 153 rows, **21 in 153** at the table's rates and **6 at a look miss of 0, all 6 in the stage**
+(3 `tack_corner_lift`, 3 `tack_hole_moved`); recounted here on this tree, the same.
 
 ## R2: the three patterns on the same draws
 
@@ -99,11 +103,31 @@ Today's outer-rail tack is **replaced**. Both the diagonal (1) and held through 
 outer (6) on the same draws by more than 2, no kind rises, seconds under 18.0 on both seeds, and
 every gate holds. Between them the counts differ by 1, so the 12 m/s row decides: held through 0
 modules lifted (no stage; and 0 faults with every gust at 12 m/s), the diagonal 28. **Held through
-wins**, for 0.689 s a module (seed 1). It is registered as candidate
-`rover_cell_line_q_dock_held` (not chosen; v62 stays chosen) with its plans, bounds, cards, physics
-and fault record. It carries v62's canopy, so `promote.py` refuses it as it refuses v62: joining it
-to the shaded line (`rover_cell_line_q_shaded`) is 476's work. The diagonal stays a study in `diag/`
-(layouts, plans, mixed runs): 0.6 s a module faster than today, one fault more than held through.
+wins**, for 0.689 s a module (seed 1). The diagonal stays a study in `diag/` (layouts, plans, mixed
+runs): 0.6 s a module faster than today, one fault more than held through.
+
+## The winner on the line chosen since (v65)
+
+While this ran, task 476 landed and its shaded docked line was chosen (v65,
+`rover_cell_line_q_shaded_dock_seat_rails_hover`: v62 without the canopy, fasteners at the seat, rails
+taken as they lie, waits at the approach; today's outer tack). v62's held line carries the canopy, so
+`promote.py` would refuse it; it is kept in `held_v62/` (layouts, plans, mixed runs). The winner is
+registered instead on v65, the same one field changed: candidate
+**`rover_cell_line_q_shaded_dock_seat_rails_hover_held`** (not chosen; v65 stays chosen), with its plans,
+bounds, cards, physics, mixed runs and fault record; `promote.py gates` passes every gate but `landed`.
+
+| on v65's tree, 153 modules, look miss 0 | faults seed 1 | seed 2 | by kind (seed 1) | s a module, seed 1 / 2 | mixed runs 999888 / 888999 | platforms a / b kg |
+|---|---|---|---|---|---|---|
+| v65, outer tack (chosen) | 6 (6 in the stage) | 14 | tack_corner_lift 3, tack_hole_moved 3 | 14.188 / 14.157 | (476's) | 5,679.2 / 4,861.8 |
+| v65 held through | **0** | **0** | none | 15.456 / 15.732 | 15.414 / 15.566 | 5,679.2 / 4,861.8 |
+
+v65's count here equals its committed record (21 at the table's rates, the 153 tack rows equal);
+its seed 2 is 476's (`docs/rover-cell-line-q-moves/`). v65's stage alone at fixed gusts
+(`counts/v65.gusts`): 1 / 1 / 5 / 5 / 10 / 26 / 46 of 153 lifted at 6-12 m/s, as v62's. Held through costs
+1.27 s a module here (1.58 at seed 2): the module arm binds every stop and now waits for four rivets.
+Its seed-1 plan put the next bay off 26 times, seed 2 24 (under the old cap of 40). Gates: check rows
+0, clearance 53.1 mm, work clearance 18.7 mm, torque 0.9112 of 0.93, physics 0 clips on bay 0 of both
+types (worst module_arm_a 0.936 of its motor).
 
 ## R5: a second count seed (153 modules, seed 2)
 
@@ -113,16 +137,18 @@ to the shaded line (`rover_cell_line_q_shaded`) is 476's work. The diagonal stay
 | diagonal | 3 | 19.6 (4.0-57.3) | tack_corner_lift 3 | 14 |
 | held through | **0** | 0.0 (0.0-24.1) | none | 11 |
 
-## The five tightest margins of the held line
+## The five tightest margins of the registered held line (v65's)
 
 | margin | value | limit | where |
 |---|---|---|---|
+| clearance in the count's physics | 51.14 mm | 50 mm | bay 0 step 30, both seeds |
 | motor torque (scorecard, inverse dynamics) | 0.9112 | 0.93 | nut_arm_0 j2, both types |
-| s a module over the mix, seed 2 | 17.376 | < 18.0 | the 9-module bay at 156.71 s |
-| module arm's motor in the count's physics | 0.9622 | 1.0 | module_arm_b, set module 0 |
-| clearance (C16) | 53.0 mm | 50 mm | module_arm_b's held module to v62's canopy roof, bay 2 |
-| cups' friction need, every gust at 12 m/s | 0.170 | 0.20 wet (unmeasured) | the held module's SAXM cups |
+| module arm's motor in the count's physics | 0.968 | 1.0 | module_arm_a, set step (bay 16) |
+| clearance (C16, the plan's verifier) | 53.1 mm | 50 mm | nut_arm_0's nutrunner to rail 8's foot |
+| work clearance (C16) | 18.7 mm | 15 mm | rivet_arm_1a's nose to module 4 |
 
-Mixed runs of the held line (`docs/rover-cell-line-mixed/`, exit 0 each): 9,9,9,8,8,8 142.56 s a bay
-= 16.772 s a module, 8,8,8,9,9,9 145.96 s = 17.172 (v62 16.045 / 16.416); the diagonal's
-15.418 / 15.821 (`diag/`).
+Beside them: the cups' worst friction need 0.153 against wet glass's 0.20 (unmeasured, the program's
+caveat), and 15.732 s a module at seed 2 against 18.0.
+
+On v62 (the decision's line) the held line's mixed runs were 9,9,9,8,8,8 142.56 s a bay = 16.772 s a
+module and 8,8,8,9,9,9 145.96 s = 17.172 (v62 16.045 / 16.416); the diagonal's 15.418 / 15.821.
