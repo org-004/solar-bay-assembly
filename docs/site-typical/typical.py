@@ -440,7 +440,7 @@ def corrected_table(res):
                                                        cor['checks']['bomen']['mid_pct'] - BOMEN_SHARE))
     P('\nCorrected chain: threshold = the plant\'s real-soil limit moisture by volume (unmapped) %+.3f m3/m3 (the mean '
       'bias of ERA5-Land 0-7 cm over %d in-situ stations, insitu.py).\n' % (cor['bias'], cor['stations']))
-    P('| # | plant | state | group | USCS | limit theta (real soil) | threshold 492 -> corrected (low/high) | mud %% '
+    P('| # | plant | state | group | USCS | limit theta (real soil) | threshold 492 -> corrected (low/high) | mud % '
       'of hours worked 492 -> corrected (low-high) | modules a day 492 -> corrected |')
     P('|---|---|---|---|---|---|---|---|---|')
     rows = sorted(cor['plants'].values(), key=lambda r: (r['group'] != 'midwest', r['group'], r['country'], r['draw']))
@@ -458,7 +458,10 @@ def corrected_table(res):
             r.get('was_modules', '-'), r['modules']))
     for label, groups in (('corrected: the Midwest group by the corrected chain%s' % (
             ', AU by logged classes' if any(r['group'] == 'au_bore' for r in rows) else ''), ('midwest', 'au_bore')),
-                          ('sensitivity: every US draw by the corrected chain%s' % (
+                          ('sensitivity, out of the check\'s range and not a result: every US draw by the corrected '
+                           'chain (the unmapped limit holds only where ERA5-Land\'s texture class fits the topsoil, as '
+                           'at the checked silt loams and loams; at sands in a fine class it overstates, at clays in a '
+                           'coarse or medium class it understates)%s' % (
             ', AU by logged classes' if any(r['group'] == 'au_bore' for r in rows) else ''),
                            ('midwest', 'us_other', 'au_bore'))):
         new = []
