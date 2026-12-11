@@ -5,12 +5,13 @@
     python3 site/site_regions.py [--tree DIR] [--quick] [--write | --check [--full]]
 
 Prints, offline, from docs/site-typical/results.json (each sampled farm's hours worked a day after the weather and
-its mud share, by 492's chain and, under "corrected", by 504's) and the tree's site model (site_run.run_case on
-site_inputs.read, so the modules a day follow the chosen cell version): a table by region (US dry West, Texas and
-Southeast; US Midwest/Northeast by the corrected chain; the US; Australia; all), each with the draws it counts, the
-MW they stand for, mud % and modules a day at P25 / median / P75 (MW-weighted, typical.py's wq), and how far the
-region's chain was checked on the ground; Bomen run on the farms' basis and the reference figure beside it; the
-draws left out and why; and how far one draw moves each quantile (the margin). No network: ERA5 is not read here.
+its mud share, by 492's chain, under "corrected" by 504's and under "insitu" by 514's) and the tree's site model
+(site_run.run_case on site_inputs.read, so the modules a day follow the chosen cell version): a table by region (US
+dry West, Texas and Southeast; US Midwest/Northeast by the corrected chain; the US; Australia; all), each with the
+draws it counts, the MW they stand for, mud % and modules a day at P25 / median / P75 (MW-weighted, typical.py's
+wq), and how far the region's chain was checked on the ground; Bomen run on the farms' basis and the reference
+figure beside it; the draws left out and why; and how far one draw moves each quantile (the margin). No network:
+ERA5 is not read here.
 
 --quick takes the farms' modules a day from results.json as committed (only Bomen's two cases are run): a check
 of the machinery, not the figures. --write writes the output to docs/site-regions/regions.md, its stamp
@@ -43,14 +44,26 @@ MIDWEST = ("US-407235", "US-407314", "US-407207", "US-406727", "US-405831", "US-
 POWELLS = "US-404814"       # humid Virginia, 492's chain (73.4 %): no correction carried to it (504)
 
 CHECKED = {
-    "dry": "Not checked on the ground: 492's chain as it is (SSURGO topsoil, ERA5-Land moisture); no station or log "
-           "was compared, and 504's correction is not carried here (it is wrong at sands and clays).",
+    "dry": "In-situ moisture at 3 of 13 farms (511, python3 -I docs/site-typical/insitu_511.py): at Robins AFB and SR "
+           "Toombs (GA), AEMN stations 11 and 17 km away on the same sandy soils put 0.3 and 0.8 % of days of a year "
+           "over the limit where the chain puts 0.6 and 6.1 % (a 30 cm sensor, daily: the only open record there); "
+           "the thresholds matching the stations lie within the chain's +-0.026 band, so the shares stand. Waco's (TX) "
+           "is unchecked: SCAN Riesel (26 km) is on a silty clay, where the chain overstates (84 % of hours against "
+           "55 %) because that clay's limit lies at its wilting point, as ANSON's does.",
     "midwest": "Corrected chain (504): in-situ moisture stations at 2 of the 6 farms (Darien WI, Arche OH) and dated "
                "boring logs near Arche (8 of 13 agree); the other 4 corrected by the same rule, unchecked.",
-    "us": "Its two parts' checks: the Midwest/Northeast at 2 farms of 6, the dry regions at none.",
-    "au": "Only with a caveat: soil classes from a texture rule (SLGA), checked by dated logs at 1 farm of 8 "
-          "(Wellington, where the logged clay leaves its share at 0 %).",
-    "all": "As its regions: checked on the ground at 3 farms of 27.",
+    "us": "Its two parts' checks: the Midwest/Northeast at 2 farms of 6, the dry regions at 3 of 13 (one of them, "
+          "Waco, on another soil).",
+    "au": "Soil classes from a texture rule (SLGA), checked by dated logs at 1 farm of 8 (Wellington, where the "
+          "logged clay leaves its share at 0 %) and by in-situ moisture at 2 (514, python3 -I "
+          "docs/site-typical/insitu_514.py). Darlington Point corrected: OzNet Y2 (4 km, 0-5 cm, same sandy clay "
+          "loam), over the 2.5 years its probe reads the wet range (2015-20), puts 34 % of hours over the farm's limit "
+          "where ERA5-Land through the chain puts 51 %; the ERA5-Land threshold matching it (0.259, against the "
+          "chain's 0.209) gives a share of 29 % (was 51 %). Y4 (9 km) and Y2 after Feb 2020 never read above 0.22, "
+          "under the soil's field capacity (0.29), and are not used. Sunraysia untested: OzNet M5 (17 km, same "
+          "soil) never reads above 0.21 in 2001-14, so its 6 % stands as the chain gives it. The other 4 farms with a "
+          "share: no open in-situ record within 50 km.",
+    "all": "As its regions: compared with the ground at 7 farms of 27.",
     "bomen": "Checked by 9 dated strength logs within 44 km (477).",
 }
 
@@ -110,6 +123,7 @@ class Model:
 def draws(res, model):
     """Every draw with its region, chain, mud % and modules a day; left-out draws carry 'why'."""
     cor = res["corrected"]["plants"]
+    ins = res.get("insitu", {}).get("plants", {})     # task 514: draws whose threshold in-situ moisture corrects
     out = []
     for p in res["plants"]:
         d = dict(id=p["id"], name=p["name"], state=p["state"], country=p["country"], mw=float(p["mw"]),
@@ -120,7 +134,9 @@ def draws(res, model):
             src = cor[p["id"]]
         elif p["country"] == "AU":
             d["region"] = "au"
-            if p["id"] in cor and cor[p["id"]].get("group") == "au_bore":
+            if p["id"] in ins:
+                src, d["chain"] = ins[p["id"]], "492, threshold matched to in-situ moisture (514)"
+            elif p["id"] in cor and cor[p["id"]].get("group") == "au_bore":
                 src, d["chain"] = cor[p["id"]], "492, class from logs"
             else:
                 d["chain"] = "492, class by the AU rule"
@@ -147,7 +163,8 @@ def draws(res, model):
 REGIONS = (("US dry: West, Texas and Southeast (492's chain)", "dry", lambda d: d["region"] == "dry"),
            ("US Midwest/Northeast (504's corrected chain)", "midwest", lambda d: d["region"] == "midwest"),
            ("US, both above", "us", lambda d: d["country"] == "US"),
-           ("Australia (492's chain, AU soil rule)", "au", lambda d: d["country"] == "AU"),
+           ("Australia (492's chain, AU soil rule; Darlington Point by in-situ moisture)", "au",
+            lambda d: d["country"] == "AU"),
            ("All shown, US and Australia by MW", "all", lambda d: True))
 
 

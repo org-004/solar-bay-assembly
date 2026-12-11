@@ -2,6 +2,7 @@ load("//bazel:check_reports.bzl", "no_weekly_report_on_push", "report_files")
 load("//bazel:test_of.bzl", "cc_test_of")
 load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
 load("//bazel:cpus.bzl", "TAKES_2_CPUS")
+load("//bazel:lto.bzl", "mujoco_lto_binary")
 load("//bazel:memory.bzl", "takes_mib")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
@@ -250,7 +251,9 @@ cc_library(
     ],
 )
 
-cc_binary(
+# Linked with MuJoCo's LTO and tagged manual; //physics:count_faults_nolto is
+# the same program linked as before, which //... builds (bazel/lto.bzl, task 485).
+mujoco_lto_binary(
     name = "count_faults",
     srcs = ["count_faults.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + [

@@ -6,6 +6,7 @@ load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
 load("//bazel:cpus.bzl", "TAKES_2_CPUS")
+load("//bazel:lto.bzl", "mujoco_lto_binary")
 load("//tools:py3_test.bzl", "py3_test")
 
 # The time to drive a row's stations, leg by leg.
@@ -148,6 +149,7 @@ cc_library(
         "entry_path.cc",
         "entry_sway.cc",
         "joint_capture.cc",
+        "joint_signal.cc",
         "placement_run.cc",
         "site_shapers.cc",
     ],
@@ -156,6 +158,7 @@ cc_library(
         "entry_path.h",
         "entry_sway.h",
         "joint_capture.h",
+        "joint_signal.h",
         "p1_imu.h",
         "placement_run.h",
         "site_shapers.h",
@@ -175,7 +178,11 @@ cc_library(
 # R1, R2, R4 and the sweeps of R5 to R7 (field_placement/placement_sweep.cc).
 # Task 200: --mix, the measure over bays of 8 and 9 modules by one controller,
 # which kpi/field_placement.py runs (//kpi:field_placement_test).
-cc_binary(
+# Linked with MuJoCo's LTO and tagged manual (bazel/lto.bzl, task 485): a sweep
+# costs less CPU, the same lines byte for byte. //field_placement:placement_sweep_nolto
+# is the same program linked as before, which //... builds. A variant copy run for
+# hours gets the saving by being declared with mujoco_lto_binary too.
+mujoco_lto_binary(
     name = "placement_sweep",
     srcs = [
         "placement_sweep.cc",
@@ -279,6 +286,20 @@ filegroup(
         "//kpi:__pkg__",
         "//site:__pkg__",
     ],
+)
+
+# Task 501 (R5): a count split into shards (--shard A:B --cache FILE) and merged (--merge FILE ...)
+# writes the record one run writes, byte for byte: two bays of two sites at 0.1 ms.
+py3_test(
+    name = "fault_count_shard_test",
+    size = "medium",
+    data = [
+        ":fault_count",
+        "faults/spreads.csv",
+        "//interfaces:rover_envelope.json",
+    ],
+    main = "fault_count_shard_test.py",
+    tags = TAKES_2_CPUS,
 )
 
 # Task 200: records/mix_sweep.txt (placement_sweep --mix --sweep 100, read by

@@ -1,0 +1,491 @@
+# fault_count --band: the count's draws at the joint's contacts re-counted at another physics step (task 414, R3b)
+# command: fault_count --band <the count's record> --contact-dt 0 --judge raw
+# physics step 0.050 ms (the count's: 0.050 ms)
+
+bays (key; the count's line; this step's verdict, placed s, net axial N, tightest limit, gate, kinds):
+bay 0 1 9 drive_south fault 12.2590 1026.1 Z_near 80.1 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.2590 1026.1 Z_near 80.1 inserted not_inserted:inserted
+bay 1 0 9 drive_north ok 14.1975 1254.0 axial 83.6 - -
+  at 0.050 ms: ok 14.1975 1254.0 axial 83.6 - -
+bay 1 3 9 interior_north fault 12.0995 1689.7 axial 112.6 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 12.0995 1689.7 axial 112.6 inserted not_inserted:inserted,force_limit:axial
+bay 1 6 9 interior_south ok 13.8575 1347.9 axial 89.9 - -
+  at 0.050 ms: ok 13.8575 1347.9 axial 89.9 - -
+bay 1 9 9 row_end_south fault 13.3820 1622.1 axial 108.1 - force_limit:axial
+  at 0.050 ms: fault 13.3820 1622.1 axial 108.1 - force_limit:axial
+bay 2 0 8 drive_north fault 11.3420 805.3 Z_far 87.9 inserted not_inserted:inserted
+  at 0.050 ms: fault 11.3420 805.3 Z_far 87.9 inserted not_inserted:inserted
+bay 2 1 9 drive_south fault 12.1910 875.4 Z_near 82.2 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 12.1910 875.4 Z_near 82.2 inserted not_inserted:inserted,force_limit:drive
+bay 3 0 9 drive_north fault 14.9270 1104.9 Z_near 85.2 inserted not_inserted:inserted
+  at 0.050 ms: fault 14.9270 1104.9 Z_near 85.2 inserted not_inserted:inserted
+bay 3 2 9 interior_north fault 13.2380 1688.4 axial 112.6 - force_limit:axial
+  at 0.050 ms: fault 13.2380 1688.4 axial 112.6 - force_limit:axial
+bay 3 3 9 interior_north fault 14.0070 1717.7 axial 114.5 - force_limit:axial
+  at 0.050 ms: fault 14.0070 1717.7 axial 114.5 - force_limit:axial
+bay 3 9 9 row_end_south fault 13.4590 1646.0 axial 109.7 - force_limit:axial
+  at 0.050 ms: fault 13.4590 1646.0 axial 109.7 - force_limit:axial
+bay 4 1 9 drive_south fault 11.9820 914.4 Z_near 82.0 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 11.9820 914.4 Z_near 82.0 inserted not_inserted:inserted,force_limit:drive
+bay 4 3 9 interior_north fault 14.8565 1581.3 axial 105.4 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 14.8565 1581.3 axial 105.4 inserted not_inserted:inserted,force_limit:axial
+bay 4 4 9 interior_north fault 12.7265 1618.9 axial 107.9 - force_limit:axial
+  at 0.050 ms: fault 12.7265 1618.9 axial 107.9 - force_limit:axial
+bay 4 6 9 interior_south ok 12.5610 1412.9 axial 94.2 - -
+  at 0.050 ms: ok 12.5610 1412.9 axial 94.2 - -
+bay 5 0 9 drive_north fault 11.4145 1074.8 Z_near 81.7 inserted not_inserted:inserted
+  at 0.050 ms: fault 11.4145 1074.8 Z_near 81.7 inserted not_inserted:inserted
+bay 5 2 9 interior_north ok 13.8615 1311.6 axial 87.4 - -
+  at 0.050 ms: ok 13.8615 1311.6 axial 87.4 - -
+bay 5 3 9 interior_north ok 14.0145 1469.1 axial 97.9 - -
+  at 0.050 ms: ok 14.0145 1469.1 axial 97.9 - -
+bay 5 5 9 interior_south fault 14.2490 1591.7 axial 106.1 - force_limit:axial
+  at 0.050 ms: fault 14.2490 1591.7 axial 106.1 - force_limit:axial
+bay 6 2 9 interior_north fault 13.7255 1649.5 axial 110.0 - force_limit:axial
+  at 0.050 ms: fault 13.7255 1649.5 axial 110.0 - force_limit:axial
+bay 7 1 9 drive_south ok 13.4875 1461.8 axial 97.5 - -
+  at 0.050 ms: ok 13.4875 1461.8 axial 97.5 - -
+bay 7 4 9 interior_north fault 13.5050 1708.0 axial 113.9 - force_limit:axial
+  at 0.050 ms: fault 13.5050 1708.0 axial 113.9 - force_limit:axial
+bay 7 5 9 interior_south fault 11.9265 1603.7 axial 106.9 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 11.9265 1603.7 axial 106.9 inserted not_inserted:inserted,force_limit:axial
+bay 7 6 9 interior_south ok 13.4690 1250.1 axial 83.3 - -
+  at 0.050 ms: ok 13.4690 1250.1 axial 83.3 - -
+bay 8 0 9 drive_north fault 14.8820 1000.1 travel 87.4 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 14.8820 1000.1 travel 87.4 inserted not_inserted:inserted,force_limit:drive
+bay 9 0 9 drive_north fault 11.9680 2755.3 axial 183.7 inserted not_inserted:inserted,force_limit:axial,force_limit:drive
+  at 0.050 ms: fault 11.9680 2755.3 axial 183.7 inserted not_inserted:inserted,force_limit:axial,force_limit:drive
+bay 9 1 9 drive_south fault 13.1800 2088.9 axial 139.3 inserted not_inserted:inserted,force_limit:axial,force_limit:drive
+  at 0.050 ms: fault 13.1800 2088.9 axial 139.3 inserted not_inserted:inserted,force_limit:axial,force_limit:drive
+bay 10 0 9 drive_north fault 11.8010 1679.9 axial 112.0 inserted not_inserted:inserted,force_limit:axial,force_limit:drive
+  at 0.050 ms: fault 11.8010 1679.9 axial 112.0 inserted not_inserted:inserted,force_limit:axial,force_limit:drive
+bay 10 0 8 drive_north fault 12.0500 873.2 Z_far 98.9 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.0500 873.2 Z_far 98.9 inserted not_inserted:inserted
+bay 10 1 9 drive_south fault 11.7415 2660.3 axial 177.4 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 11.7415 2660.3 axial 177.4 inserted not_inserted:inserted,force_limit:axial
+bay 10 1 8 drive_south fault 11.1915 1049.7 Z_far 100.5 inserted not_inserted:inserted,force_limit:Z_far
+  at 0.050 ms: fault 11.1915 1049.7 Z_far 100.5 inserted not_inserted:inserted,force_limit:Z_far
+bay 10 2 9 interior_north fault 13.1510 1720.2 axial 114.7 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 13.1510 1720.2 axial 114.7 inserted not_inserted:inserted,force_limit:axial
+bay 10 2 8 interior_north fault 12.0685 1365.7 Z_far 94.6 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.0685 1365.7 Z_far 94.6 inserted not_inserted:inserted
+bay 10 3 9 interior_north fault 12.7220 1776.2 axial 118.4 inserted not_inserted:inserted,force_limit:axial,force_limit:drive
+  at 0.050 ms: fault 12.7220 1776.2 axial 118.4 inserted not_inserted:inserted,force_limit:axial,force_limit:drive
+bay 10 4 9 interior_north fault 13.6175 1893.8 axial 126.3 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 13.6175 1893.8 axial 126.3 inserted not_inserted:inserted,force_limit:axial
+bay 10 5 9 interior_south fault 14.0195 1869.0 axial 124.6 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 14.0195 1869.0 axial 124.6 inserted not_inserted:inserted,force_limit:axial
+bay 10 6 9 interior_south fault 13.2105 1502.6 axial 100.2 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 13.2105 1502.6 axial 100.2 inserted not_inserted:inserted,force_limit:axial
+bay 10 7 9 interior_south fault 14.1730 1346.2 Z_near 91.5 inserted not_inserted:inserted
+  at 0.050 ms: fault 14.1730 1346.2 Z_near 91.5 inserted not_inserted:inserted
+bay 10 8 9 row_end_north fault 14.5770 1788.5 axial 119.2 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 14.5770 1788.5 axial 119.2 inserted not_inserted:inserted,force_limit:axial
+bay 10 9 9 row_end_south fault 11.1990 1998.4 axial 133.2 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 11.1990 1998.4 axial 133.2 inserted not_inserted:inserted,force_limit:axial
+bay 12 1 9 drive_south fault 11.0290 1078.4 Z_near 83.5 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 11.0290 1078.4 Z_near 83.5 inserted not_inserted:inserted,force_limit:drive
+bay 13 0 9 drive_north fault 11.0570 928.4 Z_far 80.1 inserted not_inserted:inserted
+  at 0.050 ms: fault 11.0570 928.4 Z_far 80.1 inserted not_inserted:inserted
+bay 13 1 9 drive_south fault 12.7770 1139.2 Z_near 82.4 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.7770 1139.2 Z_near 82.4 inserted not_inserted:inserted
+bay 15 0 9 drive_north ok 13.0145 1271.8 axial 84.8 - -
+  at 0.050 ms: ok 13.0145 1271.8 axial 84.8 - -
+bay 15 1 9 drive_south fault 12.7805 1764.7 axial 117.6 - force_limit:axial,force_limit:Z_far
+  at 0.050 ms: fault 12.7805 1764.7 axial 117.6 - force_limit:axial,force_limit:Z_far
+bay 15 5 9 interior_south fault 12.9165 1608.3 axial 107.2 - force_limit:axial
+  at 0.050 ms: fault 12.9165 1608.3 axial 107.2 - force_limit:axial
+bay 16 0 9 drive_north fault 13.8940 1390.5 axial 92.7 inserted not_inserted:inserted
+  at 0.050 ms: fault 13.8940 1390.5 axial 92.7 inserted not_inserted:inserted
+bay 16 4 9 interior_north fault 14.9035 1571.9 axial 104.8 - force_limit:axial
+  at 0.050 ms: fault 14.9035 1571.9 axial 104.8 - force_limit:axial
+bay 16 5 9 interior_south fault 12.1620 1744.7 axial 116.3 - force_limit:axial
+  at 0.050 ms: fault 12.1620 1744.7 axial 116.3 - force_limit:axial
+bay 16 7 9 interior_south fault 14.1250 1690.8 axial 112.7 - force_limit:axial
+  at 0.050 ms: fault 14.1250 1690.8 axial 112.7 - force_limit:axial
+bay 17 1 9 drive_south fault 12.9225 989.1 stroke_near 84.1 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 12.9225 989.1 stroke_near 84.1 inserted not_inserted:inserted,force_limit:drive
+bay 17 8 9 row_end_north ok 14.1955 1320.5 axial 88.0 - -
+  at 0.050 ms: ok 14.1955 1320.5 axial 88.0 - -
+bay 18 0 9 drive_north fault 13.4970 955.0 Z_far 81.6 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 13.4970 955.0 Z_far 81.6 inserted not_inserted:inserted,force_limit:drive
+bay 18 2 9 interior_north ok 12.8620 1287.3 axial 85.8 - -
+  at 0.050 ms: ok 12.8620 1287.3 axial 85.8 - -
+bay 18 3 9 interior_north fault 12.4420 1574.0 axial 104.9 - force_limit:axial
+  at 0.050 ms: fault 12.4420 1574.0 axial 104.9 - force_limit:axial
+bay 18 5 9 interior_south fault 14.2335 1733.3 axial 115.6 - force_limit:axial
+  at 0.050 ms: fault 14.2335 1733.3 axial 115.6 - force_limit:axial
+bay 18 6 9 interior_south ok 14.3780 1357.9 axial 90.5 - -
+  at 0.050 ms: ok 14.3780 1357.9 axial 90.5 - -
+bay 18 8 9 row_end_north fault 14.4015 1648.8 axial 109.9 - force_limit:axial
+  at 0.050 ms: fault 14.4015 1648.8 axial 109.9 - force_limit:axial
+bay 18 9 9 row_end_south fault 14.3920 1608.7 axial 107.2 - force_limit:axial
+  at 0.050 ms: fault 14.3920 1608.7 axial 107.2 - force_limit:axial
+bay 19 1 9 drive_south fault 12.2555 976.8 stroke_near 82.4 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 12.2555 976.8 stroke_near 82.4 inserted not_inserted:inserted,force_limit:drive
+bay 19 2 9 interior_north ok 14.1255 1311.8 axial 87.5 - -
+  at 0.050 ms: ok 14.1255 1311.8 axial 87.5 - -
+bay 19 4 9 interior_north ok 14.3800 1475.2 axial 98.3 - -
+  at 0.050 ms: ok 14.3800 1475.2 axial 98.3 - -
+bay 19 6 9 interior_south fault 14.2250 1619.2 axial 107.9 - force_limit:axial
+  at 0.050 ms: fault 14.2250 1619.2 axial 107.9 - force_limit:axial
+bay 19 7 9 interior_south ok 14.0055 1231.7 axial 82.1 - -
+  at 0.050 ms: ok 14.0055 1231.7 axial 82.1 - -
+bay 20 1 9 drive_south fault 13.6075 896.0 Z_near 82.0 inserted not_inserted:inserted
+  at 0.050 ms: fault 13.6075 896.0 Z_near 82.0 inserted not_inserted:inserted
+bay 20 6 9 interior_south fault 12.1645 1899.8 axial 126.7 - force_limit:axial
+  at 0.050 ms: fault 12.1645 1899.8 axial 126.7 - force_limit:axial
+bay 21 9 9 row_end_south ok 13.5395 1460.4 axial 97.4 - -
+  at 0.050 ms: ok 13.5395 1460.4 axial 97.4 - -
+bay 23 0 9 drive_north fault 13.1735 9561.3 axial 637.4 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck,force_limit:axial,force_limit:Z_near,force_limit:drive
+  at 0.050 ms: fault 13.1735 9561.3 axial 637.4 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck,force_limit:axial,force_limit:Z_near,force_limit:drive
+bay 25 1 9 drive_south fault 12.2900 1257.7 axial 83.8 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 12.2900 1257.7 axial 83.8 inserted not_inserted:inserted,force_limit:drive
+bay 25 4 9 interior_north fault 13.5615 1836.0 axial 122.4 - force_limit:axial
+  at 0.050 ms: fault 13.5615 1836.0 axial 122.4 - force_limit:axial
+bay 25 5 9 interior_south ok 13.4170 1286.1 axial 85.7 - -
+  at 0.050 ms: ok 13.4170 1286.1 axial 85.7 - -
+bay 26 0 9 drive_north fault 15.9405 1303.1 axial 86.9 inserted not_inserted:inserted
+  at 0.050 ms: fault 15.9405 1303.1 axial 86.9 inserted not_inserted:inserted
+bay 26 1 9 drive_south fault 12.4070 990.8 Z_near 81.0 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.4070 990.8 Z_near 81.0 inserted not_inserted:inserted
+bay 27 0 9 drive_north fault 12.4615 888.4 Z_far 81.5 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.4615 888.4 Z_far 81.5 inserted not_inserted:inserted
+bay 27 9 9 row_end_south ok 12.1970 1425.7 axial 95.0 - -
+  at 0.050 ms: ok 12.1970 1425.7 axial 95.0 - -
+bay 28 1 9 drive_south fault 13.8490 1610.8 axial 107.4 - force_limit:axial
+  at 0.050 ms: fault 13.8490 1610.8 axial 107.4 - force_limit:axial
+bay 29 2 9 interior_north fault 13.3825 1576.0 axial 105.1 - force_limit:axial
+  at 0.050 ms: fault 13.3825 1576.0 axial 105.1 - force_limit:axial
+bay 29 6 9 interior_south fault 11.8820 1631.4 axial 108.8 - force_limit:axial
+  at 0.050 ms: fault 11.8820 1631.4 axial 108.8 - force_limit:axial
+bay 30 6 9 interior_south fault 13.6020 1602.0 axial 106.8 - force_limit:axial
+  at 0.050 ms: fault 13.6020 1602.0 axial 106.8 - force_limit:axial
+bay 30 8 9 row_end_north fault 12.4360 1690.1 axial 112.7 - force_limit:axial
+  at 0.050 ms: fault 12.4360 1690.1 axial 112.7 - force_limit:axial
+bay 31 1 9 drive_south fault 12.4520 875.5 stroke_far 82.3 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.4520 875.5 stroke_far 82.3 inserted not_inserted:inserted
+bay 31 4 9 interior_north fault 12.5995 1763.9 axial 117.6 - force_limit:axial
+  at 0.050 ms: fault 12.5995 1763.9 axial 117.6 - force_limit:axial
+bay 31 5 9 interior_south fault 13.7585 1636.0 axial 109.1 - force_limit:axial
+  at 0.050 ms: fault 13.7585 1636.0 axial 109.1 - force_limit:axial
+bay 31 7 9 interior_south fault 13.3900 1691.9 axial 112.8 - force_limit:axial
+  at 0.050 ms: fault 13.3900 1691.9 axial 112.8 - force_limit:axial
+bay 32 0 9 drive_north fault 13.3625 853.8 travel 90.1 inserted not_inserted:inserted
+  at 0.050 ms: fault 13.3625 853.8 travel 90.1 inserted not_inserted:inserted
+bay 32 1 9 drive_south fault 13.2565 1431.1 axial 95.4 inserted not_inserted:inserted
+  at 0.050 ms: fault 13.2565 1431.1 axial 95.4 inserted not_inserted:inserted
+bay 32 2 9 interior_north fault 13.8890 1645.4 axial 109.7 - force_limit:axial
+  at 0.050 ms: fault 13.8890 1645.4 axial 109.7 - force_limit:axial
+bay 32 4 9 interior_north fault 14.2015 1772.5 axial 118.2 - force_limit:axial
+  at 0.050 ms: fault 14.2015 1772.5 axial 118.2 - force_limit:axial
+bay 32 6 9 interior_south fault 14.3310 1568.2 axial 104.5 - force_limit:axial
+  at 0.050 ms: fault 14.3310 1568.2 axial 104.5 - force_limit:axial
+bay 32 8 9 row_end_north ok 13.8575 1248.8 axial 83.3 - -
+  at 0.050 ms: ok 13.8575 1248.8 axial 83.3 - -
+bay 32 9 9 row_end_south ok 13.5980 1448.0 axial 96.5 - -
+  at 0.050 ms: ok 13.5980 1448.0 axial 96.5 - -
+bay 33 4 9 interior_north fault 13.4180 1679.9 axial 112.0 - force_limit:axial
+  at 0.050 ms: fault 13.4180 1679.9 axial 112.0 - force_limit:axial
+bay 34 1 9 drive_south fault 12.0645 837.2 Z_near 80.0 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.0645 837.2 Z_near 80.0 inserted not_inserted:inserted
+bay 35 0 9 drive_north fault 13.2580 1398.3 axial 93.2 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 13.2580 1398.3 axial 93.2 inserted not_inserted:inserted,force_limit:drive
+bay 35 4 9 interior_north fault 15.1315 1628.3 axial 108.6 - force_limit:axial
+  at 0.050 ms: fault 15.1315 1628.3 axial 108.6 - force_limit:axial
+bay 36 0 9 drive_north fault 11.9200 1356.7 axial 90.4 inserted not_inserted:inserted
+  at 0.050 ms: fault 11.9200 1356.7 axial 90.4 inserted not_inserted:inserted
+bay 36 1 9 drive_south fault 12.5145 991.7 Z_far 79.8 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.5145 991.7 Z_far 79.8 inserted not_inserted:inserted
+bay 37 1 9 drive_south fault 11.0980 1158.8 Z_near 79.7 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 11.0980 1158.8 Z_near 79.7 inserted not_inserted:inserted,force_limit:drive
+bay 37 5 8 interior_south ok 12.9390 1389.7 axial 92.6 - -
+  at 0.050 ms: ok 12.9390 1389.7 axial 92.6 - -
+bay 38 7 9 interior_south ok 13.9325 1361.4 axial 90.8 - -
+  at 0.050 ms: ok 13.9325 1361.4 axial 90.8 - -
+bay 38 8 9 row_end_north ok 13.6475 1236.9 axial 82.5 - -
+  at 0.050 ms: ok 13.6475 1236.9 axial 82.5 - -
+bay 39 1 9 drive_south fault 12.4380 1461.1 axial 97.4 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.4380 1461.1 axial 97.4 inserted not_inserted:inserted
+bay 39 4 9 interior_north fault 14.5090 1780.9 axial 118.7 - force_limit:axial
+  at 0.050 ms: fault 14.5090 1780.9 axial 118.7 - force_limit:axial
+bay 39 5 9 interior_south fault 14.9610 1707.3 axial 113.8 - force_limit:axial
+  at 0.050 ms: fault 14.9610 1707.3 axial 113.8 - force_limit:axial
+bay 39 9 9 row_end_south fault 12.3260 1583.9 axial 105.6 - force_limit:axial
+  at 0.050 ms: fault 12.3260 1583.9 axial 105.6 - force_limit:axial
+bay 40 0 9 drive_north fault 12.7105 916.6 Z_near 81.7 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.7105 916.6 Z_near 81.7 inserted not_inserted:inserted
+bay 40 2 9 interior_north fault 12.2980 1572.0 axial 104.8 - force_limit:axial
+  at 0.050 ms: fault 12.2980 1572.0 axial 104.8 - force_limit:axial
+bay 40 8 9 row_end_north fault 13.3735 1819.1 axial 121.3 - force_limit:axial
+  at 0.050 ms: fault 13.3735 1819.1 axial 121.3 - force_limit:axial
+bay 40 9 9 row_end_south fault 12.0465 1716.3 axial 114.4 - force_limit:axial
+  at 0.050 ms: fault 12.0465 1716.3 axial 114.4 - force_limit:axial
+bay 41 0 8 drive_north fault 12.2700 940.7 Z_far 87.9 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.2700 940.7 Z_far 87.9 inserted not_inserted:inserted
+bay 41 1 9 drive_south fault 12.4250 1084.3 Z_far 80.6 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.4250 1084.3 Z_far 80.6 inserted not_inserted:inserted
+bay 41 4 9 interior_north fault 13.3490 1562.7 axial 104.2 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 13.3490 1562.7 axial 104.2 inserted not_inserted:inserted,force_limit:axial
+bay 41 9 9 row_end_south fault 11.7210 1938.8 axial 129.3 - force_limit:axial
+  at 0.050 ms: fault 11.7210 1938.8 axial 129.3 - force_limit:axial
+bay 42 0 9 drive_north fault 12.4200 897.7 Z_far 81.2 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.4200 897.7 Z_far 81.2 inserted not_inserted:inserted
+bay 42 1 9 drive_south fault 12.1985 931.8 Z_far 81.5 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 12.1985 931.8 Z_far 81.5 inserted not_inserted:inserted,force_limit:drive
+bay 43 2 9 interior_north ok 13.4395 1475.3 axial 98.4 - -
+  at 0.050 ms: ok 13.4395 1475.3 axial 98.4 - -
+bay 43 7 9 interior_south fault 13.1965 1792.5 axial 119.5 - force_limit:axial
+  at 0.050 ms: fault 13.1965 1792.5 axial 119.5 - force_limit:axial
+bay 43 9 9 row_end_south fault 12.4640 1721.7 axial 114.8 - force_limit:axial
+  at 0.050 ms: fault 12.4640 1721.7 axial 114.8 - force_limit:axial
+bay 45 0 9 drive_north fault 12.4085 1407.7 axial 93.8 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.4085 1407.7 axial 93.8 inserted not_inserted:inserted
+bay 45 4 9 interior_north ok 14.7975 1493.3 axial 99.6 - -
+  at 0.050 ms: ok 14.7975 1493.3 axial 99.6 - -
+bay 45 8 9 row_end_north fault 12.4490 1588.0 axial 105.9 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 12.4490 1588.0 axial 105.9 inserted not_inserted:inserted,force_limit:axial
+bay 46 0 9 drive_north fault 11.1150 920.4 Z_far 80.8 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 11.1150 920.4 Z_far 80.8 inserted not_inserted:inserted,force_limit:drive
+bay 46 1 9 drive_south fault 12.5280 907.9 stroke_far 82.3 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 12.5280 907.9 stroke_far 82.3 inserted not_inserted:inserted,force_limit:drive
+bay 46 6 9 interior_south fault 12.0460 1707.2 axial 113.8 - force_limit:axial
+  at 0.050 ms: fault 12.0460 1707.2 axial 113.8 - force_limit:axial
+bay 47 0 9 drive_north fault 15.1200 1055.4 travel 90.1 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 15.1200 1055.4 travel 90.1 inserted not_inserted:inserted,force_limit:drive
+bay 47 3 9 interior_north fault 13.0400 1715.3 axial 114.4 - force_limit:axial
+  at 0.050 ms: fault 13.0400 1715.3 axial 114.4 - force_limit:axial
+bay 48 6 9 interior_south ok 13.8580 1418.5 axial 94.6 - -
+  at 0.050 ms: ok 13.8580 1418.5 axial 94.6 - -
+bay 49 2 9 interior_north fault 13.8875 1685.2 axial 112.3 - force_limit:axial
+  at 0.050 ms: fault 13.8875 1685.2 axial 112.3 - force_limit:axial
+bay 49 8 9 row_end_north fault 13.9275 1743.2 axial 116.2 - force_limit:axial
+  at 0.050 ms: fault 13.9275 1743.2 axial 116.2 - force_limit:axial
+bay 50 7 9 interior_south fault 14.6305 1548.0 axial 103.2 - force_limit:axial
+  at 0.050 ms: fault 14.6305 1548.0 axial 103.2 - force_limit:axial
+bay 50 8 9 row_end_north ok 13.7170 1316.6 axial 87.8 - -
+  at 0.050 ms: ok 13.7170 1316.6 axial 87.8 - -
+bay 51 1 9 drive_south ok 14.5675 1371.5 axial 91.4 - -
+  at 0.050 ms: ok 14.5675 1371.5 axial 91.4 - -
+bay 52 2 9 interior_north ok 15.3930 1357.8 axial 90.5 - -
+  at 0.050 ms: ok 15.3930 1357.8 axial 90.5 - -
+bay 52 5 9 interior_south fault 15.0795 1656.0 axial 110.4 - force_limit:axial
+  at 0.050 ms: fault 15.0795 1656.0 axial 110.4 - force_limit:axial
+bay 52 6 9 interior_south ok 15.3490 1314.4 axial 87.6 - -
+  at 0.050 ms: ok 15.3490 1314.4 axial 87.6 - -
+bay 52 9 9 row_end_south fault 15.0580 1500.3 axial 100.0 - force_limit:axial
+  at 0.050 ms: fault 15.0580 1500.3 axial 100.0 - force_limit:axial
+bay 53 2 9 interior_north fault 13.5740 1774.5 axial 118.3 - force_limit:axial
+  at 0.050 ms: fault 13.5740 1774.5 axial 118.3 - force_limit:axial
+bay 53 4 9 interior_north ok 13.4750 1255.3 axial 83.7 - -
+  at 0.050 ms: ok 13.4750 1255.3 axial 83.7 - -
+bay 55 0 9 drive_north fault 14.9785 1190.8 Z_far 80.8 inserted not_inserted:inserted
+  at 0.050 ms: fault 14.9785 1190.8 Z_far 80.8 inserted not_inserted:inserted
+bay 55 1 9 drive_south fault 12.3070 1386.6 axial 92.4 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.3070 1386.6 axial 92.4 inserted not_inserted:inserted
+bay 55 5 9 interior_south ok 12.4120 1324.9 axial 88.3 - -
+  at 0.050 ms: ok 12.4120 1324.9 axial 88.3 - -
+bay 55 7 9 interior_south fault 13.4140 1773.1 axial 118.2 - force_limit:axial
+  at 0.050 ms: fault 13.4140 1773.1 axial 118.2 - force_limit:axial
+bay 56 0 9 drive_north fault 13.6635 1704.2 axial 113.6 - force_limit:axial
+  at 0.050 ms: fault 13.6635 1704.2 axial 113.6 - force_limit:axial
+bay 57 0 9 drive_north fault 12.5800 1364.9 axial 91.0 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 12.5800 1364.9 axial 91.0 inserted not_inserted:inserted,force_limit:drive
+bay 57 6 9 interior_south fault 14.2045 1705.3 axial 113.7 - force_limit:axial
+  at 0.050 ms: fault 14.2045 1705.3 axial 113.7 - force_limit:axial
+bay 57 7 9 interior_south ok 12.2855 1363.8 axial 90.9 - -
+  at 0.050 ms: ok 12.2855 1363.8 axial 90.9 - -
+bay 58 1 9 drive_south fault 12.5010 1769.7 axial 118.0 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 12.5010 1769.7 axial 118.0 inserted not_inserted:inserted,force_limit:axial
+bay 59 0 9 drive_north fault 13.5375 836.6 Z_near 95.5 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+  at 0.050 ms: fault 13.5375 836.6 Z_near 95.5 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+bay 59 0 8 drive_north fault 13.9365 352.4 Z_far 88.1 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+  at 0.050 ms: fault 13.9365 352.4 Z_far 88.1 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+bay 59 7 9 interior_south fault 14.4785 1572.4 axial 104.8 - force_limit:axial
+  at 0.050 ms: fault 14.4785 1572.4 axial 104.8 - force_limit:axial
+bay 59 8 9 row_end_north fault 14.1710 1524.1 axial 101.6 - force_limit:axial
+  at 0.050 ms: fault 14.1710 1524.1 axial 101.6 - force_limit:axial
+bay 60 1 9 drive_south fault 14.5595 1421.7 axial 94.8 inserted not_inserted:inserted
+  at 0.050 ms: fault 14.5595 1421.7 axial 94.8 inserted not_inserted:inserted
+bay 60 9 9 row_end_south ok 16.2325 1462.3 axial 97.5 - -
+  at 0.050 ms: ok 16.2325 1462.3 axial 97.5 - -
+bay 61 0 9 drive_north fault 13.0465 897.9 travel 90.8 inserted not_inserted:inserted
+  at 0.050 ms: fault 13.0465 897.9 travel 90.8 inserted not_inserted:inserted
+bay 61 5 9 interior_south fault 12.5655 1640.8 axial 109.4 - force_limit:axial
+  at 0.050 ms: fault 12.5655 1640.8 axial 109.4 - force_limit:axial
+bay 61 8 9 row_end_north fault 13.3820 1542.4 axial 102.8 - force_limit:axial
+  at 0.050 ms: fault 13.3820 1542.4 axial 102.8 - force_limit:axial
+bay 62 2 9 interior_north ok 15.4220 1223.3 axial 81.6 - -
+  at 0.050 ms: ok 15.4220 1223.3 axial 81.6 - -
+bay 62 5 9 interior_south fault 15.6405 1622.2 axial 108.1 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 15.6405 1622.2 axial 108.1 inserted not_inserted:inserted,force_limit:axial
+bay 62 6 9 interior_south ok 16.2985 1451.6 axial 96.8 - -
+  at 0.050 ms: ok 16.2985 1451.6 axial 96.8 - -
+bay 62 7 9 interior_south ok 16.3385 1483.4 axial 98.9 - -
+  at 0.050 ms: ok 16.3385 1483.4 axial 98.9 - -
+bay 63 0 9 drive_north fault 11.8690 1421.2 axial 94.7 inserted not_inserted:inserted
+  at 0.050 ms: fault 11.8690 1421.2 axial 94.7 inserted not_inserted:inserted
+bay 63 3 9 interior_north fault 14.8215 1692.1 axial 112.8 - force_limit:axial
+  at 0.050 ms: fault 14.8215 1692.1 axial 112.8 - force_limit:axial
+bay 64 0 9 drive_north fault 14.9095 2752.0 axial 183.5 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck,force_limit:axial
+  at 0.050 ms: fault 14.9095 2752.0 axial 183.5 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck,force_limit:axial
+bay 64 1 9 drive_south fault 13.9260 1255.9 stroke_near 84.7 inserted not_inserted:inserted
+  at 0.050 ms: fault 13.9260 1255.9 stroke_near 84.7 inserted not_inserted:inserted
+bay 64 8 9 row_end_north fault 13.8785 1598.1 axial 106.5 - force_limit:axial
+  at 0.050 ms: fault 13.8785 1598.1 axial 106.5 - force_limit:axial
+bay 65 0 9 drive_north fault 12.9805 668.1 Z_near 93.7 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+  at 0.050 ms: fault 12.9805 668.1 Z_near 93.7 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+bay 65 1 9 drive_south fault 12.1180 964.9 Z_near 80.5 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 12.1180 964.9 Z_near 80.5 inserted not_inserted:inserted,force_limit:drive
+bay 65 7 9 interior_south ok 11.9510 1435.1 axial 95.7 - -
+  at 0.050 ms: ok 11.9510 1435.1 axial 95.7 - -
+bay 67 0 9 drive_north fault 14.9665 1002.7 Z_near 88.1 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+  at 0.050 ms: fault 14.9665 1002.7 Z_near 88.1 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+bay 67 1 9 drive_south fault 11.0505 1114.1 stroke_near 85.1 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 11.0505 1114.1 stroke_near 85.1 inserted not_inserted:inserted,force_limit:drive
+bay 68 1 9 drive_south fault 12.5000 969.5 stroke_near 85.2 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.5000 969.5 stroke_near 85.2 inserted not_inserted:inserted
+bay 69 9 9 row_end_south fault 12.5325 1630.2 axial 108.7 - force_limit:axial
+  at 0.050 ms: fault 12.5325 1630.2 axial 108.7 - force_limit:axial
+bay 70 0 9 drive_north fault 15.7990 1623.8 axial 108.3 - force_limit:axial
+  at 0.050 ms: fault 15.7990 1623.8 axial 108.3 - force_limit:axial
+bay 70 0 8 drive_north fault 13.6715 576.6 travel 89.0 inserted not_inserted:inserted
+  at 0.050 ms: fault 13.6715 576.6 travel 89.0 inserted not_inserted:inserted
+bay 71 1 9 drive_south fault 13.3600 897.5 Z_near 80.7 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 13.3600 897.5 Z_near 80.7 inserted not_inserted:inserted,force_limit:drive
+bay 71 2 9 interior_north ok 14.3395 1307.3 axial 87.2 - -
+  at 0.050 ms: ok 14.3395 1307.3 axial 87.2 - -
+bay 71 4 9 interior_north ok 13.0780 1467.6 axial 97.8 - -
+  at 0.050 ms: ok 13.0780 1467.6 axial 97.8 - -
+bay 71 9 9 row_end_south fault 14.6200 1608.8 axial 107.3 - force_limit:axial
+  at 0.050 ms: fault 14.6200 1608.8 axial 107.3 - force_limit:axial
+bay 72 3 9 interior_north ok 15.6865 1443.4 axial 96.2 - -
+  at 0.050 ms: ok 15.6865 1443.4 axial 96.2 - -
+bay 72 4 9 interior_north fault 15.9035 1396.0 axial 93.1 inserted not_inserted:inserted
+  at 0.050 ms: fault 15.9035 1396.0 axial 93.1 inserted not_inserted:inserted
+bay 72 5 9 interior_south fault 16.2460 1889.5 c16_placed 130.2 - force_limit:axial,clearance:c16_placed
+  at 0.050 ms: fault 16.2460 1889.5 c16_placed 130.2 - force_limit:axial,clearance:c16_placed
+bay 72 6 9 interior_south fault 15.7000 1648.6 axial 109.9 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 15.7000 1648.6 axial 109.9 inserted not_inserted:inserted,force_limit:axial
+bay 72 8 9 row_end_north fault 15.5565 1884.5 axial 125.6 - force_limit:axial
+  at 0.050 ms: fault 15.5565 1884.5 axial 125.6 - force_limit:axial
+bay 73 0 9 drive_north fault 11.5095 1103.8 travel 82.5 inserted not_inserted:inserted
+  at 0.050 ms: fault 11.5095 1103.8 travel 82.5 inserted not_inserted:inserted
+bay 73 5 9 interior_south fault 13.6630 1577.3 axial 105.2 - force_limit:axial
+  at 0.050 ms: fault 13.6630 1577.3 axial 105.2 - force_limit:axial
+bay 74 3 9 interior_north ok 14.0980 1455.0 axial 97.0 - -
+  at 0.050 ms: ok 14.0980 1455.0 axial 97.0 - -
+bay 74 8 9 row_end_north fault 14.4350 1513.5 axial 100.9 - force_limit:axial
+  at 0.050 ms: fault 14.4350 1513.5 axial 100.9 - force_limit:axial
+bay 75 1 9 drive_south fault 11.0730 1307.0 axial 87.1 inserted not_inserted:inserted
+  at 0.050 ms: fault 11.0730 1307.0 axial 87.1 inserted not_inserted:inserted
+bay 75 2 9 interior_north ok 12.0635 1300.7 axial 86.7 - -
+  at 0.050 ms: ok 12.0635 1300.7 axial 86.7 - -
+bay 76 0 9 drive_north fault 12.0610 1078.9 Z_near 82.0 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 12.0610 1078.9 Z_near 82.0 inserted not_inserted:inserted,force_limit:drive
+bay 76 8 9 row_end_north ok 13.4915 1470.7 axial 98.0 - -
+  at 0.050 ms: ok 13.4915 1470.7 axial 98.0 - -
+bay 77 1 9 drive_south fault 13.6865 1549.1 axial 103.3 - force_limit:axial
+  at 0.050 ms: fault 13.6865 1549.1 axial 103.3 - force_limit:axial
+bay 80 0 9 drive_north fault 13.2940 1173.9 stroke_near 82.3 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 13.2940 1173.9 stroke_near 82.3 inserted not_inserted:inserted,force_limit:drive
+bay 81 1 9 drive_south fault 13.8160 1702.0 axial 113.5 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 13.8160 1702.0 axial 113.5 inserted not_inserted:inserted,force_limit:axial
+bay 82 0 9 drive_north fault 12.3935 1435.8 axial 95.7 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.3935 1435.8 axial 95.7 inserted not_inserted:inserted
+bay 82 1 9 drive_south fault 12.7510 673.6 Z_near 89.8 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+  at 0.050 ms: fault 12.7510 673.6 Z_near 89.8 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+bay 82 1 8 drive_south fault 13.3940 743.4 Z_far 87.5 inserted not_inserted:inserted
+  at 0.050 ms: fault 13.3940 743.4 Z_far 87.5 inserted not_inserted:inserted
+bay 82 4 9 interior_north ok 12.3820 1396.4 axial 93.1 - -
+  at 0.050 ms: ok 12.3820 1396.4 axial 93.1 - -
+bay 83 0 9 drive_north fault 21.4295 1210.1 Z_near 114.3 inserted not_inserted:inserted,force_limit:Z_near
+  at 0.050 ms: fault 21.4295 1210.1 Z_near 114.3 inserted not_inserted:inserted,force_limit:Z_near
+bay 84 1 9 drive_south fault 13.9035 969.3 Z_near 81.1 inserted not_inserted:inserted
+  at 0.050 ms: fault 13.9035 969.3 Z_near 81.1 inserted not_inserted:inserted
+bay 84 3 9 interior_north fault 13.7180 1672.5 axial 111.5 - force_limit:axial
+  at 0.050 ms: fault 13.7180 1672.5 axial 111.5 - force_limit:axial
+bay 84 6 9 interior_south ok 12.2620 1261.8 axial 84.1 - -
+  at 0.050 ms: ok 12.2620 1261.8 axial 84.1 - -
+bay 84 7 9 interior_south ok 12.2680 1465.5 axial 97.7 - -
+  at 0.050 ms: ok 12.2680 1465.5 axial 97.7 - -
+bay 86 1 9 drive_south fault 12.7855 978.2 Z_near 81.0 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.7855 978.2 Z_near 81.0 inserted not_inserted:inserted
+bay 86 3 9 interior_north fault 12.4280 1719.0 axial 114.6 - force_limit:axial
+  at 0.050 ms: fault 12.4280 1719.0 axial 114.6 - force_limit:axial
+bay 86 7 9 interior_south fault 13.7835 1666.7 axial 111.1 - force_limit:axial
+  at 0.050 ms: fault 13.7835 1666.7 axial 111.1 - force_limit:axial
+bay 86 8 9 row_end_north fault 13.6190 1589.7 axial 106.0 - force_limit:axial
+  at 0.050 ms: fault 13.6190 1589.7 axial 106.0 - force_limit:axial
+bay 87 0 8 drive_north fault 14.0395 891.1 Z_far 87.9 inserted not_inserted:inserted
+  at 0.050 ms: fault 14.0395 891.1 Z_far 87.9 inserted not_inserted:inserted
+bay 87 4 9 interior_north fault 12.1415 1805.8 axial 120.4 - force_limit:axial
+  at 0.050 ms: fault 12.1415 1805.8 axial 120.4 - force_limit:axial
+bay 88 1 9 drive_south fault 12.9915 1289.0 axial 85.9 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.9915 1289.0 axial 85.9 inserted not_inserted:inserted
+bay 88 4 9 interior_north fault 13.6405 1701.0 axial 113.4 - force_limit:axial
+  at 0.050 ms: fault 13.6405 1701.0 axial 113.4 - force_limit:axial
+bay 89 0 9 drive_north fault 12.2430 634.1 Z_near 92.5 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+  at 0.050 ms: fault 12.2430 634.1 Z_near 92.5 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+bay 89 1 9 drive_south fault 12.3535 1039.8 Z_near 81.6 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.3535 1039.8 Z_near 81.6 inserted not_inserted:inserted
+bay 89 3 9 interior_north fault 13.3255 1552.6 axial 103.5 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 13.3255 1552.6 axial 103.5 inserted not_inserted:inserted,force_limit:axial
+bay 90 0 9 drive_north fault 15.1920 1848.3 axial 123.2 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 15.1920 1848.3 axial 123.2 inserted not_inserted:inserted,force_limit:axial
+bay 90 1 9 drive_south fault 12.2650 2207.6 axial 147.2 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 12.2650 2207.6 axial 147.2 inserted not_inserted:inserted,force_limit:axial
+bay 90 8 9 row_end_north fault 13.2615 1872.2 axial 124.8 inserted not_inserted:inserted,force_limit:axial
+  at 0.050 ms: fault 13.2615 1872.2 axial 124.8 inserted not_inserted:inserted,force_limit:axial
+bay 91 6 9 interior_south fault 11.9555 1595.0 axial 106.3 - force_limit:axial
+  at 0.050 ms: fault 11.9555 1595.0 axial 106.3 - force_limit:axial
+bay 91 7 9 interior_south ok 13.4795 1359.3 axial 90.6 - -
+  at 0.050 ms: ok 13.4795 1359.3 axial 90.6 - -
+bay 91 8 9 row_end_north fault 13.4390 1923.5 axial 128.2 - force_limit:axial
+  at 0.050 ms: fault 13.4390 1923.5 axial 128.2 - force_limit:axial
+bay 92 1 9 drive_south fault 13.4515 882.6 Z_near 80.4 inserted not_inserted:inserted,force_limit:drive
+  at 0.050 ms: fault 13.4515 882.6 Z_near 80.4 inserted not_inserted:inserted,force_limit:drive
+bay 92 5 9 interior_south fault 14.5640 1556.0 axial 103.7 - force_limit:axial
+  at 0.050 ms: fault 14.5640 1556.0 axial 103.7 - force_limit:axial
+bay 93 1 9 drive_south fault 11.7510 0.0 Z_near 88.6 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+  at 0.050 ms: fault 11.7510 0.0 Z_near 88.6 insert:_jammed_on_the_neck not_inserted:insert:_jammed_on_the_neck
+bay 93 1 8 drive_south fault 12.7245 284.2 Z_far 88.3 inserted not_inserted:inserted
+  at 0.050 ms: fault 12.7245 284.2 Z_far 88.3 inserted not_inserted:inserted
+bay 94 1 8 drive_south fault 11.4195 785.7 Z_far 88.0 inserted not_inserted:inserted
+  at 0.050 ms: fault 11.4195 785.7 Z_far 88.0 inserted not_inserted:inserted
+bay 95 3 9 interior_north fault 14.2395 1582.3 axial 105.5 - force_limit:axial
+  at 0.050 ms: fault 14.2395 1582.3 axial 105.5 - force_limit:axial
+bay 95 8 9 row_end_north fault 14.2835 1582.1 axial 105.5 - force_limit:axial
+  at 0.050 ms: fault 14.2835 1582.1 axial 105.5 - force_limit:axial
+bay 97 0 9 drive_north fault 15.9255 1553.1 axial 103.5 - force_limit:axial,force_limit:drive
+  at 0.050 ms: fault 15.9255 1553.1 axial 103.5 - force_limit:axial,force_limit:drive
+bay 97 8 9 row_end_north ok 11.9610 1373.2 axial 91.5 - -
+  at 0.050 ms: ok 11.9610 1373.2 axial 91.5 - -
+bay 98 7 9 interior_south fault 12.1915 1531.1 axial 102.1 - force_limit:axial
+  at 0.050 ms: fault 12.1915 1531.1 axial 102.1 - force_limit:axial
+bay 98 9 9 row_end_south fault 12.1375 1709.1 axial 113.9 - force_limit:axial
+  at 0.050 ms: fault 12.1375 1709.1 axial 113.9 - force_limit:axial
+bay 99 0 9 drive_north fault 15.9320 1553.6 axial 103.6 latch:_not_engaged not_fastened:latch:_not_engaged,force_limit:axial,force_limit:drive
+  at 0.050 ms: fault 15.9320 1553.6 axial 103.6 latch:_not_engaged not_fastened:latch:_not_engaged,force_limit:axial,force_limit:drive
+
+
+band: 232 bays re-counted; faults among them 184 at 0.050 ms, 184 at 0.050 ms; 0 kinds of change
+
+by kind among these bays (at 0.050 ms, at 0.050 ms; gone, new):
+band kind clearance:c16_placed                        1    1  gone 0 new 0
+band kind force_limit:Z_far                           2    2  gone 0 new 0
+band kind force_limit:Z_near                          2    2  gone 0 new 0
+band kind force_limit:axial                         108  108  gone 0 new 0
+band kind force_limit:drive                          28   28  gone 0 new 0
+band kind not_fastened:latch:_not_engaged             1    1  gone 0 new 0
+band kind not_inserted:insert:_jammed_on_the_neck     9    9  gone 0 new 0
+band kind not_inserted:inserted                      93   93  gone 0 new 0
+
+the count's figure at both steps (the band's bays re-counted, the rest as counted):
+bay 9: 192 of 1000 at 0.050 ms (192.00 per 1,000), 192 at 0.050 ms (192.00 per 1,000)
+measure band type 9 bays 1000 faults_base 192 faults_step 192
+bay 8: 19 of 1000 at 0.050 ms (19.00 per 1,000), 19 at 0.050 ms (19.00 per 1,000)
+measure band type 8 bays 1000 faults_base 19 faults_step 19
+mix: 211 of 2000 at 0.050 ms (105.50 per 1,000), 211 at 0.050 ms (105.50 per 1,000)
+measure band mix bays 2000 faults_base 211 faults_step 211 per_1000_base 105.5000 per_1000_step 105.5000
+measure band bays 232 faults_base 184 faults_step 184 dt_ms 0.0500
