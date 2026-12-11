@@ -14,9 +14,9 @@
 //            less `keep` (what the rail look's own error may still take);
 //            a hole beyond that turns (moves) the rail by the excess only
 //            (424's P2).
-// The play of a tab w wide and 2 thick in the round hole of 14 is
-// sqrt(7^2 - 1^2) - w / 2 across the tube and sqrt(7^2 - (w / 2)^2) - 1
-// along it: 0.928 / 2.606 mm for the 12 mm tab, 1.928 / 3.899 for 10 mm.
+// The play of a tab w wide and 2.5 thick (task 510) in the round hole of 14 is
+// sqrt(7^2 - 1.25^2) - w / 2 across the tube and sqrt(7^2 - (w / 2)^2) - 1.25
+// along it: 0.887 / 2.356 mm for the 12 mm tab, 1.887 / 3.649 for 10 mm.
 
 #ifndef PHYSICS_RAIL_HOLD_H_
 #define PHYSICS_RAIL_HOLD_H_

@@ -538,6 +538,7 @@ struct Line {
   double rail_strap_mass_kg = 0.0;  // Of which the strap, pins and bolt.
   double rail_yaw_inertia = 0.0;  // kg m2 about its CoG, the design's (stated).
   double rail_span_m = 0.0;     // Its rivet holes across the tube (stated).
+  double rail_strap_width_m = 0.0, rail_strap_thickness_m = 0.0;  // The band drawn (task 510); 0: the M8's.
   // Optional "takes_early" (run 290): each arm's first take of a stage may
   // start with the transfer to it and hold its part through it.
   bool takes_early = false;

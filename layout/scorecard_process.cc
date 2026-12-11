@@ -191,6 +191,15 @@ std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std
     for (const Activity& a : acts) {
       if (!a.wait && a.resource == x && a.t0 < t - kEps && a.t1 > t + kEps) take = &a;
     }
+    // The arm to pass may itself be waiting there for another's step (task 510: a rail arm holding
+    // its rail while the strap is tightened): the path goes on through the step it waits for.
+    for (const Activity& w : acts) {
+      if (take != nullptr || !w.wait || x.empty() || w.resource != x || w.t0 >= t - kEps || w.t1 <= t + kEps) continue;
+      const std::string y = NamedBy(w.reason, plan);
+      for (const Activity& a : acts) {
+        if (!a.wait && !y.empty() && a.resource == y && a.t0 < t - kEps && a.t1 > t + kEps) take = &a;
+      }
+    }
     // ways_when_clear (layout/layout_ways.h, task 248): a way of the rover
     // that starts here started once the arms still going back to wait were
     // clear of it; as the planner's chain (layout_critical.cc), the one of
