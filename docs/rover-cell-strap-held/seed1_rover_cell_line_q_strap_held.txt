@@ -140,3 +140,4 @@ fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's a
 fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's arms
 fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's arms
 fault: line: bay 2 put off 0.50 s more, its tube too close to the bay before's arms
+exit: 0

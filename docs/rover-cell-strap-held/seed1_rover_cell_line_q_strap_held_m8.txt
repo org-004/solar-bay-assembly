@@ -113,3 +113,4 @@ wait_s: 2222.58
 planning_s: 166.9
 planning_queries: 12481816
 complete: true
+exit: 0
