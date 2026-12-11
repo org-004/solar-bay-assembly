@@ -110,7 +110,7 @@ ways_least: held 0.5787 m, bay 0, transfer at 46.760 s, arm rail_arm_1 holding r
 least_joint_margin_deg: 10.00
 waits: 438
 wait_s: 2541.42
-planning_s: 165.4
+planning_s: 154.4
 planning_queries: 17914650
 complete: true
 exit: 0

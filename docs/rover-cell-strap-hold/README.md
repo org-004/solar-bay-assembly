@@ -91,7 +91,15 @@ not matter to the count at class 1.
 
 - `bay/bay_hardware.h`: `kStrapBoltDiameter` 0.012, `kStrapBoltHole` 0.013, `kStrapBoltTorque` 84,
   `kStrapWidth` 0.080, `kStrapThickness` 0.0030, `kStrapBoltFreeRadius` 0.015, `kTabThickness`
-  0.0025 and its plays. `bay/strap_clamp.h`: preload 35.0 kN. `models/bay.xml` regenerated.
+  0.0025 and its plays. `bay/strap_clamp.h`: preload 35.0 kN.
+- **The band as drawn is the layout's, as the 790 rail is** (`bay::RailShape`; a line's
+  `rail.strap_width_m` and `rail.strap_thickness_m`). A layout that names no band draws the M8
+  strap's 40 x 2.5, so every committed plan made with it still verifies. Drawn globally, the
+  80 mm band put the pin arms of v1-v17 within 39.7-49.6 mm of the straps, under their 50 mm
+  clearance. That failed `plan_replay_committed_test`, `plan_replay_mixed_test` and
+  `plan_replay_staged_test`, and moved v62's first rail set in physics by 0.038° (`physics_run_test`).
+  The tab's 2.5 mm, a correction of the drawing's figure and not a new design, applies to every
+  layout. `models/bay.xml` is unchanged.
 - `layout/scorecard_process.cc`: the card's critical path now goes through an arm that waits for
   another arm's step when a third arm waits for it to pass. The line's bay of 8 had a rail arm
   holding its rail for the strap; before this change the card stopped with an error.

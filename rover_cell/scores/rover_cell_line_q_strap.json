@@ -1,9 +1,9 @@
 {
   "layout": "rover_cell_line_q_strap",
-  "layout_sha256": "652077f57fe8389721f505eecd6115823f948d19ac998369d23345b230329c27",
-  "plan_sha256": "12b285322e9355aa4ea7807739112f738fffd8d1f979af24583883ab602cb1ac",
+  "layout_sha256": "466917132622d83aaedfe53813838c864b70e3289b947ebcfa8112592431ee35",
+  "plan_sha256": "02fd53eb20b5fd0f482e3867cf96ff8d306c39533f8fd2dbdc42db9f773ca7fa",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "92ad9f494ff7f10600499bed3182046e741970bb379f262aa9f3aac9b7a85fc6",
+  "physics_sha256": "59729b738cd323cdcda33c4e1da538504b83d929e11bb7cd048831bcd4fc6129",
   "measures": [
     {
       "name": "cycle_s",
@@ -168,8 +168,8 @@
   ],
   "mix": {
     "layout_m8": "rover_cell_line_q_strap_m8",
-    "layout_m8_sha256": "843adcaf8cc980a233aebc2a7cc406175af60ed9f758fbb7a7e0971ecaf096fa",
-    "plan_m8_sha256": "b7c043337a753f3759292393bffb9e8a21ad1951554689f3549aa3a909786a37",
+    "layout_m8_sha256": "731e68e05af125b22f5b6a8e6f49793e7f7bad3eacef5ff61f062451bf8c4dea",
+    "plan_m8_sha256": "4d4a9b1a91b64f703799869138bcea6e21650a2b8bf2b0aec79edc6a4c172cd3",
     "bound_sha256": "be586f487e080a7ab84f3203338a19174c25be2a35de508f2eab4104796cb42b",
     "bound_m8_sha256": "027c864bc87656d31e1c6c6ff1c7e922cfc77a5b42b9fbacceefc8ee1cf748d0",
     "cycle_s_m9": 145.475289,

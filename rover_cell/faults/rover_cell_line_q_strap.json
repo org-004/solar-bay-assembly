@@ -5,14 +5,14 @@
   {
    "layout": "rover_cell_line_q_strap",
    "modules_a_bay": 9,
-   "layout_sha256": "652077f57fe8389721f505eecd6115823f948d19ac998369d23345b230329c27",
-   "plan_sha256": "12b285322e9355aa4ea7807739112f738fffd8d1f979af24583883ab602cb1ac"
+   "layout_sha256": "466917132622d83aaedfe53813838c864b70e3289b947ebcfa8112592431ee35",
+   "plan_sha256": "02fd53eb20b5fd0f482e3867cf96ff8d306c39533f8fd2dbdc42db9f773ca7fa"
   },
   {
    "layout": "rover_cell_line_q_strap_m8",
    "modules_a_bay": 8,
-   "layout_sha256": "843adcaf8cc980a233aebc2a7cc406175af60ed9f758fbb7a7e0971ecaf096fa",
-   "plan_sha256": "b7c043337a753f3759292393bffb9e8a21ad1951554689f3549aa3a909786a37"
+   "layout_sha256": "731e68e05af125b22f5b6a8e6f49793e7f7bad3eacef5ff61f062451bf8c4dea",
+   "plan_sha256": "4d4a9b1a91b64f703799869138bcea6e21650a2b8bf2b0aec79edc6a4c172cd3"
   }
  ],
  "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_q_strap --slots 7.1x13.5 --write",

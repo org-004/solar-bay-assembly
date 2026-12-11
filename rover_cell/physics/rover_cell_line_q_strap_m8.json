@@ -1,7 +1,7 @@
 {
   "layout": "rover_cell_line_q_strap_m8",
-  "layout_sha256": "843adcaf8cc980a233aebc2a7cc406175af60ed9f758fbb7a7e0971ecaf096fa",
-  "plan_sha256": "b7c043337a753f3759292393bffb9e8a21ad1951554689f3549aa3a909786a37",
+  "layout_sha256": "731e68e05af125b22f5b6a8e6f49793e7f7bad3eacef5ff61f062451bf8c4dea",
+  "plan_sha256": "4d4a9b1a91b64f703799869138bcea6e21650a2b8bf2b0aec79edc6a4c172cd3",
   "command": "bazel run --config=opt //physics:run_physics -- rover_cell_line_q_strap_m8 --bay 0 --write",
   "clearance_m": 0.05,
   "gate_offset_mm": 3.0,

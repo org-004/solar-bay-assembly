@@ -202,7 +202,7 @@ ways_least: held 0.5787 m, bay 0, transfer at 46.980 s, arm rail_arm_1 holding r
 least_joint_margin_deg: 10.00
 waits: 893
 wait_s: 5171.29
-planning_s: 415.5
+planning_s: 387.2
 planning_queries: 40440294
 complete: true
 fault: line: bay 4 put off 0.50 s more, its arms too close to the bay before's

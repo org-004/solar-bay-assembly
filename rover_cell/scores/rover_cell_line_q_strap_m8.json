@@ -1,9 +1,9 @@
 {
   "layout": "rover_cell_line_q_strap_m8",
-  "layout_sha256": "843adcaf8cc980a233aebc2a7cc406175af60ed9f758fbb7a7e0971ecaf096fa",
-  "plan_sha256": "b7c043337a753f3759292393bffb9e8a21ad1951554689f3549aa3a909786a37",
+  "layout_sha256": "731e68e05af125b22f5b6a8e6f49793e7f7bad3eacef5ff61f062451bf8c4dea",
+  "plan_sha256": "4d4a9b1a91b64f703799869138bcea6e21650a2b8bf2b0aec79edc6a4c172cd3",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "c1f82c025354207e5f075247bb11b0ca78a58a989a39c7651276f08ea379cd58",
+  "physics_sha256": "503a16a269b01f5c2748bdf7b076b9575516893f47706f0490fcb7b6b85c0c04",
   "measures": [
     {
       "name": "cycle_s",

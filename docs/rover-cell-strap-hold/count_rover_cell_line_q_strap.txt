@@ -1,9 +1,9 @@
 
-count_faults: rover_cell_line_q_strap loaded, checked and its chains run at 104 s
-count_faults: rover_cell_line_q_strap_m8 loaded, checked and its chains run at 198 s
+count_faults: rover_cell_line_q_strap loaded, checked and its chains run at 89 s
+count_faults: rover_cell_line_q_strap_m8 loaded, checked and its chains run at 169 s
 count_faults: 5 pallets emptied in physics
-count_faults: 18 bays' takes and rails run at 2026 s
-count_faults: bay 0 of each type as planned run at 2664 s
+count_faults: 18 bays' takes and rails run at 1919 s
+count_faults: bay 0 of each type as planned run at 2549 s
 fault count of rover_cell_line_q_strap: 18 bays (rover_cell_line_q_strap, 9 modules a bay; rover_cell_line_q_strap_m8, 8 modules a bay), seed 1; the rail's slots 7.1x13.5, the joint takes +/-3.65 mm
 rail station: level (task 428), tab 10.0 mm (play +/-1.887 across, +/-3.649 along), keeps 0.34 mm
 modules run 153, faults 21, faults per 1,000 modules 137.3
@@ -138,4 +138,3 @@ m_1b      1.0000 / 3.0000 tries without points, of 3 (rivet look); cause look_mi
   bay 17 rover_cell_line_q_strap_m8 look_retried       recovered  step  50 rivet 1/2              rivet_arm_1a      1.0000 / 3.0000 tries without points, of 3 (rivet look); cause look_miss_rivet
 
 assumed spreads: 32 of 73 rows are ours; left out: temperature dust_packaging base_changing_tilt tack_push_seat tack_set_peak tab_contact strap_clamp rivet_set correction_posture
-exit: 0
