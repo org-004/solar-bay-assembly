@@ -33,7 +33,8 @@ MEASURE = {
                  "(sensing.md: 0 misses in 27,273 tries shows 0.011 % at 95 %)",
     "cup_friction_wet": "bench test: an SAXM 100 cup on wet module glass, pull to slip (or a Schmalz datum for that cup on wet glass)",
     "nut_arm_error": "bench test: the nut arm's socket against a located nut, repeated (KR 10's path error at the nut)",
-    "wind_gust": "site survey (gust at 10 m on the site's days of work) and the cell's stop speed",
+    "wind_gust": "not a bench: the cell's stop speed (the table cuts gusts at 12 m/s; 500 counted 0 with every gust "
+                 "fixed at 12) and a site survey of gusts at 10 m",
 }
 
 
@@ -119,7 +120,7 @@ def sensitivity_table(path, title, only=None):
 
 def pallet_lines(pc):
     """The rows the opened pallets' stacks read (not in --sensitivity): half and twice."""
-    base = pc.get("module_lean*1")
+    base = pc.get("P:module_lean*1")
     if base is None:
         return ["(pallet stacks not counted)"]
     out = [f"Pallet stacks (task 487's physics; `--sensitivity` does not rerun them): nominal {base['total']} "
@@ -127,7 +128,7 @@ def pallet_lines(pc):
            "| row | basis | at half | at twice |", "|---|---|---|---|"]
     table = rows()
     for r in ("module_lean", "pallet_tilt", "wind_gust"):
-        h, t = pc.get(f"{r}*0.5"), pc.get(f"{r}*2")
+        h, t = pc.get(f"P:{r}*0.5"), pc.get(f"P:{r}*2")
         if h is None or t is None:
             continue
         out.append(f"| {r} | {table[r]['basis']} | {h['total']} ({kinds_text(h['kinds'])}) | "
@@ -151,27 +152,29 @@ def consumed(zero, one):
 def r2_table(cases, pc):
     table = rows()
     ours = [i for i, r in table.items() if r["basis"] == "ours"]
-    lines = ["| row | spread | enters | first fault at | faults there | at 5x | margin it takes at 1x (room 0x -> 1x, of limit) |",
+    lines = ["| row | spread | enters | first fault at | faults there | at 5x | margin it takes at 1x: least room 0x -> 1x (5x), of limit |",
              "|---|---|---|---|---|---|---|"]
     found = {}
     for rid in ours:
         r = table[rid]
         kind = r["enters"].split(":")[0]
         spread = f"{r['spread']} {r['unit']} {r['distribution']}"
-        src = pc if rid in ("module_lean", "pallet_tilt") else cases
-        one = src.get("module_lean*1" if src is pc else "module_outline*1")
-        if f"{rid}*5" in src:
+        p = "P:" if rid in ("module_lean", "pallet_tilt") else ""
+        src = pc if p else cases
+        one = src.get(f"{p}module_lean*1" if p else "module_outline*1")
+        if f"{p}{rid}*5" in src:
             first, there = "none up to 5x", "-"
             for k in MULTIPLES:
-                c = src[f"{rid}*{k:g}"]
+                c = src[f"{p}{rid}*{k:g}"]
                 if c["total"] > 0:
                     first, there = fmt_k(k), f"{c['total']} ({kinds_text(c['kinds'])})"
                     found[rid] = (k, c["total"], c["kinds"])
                     break
-            c5 = src[f"{rid}*5"]
+            c5 = src[f"{p}{rid}*5"]
             at5 = f"{c5['total']}"
-            b = consumed(src[f"{rid}*0"], one)
-            take = (f"{b[1]}: {b[2]:.4f} -> {b[3]:.4f} of {b[4]:g}" if b else "no check's least room moves")
+            b = consumed(src[f"{p}{rid}*0"], one)
+            r5 = c5["margins"].get(b[1], (0, 0, float("nan")))[2] if b else None
+            take = (f"{b[1]}: {b[2]:.4f} -> {b[3]:.4f} (5x {r5:.4f}) of {b[4]:g}" if b else "no check's least room moves")
             where = "pallet stack" if src is pc else kind
             lines.append(f"| {rid} | {spread} | {where}:{r['enters'].split(':')[-1]} | {first} | {there} | {at5} | {take} |")
         elif rid.startswith("look_miss_"):
@@ -250,13 +253,17 @@ def r4_lines(found, fric, looks, sens1):
                       "published range (Schmalz 0.2-0.3), unmeasured for SAXM 100",
                       f"{first:.3f} (none at {clean:.3f}; worst need {need[0]:.4f}): "
                       f"the centre less {spread_mult:.1f}x its spread, {0.20 - first:.3f} under Schmalz's low end",
-                      f"{per1000(n_first)} at {first:.3f}, {per1000(n_low)} at {low:.3f} (wet bays as drawn)",
+                      f"{per1000(n_first)} at {first:.3f}, {per1000(n_low)} at {low:.3f} (wet bays as drawn)"
+                      + (f"; drawn at {fmt_k(sens1['cup_friction_wet'][0])} its spread: "
+                         f"{per1000(sens1['cup_friction_wet'][1])}" if "cup_friction_wet" in sens1 else ""),
                       MEASURE["cup_friction_wet"]))
     for rid, (k, n, kinds) in found.items():
         if k < 3:
             items.append((k, f"`{rid}`", table[rid]["basis"], f"{fmt_k(k)} its spread ({kinds_text(kinds)})",
                           per1000(n), MEASURE.get(rid, "bench test of the row's own figure")))
     for rid, (k, n, kinds) in sens1.items():
+        if rid == "cup_friction_wet" and fric:
+            continue
         items.append((k, f"`{rid}`", table[rid]["basis"], f"{fmt_k(k)} its spread ({kinds_text(kinds)})",
                       per1000(n), MEASURE.get(rid, "the row's source")))
     for i, it in enumerate(sorted(items, key=lambda x: x[0]), 1):
@@ -268,30 +275,94 @@ def r4_lines(found, fric, looks, sens1):
     return out
 
 
-def sens_twice_faults(path):
-    """Rows whose twice brings faults on a nominal of 0: {row: (2, faults, kinds)}."""
-    if not os.path.exists(path):
-        return {}
-    with opener(path) as f:
+def refine_lines(s1, pc, refine):
+    """R1's active rows between half and twice (seed 1): faults in the bays' runs plus the pallets'.
+
+    Returns the table and {row: (smallest multiple with a fault, faults, kinds)}."""
+    if not os.path.exists(s1):
+        return [], {}
+    with opener(s1) as f:
         rec = json.load(f)
-    out = {}
+    at = {}  # row -> {multiple: kinds}
     for s in rec["sensitivity"]:
-        for k, d in ((0.5, s["at_half"]), (2, s["at_twice"])):
-            if total(d) > 0 and s["row"] not in out:
-                out[s["row"]] = (k, total(d), d)
+        if total(s["at_half"]) or total(s["at_twice"]):
+            at.setdefault(s["row"], {})[0.5] = dict(s["at_half"])
+            at[s["row"]][2.0] = dict(s["at_twice"])
+    for name, c in refine.items():
+        m = re.fullmatch(r"(\w+)\*([0-9.]+)", name)
+        if m and m.group(1) in at and float(m.group(2)) != 1.0:
+            at[m.group(1)][float(m.group(2))] = dict(c["kinds"])
+    pallet_rows = {}
+    for src in (pc, refine):
+        for name, c in src.items():
+            m = re.fullmatch(r"P:(\w+)\*([0-9.]+)", name)
+            if m and m.group(1) == "wind_gust" and float(m.group(2)) != 1.0:
+                pallet_rows[float(m.group(2))] = dict(c["kinds"])
+    if "wind_gust" in at:
+        for k, kinds in pallet_rows.items():
+            mine = at["wind_gust"].setdefault(k, {})
+            for kk, v in kinds.items():
+                mine[kk] = mine.get(kk, 0) + v
+    lines = ["R1's active rows between half and twice (seed 1; the wind's faults include the pallets' stacks):", "",
+             "| row | multiple | faults in 153 | per 1,000 | by kind |", "|---|---|---|---|---|"]
+    found = {}
+    for row in sorted(at):
+        for k in sorted(at[row]):
+            n = total(at[row][k])
+            lines.append(f"| {row} | {fmt_k(k)} | {n} | {per1000(n)} | {kinds_text(at[row][k])} |")
+            if n > 0 and row not in found:
+                found[row] = (k, n, at[row][k])
+    return lines, found
+
+
+def edges_lines(cases, refine, s1):
+    """The program's known edges that bring no fault below 3x: where they stand."""
+    out = ["", "Known edges that bring no fault back below 3x (placed below the ranking):", ""]
+    if os.path.exists(s1):
+        with opener(s1) as f:
+            rec = json.load(f)
+        tw = [x for x in rec["sensitivity"] if x["row"] == "module_twist"]
+        if tw:
+            out.append(f"- module twist stiffness (`module_twist`, derived 5.5 N/mm, drawn 1.1-9.9): at half "
+                       f"{total(tw[0]['at_half'])}, at twice {total(tw[0]['at_twice'])}, at 0 {total(tw[0]['at_zero'])}: "
+                       "inert on the held line (no tacked stage); a bench lift test would not move the figure.")
+        tack = [x["row"] for x in rec["sensitivity"] if table_enters(x["row"]).startswith("tack:")]
+        moved = [r for r in tack if any(total(x[k]) for x in rec["sensitivity"] if x["row"] == r
+                                         for k in ("at_half", "at_twice", "at_zero"))]
+        out.append(f"- the tack rows ({len(tack)} in `--sensitivity`: {', '.join(tack)}): "
+                   f"{len(moved)} change the count at 0, half or twice (no tacked stage on the held line).")
+    rooms = [c["margins"]["clearance"][2] for c in cases.values() if "clearance" in c["margins"]]
+    if rooms:
+        one = cases["module_outline*1"]["margins"]["clearance"]
+        out.append(f"- clearance in the count's physics: {one[0]:.2f} mm against {one[1]:.0f} ({one[3].split(' ', 1)[1]}); "
+                   f"room {min(rooms):.4f}-{max(rooms):.4f} mm over all {len(rooms)} cases of R2 and R3 "
+                   "(no `ours` row moves it, `tube_roll_held` rerun in physics included).")
+    for name in sorted(refine):
+        c = refine[name]
+        if name.startswith("wind_gust*") and "clearance" in c["margins"]:
+            m = c["margins"]["clearance"]
+            out.append(f"  - with every gust scaled {name.split('*')[1]}x: least clearance {m[0]:.2f} mm (room {m[2]:.4f}), "
+                       f"{c['total']} faults in the bays' runs ({kinds_text(c['kinds'])}).")
     return out
+
+
+def table_enters(rid):
+    return rows()[rid]["enters"]
 
 
 def render():
     cases = parse_cases(os.path.join(COUNTS, "s1_cases.txt"))
     pc = parse_cases(os.path.join(COUNTS, "s1_pallet_cases.txt"))
+    refine = parse_cases(os.path.join(COUNTS, "s1_refine_cases.txt"))
     s1 = os.path.join(COUNTS, "s1_sensitivity.json.gz")
     out = ["### R1: `--sensitivity`, seed 1, look miss 0", ""]
     lines, active = sensitivity_table(s1, "Seed 1")
     out += lines + [""] + pallet_lines(pc) + [""]
+    lines, sens = refine_lines(s1, pc, refine)
+    out += lines + [""]
     out += ["### R5: R1's active rows at seed 2", ""]
     lines, _ = sensitivity_table(os.path.join(COUNTS, "s2_sensitivity.json.gz"), "Seed 2", only=set(active))
-    out += lines + [""]
+    out += lines + [""] + pallet_lines(parse_cases(os.path.join(COUNTS, "s2_pallet_cases.txt"))) + [""]
     out += ["### R2: each `ours` row's smallest multiple (1.5, 2, 3, 5) with a fault in 153, seed 1", ""]
     lines, found = r2_table(cases, pc)
     out += lines + [""]
@@ -302,7 +373,8 @@ def render():
     lines, looks = look_lines(os.path.join(COUNTS, "s1_base.txt"))
     out += lines + [""]
     out += ["### R4: what brings faults back below 3x its spread, ranked (smallest multiple first)", ""]
-    out += r4_lines(found, fric, looks, sens_twice_faults(s1))
+    out += r4_lines(found, fric, looks, sens)
+    out += edges_lines(cases, refine, s1)
     return "\n".join(out) + "\n"
 
 

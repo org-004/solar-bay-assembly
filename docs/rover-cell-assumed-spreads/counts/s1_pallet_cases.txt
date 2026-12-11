@@ -1,0 +1,62 @@
+case P:module_lean*1 pallet
+  total 0
+  margin pallet_plate|2.9741|6.5000|3.5259|pallet 0 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8077|3.0000|2.1923|bay 16 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 0 pallet 1, 36 left
+case P:module_lean*0 pallet
+  total 0
+  margin pallet_plate|2.8868|6.5000|3.6132|pallet 0 life 0 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8225|3.0000|2.1775|bay 16 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 0 pallet 1, 36 left
+case P:module_lean*0.5 pallet
+  total 0
+  margin pallet_plate|2.9183|6.5000|3.5817|pallet 1 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8099|3.0000|2.1901|bay 8 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 0 pallet 1, 36 left
+case P:module_lean*1.5 pallet
+  total 0
+  margin pallet_plate|3.0142|6.5000|3.4858|pallet 0 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.7982|3.0000|2.2018|bay 8 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 0 pallet 1, 36 left
+case P:module_lean*2 pallet
+  total 0
+  margin pallet_plate|3.0619|6.5000|3.4381|pallet 0 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8078|3.0000|2.1922|bay 9 rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8 take 2 pallet 0, 36 left
+case P:module_lean*3 pallet
+  total 0
+  margin pallet_plate|3.1416|6.5000|3.3584|pallet 0 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8037|3.0000|2.1963|bay 0 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 0 pallet 1, 36 left
+case P:module_lean*5 pallet
+  total 0
+  margin pallet_plate|3.2652|6.5000|3.2348|pallet 0 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.7976|3.0000|2.2024|bay 8 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 0 pallet 1, 36 left
+case P:pallet_tilt*0 pallet
+  total 0
+  margin pallet_plate|2.9808|6.5000|3.5192|pallet 0 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8326|3.0000|2.1674|bay 9 rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8 take 2 pallet 0, 36 left
+case P:pallet_tilt*0.5 pallet
+  total 0
+  margin pallet_plate|3.0027|6.5000|3.4973|pallet 0 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8138|3.0000|2.1862|bay 0 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 2 pallet 0, 36 left
+case P:pallet_tilt*1.5 pallet
+  total 0
+  margin pallet_plate|2.9687|6.5000|3.5313|pallet 1 life 0 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8142|3.0000|2.1858|bay 0 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 2 pallet 0, 36 left
+case P:pallet_tilt*2 pallet
+  total 0
+  margin pallet_plate|2.9891|6.5000|3.5109|pallet 0 life 0 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8085|3.0000|2.1915|bay 9 rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8 take 2 pallet 0, 36 left
+case P:pallet_tilt*3 pallet
+  total 0
+  margin pallet_plate|3.0489|6.5000|3.4511|pallet 1 life 0 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.7974|3.0000|2.2026|bay 8 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 0 pallet 1, 36 left
+case P:pallet_tilt*5 pallet
+  total 0
+  margin pallet_plate|3.2529|6.5000|3.2471|pallet 1 life 0 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8089|3.0000|2.1911|bay 16 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 0 pallet 1, 36 left
+case P:wind_gust*0.5 pallet
+  total 0
+  margin pallet_plate|2.9741|6.5000|3.5259|pallet 0 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|0.8079|3.0000|2.1921|bay 16 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 0 pallet 1, 36 left
+case P:wind_gust*2 pallet
+  total 24
+  kind pallet_fallen 12
+  kind pallet_moved 12
+  margin pallet_plate|3.3962|6.5000|3.1038|pallet 1 life 1 (the most over its life, 0.05 s means)
+  margin pallet_turn|1.2549|3.0000|1.7451|bay 12 rover_cell_line_q_shaded_dock_seat_rails_hover_held take 8 pallet 0, 21 left
