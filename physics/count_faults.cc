@@ -271,8 +271,9 @@ int main(int argc, char** argv) {
     return 1;
   }
   std::string error;
-  const std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
-  if (!tables) {
+  std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
+  // Task 499: a skipped look's stack is rows of blind.csv, as the count read them.
+  if (!tables || (!options.skip_looks.empty() && !AddBlindRows(options.tables_dir, &*tables, &error))) {
     std::fprintf(stderr, "count_faults: %s\n", error.c_str());
     return 1;
   }
