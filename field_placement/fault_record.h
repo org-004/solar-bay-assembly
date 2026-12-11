@@ -21,9 +21,11 @@ inline constexpr int kLimitCount = 19;
 // Task 501: the count's step from P6 on, the joint's contacts (ms; 0: the
 // physics step throughout).
 inline constexpr double kContactDtMs = 0;  // task 501 kept 0.05 ms throughout (no step converges)
-// Task 501: the net axial joint force and the drive's judged through CFC 60
-// (placement_limits.h's Judged::kCfc60), not on each physics step's value.
-inline constexpr bool kJudgedCfc60 = false;  // task 501 kept raw peaks: neither converges bay by bay
+// What the net axial joint force is judged on (placement_limits.h's Judged).
+// Task 501 kept each physics step's value (kRawPeak); task 513 judges it as
+// the masts' along frame carries it (kFrame: its mean over 22.9 ms,
+// joint_signal.h), and every judging holds a drive at its rating within it.
+inline constexpr Judged kJudged = Judged::kFrame;
 
 struct Outcome {
   int site = 0, p = 0, type = 9;
@@ -37,7 +39,17 @@ struct Outcome {
   // and the placement's CPU seconds, kept in the cache for the step's study.
   std::vector<double> signals;
   double cpu_s = -1;
+  // Task 513: the net axial and the drive's values on each of kJudgings
+  // (axial, drive, in its order), so that a cache is judged again on any of
+  // them without placing (Rejudge); empty in older caches.
+  std::vector<double> judged;
 };
+
+// Task 513: the outcome's net axial and drive values (rows 0 and 5) set to
+// `judged`'s, from o->judged; false (and o unchanged) when it lacks them.
+bool Rejudge(Outcome* o, Judged judged);
+// The record's header words for a judging.
+std::string JudgedText(Judged judged);
 
 // The cache's lines (exact: %.17g) and back.
 std::string CacheLine(const Outcome& o);

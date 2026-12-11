@@ -45,6 +45,11 @@
 // task 501 found the joint's verdicts not converged bay by bay at any step to
 // 0.00625 ms (docs/field-placement-joint-step/). Each cache line also keeps
 // the joint's signals and the placement's CPU seconds (not in the record).
+// Task 513: --judge frame (the default): the net axial joint force's mean over
+// 22.9 ms, 1/omega of the masts' along frame (joint_signal.h); on every
+// judging a drive within 0.1 N of its rating is at it. Each cache line keeps
+// the net axial and drive values on every judging, so --merge FILE --judge J
+// judges a count's cache again on J without placing.
 // The record does not depend on --threads, --cache or the shards.
 // Exit 0, 1 when the record cannot be written, 2 on a wrong argument.
 #include <algorithm>
@@ -82,14 +87,14 @@ struct Args {
   double contact_dt_ms = -1;  // task 501: the step from P6 on; < 0: the count's default (kContactDtMs)
   int shard_from = -1, shard_to = -1;  // task 501: --shard A:B, the sites A to B-1 only
   std::vector<std::string> merge;      // task 501: --merge FILE, a shard's cache (repeated)
-  std::string judge;                   // task 501: raw or cfc60; "": the count's default (kJudgedCfc60)
+  std::string judge;                   // raw, cfc60 or frame (task 513); "": the count's default (kJudged)
   std::string command;  // as the record states it (without --threads, --cache, --record)
 };
 
 int Usage() {
   std::fputs("fault_count --bays N [--seed S] [--threads K] [--table CSV] [--record FILE] [--cache FILE]\n"
              "            [--zero] [--scale ID=F|all=F] [--fix ID=V] [--case drive|interior|row_end] [--type 9|8]\n"
-             "            [--dt MS] [--contact-dt MS] [--judge raw|cfc60]\n"
+             "            [--dt MS] [--contact-dt MS] [--judge raw|cfc60|frame]\n"
              "            [--shard A:B --cache FILE] [--merge FILE ...]\n"
              "            [--band RECORD]\n",
              stderr);
@@ -129,15 +134,23 @@ int Run(const Args& a) {
   rec.rows = rows;
   rec.scale = a.scale;
   rec.row_bays = fp::RowBays(rows);
-  const bool cfc = a.judge.empty() ? fp::kJudgedCfc60 : a.judge == "cfc60";
-  const fp::Judged judged = cfc ? fp::Judged::kCfc60 : fp::Judged::kRawPeak;
-  rec.judged = cfc ? "SAE J211-1 CFC 60 (task 501)" : "";
+  const fp::Judged judged = a.judge.empty() ? fp::kJudged
+                            : a.judge == "cfc60" ? fp::Judged::kCfc60
+                            : a.judge == "frame" ? fp::Judged::kFrame
+                                                 : fp::Judged::kRawPeak;
+  rec.judged = fp::JudgedText(judged);
   rec.lim9 = fp::LimitRows(ForBay({}, 9).model.bay, judged);
   rec.lim8 = fp::LimitRows(ForBay({}, 8).model.bay, judged);
   if (rec.lim9.size() != fp::kLimitCount || rec.lim8.size() != fp::kLimitCount) {  // task 486
     std::fprintf(stderr, "fault_count: placement_limits has %zu rows, the record %d (fault_record.h)\n",
                  rec.lim9.size(), fp::kLimitCount);
     return 2;
+  }
+  // Task 513: the rows on every judging, so that each outcome keeps its values on all of them.
+  std::vector<std::vector<fp::LimitRow>> every9, every8;
+  for (fp::Judged j : fp::kJudgings) {
+    every9.push_back(fp::LimitRows(ForBay({}, 9).model.bay, j));
+    every8.push_back(fp::LimitRows(ForBay({}, 8).model.bay, j));
   }
   fp::RunSettings base;
   if (a.dt_ms > 0) base.model.timestep = a.dt_ms / 1e3;
@@ -269,6 +282,7 @@ int Run(const Args& a) {
                                            pl.latch_engaged ? 1.0 : 0.0, pl.latch_held ? 1.0 : 0.0, pl.latch_depth_mm,
                                            pl.latch_offset_mm, pl.latch_window_mm, pl.seconds});
         o.cpu_s = (c1.tv_sec - c0.tv_sec) + 1e-9 * (c1.tv_nsec - c0.tv_nsec);
+        for (const auto& rows : j.type == 8 ? every8 : every9) o.judged.insert(o.judged.end(), {rows[0].get(pl), rows[5].get(pl)});
         o.site = j.site;
         o.p = j.p;
         o.type = j.type;
@@ -301,7 +315,10 @@ int Run(const Args& a) {
 
   if (a.shard_from >= 0) return 0;  // task 501: a shard's outcomes are its cache; --merge writes the record
   for (const Job& j : jobs)
-    if (j.type != 0) rec.outcomes.push_back(out.at({j.site, j.p, j.type}));
+    if (j.type != 0) {
+      rec.outcomes.push_back(out.at({j.site, j.p, j.type}));
+      fp::Rejudge(&rec.outcomes.back(), judged);  // task 513: a cache judged on another judging (older lines: as kept)
+    }
   double cpu = 0;
   int timed = 0;
   for (const fp::Outcome& o : rec.outcomes)
@@ -350,7 +367,7 @@ int main(int argc, char** argv) {
     else if (s == "--case" && more) a.only_case = v[++i];
     else if (s == "--type" && more) a.only_type = std::atoi(v[++i].c_str());
     else if (s == "--dt" && more) a.dt_ms = std::atof(v[++i].c_str());
-    else if (s == "--judge" && more && (v[i + 1] == "raw" || v[i + 1] == "cfc60")) a.judge = v[++i];
+    else if (s == "--judge" && more && (v[i + 1] == "raw" || v[i + 1] == "cfc60" || v[i + 1] == "frame")) a.judge = v[++i];
     else if (s == "--contact-dt" && more) a.contact_dt_ms = std::atof(v[++i].c_str());
     else if (s == "--shard" && more && std::sscanf(v[i + 1].c_str(), "%d:%d", &a.shard_from, &a.shard_to) == 2 &&
              a.shard_from >= 0 && a.shard_to > a.shard_from) { ++i; echo = false; }
