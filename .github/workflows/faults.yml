@@ -1,0 +1,80 @@
+name: Faults
+
+# Task 506 (the owner's rule C8): the committed fault records (rover_cell/faults/<layout>.json) are counted again
+# here, after a change lands, never on an engineer's branch. On each push to main, tools/publish/faults.py finds
+# the kept records (the chosen version's) whose inputs moved since the count its stamp names
+# (rover_cell/faults/stamps.json: every file the count reads, by hash); only then is Bazel set up (the CI's disk
+# cache, read only) and each stale record counted again with its own command. tools/publish/push.sh commits the
+# record only when its bytes changed, and the stamp, as "Publish: faults ... at <short sha>", rebasing onto main
+# when it moved meanwhile (never forced, 5 tries). Its own concurrency group: it never waits for or holds a
+# Publish run, and a push made with this workflow's token starts no other workflow. A frozen record (every
+# other) is left as its branch counted it.
+on:
+  push:
+    branches: [main]
+  # By hand: gh workflow run Faults [--ref BRANCH] [-f force=true] (force: count every kept record again).
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Count every kept record again, stale or not
+        type: boolean
+        default: false
+
+# One at a time, never cancelled midway: a push while a count runs waits (a newer push replaces a waiting one,
+# which is harmless: each run counts at the branch's head as it finds it).
+concurrency:
+  group: faults-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  faults:
+    runs-on: ubuntu-24.04-arm
+    # A count of the chosen line, its build from the CI's cache and the query (tools/publish/README.md).
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      # The branch's head as it is now, with the history (a frozen record's stamp names the commit that wrote it).
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Which kept records are stale
+        id: stale
+        run: |
+          python3 -B tools/publish/faults.py status
+          names=$(python3 -B tools/publish/faults.py stale | tr '\n' ' ')
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        if: ${{ steps.stale.outputs.names != '' || inputs.force }}
+        with:
+          bazelisk-cache: true
+          repository-cache: true
+          cache-save: false
+          bazelrc: build --disk_cache=/home/runner/.cache/bazel-disk
+
+      # The CI's cache of //... at --config=opt (ci.yml), read only.
+      - uses: actions/cache/restore@v6
+        if: ${{ steps.stale.outputs.names != '' || inputs.force }}
+        with:
+          path: /home/runner/.cache/bazel-disk
+          key: bazel-disk-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bazel-disk-arm64-
+            setup-bazel-1-linux-arm64-disk-CI-arm64-
+
+      - name: Count the stale kept records again
+        env:
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        shell: bash
+        run: |
+          python3 -B tools/publish/faults.py run $FORCE --threads "$(nproc)" | tee "$RUNNER_TEMP/faults.log"
+          git checkout -q -- MODULE.bazel.lock
+
+      - name: Commit and push the records that changed
+        run: tools/publish/push.sh "$GITHUB_REF_NAME" "$RUNNER_TEMP/faults.log" rover_cell/faults
