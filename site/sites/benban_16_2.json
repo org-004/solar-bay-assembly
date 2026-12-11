@@ -208,6 +208,12 @@
    "basis": "ours",
    "how": "85 modules a row, 10 bays alternating 9 and 8: the owner's mix (equal numbers of bays of 9 and 8) in every row; published NX rows hold 78 (S5) to about 89 (S1: 400,000 / 4,500) modules"
   },
+  "drive_after_bays": {
+   "value": 5,
+   "basis": "published",
+   "source": "task 416 (docs/field-placement-row-build-order/ on its branch): Nextracker NX Horizon sheet M-101 (PPSWES-167, a 76-module tracker 7-8-8-8-7-M-7-8-8-8-7, drive at the centre); Trina Agile 1P AM rev 1 pp. 22-23 and Arctech SkyLine \u00a73.4.2: tubes from both sides of the slew drive outward",
+   "how": "the bays south of each row's drive (task 525): the drive stands at the row's centre on its motor pier, 5 of the 10 bays (45 modules, a 9 next to it) on its south side and 5 (40, an 8 next to it) on its north; the row is built out from the drive both ways, the first bay on each side onto the drive's torque tube adaptor. The 1.813 m module gap across a drive (NX, 416) is not drawn: the rows keep their length"
+  },
   "joint_overlap_m": {
    "value": 0.1,
    "basis": "published",
@@ -646,10 +652,12 @@
    "basis": "ours",
    "how": "a rover's unladen exit from under the placed bay to the other aisle takes the median driven entry of its bay type (field_placement/records/mix_sweep.txt), mirrored"
   },
-  "row_end_set_s": {
-   "value": 600.0,
+  "placement_finish_s": {
+   "value": 480.0,
+   "low": 180.0,
+   "high": 960.0,
    "basis": "ours",
-   "how": "each row's first bay is set by people, not the rovers (task 339; library rover.md, field.md): it joins no placed neck and published row-end spans of 6.90-8.06 m leave no pile-free 7.20 m for the rover's entry. The rover brings it to its stop in the aisle beside its place; a row-end crew (a telehandler with a spreader beam at the row's corridor end and two people) lifts the 410-450 kg bay off the cradles, seats it in its bearings and fastens them: 2 min to rig, 3 to lift and swing, 5 to seat, 10 min a bay; no published time. The rover then leaves unladen under the end span (its swept 6.80 m, without the laden 0.40 m drive home, fits 6.90 m)"
+   "how": "task 525: a person's time to finish a placement the rover fails, from the call to the release; the rover holds the bay where its try ended (in its bearings, the joint short or jammed: field placement's faults, field_placement/records/row_drive/) through it, so its own time is the try (the record's median seconds a bay placed) and this. A person walks or drives to the rover, 3 min (1-6: the rows being built are within a few hundred metres of the cell); seats the tube home with a bar or a hand tube puller, or has the masts back a jammed end off and re-seat it, checks the face against the shoulder and signals the release, 5 min (2-10). No machine: the rover still carries the bay, so the row-end telehandler is gone. No published time. Who: the fleet supervisor (crew fleet_supervisor), who already walks out to stopped rovers; crew placement_finisher counts a person for it beside the system in the high case. How often: the share of each place's sweeps not counted (site_inputs.placing_rates)"
   },
   "seed": {
    "value": 333,

@@ -133,6 +133,19 @@ def limit_line(r):
             "%s %.1f %% (%.0f modules a day)" % (NAMES[c], 100 * shares[c], r["lost_per_day"][c]) for c in parts))
 
 
+def rates_line(inp, r):
+    """Task 525: the share of placements the rover finishes at each place in a row, the record each is read from
+    (site_inputs.placing_rates), and the run's draws."""
+    parts = []
+    for place, per in inp["rates"].items():
+        got = r["finished_by_place"].get(place, [0, 0])
+        parts.append("%s %s (%d of %d failed)" % (place.replace("_", " "), ", ".join(
+            "%d %.0f %% (%s)" % (m, 100 * x["success"], os.path.basename(x["record"])[:-4]) for m, x in sorted(
+                per.items(), reverse=True)), got[0], got[1]))
+    return ("placements the rover finishes, by place (field_placement/records/row_drive/, each record's 'counted N of "
+            "100', neck first heading toward): " + "; ".join(parts))
+
+
 def figures(inp, r):
     rating = site_inputs.value(inp["site"]["module"], "rating_w")
     ops = inp["site"]["operations"]
@@ -157,11 +170,14 @@ def figures(inp, r):
     w(losses_line(r))
     w("")
     w("modules placed a day by the working system's rovers (over the whole build): %.0f" % r["modules_per_day"])
-    w("beside it, set by others: %.0f modules a day, each row's first bay (%d bays, %.1f %% of the modules), set by "
-      "the row-end crew (a telehandler and two people, ours: %.0f min a bay, busy %.0f %% of the working time); "
+    w("every bay placed by a rover, each row built out from its drive both ways (task 525); failed and finished by a "
+      "person: %d placements (%.2f %% of the bays, %.1f modules a day), the rover holding the bay %.0f min more each "
+      "(placement_finish_s, ours), %.1f person-hours a day (%.1f %% of the working time); others' modules: %.0f a day; "
       "the site's whole: %.0f modules a day" % (
-          r["others_per_day"], r["crew_bays"], 100.0 * r["others_modules"] / max(r["modules"], 1),
-          site_inputs.value(ops, "row_end_set_s") / 60.0, 100 * r["crew_share"], r["site_modules_per_day"]))
+          r["finished_bays"], 100.0 * r["finished_bays"] / max(r["bays"], 1), r["finished_modules"] / r["days"],
+          r["finish_s"] / 60.0, r["finished_bays"] * r["finish_s"] / 3600.0 / r["days"], 100 * r["finish_share"],
+          r["others_per_day"], r["site_modules_per_day"]))
+    w(rates_line(inp, r))
     w("MW a day: %.3f MWdc" % r["mw_per_day"])
     w("days to build: the site %.1f, 100 MW %.1f, 1 GW %.1f; working systems for 1 GW in 90 days: %d" % (
         r["days"], r["days_100mw"], r["days_1gw"], r["systems_1gw_90d"]))
@@ -182,10 +198,9 @@ def figures(inp, r):
     w("people a shift feeding the cell (ours): %d -- %s" % (
         sum(max(1, math.ceil(s - 1e-9)) for _, s in shares),
         ", ".join("%s busy %.0f %%" % (n, 100 * s) for n, s in shares)))
-    w("left to people (library field.md): row-end bays %.1f %% of the modules (each row's first bay joins no "
-      "placed neck; published end spans 6.90-8.06 m are not enterable), set by the row-end crew and not counted in "
-      "the figure; dipped ground up to 0.4-1.0 %% more (run 312's fleet bound), still counted" % (
-          100 * r["row_end_share"]))
+    w("left out of the figure: row-end bays %.1f %% of the modules (none since task 525: the rover places each row's "
+      "last bay heading toward the bay it joins, and a placement it fails is finished by a person and counted); dipped "
+      "ground up to 0.4-1.0 %% more (run 312's fleet bound), still counted" % (100 * r["row_end_share"]))
     out.extend(site_crew.lines(inp, r))
     if r.get("tried"):
         w("move rules tried (working days): " + ", ".join(
@@ -269,6 +284,9 @@ def main(argv):
                          "window allows work outside it: move_in_stop 1; the reference allows none, task 375)")
     ap.add_argument("--sweep", action="store_true")
     ap.add_argument("--figure", action="store_true")
+    ap.add_argument("--drive-success", type=float,
+                    help="task 525: one share of placements the rover finishes onto the drive (both sides, both bays), "
+                         "for the read records' (a case, never the reference)")
     ap.add_argument("--site", help="another site file than site/reference_site.json (task 380)")
     ap.add_argument("--window", help="one of the site file's working windows (hours_a_day windows)")
     a = ap.parse_args(argv)
@@ -277,6 +295,10 @@ def main(argv):
     except site_inputs.InputError as e:
         print("site_run.py: %s" % e, file=sys.stderr)
         return 1
+    if a.drive_success is not None:
+        for place in ("drive_north", "drive_south"):
+            for x in inp["rates"][place].values():
+                x["success"] = a.drive_success
     if a.sweep:
         sweep(inp)
         return 0
@@ -293,6 +315,7 @@ def main(argv):
     if a.figure:
         print(json.dumps({"modules_per_day": round(r["modules_per_day"], 1), "fleet": r["fleet"],
                           "others_per_day": round(r["others_per_day"], 1), "in_stop": r["in_stop"],
+                          "finished_per_day": round(r["finished_modules"] / r["days"], 1),
                           "speed": r["speed"], "uptime": round(r["uptime"], 4),
                           "rover_uptime": r["rover_uptime"], "cell_reset_min": r["cell_reset_min"], "hours_a_day": r["hours_a_day"],
                           "rows_per_zone": r["rows_per_zone"], "version": inp["version"],

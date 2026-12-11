@@ -331,21 +331,47 @@ def _r(x):
     return round(x, 3)
 
 
-def bay_order(site, station, rows, lead=1):
-    """[(row, n in its row, bay k, corridor)] in the order the cell builds a zone's bays: each row from
-    its corridor's end outward; a row's first bay (set by the row-end crew) is built `lead` rows ahead,
-    so that the crew sets it while the rovers set the row before."""
-    per = []
+def drive_index(site):
+    """Bays south of the row's drive (layout drive_after_bays, task 525; the row's centre when the site file has none)."""
+    return site.drive_after if site.drive_after is not None else len(site.row_bays) // 2
+
+
+def place_of(site, k):
+    """Where bay k stands in a row built out from its drive (task 525; site_inputs.PLACES): onto the drive on its
+    north or south side, at a row end, or interior."""
+    d, n = drive_index(site), len(site.row_bays)
+    if k == d:
+        return "drive_north"
+    if k == d - 1:
+        return "drive_south"
+    if k in (0, n - 1):
+        return "row_end"
+    return "interior"
+
+
+def inner_of(site, k):
+    """The bay a bay's neck joins (the one beside it toward the drive), or None onto the drive (task 525)."""
+    d = drive_index(site)
+    if k in (d, d - 1):
+        return None
+    return k + 1 if k < d else k - 1
+
+
+def bay_order(site, station, rows):
+    """[(row, n in its row, bay k, corridor)] in the order the cell builds a zone's bays (task 525): each row
+    out from its drive both ways, the two bays onto the drive first, then a bay a side outward in turn, the side
+    toward the row's corridor first (rows are built as their makers say: 416, NX Horizon M-101, Trina, Arctech)."""
+    d, n = drive_index(site), len(site.row_bays)
+    out = []
     for row in rows:
         j = site.corridor_of(row[1], station[0], station[1])
-        order = range(len(site.row_bays)) if j == row[1] else range(len(site.row_bays) - 1, -1, -1)
-        per.append([(tuple(row), n, k, j) for n, k in enumerate(order)])
-    out = [b[0] for b in per[:lead]]
-    for i, bays in enumerate(per):
-        if i + lead < len(per):
-            out.append(per[i + lead][0])
-        out.extend(bays[1:] if lead else bays)
-    return out if lead else [b for bays in per for b in bays]
+        south, north = list(range(d - 1, -1, -1)), list(range(d, n))
+        first, second = (south, north) if j == row[1] else (north, south)
+        ks = []
+        for i in range(max(len(first), len(second))):
+            ks += [x[i] for x in (first, second) if i < len(x)]
+        out.extend((tuple(row), m, k, j) for m, k in enumerate(ks))
+    return out
 
 
 def run_steps(inp, p):
@@ -355,7 +381,7 @@ def run_steps(inp, p):
     return move_steps(ops, p["move_case"], None if abs(p["move_hours"] * 3600.0 - ref) < 1.0 else p["move_hours"])
 
 
-def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_stop=False, lead=1, sizes=None):
+def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_stop=False, sizes=None):
     """Build the whole site; return the figures. rows_per_zone None: the cell never moves.
     in_stop: the move steps that need no cell power go on through the daily stop; only where the window
     allows work outside it (move_in_stop 1). At the reference (move_in_stop 0, task 375) no work of the
@@ -394,9 +420,13 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
         return d * Hc + (t - d * H)
     picks, built = [], []
     steps = run_steps(inp, p)
-    row_end_s = p["row_end_set_s"]
+    finish_s = p["placement_finish_s"]
+    rates = inp["rates"]
     ur = p["rover_uptime"]
     rng = Rng(int(p["seed"]))
+    # Task 525: whether the rover finishes a placement is drawn from its own stream, so that a changed rate moves
+    # no other draw (the cell's stops and the rovers' keep theirs).
+    rng_place = Rng(int(p["seed"]) ^ 0x5D5)
     traffic = tr.Traffic(p["gap_m"])
     zs = zones(site, rows_per_zone, sizes)
     strip_of = []                                # (strip, zone in strip) of each zone
@@ -453,7 +483,7 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     t_end, n_bays, n_modules, n_moves, rails, longest = 0.0, 0, 0, 0, 0, 0.0
     rover_modules = 0
     cyc_sum, down_sum = 0.0, 0.0                 # the cell's cycles and expected fault downtime (its uptime)
-    first_bay_modules, crew_bays = 0, 0
+    finished = {"bays": 0, "modules": 0, "by_place": {pl: [0, 0] for pl in rates}}   # [failed, placed] a place
     emit({"type": "cell", "t": 0.0, "x": station[0], "y": _r(site.corridor_y(station[1])), "state": "standing"})
 
     def wait(who, t0, t1, cause):
@@ -487,8 +517,9 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
             S_prev, cyc_prev = None, 0.0
             E_prev = zone_t0 = m1
         released = {}
-        for row, n_in_row, k, j in bay_order(site, station, rows, lead):
-            release_prev = released.get(row, 0.0)
+        for row, n_in_row, k, j in bay_order(site, station, rows):
+            inner = inner_of(site, k)
+            release_prev = released.get((row, inner), 0.0) if inner is not None else 0.0
             m = site.row_bays[k]
             c_m = cell[m]
             ready = S_prev + cyc_prev if S_prev is not None else E_prev
@@ -562,27 +593,24 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
             aisle_in = site.way_of_segment(pts[-2], pts[-1])[0]
             place_m = place[m]
             rel_prev = release_prev
-            # Each row's first bay is set by the row-end crew (row_end_set_s): the rover stands in
-            # the aisle beside its place while they lift it off, then crosses under the end span.
-            crew = n_in_row == 0
-            hold = row_end_s + place_m["entry_s"] if crew else place_m["entry_s"]
-
-            # Held at the corridor's end of its aisle, the bay reaches over where rovers cross the
-            # corridor at that aisle, or at a cell's door beside it (site_check): crossings closer than
-            # a bay's width and the gap wait for the crew; the next aisle's (a row pitch away) do not.
+            # Task 525: every bay is placed by its rover, heading toward the bay its neck joins (or the drive).
+            # Field placement's rate at its place (site_inputs.placing_rates) says how often the rover finishes
+            # it; otherwise the rover holds the bay where its try ended until a person finishes it
+            # (placement_finish_s, ours) and then releases it.
+            place_k = place_of(site, k)
+            ok = rng_place.random() < rates[place_k][m]["success"]
+            finished["by_place"][place_k][1] += 1
+            hold = place_m["entry_s"]
 
             def extra_out(wp, aisle_in=aisle_in, y_bay=y_bay, rel_prev=rel_prev, hold=hold, rvid=rv["id"],
-                          hm=laden_half[m], crew=crew, jc=j, xa=pts[-1][0]):
+                          hm=laden_half[m]):
                 A = wp[-1][0]
                 P = max(A, rel_prev)
-                us = [tr.Usage(aisle_in, y_bay, y_bay, A, P + hold, hm, rvid)]
-                if crew:
-                    us.append(tr.Usage(("K", jc), xa, xa, A, P + hold, 0.0, rvid, sep=held_sep))
-                return [], us
+                return [], [tr.Usage(aisle_in, y_bay, y_bay, A, P + hold, hm, rvid)]
             s_out, wp, _ = plan_route(pts, E, laden_half[m], rv["id"], extra_out)
             A = wp[-1][0]
             P = max(A, release_prev)
-            T_set = P + (row_end_s if crew else place_m["placed_s"])
+            T_set = P + place_m["placed_s"] + (0.0 if ok else finish_s)
             wait("rover:%d" % rv["id"], E, s_out, "traffic")
             wait("rover:%d" % rv["id"], A, P, "row order")
             rwaits["traffic"] += s_out - E
@@ -590,39 +618,33 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
             busy["driving"] += A - s_out
             busy["placing"] += T_set - P
             emit({"type": "rover", "rover": rv["id"], "trip": "cell", "laden": False, "points": cell_pts})
-            tail = [[_r(P), _r(pts[-1][0]), _r(y_bay)], [_r(T_set), _r(pts[-1][0]), _r(y_bay)]] if crew else \
-                   [[_r(P), _r(pts[-1][0]), _r(y_bay)], [_r(P + place_m["entry_s"]), _r(x_row), _r(y_bay)],
+            tail = [[_r(P), _r(pts[-1][0]), _r(y_bay)], [_r(P + place_m["entry_s"]), _r(x_row), _r(y_bay)],
                     [_r(T_set), _r(x_row), _r(y_bay)]]
             emit({"type": "rover", "rover": rv["id"], "trip": "out", "laden": True, "modules": m,
                   "points": [[_r(t), _r(x), _r(y)] for t, x, y in wp] + tail})
             emit({"type": "bay", "row": list(row), "k": k, "modules": m, "x": _r(x_row), "y": _r(y_bay),
                   "built": _r(E), "set": _r(T_set), "rover": rv["id"], "station": list(station),
-                  "by": "crew" if crew else "rover"})
-            if crew:
-                first_bay_modules += m
-                crew_bays += 1
+                  "place": place_k, "by": "rover" if ok else "rover, finished by a person"})
+            if not ok:
+                finished["bays"] += 1
+                finished["modules"] += m
+                finished["by_place"][place_k][0] += 1
 
             # Unladen: out from under the bay to the other aisle, back to the cell's entry.
             back = site.from_bay(station, row, j, k)
             aisle_out = site.way_of_segment(back[0], back[1])[0]
             ex = place_m["entry_s"]
-            pre = place_m["entry_s"] if crew else 0.0     # under the end span from the aisle it stood in
 
-            def build_back(t, back=back, aisle_out=aisle_out, ex=ex, rvid=rv["id"], x_row=x_row, y_bay=y_bay,
-                           pre=pre, x_in=pts[-1][0], aisle_in=aisle_in):
-                wp = tr.timed(back, t + pre + ex, v, a, v_corner)
+            def build_back(t, back=back, aisle_out=aisle_out, ex=ex, rvid=rv["id"], x_row=x_row, y_bay=y_bay):
+                wp = tr.timed(back, t + ex, v, a, v_corner)
                 us = tr.usages(site, wp, rover_half, rvid)
-                us.append(tr.Usage(aisle_out, y_bay, y_bay, t + pre, t + pre + ex, rover_half, rvid))
-                head = [(t + pre, x_row, y_bay)]
-                if pre:
-                    us.append(tr.Usage(aisle_in, y_bay, y_bay, t, t + pre, rover_half, rvid))
-                    head = [(t, x_in, y_bay)] + head
-                return head + wp, us
+                us.append(tr.Usage(aisle_out, y_bay, y_bay, t, t + ex, rover_half, rvid))
+                return [(t, x_row, y_bay)] + wp, us
             s_back, wp, _ = traffic.plan(build_back, T_set)
             wait("rover:%d" % rv["id"], T_set, s_back, "traffic")
             rwaits["traffic"] += s_back - T_set
-            busy["driving"] += wp[-1][0] - s_back - ex - pre
-            busy["placing"] += ex + pre
+            busy["driving"] += wp[-1][0] - s_back - ex
+            busy["placing"] += ex
             emit({"type": "rover", "rover": rv["id"], "trip": "back", "laden": False,
                   "points": [[_r(t), _r(x), _r(y)] for t, x, y in wp]})
             arrive = wp[-1][0]
@@ -639,12 +661,11 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
             if down > 0.0 and rng.random() < pf:
                 fault_until = S + c_m["cycle_s"] + down
             S_prev, cyc_prev, E_prev = S, c_m["cycle_s"], E
-            released[row] = T_set
+            released[(row, k)] = T_set
             t_end = max(t_end, T_set)
             n_bays += 1
             n_modules += m
-            if not crew:
-                rover_modules += m
+            rover_modules += m
             rails += m + 1
             if stop_after_bays and n_bays >= stop_after_bays:
                 break
@@ -674,10 +695,12 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
         "hours_a_day": p["hours_a_day"], "hours_weather": p["hours_weather"], "mud_days": p.get("mud_days", 0.0),
         "break_cover": p.get("break_cover", 1), "break_reset_extra_min": p["break_reset_extra_min"],
         "break_lost_share": p["break_lost_share"], "ramp_days_lost": ramp, "modules": n_modules, "site_modules": site.modules(), "bays": n_bays,
-        "rover_modules": rover_modules, "others_modules": n_modules - rover_modules, "crew_bays": crew_bays,
+        "rover_modules": rover_modules, "others_modules": n_modules - rover_modules,
+        "finished_bays": finished["bays"], "finished_modules": finished["modules"],
+        "finished_by_place": finished["by_place"], "finish_s": finish_s,
         "working_s": T, "days": days, "modules_per_day": mpd, "mw_per_day": mpd * rating / 1e6,
         "others_per_day": others_pd, "site_modules_per_day": n_modules / days,
-        "crew_share": crew_bays * row_end_s / T, "in_stop": bool(in_stop),
+        "finish_share": finished["bays"] * finish_s / T, "in_stop": bool(in_stop),
         "move_h": sum(x for x, _ in steps) / 3600.0,
         "site_mw": site_mw, "days_100mw": days * 100.0 / site_mw, "days_1gw": days * 1000.0 / site_mw,
         "systems_1gw_90d": math.ceil(days * 1000.0 / site_mw / 90.0),
@@ -689,7 +712,9 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
         "moves": n_moves, "longest_drive_m": longest,
         "pallets_per_day": mpd / per_pallet, "tubes_per_day": n_bays / days, "rails_per_day": rails / days,
         "shuttle_share": shuttle_busy / T, "loader_share": p["shuttle_load_s"] * kits / T, "yard_share": yard,
-        "kits": kits, "row_end_share": first_bay_modules / max(n_modules, 1),
+        # Task 525: no bay is left out of the figure (row_end_share, the share left to people, kept for the
+        # landing page's reader, C18): every bay is placed by a rover, finished by a person where it fails.
+        "kits": kits, "row_end_share": (n_modules - rover_modules) / max(n_modules, 1),
         "traffic_delays": traffic.delays, "zone_log": zone_log, "zone_sizes": sizes,
     }
     if stock_cap > 0:                        # the stock: bays on stands at most, and bays begun in the cell's own hours

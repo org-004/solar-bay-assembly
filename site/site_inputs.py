@@ -10,6 +10,14 @@ The model holds no copy of another program's figures. At the tree it is given it
   placing       field_placement/records/mix_sweep.txt: for each bay type the sweep's median
                 seconds a bay placed with the entry (stopped in the aisle to release), the
                 median driven entry, and the share placed within every limit.
+  where a bay   field_placement/records/row_drive/ (task 525): for each place in a row built out from its
+  is placed     drive (PLACES: interior, onto the drive north and south of it, row end) and each bay type,
+                the share of placements the rover finishes, from the `counted N of M` line of the default
+                heading's record, picked by rule (row_drive_record): <place><modules>t.txt (neck first,
+                heading toward, the default since task 464), else <place><modules>lt.txt (418's toward
+                record of the 8, its grips mirrored to lead), else the same of the place's mirror (the
+                drive's south side as its north, 418's draw for draw; the row end as an interior bay, 418's
+                end9t as int9t draw for draw). The rest of each 100 a person finishes.
   the rover     interfaces/rover_envelope.json, by field name: speed_travel, accel_travel,
                 turning_radius, length, width; and each bay's length from its 'bays'.
   the site      site/reference_site.json (this program's own data), or another site file given
@@ -29,6 +37,12 @@ import subprocess
 DIRECTION = "rover-cell"
 CELL_TYPES = {9: None, 8: "m8"}  # bay modules -> the version's key ("" = the version itself)
 SWEEP = os.path.join("field_placement", "records", "mix_sweep.txt")
+ROW_DRIVE = os.path.join("field_placement", "records", "row_drive")
+# Task 525: the places in a row built out from its drive, each with its records' prefix and the place whose
+# record stands in when it has none of its own (418: the south side of the drive places draw for draw as the
+# north; the row's last bay as an interior one).
+PLACES = {"interior": ("int", None), "drive_north": ("drn", None), "drive_south": ("drs", "drive_north"),
+          "row_end": ("end", "interior")}
 ENVELOPE = os.path.join("interfaces", "rover_envelope.json")
 VERSIONS = os.path.join("rover_cell", "versions.json")
 SITE = os.path.join("site", "reference_site.json")
@@ -107,6 +121,45 @@ def placing(tree):
     for modules in CELL_TYPES:
         if modules not in out:
             raise InputError("%s: no sweep of the bay of %d" % (SWEEP, modules))
+    return out
+
+
+def row_drive_record(tree, place, modules):
+    """The record (relative to the tree) of a bay of `modules` at `place` with the default heading (PLACES):
+    <prefix><modules>t.txt, else <prefix><modules>lt.txt, else the same of the place's stand-in. Each is
+    checked to be a neck-first sweep (`--joint neck`) not heading away, on the reference tyres."""
+    asked = place
+    while place is not None:
+        prefix, stand_in = PLACES[place]
+        for name in ("%s%dt.txt" % (prefix, modules), "%s%dlt.txt" % (prefix, modules)):
+            rel = os.path.join(ROW_DRIVE, name)
+            if os.path.isfile(os.path.join(tree, rel)):
+                return rel
+        place = stand_in
+    raise InputError("%s: no record of the bay of %d heading toward at %s or its stand-in" % (ROW_DRIVE, modules, asked))
+
+
+def placing_rates(tree, rows=(9, 8)):
+    """{place: {modules: {success, counted, of, record}}} (task 525): the share of placements at each place
+    in a row that the rover finishes, from the `counted N of M` line of row_drive_record's file."""
+    out = {}
+    for place in PLACES:
+        out[place] = {}
+        for modules in sorted(set(rows), reverse=True):
+            rel = row_drive_record(tree, place, modules)
+            try:
+                with open(os.path.join(tree, rel), encoding="utf-8") as f:
+                    text = f.read()
+            except OSError as e:
+                raise InputError("%s: %s" % (rel, e))
+            head = text.split("\n", 1)[0]
+            if "--joint neck" not in head or "--heading away" in head or "--tyre-k" in head or "--tta-k" in head:
+                raise InputError("%s: not the default heading's sweep (neck first, toward, 300 kN/m): %s" % (rel, head))
+            m = re.search(r"^counted (\d+) of (\d+)", text, re.M)
+            if not m or int(m.group(2)) <= 0:
+                raise InputError("%s: no 'counted N of M' line" % rel)
+            n, of = int(m.group(1)), int(m.group(2))
+            out[place][modules] = {"success": n / float(of), "counted": n, "of": of, "record": rel}
     return out
 
 
@@ -222,8 +275,10 @@ def read(tree, site_file=None, window=None):
         window = data["operations"]["hours_a_day"].get("default_window")
     if window is not None:
         data = use_window(data, window)
-    out = {"tree": os.path.abspath(tree), "version": vid, "cell": c, "placing": placing(tree),
+    rates = placing_rates(tree, value(data["layout"], "row_bays"))
+    records = sorted({x["record"] for per in rates.values() for x in per.values()})
+    out = {"tree": os.path.abspath(tree), "version": vid, "cell": c, "placing": placing(tree), "rates": rates,
            "rover": rover(tree), "site": data, "hardware": cell_hardware(tree),
-           "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP, ENVELOPE, rel, PARTS]}
+           "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP] + records + [ENVELOPE, rel, PARTS]}
     out["commit"] = commit_of(tree, out["files"])
     return out

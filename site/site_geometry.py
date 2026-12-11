@@ -57,6 +57,8 @@ class Site:
         self.module_width = value(data["module"], "width_m")
         self.laydown = tuple(value(lay, "laydown"))
         self.row_bays = [int(m) for m in value(lay, "row_bays")]
+        # Task 525: bays south of the row's drive (the row is built out from it both ways); None: the row's centre.
+        self.drive_after = int(value(lay, "drive_after_bays")) if "drive_after_bays" in lay else None
         self.bay_length = bay_length
         # Bay centres along a row from its south end; the row's length.
         self.bay_offsets = []
