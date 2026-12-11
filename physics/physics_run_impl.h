@@ -31,6 +31,7 @@
 #include "layout/layout_model.h"
 #include "layout/layout_player.h"
 #include "layout/layout_scene.h"
+#include "physics/grip_limit.h"
 #include "physics/physics_frames.h"
 #include "physics/physics_record.h"
 #include "physics/physics_run.h"
@@ -112,6 +113,8 @@ struct PhysicsRun::Impl {
   const LayoutScene* scene = nullptr;
   std::unique_ptr<PlanPlayer> player;
   DataPtr measure;
+  // GripFrictionNeeded for the run's cups (physics/grip_limit.h, task 473).
+  std::unique_ptr<GripLimit> grip_limit;
   // InstantDistances' answers, its lists kept from sample to sample (task 473).
   std::unique_ptr<InstantMeasurer> distances;
   int arm = -1;            // Index of the module arm.

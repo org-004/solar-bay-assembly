@@ -28,6 +28,20 @@ namespace cell::layout {
 double GripFrictionNeeded(const std::vector<std::array<double, 2>>& cups, const std::vector<double>& capacity,
                           double fx, double fy, double mz);
 
+// GripFrictionNeeded for one set of cups asked many times (a run judges its
+// grip every 2 ms; task 473): the cups' distances to the search's grid points
+// are made once, and each Needed gives GripFrictionNeeded's value, bit for bit.
+class GripLimit {
+ public:
+  explicit GripLimit(std::vector<std::array<double, 2>> cups);
+  double Needed(const std::vector<double>& capacity, double fx, double fy, double mz) const;
+
+ private:
+  std::vector<std::array<double, 2>> cups_;
+  double reach_ = 0.0, step0_ = 0.0;
+  std::vector<double> grid_;  // |cup - grid point|, (i, j) of the grid then cup.
+};
+
 // Task 419's figure for the same cups and load (kept for the comparison of
 // docs/rover-cell-wet-grip/): (|F| + |mz| sum r / sum r^2) / sum capacity.
 double GripFrictionSum(const std::vector<std::array<double, 2>>& cups, const std::vector<double>& capacity,
