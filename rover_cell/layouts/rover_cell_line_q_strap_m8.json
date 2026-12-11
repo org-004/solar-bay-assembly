@@ -2174,7 +2174,9 @@
       "yaw_inertia_kgm2": 0.2921,
       "rivet_span_m": 0.79,
       "source": "Run 287 (docs/rover-cell-rail-790/README.md, R1): hat 100/80/10 in 2.5 mm S350GD with saddle plate, 850 mm across the tube, 4.67 kg rail + 0.45 kg strap, pins and bolt; with run 292's slots (adopted after run 398, task 409): 7.1 x 13.5 mm at X = +/-0.395 over a caged 24x20x2.5 S700MC plate clinched in by the rail maker, +0.071 kg a rail (0.71 kg a bay of 9), rivet ABP-4U8-M9, the module's joint +/-3.65 mm along the tube; yaw inertia m L^2/12 of the rail plus the plates at the rivet holes. Task 510: the M12 strap (band 80 x 3.0, d14 pins, 3.0 doublers) adds 0.797 kg a rail (docs/rover-cell-strap-hold/hold.py).",
-      "basis": "derived (run 287's design arithmetic, rail.py; run 292's plate)"
+      "basis": "derived (run 287's design arithmetic, rail.py; run 292's plate)",
+      "strap_width_m": 0.08,
+      "strap_thickness_m": 0.003
     },
     "takes_early": true,
     "rails_held": true,

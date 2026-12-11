@@ -89,6 +89,8 @@ def make(name, base):
     r = L["line"]["rail"]
     r["mass_kg"] = round(r["mass_kg"] + kg, 3)
     r["strap_mass_kg"] = round(r["strap_mass_kg"] + kg, 3)
+    r["strap_width_m"] = hold.BAND_W / 1e3      # the band drawn, 80 x 3.0 (layouts naming none draw the M8's)
+    r["strap_thickness_m"] = hold.BAND_T / 1e3
     r["source"] += (" Task 510: the M12 strap (band 80 x 3.0, d14 pins, 3.0 doublers) adds %.3f kg a rail "
                     "(docs/rover-cell-strap-hold/hold.py)." % kg)
     return L
