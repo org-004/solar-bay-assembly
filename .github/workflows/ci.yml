@@ -79,6 +79,20 @@ jobs:
           RERUN: ${{ inputs.rerun_tests && '--nocache_test_results' || '' }}
         run: bazel test --config=opt $RERUN //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
 
+      # Ubuntu 24.04 restricts unprivileged user namespaces. Grant them only
+      # to this Bazel installation's sandbox helper on the ephemeral runner.
+      - name: Allow Bazel's Linux sandbox to create user namespaces
+        run: |
+          helper="$(bazel info install_base)/linux-sandbox"
+          test -x "$helper"
+          sudo apparmor_parser -r <<EOF
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile bazel-linux-sandbox "$helper" flags=(unconfined) {
+            userns,
+          }
+          EOF
+
       # Keep the ordinary tests above, including all legacy exceptions.
       # Reuse their compiled objects but require fresh observer reports.
       - name: Enforce fast test budgets
