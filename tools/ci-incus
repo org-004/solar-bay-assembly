@@ -5,8 +5,11 @@ set -euo pipefail
 
 if [[ $1 == setup ]]; then
     sudo apt-get update -qq
-    sudo apt-get install -y --no-install-recommends incus incus-client
+    sudo apt-get install -y --no-install-recommends incus incus-client dnsmasq-base uidmap squashfs-tools
     sudo incus admin init --auto --storage-backend dir
+    # Docker on hosted runners can set the forwarding policy to DROP.
+    sudo iptables -I FORWARD -i incusbr0 -j ACCEPT
+    sudo iptables -I FORWARD -o incusbr0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
     sudo incus launch images:debian/13 build -c security.nesting=true
     sudo incus exec build -- bash -ec '
         for i in {1..60}; do getent hosts deb.debian.org && break; sleep 1; done

@@ -54,6 +54,7 @@ jobs:
           restore-keys: sba-incus-debian13-arm64-
 
       - name: Provision Debian 13 build container
+        id: container
         run: tools/ci-incus setup
 
       # Optimized: the tests that run whole cycles take many times longer
@@ -81,11 +82,11 @@ jobs:
       # Kept even when a test fails: Bazel does not cache a failed result,
       # and what did pass need not run again on the fix.
       - name: Return cache ownership to the runner
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.container.outcome == 'success' }}
         run: sudo chown -R "$(id -u):$(id -g)" ~/.cache/sba-incus
 
       - uses: actions/cache/save@v6
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.container.outcome == 'success' }}
         with:
           path: ~/.cache/sba-incus
           key: sba-incus-debian13-arm64-${{ github.run_id }}-${{ github.run_attempt }}
@@ -130,6 +131,7 @@ jobs:
           restore-keys: sba-incus-debian13-arm64-
 
       - name: Provision Debian 13 build container
+        id: container
         run: tools/ci-incus setup
 
       # A pull request against its base, a push against the commit it
