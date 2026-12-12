@@ -15,12 +15,14 @@ if [[ $1 == setup ]]; then
         for i in {1..60}; do getent hosts deb.debian.org && break; sleep 1; done
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
-        apt-get install -y --no-install-recommends build-essential git python3 curl ca-certificates \
+        apt-get install -y --no-install-recommends build-essential g++-13 git python3 curl ca-certificates \
             unzip zip pkg-config file procps clang-tidy-18
         curl -fsSL --retry 3 https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-arm64 -o /usr/local/bin/bazel
         echo "202bd85dfd6b427187ffa0cf4892dbae7796ddd37a66f69c75519260492c4aaf  /usr/local/bin/bazel" | sha256sum -c
         chmod +x /usr/local/bin/bazel
-        echo "build --disk_cache=/cache/disk --repository_cache=/cache/repos" >/root/.bazelrc
+        # Keep the previous ARM CI compiler for the numerical simulations.
+        echo "common --repo_env=CC=/usr/bin/gcc-13" >/root/.bazelrc
+        echo "build --disk_cache=/cache/disk --repository_cache=/cache/repos" >>/root/.bazelrc
         mkdir /src
     '
     # Include history for the exception ratchet and tidy. Checkout credentials

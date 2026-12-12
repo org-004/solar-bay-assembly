@@ -74,7 +74,7 @@ jobs:
         run: tools/ci-incus python3 -B tools/fast_budgets.py --base "$BASE" 2>&1 | tee -a "$RUNNER_TEMP/bazel-test.log"
 
       - name: Recheck legacy memory exceptions
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: tools/ci-incus python3 -B tools/fast_budgets.py --probe-memory
 
       # Kept even when a test fails: Bazel does not cache a failed result,
