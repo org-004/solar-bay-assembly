@@ -1,4 +1,4 @@
-Simulation: the site model at `cdf4004` (cell v67, one working system: 10 rovers, the reference's layout and uptime) run at each sampled farm's hours worked after its weather and its mud share. Not a build record; the farms' weather and ground are ERA5 and ERA5-Land with soil maps, checked on the ground only where the last column says.
+Simulation: the site model at `b44f71c` (cell v67, one working system: 10 rovers, the reference's layout and uptime) run at each sampled farm's hours worked after its weather and its mud share. Not a build record; the farms' weather and ground are ERA5 and ERA5-Land with soil maps, checked on the ground only where the last column says.
 
 | Region | Draws counted (of drawn) | MW they stand for | Mud, % of hours worked: P25 / median / P75 | Modules a day: P25 / median / P75 | Share of its MW below Bomen run alike (958 a day) | How it was checked on the ground |
 |---|---|---|---|---|---|---|

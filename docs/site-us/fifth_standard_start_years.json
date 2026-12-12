@@ -6,10 +6,10 @@
   2024
  ],
  "command": "python3 site/site_start_years.py --site site/sites/fifth_standard.json",
- "commit": "cdf4004",
+ "commit": "b44f71c",
  "day_file": "site/sites/fifth_standard.day_hours.csv",
  "days": 218.1,
- "fingerprint": "dd2add80b3263d19",
+ "fingerprint": "745e1ace35e107ec",
  "hours_a_day": 8.21,
  "label": "Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night.",
  "modules": 324870,

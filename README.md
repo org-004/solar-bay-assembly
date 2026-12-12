@@ -16,7 +16,7 @@ working system builds on a whole site.
 |---|---|---|---|
 | The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **14.25 s** | v67, `rover_cell_line_q_strap` |
 | Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.801 s** | baseline at `7ca7c2d` |
-| The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **915** | site model at `cdf4004` |
+| The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **915** | site model at `b44f71c` |
 | On the road | Trucks that carry one working system, no crane | **7** | v67 at `ac030ea` |
 
 How the design improves by itself, each chosen version with the inference dollars it took, dead ends and changes of the measure included: [the figure and its table](site/improvement/README.md), planned and simulated figures written by `python3 site/improvement/improvement.py` from the tree and org's ledger export.
@@ -70,19 +70,19 @@ The baseline placement (`placement_sweep --baseline`) at [`7ca7c2d`](https://git
 
 One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles between 07:00 and 18:00 every day: 5.62 hours worked a day on average, the weather's stops, the hours the ground is too wet to drive (by the soil moisture on record) and the public holidays taken out.
 
-![Simulation: the site model's run at cdf4004 played back from above, 194,480 modules set in 191.3 days by one working system, 915 modules a day](docs/site/site.gif)
+![Simulation: the site model's run at b44f71c played back from above, 194,480 modules set in 191.3 days by one working system, 915 modules a day](docs/site/site.gif)
 
 | Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days | The cell alone, modules a day |
 |---|---|---|---|---|---|
 | **915** | 0.57 | 191.3 | 1587 | 18 | 1,279 |
 
-The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.74, 5.62 h a day, 5 moves of the cell. A simulation: the site model's record at [`cdf4004`](https://github.com/org-004/solar-bay-assembly/commit/cdf4004) played back, every rover where the model put it and every counter the record's own (x751,896 in this GIF). The figure counts only the modules the rovers set: each row's first bay (9.9 % of the modules), which a rover cannot set, is set by a row-end crew, 101 modules a day beside it.
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.74, 5.62 h a day, 5 moves of the cell. A simulation: the site model's record at [`b44f71c`](https://github.com/org-004/solar-bay-assembly/commit/b44f71c) played back, every rover where the model put it and every counter the record's own (x751,896 in this GIF). The figure counts only the modules the rovers set: each row's first bay (9.9 % of the modules), which a rover cannot set, is set by a row-end crew, 101 modules a day beside it.
 
 ![Simulation: the same run closer, a few rows next to the cell over 2 hours of day 76 from 10:00](docs/site/site_close.gif)
 
 The same record closer and to scale, 134 m across: a few rows next to the cell over 2 hours of day 76 from 10:00, x92. Both remade from a fresh record by `tools/video/site_film.sh`.
 
-The case of the site model's table where the cell is the limit, fleet 15 (the site model's run at cdf4004): **932** modules a day, the site in 187.6 days.
+The case of the site model's table where the cell is the limit, fleet 15 (the site model's run at b44f71c): **932** modules a day, the site in 187.6 days.
 
 The people the working system needs on the site: 8 trades, each number ours with its basis in [`site/reference_site.json`](site/reference_site.json) (`crew`), listed in [the site model's README](site/README.md#the-crew-task-347).
 

@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "commit": "cdf4004",
+      "commit": "b44f71c",
       "days": 89.6,
       "fleet": 10,
       "hours": 6.79,
@@ -30,7 +30,7 @@
       }
     },
     {
-      "commit": "cdf4004",
+      "commit": "b44f71c",
       "days": 38.6,
       "fleet": 10,
       "hours": 16.77,
@@ -59,7 +59,7 @@
       }
     },
     {
-      "commit": "cdf4004",
+      "commit": "b44f71c",
       "days": 43.2,
       "fleet": 10,
       "hours": 14.8,
@@ -89,7 +89,7 @@
     }
   ],
   "command": "python3 site/site_windows.py",
-  "commit": "cdf4004",
-  "fingerprint": "317701957e8ba401",
+  "commit": "b44f71c",
+  "fingerprint": "794703a9381c67d8",
   "site_file": "site/sites/benban_16_2.json"
 }
