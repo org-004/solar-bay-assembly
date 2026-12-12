@@ -25,6 +25,17 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # Every C++, Bazel and Python file as its formatter writes it (tools/format.py,
+  # which downloads the pinned formatters): seconds, on a runner of its own, so
+  # that it answers before the tests do.
+  format:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Format
+        run: python3 -B tools/format.py --check
+
   # On 64-bit ARM, the platform the code is developed and proved on.
   # A push or pull request is held to 90 minutes. The weekly run (schedule or
   # by hand) also runs the weekly targets: on 7eb3628 (run 47691689189) the

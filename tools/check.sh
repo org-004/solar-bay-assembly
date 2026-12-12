@@ -27,7 +27,8 @@
 # branch. A branch changes sources and adds its own new files (a version's card, GIF or records).
 #
 # The steps that need no Bazel build run first, so that a failure shows in
-# seconds (task 435): 1. the links of the READMEs (tools/links.py); 2. derived
+# seconds (task 435): 1. the links of the READMEs (tools/links.py) and the
+# format of every C++, Bazel and Python file (tools/format.py --check); 2. derived
 # files (tools/publish/publish.py check, task 450): fails when the branch
 # changes a derived file or block, naming each and the one command that puts
 # origin/main's back (python3 tools/publish/publish.py restore); and proves, in
@@ -117,6 +118,8 @@ verifier_changed() {
 
 # The steps that need no Bazel build.
 step links python3 -B tools/links.py
+# Every C++, Bazel and Python file as its formatter writes it; python3 tools/format.py rewrites those named.
+step format python3 -B tools/format.py --check
 # Task 450: derived files are the publish job's; a branch that changes one fails here with the command that
 # restores it, and each generator whose inputs changed is proved to run in a temporary worktree.
 # shellcheck disable=SC2086

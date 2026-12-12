@@ -31,7 +31,8 @@ stale fault record or score card is named by the tests and KPI notes, not failed
   when red, names the failed tests and the commits since the last green run. A new test that
   takes over a minute in a slot is `size = "large"`.
 - Before landing: `tools/check.sh` (`-- --config=agent` beside others). It runs the fast tier,
-  clang-tidy over what you changed, the README links and the generated pages, and ends with
+  clang-tidy over what you changed, the README links, the format (`python3 tools/format.py`
+  rewrites what it names) and the generated pages, and ends with
   `check.sh: ok`. The steps that need no Bazel build run first: a stale record or page prints
   `check.sh: failed: <steps> (before Bazel; ...)` within about two minutes, while the tests
   still run. After a fix, `tools/check.sh --failed` (with the same `-- options`) reruns only
