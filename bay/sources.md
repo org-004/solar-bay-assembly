@@ -494,7 +494,7 @@ needed: the gate accepts modules whose pins would not go in. The move: a tapered
 rises from below through the rail's slot into the frame's slot, and slides the module
 until a pin can go in. `bazel run --config=opt //:print_bay -- --summary` prints every
 figure of this section, and `-- --capture` prints the capture table. The figures are in
-`bay/bay_hardware.h`, and `bay/bay_hardware_test.cc` checks them over every placement
+`bay/bay_hardware.h`. The test in `bay/locating_test.cc` checks them over every placement
 the gate accepts. It also shows that the check fails with a tip of 4 or a frame slot of
 7.5 across the tube.
 

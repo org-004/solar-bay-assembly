@@ -1,6 +1,5 @@
 # Files over the limit of //tools:file_size_test, each capped at its length: <lines> <path>.
 1097 arm/ik_test.cc
-936 bay/bay_hardware.h
 1050 field_placement/placement_control.cc
 1087 field_placement/placement_run.cc
 1143 field_placement/placement_sweep.cc

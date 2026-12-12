@@ -67,6 +67,7 @@
 #include "bay/bay_hardware.h"
 #include "bay/bay_model.h"
 #include "bay/locate_scene.h"
+#include "bay/locating.h"
 #include "core/mj_handles.h"
 
 namespace {
