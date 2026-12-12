@@ -140,6 +140,8 @@ cc_test(
     name = "physics_tack_test",
     size = "small",
     srcs = ["physics_tack_test.cc"],
+    # Run each independent simulation case under its own small-test CPU budget.
+    shard_count = 3,
     deps = [
         ":physics_tack",
         "@googletest//:gtest_main",

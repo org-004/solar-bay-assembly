@@ -109,7 +109,7 @@ def main():
         print(run.stdout)
         sys.exit(run.returncode)
     verify_reports(targets, run.stdout, "MEMORY" if args.probe_memory else "PASS")
-    print(f"Verified {len(targets)} observer reports")
+    print(f"Verified observer reports for {len(targets)} targets")
 
 
 if __name__ == "__main__":
