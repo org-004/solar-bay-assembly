@@ -6,10 +6,10 @@
   2024
  ],
  "command": "python3 site/site_start_years.py",
- "commit": "b44f71c",
+ "commit": "daffa8b",
  "day_file": "site/weather/day_hours.csv",
  "days": 191.3,
- "fingerprint": "2bdf9993a621d085",
+ "fingerprint": "77e96297e45eaec8",
  "hours_a_day": 5.62,
  "label": "",
  "modules": 194480,

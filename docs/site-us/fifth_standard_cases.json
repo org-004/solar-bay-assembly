@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "commit": "b44f71c",
+      "commit": "daffa8b",
       "days": {
         "high": 228.5,
         "low": 208.9,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "commit": "b44f71c",
+      "commit": "daffa8b",
       "days": {
         "high": 243.2,
         "low": 220.0,
@@ -110,7 +110,7 @@
     }
   ],
   "command": "python3 site/site_case.py",
-  "commit": "b44f71c",
-  "fingerprint": "bb41706b220f91b9",
+  "commit": "daffa8b",
+  "fingerprint": "1481f144cf98862e",
   "site_file": "site/sites/fifth_standard.json"
 }
