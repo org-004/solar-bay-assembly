@@ -3,6 +3,12 @@
 For every agent that builds or edits here. The task says what to deliver; this file says how
 to work. Tell a subagent you brief to read it first.
 
+The org's active development here is paused. The repository is maintained by hand: a testbed
+for code-quality gates, held to a high standard, and the source of the landing page's films.
+`main` still moves by itself, because the Publish workflow commits after every push. Faults and
+Scores run only by hand (`gh workflow run Scores`, then `gh workflow run Faults`): until then a
+stale fault record or score card is named by the tests and KPI notes, not failed.
+
 ## Build and test
 
 - `bazel test //...` builds and tests everything; builds are optimized by default.
