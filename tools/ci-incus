@@ -1,0 +1,52 @@
+#!/bin/bash
+# GitHub's disposable ARM runner. Match org/incus/up.sh's engineer image and
+# org/transport.py's delegated session, without installing agent software.
+set -euo pipefail
+
+if [[ $1 == setup ]]; then
+    sudo apt-get update -qq
+    sudo apt-get install -y --no-install-recommends incus incus-client dnsmasq-base uidmap squashfs-tools
+    sudo incus admin init --auto --storage-backend dir
+    # Docker on hosted runners can set the forwarding policy to DROP.
+    sudo iptables -I FORWARD -i incusbr0 -j ACCEPT
+    sudo iptables -I FORWARD -o incusbr0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+    sudo incus launch images:debian/13 build -c security.nesting=true
+    sudo incus exec build -- bash -ec '
+        for i in {1..60}; do getent hosts deb.debian.org && break; sleep 1; done
+        export DEBIAN_FRONTEND=noninteractive
+        apt-get update -qq
+        apt-get install -y --no-install-recommends build-essential git python3 curl ca-certificates \
+            unzip zip pkg-config file procps clang-tidy-18
+        curl -fsSL --retry 3 https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-arm64 -o /usr/local/bin/bazel
+        echo "202bd85dfd6b427187ffa0cf4892dbae7796ddd37a66f69c75519260492c4aaf  /usr/local/bin/bazel" | sha256sum -c
+        chmod +x /usr/local/bin/bazel
+        echo "build --disk_cache=/cache/disk --repository_cache=/cache/repos" >/root/.bazelrc
+        mkdir /src
+    '
+    # Include history for the exception ratchet and tidy. Checkout credentials
+    # are disabled. Keep the workspace private to the guest.
+    tar -cf - . | sudo incus exec build -T -- tar --no-same-owner -C /src -xf -
+    # Hosted runner filesystems may lack idmapped mounts. Give the restored
+    # cache to the guest's mapped root and let sandbox UIDs traverse it.
+    cache="$HOME/.cache/sba-incus"
+    mkdir -p "$cache"
+    chmod 755 "$cache"
+    uid=$(sudo incus exec build -- cat /proc/self/uid_map | awk '$1 == 0 {print $2}')
+    gid=$(sudo incus exec build -- cat /proc/self/gid_map | awk '$1 == 0 {print $2}')
+    sudo chown -R "${uid:?}:${gid:?}" "$cache"
+    sudo incus config device add build cache disk source="$cache" path=/cache
+    exit
+fi
+
+# Run each command inside an empty delegated scope with a runner child.
+# Bazel can create sibling cgroups for each sandbox there.
+exec sudo incus exec build -T --cwd /src --env GITHUB_ACTIONS=true \
+    --env "GITHUB_EVENT_NAME=$GITHUB_EVENT_NAME" -- systemd-run --quiet --scope \
+    -p "Delegate=cpu memory" bash -ec '
+        scope=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
+        [[ "$scope" == /sys/fs/cgroup/*.scope ]]
+        mkdir "$scope/runner"
+        echo 0 > "$scope/runner/cgroup.procs"
+        echo "+cpu +memory" > "$scope/cgroup.subtree_control"
+        exec "$@"
+    ' bash "$@"

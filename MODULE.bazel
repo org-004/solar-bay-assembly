@@ -120,3 +120,11 @@ kuka_description(
 weekly_repo = use_repo_rule("//bazel:weekly.bzl", "weekly_repo")
 
 weekly_repo(name = "sba_weekly")
+
+# Read-only Linux sandbox observer, v0.2.0.
+bazel_dep(name = "test_budgets")
+git_override(
+    module_name = "test_budgets",
+    commit = "fbae412adff053da5dd2547f05adcc38f36cc7dc",
+    remote = "https://github.com/org-004/bazel-test-budgets.git",
+)

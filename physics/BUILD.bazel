@@ -138,7 +138,10 @@ cc_binary(
 
 cc_test(
     name = "physics_tack_test",
+    size = "small",
     srcs = ["physics_tack_test.cc"],
+    # Run each independent simulation case under its own small-test CPU budget.
+    shard_count = 3,
     deps = [
         ":physics_tack",
         "@googletest//:gtest_main",
@@ -181,6 +184,7 @@ cc_library(
 
 cc_test(
     name = "pallet_stack_test",
+    size = "medium",
     srcs = ["pallet_stack_test.cc"],
     deps = [
         ":pallet_stack",
@@ -210,6 +214,7 @@ cc_library(
 #   bazel test //physics:rail_hold_test
 cc_test(
     name = "rail_hold_test",
+    size = "small",
     srcs = ["rail_hold_test.cc"],
     deps = [
         ":rail_hold",
@@ -277,6 +282,7 @@ mujoco_lto_binary(
 # The tacked stage in the count: a bay of one module planned by hand.
 cc_test(
     name = "fault_tack_test",
+    size = "medium",
     srcs = ["fault_tack_test.cc"],
     data = ["//rover_cell:fault_tables"],
     deps = [
@@ -302,6 +308,7 @@ cc_test(
 # made-up bay's steps: seconds, no physics.
 cc_test(
     name = "fault_looks_test",
+    size = "small",
     srcs = ["fault_looks_test.cc"],
     data = ["//rover_cell:fault_tables"],
     deps = [
@@ -325,6 +332,7 @@ cc_test(
 
 cc_test(
     name = "fault_table_test",
+    size = "small",
     srcs = ["fault_table_test.cc"],
     data = ["//rover_cell:fault_tables"],
     deps = [
@@ -474,6 +482,7 @@ PHYSICS_RECORD_TEST = dict(
 #   bazel test --config=agent //physics:physics_reference_test --test_output=all
 cc_test(
     name = "physics_reference_test",
+    size = "small",
     srcs = ["physics_reference_test.cc"],
     data = PLAN_FILES,
     env = {"PLAN_DIR": "rover_cell/plans"},

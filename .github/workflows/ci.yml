@@ -52,30 +52,19 @@ jobs:
     timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 150 || 90 }}
     steps:
       - uses: actions/checkout@v7
-
-      # Installs Bazelisk, which reads .bazelversion, and keeps its download
-      # and the repository cache between runs.
-      - uses: bazel-contrib/setup-bazel@0.19.2
         with:
-          bazelisk-cache: true
-          repository-cache: true
-          bazelrc: build --disk_cache=/home/runner/.cache/bazel-disk
+          fetch-depth: 0  # Compare the fast test exceptions with the PR base or previous push.
+          persist-credentials: false
 
-      # Bazel's disk cache holds compiled objects and test results, so MuJoCo
-      # is compiled once and a test none of whose inputs changed is not run
-      # again. It is saved under a key of its own after every run and the
-      # newest is restored, so each push starts from the one before it.
-      # (setup-bazel keyed it on the BUILD files' hash: an exact hit saved
-      # nothing, and the tidy job saved first under the same key, so the
-      # tests' results were never kept and a push touching one package
-      # reran 39 of 57 tests, 23 minutes on f97d86f.)
       - uses: actions/cache/restore@v6
         with:
-          path: /home/runner/.cache/bazel-disk
-          key: bazel-disk-arm64-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            bazel-disk-arm64-
-            setup-bazel-1-linux-arm64-disk-CI-arm64-
+          path: ~/.cache/sba-incus
+          key: sba-incus-debian13-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sba-incus-debian13-arm64-
+
+      - name: Provision Debian 13 build container
+        id: container
+        run: tools/ci-incus setup
 
       # Optimized: the tests that run whole cycles take many times longer
       # unoptimized. Every test, the slow tier included (task 451):
@@ -84,15 +73,34 @@ jobs:
       - name: Build and test
         env:
           RERUN: ${{ inputs.rerun_tests && '--nocache_test_results' || '' }}
-        run: bazel test --config=opt $RERUN //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
+        shell: bash
+        run: tools/ci-incus bazel test --config=opt $RERUN //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
+
+      # Keep the ordinary tests above, including all legacy exceptions.
+      # Reuse their compiled objects but require fresh observer reports.
+      - name: Enforce fast test budgets
+        # A failure in the ordinary suite must not hide budget results.
+        if: ${{ !cancelled() && steps.container.outcome == 'success' }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        shell: bash
+        run: tools/ci-incus python3 -B tools/fast_budgets.py --base "$BASE" 2>&1 | tee -a "$RUNNER_TEMP/bazel-test.log"
+
+      - name: Recheck legacy memory exceptions
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: tools/ci-incus python3 -B tools/fast_budgets.py --probe-memory
 
       # Kept even when a test fails: Bazel does not cache a failed result,
       # and what did pass need not run again on the fix.
+      - name: Return cache ownership to the runner
+        if: ${{ !cancelled() && steps.container.outcome == 'success' }}
+        run: sudo chown -R "$(id -u):$(id -g)" ~/.cache/sba-incus
+
       - uses: actions/cache/save@v6
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.container.outcome == 'success' }}
         with:
-          path: /home/runner/.cache/bazel-disk
-          key: bazel-disk-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ~/.cache/sba-incus
+          key: sba-incus-debian13-arm64-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Links of the READMEs
         if: ${{ !cancelled() }}
@@ -125,27 +133,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      # The same caches as the tests, read and never written: the compile
-      # database and the generated headers come from Bazel, and the check
-      # job alone saves the disk cache.
-      - uses: bazel-contrib/setup-bazel@0.19.2
-        with:
-          bazelisk-cache: true
-          repository-cache: true
-          cache-save: false
-          bazelrc: build --disk_cache=/home/runner/.cache/bazel-disk
+          persist-credentials: false
 
       - uses: actions/cache/restore@v6
         with:
-          path: /home/runner/.cache/bazel-disk
-          key: bazel-disk-arm64-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            bazel-disk-arm64-
-            setup-bazel-1-linux-arm64-disk-CI-arm64-
+          path: ~/.cache/sba-incus
+          key: sba-incus-debian13-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sba-incus-debian13-arm64-
 
-      - name: Install clang-tidy 18
-        run: command -v clang-tidy-18 || { sudo apt-get update -q && sudo apt-get install -y -q clang-tidy-18; }
+      - name: Provision Debian 13 build container
+        id: container
+        run: tools/ci-incus setup
 
       # A pull request against its base, a push against the commit it
       # replaced; every unit on the schedule, by hand, or when there is no
@@ -158,10 +156,10 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           case "$EVENT" in
-            pull_request) exec python3 -B tools/tidy.py --jobs "$(nproc)" --base "origin/$BASE_REF" ;;
+            pull_request) exec tools/ci-incus python3 -B tools/tidy.py --jobs "$(nproc)" --base "origin/$BASE_REF" ;;
             push)
               if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-                exec python3 -B tools/tidy.py --jobs "$(nproc)" --base "$BEFORE"
+                exec tools/ci-incus python3 -B tools/tidy.py --jobs "$(nproc)" --base "$BEFORE"
               fi ;;
           esac
-          exec python3 -B tools/tidy.py --jobs "$(nproc)" --all
+          exec tools/ci-incus python3 -B tools/tidy.py --jobs "$(nproc)" --all

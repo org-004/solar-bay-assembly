@@ -1,0 +1,37 @@
+# Legacy fast tests still run in the ordinary suite. Remove each line when fixed.
+//field_placement:fault_count_shard_test medium
+//kpi:site_test medium
+//kpi:site_test timeout=long
+//layout:layout_bays_test resources:memory:900
+//layout:layout_leg_topp_test medium
+//layout:layout_mixed_test resources:memory:400
+//layout:layout_model_test medium
+//layout:layout_plan_test medium
+//layout:layout_rows_test resources:memory:1300
+//layout:layout_scene_test resources:memory:900
+//layout:layout_seat_pairs_test resources:memory:1300
+//layout:layout_seat_test resources:memory:900
+//layout:layout_stage_rows_test medium
+//layout:layout_topp_test medium
+//layout:move_torque_test medium
+//layout:score_layout_test timeout=moderate
+//layout:torque_gate_test medium
+//layout:verify_held_wait_test medium
+//layout:verify_move_rounding_test medium
+//layout:verify_seat_test medium
+//layout:wait_pose_test resources:memory:800
+//physics:fault_tack_test medium
+//physics:pallet_stack_test medium
+//tools/landing:landing_test medium
+//tools/landing:landing_test timeout=long
+//tools:file_size_test local
+
+# Measured OOM at 256 MiB. Recheck with python3 -B tools/fast_budgets.py --probe-memory.
+//arm:arm_follower_test MEMORY
+//arm:arm_test MEMORY
+//arm:ik_test MEMORY
+//arm:path_follow_test MEMORY
+//layout:layout_model_physics_test MEMORY
+//layout:servo_inertia_test MEMORY
+//layout:view_platform_test MEMORY
+//layout:view_rover_test MEMORY
