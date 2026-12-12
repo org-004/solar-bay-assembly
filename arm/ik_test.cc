@@ -12,6 +12,8 @@
 // IK_SCENE_PATH (models/ik_scene.xml) environment variables, which
 // BUILD.bazel sets for this test.
 
+#include "arm/ik.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -30,7 +32,6 @@
 #include <mujoco/mujoco.h>
 
 #include "arm/arm.h"
-#include "arm/ik.h"
 #include "core/mj_handles.h"
 
 namespace {
@@ -98,15 +99,11 @@ struct Glass {
 // module_<index>'s glass with the pallet moved by (dx, dy) and turned by
 // `yaw` about the vertical through its origin, as src/pallet.h's
 // PlacePallet does.
-Glass ModuleGlass(int index, double dx = 0.0, double dy = 0.0,
-                  double yaw = 0.0) {
-  const Eigen::Matrix3d turn =
-      Eigen::AngleAxisd(yaw, Vector3d::UnitZ()).toRotationMatrix();
-  const Vector3d nominal =
-      kModule0Glass - index * kModulePitch * kGlassNormal;
+Glass ModuleGlass(int index, double dx = 0.0, double dy = 0.0, double yaw = 0.0) {
+  const Eigen::Matrix3d turn = Eigen::AngleAxisd(yaw, Vector3d::UnitZ()).toRotationMatrix();
+  const Vector3d nominal = kModule0Glass - index * kModulePitch * kGlassNormal;
   Glass g;
-  g.centre = turn * (nominal - kPalletOrigin) + kPalletOrigin +
-             Vector3d(dx, dy, 0.0);
+  g.centre = turn * (nominal - kPalletOrigin) + kPalletOrigin + Vector3d(dx, dy, 0.0);
   g.normal = turn * kGlassNormal;
   g.long_side = turn * kModuleLongSide;
   g.up = turn * kUpTheGlass;
@@ -126,8 +123,7 @@ Isometry3d FacePose(const Vector3d& centre, double x_sign) {
 // Over the conveyor, the tool's X along the module's +x there (x_sign = +1)
 // or the other way.
 Isometry3d PlacePose(double x_sign) {
-  return *cell::GripPose(kPlaceTip, Vector3d::UnitZ(),
-                         x_sign * kPlaceLongSide);
+  return *cell::GripPose(kPlaceTip, Vector3d::UnitZ(), x_sign * kPlaceLongSide);
 }
 
 // The solver's default tolerances: 0.1 mm and 0.01 degrees.
@@ -142,8 +138,7 @@ VectorXd Home() {
 
 // A pose from where its origin is and where its Z and X axes point. X is
 // made square to Z; Y completes a right-handed frame.
-Isometry3d PoseFrom(const Vector3d& position, const Vector3d& z,
-                    const Vector3d& x) {
+Isometry3d PoseFrom(const Vector3d& position, const Vector3d& z, const Vector3d& x) {
   const Vector3d zn = z.normalized();
   const Vector3d xn = (x - x.dot(zn) * zn).normalized();
   Isometry3d pose = Isometry3d::Identity();
@@ -163,8 +158,7 @@ double AngleError(const Isometry3d& a, const Isometry3d& b) {
 }
 
 bool WithinRanges(const Arm& arm, const VectorXd& q) {
-  return (q.array() >= arm.lower.array()).all() &&
-         (q.array() <= arm.upper.array()).all();
+  return (q.array() >= arm.lower.array()).all() && (q.array() <= arm.upper.array()).all();
 }
 
 std::string Degrees(const VectorXd& q) {
@@ -200,11 +194,16 @@ VectorXd Perturbed(const VectorXd& q, double size, std::mt19937& rng) {
 
 const char* StatusName(IkStatus status) {
   switch (status) {
-    case IkStatus::kConverged: return "converged";
-    case IkStatus::kBadInput: return "bad input";
-    case IkStatus::kIterationLimit: return "iteration limit";
-    case IkStatus::kStalled: return "stalled";
-    case IkStatus::kTooFarFromSeed: return "too far from seed";
+    case IkStatus::kConverged:
+      return "converged";
+    case IkStatus::kBadInput:
+      return "bad input";
+    case IkStatus::kIterationLimit:
+      return "iteration limit";
+    case IkStatus::kStalled:
+      return "stalled";
+    case IkStatus::kTooFarFromSeed:
+      return "too far from seed";
   }
   return "?";
 }
@@ -226,13 +225,10 @@ class IkTest : public ::testing::Test {
     arm_ = *arm;
   }
 
-  Isometry3d Tip(const VectorXd& q) {
-    return TipPoseAt(*model_, data_.get(), arm_, q);
-  }
+  Isometry3d Tip(const VectorXd& q) { return TipPoseAt(*model_, data_.get(), arm_, q); }
 
   std::optional<VectorXd> Solve(const Isometry3d& target, const VectorXd& seed,
-                                IkReport* report = nullptr,
-                                const IkOptions& options = {}) {
+                                IkReport* report = nullptr, const IkOptions& options = {}) {
     return SolveIk(*model_, data_.get(), arm_, target, seed, options, report);
   }
 
@@ -251,15 +247,13 @@ class IkTest : public ::testing::Test {
   Vector3d WristCentre(const VectorXd& q) {
     Tip(q);
     const int body = mj_name2id(model_.get(), mjOBJ_BODY, "arm_link_5");
-    return Vector3d(data_->xpos[3 * body], data_->xpos[3 * body + 1],
-                    data_->xpos[3 * body + 2]);
+    return Vector3d(data_->xpos[3 * body], data_->xpos[3 * body + 1], data_->xpos[3 * body + 2]);
   }
 
   Vector3d Joint2(const VectorXd& q) {
     Tip(q);
     const int body = mj_name2id(model_.get(), mjOBJ_BODY, "arm_link_2");
-    return Vector3d(data_->xpos[3 * body], data_->xpos[3 * body + 1],
-                    data_->xpos[3 * body + 2]);
+    return Vector3d(data_->xpos[3 * body], data_->xpos[3 * body + 1], data_->xpos[3 * body + 2]);
   }
 
   // Joint 3's angle with the arm stretched straight: the one that puts the
@@ -321,10 +315,9 @@ TEST_F(IkTest, RoundTripsFromNearbySeeds) {
 
     IkReport report;
     const std::optional<VectorXd> q = Solve(target, seed, &report);
-    ASSERT_TRUE(q) << "trial " << trial << ": " << StatusName(report.status)
-                   << ", " << report.position_error / kMillimetre << " mm, "
-                   << report.orientation_error / kDegree << " deg, truth "
-                   << Degrees(truth);
+    ASSERT_TRUE(q) << "trial " << trial << ": " << StatusName(report.status) << ", "
+                   << report.position_error / kMillimetre << " mm, "
+                   << report.orientation_error / kDegree << " deg, truth " << Degrees(truth);
     ExpectReaches(*q, target);
     total_iterations += report.iterations;
     most_iterations = std::max(most_iterations, report.iterations);
@@ -343,17 +336,16 @@ TEST_F(IkTest, RoundTripsFromNearbySeeds) {
     const double shoulder = WristCentre(truth).head<2>().norm();
     EXPECT_TRUE(elbow < 0.15 || wrist < 0.15 || shoulder < 0.25)
         << "trial " << trial << " found other angles away from the "
-        << "singularities (elbow " << elbow << " rad, wrist " << wrist
-        << " rad, shoulder " << shoulder << " m): truth " << Degrees(truth)
-        << ", found " << Degrees(*q);
+        << "singularities (elbow " << elbow << " rad, wrist " << wrist << " rad, shoulder "
+        << shoulder << " m): truth " << Degrees(truth) << ", found " << Degrees(*q);
   }
   std::printf(
       "round trips: %d/%d solved, worst %.2e mm %.2e deg, iterations mean "
       "%.1f max %d; %d ended on other angles near a singularity; the rest "
       "match the true angles within %.2e rad\n",
       kTrials, kTrials, worst_position / kMillimetre, worst_angle / kDegree,
-      static_cast<double>(total_iterations) / kTrials, most_iterations,
-      other_solution, worst_mismatch);
+      static_cast<double>(total_iterations) / kTrials, most_iterations, other_solution,
+      worst_mismatch);
 }
 
 // From the home pose to random reachable poses. Damped least squares is a
@@ -399,8 +391,7 @@ TEST_F(IkTest, FarSeedsFromHome) {
   std::printf(
       "from home: %d/%d solved (%.1f%%), iterations mean %.1f max %d over "
       "those solved; failures: %d stalled, %d at the iteration limit\n",
-      solved, kTrials, 100.0 * rate,
-      solved ? static_cast<double>(total_iterations) / solved : 0.0,
+      solved, kTrials, 100.0 * rate, solved ? static_cast<double>(total_iterations) / solved : 0.0,
       most_iterations, stalled, limit);
   EXPECT_GE(rate, 0.85);
 }
@@ -449,8 +440,7 @@ TEST_F(IkTest, CellPoses) {
     std::string list;
     for (int i = 0; i < data_->ncon; ++i) {
       const mjContact& c = data_->contact[i];
-      list += std::string(i ? ", " : "") +
-              mj_id2name(model_.get(), mjOBJ_GEOM, c.geom[0]) + "/" +
+      list += std::string(i ? ", " : "") + mj_id2name(model_.get(), mjOBJ_GEOM, c.geom[0]) + "/" +
               mj_id2name(model_.get(), mjOBJ_GEOM, c.geom[1]);
     }
     return list.empty() ? std::string("none") : list;
@@ -458,14 +448,12 @@ TEST_F(IkTest, CellPoses) {
 
   const auto print = [&](const char* label, const VectorXd& q) {
     const VectorXd margin = LimitMargins(arm_, q);
-    std::printf("    %-22s angles %s  contacts: %s\n", label,
-                Degrees(q).c_str(), contacts(q).c_str());
-    std::printf("    %-22s margin %s  smallest %.1f (joint %d)\n", "",
-                Degrees(margin).c_str(), margin.minCoeff() / kDegree,
-                static_cast<int>(std::min_element(margin.data(),
-                                                  margin.data() + 6) -
-                                 margin.data()) +
-                    1);
+    std::printf("    %-22s angles %s  contacts: %s\n", label, Degrees(q).c_str(),
+                contacts(q).c_str());
+    std::printf(
+        "    %-22s margin %s  smallest %.1f (joint %d)\n", "", Degrees(margin).c_str(),
+        margin.minCoeff() / kDegree,
+        static_cast<int>(std::min_element(margin.data(), margin.data() + 6) - margin.data()) + 1);
   };
   // The flipped wrist must put the tip exactly where the answer did.
   const auto print_flipped = [&](const VectorXd& q) {
@@ -477,8 +465,7 @@ TEST_F(IkTest, CellPoses) {
     if (WithinRanges(arm_, f)) {
       print("  wrist flipped", f);
     } else {
-      std::printf("    %-22s out of range: %s\n", "  wrist flipped",
-                  Degrees(f).c_str());
+      std::printf("    %-22s out of range: %s\n", "  wrist flipped", Degrees(f).c_str());
     }
   };
 
@@ -487,24 +474,22 @@ TEST_F(IkTest, CellPoses) {
     std::printf("  %s\n", c.name);
     VectorXd seed = Home();
     // Joint 1 is positive clockwise seen from above.
-    seed[0] = -std::atan2(c.target.translation().y(),
-                          c.target.translation().x());
+    seed[0] = -std::atan2(c.target.translation().y(), c.target.translation().x());
     seed[0] = std::clamp(seed[0], arm_.lower[0], arm_.upper[0]);
 
     IkReport from_home;
     Solve(c.target, Home(), &from_home);
-    std::printf("    from home itself: %s after %d iterations\n",
-                StatusName(from_home.status), from_home.iterations);
+    std::printf("    from home itself: %s after %d iterations\n", StatusName(from_home.status),
+                from_home.iterations);
 
     IkReport report;
     const std::optional<VectorXd> q = Solve(c.target, seed, &report);
     if (!q) {
-      std::printf("    NOT FOUND from home turned to %.1f deg (%s, %.1f mm, "
-                  "%.2f deg off, closest %s)\n",
-                  seed[0] / kDegree, StatusName(report.status),
-                  report.position_error / kMillimetre,
-                  report.orientation_error / kDegree,
-                  Degrees(report.angles).c_str());
+      std::printf(
+          "    NOT FOUND from home turned to %.1f deg (%s, %.1f mm, "
+          "%.2f deg off, closest %s)\n",
+          seed[0] / kDegree, StatusName(report.status), report.position_error / kMillimetre,
+          report.orientation_error / kDegree, Degrees(report.angles).c_str());
       ADD_FAILURE() << c.name << " not reached";
       continue;
     }
@@ -519,8 +504,7 @@ TEST_F(IkTest, CellPoses) {
     const std::optional<VectorXd> b = Solve(back, *q, &back_report);
     if (!b) {
       std::printf("    0.3 m back: NOT FOUND (%s, %.1f mm, %.2f deg off)\n",
-                  StatusName(back_report.status),
-                  back_report.position_error / kMillimetre,
+                  StatusName(back_report.status), back_report.position_error / kMillimetre,
                   back_report.orientation_error / kDegree);
       ADD_FAILURE() << c.name << ": 0.3 m back not reached";
       continue;
@@ -541,10 +525,8 @@ TEST_F(IkTest, UnreachableTargetsReturnNothing) {
   const std::vector<Case> cases = {
       // The wrist centre reaches about 2.7 m from the base axis, the tool
       // tip 0.5 m more.
-      {"4 m out", PoseFrom(Vector3d(4.0, 0, 1.0), Vector3d(1, 0, 0),
-                           Vector3d(0, 1, 0))},
-      {"far overhead", PoseFrom(Vector3d(0.5, 0, 5.0), Vector3d(0, 0, 1),
-                                Vector3d(1, 0, 0))},
+      {"4 m out", PoseFrom(Vector3d(4.0, 0, 1.0), Vector3d(1, 0, 0), Vector3d(0, 1, 0))},
+      {"far overhead", PoseFrom(Vector3d(0.5, 0, 5.0), Vector3d(0, 0, 1), Vector3d(1, 0, 0))},
       // In the base casting, 0.3 m above the floor on joint 1's axis, tool
       // pointing down. The wrist centre would be on the axis 0.515 m
       // higher: 0.33 m behind joint 2 and 0.17 m above it, 0.372 m away.
@@ -554,12 +536,10 @@ TEST_F(IkTest, UnreachableTargetsReturnNothing) {
       // point down and back, below level, where joint 2 cannot put it;
       // folding the other way, joint 3 stops at 120 degrees. The solver
       // knows nothing of collisions: this fails on geometry alone.
-      {"inside the base", PoseFrom(Vector3d(0, 0, 0.3), Vector3d(0, 0, -1),
-                                   Vector3d(1, 0, 0))},
+      {"inside the base", PoseFrom(Vector3d(0, 0, 0.3), Vector3d(0, 0, -1), Vector3d(1, 0, 0))},
       // 1.5 m below the floor under the base. Joint 2 cannot lower the
       // upper arm below level, so the tip gets nowhere near.
-      {"under the base", PoseFrom(Vector3d(0, 0, -1.5), Vector3d(0, 0, -1),
-                                  Vector3d(1, 0, 0))},
+      {"under the base", PoseFrom(Vector3d(0, 0, -1.5), Vector3d(0, 0, -1), Vector3d(1, 0, 0))},
   };
   std::mt19937 rng(3);
   std::vector<VectorXd> seeds = {Home()};
@@ -576,10 +556,11 @@ TEST_F(IkTest, UnreachableTargetsReturnNothing) {
     }
     IkReport report;
     Solve(c.target, Home(), &report);
-    std::printf("unreachable %s: %s after %d iterations, closest %.3f m and "
-                "%.2f deg off\n",
-                c.name, StatusName(report.status), report.iterations,
-                report.position_error, report.orientation_error / kDegree);
+    std::printf(
+        "unreachable %s: %s after %d iterations, closest %.3f m and "
+        "%.2f deg off\n",
+        c.name, StatusName(report.status), report.iterations, report.position_error,
+        report.orientation_error / kDegree);
   }
 }
 
@@ -592,24 +573,23 @@ TEST_F(IkTest, SingularPosesGiveFiniteAnswersOrCleanFailures) {
   // Arm stretched straight.
   VectorXd stretched(Arm::kJoints);
   stretched << 0.3, -0.6, StretchedJoint3(), 0.4, 0.8, 0.2;
-  std::printf("stretched: joint 3 at %.3f deg, wrist centre %.4f m from "
-              "joint 2\n",
-              stretched[2] / kDegree,
-              (WristCentre(stretched) - Joint2(stretched)).norm());
+  std::printf(
+      "stretched: joint 3 at %.3f deg, wrist centre %.4f m from "
+      "joint 2\n",
+      stretched[2] / kDegree, (WristCentre(stretched) - Joint2(stretched)).norm());
 
   // Wrist singular: joint 5 at zero, joints 4 and 6 on one axis.
   VectorXd wrist(Arm::kJoints);
   wrist << -0.4, -1.2, 1.0, 0.7, 0.0, -0.5;
 
-  const std::vector<std::pair<const char*, VectorXd>> singular_poses = {
-      {"stretched", stretched}, {"wrist", wrist}};
+  const std::vector<std::pair<const char*, VectorXd>> singular_poses = {{"stretched", stretched},
+                                                                        {"wrist", wrist}};
   for (const auto& [name, singular] : singular_poses) {
     const Isometry3d target = Tip(singular);
     int solved = 0;
     double worst_move = 0.0;
     for (int i = 0; i < 50; ++i) {
-      const VectorXd seed =
-          i == 0 ? singular : Perturbed(singular, 0.05, rng);
+      const VectorXd seed = i == 0 ? singular : Perturbed(singular, 0.05, rng);
       IkReport report;
       const std::optional<VectorXd> q = Solve(target, seed, &report);
       EXPECT_TRUE(report.angles.allFinite());
@@ -622,9 +602,10 @@ TEST_F(IkTest, SingularPosesGiveFiniteAnswersOrCleanFailures) {
       // "Wild" would be a joint swinging far from a seed 0.05 rad off.
       EXPECT_LT(report.distance_from_seed, 0.5);
     }
-    std::printf("singular %s: solved from %d of 50 nearby seeds, largest "
-                "joint move from the seed %.3f rad\n",
-                name, solved, worst_move);
+    std::printf(
+        "singular %s: solved from %d of 50 nearby seeds, largest "
+        "joint move from the seed %.3f rad\n",
+        name, solved, worst_move);
   }
 
   // Seeded exactly at the wrist singularity, to a target that needs the
@@ -644,18 +625,17 @@ TEST_F(IkTest, SingularPosesGiveFiniteAnswersOrCleanFailures) {
   // and the last guess still finite and in range.
   {
     Isometry3d target = Tip(stretched);
-    const Vector3d out =
-        (WristCentre(stretched) - Joint2(stretched)).normalized();
+    const Vector3d out = (WristCentre(stretched) - Joint2(stretched)).normalized();
     target.translation() += 0.01 * out;
     IkReport report;
     EXPECT_FALSE(Solve(target, stretched, &report));
     EXPECT_TRUE(report.angles.allFinite());
     EXPECT_TRUE(WithinRanges(arm_, report.angles));
     EXPECT_LT(report.distance_from_seed, 0.5);
-    std::printf("1 cm beyond stretched: %s, %.2f mm short, joints moved at "
-                "most %.3f rad\n",
-                StatusName(report.status), report.position_error / kMillimetre,
-                report.distance_from_seed);
+    std::printf(
+        "1 cm beyond stretched: %s, %.2f mm short, joints moved at "
+        "most %.3f rad\n",
+        StatusName(report.status), report.position_error / kMillimetre, report.distance_from_seed);
   }
 }
 
@@ -705,8 +685,7 @@ TEST_F(IkTest, StraightLinePathIsSmooth) {
     const std::vector<Isometry3d> poses = cell::StraightLine(face, back, 0.01);
     ASSERT_EQ(poses.size(), 31u);
     IkPathReport report;
-    const auto path = SolveIkPath(*model_, data_.get(), arm_, *start, poses,
-                                  0.05, {}, &report);
+    const auto path = SolveIkPath(*model_, data_.get(), arm_, *start, poses, 0.05, {}, &report);
     ASSERT_TRUE(path) << "waypoint " << report.failed_waypoint << ": "
                       << StatusName(report.waypoint.status);
     ASSERT_EQ(path->size(), poses.size());
@@ -720,27 +699,24 @@ TEST_F(IkTest, StraightLinePathIsSmooth) {
       ExpectReaches((*path)[k], poses[k]);
       if (k == 0) continue;
       const Vector3d halfway =
-          Tip(0.5 * ((*path)[k] + (*path)[k - 1])).translation() -
-          face.translation();
-      largest_stray = std::max(
-          largest_stray,
-          (halfway - halfway.dot(kGlassNormal) * kGlassNormal).norm());
+          Tip(0.5 * ((*path)[k] + (*path)[k - 1])).translation() - face.translation();
+      largest_stray =
+          std::max(largest_stray, (halfway - halfway.dot(kGlassNormal) * kGlassNormal).norm());
       const VectorXd step = (*path)[k] - (*path)[k - 1];
       largest = std::max(largest, step.cwiseAbs().maxCoeff());
       if (k >= 2) {
         const VectorXd before = (*path)[k - 1] - (*path)[k - 2];
-        largest_change =
-            std::max(largest_change, (step - before).cwiseAbs().maxCoeff());
+        largest_change = std::max(largest_change, (step - before).cwiseAbs().maxCoeff());
       }
     }
-    std::printf("straight back from (%.2f, %.2f, %.2f)%s: largest joint step "
-                "%.4f rad (%.3f deg) per cm, largest change between steps "
-                "%.5f rad, tip strays %.4f mm off the line between "
-                "waypoints; start %s, end %s\n",
-                centre.x(), centre.y(), centre.z(),
-                flip ? ", wrist flipped" : "", largest, largest / kDegree,
-                largest_change, largest_stray / kMillimetre,
-                Degrees(path->front()).c_str(), Degrees(path->back()).c_str());
+    std::printf(
+        "straight back from (%.2f, %.2f, %.2f)%s: largest joint step "
+        "%.4f rad (%.3f deg) per cm, largest change between steps "
+        "%.5f rad, tip strays %.4f mm off the line between "
+        "waypoints; start %s, end %s\n",
+        centre.x(), centre.y(), centre.z(), flip ? ", wrist flipped" : "", largest,
+        largest / kDegree, largest_change, largest_stray / kMillimetre,
+        Degrees(path->front()).c_str(), Degrees(path->back()).c_str());
     EXPECT_LT(largest, 0.03);
     EXPECT_LT(largest_change, 0.002);
     EXPECT_LT(largest_stray, 0.2 * kMillimetre);
@@ -763,15 +739,13 @@ TEST_F(IkTest, PathReportsTheFailingWaypoint) {
 
   // A tiny allowed step: the second waypoint already needs more.
   IkPathReport report;
-  EXPECT_FALSE(SolveIkPath(*model_, data_.get(), arm_, *start, poses, 1e-4,
-                           {}, &report));
+  EXPECT_FALSE(SolveIkPath(*model_, data_.get(), arm_, *start, poses, 1e-4, {}, &report));
   EXPECT_EQ(report.failed_waypoint, 1);
   EXPECT_EQ(report.waypoint.status, IkStatus::kTooFarFromSeed);
 
   // An unreachable waypoint in the middle.
   poses[3].translation() = Vector3d(4.0, 0, 1.0);
-  EXPECT_FALSE(SolveIkPath(*model_, data_.get(), arm_, *start, poses, 0.05,
-                           {}, &report));
+  EXPECT_FALSE(SolveIkPath(*model_, data_.get(), arm_, *start, poses, 0.05, {}, &report));
   EXPECT_EQ(report.failed_waypoint, 3);
 }
 
@@ -799,8 +773,7 @@ TEST_F(IkTest, EveryModuleCanBePickedFromThePallet) {
   for (double sx : {-1.0, 1.0}) {
     for (double sy : {-1.0, 1.0}) {
       for (double sw : {-1.0, 1.0}) {
-        placements.push_back(
-            {sx * kPalletOffset, sy * kPalletOffset, sw * kPalletYaw});
+        placements.push_back({sx * kPalletOffset, sy * kPalletOffset, sw * kPalletYaw});
       }
     }
   }
@@ -812,8 +785,7 @@ TEST_F(IkTest, EveryModuleCanBePickedFromThePallet) {
     std::string module_where;
     for (const Placement& p : placements) {
       char name[96];
-      std::snprintf(name, sizeof(name),
-                    "module_%d, pallet at x %+.2f y %+.2f yaw %+.0f deg",
+      std::snprintf(name, sizeof(name), "module_%d, pallet at x %+.2f y %+.2f yaw %+.0f deg",
                     module, p.dx, p.dy, p.yaw / kDegree);
       const Glass glass = ModuleGlass(module, p.dx, p.dy, p.yaw);
       const std::optional<Isometry3d> grip =
@@ -835,41 +807,34 @@ TEST_F(IkTest, EveryModuleCanBePickedFromThePallet) {
       Isometry3d back = lifted;
       back.translation() += kPullBack * glass.normal;
       std::vector<Isometry3d> poses = cell::StraightLine(*grip, lifted, kSpacing);
-      const std::vector<Isometry3d> pull =
-          cell::StraightLine(lifted, back, kSpacing);
+      const std::vector<Isometry3d> pull = cell::StraightLine(lifted, back, kSpacing);
       poses.insert(poses.end(), pull.begin() + 1, pull.end());
       const int lift_end = static_cast<int>(poses.size() - pull.size());
 
       IkPathReport report;
-      const auto path =
-          SolveIkPath(*model_, data_.get(), arm_, *q, poses, 0.05, {}, &report);
-      ASSERT_TRUE(path) << name << ": waypoint " << report.failed_waypoint
-                        << " of " << poses.size() << ", "
-                        << StatusName(report.waypoint.status);
+      const auto path = SolveIkPath(*model_, data_.get(), arm_, *q, poses, 0.05, {}, &report);
+      ASSERT_TRUE(path) << name << ": waypoint " << report.failed_waypoint << " of " << poses.size()
+                        << ", " << StatusName(report.waypoint.status);
 
       for (int k = 0; k < static_cast<int>(path->size()); ++k) {
         const VectorXd& a = (*path)[k];
         ExpectReaches(a, poses[k]);
         EXPECT_LT(std::abs(a[3]), kHalfPi) << name << ", waypoint " << k;
-        EXPECT_GT(a[4] * (*q)[4], 0.0)
-            << name << ": joint 5 changed sign at waypoint " << k;
+        EXPECT_GT(a[4] * (*q)[4], 0.0) << name << ": joint 5 changed sign at waypoint " << k;
         const VectorXd margin = LimitMargins(arm_, a);
         int joint = 0;
         const double m = margin.minCoeff(&joint);
-        EXPECT_GE(m, kRequiredMargin)
-            << name << ", waypoint " << k << ", joint " << joint + 1;
+        EXPECT_GE(m, kRequiredMargin) << name << ", waypoint " << k << ", joint " << joint + 1;
         if (m < module_smallest) {
           module_smallest = m;
           char where[160];
-          std::snprintf(
-              where, sizeof(where), "joint %d, %s, %s", joint + 1, name,
-              k == 0 ? "at the grip"
-              : k <= lift_end
-                  ? "in the lift"
-                  : (std::to_string(static_cast<int>(
-                         std::lround((k - lift_end) * kSpacing * 100))) +
-                     " cm back")
-                        .c_str());
+          std::snprintf(where, sizeof(where), "joint %d, %s, %s", joint + 1, name,
+                        k == 0          ? "at the grip"
+                        : k <= lift_end ? "in the lift"
+                                        : (std::to_string(static_cast<int>(
+                                               std::lround((k - lift_end) * kSpacing * 100))) +
+                                           " cm back")
+                                              .c_str());
           module_where = where;
         }
       }
@@ -881,8 +846,8 @@ TEST_F(IkTest, EveryModuleCanBePickedFromThePallet) {
       smallest_where = module_where;
     }
   }
-  std::printf("pick: smallest margin over all %.1f deg (%s)\n",
-              smallest / kDegree, smallest_where.c_str());
+  std::printf("pick: smallest margin over all %.1f deg (%s)\n", smallest / kDegree,
+              smallest_where.c_str());
 }
 
 // An answer far from the seed is refused when asked, and reported.
@@ -993,8 +958,7 @@ TEST_F(IkSceneTest, IsDeterministic) {
   EXPECT_EQ(*first, *again);
 
   cell::DataPtr fresh = cell::MakeData(*model_);
-  const std::optional<VectorXd> on_fresh =
-      SolveIk(*model_, fresh.get(), arm_, target, seed);
+  const std::optional<VectorXd> on_fresh = SolveIk(*model_, fresh.get(), arm_, target, seed);
   ASSERT_TRUE(on_fresh);
   EXPECT_EQ(*first, *on_fresh);
 
@@ -1035,18 +999,17 @@ TEST_F(IkTest, TimePerSolve) {
     iterations += report.iterations;
   }
   auto t1 = Clock::now();
-  const double near_us =
-      std::chrono::duration<double, std::micro>(t1 - t0).count() / kTrials;
+  const double near_us = std::chrono::duration<double, std::micro>(t1 - t0).count() / kTrials;
   const double per_iteration_us =
       std::chrono::duration<double, std::micro>(t1 - t0).count() / iterations;
   t0 = Clock::now();
   for (int i = 0; i < kTrials; ++i) Solve(targets[i], Home());
   t1 = Clock::now();
-  const double far_us =
-      std::chrono::duration<double, std::micro>(t1 - t0).count() / kTrials;
-  std::printf("time per solve: %.1f us from a seed 0.1 rad off, %.1f us from "
-              "home (successes and failures); %.2f us per iteration\n",
-              near_us, far_us, per_iteration_us);
+  const double far_us = std::chrono::duration<double, std::micro>(t1 - t0).count() / kTrials;
+  std::printf(
+      "time per solve: %.1f us from a seed 0.1 rad off, %.1f us from "
+      "home (successes and failures); %.2f us per iteration\n",
+      near_us, far_us, per_iteration_us);
 }
 
 // GripPose: tip on the face centre, +Z into the face, X along the long
@@ -1055,14 +1018,12 @@ TEST_F(IkTest, TimePerSolve) {
 TEST(GripPoseTest, BuildsTheToolFrame) {
   const Vector3d centre(1.0, 2.0, 0.5);
   const Vector3d normal = 2.0 * kGlassNormal;  // length does not matter
-  const std::optional<Isometry3d> grip =
-      cell::GripPose(centre, normal, kModuleLongSide);
+  const std::optional<Isometry3d> grip = cell::GripPose(centre, normal, kModuleLongSide);
   ASSERT_TRUE(grip);
   EXPECT_TRUE(grip->translation().isApprox(centre));
   EXPECT_TRUE(grip->linear().col(2).isApprox(-kGlassNormal));
   EXPECT_TRUE(grip->linear().col(0).isApprox(kModuleLongSide));
-  EXPECT_TRUE((grip->linear().transpose() * grip->linear())
-                  .isApprox(Eigen::Matrix3d::Identity()));
+  EXPECT_TRUE((grip->linear().transpose() * grip->linear()).isApprox(Eigen::Matrix3d::Identity()));
   EXPECT_NEAR(grip->linear().determinant(), 1.0, 1e-12);
 
   // A long side tilted out of the face is squared into it.
@@ -1072,8 +1033,7 @@ TEST(GripPoseTest, BuildsTheToolFrame) {
   EXPECT_TRUE(tilted->linear().isApprox(grip->linear()));
 
   // The other sign: the same Z, X and Y reversed (half a turn about Z).
-  const std::optional<Isometry3d> other =
-      cell::GripPose(centre, kGlassNormal, -kModuleLongSide);
+  const std::optional<Isometry3d> other = cell::GripPose(centre, kGlassNormal, -kModuleLongSide);
   ASSERT_TRUE(other);
   EXPECT_TRUE(other->linear().col(2).isApprox(grip->linear().col(2)));
   EXPECT_TRUE(other->linear().col(0).isApprox(-grip->linear().col(0)));
@@ -1087,20 +1047,17 @@ TEST(GripPoseTest, BuildsTheToolFrame) {
   EXPECT_FALSE(cell::GripPose(centre, Vector3d::Zero(), kModuleLongSide));
   EXPECT_FALSE(cell::GripPose(centre, kGlassNormal, kGlassNormal));
   EXPECT_FALSE(cell::GripPose(centre, kGlassNormal, Vector3d::Zero()));
-  EXPECT_FALSE(cell::GripPose(Vector3d(std::nan(""), 0, 0), kGlassNormal,
-                              kModuleLongSide));
+  EXPECT_FALSE(cell::GripPose(Vector3d(std::nan(""), 0, 0), kGlassNormal, kModuleLongSide));
 }
 
 // StraightLine: both ends included exactly, evenly spaced within both
 // limits, orientation turned about one axis at a steady rate.
 TEST(StraightLineTest, EvenlySpacedPoses) {
-  const Isometry3d from = *cell::GripPose(Vector3d(1, 0, 1), Vector3d::UnitX(),
-                                          Vector3d::UnitY());
+  const Isometry3d from = *cell::GripPose(Vector3d(1, 0, 1), Vector3d::UnitX(), Vector3d::UnitY());
   Isometry3d to = Isometry3d::Identity();
   to.translation() = Vector3d(1.3, 0.1, 0.9);
-  to.linear() = from.linear() *
-                Eigen::AngleAxisd(0.5, Vector3d(1, 1, 0).normalized())
-                    .toRotationMatrix();
+  to.linear() =
+      from.linear() * Eigen::AngleAxisd(0.5, Vector3d(1, 1, 0).normalized()).toRotationMatrix();
 
   const std::vector<Isometry3d> line = cell::StraightLine(from, to, 0.01);
   const double distance = (to.translation() - from.translation()).norm();
@@ -1123,8 +1080,7 @@ TEST(StraightLineTest, EvenlySpacedPoses) {
 
   // A pure turn is split by angle; a coarse spacing still gives both ends.
   Isometry3d turned = from;
-  turned.linear() =
-      from.linear() * Eigen::AngleAxisd(0.1, Vector3d::UnitZ()).toRotationMatrix();
+  turned.linear() = from.linear() * Eigen::AngleAxisd(0.1, Vector3d::UnitZ()).toRotationMatrix();
   EXPECT_EQ(cell::StraightLine(from, turned, 0.01).size(),
             static_cast<size_t>(std::ceil(0.1 / kDegree)) + 1);
   EXPECT_EQ(cell::StraightLine(from, to, 10.0, 10.0).size(), 2u);

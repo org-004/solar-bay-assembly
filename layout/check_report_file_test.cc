@@ -266,8 +266,9 @@ TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
     if (std::find(weekly.begin(), weekly.end(), name) != weekly.end()) continue;
     const std::optional<CheckReport> r = ReadCheckReportFile(
         ReportDir() + "/" + name + ".json", name, Sha256OfFile(PathOf(name)), &why);
-    EXPECT_TRUE(r.has_value()) << name << ": " << why
-                               << " (add the layout to ONE_POSTURE_LAYOUTS in bazel/check_reports.bzl)";
+    EXPECT_TRUE(r.has_value())
+        << name << ": " << why
+        << " (add the layout to ONE_POSTURE_LAYOUTS in bazel/check_reports.bzl)";
   }
   EXPECT_GE(one_posture, 3);
 }

@@ -19,11 +19,9 @@ double SecondsSince(Clock::time_point start) {
 // The weights to use for configurations with `dimension` entries: the given
 // ones, or all ones if none were given. Nothing if they are the wrong length
 // or not all positive and finite.
-std::optional<Eigen::VectorXd> WeightsFor(const Eigen::VectorXd& weights,
-                                          Eigen::Index dimension) {
+std::optional<Eigen::VectorXd> WeightsFor(const Eigen::VectorXd& weights, Eigen::Index dimension) {
   if (weights.size() == 0) return Eigen::VectorXd::Ones(dimension);
-  if (weights.size() != dimension || !weights.allFinite() ||
-      !(weights.array() > 0.0).all()) {
+  if (weights.size() != dimension || !weights.allFinite() || !(weights.array() > 0.0).all()) {
     return std::nullopt;
   }
   return weights;
@@ -40,9 +38,8 @@ bool PathIsWellFormed(const JointPath& path) {
 bool PositiveFinite(double x) { return std::isfinite(x) && x > 0.0; }
 
 // The edge check, with weights already made whole.
-bool CheckEdge(const Eigen::VectorXd& from, const Eigen::VectorXd& to,
-               const IsFree& is_free, double resolution,
-               const Eigen::VectorXd& weights, EdgeOrder order,
+bool CheckEdge(const Eigen::VectorXd& from, const Eigen::VectorXd& to, const IsFree& is_free,
+               double resolution, const Eigen::VectorXd& weights, EdgeOrder order,
                std::int64_t* queries) {
   // The edge is split into n equal parts, so the points checked are
   // from + (k / n) (to - from) for k = 1 ... n; k = 0 is `from` itself.
@@ -87,16 +84,14 @@ bool CheckEdge(const Eigen::VectorXd& from, const Eigen::VectorXd& to,
 class Tree {
  public:
   Tree(const Eigen::VectorXd& root, const Eigen::VectorXd& weights)
-      : dimension_(root.size()),
-        weights_squared_(weights.array().square().matrix()) {
+      : dimension_(root.size()), weights_squared_(weights.array().square().matrix()) {
     Add(root, -1);
   }
 
   int size() const { return static_cast<int>(parents_.size()); }
 
   Eigen::Map<const Eigen::VectorXd> node(int i) const {
-    return Eigen::Map<const Eigen::VectorXd>(&values_[i * dimension_],
-                                             dimension_);
+    return Eigen::Map<const Eigen::VectorXd>(&values_[i * dimension_], dimension_);
   }
 
   int parent(int i) const { return parents_[i]; }
@@ -194,8 +189,8 @@ struct Planner {
       to = from + (options.step_size / distance) * (target - from);
       growth = Growth::kAdvanced;
     }
-    if (!CheckEdge(from, to, is_free, options.edge_resolution, weights,
-                   options.edge_order, &queries)) {
+    if (!CheckEdge(from, to, is_free, options.edge_resolution, weights, options.edge_order,
+                   &queries)) {
       return Growth::kTrapped;
     }
     *added = tree.Add(to, near);
@@ -215,15 +210,12 @@ struct Planner {
   }
 };
 
-bool InBox(const Eigen::VectorXd& q, const Eigen::VectorXd& lower,
-           const Eigen::VectorXd& upper) {
-  return (q.array() >= lower.array()).all() &&
-         (q.array() <= upper.array()).all();
+bool InBox(const Eigen::VectorXd& q, const Eigen::VectorXd& lower, const Eigen::VectorXd& upper) {
+  return (q.array() >= lower.array()).all() && (q.array() <= upper.array()).all();
 }
 
 // Splits every segment longer than `spacing` into equal parts.
-JointPath Subdivide(const JointPath& path, double spacing,
-                    const Eigen::VectorXd& weights) {
+JointPath Subdivide(const JointPath& path, double spacing, const Eigen::VectorXd& weights) {
   JointPath out = {path.front()};
   for (std::size_t i = 1; i < path.size(); ++i) {
     const Eigen::VectorXd& a = path[i - 1];
@@ -254,8 +246,8 @@ JointPath DropCollinear(const JointPath& path, const Eigen::VectorXd& weights) {
       continue;
     }
     if (repeat) continue;
-    const double through = Distance(out.back(), path[i], weights) +
-                           Distance(path[i], path[i + 1], weights);
+    const double through =
+        Distance(out.back(), path[i], weights) + Distance(path[i], path[i + 1], weights);
     const double direct = Distance(out.back(), path[i + 1], weights);
     if (through - direct <= 1e-12 * through) continue;
     out.push_back(path[i]);
@@ -265,14 +257,12 @@ JointPath DropCollinear(const JointPath& path, const Eigen::VectorXd& weights) {
 
 // Step 2 of ShortenPath: walk the path, and drop each configuration whose
 // neighbours (the last one kept and the next one) see each other.
-JointPath DropRedundant(const JointPath& path, const IsFree& is_free,
-                        const ShortenOptions& options,
-                        const Eigen::VectorXd& weights,
-                        std::int64_t* queries) {
+JointPath DropRedundant(const JointPath& path, const IsFree& is_free, const ShortenOptions& options,
+                        const Eigen::VectorXd& weights, std::int64_t* queries) {
   JointPath out = {path.front()};
   for (std::size_t i = 1; i + 1 < path.size(); ++i) {
-    if (!CheckEdge(out.back(), path[i + 1], is_free, options.edge_resolution,
-                   weights, EdgeOrder::kBisection, queries)) {
+    if (!CheckEdge(out.back(), path[i + 1], is_free, options.edge_resolution, weights,
+                   EdgeOrder::kBisection, queries)) {
       out.push_back(path[i]);
     }
   }
@@ -281,8 +271,7 @@ JointPath DropRedundant(const JointPath& path, const IsFree& is_free,
 }
 
 // The distance along the path from its start to each configuration.
-std::vector<double> CumulativeLengths(const JointPath& path,
-                                      const Eigen::VectorXd& weights) {
+std::vector<double> CumulativeLengths(const JointPath& path, const Eigen::VectorXd& weights) {
   std::vector<double> lengths = {0.0};
   for (std::size_t i = 1; i < path.size(); ++i) {
     lengths.push_back(lengths.back() + Distance(path[i - 1], path[i], weights));
@@ -292,8 +281,7 @@ std::vector<double> CumulativeLengths(const JointPath& path,
 
 // The point `s` along the path. *segment is the index of the configuration
 // at the start of the segment it is on.
-Eigen::VectorXd PointAt(const JointPath& path,
-                        const std::vector<double>& lengths, double s,
+Eigen::VectorXd PointAt(const JointPath& path, const std::vector<double>& lengths, double s,
                         int* segment) {
   // The last configuration whose distance along is at most s.
   const auto it = std::upper_bound(lengths.begin(), lengths.end(), s);
@@ -301,8 +289,7 @@ Eigen::VectorXd PointAt(const JointPath& path,
   i = std::clamp(i, 0, static_cast<int>(path.size()) - 2);
   *segment = i;
   const double length = lengths[i + 1] - lengths[i];
-  const double t = length > 0.0 ? std::clamp((s - lengths[i]) / length, 0.0, 1.0)
-                                : 0.0;
+  const double t = length > 0.0 ? std::clamp((s - lengths[i]) / length, 0.0, 1.0) : 0.0;
   return path[i] + t * (path[i + 1] - path[i]);
 }
 
@@ -332,12 +319,11 @@ std::optional<JointPath> Resample(const JointPath& path, double max_spacing,
   return Subdivide(path, max_spacing, *w);
 }
 
-bool EdgeIsFree(const Eigen::VectorXd& from, const Eigen::VectorXd& to,
-                const IsFree& is_free, double resolution,
-                const Eigen::VectorXd& weights, EdgeOrder order,
+bool EdgeIsFree(const Eigen::VectorXd& from, const Eigen::VectorXd& to, const IsFree& is_free,
+                double resolution, const Eigen::VectorXd& weights, EdgeOrder order,
                 std::int64_t* queries) {
-  if (!PositiveFinite(resolution) || from.size() != to.size() ||
-      !from.allFinite() || !to.allFinite()) {
+  if (!PositiveFinite(resolution) || from.size() != to.size() || !from.allFinite() ||
+      !to.allFinite()) {
     return false;
   }
   const std::optional<Eigen::VectorXd> w = WeightsFor(weights, from.size());
@@ -372,12 +358,11 @@ namespace {
 // PlanRrtConnect, and, at the end of each iteration whose count is in
 // `checkpoints` (increasing, each below options.max_iterations) with no
 // path yet, the report a run with that many iterations would have given.
-std::optional<JointPath> Plan(
-    const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
-    const Eigen::VectorXd& lower, const Eigen::VectorXd& upper,
-    const IsFree& is_free, const RrtOptions& options, RrtReport* report,
-    RrtTrees* trees, const std::vector<int>& checkpoints,
-    std::vector<RrtReport>* at) {
+std::optional<JointPath> Plan(const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
+                              const Eigen::VectorXd& lower, const Eigen::VectorXd& upper,
+                              const IsFree& is_free, const RrtOptions& options, RrtReport* report,
+                              RrtTrees* trees, const std::vector<int>& checkpoints,
+                              std::vector<RrtReport>* at) {
   const Clock::time_point began = Clock::now();
   RrtReport local;
   RrtReport& out = report != nullptr ? *report : local;
@@ -392,17 +377,15 @@ std::optional<JointPath> Plan(
 
   // Input and options.
   const Eigen::Index n = start.size();
-  if (n == 0 || goal.size() != n || lower.size() != n || upper.size() != n ||
-      !start.allFinite() || !goal.allFinite() || !lower.allFinite() ||
-      !upper.allFinite() || !(lower.array() < upper.array()).all() ||
-      !is_free) {
+  if (n == 0 || goal.size() != n || lower.size() != n || upper.size() != n || !start.allFinite() ||
+      !goal.allFinite() || !lower.allFinite() || !upper.allFinite() ||
+      !(lower.array() < upper.array()).all() || !is_free) {
     return fail(RrtStatus::kBadInput);
   }
   const std::optional<Eigen::VectorXd> weights = WeightsFor(options.weights, n);
-  if (!weights || !PositiveFinite(options.step_size) ||
-      !PositiveFinite(options.edge_resolution) ||
-      !(options.goal_bias >= 0.0 && options.goal_bias <= 1.0) ||
-      options.max_iterations < 1 || !(options.max_seconds > 0.0)) {
+  if (!weights || !PositiveFinite(options.step_size) || !PositiveFinite(options.edge_resolution) ||
+      !(options.goal_bias >= 0.0 && options.goal_bias <= 1.0) || options.max_iterations < 1 ||
+      !(options.max_seconds > 0.0)) {
     return fail(RrtStatus::kBadInput);
   }
   if (!InBox(start, lower, upper)) return fail(RrtStatus::kStartOutOfBounds);
@@ -438,9 +421,8 @@ std::optional<JointPath> Plan(
     return path;
   };
 
-  if (options.try_direct_first &&
-      CheckEdge(start, goal, is_free, options.edge_resolution, *weights,
-                options.edge_order, &planner.queries)) {
+  if (options.try_direct_first && CheckEdge(start, goal, is_free, options.edge_resolution, *weights,
+                                            options.edge_order, &planner.queries)) {
     return finish(Subdivide({start, goal}, options.step_size, *weights));
   }
 
@@ -476,8 +458,8 @@ std::optional<JointPath> Plan(
       int added_b = -1;
       if (planner.Connect(*b, target, &added_b) == Growth::kReached) {
         // b's last node is exactly a's new one: join the two halves there.
-        JointPath from_a = a->PathToRoot(added_a);   // meeting ... a's root
-        JointPath from_b = b->PathToRoot(added_b);   // meeting ... b's root
+        JointPath from_a = a->PathToRoot(added_a);  // meeting ... a's root
+        JointPath from_b = b->PathToRoot(added_b);  // meeting ... b's root
         JointPath& to_start = a == &start_tree ? from_a : from_b;
         JointPath& to_goal = a == &start_tree ? from_b : from_a;
         JointPath path(to_start.rbegin(), to_start.rend());  // start ... meet
@@ -486,8 +468,7 @@ std::optional<JointPath> Plan(
       }
     }
     std::swap(a, b);
-    if (next_checkpoint < checkpoints.size() &&
-        iteration + 1 == checkpoints[next_checkpoint]) {
+    if (next_checkpoint < checkpoints.size() && iteration + 1 == checkpoints[next_checkpoint]) {
       ++next_checkpoint;
       RrtReport there;
       there.status = RrtStatus::kIterationLimit;
@@ -504,19 +485,16 @@ std::optional<JointPath> Plan(
 
 }  // namespace
 
-std::optional<JointPath> PlanRrtConnect(
-    const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
-    const Eigen::VectorXd& lower, const Eigen::VectorXd& upper,
-    const IsFree& is_free, const RrtOptions& options, RrtReport* report,
-    RrtTrees* trees) {
-  return Plan(start, goal, lower, upper, is_free, options, report, trees, {},
-              nullptr);
+std::optional<JointPath> PlanRrtConnect(const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
+                                        const Eigen::VectorXd& lower, const Eigen::VectorXd& upper,
+                                        const IsFree& is_free, const RrtOptions& options,
+                                        RrtReport* report, RrtTrees* trees) {
+  return Plan(start, goal, lower, upper, is_free, options, report, trees, {}, nullptr);
 }
 
 std::optional<JointPath> PlanRrtConnectBudgets(
-    const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
-    const Eigen::VectorXd& lower, const Eigen::VectorXd& upper,
-    const IsFree& is_free, const RrtOptions& options,
+    const Eigen::VectorXd& start, const Eigen::VectorXd& goal, const Eigen::VectorXd& lower,
+    const Eigen::VectorXd& upper, const IsFree& is_free, const RrtOptions& options,
     const std::vector<int>& budgets, std::vector<RrtReport>* reports) {
   reports->clear();
   bool increasing = !budgets.empty() && budgets.front() >= 1;
@@ -550,22 +528,18 @@ std::optional<JointPath> PlanRrtConnectBudgets(
   return path;
 }
 
-std::optional<JointPath> ShortenPath(const JointPath& path,
-                                     const IsFree& is_free,
-                                     const ShortenOptions& options,
-                                     ShortenReport* report) {
+std::optional<JointPath> ShortenPath(const JointPath& path, const IsFree& is_free,
+                                     const ShortenOptions& options, ShortenReport* report) {
   const Clock::time_point began = Clock::now();
   ShortenReport local;
   ShortenReport& out = report != nullptr ? *report : local;
   out = ShortenReport();
 
-  if (!PathIsWellFormed(path) || !is_free ||
-      !PositiveFinite(options.edge_resolution) || options.max_iterations < 0 ||
-      !(options.max_seconds >= 0.0)) {
+  if (!PathIsWellFormed(path) || !is_free || !PositiveFinite(options.edge_resolution) ||
+      options.max_iterations < 0 || !(options.max_seconds >= 0.0)) {
     return std::nullopt;
   }
-  const std::optional<Eigen::VectorXd> w =
-      WeightsFor(options.weights, path[0].size());
+  const std::optional<Eigen::VectorXd> w = WeightsFor(options.weights, path[0].size());
   if (!w) return std::nullopt;
   const Eigen::VectorXd& weights = *w;
 
@@ -606,22 +580,20 @@ std::optional<JointPath> ShortenPath(const JointPath& path,
     // the checked points, so it is checked too.
     ++out.collision_queries;
     if (!is_free(q1)) continue;
-    if (!CheckEdge(q1, q2, is_free, options.edge_resolution, weights,
-                   EdgeOrder::kBisection, &out.collision_queries)) {
+    if (!CheckEdge(q1, q2, is_free, options.edge_resolution, weights, EdgeOrder::kBisection,
+                   &out.collision_queries)) {
       continue;
     }
 
     JointPath spliced(current.begin(), current.begin() + segment1 + 1);
     spliced.push_back(q1);
     spliced.push_back(q2);
-    spliced.insert(spliced.end(), current.begin() + segment2 + 1,
-                   current.end());
+    spliced.insert(spliced.end(), current.begin() + segment2 + 1, current.end());
     current = DropCollinear(spliced, weights);
     ++out.shortcuts;
   }
 
-  current = DropRedundant(current, is_free, options, weights,
-                          &out.collision_queries);
+  current = DropRedundant(current, is_free, options, weights, &out.collision_queries);
   current = DropCollinear(current, weights);
 
   out.length_after = PathLength(current, weights);

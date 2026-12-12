@@ -117,7 +117,8 @@ TEST(LegTopp, V43sLegsHoldTheirLimitAndCaps) {
     ASSERT_TRUE(dynamics) << error;
     double law = 0.0, optimal = 0.0;
     for (Segment& s : ap.segments) {
-      if ((s.kind != "approach" && s.kind != "retreat") || s.path.size() < 2 || s.t0 > 120.0) continue;
+      if ((s.kind != "approach" && s.kind != "retreat") || s.path.size() < 2 || s.t0 > 120.0)
+        continue;
       const bool retreat = s.kind == "retreat";
       // The leg's rule distance from its law at scale 1 is not in the plan:
       // take the joint path's bound, the length whose law gives the
@@ -129,7 +130,8 @@ TEST(LegTopp, V43sLegsHoldTheirLimitAndCaps) {
                        retreat ? f.retreat_accel : f.leg_accel, retreat, s.tool, s.held, motion, f,
                        limit, &speed, &duration, &error)) {
         // Gravity alone over the limit somewhere (a module held out): the leg keeps its law.
-        EXPECT_NE(error.find("not controllable"), std::string::npos) << ap.name << " " << s.step << ": " << error;
+        EXPECT_NE(error.find("not controllable"), std::string::npos)
+            << ap.name << " " << s.step << ": " << error;
         ++kept;
         continue;
       }

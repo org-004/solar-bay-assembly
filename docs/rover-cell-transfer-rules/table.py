@@ -51,8 +51,12 @@ def main():
     d = sys.argv[1]
     b = sys.argv[2] if len(sys.argv) > 2 else "rover_cell_v13"
     rows, base = [], {}
-    for tag, label in (("", b), ("_r1", "first_rail_early"),
-                       ("_r2", "ways_when_clear"), ("_r12", "both")):
+    for tag, label in (
+        ("", b),
+        ("_r1", "first_rail_early"),
+        ("_r2", "ways_when_clear"),
+        ("_r12", "both"),
+    ):
         for seed in (1, 2):
             f9 = os.path.join(d, f"{b}{tag}_s{seed}.json")
             f8 = os.path.join(d, f"{b}_m8{tag}_s{seed}.json")
@@ -65,19 +69,36 @@ def main():
                 base[seed] = mix
             gain = mix - base[seed] if seed in base else float("nan")
             t = [torque(f[:-5] + ".torque") for f in (f9, f8)]
-            gate = " / ".join("-" if x is None else
-                              f"{x[0]:.4f} {x[2]} ({'pass' if x[0] <= x[1] else 'FAIL'})"
-                              for x in t)
-            rows.append((label, seed, c9, c8, mix, gain, s9, s8,
-                         "complete" if ok9 and ok8 else "INCOMPLETE", gate))
-    print("| layouts | seed | cycle_s at 9 | cycle_s at 8 | mix s/module | change s/module "
-          "| bay 0 stages at 9 (s) | bay 0 stages at 8 (s) | verifier 9 and 8 "
-          "| motor_torque_ratio 9 / 8 |")
+            gate = " / ".join(
+                "-" if x is None else f"{x[0]:.4f} {x[2]} ({'pass' if x[0] <= x[1] else 'FAIL'})"
+                for x in t
+            )
+            rows.append(
+                (
+                    label,
+                    seed,
+                    c9,
+                    c8,
+                    mix,
+                    gain,
+                    s9,
+                    s8,
+                    "complete" if ok9 and ok8 else "INCOMPLETE",
+                    gate,
+                )
+            )
+    print(
+        "| layouts | seed | cycle_s at 9 | cycle_s at 8 | mix s/module | change s/module "
+        "| bay 0 stages at 9 (s) | bay 0 stages at 8 (s) | verifier 9 and 8 "
+        "| motor_torque_ratio 9 / 8 |"
+    )
     print("|---|---:|---:|---:|---:|---:|---|---|---|---|")
     for label, seed, c9, c8, mix, gain, s9, s8, ok, gate in rows:
-        print(f"| {label} | {seed} | {c9:.2f} | {c8:.2f} | {mix:.2f} | {gain:+.2f} | "
-              f"{' / '.join(f'{x:.2f}' for x in s9)} | {' / '.join(f'{x:.2f}' for x in s8)} "
-              f"| {ok} | {gate} |")
+        print(
+            f"| {label} | {seed} | {c9:.2f} | {c8:.2f} | {mix:.2f} | {gain:+.2f} | "
+            f"{' / '.join(f'{x:.2f}' for x in s9)} | {' / '.join(f'{x:.2f}' for x in s8)} "
+            f"| {ok} | {gate} |"
+        )
 
 
 if __name__ == "__main__":

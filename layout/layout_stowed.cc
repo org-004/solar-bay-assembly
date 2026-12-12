@@ -55,8 +55,8 @@ std::vector<StowedThing> StowedThings(const Layout& layout, const LayoutHandles&
   return out;
 }
 
-CheckRow StowedApartRow(const Layout& layout, const mjModel& m, mjData* d,
-                        const LayoutHandles& h, const std::string& rack) {
+CheckRow StowedApartRow(const Layout& layout, const mjModel& m, mjData* d, const LayoutHandles& h,
+                        const std::string& rack) {
   const std::vector<StowedThing> things = StowedThings(layout, h, rack);
   Nearest best;
   std::string pair = "nothing within 1 m";
@@ -75,8 +75,8 @@ CheckRow StowedApartRow(const Layout& layout, const mjModel& m, mjData* d,
     }
   }
   char head[160];
-  std::snprintf(head, sizeof(head), "things stowed on it: %zu; least distance %.4f m: ",
-                things.size(), best.distance);
+  std::snprintf(head, sizeof(head),
+                "things stowed on it: %zu; least distance %.4f m: ", things.size(), best.distance);
   CheckRow row;
   row.check = "transport";
   row.item = "rack " + rack + " stowed apart";

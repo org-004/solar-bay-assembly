@@ -32,8 +32,7 @@ constexpr double kMaxDamping = 1e3;
 constexpr int kWindow = 40;
 constexpr double kWindowGain = 0.9;
 
-void WriteAngles(const Arm& arm, const Eigen::VectorXd& angles,
-                 mjData* scratch) {
+void WriteAngles(const Arm& arm, const Eigen::VectorXd& angles, mjData* scratch) {
   for (int i = 0; i < Arm::kJoints; ++i) {
     scratch->qpos[arm.qpos[i]] = angles[i];
   }
@@ -95,8 +94,7 @@ Kinematics Evaluate(const mjModel& model, mjData* scratch, const Arm& arm,
 // radians. Turning rate is the same kind of quantity (an axis times radians
 // per second), which is what the Jacobian's lower three rows give, so the
 // two can be compared directly.
-Vector6d PoseError(const Eigen::Isometry3d& target,
-                   const Eigen::Isometry3d& tip) {
+Vector6d PoseError(const Eigen::Isometry3d& target, const Eigen::Isometry3d& tip) {
   Vector6d error;
   error.head<3>() = target.translation() - tip.translation();
   // The turn that, applied after the tip's orientation, gives the target's.
@@ -115,33 +113,29 @@ Eigen::VectorXd Clamp(const Arm& arm, const Eigen::VectorXd& angles) {
 }
 
 bool ValidOptions(const IkOptions& o) {
-  return o.position_tolerance > 0.0 && o.orientation_tolerance > 0.0 &&
-         o.max_iterations >= 0 && o.damping > 0.0 && std::isfinite(o.damping) &&
-         o.max_step > 0.0 && std::isfinite(o.max_step) &&
-         o.max_distance_from_seed > 0.0;
+  return o.position_tolerance > 0.0 && o.orientation_tolerance > 0.0 && o.max_iterations >= 0 &&
+         o.damping > 0.0 && std::isfinite(o.damping) && o.max_step > 0.0 &&
+         std::isfinite(o.max_step) && o.max_distance_from_seed > 0.0;
 }
 
 }  // namespace
 
-Eigen::Isometry3d TipPoseAt(const mjModel& model, mjData* scratch,
-                            const Arm& arm, const Eigen::VectorXd& angles) {
+Eigen::Isometry3d TipPoseAt(const mjModel& model, mjData* scratch, const Arm& arm,
+                            const Eigen::VectorXd& angles) {
   WriteAngles(arm, angles, scratch);
   mj_kinematics(&model, scratch);
   return TipPose(arm, *scratch);
 }
 
-std::optional<Eigen::VectorXd> SolveIk(const mjModel& model, mjData* scratch,
-                                       const Arm& arm,
-                                       const Eigen::Isometry3d& target,
-                                       const Eigen::VectorXd& seed,
-                                       const IkOptions& options,
-                                       IkReport* report) {
+std::optional<Eigen::VectorXd> SolveIk(const mjModel& model, mjData* scratch, const Arm& arm,
+                                       const Eigen::Isometry3d& target, const Eigen::VectorXd& seed,
+                                       const IkOptions& options, IkReport* report) {
   IkReport local;
   IkReport& r = report != nullptr ? *report : local;
   r = IkReport();
 
-  if (seed.size() != Arm::kJoints || !seed.allFinite() ||
-      !target.matrix().allFinite() || !ValidOptions(options)) {
+  if (seed.size() != Arm::kJoints || !seed.allFinite() || !target.matrix().allFinite() ||
+      !ValidOptions(options)) {
     r.status = IkStatus::kBadInput;
     return std::nullopt;
   }
@@ -186,8 +180,7 @@ std::optional<Eigen::VectorXd> SolveIk(const mjModel& model, mjData* scratch,
     // solution is dq = J^T (J J^T + damping^2 I)^-1 error, which stays
     // finite even where J cannot be inverted.
     const Matrix6d& j = k.jacobian;
-    const Matrix6d a =
-        j * j.transpose() + damping * damping * Matrix6d::Identity();
+    const Matrix6d a = j * j.transpose() + damping * damping * Matrix6d::Identity();
     Vector6d dq = j.transpose() * a.ldlt().solve(error);
 
     // The step-size limit: scale the whole step down so no joint turns by
@@ -197,8 +190,7 @@ std::optional<Eigen::VectorXd> SolveIk(const mjModel& model, mjData* scratch,
 
     const Eigen::VectorXd q_new = Clamp(arm, q + dq);
     ++r.iterations;
-    const Kinematics k_new =
-        Evaluate(model, scratch, arm, q_new, &jacp, &jacr);
+    const Kinematics k_new = Evaluate(model, scratch, arm, q_new, &jacp, &jacr);
     const Vector6d error_new = PoseError(target, k_new.tip);
     const double cost_new = error_new.squaredNorm();
 
@@ -246,9 +238,9 @@ std::optional<Eigen::VectorXd> SolveIk(const mjModel& model, mjData* scratch,
 }
 
 std::optional<std::vector<Eigen::VectorXd>> SolveIkPath(
-    const mjModel& model, mjData* scratch, const Arm& arm,
-    const Eigen::VectorXd& start, const std::vector<Eigen::Isometry3d>& poses,
-    double max_joint_step, const IkOptions& options, IkPathReport* report) {
+    const mjModel& model, mjData* scratch, const Arm& arm, const Eigen::VectorXd& start,
+    const std::vector<Eigen::Isometry3d>& poses, double max_joint_step, const IkOptions& options,
+    IkPathReport* report) {
   IkPathReport local;
   IkPathReport& r = report != nullptr ? *report : local;
   r = IkPathReport();
@@ -262,15 +254,14 @@ std::optional<std::vector<Eigen::VectorXd>> SolveIkPath(
   // Each waypoint may be no further from the previous answer than one
   // allowed step, so a jump to another branch fails as kTooFarFromSeed.
   IkOptions step_options = options;
-  step_options.max_distance_from_seed =
-      std::min(options.max_distance_from_seed, max_joint_step);
+  step_options.max_distance_from_seed = std::min(options.max_distance_from_seed, max_joint_step);
 
   std::vector<Eigen::VectorXd> path;
   path.reserve(poses.size());
   Eigen::VectorXd previous = start;
   for (int i = 0; i < static_cast<int>(poses.size()); ++i) {
-    const std::optional<Eigen::VectorXd> angles = SolveIk(
-        model, scratch, arm, poses[i], previous, step_options, &r.waypoint);
+    const std::optional<Eigen::VectorXd> angles =
+        SolveIk(model, scratch, arm, poses[i], previous, step_options, &r.waypoint);
     if (!angles) {
       r.failed_waypoint = i;
       return std::nullopt;
@@ -285,8 +276,7 @@ std::optional<std::vector<Eigen::VectorXd>> SolveIkPath(
 std::optional<Eigen::Isometry3d> GripPose(const Eigen::Vector3d& face_centre,
                                           const Eigen::Vector3d& outward_normal,
                                           const Eigen::Vector3d& long_side) {
-  if (!face_centre.allFinite() || !outward_normal.allFinite() ||
-      !long_side.allFinite()) {
+  if (!face_centre.allFinite() || !outward_normal.allFinite() || !long_side.allFinite()) {
     return std::nullopt;
   }
   const double normal_length = outward_normal.norm();
@@ -310,11 +300,10 @@ std::optional<Eigen::Isometry3d> GripPose(const Eigen::Vector3d& face_centre,
 }
 
 std::vector<Eigen::Isometry3d> StraightLine(const Eigen::Isometry3d& from,
-                                            const Eigen::Isometry3d& to,
-                                            double spacing,
+                                            const Eigen::Isometry3d& to, double spacing,
                                             double angle_spacing) {
-  if (!(spacing > 0.0) || !(angle_spacing > 0.0) ||
-      !from.matrix().allFinite() || !to.matrix().allFinite()) {
+  if (!(spacing > 0.0) || !(angle_spacing > 0.0) || !from.matrix().allFinite() ||
+      !to.matrix().allFinite()) {
     return {};
   }
   const Eigen::Quaterniond q_from(from.linear());
@@ -325,8 +314,8 @@ std::vector<Eigen::Isometry3d> StraightLine(const Eigen::Isometry3d& from,
   // Enough equal pieces that neither limit is broken. The small allowance
   // keeps an exact multiple (0.3 m at 0.01 m) from gaining a piece through
   // rounding.
-  const double pieces = std::max({1.0, std::ceil(distance / spacing - 1e-9),
-                                  std::ceil(angle / angle_spacing - 1e-9)});
+  const double pieces = std::max(
+      {1.0, std::ceil(distance / spacing - 1e-9), std::ceil(angle / angle_spacing - 1e-9)});
   const int n = static_cast<int>(pieces);
 
   std::vector<Eigen::Isometry3d> poses;
@@ -335,8 +324,7 @@ std::vector<Eigen::Isometry3d> StraightLine(const Eigen::Isometry3d& from,
   for (int k = 1; k < n; ++k) {
     const double t = static_cast<double>(k) / n;
     Eigen::Isometry3d pose = Eigen::Isometry3d::Identity();
-    pose.translation() =
-        (1.0 - t) * from.translation() + t * to.translation();
+    pose.translation() = (1.0 - t) * from.translation() + t * to.translation();
     // Eigen's slerp takes the shorter way round.
     pose.linear() = q_from.slerp(t, q_to).toRotationMatrix();
     poses.push_back(pose);

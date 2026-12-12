@@ -40,11 +40,11 @@
 #include <utility>
 #include <vector>
 
+#include "arm/path_timing.h"
+#include "core/mj_handles.h"
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "layout/layout_player.h"
-#include "core/mj_handles.h"
-#include "arm/path_timing.h"
 
 namespace cell::layout {
 
@@ -54,7 +54,7 @@ inline constexpr double kTorqueSampleS = 0.005;  // s of a move's own time.
 // counts h (kv + damping) qdd on each axis, what MuJoCo's implicitfast
 // integrator asks of a position servo with velocity gain kv besides the
 // inverse dynamics (task 264).
-inline constexpr double kServoTimestep = 0.0005;  // s
+inline constexpr double kServoTimestep = 0.0005;   // s
 inline constexpr double kTorqueDifference = 1e-3;  // s, as physics_run's kDifference.
 
 // The peak demand over limit of a stretch of motion: six joints, then the
@@ -69,8 +69,8 @@ struct TorqueDemand {
 std::string ModuleArm(const Layout& layout);
 
 // A move's trajectory as the plan times it (layout/layout_replay.cc's own).
-std::optional<Trajectory> MoveTrajectory(const std::vector<Config>& path,
-                                         const ArmMotion& motion, const PlanFigures& f);
+std::optional<Trajectory> MoveTrajectory(const std::vector<Config>& path, const ArmMotion& motion,
+                                         const PlanFigures& f);
 
 // ArmDynamics::LargestScale's scales: k / kTorqueScaleSteps, k from
 // kMinTorqueScaleK to kTorqueScaleSteps (0.30 to 1 by 0.01).
@@ -90,16 +90,14 @@ class ArmDynamics {
   // The limits: six joints in N m, then the track in N.
   const std::array<double, 7>& limits() const { return limits_; }
   // |force| over limit at one instant. False with *error on a fault.
-  bool Ratio(const std::string& tool, const std::string& held, const Config& q,
-             const Config& v, const Config& a, std::array<double, 7>* ratio,
-             std::string* error);
+  bool Ratio(const std::string& tool, const std::string& held, const Config& q, const Config& v,
+             const Config& a, std::array<double, 7>* ratio, std::string* error);
   // The signed force of each axis at one instant (qfrc_inverse: N m, then N).
-  bool Inverse(const std::string& tool, const std::string& held, const Config& q,
-               const Config& v, const Config& a, std::array<double, 7>* force,
-               std::string* error);
+  bool Inverse(const std::string& tool, const std::string& held, const Config& q, const Config& v,
+               const Config& a, std::array<double, 7>* force, std::string* error);
   // Along a move's trajectory.
-  bool AlongMove(const Trajectory& trajectory, const std::string& tool,
-                 const std::string& held, TorqueDemand* demand, std::string* error);
+  bool AlongMove(const Trajectory& trajectory, const std::string& tool, const std::string& held,
+                 TorqueDemand* demand, std::string* error);
   // Along any segment of a plan (a move at its own speed_scale).
   // With smooth legs (opt-in, off by default: the gate and the planner's
   // move_torque_limit read ConfigAt, so that no plan changes) a leg is read
@@ -162,9 +160,8 @@ class MoveTorqueTimer {
   // its path speeds in *path_speed; a move it cannot so time (ToppTime fails)
   // is timed by one scale as without it.
   bool Time(const std::string& arm, const std::vector<Config>& path, const std::string& tool,
-            const std::string& held, const ArmMotion& motion, const PlanFigures& f,
-            double* scale, double* duration, std::string* error,
-            std::vector<double>* path_speed = nullptr);
+            const std::string& held, const ArmMotion& motion, const PlanFigures& f, double* scale,
+            double* duration, std::string* error, std::vector<double>* path_speed = nullptr);
   // The same for a leg (an approach, or with `retreat` a retreat) of
   // length_m: its law (LegDuration, RetreatDuration) with the arm's motion
   // at the scale, whose joint terms grow as the scale falls (run 193 holds
@@ -174,10 +171,10 @@ class MoveTorqueTimer {
   // leg also timed time-optimally (layout/layout_topp.h, LegToppTime) and,
   // where that is quicker than the law at its scale, *scale 1 and its path
   // speeds in *path_speed (else *path_speed is left empty).
-  bool Leg(const std::string& arm, const std::vector<Config>& path, double length_m,
-           bool retreat, const std::string& tool, const std::string& held,
-           const ArmMotion& motion, const PlanFigures& f, double* scale, double* duration,
-           std::string* error, std::vector<double>* path_speed = nullptr);
+  bool Leg(const std::string& arm, const std::vector<Config>& path, double length_m, bool retreat,
+           const std::string& tool, const std::string& held, const ArmMotion& motion,
+           const PlanFigures& f, double* scale, double* duration, std::string* error,
+           std::vector<double>* path_speed = nullptr);
   // Frees every arm's models (a whole layout's each, ~0.16 GB for line J's), as
   // the planner does once its moves are timed (run 304: 14 arms ran out of memory
   // in the verifier); a later Time or Leg makes them again.

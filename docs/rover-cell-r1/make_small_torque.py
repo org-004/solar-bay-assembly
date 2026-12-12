@@ -16,6 +16,7 @@ bay 0 infeasible (task 204). This is a correction of v39, not an improvement.
 
 The 8-module twin is made from it by rover_cell/bay_count/make_m8.py. Standard library only.
 """
+
 import json
 import os
 import sys
@@ -35,14 +36,17 @@ def main(argv):
     with open(os.path.join(LAYOUTS, src + ".json")) as f:
         d = json.load(f)
     d["name"] = name
-    d["title"] = ("The rover cell, version 12: rover_cell_v11 with every arm's moves timed "
-                  "within its motors' torque (a correction, task 223)")
+    d["title"] = (
+        "The rover cell, version 12: rover_cell_v11 with every arm's moves timed "
+        "within its motors' torque (a correction, task 223)"
+    )
     d["summary"] = (
         src + " with each move and leg of the KR 20 pin arms and the KR 10 bolt arm timed from "
         "its own torque (task 223), as the KR 210s' since run 187: move_torque_limit 0.86 on "
         "pin_arm_a and pin_arm_b and 0.85 on bolt_arm, one hundredth below task 220's gate "
         "(0.87, 0.86). A correction: v11 drove KR 20 j2 at about 10 rad/s^2 and asked up to "
-        "1.45 of its torque. " + src + ": " + d["summary"])
+        "1.45 of its torque. " + src + ": " + d["summary"]
+    )
     for a in d["arms"]:
         if a["name"] in TORQUE_LIMIT:
             if "speed_scale" in a or "move_torque_limit" in a:

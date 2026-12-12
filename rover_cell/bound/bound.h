@@ -90,17 +90,17 @@ struct Params {
   int rails = 10;
   int modules = 9;
   int pins_per_module = 4;
-  int rails_held = 1;          // Rails one station carries at once.
-  int modules_held = 1;        // Modules one station carries at once.
-  int pins_per_magazine = 36;  // Pins one pins_take brings.
-  double settle_s = 0;         // Floor of the move into a visit.
+  int rails_held = 1;                           // Rails one station carries at once.
+  int modules_held = 1;                         // Modules one station carries at once.
+  int pins_per_magazine = 36;                   // Pins one pins_take brings.
+  double settle_s = 0;                          // Floor of the move into a visit.
   double leg_speed = 0, leg_accel = 0;          // Approach legs.
   double retreat_speed = 0, retreat_accel = 0;  // Retreat legs.
-  double first_in_s = 0;  // Start of the measure to the end of bay 0's clamp.
+  double first_in_s = 0;                        // Start of the measure to the end of bay 0's clamp.
   double between_s = 0;   // Start of bay b's release to the end of bay b+1's clamp.
   double last_out_s = 0;  // Start of the last bay's release to the end of its bay_out.
-  std::map<std::string, int> stations;  // Group name -> number of stations.
-  std::map<std::string, Kind> kinds;    // Every one of KindNames().
+  std::map<std::string, int> stations;   // Group name -> number of stations.
+  std::map<std::string, Kind> kinds;     // Every one of KindNames().
   std::map<std::string, Motion> motion;  // Groups with a floor on their moves.
   // Groups with an arm whose layout sets leg_time_optimal (task 268): its
   // legs may be timed by TOPP within the same caps, so the bound floors them
@@ -177,7 +177,7 @@ struct Result {
   // Per kind, the floor of its work in one bay (process + visits).
   std::map<std::string, double> work_s;
   std::vector<StageResult> stages;  // Empty without stages.
-  double moves_s = 0;  // Moves in the binding term, per station (0 if none).
+  double moves_s = 0;               // Moves in the binding term, per station (0 if none).
 };
 
 Result Compute(const Params& p);

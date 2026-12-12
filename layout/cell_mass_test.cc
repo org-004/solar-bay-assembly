@@ -58,7 +58,8 @@ const Gate* GateOf(const Scorecard& card, const std::string& name) {
 TEST(CellMass, NoGeneratorIsCarried) {
   for (const CellMassRow& r : Rows()) {
     std::string text = r.item + " " + r.category + " " + r.source + " " + r.sizing;
-    std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return std::tolower(c); });
+    std::transform(text.begin(), text.end(), text.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
     EXPECT_EQ(text.find("generator"), std::string::npos) << r.item;
     EXPECT_EQ(text.find("qas 100"), std::string::npos) << r.item;
   }
@@ -78,28 +79,48 @@ TEST(CellMass, LineJIsRun325sFigure) {
 // Each committed card of a line counted whole states its rows' sums, and its
 // gates as ApplyCellMass makes them.
 TEST(CellMass, CommittedCardsAreTheirRows) {
-  for (const char* name : {"rover_cell_line_i", "rover_cell_line_j", "rover_cell_line_k", "rover_cell_line_l",
-                           "rover_cell_line_m", "rover_cell_line_n", "rover_cell_line_i_m8",
-                           "rover_cell_line_j_m8", "rover_cell_line_k_m8", "rover_cell_line_l_m8",
-                           "rover_cell_line_m_m8", "rover_cell_line_n_m8", "rover_cell_line_o",
-                           "rover_cell_line_o_m8", "rover_cell_line_p", "rover_cell_line_p_m8",
-                           "rover_cell_line_q", "rover_cell_line_q_m8", "rover_cell_line_q_saxm",
-                           "rover_cell_line_q_saxm_m8", "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8",
-                           "rover_cell_line_q_shaded", "rover_cell_line_q_shaded_m8",
-                           "rover_cell_line_q_shaded_dock_seat_rails_hover", "rover_cell_line_q_shaded_dock_seat_rails_hover_m8",
+  for (const char* name : {"rover_cell_line_i",
+                           "rover_cell_line_j",
+                           "rover_cell_line_k",
+                           "rover_cell_line_l",
+                           "rover_cell_line_m",
+                           "rover_cell_line_n",
+                           "rover_cell_line_i_m8",
+                           "rover_cell_line_j_m8",
+                           "rover_cell_line_k_m8",
+                           "rover_cell_line_l_m8",
+                           "rover_cell_line_m_m8",
+                           "rover_cell_line_n_m8",
+                           "rover_cell_line_o",
+                           "rover_cell_line_o_m8",
+                           "rover_cell_line_p",
+                           "rover_cell_line_p_m8",
+                           "rover_cell_line_q",
+                           "rover_cell_line_q_m8",
+                           "rover_cell_line_q_saxm",
+                           "rover_cell_line_q_saxm_m8",
+                           "rover_cell_line_q_dock",
+                           "rover_cell_line_q_dock_m8",
+                           "rover_cell_line_q_shaded",
+                           "rover_cell_line_q_shaded_m8",
+                           "rover_cell_line_q_shaded_dock_seat_rails_hover",
+                           "rover_cell_line_q_shaded_dock_seat_rails_hover_m8",
                            "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
                            "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
-                           "rover_cell_line_q_strap", "rover_cell_line_q_strap_m8"}) {
+                           "rover_cell_line_q_strap",
+                           "rover_cell_line_q_strap_m8"}) {
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
-    // Task 509: a branch that edits the rows does not compute the cards again (the Scores workflow does on
-    // main when run by hand): the card is held as the rows make it now, a stale one named.
+    // Task 509: a branch that edits the rows does not compute the cards again (the Scores workflow
+    // does on main when run by hand): the card is held as the rows make it now, a stale one named.
     const Scorecard committed = Card(name);
     Scorecard card = committed;
     ApplyCellMass(&card, rows);
     if (ScorecardToJson(card) != ScorecardToJson(committed)) {
-      std::printf("rover_cell/scores/%s.json predates rover_cell/mass/rows.csv: the Scores workflow computes it "
-                  "again when run\n", name);
+      std::printf(
+          "rover_cell/scores/%s.json predates rover_cell/mass/rows.csv: the Scores workflow computes it "
+          "again when run\n",
+          name);
     }
     ASSERT_EQ(card.cell_mass.size(), rows.size()) << name;
     const Measure* mass = FindMeasure(card, "mass_in_transit_kg");
@@ -120,7 +141,8 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
     const Measure* assumed = FindMeasure(card, "assumed_kg");
     ASSERT_NE(assumed, nullptr);
     double not_published = 0.0;
-    for (const CellMassRow& r : rows) not_published += r.basis == "published" ? 0.0 : r.qty * r.unit_kg;
+    for (const CellMassRow& r : rows)
+      not_published += r.basis == "published" ? 0.0 : r.qty * r.unit_kg;
     EXPECT_NEAR(*assumed->value, not_published, 0.06) << name;
     // The 9-module cards carry the seconds gate over the mix.
     const bool nine = std::string(name).find("_m8") == std::string::npos;
@@ -210,7 +232,8 @@ TEST(CellMass, LineQSaxmIsLineQWithItsGrippersCups) {
   const std::vector<CellMassRow> q = CellMassOf(Rows(), "rover_cell_line_q");
   const std::vector<CellMassRow> s = CellMassOf(Rows(), "rover_cell_line_q_saxm");
   std::string error;
-  const std::optional<Layout> layout = LoadLayout("rover_cell/layouts/rover_cell_line_q_saxm.json", &error);
+  const std::optional<Layout> layout =
+      LoadLayout("rover_cell/layouts/rover_cell_line_q_saxm.json", &error);
   ASSERT_TRUE(layout.has_value()) << error;
   std::vector<const Tool*> grippers;
   for (const ArmUse& a : layout->arms) {
@@ -243,7 +266,8 @@ TEST(CellMass, LineQDockIsLineQSaxmWithItsDocks) {
   const std::vector<CellMassRow> s = CellMassOf(Rows(), "rover_cell_line_q_saxm");
   const std::vector<CellMassRow> d = CellMassOf(Rows(), "rover_cell_line_q_dock");
   std::string error;
-  const std::optional<Layout> layout = LoadLayout("rover_cell/layouts/rover_cell_line_q_dock.json", &error);
+  const std::optional<Layout> layout =
+      LoadLayout("rover_cell/layouts/rover_cell_line_q_dock.json", &error);
   ASSERT_TRUE(layout.has_value()) << error;
   ASSERT_EQ(d.size(), s.size() + 6);
   for (const char* platform : {"a", "b"}) {
@@ -272,7 +296,8 @@ TEST(CellMass, ShadedDockedLineIsLineQDockWithoutItsCanopy) {
     if (r.category != "canopy") kept.push_back(r);
   }
   ASSERT_EQ(q.size(), kept.size() + 16);
-  for (const char* name : {"rover_cell_line_q_shaded_dock", "rover_cell_line_q_shaded_dock_seat_rails_hover"}) {
+  for (const char* name :
+       {"rover_cell_line_q_shaded_dock", "rover_cell_line_q_shaded_dock_seat_rails_hover"}) {
     const std::vector<CellMassRow> h = CellMassOf(Rows(), name);
     ASSERT_EQ(h.size(), kept.size()) << name;
     for (size_t i = 0; i < h.size(); ++i) {
@@ -288,7 +313,8 @@ TEST(CellMass, ShadedDockedLineIsLineQDockWithoutItsCanopy) {
 // published) and a reaction foot with its socket (1.0 kg, ours): +6.8 kg on
 // platform b, 0 on a.
 TEST(CellMass, LineQStrapIsItsBaseWithItsM12Nutrunners) {
-  const std::vector<CellMassRow> d = CellMassOf(Rows(), "rover_cell_line_q_shaded_dock_seat_rails_hover");
+  const std::vector<CellMassRow> d =
+      CellMassOf(Rows(), "rover_cell_line_q_shaded_dock_seat_rails_hover");
   const std::vector<CellMassRow> s = CellMassOf(Rows(), "rover_cell_line_q_strap");
   ASSERT_EQ(s.size(), d.size() + 1);
   EXPECT_NEAR(Sum(s, "a"), Sum(d, "a"), 1e-9);

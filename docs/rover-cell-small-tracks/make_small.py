@@ -10,6 +10,7 @@ Arguments: [name] [dir=OUT] VARIANT, VARIANT one of
            (4,350 N) at our 1.5 m/s and 2.0 m/s^2;
   b        255's (b): v42 with the small arms' tracks at ABB IRBT 2005's 2.0 m/s and 4.0 m/s^2 on
            our carriage and 6,000 N (no carriage_kg, no force_n)."""
+
 import json
 import subprocess
 import sys
@@ -18,9 +19,11 @@ D = "rover_cell/layouts/"
 OUT = "docs/rover-cell-small-tracks/layouts/"
 SMALL = ("pin_arm_a", "pin_arm_b", "pin_arm_c", "bolt_arm")
 OVERTRAVEL = 0.01
-REMEDY = (" Task 264: on the KR 20s and the KR 10, move_servo_inertia (their moves and legs timed, "
-          "and gated, with the physics servos' h kv qdd counted) and overtravel_m 0.01 on their "
-          "tracks (the stops 10 mm beyond the stroke: they wait at a stroke's end).")
+REMEDY = (
+    " Task 264: on the KR 20s and the KR 10, move_servo_inertia (their moves and legs timed, "
+    "and gated, with the physics servos' h kv qdd counted) and overtravel_m 0.01 on their "
+    "tracks (the stops 10 mm beyond the stroke: they wait at a stroke's end)."
+)
 
 
 def main(argv):
@@ -31,15 +34,20 @@ def main(argv):
     d = out[0] + "/" if out else OUT
     base = {"remedy": [], "small": [], "a": None, "b": None}[variant]
     if base is not None:
-        subprocess.run([sys.executable, "-I", "docs/rover-cell-tracks/make_tracks.py", name,
-                        "dir=" + d], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(
+            [sys.executable, "-I", "docs/rover-cell-tracks/make_tracks.py", name, "dir=" + d],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
         L = json.load(open(d + name + ".json"))
         if variant == "small":
             v14 = {a["name"]: a for a in json.load(open(D + "rover_cell_v14.json"))["arms"]}
             for a in L["arms"]:
                 if a["name"] not in SMALL and a.get("track"):
                     a["track"] = v14[a["name"]]["track"]
-            L["title"] = L["title"].replace("every arm's track", "the KR 20s' and the KR 10's tracks")
+            L["title"] = L["title"].replace(
+                "every arm's track", "the KR 20s' and the KR 10's tracks"
+            )
         for a in L["arms"]:
             if a["name"] in SMALL:
                 a["move_servo_inertia"] = True
@@ -59,11 +67,15 @@ def main(argv):
             else:
                 t["speed"], t["accel"] = 2.0, 4.0
         L["title"] = "Task 264's separating variant (%s) of rover_cell_v14" % variant
-        L["summary"] = ("Task 264, R1 variant %s: rover_cell_v14 (v42) with the small arms' tracks "
-                        % variant) + ("on Guedel TMF-1's carriage (78 kg) and drive force (4,350 N) "
-                                      "at our 1.5 m/s and 2.0 m/s^2. " if variant == "a" else
-                                      "at ABB IRBT 2005's 2.0 m/s and 4.0 m/s^2 on our carriage "
-                                      "and 6,000 N. ") + L["summary"]
+        L["summary"] = (
+            ("Task 264, R1 variant %s: rover_cell_v14 (v42) with the small arms' tracks " % variant)
+            + (
+                "on Guedel TMF-1's carriage (78 kg) and drive force (4,350 N) at our 1.5 m/s and 2.0 m/s^2. "
+                if variant == "a"
+                else "at ABB IRBT 2005's 2.0 m/s and 4.0 m/s^2 on our carriage and 6,000 N. "
+            )
+            + L["summary"]
+        )
     with open(d + name + ".json", "w") as fh:
         json.dump(L, fh, indent=2, ensure_ascii=False)
         fh.write("\n")

@@ -19,6 +19,7 @@ K's skid and pedestal rows. Run it again after O's or K's rows change (idempoten
 
   python3 -I docs/rover-cell-line-p/rows_p.py [--check]     (from the repository's root)
 """
+
 import csv
 import io
 import os
@@ -30,11 +31,17 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 ROWS = os.path.join(REPO, "rover_cell", "mass", "rows.csv")
 K, O, P = "rover_cell_line_k", "rover_cell_line_o", "rover_cell_line_p"
 
-NOT_FROM_O = (("tools", "two-module vacuum gripper"),
-              ("stands and magazines", "module pallet dock"),
-              ("skid", ""), ("pedestals", ""))
-FROM_K = (("", "module_arm_b"), ("tools", "module vacuum gripper"),
-          ("stands and magazines", "module pallet dock"))
+NOT_FROM_O = (
+    ("tools", "two-module vacuum gripper"),
+    ("stands and magazines", "module pallet dock"),
+    ("skid", ""),
+    ("pedestals", ""),
+)
+FROM_K = (
+    ("", "module_arm_b"),
+    ("tools", "module vacuum gripper"),
+    ("stands and magazines", "module pallet dock"),
+)
 
 
 def match(r, rules):
@@ -57,10 +64,11 @@ def build(text):
     for r in rd:
         names = [n for n in r["layouts"].split() if n != P]
         if not names:
-            continue                       # a P-only row: written again below
-        sized = r["category"] in ("skid", "pedestals")   # skid.py's, below
+            continue  # a P-only row: written again below
+        sized = r["category"] in ("skid", "pedestals")  # skid.py's, below
         if (O in names and not match(r, NOT_FROM_O)) or (
-                K in names and O not in names and not sized and match(r, FROM_K)):
+            K in names and O not in names and not sized and match(r, FROM_K)
+        ):
             names.append(P)
         r["layouts"] = " ".join(names)
         rows.append(r)
@@ -71,9 +79,20 @@ def build(text):
     with open(ROWS, "w", newline="") as f:
         f.write(out)
     try:
-        skid = subprocess.run([sys.executable, "-I", os.path.join(REPO, "docs", "rover-cell-skids", "skid.py"),
-                               "--layout", P, "--rows"], check=True, capture_output=True, text=True,
-                              cwd=REPO).stdout
+        skid = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                os.path.join(REPO, "docs", "rover-cell-skids", "skid.py"),
+                "--layout",
+                P,
+                "--rows",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            cwd=REPO,
+        ).stdout
     finally:
         with open(ROWS, "w", newline="") as f:
             f.write(was)

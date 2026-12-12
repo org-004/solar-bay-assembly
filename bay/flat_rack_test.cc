@@ -4,13 +4,13 @@
 //
 //   bazel test //bay:flat_rack_test --test_output=all
 
+#include "bay/flat_rack.h"
+
 #include <string>
 #include <vector>
 
 #include <Eigen/Core>
 #include <gtest/gtest.h>
-
-#include "bay/flat_rack.h"
 
 namespace {
 
@@ -49,10 +49,10 @@ TEST(TwentyFootRacks, EachRackIsWhereTheFrameSaysAndInsideItsEnvelope) {
       hi = hi.cwiseMax(m.centre + m.half_size);
       EXPECT_LE(m.centre.z() + m.half_size.z(), tw::kDeckHeight + kTol) << m.name;
       for (int axis = 0; axis < 3; ++axis) {
-        EXPECT_GE(m.centre[axis] - m.half_size[axis],
-                  env.centre[axis] - env.half_size[axis] - kTol) << m.name;
-        EXPECT_LE(m.centre[axis] + m.half_size[axis],
-                  env.centre[axis] + env.half_size[axis] + kTol) << m.name;
+        EXPECT_GE(m.centre[axis] - m.half_size[axis], env.centre[axis] - env.half_size[axis] - kTol)
+            << m.name;
+        EXPECT_LE(m.centre[axis] + m.half_size[axis], env.centre[axis] + env.half_size[axis] + kTol)
+            << m.name;
       }
     }
     EXPECT_NEAR(hi.x() - lo.x(), 2.438, kTol);

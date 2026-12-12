@@ -93,10 +93,17 @@ std::string Fixed(double v, int decimals) {
 // The kind of work of a step's text; "" for none.
 std::string KindOf(const std::string& what) {
   static const std::vector<std::pair<std::string, std::string>> heads = {
-      {"take rail ", "rail_take"},   {"set rail ", "rail_set"},     {"bolt rail ", "strap_bolt"},
-      {"take module ", "module_take"}, {"set module ", "module_set"}, {"locate ", "locate"},
-      {"pin ", "pin"},               {"swage ", "swage"},           {"take a pin magazine", "pins_take"},
-      {"tool change", "tool_change"}, {"rivet ", "rivet"}};
+      {"take rail ", "rail_take"},
+      {"set rail ", "rail_set"},
+      {"bolt rail ", "strap_bolt"},
+      {"take module ", "module_take"},
+      {"set module ", "module_set"},
+      {"locate ", "locate"},
+      {"pin ", "pin"},
+      {"swage ", "swage"},
+      {"take a pin magazine", "pins_take"},
+      {"tool change", "tool_change"},
+      {"rivet ", "rivet"}};
   for (const auto& [head, kind] : heads) {
     if (what.rfind(head, 0) == 0) return kind;
   }
@@ -171,7 +178,9 @@ std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std
     auto dead_end = [&](const Activity& c) {
       for (const Activity& a : acts) {
         if (!a.wait && std::abs(a.t1 - c.t0) < kEps) return false;
-        if (a.wait && std::abs(a.t1 - c.t0) < kEps && a.resource == c.resource && !PassOf(a.reason).empty()) return false;
+        if (a.wait && std::abs(a.t1 - c.t0) < kEps && a.resource == c.resource &&
+            !PassOf(a.reason).empty())
+          return false;
         if (a.resource == kRover && std::abs(a.t0 - c.t0) < kEps) return false;
       }
       return c.t0 > start + kEps;
@@ -194,10 +203,13 @@ std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std
     // The arm to pass may itself be waiting there for another's step (task 510: a rail arm holding
     // its rail while the strap is tightened): the path goes on through the step it waits for.
     for (const Activity& w : acts) {
-      if (take != nullptr || !w.wait || x.empty() || w.resource != x || w.t0 >= t - kEps || w.t1 <= t + kEps) continue;
+      if (take != nullptr || !w.wait || x.empty() || w.resource != x || w.t0 >= t - kEps ||
+          w.t1 <= t + kEps)
+        continue;
       const std::string y = NamedBy(w.reason, plan);
       for (const Activity& a : acts) {
-        if (!a.wait && !y.empty() && a.resource == y && a.t0 < t - kEps && a.t1 > t + kEps) take = &a;
+        if (!a.wait && !y.empty() && a.resource == y && a.t0 < t - kEps && a.t1 > t + kEps)
+          take = &a;
       }
     }
     // ways_when_clear (layout/layout_ways.h, task 248): a way of the rover
@@ -229,8 +241,8 @@ std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std
   return path;
 }
 
-std::optional<ProcessSeconds> ComputeProcessSeconds(const Layout& layout, const Plan& plan,
-                                                    int bay, std::string* error) {
+std::optional<ProcessSeconds> ComputeProcessSeconds(const Layout& layout, const Plan& plan, int bay,
+                                                    std::string* error) {
   const std::optional<std::vector<PathLink>> path = CriticalPath(plan, bay, error);
   if (!path) return std::nullopt;
   std::map<int, const StepTime*> steps;
@@ -321,9 +333,9 @@ std::string ProcessText(const ProcessSeconds& p, const std::string& title) {
                     " (layout/scorecard.md, \"Process seconds\")\n";
   out += "all " + Fixed(p.all_s, 3) + " s: assumed " + Fixed(p.all_assumed_s, 3) + ", backed " +
          Fixed(p.all_backed_s, 3) + "\n";
-  out += "critical " + Fixed(p.critical_s, 3) + " s of a path of " + Fixed(p.span_s, 3) +
-         " s (" + std::to_string(p.pass_links) + " pass links): assumed " +
-         Fixed(p.critical_assumed_s, 3) + ", backed " + Fixed(p.critical_backed_s, 3) + "\n";
+  out += "critical " + Fixed(p.critical_s, 3) + " s of a path of " + Fixed(p.span_s, 3) + " s (" +
+         std::to_string(p.pass_links) + " pass links): assumed " + Fixed(p.critical_assumed_s, 3) +
+         ", backed " + Fixed(p.critical_backed_s, 3) + "\n";
   size_t width = 0;
   for (const ProcessKind& k : p.kinds) width = std::max(width, k.kind.size());
   for (const ProcessKind& k : p.kinds) {

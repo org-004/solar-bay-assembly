@@ -28,12 +28,8 @@ std::string PalletPrefix(size_t p) {
 LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
   LayoutHandles h;
   const mjModel* m = &model;
-  auto body_id = [&](const std::string& name) {
-    return mj_name2id(m, mjOBJ_BODY, name.c_str());
-  };
-  auto geom_id = [&](const std::string& name) {
-    return mj_name2id(m, mjOBJ_GEOM, name.c_str());
-  };
+  auto body_id = [&](const std::string& name) { return mj_name2id(m, mjOBJ_BODY, name.c_str()); };
+  auto geom_id = [&](const std::string& name) { return mj_name2id(m, mjOBJ_GEOM, name.c_str()); };
   // Whether body b is `root` or below it.
   auto under = [&](int b, int root) {
     if (root < 0) return false;
@@ -149,8 +145,7 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
       h.pallet_dock_geoms.push_back(std::move(dock));
       any_place = any_place || base >= 0;
       for (int j = 0; j < layout.pallets[pi].modules; ++j) {
-        std::vector<int> g =
-            geoms_of_body(body_id(prefix + "_module_" + std::to_string(j)));
+        std::vector<int> g = geoms_of_body(body_id(prefix + "_module_" + std::to_string(j)));
         any_module = any_module || !g.empty();
         place.insert(place.end(), g.begin(), g.end());
         // A pallet with points (layout/layout_line.h) holds those module_take points.
@@ -201,8 +196,7 @@ Eigen::Vector3d BayDirection(const Layout& layout, const Eigen::Vector3d& in_bay
 }
 
 Eigen::Vector3d BayPoint(const Layout& layout, const Eigen::Vector3d& in_bay) {
-  const Eigen::Vector3d origin(layout.tube.axis_x, layout.tube.plain_end_y,
-                               layout.tube.axis_z);
+  const Eigen::Vector3d origin(layout.tube.axis_x, layout.tube.plain_end_y, layout.tube.axis_z);
   if (layout.tube.yaw_rad == 0.0) return origin + in_bay;  // Bit for bit as before.
   const Eigen::Vector3d c(0.0, layout.tube.yaw_centre_y, 0.0);
   return origin + c + BayDirection(layout, in_bay - c);

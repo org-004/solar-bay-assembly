@@ -47,13 +47,15 @@ BayType OneModule() {
     s.t1 = t1;
     return s;
   };
-  arm.segments = {seg("approach", 2, 5.0, 6.0), seg("work", 2, 6.0, 7.0), seg("retreat", 2, 10.0, 10.3)};
+  arm.segments = {seg("approach", 2, 5.0, 6.0), seg("work", 2, 6.0, 7.0),
+                  seg("retreat", 2, 10.0, 10.3)};
   type.plan.arms.push_back(arm);
   for (int hole = 0; hole < 4; ++hole) {
     step(3 + hole, "rivet", hole, "rivet_arm");
     const bool tack = hole >= 2;
     ArmPlan r{"rivet_arm_" + std::to_string(hole), {}};
-    r.segments = tack ? std::vector<Segment>{seg("approach", 3 + hole, 6.5, 7.0), seg("work", 3 + hole, 7.0, 10.0)}
+    r.segments = tack ? std::vector<Segment>{seg("approach", 3 + hole, 6.5, 7.0),
+                                             seg("work", 3 + hole, 7.0, 10.0)}
                       : std::vector<Segment>{seg("approach", 3 + hole, 10.5, 11.0),
                                              seg("work", 3 + hole, 11.0, 14.3)};
     type.plan.arms.push_back(r);
@@ -89,7 +91,8 @@ TEST(TackFaults, AsPlannedTheStageRunsAndHolds) {
   const Draws zero(tables, 1, {}, true);
   std::vector<TackFigure> tack;
   FaultMargins margins;
-  const std::vector<Fault> f = BayFaults(type, 0, Runs(), zero, 3.65, &margins, nullptr, nullptr, nullptr, &tack);
+  const std::vector<Fault> f =
+      BayFaults(type, 0, Runs(), zero, 3.65, &margins, nullptr, nullptr, nullptr, &tack);
   EXPECT_TRUE(f.empty()) << f.front().kind << " " << f.front().value;
   ASSERT_EQ(tack.size(), 1u);
   EXPECT_TRUE(tack[0].stage.ok) << tack[0].stage.error;

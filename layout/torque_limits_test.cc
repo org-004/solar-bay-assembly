@@ -15,6 +15,8 @@
 //   4. The chosen cards' module arm (rover_cell_line_n, line O of task 387,
 //      and their _m8) is held to 0.86 and within it.
 
+#include "layout/torque_limits.h"
+
 #include <cstdlib>
 #include <fstream>
 #include <optional>
@@ -27,7 +29,6 @@
 #include "layout/layout.h"
 #include "layout/scorecard.h"
 #include "layout/scorecard_torque.h"
-#include "layout/torque_limits.h"
 
 namespace cell::layout {
 namespace {
@@ -53,8 +54,8 @@ const ArmUse* ArmOf(const Layout& l, const std::string& name) {
 }
 
 TEST(TorqueLimits, ThePairGripperLowersTheKr210s) {
-  for (const char* name : {"rover_cell_line_l", "rover_cell_line_m", "rover_cell_line_n",
-                           "rover_cell_line_n_m8"}) {
+  for (const char* name :
+       {"rover_cell_line_l", "rover_cell_line_m", "rover_cell_line_n", "rover_cell_line_n_m8"}) {
     const Layout l = Load(name);
     const ArmUse* m = ArmOf(l, "module_arm");
     ASSERT_NE(m, nullptr) << name;
@@ -167,8 +168,8 @@ TEST(TorqueLimits, TheGateHoldsThePairArmToIt) {
 }
 
 TEST(TorqueLimits, TheChosenCardsModuleArmIsWithinIt) {
-  for (const char* name : {"rover_cell_line_n", "rover_cell_line_n_m8", "rover_cell_line_o",
-                           "rover_cell_line_o_m8"}) {
+  for (const char* name :
+       {"rover_cell_line_n", "rover_cell_line_n_m8", "rover_cell_line_o", "rover_cell_line_o_m8"}) {
     std::ifstream in(Dir("SCORES_DIR", "rover_cell/scores") + "/" + name + ".json");
     ASSERT_TRUE(in.good()) << name;
     std::stringstream s;

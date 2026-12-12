@@ -55,8 +55,8 @@ RoverPicture::RoverPicture(const mjModel& model) {
     if (m.saddle >= 0 && m.cheek >= 0) masts_.push_back(m);
   }
   const char* path = std::getenv("ENVELOPE_PATH");
-  const interfaces::RoverEnvelope env =
-      interfaces::RoverEnvelope::Load(path != nullptr && path[0] != '\0' ? path : "interfaces/rover_envelope.json");
+  const interfaces::RoverEnvelope env = interfaces::RoverEnvelope::Load(
+      path != nullptr && path[0] != '\0' ? path : "interfaces/rover_envelope.json");
   const mjtNum* size = model.geom_size + 3 * body_;
   dims_.width = 2.0 * size[0];
   dims_.length = 2.0 * size[1];
@@ -68,8 +68,7 @@ RoverPicture::RoverPicture(const mjModel& model) {
   // The wheel the checker checks (rover_wheel_*: the envelope's tyre, task
   // 436), else, for a cell before the lines, the look's.
   dims_.wheel_radius = wheel >= 0 ? model.geom_size[3 * wheel + 2] : rover_look::kWheelRadius;
-  dims_.wheel_half_width =
-      wheel >= 0 ? model.geom_size[3 * wheel] : rover_look::kWheelHalfWidth;
+  dims_.wheel_half_width = wheel >= 0 ? model.geom_size[3 * wheel] : rover_look::kWheelHalfWidth;
   // The saddles and the body are in one body (the holder): their Y apart.
   for (const Mast& m : masts_) {
     dims_.mast_y.push_back(model.geom_pos[3 * m.saddle + 1] - model.geom_pos[3 * body_ + 1]);
@@ -115,8 +114,8 @@ void RoverPicture::Draw(const mjModel& model, const mjData& data, mjvScene* scen
     for (int i = 0; i < 3; ++i) pos[i] += origin[i], size[i] = s.size[i];
     const std::array<float, 4> rgba = rover_look::ColourOf(s.material);
     mjvGeom* g = scene->geoms + scene->ngeom;
-    mjv_initGeom(g, s.kind == rover_look::Kind::kCylinder ? mjGEOM_CYLINDER : mjGEOM_BOX, size, pos, mat,
-                 rgba.data());
+    mjv_initGeom(g, s.kind == rover_look::Kind::kCylinder ? mjGEOM_CYLINDER : mjGEOM_BOX, size, pos,
+                 mat, rgba.data());
     if (s.material == rover_look::Material::kBody || s.material == rover_look::Material::kMast) {
       g->specular = 0.3f;
     }
@@ -132,7 +131,8 @@ void RoverPicture::Draw(const mjModel& model, const mjData& data, mjvScene* scen
     const mjtNum* saddle = data.geom_xpos + 3 * m.saddle;
     const mjtNum* cheek = data.geom_xpos + 3 * m.cheek;
     double apart = 0.0;
-    for (int i = 0; i < 3; ++i) apart += rot[3 * i] * (cheek[i] - saddle[i]);  // along the rover's X
+    for (int i = 0; i < 3; ++i)
+      apart += rot[3 * i] * (cheek[i] - saddle[i]);  // along the rover's X
     const double radius = std::abs(apart) - kRoverCheekGap - kRoverCheekWidth / 2.0;
     const double up[3] = {0.0, 0.0, model.geom_size[3 * m.saddle + 2] + kRoverSaddleGap + radius};
     mjtNum axis[3];

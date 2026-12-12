@@ -35,8 +35,7 @@ struct CanopyMargins {
 };
 
 // Plays the plan at every multiple of sample_s (and its end) and measures.
-CanopyMargins CanopyMarginsOf(const LayoutScene& scene, const PlanPlayer& player,
-                              double sample_s);
+CanopyMargins CanopyMarginsOf(const LayoutScene& scene, const PlanPlayer& player, double sample_s);
 
 // "" when every arm keeps margins.clearance_m to the canopy and its highest
 // point under the roof is at most the roof's underside less clearance_m; else

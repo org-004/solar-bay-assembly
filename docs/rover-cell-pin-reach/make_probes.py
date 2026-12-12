@@ -9,6 +9,7 @@ judges every hole for that arm, and LAYOUT_CHECK_PROBE=<arm> prints its poses.
 Only the 9-module layout is probed: the 8-module twin puts modules 0-7 on the same slots at the
 same tube offsets, and reach is kept by slot (234's pose map).
 """
+
 import copy
 import json
 import os
@@ -20,8 +21,16 @@ OUT = os.environ.get("PROBE_DIR", "/tmp/lay")
 
 def probe(base, arm):
     L = copy.deepcopy(base)
-    n = max(int(x) for w in base["work"] if w["kind"] == "locate" and w["arm"] in ARMS
-            for part in w["points"].split(",") for x in part.split("-")) + 1
+    n = (
+        max(
+            int(x)
+            for w in base["work"]
+            if w["kind"] == "locate" and w["arm"] in ARMS
+            for part in w["points"].split(",")
+            for x in part.split("-")
+        )
+        + 1
+    )
     L["name"] = "%s_reach_%s" % (base["name"], arm[-1])
     L["title"] = "%s, task 247 probe: %s given every hole (never planned)" % (base["name"], arm)
     work = []
@@ -46,8 +55,14 @@ def main():
             with open(os.path.join(OUT, L["name"] + ".json"), "w") as f:
                 json.dump(L, f, indent=2, ensure_ascii=False)
                 f.write("\n")
-            print(L["name"], [(w["kind"], w["arm"], w["points"]) for w in L["work"]
-                              if w["arm"] in ARMS and w["kind"] in ("locate", "pin", "swage")])
+            print(
+                L["name"],
+                [
+                    (w["kind"], w["arm"], w["points"])
+                    for w in L["work"]
+                    if w["arm"] in ARMS and w["kind"] in ("locate", "pin", "swage")
+                ],
+            )
 
 
 if __name__ == "__main__":

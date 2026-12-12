@@ -165,13 +165,12 @@ std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* 
   const std::string rows_path = dir + "/" + rows_file;
   const std::string captures_path = dir + "/captures.csv";
   const std::string kinds_path = dir + "/fault_kinds.csv";
-  const auto rows = Table(rows_path,
-                          {"id", "what", "per", "unit", "distribution", "spread", "enters", "basis",
-                           "source"},
-                          error);
+  const auto rows = Table(
+      rows_path,
+      {"id", "what", "per", "unit", "distribution", "spread", "enters", "basis", "source"}, error);
   if (!rows) return std::nullopt;
-  const std::set<std::string> pers = {"operation", "arm_bay", "module", "module_side",
-                                      "rail", "pallet", "platform", "bay"};
+  const std::set<std::string> pers = {"operation", "arm_bay", "module",   "module_side",
+                                      "rail",      "pallet",  "platform", "bay"};
   const std::set<std::string> enters = {"physics", "outcome", "tack", "corrected", "left_out"};
   const std::set<std::string> bases = {"published", "derived", "ours"};
   std::set<std::string> ids;
@@ -199,8 +198,7 @@ std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* 
       return std::nullopt;
     }
     std::smatch weibull;
-    if (std::regex_match(r.distribution, weibull,
-                         std::regex(R"(weibull ([0-9.]+) ([0-9.]+))"))) {
+    if (std::regex_match(r.distribution, weibull, std::regex(R"(weibull ([0-9.]+) ([0-9.]+))"))) {
       r.distribution = "weibull";
       r.shape = std::stod(weibull[1].str());
       r.scale = std::stod(weibull[2].str());
@@ -255,13 +253,15 @@ std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* 
       Table(kinds_path, {"kind", "what", "shown_by", "outcome", "status", "needs"}, error);
   if (!kinds) return std::nullopt;
   for (const auto& m : *kinds) {
-    FaultKindRow k{m.at("kind"), m.at("what"), m.at("shown_by"),
+    FaultKindRow k{m.at("kind"),    m.at("what"),   m.at("shown_by"),
                    m.at("outcome"), m.at("status"), m.at("needs")};
-    const bool outcome = k.outcome == "recovered" || k.outcome == "line_stops" || k.outcome == "spoilt";
+    const bool outcome =
+        k.outcome == "recovered" || k.outcome == "line_stops" || k.outcome == "spoilt";
     const bool status = k.status == "counted" || (k.status == "left_out" && !k.needs.empty());
     if (!outcome || !status) {
-      *error = kinds_path + ", " + k.kind +
-               ": outcome recovered, line_stops or spoilt; status counted, or left_out with what it needs";
+      *error =
+          kinds_path + ", " + k.kind +
+          ": outcome recovered, line_stops or spoilt; status counted, or left_out with what it needs";
       return std::nullopt;
     }
     t.kinds.push_back(k);
@@ -292,7 +292,11 @@ double UnitDraw(int seed, int bay, const DisturbanceRow& row, const std::string&
 
 Draws::Draws(const FaultTables& tables, int seed, std::map<std::string, double> scale, bool zero,
              std::map<std::string, double> fixed)
-    : tables_(tables), seed_(seed), scale_(std::move(scale)), zero_(zero), fixed_(std::move(fixed)) {}
+    : tables_(tables),
+      seed_(seed),
+      scale_(std::move(scale)),
+      zero_(zero),
+      fixed_(std::move(fixed)) {}
 
 double Draws::Uniform(const std::string& id, int bay, const std::string& instance, int axis) const {
   DisturbanceRow row;

@@ -20,6 +20,7 @@ under ms). Files go to OUT_DIR. --as NAME names the one SPEC's pair NAME and NAM
 version's title (task 227 registers rover_cell_v13 so); registering is a copy under
 rover_cell/layouts/.
 """
+
 import copy
 import json
 import os
@@ -34,11 +35,13 @@ import make_module_side as ms  # noqa: E402
 BASE = "rover_cell_v12"
 WINNER = os.path.join(ROOT, "docs", "rover-cell-pin-geometry", "winner.json")
 HOLE_KINDS = ("locate", "pin", "swage", "pins_take")
-LEVER_TEXT = {"ms": "run 221's module side (rails 4 and 7 a stage early, stage 3 sets 6, 7, 8, the "
-                    "rail rack beyond platform b's -Y end, module_arm_a's pallet beside platform a)",
-              "ms47": "rails 4 and 7 a stage early and stage 3 setting 6, 7, 8 (run 221)",
-              "c": "a third KR 20 pin arm on platform b's deck (run 216)",
-              "pt16": "path_tries 16 (run 218)"}
+LEVER_TEXT = {
+    "ms": "run 221's module side (rails 4 and 7 a stage early, stage 3 sets 6, 7, 8, the "
+    "rail rack beyond platform b's -Y end, module_arm_a's pallet beside platform a)",
+    "ms47": "rails 4 and 7 a stage early and stage 3 setting 6, 7, 8 (run 221)",
+    "c": "a third KR 20 pin arm on platform b's deck (run 216)",
+    "pt16": "path_tries 16 (run 218)",
+}
 
 
 def load(name):
@@ -59,8 +62,11 @@ def third_pin_arm(lay, at8):
     rows = copy.deepcopy(w["hole_rows_at_8" if at8 else "hole_rows_at_9"])
     notes = {(r["kind"], r["arm"]): r.get("note", "") for r in lay["work"]}
     for r in rows:  # winner.json's rows carry no note: the version's row of that kind's note
-        r.setdefault("note", notes.get((r["kind"], r["arm"]), notes.get((r["kind"], "pin_arm_b"), ""))
-                     + " Run 216: points as its winner t17.")
+        r.setdefault(
+            "note",
+            notes.get((r["kind"], r["arm"]), notes.get((r["kind"], "pin_arm_b"), ""))
+            + " Run 216: points as its winner t17.",
+        )
     out, done = [], False
     for r in lay["work"]:
         if r["kind"] in HOLE_KINDS:
@@ -89,19 +95,29 @@ def make(spec, limits, as_name=None, winner_rows_at_8=False):
             note(d, "Run 218: path_tries 16.")
         for a in d["arms"]:
             a["move_torque_limit"] = limits[a["model"]]
-        note(d, "Task 227: v40 on the motors from KUKA's data (models/*.xml), each arm's moves "
-                "timed one hundredth under its model's re-measured gate limit (KR 210 %.2f, "
-                "KR 20 %.2f, KR 10 %.2f)." % (limits["kr210_r2700_2"], limits["kr20_r1810_2"],
-                                               limits["kr10_r1100_2"]))
+        note(
+            d,
+            "Task 227: v40 on the motors from KUKA's data (models/*.xml), each arm's moves "
+            "timed one hundredth under its model's re-measured gate limit (KR 210 %.2f, "
+            "KR 20 %.2f, KR 10 %.2f)."
+            % (limits["kr210_r2700_2"], limits["kr20_r1810_2"], limits["kr10_r1100_2"]),
+        )
         tag = as_name or "rover_cell_v12c" + ("_" + "_".join(levers) if levers else "")
         d["name"] = tag + ("_m8" if at8 else "")
         d["title"] = "%s: v40 re-timed on the new motors%s (task 227)" % (
-            d["name"], (" + " + " + ".join(levers)) if levers else "")
+            d["name"],
+            (" + " + " + ".join(levers)) if levers else "",
+        )
         if as_name:
-            d["title"] = ("The rover cell, version %s%s: rover_cell_v12 (v40) on the motors from "
-                          "KUKA's data, each arm timed under its re-measured limit%s (task 227)" % (
-                              as_name.split("_v")[-1], ", 8 modules" if at8 else "",
-                              "".join(", with " + LEVER_TEXT[x] for x in levers)))
+            d["title"] = (
+                "The rover cell, version %s%s: rover_cell_v12 (v40) on the motors from "
+                "KUKA's data, each arm timed under its re-measured limit%s (task 227)"
+                % (
+                    as_name.split("_v")[-1],
+                    ", 8 modules" if at8 else "",
+                    "".join(", with " + LEVER_TEXT[x] for x in levers),
+                )
+            )
     if "c" in levers and not winner_rows_at_8:
         # One cell at both types (tools/evolution/bay_types.py): the twin is make_m8.py's output
         # of the 9-module layout, so pin_arm_c keeps its 9-module holes less the bay's last, not
@@ -120,10 +136,13 @@ def main(argv):
     if "--as" in argv:
         i = argv.index("--as")
         as_name = argv[i + 1]
-        argv = argv[:i] + argv[i + 2:]
+        argv = argv[:i] + argv[i + 2 :]
     out = argv[1]
-    limits = {"kr210_r2700_2": float(argv[2]), "kr20_r1810_2": float(argv[3]),
-              "kr10_r1100_2": float(argv[4])}
+    limits = {
+        "kr210_r2700_2": float(argv[2]),
+        "kr20_r1810_2": float(argv[3]),
+        "kr10_r1100_2": float(argv[4]),
+    }
     os.makedirs(out, exist_ok=True)
     for spec in argv[5:]:
         for d in make(spec, limits, as_name, t17):

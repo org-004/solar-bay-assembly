@@ -51,8 +51,8 @@ std::array<double, 2> WheelReach(const Dims& dims) {
   // at tan t = w / R when that is within the lock.
   const double r = dims.wheel_radius, w = dims.wheel_half_width, lock = std::abs(dims.steer_lock);
   const double across = r * std::sin(lock) + w * std::cos(lock);
-  const double along = std::atan2(w, r) <= lock ? std::hypot(r, w)
-                                                : r * std::cos(lock) + w * std::sin(lock);
+  const double along =
+      std::atan2(w, r) <= lock ? std::hypot(r, w) : r * std::cos(lock) + w * std::sin(lock);
   return {std::max(across, w), along};
 }
 
@@ -70,7 +70,8 @@ std::vector<Shape> Wheels(const Dims& dims) {
   for (int a = -1; a <= 1; a += 2) {
     for (int b = -1; b <= 1; b += 2) {
       const double x = a * dims.track / 2.0, y = b * dims.wheelbase / 2.0;
-      out.push_back({Kind::kCylinder, {r, w, 0.0}, {x, y, r}, 'x', Material::kTyre, Frame::kGround});
+      out.push_back(
+          {Kind::kCylinder, {r, w, 0.0}, {x, y, r}, 'x', Material::kTyre, Frame::kGround});
       out.push_back({Kind::kCylinder,
                      {0.45 * r, w, 0.0},
                      {x + a * 0.005, y, r},

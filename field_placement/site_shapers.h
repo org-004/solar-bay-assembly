@@ -33,10 +33,12 @@ namespace cell::field_placement {
 // The model's tyres (N/m) and the unladen pitch it rings at after a release
 // on them (Hz; at 150, 300 and 500 kN/m kUnladenPitchHz).
 inline constexpr int kModelTyres = 14;
-inline constexpr double kModelTyreK[kModelTyres] = {150e3, 175e3, 200e3, 225e3, 250e3, 275e3, 300e3,
-                                                    325e3, 350e3, 375e3, 400e3, 425e3, 450e3, 500e3};
-inline constexpr double kModelPitchHz[kModelTyres] = {2.470, 2.605, 2.745, 2.940, 3.130, 3.245, 3.335,
-                                                      3.450, 3.555, 3.645, 3.735, 3.780, 3.850, 4.065};
+inline constexpr double kModelTyreK[kModelTyres] = {150e3, 175e3, 200e3, 225e3, 250e3,
+                                                    275e3, 300e3, 325e3, 350e3, 375e3,
+                                                    400e3, 425e3, 450e3, 500e3};
+inline constexpr double kModelPitchHz[kModelTyres] = {2.470, 2.605, 2.745, 2.940, 3.130,
+                                                      3.245, 3.335, 3.450, 3.555, 3.645,
+                                                      3.735, 3.780, 3.850, 4.065};
 
 // The site's tyres as the rover's model places its sensed pitch (N/m),
 // clamped to the model's 150-500 kN/m.

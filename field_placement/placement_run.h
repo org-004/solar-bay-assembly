@@ -151,13 +151,16 @@ struct SensorSettings {
   double angle_sigma_deg = 0.05;  // deg
   double saddle_sigma = 0.0005;   // m
   double pin_sigma = 0.00005;     // m
-  double coarse_capture = Rover().snapshot_capture;  // s (task 486: the PRO S's; the Zivid's 0.30 before)
+  double coarse_capture =
+      Rover().snapshot_capture;                // s (task 486: the PRO S's; the Zivid's 0.30 before)
   double coarse_delay = Rover().shroud_close;  // s, task 486 (SkirtsDelay: 0 with the shrouds off)
-  double coarse_sigma = 0.00008;  // m
-  double coarse_angle_deg = 0.05;  // deg
+  double coarse_sigma = 0.00008;               // m
+  double coarse_angle_deg = 0.05;              // deg
 };
 // Task 486: the wait for J's skirts before P1's first capture (0 with the shrouds off).
-inline double SkirtsDelay(const SensorSettings& s) { return ShroudsOnCarriage() ? s.coarse_delay : 0.0; }
+inline double SkirtsDelay(const SensorSettings& s) {
+  return ShroudsOnCarriage() ? s.coarse_delay : 0.0;
+}
 // The scene's camera to task 219 (ours, one camera for every phase): 100 Hz,
 // 20 ms, sigma 0.05 mm / 0.01 deg, saddle 0.5 mm, pin 0.05 mm, P1 five frames.
 SensorSettings CameraSensor();
@@ -200,26 +203,30 @@ struct RunSettings {
   double entry_lower_lead = 1.0;
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5)
-  double entry_speed = 0.03, cruise_speed = 0.15, seat_speed = 0.002;  // P6 (ours; task 146: 30, 150, 2 mm/s)
-  double seat_zone = 0.0007;                                           // P6 (ours, run 108's)
-  double pre_seat_zone = 0.003, pre_seat_speed = 0.02;                 // P6 (ours, run 108's 3 mm)
-  double junction_speed = 0.03;                                        // P6 (ours, task 146)
-  bool pitch_to_y = false;  // P6 (run 117; task 146: off, on the rover it feeds the surge to the drive)
-  bool per_axis_shaping = true;                                        // P2, P5 (run 117)
+  double entry_speed = 0.03, cruise_speed = 0.15,
+         seat_speed = 0.002;                            // P6 (ours; task 146: 30, 150, 2 mm/s)
+  double seat_zone = 0.0007;                            // P6 (ours, run 108's)
+  double pre_seat_zone = 0.003, pre_seat_speed = 0.02;  // P6 (ours, run 108's 3 mm)
+  double junction_speed = 0.03;                         // P6 (ours, task 146)
+  bool pitch_to_y =
+      false;  // P6 (run 117; task 146: off, on the rover it feeds the surge to the drive)
+  bool per_axis_shaping = true;  // P2, P5 (run 117)
   std::array<int, kAxes> axis_modes = {kAxisModes[0], kAxisModes[1], kAxisModes[2],
                                        kAxisModes[3], kAxisModes[4], kAxisModes[5]};
-  int lower_modes = kModeOverhang;                          // P7 (run 117)
+  int lower_modes = kModeOverhang;  // P7 (run 117)
   // Task 185: the controller's modes are DesignShaperModes of the bay it
-  // carries (model.bay), robust over 150-500 kN/m, or from `site`; shapers_of 8 or 9 gives every bay that
-  // bay's table instead (task 200's R2 gap). Nothing here follows the tyre.
+  // carries (model.bay), robust over 150-500 kN/m, or from `site`; shapers_of 8 or 9 gives every
+  // bay that bay's table instead (task 200's R2 gap). Nothing here follows the tyre.
   int shapers_of = 0;
   // Task 185: what the rover sensed at its last release on this site
   // (Placement::site of the bay before); unknown: its first bay there, on
   // the design's robust table. Known: SiteShaperModes.
   SiteSense site;
-  int approach_modes = kModeOverhang;                       // P6 (run 117)
-  double lower_overshoot = kLowerOvershoot, admittance_scale = 3.0;  // P7 (run 117 0.75; task 146: 2, a slower unload; task 178: 3)
-  double lower_accel = kLowerAccel;  // P7, the masts' braking in m/s^2 (task 184: m/s^2; task 217: 1.0 with the overshoot)
+  int approach_modes = kModeOverhang;  // P6 (run 117)
+  double lower_overshoot = kLowerOvershoot,
+         admittance_scale = 3.0;     // P7 (run 117 0.75; task 146: 2, a slower unload; task 178: 3)
+  double lower_accel = kLowerAccel;  // P7, the masts' braking in m/s^2 (task 184: m/s^2; task
+                                     // 217: 1.0 with the overshoot)
   // Task 184: the masts' speed and acceleration at the cradle (task 217: run
   // 179's LL30 reeved 2:1, 0.40 m/s and 2 m/s^2, by default; run 158's 0.20 and 1).
   double mast_speed = kMastSpeed, mast_accel = kMastAccel;
@@ -245,7 +252,7 @@ struct RunSettings {
   // 127's method; slide_period < 0: 1 / along_hz of the controller's modes).
   // Task 181: < 0 is DriveAccel of the bay held (model.bay).
   double slide_accel = -1, slide_decel = -1;
-  double slide_period = -1;  // s
+  double slide_period = -1;        // s
   double entry_sway = kEntrySway;  // m at the bay's ends, task 146
   // Task 178 (placement_control.h; each chosen over draws at 150, 300 and
   // 500 kN/m, none of them reads the tyres' stiffness): the surge damper on
@@ -281,8 +288,10 @@ struct RunSettings {
   // 6.146 -> 6.336 s).
   double fit_window = 0, fit_rms = 0.0001, fit_amp = 0.5, quiet_share = 0;
   bool grouped_moves = false;
-  bool verify_fine = true;  // task 253: ControlSettings::verify_fine (false broke axial, p1_in_settle)
-  double settle_window_z = -1;  // s; < 0: half a period of the slower of the along and the overhangs' modes
+  bool verify_fine =
+      true;  // task 253: ControlSettings::verify_fine (false broke axial, p1_in_settle)
+  double settle_window_z =
+      -1;              // s; < 0: half a period of the slower of the along and the overhangs' modes
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
   // Task 189: when set, the whole state every 20 ms to this file ("t phase
@@ -299,31 +308,33 @@ struct Placement {
   std::array<double, kP6Parts> p6_parts{};  // task 276: P6 by what bounded it
   // R7 (task 146): the floor per phase in run 123's form (see Floor in placement_run.cc).
   std::array<double, kPhases> floor_s{};
-  double seconds = 0;           // hand-over to release
+  double seconds = 0;  // hand-over to release
   // Task 215: the entry as driven (entry.driven false: replayed).
   EntryReport entry;
   ShroudReport shroud;  // task 486: the shrouds' C16 (shroud_clearance.h)
   // Seconds per bay placed, arrival (stopped in the aisle) to release: the
   // entry as driven, or kEntrySeconds when it was not.
   double PlacedSeconds() const { return seconds + (entry.driven ? entry.seconds : kEntrySeconds); }
-  double face_gap_mm = 0;      // nearest rim point to the shoulder, worse of P8 and after
-  double hole_spread_mm = 0;   // the rim's gap 90 deg from the contact, at P8
-  double joint_tilt_deg = 0;   // the bays' axes at the joint, at P8
+  double face_gap_mm = 0;     // nearest rim point to the shoulder, worse of P8 and after
+  double hole_spread_mm = 0;  // the rim's gap 90 deg from the contact, at P8
+  double joint_tilt_deg = 0;  // the bays' axes at the joint, at P8
   double roll_error_deg = 0, far_error_mm = 0, saddle_share = 0;
-  double neck_tilt_deg = 0;     // the placed neck's pitch at arrival
-  double neck_rise_deg = 0;     // task 305: less its supports' chord (the bay's own rise)
-  double bay_residual_mm = 0;   // the near end's vibration about the bay's span after P2
+  double neck_tilt_deg = 0;      // the placed neck's pitch at arrival
+  double neck_rise_deg = 0;      // task 305: less its supports' chord (the bay's own rise)
+  double bay_residual_mm = 0;    // the near end's vibration about the bay's span after P2
   double rover_residual_mm = 0;  // the rover's roll at the joint's height after P2
-  double pitch_residual_mm = 0;   // the rover's pitch at the joint (5.3 m out) after P2
-  std::array<double, 4> aim{1e9, 1e9, 1e9, 1e9};  // task 388 (R2): P1's error at P4 in truth, p1_imu.h's AimError
-  double penetration_mm = 0;      // deepest joint contact
-  int penetration_stage = 0;      // 10 * phase + step where it was deepest
-  double peak_axial_n = 0;        // net joint contact force along the axis, arrival to release
-  JointSignals joint;             // task 501: the net axial and the drive's force as signals, arrival to release
-  int peak_axial_stage = 0;       // 10 * phase + step where it peaked
-  double peak_axial_gap_mm = 0;   // the end face's distance from the shoulder then
-  double peak_contact_n = 0;      // run 104's figure: the largest single contact's axial force, P6
-  double peak_seat_n = 0;         // run 117: the net axial joint force's peak in P6 (the seat)
+  double pitch_residual_mm = 0;  // the rover's pitch at the joint (5.3 m out) after P2
+  std::array<double, 4> aim{1e9, 1e9, 1e9,
+                            1e9};  // task 388 (R2): P1's error at P4 in truth, p1_imu.h's AimError
+  double penetration_mm = 0;       // deepest joint contact
+  int penetration_stage = 0;       // 10 * phase + step where it was deepest
+  double peak_axial_n = 0;         // net joint contact force along the axis, arrival to release
+  JointSignals
+      joint;  // task 501: the net axial and the drive's force as signals, arrival to release
+  int peak_axial_stage = 0;      // 10 * phase + step where it peaked
+  double peak_axial_gap_mm = 0;  // the end face's distance from the shoulder then
+  double peak_contact_n = 0;     // run 104's figure: the largest single contact's axial force, P6
+  double peak_seat_n = 0;        // run 117: the net axial joint force's peak in P6 (the seat)
   int peak_seat_stage = 0;
   // Run 127: the net axial joint force's peak in P6 with the face more than
   // 3 mm from the shoulder (the tip, the lead-in and the neck, not the seat),
@@ -347,16 +358,17 @@ struct Placement {
   std::array<double, 2> cradle_low{1e9, 1e9};  // m: Z3 Z7 lowest cradle height
   double swivel = 0;                           // rad: the bay's yaw on the rover, largest
   // Run 119, the latch (zero without it).
-  double latch_snap_s = -1;      // when its pin first reached its stop in the neck's hole (truth)
-  bool latch_engaged = false;    // at its stop in the hole at release (truth)
-  bool latch_held = false;       // still there kLatchHold after release
-  bool latch_stubbed = false;    // its tip met the neck's end below the lead-in
-  double latch_cam_n = 0;        // its largest force along the axis in P6 (the lead-in, the neck, the hole)
-  double latch_cam_gap_mm = 0;   // the face's distance from the shoulder then
-  double latch_offset_mm = 0;    // the pin's axis from the neck hole's centre at release
-  double latch_window_mm = 0;    // the offset its diameter at the neck's surface allows there
-  double latch_depth_mm = 0;     // the pin's tip past the neck's surface, least from release on
-  double latch_pin_p7_n = 0;     // the pin's largest load on a hole's wall or edge, P7 and P8
+  double latch_snap_s = -1;    // when its pin first reached its stop in the neck's hole (truth)
+  bool latch_engaged = false;  // at its stop in the hole at release (truth)
+  bool latch_held = false;     // still there kLatchHold after release
+  bool latch_stubbed = false;  // its tip met the neck's end below the lead-in
+  double latch_cam_n =
+      0;  // its largest force along the axis in P6 (the lead-in, the neck, the hole)
+  double latch_cam_gap_mm = 0;     // the face's distance from the shoulder then
+  double latch_offset_mm = 0;      // the pin's axis from the neck hole's centre at release
+  double latch_window_mm = 0;      // the offset its diameter at the neck's surface allows there
+  double latch_depth_mm = 0;       // the pin's tip past the neck's surface, least from release on
+  double latch_pin_p7_n = 0;       // the pin's largest load on a hole's wall or edge, P7 and P8
   double latch_pin_release_n = 0;  // the same from release to kLatchHold after
   bool latch_chamfer_loaded = false;  // a load after release on the chamfer, not the diameter
   // Task 185: the rover's roll and pitch unladen as its inclinometer found
@@ -394,7 +406,6 @@ double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings);
 // joint: tyre_roll, tyre_pitch, tyre_z, tyre_x, tyre_y, tyre_yaw; or a
 // mast's: mast_x, mast_y, mast_yaw), from the ring-down of that joint.
 double RoverModeHz(const char* joint, const ModelSettings& settings);
-
 
 }  // namespace cell::field_placement
 

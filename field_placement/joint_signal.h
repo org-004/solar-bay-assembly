@@ -49,8 +49,8 @@ namespace cell::field_placement {
 // The windows (s) and the corner frequencies (Hz) a signal is kept through.
 inline constexpr std::array<double, 5> kSignalWindows = {0.001, 0.002, 0.005, 0.010, 0.020};
 inline constexpr std::array<double, 4> kSignalCorners = {1000.0, 300.0, 100.0, 30.0};
-inline constexpr double kCfc = 60;           // SAE J211-1's class of a barrier face's force (pub)
-inline constexpr double kCfcPeriod = 5e-5;   // s, the bins the force is sampled in for it (20 kHz)
+inline constexpr double kCfc = 60;          // SAE J211-1's class of a barrier face's force (pub)
+inline constexpr double kCfcPeriod = 5e-5;  // s, the bins the force is sampled in for it (20 kHz)
 // Task 513: the masts' along frame's mode (Hz, run 160, der) and the window
 // the net axial force is judged over: 1/omega.
 inline constexpr double kFrameHz = 6.96;
@@ -58,7 +58,9 @@ inline constexpr double kFrameWindow = 1.0 / (2 * 3.14159265358979323846 * kFram
 // Task 513: a forcerange is written to this resolution (N): a force within it
 // of its limit is at the limit, not past it.
 inline constexpr double kForceRangeWrite = 0.1;
-inline double AtLimit(double f, double limit) { return f > limit && f <= limit + kForceRangeWrite ? limit : f; }
+inline double AtLimit(double f, double limit) {
+  return f > limit && f <= limit + kForceRangeWrite ? limit : f;
+}
 
 // A moving mean over a window w (s): Step(dt, f) adds a step ending at f; the
 // peak |mean| so far (before the first full window the force before t = 0
@@ -85,8 +87,8 @@ class ForceSignal {
   void Step(double dt, double f);
   double limit() const { return limit_; }
   double raw_peak() const { return raw_peak_; }
-  double over_s() const { return over_s_; }          // time past the limit, in all
-  double longest_over_s() const { return longest_; }  // the longest single stretch past it
+  double over_s() const { return over_s_; }              // time past the limit, in all
+  double longest_over_s() const { return longest_; }     // the longest single stretch past it
   double over_impulse() const { return over_impulse_; }  // N s past the limit
   const std::array<double, kSignalWindows.size()>& window_peak() const { return window_peak_; }
   const std::array<double, kSignalCorners.size()>& lowpass_peak() const { return lowpass_peak_; }

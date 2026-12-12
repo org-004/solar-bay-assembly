@@ -25,9 +25,9 @@ enum class ShroudWhen { kAlways, kSkirt };
 
 struct ShroudPart {
   std::string name;
-  char shroud;      // 'J' or 'F'
+  char shroud;  // 'J' or 'F'
   ShroudWhen when;
-  Vec3 lo, hi;      // m, the box's corners in the carriage's frame
+  Vec3 lo, hi;  // m, the box's corners in the carriage's frame
 };
 
 // 441's J: y from the placed end's face at the hand-over, which stands

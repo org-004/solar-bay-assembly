@@ -93,7 +93,8 @@ TEST(MixedRun, EveryCommittedRunVerifiesAndEachBayHoldsItsCount) {
     ASSERT_FALSE(plan->bay_modules.empty()) << "a mixed run names each bay's count";
     ASSERT_EQ(static_cast<int>(plan->bay_modules.size()), plan->bays);
     if (!Verified(plan->layout, plan->twin)) {
-      std::printf("%s: left out here (MIXED_RUNS=%s)\n", path.c_str(), Dir("MIXED_RUNS", "").c_str());
+      std::printf("%s: left out here (MIXED_RUNS=%s)\n", path.c_str(),
+                  Dir("MIXED_RUNS", "").c_str());
       continue;
     }
     const std::string dir = Dir("LAYOUT_DIR", "rover_cell/layouts");
@@ -104,21 +105,23 @@ TEST(MixedRun, EveryCommittedRunVerifiesAndEachBayHoldsItsCount) {
     const std::string sha = Sha256OfFile(dir + "/" + plan->layout + ".json");
     const std::string twin_sha = Sha256OfFile(dir + "/" + plan->twin + ".json");
     const ModelPaths paths = ModelPaths::FromEnvironment();
-    const std::optional<CheckReport> report = CheckReportOf(*layout, sha, paths, ReportDir(), &error);
+    const std::optional<CheckReport> report =
+        CheckReportOf(*layout, sha, paths, ReportDir(), &error);
     ASSERT_TRUE(report.has_value()) << error;
     const std::optional<CheckReport> twin_report =
         CheckReportOf(*twin, twin_sha, paths, ReportDir(), &error);
     ASSERT_TRUE(twin_report.has_value()) << error;
     EXPECT_TRUE(report->pass);
     EXPECT_TRUE(twin_report->pass);
-    const VerifyReport v = VerifyRunWithReports(*layout, &*twin, paths, *plan, sha, twin_sha,
-                                                *report, &*twin_report);
+    const VerifyReport v =
+        VerifyRunWithReports(*layout, &*twin, paths, *plan, sha, twin_sha, *report, &*twin_report);
     EXPECT_TRUE(v.ok) << (v.faults.empty() ? "" : v.faults.front());
     EXPECT_GE(v.least_clearance_m, layout->margins.clearance_m - 1e-9);
-    std::printf("%s: %d bays, least clearance %.4f m, work clearance %.4f m, joint margin %.2f "
-                "deg, faults %zu\n",
-                path.c_str(), plan->bays, v.least_clearance_m, v.least_work_clearance_m,
-                v.least_joint_margin_deg, v.faults.size());
+    std::printf(
+        "%s: %d bays, least clearance %.4f m, work clearance %.4f m, joint margin %.2f "
+        "deg, faults %zu\n",
+        path.c_str(), plan->bays, v.least_clearance_m, v.least_work_clearance_m,
+        v.least_joint_margin_deg, v.faults.size());
     // Each bay's steps: its count's rails and modules, and nothing of the other's.
     for (int b = 0; b < plan->bays; ++b) {
       const int m = plan->bay_modules[b];

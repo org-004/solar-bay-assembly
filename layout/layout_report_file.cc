@@ -68,9 +68,9 @@ std::vector<std::array<double, 6>> ToLeg(const Json& j) {
 }
 
 Json RowJson(const CheckRow& r) {
-  return Json{{"check", r.check}, {"item", r.item},   {"arm", r.arm},
-              {"tool", r.tool},   {"figure", Num(r.figure)}, {"unit", r.unit},
-              {"limit", Num(r.limit)}, {"pass", r.pass}, {"detail", r.detail}};
+  return Json{{"check", r.check},      {"item", r.item},          {"arm", r.arm},
+              {"tool", r.tool},        {"figure", Num(r.figure)}, {"unit", r.unit},
+              {"limit", Num(r.limit)}, {"pass", r.pass},          {"detail", r.detail}};
 }
 
 CheckRow ToRow(const Json& j) {
@@ -88,10 +88,10 @@ CheckRow ToRow(const Json& j) {
 }
 
 Json StepJson(const BayStep& s) {
-  return Json{{"number", s.number}, {"what", s.what},     {"arm", s.arm},
-              {"tool", s.tool},     {"part", s.part},     {"from", s.from},
+  return Json{{"number", s.number}, {"what", s.what},          {"arm", s.arm},
+              {"tool", s.tool},     {"part", s.part},          {"from", s.from},
               {"to", s.to},         {"time_s", Num(s.time_s)}, {"kind", s.kind},
-              {"index", s.index},   {"phase", s.phase},   {"tool_after", s.tool_after},
+              {"index", s.index},   {"phase", s.phase},        {"tool_after", s.tool_after},
               {"stage", s.stage}};
 }
 
@@ -203,8 +203,7 @@ std::string CheckReportToJson(const CheckReport& report, const std::string& name
   return file.dump(2) + "\n";
 }
 
-std::optional<CheckReport> CheckReportFromJson(const std::string& text,
-                                               const std::string& name,
+std::optional<CheckReport> CheckReportFromJson(const std::string& text, const std::string& name,
                                                const std::string& layout_sha256,
                                                std::string* error) {
   try {
@@ -217,8 +216,7 @@ std::optional<CheckReport> CheckReportFromJson(const std::string& text,
     }
     if (file_sha != layout_sha256) {
       *error = "the report was made from another version of layout " + name +
-               ": its layout_sha256 is " + file_sha + ", the layout file's is " +
-               layout_sha256;
+               ": its layout_sha256 is " + file_sha + ", the layout file's is " + layout_sha256;
       return std::nullopt;
     }
     const Json& j = file.at("report");
@@ -259,8 +257,7 @@ std::optional<CheckReport> CheckReportFromJson(const std::string& text,
   }
 }
 
-std::optional<CheckReport> ReadCheckReportFile(const std::string& path,
-                                               const std::string& name,
+std::optional<CheckReport> ReadCheckReportFile(const std::string& path, const std::string& name,
                                                const std::string& layout_sha256,
                                                std::string* error) {
   std::ifstream in(path, std::ios::binary);
@@ -275,14 +272,12 @@ std::optional<CheckReport> ReadCheckReportFile(const std::string& path,
   return r;
 }
 
-std::optional<CheckReport> CheckReportOf(const Layout& layout,
-                                         const std::string& layout_sha256,
-                                         const ModelPaths& paths,
-                                         const std::string& report_dir,
+std::optional<CheckReport> CheckReportOf(const Layout& layout, const std::string& layout_sha256,
+                                         const ModelPaths& paths, const std::string& report_dir,
                                          std::string* error) {
   if (!HasOnePosturePerModule(layout)) return CheckLayout(layout, paths);
-  return ReadCheckReportFile(report_dir + "/" + layout.name + ".json", layout.name,
-                             layout_sha256, error);
+  return ReadCheckReportFile(report_dir + "/" + layout.name + ".json", layout.name, layout_sha256,
+                             error);
 }
 
 bool HasOnePosturePerModule(const Layout& layout) {

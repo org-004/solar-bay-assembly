@@ -1,8 +1,8 @@
 // Builds a layout's MuJoCo model. See layout/layout_model.h.
 //
 // How the model is put together. The top-level text that BuildLayoutXml
-// returns includes common.xml, draws the two racks (TwoRacksXml), holds the holder, the bay, the pallets, the stocks, the
-// items, the ports' sites and each arm's track as plain bodies, and
+// returns includes common.xml, draws the two racks (TwoRacksXml), holds the holder, the bay, the
+// pallets, the stocks, the items, the ports' sites and each arm's track as plain bodies, and
 // attaches each arm with
 //   <asset><model name="<arm>_model" file="<arm>.arm.xml"/></asset>
 //   <body name="<arm>_carriage" ...><attach model="<arm>_model"
@@ -54,7 +54,6 @@
 // for the KUKA's arm_base, a half turn about z for Menagerie's base).
 
 #include "layout/layout_model.h"
-#include "layout/pallet_dock.h"
 
 #include <algorithm>
 #include <cmath>
@@ -74,6 +73,7 @@
 #include "layout/layout_line.h"
 #include "layout/layout_pair.h"
 #include "layout/layout_rover.h"
+#include "layout/pallet_dock.h"
 
 namespace cell::layout {
 namespace {
@@ -127,14 +127,12 @@ std::string YawQuat(double yaw) {
 std::string HolderTurn(const Layout& layout) {
   const double yaw = layout.tube.yaw_rad;
   if (yaw == 0.0) return "";
-  const Eigen::Vector3d c(layout.tube.axis_x,
-                          layout.tube.plain_end_y + layout.tube.yaw_centre_y, 0.0);
+  const Eigen::Vector3d c(layout.tube.axis_x, layout.tube.plain_end_y + layout.tube.yaw_centre_y,
+                          0.0);
   const Eigen::Vector3d pos = c - Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()) * c;
   return " pos=\"" + V3(pos) + "\"" + YawQuat(yaw);
 }
-std::string Half(const Vec3& v) {
-  return V3(Eigen::Vector3d(v[0] / 2.0, v[1] / 2.0, v[2] / 2.0));
-}
+std::string Half(const Vec3& v) { return V3(Eigen::Vector3d(v[0] / 2.0, v[1] / 2.0, v[2] / 2.0)); }
 
 std::string Quat(const Eigen::Matrix3d& rotation) {
   Eigen::Quaterniond q(rotation);
@@ -175,16 +173,14 @@ void RemoveElement(std::string* text, const std::string& tag) {
   text->erase(open, close + close_tag.size() - open);
 }
 
-bool ReplaceOnce(std::string* text, const std::string& from,
-                 const std::string& to) {
+bool ReplaceOnce(std::string* text, const std::string& from, const std::string& to) {
   const size_t at = text->find(from);
   if (at == std::string::npos) return false;
   text->replace(at, from.size(), to);
   return true;
 }
 
-void ReplaceAll(std::string* text, const std::string& from,
-                const std::string& to) {
+void ReplaceAll(std::string* text, const std::string& from, const std::string& to) {
   for (size_t at = text->find(from); at != std::string::npos;
        at = text->find(from, at + to.size())) {
     text->replace(at, from.size(), to);
@@ -192,17 +188,15 @@ void ReplaceAll(std::string* text, const std::string& from,
 }
 
 // The colours of the tools, in the order of an arm's tools.
-const char* const kToolRgb[] = {"0.15 0.70 0.30", "0.75 0.25 0.70",
-                                "0.15 0.65 0.80", "0.90 0.35 0.25",
-                                "0.55 0.55 0.15"};
+const char* const kToolRgb[] = {"0.15 0.70 0.30", "0.75 0.25 0.70", "0.15 0.65 0.80",
+                                "0.90 0.35 0.25", "0.55 0.55 0.15"};
 constexpr int kToolColours = 5;
 
 // The default classes the layout's own geoms use. `prefix` makes them
 // unique in a file that is attached (an arm's part file).
 std::string LayoutDefaults(const std::string& prefix) {
   auto cls = [&](const std::string& name, const std::string& body) {
-    return "    <default class=\"" + prefix + name + "\">" + body +
-           "</default>\n";
+    return "    <default class=\"" + prefix + name + "\">" + body + "</default>\n";
   };
   std::string t = "  <default>\n";
   t += cls("layout_holder", "<geom type=\"box\" rgba=\"0.25 0.35 0.60 1\"/>");
@@ -215,19 +209,15 @@ std::string LayoutDefaults(const std::string& prefix) {
   t += cls("layout_ceiling", "<geom type=\"box\" group=\"3\" rgba=\"0.8 0.3 0.3 0.05\"/>");
   for (int i = 0; i < kToolColours; ++i) {
     t += cls("layout_tool_" + std::to_string(i),
-             std::string("<geom type=\"box\" group=\"0\" rgba=\"") + kToolRgb[i] +
-                 " 1\"/>");
+             std::string("<geom type=\"box\" group=\"0\" rgba=\"") + kToolRgb[i] + " 1\"/>");
     t += cls("layout_wait_" + std::to_string(i),
-             std::string("<geom type=\"box\" group=\"0\" rgba=\"") + kToolRgb[i] +
-                 " 0.45\"/>");
+             std::string("<geom type=\"box\" group=\"0\" rgba=\"") + kToolRgb[i] + " 0.45\"/>");
   }
-  t += cls("layout_port_zone",
-           "<site type=\"box\" group=\"4\" rgba=\"0.2 0.6 1 0.08\"/>");
+  t += cls("layout_port_zone", "<site type=\"box\" group=\"4\" rgba=\"0.2 0.6 1 0.08\"/>");
   t += cls("layout_port_frame",
            "<site type=\"box\" size=\"0.15 0.02 0.02\" group=\"4\" "
            "rgba=\"0.2 0.6 1 1\"/>");
-  t += cls("layout_site",
-           "<site type=\"sphere\" size=\"0.01\" group=\"4\" rgba=\"1 1 0 1\"/>");
+  t += cls("layout_site", "<site type=\"sphere\" size=\"0.01\" group=\"4\" rgba=\"1 1 0 1\"/>");
   t += cls("layout_probe",
            "<geom type=\"cylinder\" contype=\"0\" conaffinity=\"0\" group=\"1\" "
            "rgba=\"1 0.1 0.1 0.3\"/>");
@@ -257,11 +247,9 @@ std::string BoxGeoms(const std::vector<Box>& boxes, const std::string& prefix,
   std::string t;
   for (const Box& b : boxes) {
     const double v = b.size[0] * b.size[1] * b.size[2];
-    const double m = volume > 0.0 ? mass * v / volume
-                                  : mass / static_cast<double>(boxes.size());
-    t += "      <geom name=\"" + prefix + b.name + "\" class=\"" + cls +
-         "\" pos=\"" + V3(b.pos) + "\" size=\"" + Half(b.size) + "\" mass=\"" +
-         Num(m) + "\"/>\n";
+    const double m = volume > 0.0 ? mass * v / volume : mass / static_cast<double>(boxes.size());
+    t += "      <geom name=\"" + prefix + b.name + "\" class=\"" + cls + "\" pos=\"" + V3(b.pos) +
+         "\" size=\"" + Half(b.size) + "\" mass=\"" + Num(m) + "\"/>\n";
   }
   return t;
 }
@@ -278,8 +266,7 @@ struct ArmSetup {
 
 // The tool with which the arm does some points of a kind of work, or "" if
 // it does none.
-std::string ToolFor(const Layout& layout, const ArmUse& arm,
-                    const std::string& kind) {
+std::string ToolFor(const Layout& layout, const ArmUse& arm, const std::string& kind) {
   for (const Work& w : layout.work) {
     if (w.kind == kind && w.arm == arm.name && !PointsOf(layout, w).empty()) {
       return w.tool;
@@ -288,13 +275,12 @@ std::string ToolFor(const Layout& layout, const ArmUse& arm,
   return "";
 }
 
-std::string HoldingTool(const Layout& layout, const ArmUse& arm,
-                        const std::string& part) {
+std::string HoldingTool(const Layout& layout, const ArmUse& arm, const std::string& part) {
   return ToolFor(layout, arm, part.rfind("module", 0) == 0 ? "module_set" : "rail_set");
 }
 
-bool Setup(const Layout& layout, const ArmUse& arm, const LayoutState& state,
-           ArmSetup* setup, std::string* error) {
+bool Setup(const Layout& layout, const ArmUse& arm, const LayoutState& state, ArmSetup* setup,
+           std::string* error) {
   auto fail = [&](const std::string& what) {
     if (error != nullptr) *error = "arm " + arm.name + ": " + what;
     return false;
@@ -307,8 +293,7 @@ bool Setup(const Layout& layout, const ArmUse& arm, const LayoutState& state,
     return fail("no tool \"" + tool + "\"");
   }
   for (const Tool& t : arm.tools) {
-    const bool has_wait_box =
-        t.wait_size[0] > 0.0 && t.wait_size[1] > 0.0 && t.wait_size[2] > 0.0;
+    const bool has_wait_box = t.wait_size[0] > 0.0 && t.wait_size[1] > 0.0 && t.wait_size[2] > 0.0;
     if (state.everything) {
       setup->on_flange.push_back(t.name);
       if (has_wait_box) setup->waiting.push_back(t.name);
@@ -326,8 +311,7 @@ bool Setup(const Layout& layout, const ArmUse& arm, const LayoutState& state,
       setup->held.insert(setup->held.end(), {kHeldPair, kHeldPairOpen});
     }
   } else if (!state.stowed) {
-    if (auto it = state.held.find(arm.name);
-        it != state.held.end() && !it->second.empty()) {
+    if (auto it = state.held.find(arm.name); it != state.held.end() && !it->second.empty()) {
       if (it->second != "module" && it->second != "rail" &&
           !((it->second == kHeldPair || it->second == kHeldPairOpen) &&
             PairToolOf(layout, arm.name) != nullptr)) {
@@ -364,19 +348,19 @@ int ToolIndex(const ArmUse& arm, const std::string& name) {
 // the tools on the flange and the parts held. Names are the arm's part
 // file's, which the attach prefixes with "<arm>_". `cls` is the prefix of
 // the part file's own classes.
-std::string ToolMountContents(const Layout& layout, const ArmUse& arm,
-                              const ArmSetup& setup, const std::string& cls) {
+std::string ToolMountContents(const Layout& layout, const ArmUse& arm, const ArmSetup& setup,
+                              const std::string& cls) {
   std::string t;
   t += "<site name=\"flange_site\" class=\"" + cls + "layout_site\"/>\n";
   for (const Tool& tool : arm.tools) {
-    t += "<site name=\"work_" + tool.name + "\" class=\"" + cls +
-         "layout_site\" pos=\"0 0 " + Num(tool.length) + "\"/>\n";
+    t += "<site name=\"work_" + tool.name + "\" class=\"" + cls + "layout_site\" pos=\"0 0 " +
+         Num(tool.length) + "\"/>\n";
   }
   for (const std::string& name : setup.on_flange) {
     const Tool& tool = *FindTool(arm, name);
     const int colour = ToolIndex(arm, name) % kToolColours;
-    t += BoxGeoms(tool.boxes, "tool_" + name + "_",
-                  cls + "layout_tool_" + std::to_string(colour), tool.mass_kg);
+    t += BoxGeoms(tool.boxes, "tool_" + name + "_", cls + "layout_tool_" + std::to_string(colour),
+                  tool.mass_kg);
   }
   for (const std::string& part : setup.held) {
     const Tool& tool = *FindTool(arm, HoldingTool(layout, arm, part));
@@ -395,17 +379,15 @@ std::string ToolMountContents(const Layout& layout, const ArmUse& arm,
       if (std::find(setup.held.begin(), setup.held.end(), "module") == setup.held.end()) {
         body = bay::ModuleBodyXml("held_module", {0.0, half, -bay::kModuleThickness / 2.0});
       }
-      body += bay::ModuleBodyXml("held_" + name,
-                                 {0.0, -half - (open ? tool.pair_open_m : 0.0),
-                                  -bay::kModuleThickness / 2.0});
+      body += bay::ModuleBodyXml("held_" + name, {0.0, -half - (open ? tool.pair_open_m : 0.0),
+                                                  -bay::kModuleThickness / 2.0});
     } else if (part == "module") {
-      body = bay::ModuleBodyXml("held_module",
-                                {0.0, half, -bay::kModuleThickness / 2.0});
+      body = bay::ModuleBodyXml("held_module", {0.0, half, -bay::kModuleThickness / 2.0});
     } else {
       // A held rail's strap hangs open (bay/bay_model.h, RailBodyXml):
       // closed, it cannot be lowered over the tube.
-      body = bay::RailBodyXml("held_rail", {0.0, 0.0, -bay::kRailTopHeight},
-                              -1, /*strap_open=*/true, bay::kModuleCount, RailShapeOf(layout));
+      body = bay::RailBodyXml("held_rail", {0.0, 0.0, -bay::kRailTopHeight}, -1,
+                              /*strap_open=*/true, bay::kModuleCount, RailShapeOf(layout));
     }
     ReplaceAll(&body, "class=\"bay_", "class=\"" + cls + "bay_");
     t += body;
@@ -416,8 +398,8 @@ std::string ToolMountContents(const Layout& layout, const ArmUse& arm,
 
 // The arm's part file: its model file as described at the top.
 bool ArmPartXml(const Layout& layout, const ArmUse& arm, const ArmModel& model,
-                const ArmSetup& setup, const ModelPaths& paths, bool motors,
-                std::string* text, std::string* error) {
+                const ArmSetup& setup, const ModelPaths& paths, bool motors, std::string* text,
+                std::string* error) {
   auto fail = [&](const std::string& what) {
     if (error != nullptr) *error = "arm " + arm.name + ": " + what;
     return false;
@@ -432,7 +414,9 @@ bool ArmPartXml(const Layout& layout, const ArmUse& arm, const ArmModel& model,
   const std::string mount = ToolMountContents(layout, arm, setup, cls);
   // The KUKA arms: each has its own model file and, beside it, its own
   // directory of meshes (BUILD.bazel).
-  struct KukaFiles { const char *source, *file, *meshes; };
+  struct KukaFiles {
+    const char *source, *file, *meshes;
+  };
   static const KukaFiles kKuka[] = {
       {"kuka", "arm.xml", "kuka_kr210_r2700_2"},
       {"kuka_kr10_r1100_2", "kr10_r1100_2.xml", "kuka_kr10_r1100_2"},
@@ -454,8 +438,7 @@ bool ArmPartXml(const Layout& layout, const ArmUse& arm, const ArmModel& model,
                "file=\"" + Absolute(paths.models_dir) + "/" + meshes + "/");
     if (!ReplaceOnce(text, "<mujoco>",
                      "<mujoco model=\"" + arm.name +
-                         "\">\n  <compiler angle=\"radian\" autolimits=\"true\"/>\n" +
-                         defaults)) {
+                         "\">\n  <compiler angle=\"radian\" autolimits=\"true\"/>\n" + defaults)) {
       return fail(file + " has no <mujoco>");
     }
   } else if (model.source == "menagerie_ur10e") {
@@ -474,9 +457,8 @@ bool ArmPartXml(const Layout& layout, const ArmUse& arm, const ArmModel& model,
     }
     const std::string base = "<body name=\"base\" quat=\"0 0 0 -1\" childclass=\"ur10e\">";
     if (!ReplaceOnce(text, base,
-                     base +
-                         "\n<geom name=\"base_collision\" class=\"collision\" "
-                         "type=\"cylinder\" size=\"0.095 0.016\" pos=\"0 0 0.016\"/>")) {
+                     base + "\n<geom name=\"base_collision\" class=\"collision\" "
+                            "type=\"cylinder\" size=\"0.095 0.016\" pos=\"0 0 0.016\"/>")) {
       return fail(file + " has no base body where it was");
     }
     const size_t open = text->find("<mujoco");
@@ -507,12 +489,11 @@ std::string TwoRacksXml(const Layout& layout) {
   const double gap = layout.two_flat_racks.gap_m;
   std::string t = "    <body name=\"two_flat_racks_frame\">\n";
   for (bool b : {false, true}) {
-    for (const flat_rack::Box& m :
-         flat_rack::twenty::Members(b, gap, shift[0], shift[1])) {
+    for (const flat_rack::Box& m : flat_rack::twenty::Members(b, gap, shift[0], shift[1])) {
       const bool deck = m.name.find("deck") != std::string::npos;
-      t += "      <geom name=\"" + m.name + "\" type=\"box\" pos=\"" +
-           V3(m.centre) + "\" size=\"" + V3(m.half_size) + "\" rgba=\"" +
-           (deck ? "0.55 0.45 0.3 1" : "0.2 0.35 0.55 1") + "\"/>\n";
+      t += "      <geom name=\"" + m.name + "\" type=\"box\" pos=\"" + V3(m.centre) + "\" size=\"" +
+           V3(m.half_size) + "\" rgba=\"" + (deck ? "0.55 0.45 0.3 1" : "0.2 0.35 0.55 1") +
+           "\"/>\n";
     }
   }
   return t + "    </body>\n";
@@ -524,9 +505,7 @@ std::string PalletPrefix(size_t p) {
   return p == 0 ? std::string("pallet") : "pallet" + std::to_string(p);
 }
 
-bool HasTube(const LayoutState& state) {
-  return state.everything || (!state.stowed && state.tube);
-}
+bool HasTube(const LayoutState& state) { return state.everything || (!state.stowed && state.tube); }
 
 }  // namespace
 
@@ -539,8 +518,8 @@ ModelPaths ModelPaths::FromEnvironment() {
   return paths;
 }
 
-std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
-                           const ModelPaths&, std::string* error) {
+std::string BuildLayoutXml(const Layout& layout, const LayoutState& state, const ModelPaths&,
+                           std::string* error) {
   auto fail = [&](const std::string& what) {
     if (error != nullptr) *error = "layout " + layout.name + ": " + what;
     return std::string();
@@ -562,8 +541,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     return fail("modules out of 0.." + std::to_string(BayModules(layout)));
   }
   if (modules > 0 && rails < modules + 1) {
-    return fail("module " + std::to_string(modules - 1) + " needs rail " +
-                std::to_string(modules));
+    return fail("module " + std::to_string(modules - 1) + " needs rail " + std::to_string(modules));
   }
   if (pallet_modules < 0 || pallet_modules > first_modules) {
     return fail("pallet_modules out of 0.." + std::to_string(first_modules));
@@ -591,8 +569,10 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       return fail("carried_take " + std::to_string(state.carried_take) +
                   " is not on the first pallet");
     }
-    if (state.carried_rail >= 0 && (state.carried_rail < rails || state.carried_rail >= BayRails(layout))) {
-      return fail("carried_rail " + std::to_string(state.carried_rail) + " is on the tube or no rail");
+    if (state.carried_rail >= 0 &&
+        (state.carried_rail < rails || state.carried_rail >= BayRails(layout))) {
+      return fail("carried_rail " + std::to_string(state.carried_rail) +
+                  " is on the tube or no rail");
     }
   }
   // The carried module of a physics state: its body, written after the
@@ -626,8 +606,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
        "rgb1=\"0.80 0.86 0.93\" rgb2=\"0.96 0.97 0.98\" width=\"64\" "
        "height=\"64\"/>\n";
   for (const ArmUse& arm : layout.arms) {
-    t += "    <model name=\"" + arm.name + "_model\" file=\"" + ArmPartName(arm) +
-         "\"/>\n";
+    t += "    <model name=\"" + arm.name + "_model\" file=\"" + ArmPartName(arm) + "\"/>\n";
   }
   t += "  </asset>\n";
   t += "  <worldbody>\n";
@@ -636,16 +615,14 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   // The holder.
   if (!inside_only) {  // The rover travels on neither platform.
     t += "    <body name=\"holder\"" + HolderTurn(layout) + ">\n";
-    t += BoxGeoms(layout.holder.boxes, "holder_", "layout_holder",
-                  layout.holder.mass_kg);
+    t += BoxGeoms(layout.holder.boxes, "holder_", "layout_holder", layout.holder.mass_kg);
     t += "    </body>\n";
   }
 
   // The bay as far as it is built.
   if (HasTube(state)) {
-    t += "    <body name=\"bay_frame\" pos=\"" +
-         V3(BayPoint(layout, Eigen::Vector3d::Zero())) + "\"" +
-         YawQuat(layout.tube.yaw_rad) + ">\n";
+    t += "    <body name=\"bay_frame\" pos=\"" + V3(BayPoint(layout, Eigen::Vector3d::Zero())) +
+         "\"" + YawQuat(layout.tube.yaw_rad) + ">\n";
     t += bay::TubeBodyXml(BayModules(layout));
     for (int k = 0; k < rails; ++k) {
       const Eigen::Vector3d at = bay::RailPose(k).translation();
@@ -654,8 +631,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     }
     for (int m = 0; m < modules; ++m) {
       const Eigen::Vector3d at = bay::ModulePose(m).translation();
-      t += bay::ModuleBodyXml(bay::ModuleName(m), {at.x(), at.y(), at.z()}, m,
-                              BayModules(layout));
+      t += bay::ModuleBodyXml(bay::ModuleName(m), {at.x(), at.y(), at.z()}, m, BayModules(layout));
     }
     t += "    </body>\n";
   }
@@ -670,26 +646,32 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       const Pallet& p = layout.pallets[pi];
       const std::string prefix = PalletPrefix(pi);
       if (inside_only && p.dock) {  // Task 490: the dock travels stowed on its platform.
-        t += "    <body name=\"" + prefix + "_dock\">\n" + BoxGeoms(p.dock->stowed, prefix + "_dock_", "layout_item", p.dock->mass_kg) + "    </body>\n";
+        t += "    <body name=\"" + prefix + "_dock\">\n" +
+             BoxGeoms(p.dock->stowed, prefix + "_dock_", "layout_item", p.dock->mass_kg) +
+             "    </body>\n";
       }
       if (inside_only && p.outside) continue;
       const int left = pi == 0 ? pallet_modules : p.modules;
       const bool upright = p.stands == "on_long_edge";
       const Eigen::Vector3d deck =
-          upright ? Eigen::Vector3d(bay::kModuleLength / 2.0 + kPalletDeckMargin,
-                                    (p.modules * p.pitch) / 2.0 + kPalletDeckMargin,
-                                    p.base_height / 2.0)
-                  : Eigen::Vector3d(bay::kModuleLength / 2.0 + kPalletDeckMargin,
-                                    bay::kModuleWidth / 2.0 + kPalletDeckMargin,
-                                    p.base_height / 2.0);
+          upright
+              ? Eigen::Vector3d(bay::kModuleLength / 2.0 + kPalletDeckMargin,
+                                (p.modules * p.pitch) / 2.0 + kPalletDeckMargin,
+                                p.base_height / 2.0)
+              : Eigen::Vector3d(bay::kModuleLength / 2.0 + kPalletDeckMargin,
+                                bay::kModuleWidth / 2.0 + kPalletDeckMargin, p.base_height / 2.0);
       t += "    <body name=\"" + prefix + "\" pos=\"" + V3(p.pos) + "\" quat=\"" +
            Quat(Rpy({0.0, 0.0, p.yaw_deg})) + "\">\n";
       t += "      <geom name=\"" + prefix + "_base\" class=\"layout_pallet\" pos=\"0 0 " +
            Num(p.base_height / 2.0) + "\" size=\"" + V3(deck) + "\"/>\n";
-      if (p.dock) {  // Task 490: the leaned top, its plate and the stack on it (layout/pallet_dock.h).
+      if (p.dock) {  // Task 490: the leaned top, its plate and the stack on it
+                     // (layout/pallet_dock.h).
         const Eigen::Isometry3d dock = DeckTurn(p);
         const Eigen::Quaterniond q(dock.linear());
-        t += "    <body name=\"" + prefix + "_top\" pos=\"" + V3(Eigen::Vector3d(dock.translation())) + "\" quat=\"" + Num(q.w()) + " " + Num(q.x()) + " " + Num(q.y()) + " " + Num(q.z()) + "\">\n" + DockGeomsXml(p, prefix, "layout_pallet");
+        t += "    <body name=\"" + prefix + "_top\" pos=\"" +
+             V3(Eigen::Vector3d(dock.translation())) + "\" quat=\"" + Num(q.w()) + " " +
+             Num(q.x()) + " " + Num(q.y()) + " " + Num(q.z()) + "\">\n" +
+             DockGeomsXml(p, prefix, "layout_pallet");
       }
       const bool carries = physics && static_cast<int>(pi) == carried_pallet;
       const bool pairs = physics && static_cast<int>(pi) == pair_pallet;
@@ -715,8 +697,11 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
           Eigen::Quaterniond& quat = carries ? carried_quat : pair_quat;
           std::string& body = carries ? carried : pair_body;
           const Eigen::Isometry3d dock = DeckTurn(p);  // Identity without a dock (task 490).
-          pos = Eigen::Vector3d(p.pos[0], p.pos[1], p.pos[2]) + pallet * (p.dock ? Eigen::Vector3d(dock * at) : at);
-          quat = Eigen::Quaterniond(pallet * (p.dock ? Eigen::Matrix3d(dock.linear() * turn) : turn)).normalized();
+          pos = Eigen::Vector3d(p.pos[0], p.pos[1], p.pos[2]) +
+                pallet * (p.dock ? Eigen::Vector3d(dock * at) : at);
+          quat =
+              Eigen::Quaterniond(pallet * (p.dock ? Eigen::Matrix3d(dock.linear() * turn) : turn))
+                  .normalized();
           body = bay::ModuleBodyXml(free, {pos.x(), pos.y(), pos.z()});
           const size_t open = body.find('>');
           body.insert(open + 1, "\n<freejoint name=\"" + free + "_free\"/>");
@@ -735,8 +720,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
         } else {
           t += bay::ModuleBodyXml(
               name, {0.0, 0.0,
-                     p.base_height + (p.modules - 1 - j) * p.pitch +
-                         bay::kModuleThickness / 2.0});
+                     p.base_height + (p.modules - 1 - j) * p.pitch + bay::kModuleThickness / 2.0});
         }
       }
       t += p.dock ? "    </body>\n    </body>\n" : "    </body>\n";
@@ -775,8 +759,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       t += "    <site name=\"port_" + port.name + "_zone\" class=\"layout_port_zone\" pos=\"" +
            V3(port.zone.pos) + "\" size=\"" + Half(port.zone.size) + "\"/>\n";
       t += "    <site name=\"port_" + port.name + "_frame\" class=\"layout_port_frame\" pos=\"" +
-           V3(port.frame_pos) + "\" quat=\"" + Quat(Rpy({0.0, 0.0, port.frame_yaw_deg})) +
-           "\"/>\n";
+           V3(port.frame_pos) + "\" quat=\"" + Quat(Rpy({0.0, 0.0, port.frame_yaw_deg})) + "\"/>\n";
     }
   }
 
@@ -793,33 +776,32 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       const Track& track = *arm.track;
       t += "    <body name=\"" + arm.name + "_beam\">\n";
       t += "      <geom name=\"" + arm.name + "_beam\" class=\"layout_beam\" pos=\"" +
-           V3(track.beam.pos) + "\" size=\"" + Half(track.beam.size) +
-           "\" mass=\"" + Num(track.mass_kg - CarriageKg(track)) + "\"/>\n";
+           V3(track.beam.pos) + "\" size=\"" + Half(track.beam.size) + "\" mass=\"" +
+           Num(track.mass_kg - CarriageKg(track)) + "\"/>\n";
       t += "    </body>\n";
     }
     const std::string body = arm.name + (arm.track ? "_carriage" : "_mount");
-    t += "    <body name=\"" + body + "\" pos=\"" + V3(arm.base_pos) +
-         "\" quat=\"" + Quat(rotation) + "\">\n";
+    t += "    <body name=\"" + body + "\" pos=\"" + V3(arm.base_pos) + "\" quat=\"" +
+         Quat(rotation) + "\">\n";
     if (arm.track) {
       const Track& track = *arm.track;
       const Eigen::Vector3d d =
-          Eigen::Vector3d(track.direction[0], track.direction[1], track.direction[2])
-              .normalized();
+          Eigen::Vector3d(track.direction[0], track.direction[1], track.direction[2]).normalized();
       t += "      <joint name=\"" + arm.name + "_track\" type=\"slide\" axis=\"" +
            V3(Eigen::Vector3d(rotation.transpose() * d)) + "\" range=\"" +
            Num(track.lo - Overtravel(track, state)) + " " +
            Num(track.hi + Overtravel(track, state)) + "\"/>\n";
       t += "      <geom name=\"" + arm.name + "_carriage\" class=\"layout_carriage\" pos=\"" +
-           V3(track.carriage.pos) + "\" size=\"" + Half(track.carriage.size) +
-           "\" mass=\"" + Num(CarriageKg(track)) + "\"/>\n";
+           V3(track.carriage.pos) + "\" size=\"" + Half(track.carriage.size) + "\" mass=\"" +
+           Num(CarriageKg(track)) + "\"/>\n";
       qpos.push_back(setup.track);
     }
     for (const std::string& name : setup.waiting) {
       const Tool& tool = *FindTool(arm, name);
       const int colour = ToolIndex(arm, name) % kToolColours;
-      t += "      <geom name=\"" + arm.name + "_wait_" + name +
-           "\" class=\"layout_wait_" + std::to_string(colour) + "\" pos=\"" +
-           V3(tool.waits_at) + "\" size=\"" + Half(tool.wait_size) + "\"/>\n";
+      t += "      <geom name=\"" + arm.name + "_wait_" + name + "\" class=\"layout_wait_" +
+           std::to_string(colour) + "\" pos=\"" + V3(tool.waits_at) + "\" size=\"" +
+           Half(tool.wait_size) + "\"/>\n";
     }
     t += "      <attach model=\"" + arm.name + "_model\" body=\"" + model->root_body +
          "\" prefix=\"" + arm.name + "_\"/>\n";
@@ -830,10 +812,12 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   // The free module of a physics state.
   if (physics) t += carried + pair_body;
   // The carried rail: free, at its designed place, strap open as held.
-  const Eigen::Vector3d rail_pos = BayPoint(layout, bay::RailPose(std::max(0, state.carried_rail)).translation());
+  const Eigen::Vector3d rail_pos =
+      BayPoint(layout, bay::RailPose(std::max(0, state.carried_rail)).translation());
   if (physics && state.carried_rail >= 0) {
-    std::string rail = bay::RailBodyXml("carried_rail", {rail_pos.x(), rail_pos.y(), rail_pos.z()}, -1,
-                                        /*strap_open=*/true, bay::kModuleCount, RailShapeOf(layout));
+    std::string rail =
+        bay::RailBodyXml("carried_rail", {rail_pos.x(), rail_pos.y(), rail_pos.z()}, -1,
+                         /*strap_open=*/true, bay::kModuleCount, RailShapeOf(layout));
     rail.insert(rail.find('>') + 1, "\n<freejoint name=\"carried_rail_free\"/>");
     t += rail;
   }
@@ -842,7 +826,8 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   if (physics && state.carried_box_kg > 0.0) {
     t += "    <body name=\"carried_box\">\n      <freejoint name=\"carried_box_free\"/>\n"
          "      <geom name=\"carried_box\" type=\"sphere\" size=\"0.03\" contype=\"0\" "
-         "conaffinity=\"0\" mass=\"" + Num(state.carried_box_kg) + "\"/>\n    </body>\n";
+         "conaffinity=\"0\" mass=\"" +
+         Num(state.carried_box_kg) + "\"/>\n    </body>\n";
   }
 
   // The probe for the free spaces of the fastenings.
@@ -854,8 +839,8 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     t += "    <body name=\"probe\" mocap=\"true\" pos=\"0 0 -1\">\n";
     t += cylinder("bolt", bay::kStrapBoltFreeRadius, -bay::kStrapBoltFreeLength, -0.001);
     t += cylinder("pin", bay::kPinFreeRadius, -bay::kPinToolLength, -0.001);
-    t += cylinder("locate_below", bay::kLocateFreeRadiusBelow,
-                  -bay::kLocateFreeLengthBelow, -0.001);
+    t +=
+        cylinder("locate_below", bay::kLocateFreeRadiusBelow, -bay::kLocateFreeLengthBelow, -0.001);
     t += cylinder("locate_above", bay::kLocateFreeRadiusAbove, 0.004,
                   0.004 + bay::kLocateFreeHeightAbove);
     t += "    </body>\n";
@@ -886,10 +871,9 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     t += "  </equality>\n";
     for (const ArmUse& arm : layout.arms) {
       if (arm.name != state.physics_arm || !arm.track) continue;
-      t += "  <actuator>\n    <position name=\"" + arm.name + "_track_motor\" joint=\"" +
-           arm.name + "_track\" inheritrange=\"1\" kp=\"" + Num(kTrackKp) + "\" kv=\"" +
-           Num(kTrackKv) + "\" forcerange=\"" + Num(-TrackForce(*arm.track)) + " " +
-           Num(TrackForce(*arm.track)) +
+      t += "  <actuator>\n    <position name=\"" + arm.name + "_track_motor\" joint=\"" + arm.name +
+           "_track\" inheritrange=\"1\" kp=\"" + Num(kTrackKp) + "\" kv=\"" + Num(kTrackKv) +
+           "\" forcerange=\"" + Num(-TrackForce(*arm.track)) + " " + Num(TrackForce(*arm.track)) +
            "\"/>\n  </actuator>\n";
     }
   }
@@ -909,7 +893,8 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       }
     }
     if (state.carried_rail >= 0) {
-      for (const double v : {rail_pos.x(), rail_pos.y(), rail_pos.z(), 1.0, 0.0, 0.0, 0.0}) qpos.push_back(v);
+      for (const double v : {rail_pos.x(), rail_pos.y(), rail_pos.z(), 1.0, 0.0, 0.0, 0.0})
+        qpos.push_back(v);
     }
     if (state.carried_box_kg > 0.0) {
       for (const double v : {0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0}) qpos.push_back(v);
@@ -930,8 +915,8 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   return t;
 }
 
-ModelPtr LoadLayoutModel(const Layout& layout, const LayoutState& state,
-                         const ModelPaths& paths, std::string* error) {
+ModelPtr LoadLayoutModel(const Layout& layout, const LayoutState& state, const ModelPaths& paths,
+                         std::string* error) {
   std::string top = BuildLayoutXml(layout, state, paths, error);
   if (top.empty()) return nullptr;
   auto fail = [&](const std::string& what) {
@@ -945,8 +930,7 @@ ModelPtr LoadLayoutModel(const Layout& layout, const LayoutState& state,
     ~VfsGuard() { mj_deleteVFS(vfs); }
   } guard{&vfs};
   auto add = [&](const std::string& name, const std::string& text) {
-    return mj_addBufferVFS(&vfs, name.c_str(), text.data(),
-                           static_cast<int>(text.size())) == 0;
+    return mj_addBufferVFS(&vfs, name.c_str(), text.data(), static_cast<int>(text.size())) == 0;
   };
   std::vector<std::string> part_files = {"common.xml"};
   for (const std::string& file : part_files) {

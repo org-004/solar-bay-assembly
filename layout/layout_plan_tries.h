@@ -36,8 +36,7 @@ using MakeIsFree = std::function<IsFree(std::int64_t* queries)>;
 std::vector<PathTry> ExtraPathTries(int tries, int threads, const Eigen::VectorXd& start,
                                     const Eigen::VectorXd& goal, const Eigen::VectorXd& lower,
                                     const Eigen::VectorXd& upper, const RrtOptions& options,
-                                    const ShortenOptions& shorten,
-                                    const std::vector<int>& budgets,
+                                    const ShortenOptions& shorten, const std::vector<int>& budgets,
                                     const MakeIsFree& make_is_free);
 
 }  // namespace cell::layout

@@ -12,6 +12,7 @@ Played at real time (25 frames a second). Needs matplotlib (python3-matplotlib).
 
     python3 tools/plots/placement_gif.py FRAMES.csv docs/img/bay_placement_rover.gif
 """
+
 import csv
 import math
 import sys
@@ -22,9 +23,17 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.animation import FuncAnimation, PillowWriter  # noqa: E402
 
-PHASES = {1: "P1 sense", 2: "P2 align", 3: "P3 settle", 4: "P4 verify", 5: "P5 fine",
-          6: "P6 engage: drive in and seat", 7: "P7 lower onto the saddles, unload", 8: "P8 latch check",
-          9: "P9 released"}
+PHASES = {
+    1: "P1 sense",
+    2: "P2 align",
+    3: "P3 settle",
+    4: "P4 verify",
+    5: "P5 fine",
+    6: "P6 engage: drive in and seat",
+    7: "P7 lower onto the saddles, unload",
+    8: "P8 latch check",
+    9: "P9 released",
+}
 INK, BLUE, ORANGE, VIOLET, GREY = "#333333", "#2a6fb0", "#d9822b", "#7b5ea7", "#888888"
 BODY_LENGTH, BODY_LOW, BODY_HIGH, HOLD = 5.20, 0.20, 0.85, 2.288
 
@@ -41,7 +50,19 @@ def chain(r, names):
 def main(src, out):
     rows = read(src)
     placed = ["placed%d" % i for i in range(8)] + ["placed_end", "shoulder", "neck_tip"]
-    new = ["end_face", "near3", "near2", "near1", "near0", "bay", "far0", "far1", "far2", "far3", "far_point"]
+    new = [
+        "end_face",
+        "near3",
+        "near2",
+        "near1",
+        "near0",
+        "bay",
+        "far0",
+        "far1",
+        "far2",
+        "far3",
+        "far_point",
+    ]
     fig, (ax, az) = plt.subplots(1, 2, figsize=(9.6, 4.0), gridspec_kw={"width_ratios": [2.2, 1]})
     fig.subplots_adjust(left=0.07, right=0.98, bottom=0.14, top=0.86, wspace=0.25)
 
@@ -61,9 +82,19 @@ def main(src, out):
         # centre), pitched; masts from the body's top to the cradles.
         cy, cz, p = r["rover_y"], r["rover_z"], r["rover_pitch"]
         c, s = math.cos(p), math.sin(p)
-        corners = [(-BODY_LENGTH / 2, BODY_LOW), (BODY_LENGTH / 2, BODY_LOW), (BODY_LENGTH / 2, BODY_HIGH),
-                   (-BODY_LENGTH / 2, BODY_HIGH), (-BODY_LENGTH / 2, BODY_LOW)]
-        ax.plot([cy + y * c - z * s for y, z in corners], [cz + y * s + z * c for y, z in corners], color=GREY, lw=2)
+        corners = [
+            (-BODY_LENGTH / 2, BODY_LOW),
+            (BODY_LENGTH / 2, BODY_LOW),
+            (BODY_LENGTH / 2, BODY_HIGH),
+            (-BODY_LENGTH / 2, BODY_HIGH),
+            (-BODY_LENGTH / 2, BODY_LOW),
+        ]
+        ax.plot(
+            [cy + y * c - z * s for y, z in corners],
+            [cz + y * s + z * c for y, z in corners],
+            color=GREY,
+            lw=2,
+        )
         for side, n in ((-1, "near0"), (1, "far0")):
             y0, z0 = cy + side * HOLD * c - BODY_HIGH * s, cz + side * HOLD * s + BODY_HIGH * c
             ax.plot([y0, r[n + "_y"]], [z0, r[n + "_z"] - 0.062], color=VIOLET, lw=3)
@@ -80,8 +111,11 @@ def main(src, out):
         az.set_ylim(jz - 0.20, jz + 0.25)
         az.set_aspect("equal")
         az.set_xlabel("the joint, m")
-        fig.suptitle("%s   t = %.2f s from the hand-over (entry 5.60 s before)"
-                     % (PHASES.get(int(r["phase"]), ""), r["t"]), fontsize=11)
+        fig.suptitle(
+            "%s   t = %.2f s from the hand-over (entry 5.60 s before)"
+            % (PHASES.get(int(r["phase"]), ""), r["t"]),
+            fontsize=11,
+        )
         return []
 
     anim = FuncAnimation(fig, draw, frames=len(rows), blit=False)

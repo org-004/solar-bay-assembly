@@ -46,8 +46,9 @@ std::vector<Judged> AllSteps(const PhysicsRecord& rec) {
     }
     for (int j = 0; j < 7; ++j) {
       if (torque[j] >= 1.0) {
-        *why += Fmt("%s%s at its limit (%.4f)", why->empty() ? "" : "; ",
-                    j == 6 ? "the track's motor" : Fmt("joint %d's motor", j + 1).c_str(), torque[j]);
+        *why +=
+            Fmt("%s%s at its limit (%.4f)", why->empty() ? "" : "; ",
+                j == 6 ? "the track's motor" : Fmt("joint %d's motor", j + 1).c_str(), torque[j]);
       }
     }
   };
@@ -65,9 +66,10 @@ std::vector<Judged> AllSteps(const PhysicsRecord& rec) {
       motors(s, {}, &j.why);
       if (take.set_down.offset_mm > rec.gate_offset_mm ||
           std::abs(take.set_down.yaw_deg) > rec.gate_yaw_deg) {
-        j.why += Fmt("%smodule %d set down %.4f mm and %.4f deg off (a drop: gate %.1f mm, %.2f deg)",
-                     j.why.empty() ? "" : "; ", take.module, take.set_down.offset_mm,
-                     take.set_down.yaw_deg, rec.gate_offset_mm, rec.gate_yaw_deg);
+        j.why +=
+            Fmt("%smodule %d set down %.4f mm and %.4f deg off (a drop: gate %.1f mm, %.2f deg)",
+                j.why.empty() ? "" : "; ", take.module, take.set_down.offset_mm,
+                take.set_down.yaw_deg, rec.gate_offset_mm, rec.gate_yaw_deg);
       }
       out.push_back(j);
     }
@@ -80,10 +82,10 @@ std::vector<Judged> AllSteps(const PhysicsRecord& rec) {
     const RailSetPose& p = set.pose;
     if (std::abs(p.across_mm) > g.across_mm || std::abs(p.along_mm) > g.along_mm ||
         std::abs(p.round_deg) > g.round_deg || std::abs(p.yaw_deg) > g.yaw_deg) {
-      j.why += Fmt("%srail %d settled outside its play (across %.4f, along %.4f mm, round %.4f, "
-                   "yaw %.4f deg: a drop)",
-                   j.why.empty() ? "" : "; ", set.rail, p.across_mm, p.along_mm, p.round_deg,
-                   p.yaw_deg);
+      j.why +=
+          Fmt("%srail %d settled outside its play (across %.4f, along %.4f mm, round %.4f, "
+              "yaw %.4f deg: a drop)",
+              j.why.empty() ? "" : "; ", set.rail, p.across_mm, p.along_mm, p.round_deg, p.yaw_deg);
     }
     out.push_back(j);
   }
@@ -93,8 +95,9 @@ std::vector<Judged> AllSteps(const PhysicsRecord& rec) {
     motors(s, {}, &j.why);
     out.push_back(j);
   }
-  std::stable_sort(out.begin(), out.end(),
-                   [](const Judged& a, const Judged& b) { return a.step->number < b.step->number; });
+  std::stable_sort(out.begin(), out.end(), [](const Judged& a, const Judged& b) {
+    return a.step->number < b.step->number;
+  });
   return out;
 }
 
@@ -177,14 +180,16 @@ std::string PhysicsAllText(const PhysicsAllResult& r, const Layout& layout, cons
 
   // The chains and the arm steps.
   t += Fmt("\nthe chains of the other steps (physics/physics_arm.h): %zu\n", r.chains.size());
-  t += Fmt("%-14s %5s %11s %11s %9s %9s\n", "arm", "stage", "start_s", "end_s", "segments", "steps");
+  t +=
+      Fmt("%-14s %5s %11s %11s %9s %9s\n", "arm", "stage", "start_s", "end_s", "segments", "steps");
   for (const ArmChainResult& c : r.chains) {
     t += Fmt("%-14s %5d %11.6f %11.6f %9zu %9zu\n", c.chain.name.c_str(), c.chain.stage + 1,
              c.chain.start, c.chain.end, c.segments.size(), c.steps.size());
   }
-  t += Fmt("\nthe arm steps: %zu (clearance against %.3f m, every motor below its limit; counted "
-           "seconds are the step's spans)\n",
-           rec.arm_steps.size(), rec.clearance_m);
+  t +=
+      Fmt("\nthe arm steps: %zu (clearance against %.3f m, every motor below its limit; counted "
+          "seconds are the step's spans)\n",
+          rec.arm_steps.size(), rec.clearance_m);
   t += Fmt("%5s %-13s %-22s %5s %11s %10s %10s %9s %9s %10s %7s %5s  %-6s %s\n", "step", "arm",
            "what", "stage", "start_s", "planned_s", "spans_s", "joint", "frame_mm", "clear_m",
            "motor", "of", "counts", "least pair");
@@ -300,8 +305,8 @@ std::string PhysicsAllText(const PhysicsAllResult& r, const Layout& layout, cons
     if (j.counts) continue;
     ++bad;
     const PhysicsStep& s = *j.step;
-    lines += Fmt("  step %d (%s, %s, stage %d), plan %.6f to %.6f s: %s\n", s.number, s.what.c_str(),
-                 s.arm.c_str(), stage_of(s.number), s.start_s, s.end_s,
+    lines += Fmt("  step %d (%s, %s, stage %d), plan %.6f to %.6f s: %s\n", s.number,
+                 s.what.c_str(), s.arm.c_str(), stage_of(s.number), s.start_s, s.end_s,
                  j.why.empty() ? "does not count" : j.why.c_str());
   }
   t += Fmt("\nsteps run that physics finds infeasible: %d of %zu\n", bad, all.size()) + lines;
@@ -310,8 +315,8 @@ std::string PhysicsAllText(const PhysicsAllResult& r, const Layout& layout, cons
   std::vector<std::pair<double, double>> counted, transfers, ways, failed;
   for (const Judged& j : all) {
     const std::vector<std::pair<double, double>> spans = SpansOf(*j.step);
-    (j.counts ? counted : failed).insert((j.counts ? counted : failed).end(), spans.begin(),
-                                         spans.end());
+    (j.counts ? counted : failed)
+        .insert((j.counts ? counted : failed).end(), spans.begin(), spans.end());
   }
   counted = Union(counted);
   double bay_start = 1e18, bay_end = -1e18;

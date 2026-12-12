@@ -7,6 +7,7 @@ For each arm: the seconds of its moves and of its legs (approach and retreat) in
 (rover_cell_v11[_m8]) and after (rover_cell_v12[_m8]), the number slowed (speed_scale < 1) and
 the least scale. Standard library only.
 """
+
 import json
 import os
 
@@ -33,17 +34,28 @@ def figures(name):
 
 
 def main():
-    for before, after in (("rover_cell_v11", "rover_cell_v12"), ("rover_cell_v11_m8", "rover_cell_v12_m8")):
+    for before, after in (
+        ("rover_cell_v11", "rover_cell_v12"),
+        ("rover_cell_v11_m8", "rover_cell_v12_m8"),
+    ):
         b, a = figures(before), figures(after)
-        print("%s -> %s, bay 0: seconds before -> after (+delta), slowed of all, least scale" % (before, after))
-        print("  %-13s %-5s %8s %8s %7s %9s %6s" % ("arm", "kind", "before", "after", "delta", "slowed", "least"))
+        print(
+            "%s -> %s, bay 0: seconds before -> after (+delta), slowed of all, least scale"
+            % (before, after)
+        )
+        print(
+            "  %-13s %-5s %8s %8s %7s %9s %6s"
+            % ("arm", "kind", "before", "after", "delta", "slowed", "least")
+        )
         total = 0.0
         for arm in a:
             for k in ("move", "leg"):
                 sb, sa = b[arm][k][0], a[arm][k][0]
                 total += sa - sb
-                print("  %-13s %-5s %8.2f %8.2f %+7.2f %4d/%-4d %6.2f" % (
-                    arm, k, sb, sa, sa - sb, a[arm][k][2], a[arm][k][1], a[arm][k][3]))
+                print(
+                    "  %-13s %-5s %8.2f %8.2f %+7.2f %4d/%-4d %6.2f"
+                    % (arm, k, sb, sa, sa - sb, a[arm][k][2], a[arm][k][1], a[arm][k][3])
+                )
         print("  moving seconds added in bay 0, all arms: %+.2f\n" % total)
 
 

@@ -7,6 +7,7 @@ and its forklift strip (3.0 m behind the stack) to each keep-out (task 382's geo
 
   python3 -I docs/rover-cell-line-p/compare.py            (from the root: markdown tables)
 """
+
 import importlib.util
 import json
 import os
@@ -44,36 +45,61 @@ def mass_table():
 
 
 def counts():
-    out = ["| | " + " | ".join(LABEL[n] for n in ("rover_cell_line_k",) + NAMES) + " |",
-           "|---|---|---|---|"]
+    out = [
+        "| | " + " | ".join(LABEL[n] for n in ("rover_cell_line_k",) + NAMES) + " |",
+        "|---|---|---|---|",
+    ]
     cells = {}
     for n in ("rover_cell_line_k",) + NAMES:
         L = layout(n)
         arms = L["arms"]
         models = Counter(a["model"] for a in arms)
         tools = sum(len(a["tools"]) for a in arms)
-        feeders = [it["name"] for it in L["items"] if "presenter" in it["name"] or "feed" in it["name"]]
+        feeders = [
+            it["name"] for it in L["items"] if "presenter" in it["name"] or "feed" in it["name"]
+        ]
         cells[n] = {
             "arms": str(len(arms)),
-            "arm models": "%d (%s)" % (len(models), ", ".join("%d %s" % (v, k) for k, v in sorted(models.items()))),
+            "arm models": "%d (%s)"
+            % (len(models), ", ".join("%d %s" % (v, k) for k, v in sorted(models.items()))),
             "arm axes (6 an arm)": str(6 * len(arms)),
-            "module arms / grippers": "%d / %s" % (
+            "module arms / grippers": "%d / %s"
+            % (
                 sum(1 for a in arms if a["name"].startswith("module_arm")),
-                ", ".join(sorted({t["name"] for a in arms if a["name"].startswith("module_arm") for t in a["tools"]}))),
+                ", ".join(
+                    sorted(
+                        {
+                            t["name"]
+                            for a in arms
+                            if a["name"].startswith("module_arm")
+                            for t in a["tools"]
+                        }
+                    )
+                ),
+            ),
             "module pallets": str(len(L["pallets"])),
-            "rivet feeders": "%d (%s)" % (len(feeders), "presenters" if any("presenter" in f for f in feeders)
-                                         else "GAV HF supply units"),
+            "rivet feeders": "%d (%s)"
+            % (
+                len(feeders),
+                "presenters" if any("presenter" in f for f in feeders) else "GAV HF supply units",
+            ),
         }
     for k in cells[NAMES[0]]:
-        out.append("| %s | %s |" % (k, " | ".join(cells[n][k] for n in ("rover_cell_line_k",) + NAMES)))
+        out.append(
+            "| %s | %s |" % (k, " | ".join(cells[n][k] for n in ("rover_cell_line_k",) + NAMES))
+        )
     return "\n".join(out)
 
 
 def stop_table():
     stops = {n: C.steady_stop(n) for n in NAMES}
-    out = ["| Arm | %s busy / hold / idle, s | %s busy / hold / idle, s |" % (LABEL[NAMES[0]], LABEL[NAMES[1]]),
-           "|---|---|---|",
-           "| **stop (bay 1, stop 4, index included)** | **%.2f** | **%.2f** |" % (stops[NAMES[0]][0], stops[NAMES[1]][0])]
+    out = [
+        "| Arm | %s busy / hold / idle, s | %s busy / hold / idle, s |"
+        % (LABEL[NAMES[0]], LABEL[NAMES[1]]),
+        "|---|---|---|",
+        "| **stop (bay 1, stop 4, index included)** | **%.2f** | **%.2f** |"
+        % (stops[NAMES[0]][0], stops[NAMES[1]][0]),
+    ]
     arms = list(stops[NAMES[1]][1]) + [a for a in stops[NAMES[0]][1] if a not in stops[NAMES[1]][1]]
     for arm in arms:
         cells = []
@@ -85,8 +111,16 @@ def stop_table():
 
 
 def physics_table():
-    out = ["| joint | " + " | ".join("%s %s" % (a, n) for n in ("rover_cell_line_p", "rover_cell_line_p_m8")
-                                      for a in ("module_arm_a", "module_arm_b")) + " |", "|---|---|---|---|---|"]
+    out = [
+        "| joint | "
+        + " | ".join(
+            "%s %s" % (a, n)
+            for n in ("rover_cell_line_p", "rover_cell_line_p_m8")
+            for a in ("module_arm_a", "module_arm_b")
+        )
+        + " |",
+        "|---|---|---|---|---|",
+    ]
     worst = {}
     for n in ("rover_cell_line_p", "rover_cell_line_p_m8"):
         with open(os.path.join(ROOT, "rover_cell", "physics", n + ".json")) as f:
@@ -103,30 +137,53 @@ def physics_table():
                         w[j] = (v, s["number"])
             worst[(n, arm)] = w
     for j in range(6):
-        out.append("| j%d | %s |" % (j + 1, " | ".join("%.4f (step %d)" % worst[(n, a)][j]
-                                                      for n in ("rover_cell_line_p", "rover_cell_line_p_m8")
-                                                      for a in ("module_arm_a", "module_arm_b"))))
+        out.append(
+            "| j%d | %s |"
+            % (
+                j + 1,
+                " | ".join(
+                    "%.4f (step %d)" % worst[(n, a)][j]
+                    for n in ("rover_cell_line_p", "rover_cell_line_p_m8")
+                    for a in ("module_arm_a", "module_arm_b")
+                ),
+            )
+        )
     return "\n".join(out)
 
 
 def c16_table():
     pal = layout(NAMES[1])["pallets"]
-    out = ["| pallet | what | " + " | ".join(PAL.KEEP_OUT) + " | the other deck |",
-           "|---|---|" + "---|" * (len(PAL.KEEP_OUT) + 1)]
+    out = [
+        "| pallet | what | " + " | ".join(PAL.KEEP_OUT) + " | the other deck |",
+        "|---|---|" + "---|" * (len(PAL.KEEP_OUT) + 1),
+    ]
     for i, p in enumerate(pal):
         other = PAL.deck(pal[1 - i])
         for what, poly in (("deck", PAL.deck(p)), ("fork strip", PAL.behind(p))):
             gaps = [PAL.gap(poly, k) for k in PAL.KEEP_OUT.values()]
-            out.append("| %d (%g, %g, yaw %g) | %s | %s | %.3f |" % (
-                i, p["pos"][0], p["pos"][1], p["yaw_deg"], what,
-                " | ".join("%.3f" % g for g in gaps), PAL.gap(poly, other)))
+            out.append(
+                "| %d (%g, %g, yaw %g) | %s | %s | %.3f |"
+                % (
+                    i,
+                    p["pos"][0],
+                    p["pos"][1],
+                    p["yaw_deg"],
+                    what,
+                    " | ".join("%.3f" % g for g in gaps),
+                    PAL.gap(poly, other),
+                )
+            )
     return "\n".join(out)
 
 
 def main():
-    for title, f in (("Mass in transit, kg", mass_table), ("Complexity", counts),
-                     ("The steady stop", stop_table), ("The KR 210s' worst physics ratio by joint (bay 0)", physics_table),
-                     ("C16 gaps of each pallet (m, against 0.050)", c16_table)):
+    for title, f in (
+        ("Mass in transit, kg", mass_table),
+        ("Complexity", counts),
+        ("The steady stop", stop_table),
+        ("The KR 210s' worst physics ratio by joint (bay 0)", physics_table),
+        ("C16 gaps of each pallet (m, against 0.050)", c16_table),
+    ):
         print("### %s\n\n%s\n" % (title, f()))
     return 0
 

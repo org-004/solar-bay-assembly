@@ -31,8 +31,8 @@ std::string VisualAssetXml();
 // body's +Y (the bay's axis toward its neck). The tube is drawn from the plain
 // end to `tube_end`; past it, when `neck` is set, the bay's own neck (the new
 // bay's far end; the placed bay's neck is the joint model's).
-std::string BayVisualXml(const BayFigures& bay, double tube_end, bool neck, double origin, double lo,
-                         double hi);
+std::string BayVisualXml(const BayFigures& bay, double tube_end, bool neck, double origin,
+                         double lo, double hi);
 
 // Task 432: the rover's look (viewer/rover_look.h) at this scene's
 // dimensions: its body (rover_machine.h's width, length, ground clearance and

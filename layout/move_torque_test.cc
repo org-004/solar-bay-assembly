@@ -1,6 +1,6 @@
 // An arm's move_torque_limit (layout/layout_parts.h, run 187): each move of
-// a KR 210, and since task 223 of a KR 20 or KR 10, timed at its own speed scale, the largest at which its inverse
-// dynamics ask at most that fraction of every motor (layout/layout_torque.h,
+// a KR 210, and since task 223 of a KR 20 or KR 10, timed at its own speed scale, the largest at
+// which its inverse dynamics ask at most that fraction of every motor (layout/layout_torque.h,
 // ArmDynamics::LargestScale), carried in the plan as Segment::speed_scale.
 // No bay is planned here: the moves are rover_cell_v6's committed ones, and
 // the committed plans of rover_cell_v9, _v9_two, _v10, _v11 and _v12 (and
@@ -285,10 +285,11 @@ TEST(MoveTorque, TheSmallArmsLegsAndMovesAreTimedFromTheirTorque) {
   TorqueDemand d_fast, d_slow;
   ASSERT_TRUE(dynamics->AlongSegment(*fast, motion, before->figures, &d_fast, &error)) << error;
   ASSERT_TRUE(dynamics->AlongSegment(*slow, motion, after->figures, &d_slow, &error)) << error;
-  std::printf("pin_arm_b step 294 retreat: v11 %.4f (axis %d) in %.3f s; v12 scale %.2f, %.4f "
-              "(axis %d) in %.3f s\n",
-              d_fast.Worst(), d_fast.WorstAxis() + 1, fast->t1 - fast->t0, slow->speed_scale,
-              d_slow.Worst(), d_slow.WorstAxis() + 1, slow->t1 - slow->t0);
+  std::printf(
+      "pin_arm_b step 294 retreat: v11 %.4f (axis %d) in %.3f s; v12 scale %.2f, %.4f "
+      "(axis %d) in %.3f s\n",
+      d_fast.Worst(), d_fast.WorstAxis() + 1, fast->t1 - fast->t0, slow->speed_scale,
+      d_slow.Worst(), d_slow.WorstAxis() + 1, slow->t1 - slow->t0);
   EXPECT_EQ(fast->speed_scale, 1.0);
   EXPECT_GT(d_fast.Worst(), 1.3);
   EXPECT_EQ(d_fast.WorstAxis(), 1);
@@ -331,10 +332,11 @@ TEST(MoveTorque, TheSmallArmsLegsAndMovesAreTimedFromTheirTorque) {
   ASSERT_TRUE(dynamics->LargestScale(move->path, move->tool, move->held, full, v13_plan->figures,
                                      limit, &scale, &at, &error))
       << error;
-  std::printf("v13 pin_arm_a step %d move: full speed %.4f (axis %d); largest scale under %.2f "
-              "%.2f (%.4f), the plan's %.2f\n",
-              move->step, at_full.Worst(), at_full.WorstAxis() + 1, limit, scale, at.Worst(),
-              move->speed_scale);
+  std::printf(
+      "v13 pin_arm_a step %d move: full speed %.4f (axis %d); largest scale under %.2f "
+      "%.2f (%.4f), the plan's %.2f\n",
+      move->step, at_full.Worst(), at_full.WorstAxis() + 1, limit, scale, at.Worst(),
+      move->speed_scale);
   EXPECT_GT(at_full.Worst(), limit);
   EXPECT_LT(scale, 1.0);
   EXPECT_LE(at.Worst(), limit);

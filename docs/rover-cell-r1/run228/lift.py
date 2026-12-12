@@ -7,6 +7,7 @@ KR 20 and KR 10, docs/rover-cell-r1/run220/lift.diff).
 MODELS_COPY is a copy of the runfiles' models/ tree (cp -rL); run_physics then
 runs with MODELS_DIR=MODELS_COPY, and offset.py --lifted 4 --all-arms reads it.
 """
+
 import glob
 import re
 import sys

@@ -6,6 +6,7 @@
 A segment is in bay 0 when it starts before bay 0's bay_out. The first plan is the base: each
 later plan prints its change against it.
 """
+
 import json
 import sys
 
@@ -36,7 +37,10 @@ def main(argv):
         for arm, (mv, lg) in r.items():
             line = "  %-13s moves %8.2f s  legs %8.2f s" % (arm, mv, lg)
             if base and arm in base:
-                line += "   change moves %+7.2f  legs %+7.2f" % (mv - base[arm][0], lg - base[arm][1])
+                line += "   change moves %+7.2f  legs %+7.2f" % (
+                    mv - base[arm][0],
+                    lg - base[arm][1],
+                )
             print(line)
         base = base or r
     return 0

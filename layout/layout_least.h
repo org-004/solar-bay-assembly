@@ -67,7 +67,7 @@ class LeastQuery {
 
   std::vector<MovingGeom> moving_;
   std::vector<Obstacle> obstacles_;
-  std::vector<unsigned char> kind_;  // Per pair i * obstacles + j: 0, 1 or 2.
+  std::vector<unsigned char> kind_;           // Per pair i * obstacles + j: 0, 1 or 2.
   std::vector<std::array<mjtNum, 12>> pose_;  // Of each obstacle when boxed.
   // Obstacles whose pose can change from call to call: every one without
   // `by_hand`; with it, those of a body with a joint or a mocap body on its

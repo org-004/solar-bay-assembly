@@ -30,8 +30,10 @@ import sys
 
 KPIS = ("modules_per_day",)
 MODEL = os.path.join("site", "site_run.py")
-LAND = os.path.join("site", "site_land.py")                        # task 482
-BOMEN = os.path.join("docs", "site-layout", "bomen_as_built.json")   # what site_land.py measures against
+LAND = os.path.join("site", "site_land.py")  # task 482
+BOMEN = os.path.join(
+    "docs", "site-layout", "bomen_as_built.json"
+)  # what site_land.py measures against
 
 
 def lines(tree, site=None, window=None):
@@ -39,14 +41,30 @@ def lines(tree, site=None, window=None):
     if not os.path.isfile(model):
         return []
     extra = (["--site", site] if site else []) + (["--window", window] if window else [])
-    out = subprocess.run([sys.executable, "-B", model, "--figure", "--tree", tree] + extra,
-                         stdout=subprocess.PIPE, check=True, text=True).stdout
+    out = subprocess.run(
+        [sys.executable, "-B", model, "--figure", "--tree", tree] + extra,
+        stdout=subprocess.PIPE,
+        check=True,
+        text=True,
+    ).stdout
     got = json.loads(out.strip().splitlines()[-1])
     note = "%s, fleet %d, %.1f m/s, uptime %.2f, %g h a day, %.1f MW" % (
-        got["version"], got["fleet"], got["speed"], got["uptime"], got["hours_a_day"], got["site_mw"])
+        got["version"],
+        got["fleet"],
+        got["speed"],
+        got["uptime"],
+        got["hours_a_day"],
+        got["site_mw"],
+    )
     if site:
-        return [("modules_per_day", "second case: %s, %s" % (os.path.basename(got["site"]), got["window"]),
-                 got["modules_per_day"], note)]
+        return [
+            (
+                "modules_per_day",
+                "second case: %s, %s" % (os.path.basename(got["site"]), got["window"]),
+                got["modules_per_day"],
+                note,
+            )
+        ]
     extra = extra_land(tree)
     if extra is not None:
         note += ", +%s ha land" % extra
@@ -59,8 +77,9 @@ def extra_land(tree):
     land = os.path.join(tree, LAND)
     if not (os.path.isfile(land) and os.path.isfile(os.path.join(tree, BOMEN))):
         return None
-    out = subprocess.run([sys.executable, "-B", land, "--tree", tree], stdout=subprocess.PIPE, check=True,
-                         text=True).stdout
+    out = subprocess.run(
+        [sys.executable, "-B", land, "--tree", tree], stdout=subprocess.PIPE, check=True, text=True
+    ).stdout
     m = re.search(r"^reference: .*?extra land ([0-9.]+) ha", out, re.M)
     return m.group(1) if m else None
 
@@ -68,7 +87,9 @@ def extra_land(tree):
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--kpi", choices=KPIS, default=None, help="print this KPI's lines alone")
-    ap.add_argument("--site", help="another site file of TREE (task 380): a second case, not the reference")
+    ap.add_argument(
+        "--site", help="another site file of TREE (task 380): a second case, not the reference"
+    )
     ap.add_argument("--window", help="one of that site file's working windows")
     ap.add_argument("tree")
     a = ap.parse_args(argv)

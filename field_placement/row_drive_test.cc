@@ -6,6 +6,8 @@
 // from a placed bay (the near mast stands in its modules at the entry's
 // start) and the neck-leading 8-module bay at the envelope's grips heading
 // toward it (its own pile B in the body's path).
+#include "field_placement/row_drive.h"
+
 #include <cmath>
 #include <string>
 #include <thread>
@@ -15,7 +17,6 @@
 
 #include "field_placement/entry_path.h"
 #include "field_placement/placement_run.h"
-#include "field_placement/row_drive.h"
 
 namespace cell::field_placement {
 namespace {
@@ -28,7 +29,8 @@ TEST(RowDrive, NeckLeadingFigures) {
   EXPECT_NEAR(eight.CgOffset(), 0.572, 1e-6);  // away from the joint
   EXPECT_NEAR(eight.NearOverhang(), 1.876, 1e-6);
   EXPECT_NEAR(eight.FarOverhang(), 3.020, 1e-6);
-  const BayFigures mirrored = Mirrored(eight);  // hold_2/hold_6 from its plain end, neck first: task 418's blocked 8
+  const BayFigures mirrored =
+      Mirrored(eight);  // hold_2/hold_6 from its plain end, neck first: task 418's blocked 8
   EXPECT_NEAR(mirrored.CgOffset(), -0.572, 1e-6);  // toward the joint
   EXPECT_NEAR(mirrored.NearOverhang(), 3.020, 1e-6);
   EXPECT_EQ(Mirrored(mirrored).near_hold, 3);
@@ -61,8 +63,10 @@ TEST(RowDrive, EntryMirrored) {
 
 TEST(RowDrive, PlacementsAtZeroErrors) {
   RunSettings neck;
-  ASSERT_TRUE(neck.model.bay.neck_leads);  // the 9-module bay, neck first: the default since task 464
-  {  // the site's first bay (its release senses the modes the others are shaped for), as placement_sweep does
+  ASSERT_TRUE(
+      neck.model.bay.neck_leads);  // the 9-module bay, neck first: the default since task 464
+  {  // the site's first bay (its release senses the modes the others are shaped for), as
+     // placement_sweep does
     RunSettings first = neck;
     first.drive_entry = false;
     neck.site = RunPlacement(SampleDraw(1001, 0), first).site;
@@ -70,7 +74,8 @@ TEST(RowDrive, PlacementsAtZeroErrors) {
   RunSettings drive = neck, away = neck, eight = neck;
   drive.model.on_drive = true;
   away.model.heading = -1;
-  eight.model.bay = Mirrored(EightModuleBay());  // task 418's 8: hold_2/hold_6 from its plain end, neck first
+  eight.model.bay =
+      Mirrored(EightModuleBay());  // task 418's 8: hold_2/hold_6 from its plain end, neck first
   eight.model.heading = 1;
   const RunSettings* sets[4] = {&neck, &drive, &away, &eight};
   Placement p[4];

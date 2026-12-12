@@ -15,6 +15,7 @@ Prints, for each step physics ran, the peak horizontal moment |(Mx, My)|, the pe
 peak vertical force, by inverse dynamics and in physics. --merge writes 349's file (gzip) with
 the module arm's W lines inside the spans physics ran replaced by physics', for crosstalk.py.
 """
+
 import argparse
 import csv
 import gzip
@@ -66,7 +67,9 @@ def main():
     pp, pi = peaks(phys, arm), peaks(ident, arm)
     bay_of = {int(r[1]): int(r[2]) for r in ident if r[0] == "S"}
     print(f"{arm}: peaks a step, inverse dynamics (349) / physics (369), kN m and kN")
-    print("| step | holds | |Mxy| ID | |Mxy| physics | |Mz| ID | |Mz| physics | |Fz| ID | |Fz| physics |")
+    print(
+        "| step | holds | |Mxy| ID | |Mxy| physics | |Mz| ID | |Mz| physics | |Fz| ID | |Fz| physics |"
+    )
     print("|---|---|---|---|---|---|---|---|")
     worst = [0.0, 0.0]
     for step in sorted(pp):
@@ -74,10 +77,14 @@ def main():
             continue
         i, p = pi[step], pp[step]
         worst = [max(worst[0], i[0]), max(worst[1], p[0])]
-        print(f"| {step} | {p[3]} | {i[0] / 1e3:.2f} | {p[0] / 1e3:.2f} | {i[1] / 1e3:.2f} | "
-              f"{p[1] / 1e3:.2f} | {i[2] / 1e3:.2f} | {p[2] / 1e3:.2f} |")
-    print(f"\nlargest |Mxy| over these steps: inverse dynamics {worst[0] / 1e3:.2f} kN m, "
-          f"physics {worst[1] / 1e3:.2f} kN m ({worst[1] / worst[0]:.3f}x)")
+        print(
+            f"| {step} | {p[3]} | {i[0] / 1e3:.2f} | {p[0] / 1e3:.2f} | {i[1] / 1e3:.2f} | "
+            f"{p[1] / 1e3:.2f} | {i[2] / 1e3:.2f} | {p[2] / 1e3:.2f} |"
+        )
+    print(
+        f"\nlargest |Mxy| over these steps: inverse dynamics {worst[0] / 1e3:.2f} kN m, "
+        f"physics {worst[1] / 1e3:.2f} kN m ({worst[1] / worst[0]:.3f}x)"
+    )
     if a.merge:
         # Spans physics ran: from each run's first sample to its last (a run's samples are
         # consecutive in the file).

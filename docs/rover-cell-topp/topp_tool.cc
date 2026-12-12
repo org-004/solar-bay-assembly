@@ -98,17 +98,20 @@ void AddPointMass(mjModel* m, int site, double kg) {
   const int b = m->site_bodyid[site];
   const double mass = m->body_mass[b];
   const Eigen::Vector3d c(m->body_ipos[3 * b], m->body_ipos[3 * b + 1], m->body_ipos[3 * b + 2]);
-  const Eigen::Vector3d p(m->site_pos[3 * site], m->site_pos[3 * site + 1], m->site_pos[3 * site + 2]);
-  const Eigen::Quaterniond q(m->body_iquat[4 * b], m->body_iquat[4 * b + 1], m->body_iquat[4 * b + 2],
-                             m->body_iquat[4 * b + 3]);
+  const Eigen::Vector3d p(m->site_pos[3 * site], m->site_pos[3 * site + 1],
+                          m->site_pos[3 * site + 2]);
+  const Eigen::Quaterniond q(m->body_iquat[4 * b], m->body_iquat[4 * b + 1],
+                             m->body_iquat[4 * b + 2], m->body_iquat[4 * b + 3]);
   const Eigen::Matrix3d r = q.toRotationMatrix();
-  const Eigen::Vector3d d(m->body_inertia[3 * b], m->body_inertia[3 * b + 1], m->body_inertia[3 * b + 2]);
+  const Eigen::Vector3d d(m->body_inertia[3 * b], m->body_inertia[3 * b + 1],
+                          m->body_inertia[3 * b + 2]);
   const double total = mass + kg;
   const Eigen::Vector3d com = (mass * c + kg * p) / total;
   auto shift = [](double k, const Eigen::Vector3d& v) {
     return Eigen::Matrix3d(k * (v.squaredNorm() * Eigen::Matrix3d::Identity() - v * v.transpose()));
   };
-  const Eigen::Matrix3d inertia = r * d.asDiagonal() * r.transpose() + shift(mass, c - com) + shift(kg, p - com);
+  const Eigen::Matrix3d inertia =
+      r * d.asDiagonal() * r.transpose() + shift(mass, c - com) + shift(kg, p - com);
   const Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eig(inertia);
   Eigen::Matrix3d axes = eig.eigenvectors();
   if (axes.determinant() < 0) axes.col(2) = -axes.col(2);
@@ -136,9 +139,9 @@ struct ArmModel {
   std::optional<Arm> arm;
 };
 
-std::unique_ptr<ArmModel> LoadArm(const Layout& layout, const ModelPaths& paths, const std::string& arm,
-                                  const std::string& tool, const std::string& held, bool physics,
-                                  std::string* error) {
+std::unique_ptr<ArmModel> LoadArm(const Layout& layout, const ModelPaths& paths,
+                                  const std::string& arm, const std::string& tool,
+                                  const std::string& held, bool physics, std::string* error) {
   LayoutState state;
   if (!layout.pallets.empty()) state.pallet_modules = layout.pallets[0].modules;
   state.physics_arm = arm;
@@ -282,7 +285,8 @@ std::vector<std::vector<double>> Parts(const Geometry& g) {
       const Vec out = b.blend ? b.out : b.in;
       if ((out - p.in).norm() > 1e-9) parts.push_back({});
     }
-    const int n = p.blend ? kBlendIntervals : std::max(2, static_cast<int>(std::ceil(p.length / kLineStep)));
+    const int n =
+        p.blend ? kBlendIntervals : std::max(2, static_cast<int>(std::ceil(p.length / kLineStep)));
     std::vector<double>& s = parts.back();
     for (int i = 0; i <= n; ++i) {
       const double v = p.start + p.length * i / n;
@@ -371,7 +375,8 @@ int Dump(const Loaded& l, const std::string& arm, int bay) {
         }
       }
       ArmModel* am = models[key].get();
-      const std::optional<Trajectory> t = MoveTrajectory(seg.path, SegmentMotion(motion, seg), RoundedFigures(f, seg.rounding));
+      const std::optional<Trajectory> t =
+          MoveTrajectory(seg.path, SegmentMotion(motion, seg), RoundedFigures(f, seg.rounding));
       if (!t) {
         std::fprintf(stderr, "topp_tool: step %d: a move that cannot be timed\n", seg.step);
         return 1;
@@ -522,11 +527,11 @@ Reference LawOf(const Geometry* g, const Json& parts) {
 
 struct PlayFigures {
   std::array<double, 7> peak{};
-  double at_limit_s = 0.0;       // time with some motor at >= 0.999 of its limit
+  double at_limit_s = 0.0;  // time with some motor at >= 0.999 of its limit
   double joint_error_mrad = 0.0;
-  double tip_error_mm = 0.0;     // against the reference at the same instant
-  double path_error_mm = 0.0;    // against the nearest point of the path
-  double end_error_mm = 0.0;     // at the move's end plus the tail
+  double tip_error_mm = 0.0;   // against the reference at the same instant
+  double path_error_mm = 0.0;  // against the nearest point of the path
+  double end_error_mm = 0.0;   // at the move's end plus the tail
 };
 
 Json ToJson(const PlayFigures& p) {
@@ -571,8 +576,8 @@ bool Play(ArmModel* am, const Reference& r, const std::vector<Eigen::Vector3d>& 
   for (int j = 0; j < 6; ++j) data->ctrl[arm.motor[j]] = q[j];
   data->ctrl[tm] = q[6];
   mj_forward(m, data.get());
-  const double track_lag =
-      (-m->actuator_biasprm[mjNBIAS * tm + 2] + m->dof_damping[am->dof[6]]) / m->actuator_gainprm[mjNGAIN * tm];
+  const double track_lag = (-m->actuator_biasprm[mjNBIAS * tm + 2] + m->dof_damping[am->dof[6]]) /
+                           m->actuator_gainprm[mjNGAIN * tm];
   const double kp = m->actuator_gainprm[mjNGAIN * tm];
   ArmFollower follower(arm);
   follower.Hold(*data);
@@ -632,7 +637,8 @@ bool Play(ArmModel* am, const Reference& r, const std::vector<Eigen::Vector3d>& 
       if (ratio >= 0.999) limited = true;
     }
     if (limited) out->at_limit_s += kTimestep;
-    out->joint_error_mrad = std::max(out->joint_error_mrad, follower.TrackingError(*data).cwiseAbs().maxCoeff() * 1e3);
+    out->joint_error_mrad =
+        std::max(out->joint_error_mrad, follower.TrackingError(*data).cwiseAbs().maxCoeff() * 1e3);
     if ((tick + 1 - hold) % every != 0) continue;
     const double now = (tick + 1 - hold) * kTimestep;
     r.at(now, &q, &v, &a);
@@ -640,8 +646,10 @@ bool Play(ArmModel* am, const Reference& r, const std::vector<Eigen::Vector3d>& 
     mj_kinematics(m, kin.get());
     mj_kinematics(m, data.get());
     const int site = am->work_site;
-    const Eigen::Vector3d want(kin->site_xpos[3 * site], kin->site_xpos[3 * site + 1], kin->site_xpos[3 * site + 2]);
-    const Eigen::Vector3d got(data->site_xpos[3 * site], data->site_xpos[3 * site + 1], data->site_xpos[3 * site + 2]);
+    const Eigen::Vector3d want(kin->site_xpos[3 * site], kin->site_xpos[3 * site + 1],
+                               kin->site_xpos[3 * site + 2]);
+    const Eigen::Vector3d got(data->site_xpos[3 * site], data->site_xpos[3 * site + 1],
+                              data->site_xpos[3 * site + 2]);
     out->tip_error_mm = std::max(out->tip_error_mm, (want - got).norm() * 1e3);
     double best = 1e9;
     size_t bk = near;
@@ -689,7 +697,8 @@ int PlayAll(const Loaded& l, const std::string& arm, const std::string& profiles
         }
       }
       ArmModel* am = models[key].get();
-      const std::optional<Trajectory> t = MoveTrajectory(seg.path, SegmentMotion(motion, seg), RoundedFigures(f, seg.rounding));
+      const std::optional<Trajectory> t =
+          MoveTrajectory(seg.path, SegmentMotion(motion, seg), RoundedFigures(f, seg.rounding));
       if (!t) return 1;
       const Geometry g = GeometryOf(*t);
       // The tool's working point along the path, every 1e-3 of s.
@@ -703,7 +712,8 @@ int PlayAll(const Loaded& l, const std::string& arm, const std::string& profiles
           for (int j = 0; j < 7; ++j) kin->qpos[am->qpos[j]] = q[j];
           mj_kinematics(am->model.get(), kin.get());
           const int s = am->work_site;
-          tips.emplace_back(kin->site_xpos[3 * s], kin->site_xpos[3 * s + 1], kin->site_xpos[3 * s + 2]);
+          tips.emplace_back(kin->site_xpos[3 * s], kin->site_xpos[3 * s + 1],
+                            kin->site_xpos[3 * s + 2]);
         }
       }
       Reference planned;
@@ -724,7 +734,8 @@ int PlayAll(const Loaded& l, const std::string& arm, const std::string& profiles
       row["topp_s"] = topp.duration;
       row["inverse_topp"] = Arr(InverseAlong(dyn[key].get(), topp));
       row["inverse_planned"] = Arr(InverseAlong(dyn[key].get(), planned));
-      const std::vector<std::pair<std::string, const Reference*>> runs = {{"planned", &planned}, {"topp", &topp}};
+      const std::vector<std::pair<std::string, const Reference*>> runs = {{"planned", &planned},
+                                                                          {"topp", &topp}};
       for (const auto& [label, ref] : runs) {
         for (const double lift : {1.0, kLift}) {
           PlayFigures p;

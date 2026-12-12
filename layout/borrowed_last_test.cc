@@ -47,9 +47,9 @@ std::vector<BayStep> Steps(bool borrowed_last) {
   if (!l) return {};
   EXPECT_TRUE(l->borrowed_last);
   if (borrowed_last) {
-    const std::optional<CheckReport> r = CheckReportOf(
-        *l, Sha256OfFile(LayoutFile("rover_cell_v3")), ModelPaths::FromEnvironment(), ReportDir(),
-        &error);
+    const std::optional<CheckReport> r =
+        CheckReportOf(*l, Sha256OfFile(LayoutFile("rover_cell_v3")), ModelPaths::FromEnvironment(),
+                      ReportDir(), &error);
     EXPECT_TRUE(r.has_value()) << error;
     return r ? r->steps : std::vector<BayStep>{};
   }
@@ -134,8 +134,8 @@ TEST(BorrowedLast, APlanDoesTheBorrowedSwagesAfterTheOwnLastModule) {
     const StepTime* n = step(next);
     ASSERT_TRUE(o != nullptr && b != nullptr && n != nullptr);
     EXPECT_EQ(o->arm, b->arm);
-    std::printf("%s: %s ends %.2f s; borrowed %s %.2f to %.2f s, %s from %.2f s\n",
-                b->arm.c_str(), own, o->end, borrowed, b->start, b->end, next, n->start);
+    std::printf("%s: %s ends %.2f s; borrowed %s %.2f to %.2f s, %s from %.2f s\n", b->arm.c_str(),
+                own, o->end, borrowed, b->start, b->end, next, n->start);
     EXPECT_GE(b->start, o->end - 1e-6);
     EXPECT_GE(n->start, b->end - 1e-6);
   }

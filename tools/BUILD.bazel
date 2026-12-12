@@ -82,7 +82,10 @@ py3_test(
 py3_test(
     name = "publish_test",
     size = "small",
-    srcs = ["publish/publish.py", "publish/inputs.py"],
+    srcs = [
+        "publish/inputs.py",
+        "publish/publish.py",
+    ],
     data = ["publish/README.md"],
     main = "publish/publish_test.py",
 )

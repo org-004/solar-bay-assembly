@@ -37,8 +37,8 @@ struct Blk {
   size_t seg0 = 0, seg1 = 0;  // [seg0, seg1) of the arm's segments.
   double s = 0.0, e = 0.0, work_end = 0.0;
   bool parking = false;
-  int prev = -1;   // The arm's block before it, -1: none.
-  int stage = 0;   // Its step's stage (0-based; 0 without staging).
+  int prev = -1;          // The arm's block before it, -1: none.
+  int stage = 0;          // Its step's stage (0-based; 0 without staging).
   bool magazine = false;  // Staged: the park after a pin magazine take.
 };
 
@@ -56,8 +56,12 @@ class Walker {
  public:
   Walker(const Layout& layout, const CheckReport& report, const LayoutScene& scene,
          const PlanPlayer& player)
-      : layout_(layout), report_(report), scene_(scene), player_(player),
-        plan_(player.plan()), n_(static_cast<int>(report.steps.size())) {}
+      : layout_(layout),
+        report_(report),
+        scene_(scene),
+        player_(player),
+        plan_(player.plan()),
+        n_(static_cast<int>(report.steps.size())) {}
 
   bool Init(std::string* error) {
     for (size_t i = 0; i < report_.steps.size(); ++i) local_[report_.steps[i].number] = i;
@@ -89,7 +93,8 @@ class Walker {
       }
     }
     // The main block of each step (the last of its arm's blocks of it).
-    for (size_t k = 0; k < blocks_.size(); ++k) block_of_step_[blocks_[k].step] = static_cast<int>(k);
+    for (size_t k = 0; k < blocks_.size(); ++k)
+      block_of_step_[blocks_[k].step] = static_cast<int>(k);
     for (Blk& b : blocks_) {
       const BayStep* st = Local(b.step);
       if (st == nullptr) {
@@ -127,7 +132,9 @@ class Walker {
     auto it = local_.find(local);
     return it == local_.end() ? nullptr : &report_.steps[it->second];
   }
-  int LocalIndex(int number) const { return static_cast<int>(local_.at(number - BayOfStep(number, n_) * n_)); }
+  int LocalIndex(int number) const {
+    return static_cast<int>(local_.at(number - BayOfStep(number, n_) * n_));
+  }
   int BayOf(int number) const { return BayOfStep(number, n_); }
   std::string ArmName(int a) const { return plan_.arms[a].name; }
 
@@ -318,7 +325,8 @@ class Walker {
     const bool first_in_bay = blk.prev < 0 || BayOf(blocks_[blk.prev].step) != bay;
     if (blk.prev >= 0) {
       const Blk& p = blocks_[blk.prev];
-      cands.push_back({p.e, 2, "arm", "its arm's " + StepText(p.step) + " ends", Node{blk.prev, "", 0, p.e}});
+      cands.push_back(
+          {p.e, 2, "arm", "its arm's " + StepText(p.step) + " ends", Node{blk.prev, "", 0, p.e}});
     }
     const BayEvent* clamp = Event("clamp", bay);
     const BayEvent* out = bay > 0 ? Event("bay_out", bay - 1) : nullptr;
@@ -337,7 +345,8 @@ class Walker {
         cands.push_back({out->t1, 1, "clamp", "after the clamp, the bay before's bay_out ends",
                          Node{-1, "bay_out", bay - 1, out->t1}});
       } else {
-        cands.push_back({clamp->t1, 1, "clamp", "the tube's clamp ends", Node{-1, "clamp", bay, clamp->t1}});
+        cands.push_back(
+            {clamp->t1, 1, "clamp", "the tube's clamp ends", Node{-1, "clamp", bay, clamp->t1}});
       }
     }
     if (bay > 0 && first_in_bay && in != nullptr && out != nullptr) {
@@ -478,8 +487,8 @@ class Walker {
       // (TransferEnd of layout/layout_plan.cc): the latest of those blocks'
       // ends, the transfer before's end or the clamp's.
       const BayEvent* move = Transfer(node.bay, node.stage);
-      link->what = "transfer " + std::to_string(node.bay) + " to stage " +
-                   std::to_string(node.stage + 1);
+      link->what =
+          "transfer " + std::to_string(node.bay) + " to stage " + std::to_string(node.stage + 1);
       link->step = move != nullptr ? move->step : 0;
       link->start = move != nullptr ? move->t0 : 0.0;
       link->block_end = move != nullptr ? move->t1 : 0.0;
@@ -519,8 +528,8 @@ class Walker {
         *pred = Node{running, "", 0, ready};
       } else if (last >= 0 && (clamp == nullptr || blocks_[last].e >= clamp->t1 - kEps)) {
         link->text = "every arm has ended stage " + std::to_string(node.stage) + ", last " +
-                     StepText(blocks_[last].step) + " by " + ArmName(blocks_[last].arm) +
-                     " at " + F2(ready) + " s";
+                     StepText(blocks_[last].step) + " by " + ArmName(blocks_[last].arm) + " at " +
+                     F2(ready) + " s";
         *pred = Node{last, "", 0, ready};
       } else if (clamp != nullptr) {
         ready = clamp->t1;
@@ -618,8 +627,8 @@ class Walker {
 std::vector<ChainArm> ArmsOf(const std::vector<ChainLink>& links) {
   std::vector<ChainArm> arms;
   for (const ChainLink& l : links) {
-    auto it = std::find_if(arms.begin(), arms.end(),
-                           [&](const ChainArm& a) { return a.arm == l.arm; });
+    auto it =
+        std::find_if(arms.begin(), arms.end(), [&](const ChainArm& a) { return a.arm == l.arm; });
     if (it == arms.end()) {
       arms.push_back({l.arm});
       it = arms.end() - 1;
@@ -672,8 +681,9 @@ std::vector<CriticalChain> CriticalChains(const Layout& layout, const CheckRepor
       }
       c.next.push_back(n);
     }
-    std::sort(c.next.begin(), c.next.end(),
-              [](const CriticalChain::Next& x, const CriticalChain::Next& y) { return x.end > y.end; });
+    std::sort(
+        c.next.begin(), c.next.end(),
+        [](const CriticalChain::Next& x, const CriticalChain::Next& y) { return x.end > y.end; });
     out.push_back(std::move(c));
   }
   return out;

@@ -113,7 +113,7 @@ TEST(LineJ, HeldUntilTheModulesRivets) {
   std::string error;
   const std::optional<Layout> l = LoadLayout(LayoutPath("rover_cell_line_j"), &error);
   ASSERT_TRUE(l) << error;
-  const std::vector<BayStep> steps = {Step(5, "rail_set", 2), Step(6, "strap_bolt", 2),
+  const std::vector<BayStep> steps = {Step(5, "rail_set", 2),   Step(6, "strap_bolt", 2),
                                       Step(7, "module_set", 1), Step(8, "rivet", 4),
                                       Step(9, "rivet", 5),      Step(10, "rivet", 8),
                                       Step(11, "rivet", 6),     Step(12, "rivet", 7)};
@@ -154,11 +154,13 @@ TEST(LineJ, PlanHoldsEachModuleUntilItsRivetsEnd) {
         ASSERT_EQ(segs[k + 2].at("kind"), "retreat") << name << " " << what[n];
         const std::pair<int, int> key{bay[n], std::stoi(what[n].substr(11))};
         EXPECT_EQ(rivets[key], 4) << name << " " << what[n];
-        EXPECT_NEAR(segs[k + 1].at("t1").get<double>(), rivets_end.at(key), 1e-6) << name << " " << what[n];
+        EXPECT_NEAR(segs[k + 1].at("t1").get<double>(), rivets_end.at(key), 1e-6)
+            << name << " " << what[n];
         ++held;
       }
     }
-    EXPECT_EQ(held, std::string(name).find("_m8") != std::string::npos ? 24 : 27) << name;  // 3 bays.
+    EXPECT_EQ(held, std::string(name).find("_m8") != std::string::npos ? 24 : 27)
+        << name;  // 3 bays.
   }
 }
 

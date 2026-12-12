@@ -90,8 +90,8 @@ TEST(WorkZone, AHolesZoneIsItsModuleItsNeighboursTheirRailsAndTheTube) {
   ASSERT_NE(scene, nullptr);
   const LayoutHandles& H = scene->handles();
   const std::vector<WorkPoint> pins = WorkPoints(layout, "pin");
-  const auto it = std::find_if(pins.begin(), pins.end(),
-                               [](const WorkPoint& p) { return p.module == 4; });
+  const auto it =
+      std::find_if(pins.begin(), pins.end(), [](const WorkPoint& p) { return p.module == 4; });
   ASSERT_NE(it, pins.end());
   std::set<int> want(H.tube_geoms.begin(), H.tube_geoms.end());
   for (int k : {4, 5}) want.insert(H.rail_geoms[k].begin(), H.rail_geoms[k].end());
@@ -167,10 +167,10 @@ TEST(WorkZone, APairInAZonePassesBetween15And50mmAndFailsOutsideIt) {
     no_zone.zone.clear();
     const auto moving = scene->Moving(sc.arm, sc.tool, sc.held);
     for (const Built& b : sc.built) {
-      const Nearest z = scene->LeastDistance(
-          d.get(), moving, scene->Obstacles(sc.arm, sc.tool, b, sc.pairs));
-      const Nearest o = scene->LeastDistance(
-          d.get(), moving, scene->Obstacles(sc.arm, sc.tool, b, no_zone));
+      const Nearest z =
+          scene->LeastDistance(d.get(), moving, scene->Obstacles(sc.arm, sc.tool, b, sc.pairs));
+      const Nearest o =
+          scene->LeastDistance(d.get(), moving, scene->Obstacles(sc.arm, sc.tool, b, no_zone));
       if (z.relief <= 0.0) continue;  // Its nearest is outside the zone.
       const double own = z.distance - z.relief;
       ++zoned_nearest;
@@ -185,8 +185,9 @@ TEST(WorkZone, APairInAZonePassesBetween15And50mmAndFailsOutsideIt) {
       EXPECT_LT(o.distance, 0.05) << sp.item;  // Fails: held to 50 mm.
     }
   }
-  EXPECT_GT(fails_outside, 0) << report.points.size() << " solved, " << seen << " points, " << zoned_nearest
-                              << " with the nearest pair in the zone, least " << least_own;
+  EXPECT_GT(fails_outside, 0) << report.points.size() << " solved, " << seen << " points, "
+                              << zoned_nearest << " with the nearest pair in the zone, least "
+                              << least_own;
 }
 
 // The verifier's measuring (InstantDistances, which VerifyPlan and physics
@@ -203,8 +204,8 @@ TEST(WorkZone, TheVerifierMeasuresAZonesPairOnItsOwn) {
   zoned.margins.work_clearance_m = 0.015;
   std::string why;
   const std::string path = Dir() + "/" + kPlain + ".json";
-  const std::optional<CheckReport> report = CheckReportOf(
-      plain, Sha256OfFile(path), ModelPaths::FromEnvironment(), ReportDir(), &why);
+  const std::optional<CheckReport> report =
+      CheckReportOf(plain, Sha256OfFile(path), ModelPaths::FromEnvironment(), ReportDir(), &why);
   ASSERT_TRUE(report.has_value()) << why;
   const char* plans = std::getenv("PLAN_DIR");
   std::ifstream in(std::string(plans != nullptr ? plans : "rover_cell/plans") + "/" + kPlain +

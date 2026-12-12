@@ -16,6 +16,7 @@ checkout this script is in) and prints file:line for each
 Fenced code blocks are skipped. Exit status 0 when all resolve, 1 otherwise.
 Its test is //tools:links_test.
 """
+
 import glob
 import os
 import re
@@ -31,7 +32,8 @@ SKIP_CHARS = set("*?<>{}[]:@= ")
 
 def documents(root):
     names = ["README.md", "AGENTS.md"] + sorted(
-        os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "*", "README.md")))
+        os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "*", "README.md"))
+    )
     return [n for n in names if os.path.isfile(os.path.join(root, n))]
 
 
@@ -39,7 +41,9 @@ def is_path(token):
     """A backticked token that looks like a repository path."""
     if "/" not in token or token.startswith(SKIP_START) or SKIP_CHARS & set(token):
         return False
-    return token.endswith("/") or re.search(r"\.[A-Za-z0-9]+$", token.rsplit("/", 1)[-1]) is not None
+    return (
+        token.endswith("/") or re.search(r"\.[A-Za-z0-9]+$", token.rsplit("/", 1)[-1]) is not None
+    )
 
 
 def is_relative_link(target):
@@ -58,8 +62,10 @@ def problems(root, doc):
         if fenced:
             continue
         for token in CODE.findall(line):
-            if is_path(token) and not (os.path.exists(os.path.join(root, token))
-                                       or os.path.exists(os.path.join(here, token))):
+            if is_path(token) and not (
+                os.path.exists(os.path.join(root, token))
+                or os.path.exists(os.path.join(here, token))
+            ):
                 out.append("%s:%d: `%s` is not in the checkout" % (doc, n, token))
         targets = LINK.findall(CODE.sub("", line))
         m = REFDEF.match(line)
@@ -71,16 +77,22 @@ def problems(root, doc):
             path = target.split("#", 1)[0].split("?", 1)[0]
             if not path:
                 continue
-            full = os.path.join(root, path.lstrip("/")) if path.startswith("/") \
+            full = (
+                os.path.join(root, path.lstrip("/"))
+                if path.startswith("/")
                 else os.path.join(here, path)
+            )
             if not os.path.exists(full):
                 out.append("%s:%d: link (%s) names nothing" % (doc, n, target))
     return out
 
 
 def main(argv):
-    root = os.path.abspath(argv[1]) if len(argv) > 1 else \
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    root = (
+        os.path.abspath(argv[1])
+        if len(argv) > 1
+        else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    )
     found = [p for doc in documents(root) for p in problems(root, doc)]
     for p in found:
         print(p)

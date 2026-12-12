@@ -58,6 +58,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <fstream>
 #include <map>
 #include <mutex>
@@ -65,7 +66,6 @@
 #include <sstream>
 #include <string>
 #include <thread>
-#include <ctime>
 #include <tuple>
 #include <vector>
 
@@ -84,20 +84,22 @@ struct Args {
   std::string table = "field_placement/faults/spreads.csv", record, cache, only_case, band;
   fp::SpreadScale scale;
   double dt_ms = 0;
-  double contact_dt_ms = -1;  // task 501: the step from P6 on; < 0: the count's default (kContactDtMs)
+  double contact_dt_ms =
+      -1;  // task 501: the step from P6 on; < 0: the count's default (kContactDtMs)
   int shard_from = -1, shard_to = -1;  // task 501: --shard A:B, the sites A to B-1 only
   std::vector<std::string> merge;      // task 501: --merge FILE, a shard's cache (repeated)
-  std::string judge;                   // raw, cfc60 or frame (task 513); "": the count's default (kJudged)
+  std::string judge;    // raw, cfc60 or frame (task 513); "": the count's default (kJudged)
   std::string command;  // as the record states it (without --threads, --cache, --record)
 };
 
 int Usage() {
-  std::fputs("fault_count --bays N [--seed S] [--threads K] [--table CSV] [--record FILE] [--cache FILE]\n"
-             "            [--zero] [--scale ID=F|all=F] [--fix ID=V] [--case drive|interior|row_end] [--type 9|8]\n"
-             "            [--dt MS] [--contact-dt MS] [--judge raw|cfc60|frame]\n"
-             "            [--shard A:B --cache FILE] [--merge FILE ...]\n"
-             "            [--band RECORD]\n",
-             stderr);
+  std::fputs(
+      "fault_count --bays N [--seed S] [--threads K] [--table CSV] [--record FILE] [--cache FILE]\n"
+      "            [--zero] [--scale ID=F|all=F] [--fix ID=V] [--case drive|interior|row_end] [--type 9|8]\n"
+      "            [--dt MS] [--contact-dt MS] [--judge raw|cfc60|frame]\n"
+      "            [--shard A:B --cache FILE] [--merge FILE ...]\n"
+      "            [--band RECORD]\n",
+      stderr);
   return 2;
 }
 
@@ -112,7 +114,8 @@ bool KeyValue(const std::string& s, std::string* key, double* value) {
 
 // The bay types' settings, as placement_sweep --mix gives them (its ForBay).
 fp::RunSettings ForBay(fp::RunSettings rs, int modules) {
-  rs.model.bay = fp::Leading(modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay(), rs.model.bay);
+  rs.model.bay =
+      fp::Leading(modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay(), rs.model.bay);
   return rs;
 }
 
@@ -134,7 +137,7 @@ int Run(const Args& a) {
   rec.rows = rows;
   rec.scale = a.scale;
   rec.row_bays = fp::RowBays(rows);
-  const fp::Judged judged = a.judge.empty() ? fp::kJudged
+  const fp::Judged judged = a.judge.empty()      ? fp::kJudged
                             : a.judge == "cfc60" ? fp::Judged::kCfc60
                             : a.judge == "frame" ? fp::Judged::kFrame
                                                  : fp::Judged::kRawPeak;
@@ -142,7 +145,8 @@ int Run(const Args& a) {
   rec.lim9 = fp::LimitRows(ForBay({}, 9).model.bay, judged);
   rec.lim8 = fp::LimitRows(ForBay({}, 8).model.bay, judged);
   if (rec.lim9.size() != fp::kLimitCount || rec.lim8.size() != fp::kLimitCount) {  // task 486
-    std::fprintf(stderr, "fault_count: placement_limits has %zu rows, the record %d (fault_record.h)\n",
+    std::fprintf(stderr,
+                 "fault_count: placement_limits has %zu rows, the record %d (fault_record.h)\n",
                  rec.lim9.size(), fp::kLimitCount);
     return 2;
   }
@@ -206,8 +210,10 @@ int Run(const Args& a) {
       fp::Outcome o;
       fp::SiteSense ss;
       int s;
-      if (fp::ParseCacheLine(line, &o)) out[{o.site, o.p, o.type}] = o;
-      else if (fp::ParseCacheLine(line, &s, &ss)) sensed[s] = ss;
+      if (fp::ParseCacheLine(line, &o))
+        out[{o.site, o.p, o.type}] = o;
+      else if (fp::ParseCacheLine(line, &s, &ss))
+        sensed[s] = ss;
     }
   }
   if (!a.merge.empty()) {  // task 501: the shards' outcomes make the record; nothing is placed
@@ -242,7 +248,8 @@ int Run(const Args& a) {
           fp::RunSettings rs = fp::SettingsFor(b, ForBay(base, 9));
           rs.site = {};
           rs.drive_entry = false;
-          rs.model.contact_timestep = 0;  // task 501: the site's sensing at the count's step throughout
+          rs.model.contact_timestep =
+              0;  // task 501: the site's sensing at the count's step throughout
           const fp::Placement pl = fp::RunPlacement(fp::SampleDraw(a.seed + 1000, j.site), rs);
           std::lock_guard<std::mutex> lock(mu);
           sensed[j.site] = pl.site;
@@ -278,11 +285,13 @@ int Run(const Args& a) {
         fp::Outcome o;
         o.signals = pl.joint.Values();
         // Task 501: the insertion's depth and the latch, as the gates judge them.
-        o.signals.insert(o.signals.end(), {pl.face_gap_mm, pl.hole_spread_mm, pl.penetration_mm,
-                                           pl.latch_engaged ? 1.0 : 0.0, pl.latch_held ? 1.0 : 0.0, pl.latch_depth_mm,
-                                           pl.latch_offset_mm, pl.latch_window_mm, pl.seconds});
+        o.signals.insert(o.signals.end(),
+                         {pl.face_gap_mm, pl.hole_spread_mm, pl.penetration_mm,
+                          pl.latch_engaged ? 1.0 : 0.0, pl.latch_held ? 1.0 : 0.0,
+                          pl.latch_depth_mm, pl.latch_offset_mm, pl.latch_window_mm, pl.seconds});
         o.cpu_s = (c1.tv_sec - c0.tv_sec) + 1e-9 * (c1.tv_nsec - c0.tv_nsec);
-        for (const auto& rows : j.type == 8 ? every8 : every9) o.judged.insert(o.judged.end(), {rows[0].get(pl), rows[5].get(pl)});
+        for (const auto& rows : j.type == 8 ? every8 : every9)
+          o.judged.insert(o.judged.end(), {rows[0].get(pl), rows[5].get(pl)});
         o.site = j.site;
         o.p = j.p;
         o.type = j.type;
@@ -306,24 +315,28 @@ int Run(const Args& a) {
           std::fprintf(cache, "%s\n", fp::CacheLine(o).c_str());
           std::fflush(cache);
         }
-        std::fprintf(stderr, "fault_count: %d of %zu (site %d bay %d type %d)%s\n", ++finished, total, j.site, j.p,
-                     j.type, fp::Within(o, lr) ? "" : " FAULT");
+        std::fprintf(stderr, "fault_count: %d of %zu (site %d bay %d type %d)%s\n", ++finished,
+                     total, j.site, j.p, j.type, fp::Within(o, lr) ? "" : " FAULT");
       }
     });
   for (auto& t : pool) t.join();
   if (cache) std::fclose(cache);
 
-  if (a.shard_from >= 0) return 0;  // task 501: a shard's outcomes are its cache; --merge writes the record
+  if (a.shard_from >= 0)
+    return 0;  // task 501: a shard's outcomes are its cache; --merge writes the record
   for (const Job& j : jobs)
     if (j.type != 0) {
       rec.outcomes.push_back(out.at({j.site, j.p, j.type}));
-      fp::Rejudge(&rec.outcomes.back(), judged);  // task 513: a cache judged on another judging (older lines: as kept)
+      fp::Rejudge(&rec.outcomes.back(),
+                  judged);  // task 513: a cache judged on another judging (older lines: as kept)
     }
   double cpu = 0;
   int timed = 0;
   for (const fp::Outcome& o : rec.outcomes)
     if (o.cpu_s >= 0) cpu += o.cpu_s, ++timed;
-  if (timed > 0) std::fprintf(stderr, "fault_count: %.1f CPU-s a placement over %d placed here\n", cpu / timed, timed);
+  if (timed > 0)
+    std::fprintf(stderr, "fault_count: %.1f CPU-s a placement over %d placed here\n", cpu / timed,
+                 timed);
   const std::string text = a.band.empty() ? fp::CountRecord(rec) : fp::BandRecord(rec, base_text);
   if (a.record.empty()) {
     std::fputs(text.c_str(), stdout);
@@ -351,29 +364,57 @@ int main(int argc, char** argv) {
     std::string key;
     double x;
     bool echo = true;
-    if (s == "--bays" && more) a.bays = std::atoi(v[++i].c_str());
-    else if (s == "--seed" && more) a.seed = static_cast<unsigned>(std::atol(v[++i].c_str()));
-    else if (s == "--threads" && more) { a.threads = std::max(1, std::atoi(v[++i].c_str())); echo = false; }
-    else if (s == "--table" && more) a.table = v[++i];
-    else if (s == "--record" && more) { a.record = v[++i]; echo = false; }
-    else if (s == "--cache" && more) { a.cache = v[++i]; echo = false; }
-    else if (s == "--zero") a.scale.all = 0;
+    if (s == "--bays" && more)
+      a.bays = std::atoi(v[++i].c_str());
+    else if (s == "--seed" && more)
+      a.seed = static_cast<unsigned>(std::atol(v[++i].c_str()));
+    else if (s == "--threads" && more) {
+      a.threads = std::max(1, std::atoi(v[++i].c_str()));
+      echo = false;
+    } else if (s == "--table" && more)
+      a.table = v[++i];
+    else if (s == "--record" && more) {
+      a.record = v[++i];
+      echo = false;
+    } else if (s == "--cache" && more) {
+      a.cache = v[++i];
+      echo = false;
+    } else if (s == "--zero")
+      a.scale.all = 0;
     else if (s == "--scale" && more && KeyValue(v[i + 1], &key, &x)) {
       ++i;
-      if (key == "all") a.scale.all = x;
-      else a.scale.row[key] = x;
-    }
-    else if (s == "--fix" && more && KeyValue(v[i + 1], &key, &x)) { ++i; a.scale.fixed[key] = x; }
-    else if (s == "--case" && more) a.only_case = v[++i];
-    else if (s == "--type" && more) a.only_type = std::atoi(v[++i].c_str());
-    else if (s == "--dt" && more) a.dt_ms = std::atof(v[++i].c_str());
-    else if (s == "--judge" && more && (v[i + 1] == "raw" || v[i + 1] == "cfc60" || v[i + 1] == "frame")) a.judge = v[++i];
-    else if (s == "--contact-dt" && more) a.contact_dt_ms = std::atof(v[++i].c_str());
-    else if (s == "--shard" && more && std::sscanf(v[i + 1].c_str(), "%d:%d", &a.shard_from, &a.shard_to) == 2 &&
-             a.shard_from >= 0 && a.shard_to > a.shard_from) { ++i; echo = false; }
-    else if (s == "--merge" && more) { a.merge.push_back(v[++i]); echo = false; }
-    else if (s == "--band" && more) { a.band = v[++i]; echo = false; cmd += " --band <the count's record>"; }
-    else return Usage();
+      if (key == "all")
+        a.scale.all = x;
+      else
+        a.scale.row[key] = x;
+    } else if (s == "--fix" && more && KeyValue(v[i + 1], &key, &x)) {
+      ++i;
+      a.scale.fixed[key] = x;
+    } else if (s == "--case" && more)
+      a.only_case = v[++i];
+    else if (s == "--type" && more)
+      a.only_type = std::atoi(v[++i].c_str());
+    else if (s == "--dt" && more)
+      a.dt_ms = std::atof(v[++i].c_str());
+    else if (s == "--judge" && more &&
+             (v[i + 1] == "raw" || v[i + 1] == "cfc60" || v[i + 1] == "frame"))
+      a.judge = v[++i];
+    else if (s == "--contact-dt" && more)
+      a.contact_dt_ms = std::atof(v[++i].c_str());
+    else if (s == "--shard" && more &&
+             std::sscanf(v[i + 1].c_str(), "%d:%d", &a.shard_from, &a.shard_to) == 2 &&
+             a.shard_from >= 0 && a.shard_to > a.shard_from) {
+      ++i;
+      echo = false;
+    } else if (s == "--merge" && more) {
+      a.merge.push_back(v[++i]);
+      echo = false;
+    } else if (s == "--band" && more) {
+      a.band = v[++i];
+      echo = false;
+      cmd += " --band <the count's record>";
+    } else
+      return Usage();
     if (echo) {
       cmd += " " + s;
       if (s != "--zero") cmd += " " + v[i];

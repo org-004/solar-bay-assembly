@@ -84,7 +84,8 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
   if (cycle == nullptr || !cycle->value) return std::nullopt;
   Mix mix;
   mix.layout_m8 = card.layout + "_m8";
-  const std::string layout_path = Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + mix.layout_m8 + ".json";
+  const std::string layout_path =
+      Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + mix.layout_m8 + ".json";
   const std::string plan_path = Dir("PLAN_DIR", "rover_cell/plans") + "/" + mix.layout_m8 + ".json";
   if (!Exists(layout_path) || !Exists(plan_path)) return std::nullopt;
   const std::optional<Layout> twin = LoadLayout(layout_path, error);
@@ -108,7 +109,8 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
   mix.plan_m8_sha256 = Sha256OfFile(plan_path);
   // The twin's torque gate from its committed card, when that card is of the
   // twin's plan as it is (task 199).
-  const std::string twin_card = ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + mix.layout_m8 + ".json");
+  const std::string twin_card =
+      ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + mix.layout_m8 + ".json");
   if (!twin_card.empty()) {
     const std::optional<Scorecard> c = ScorecardFromJson(twin_card, error);
     if (!c) {
@@ -137,7 +139,8 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
   mix.measures = {
       Make("s_per_module", "P0", (mix.cycle_s_m9 + mix.cycle_s_m8) / kModulesOfMix, "planned",
            "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 "
-           "modules: (cycle_s at 8 + cycle_s at 9) / 17; " + both),
+           "modules: (cycle_s at 8 + cycle_s at 9) / 17; " +
+               both),
       Make("s_per_module_m9", "beside", m9, "planned", "cycle_s at 9 / 9, " + card.layout),
       Make("s_per_module_m8", "beside", m8, "planned",
            "cycle_s at 8 / 8, " + mix.layout_m8 + "'s committed plan"),
@@ -146,13 +149,14 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
                (m8 > m9 ? "8 modules" : "9 modules")),
       Make("s_per_module_bound", "beside", bound, bound ? "counted" : "none",
            bound ? "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of "
-                   "rover_cell/bound/<layout>.json: " + Fixed(*mix.bound_s_m8, 2) + " and " +
-                   Fixed(*mix.bound_s_m9, 2) + " s"
+                   "rover_cell/bound/<layout>.json: " +
+                       Fixed(*mix.bound_s_m8, 2) + " and " + Fixed(*mix.bound_s_m9, 2) + " s"
                  : "a bound file of one of the two layouts is missing"),
   };
   // The changeover (run 206; layout/scorecard.md, "The changeover"): from the
   // committed mixed run mixed/<name>_mix of this layout and its twin, when there is one.
-  const std::string run_path = Dir("PLAN_DIR", "rover_cell/plans") + "/mixed/" + card.layout + "_mix.json";
+  const std::string run_path =
+      Dir("PLAN_DIR", "rover_cell/plans") + "/mixed/" + card.layout + "_mix.json";
   if (!Exists(run_path)) return mix;
   const std::optional<Plan> run = PlanFromJson(ReadFile(run_path), error);
   const std::optional<Layout> own =
@@ -181,30 +185,33 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
   for (const auto& [from, to] : {std::pair{9, 8}, std::pair{8, 9}}) {
     const std::optional<double> v = change(from, to);
     const std::string name = "changeover_s_" + std::to_string(from) + "to" + std::to_string(to);
-    mix.measures.push_back(Make(
-        name, "beside", v, v ? "planned" : "none",
-        v ? "the interval (tube_in to the next tube_in) of the first bay of " +
-                std::to_string(to) + " after one of " + std::to_string(from) +
-                " less the mean interval of the bays of " + std::to_string(to) + " after one of " +
-                std::to_string(to) + of + Fixed(*v + c.steady_s.at(to), 2) + " - " +
-                Fixed(c.steady_s.at(to), 2) + " s"
-          : "the run has no bay of " + std::to_string(to) + " after one of " +
-                std::to_string(from) + " and one after one of " + std::to_string(to)));
+    mix.measures.push_back(
+        Make(name, "beside", v, v ? "planned" : "none",
+             v ? "the interval (tube_in to the next tube_in) of the first bay of " +
+                     std::to_string(to) + " after one of " + std::to_string(from) +
+                     " less the mean interval of the bays of " + std::to_string(to) +
+                     " after one of " + std::to_string(to) + of + Fixed(*v + c.steady_s.at(to), 2) +
+                     " - " + Fixed(c.steady_s.at(to), 2) + " s"
+               : "the run has no bay of " + std::to_string(to) + " after one of " +
+                     std::to_string(from) + " and one after one of " + std::to_string(to)));
   }
   const bool six = run->bay_modules.size() >= 6 &&
                    std::vector<int>(run->bay_modules.begin(), run->bay_modules.begin() + 6) ==
                        std::vector<int>{9, 9, 9, 8, 8, 8};
   mix.measures.push_back(Make(
       "s_per_module_six", "beside",
-      six ? std::optional<double>(c.span_s / c.span_modules) : std::nullopt, six ? "planned" : "none",
+      six ? std::optional<double>(c.span_s / c.span_modules) : std::nullopt,
+      six ? "planned" : "none",
       six ? "three bays of 9 then three of 8 in one run, bay 0's tube_in to bay 5's bay_out end "
-            "over 51 modules" + of + Fixed(c.span_s, 2) + " s"
+            "over 51 modules" +
+                of + Fixed(c.span_s, 2) + " s"
           : "the run does not begin with three bays of 9 and three of 8"));
   return mix;
 }
 
 std::string MixText(const Mix& mix) {
-  std::string out = "# seconds a module over the mix of 8 and 9 module bays (" + mix.layout_m8 + " at 8)\n";
+  std::string out =
+      "# seconds a module over the mix of 8 and 9 module bays (" + mix.layout_m8 + " at 8)\n";
   size_t width = 0;
   for (const Measure& m : mix.measures) width = std::max(width, m.name.size());
   for (const Measure& m : mix.measures) {
@@ -216,7 +223,8 @@ std::string MixText(const Mix& mix) {
     out += "the twin's " + g.name + " (its card): " + Fixed(g.figure, 4) + " " + g.holds + " " +
            Fixed(g.limit, 2) + " " + (g.pass ? "pass" : "FAIL") + ": " + g.basis + "\n";
   } else {
-    out += "the twin's " + std::string(kTorqueGateName) + ": none (its card holds none for its plan)\n";
+    out += "the twin's " + std::string(kTorqueGateName) +
+           ": none (its card holds none for its plan)\n";
   }
   return out;
 }

@@ -7,11 +7,11 @@
 // two things on one platform against each other. Run 125 moved the pin
 // arms' beams and the pin lane on platform a of rover_cell_v2_ma2 by box
 // arithmetic to make room for a second module arm's beam, unchecked. These
-// rows check it, opt-in, on a layout on base "rover_lane" that gives "stowed_apart": true (layout/layout.h), in the
-// stowed model the transport rows build (InTransit: what works on the lane
-// floor moved by its transit_shift_m). Opt-in because the scorecards count
-// the checker's rows (layout/scorecard.md), and a committed scorecard does not
-// change; every committed two-platform layout passes them (run 131).
+// rows check it, opt-in, on a layout on base "rover_lane" that gives "stowed_apart": true
+// (layout/layout.h), in the stowed model the transport rows build (InTransit: what works on the
+// lane floor moved by its transit_shift_m). Opt-in because the scorecards count the checker's rows
+// (layout/scorecard.md), and a committed scorecard does not change; every committed two-platform
+// layout passes them (run 131).
 //
 // A thing is one of what the platform carries, each by the platform its
 // layout names (its "rack"): an arm with its links at its stow pose and
@@ -53,8 +53,8 @@ std::vector<StowedThing> StowedThings(const Layout& layout, const LayoutHandles&
 
 // The row "rack <rack> stowed apart" of the stowed model (m, d), its
 // kinematics done: the least distance between two of the platform's things.
-CheckRow StowedApartRow(const Layout& layout, const mjModel& m, mjData* d,
-                        const LayoutHandles& h, const std::string& rack);
+CheckRow StowedApartRow(const Layout& layout, const mjModel& m, mjData* d, const LayoutHandles& h,
+                        const std::string& rack);
 
 }  // namespace cell::layout
 

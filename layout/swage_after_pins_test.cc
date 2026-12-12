@@ -71,12 +71,12 @@ TEST(SwageAfterPins, ASecondArmsSwageWaitsOnlyForTheLastPin) {
     EXPECT_EQ(pin->arm, "pin_arm_a");
     EXPECT_EQ(a_last->arm, "pin_arm_a");
     EXPECT_EQ(b_first->arm, "pin_arm_b");
-    std::printf("module %d: A's pin %s/1 ends %.2f s, A's swage %s/0 ends %.2f s, B's swage "
-                "%s/3 (step %d) starts %.2f s\n",
-                m, k.c_str(), pin->end, k.c_str(), a_last->end, k.c_str(), b_first->number,
-                b_first->start);
-    EXPECT_GT(b_first->number, a_last->number);    // The old rule's need.
-    EXPECT_NEAR(b_first->start, pin->end, 1e-6);   // The new rule's.
+    std::printf(
+        "module %d: A's pin %s/1 ends %.2f s, A's swage %s/0 ends %.2f s, B's swage "
+        "%s/3 (step %d) starts %.2f s\n",
+        m, k.c_str(), pin->end, k.c_str(), a_last->end, k.c_str(), b_first->number, b_first->start);
+    EXPECT_GT(b_first->number, a_last->number);   // The old rule's need.
+    EXPECT_NEAR(b_first->start, pin->end, 1e-6);  // The new rule's.
     EXPECT_LT(b_first->start, a_last->end);
   }
 }

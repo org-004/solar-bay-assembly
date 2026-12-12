@@ -15,9 +15,7 @@ namespace cell::layout {
 namespace {
 
 // A square with a wall across its middle and a gap at one end.
-bool Free(const Eigen::VectorXd& v) {
-  return !(v[0] > 0.45 && v[0] < 0.55 && v[1] < 0.8);
-}
+bool Free(const Eigen::VectorXd& v) { return !(v[0] > 0.45 && v[0] < 0.55 && v[1] < 0.8); }
 
 std::vector<PathTry> Tries(int threads) {
   Eigen::VectorXd start(2), goal(2), lower(2), upper(2);

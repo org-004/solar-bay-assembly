@@ -17,15 +17,13 @@ inline constexpr char kModuleRivet[] = "ABP-4U8-M9";
 inline constexpr double kRivetBodyDiameter = 0.0066;
 // The module's room along the tube with the rivet in both slots:
 // (13.5 - 6.6) / 2 + (7.0 - 6.6) / 2 = 3.65 mm.
-inline constexpr double kModuleJointAlongTube =
-    (kRailSlotAlongTube - kRivetBodyDiameter) / 2.0 +
-    (kModuleSlotAlongTube - kRivetBodyDiameter) / 2.0;
+inline constexpr double kModuleJointAlongTube = (kRailSlotAlongTube - kRivetBodyDiameter) / 2.0 +
+                                                (kModuleSlotAlongTube - kRivetBodyDiameter) / 2.0;
 
 // The same across the tube (task 438), the rail's slot 7.1 and the module's
 // 10 x 7 slot 10 across: (7.1 - 6.6) / 2 + (10 - 6.6) / 2 = 1.95 mm.
-inline constexpr double kModuleJointAcrossTube =
-    (kRailSlotAcrossTube - kRivetBodyDiameter) / 2.0 +
-    (kModuleSlotAcrossTube - kRivetBodyDiameter) / 2.0;
+inline constexpr double kModuleJointAcrossTube = (kRailSlotAcrossTube - kRivetBodyDiameter) / 2.0 +
+                                                 (kModuleSlotAcrossTube - kRivetBodyDiameter) / 2.0;
 
 }  // namespace cell::bay
 

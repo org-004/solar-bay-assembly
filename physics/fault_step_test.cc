@@ -32,8 +32,8 @@ std::vector<std::string> Kinds(const std::vector<Fault>& faults) {
 std::vector<Fault> Step(double clearance_m, std::optional<double> seat_m, FaultMargins* margins) {
   static const FaultTables tables = Tables();
   std::vector<Fault> out;
-  StepFaults(tables, 0, "rover_cell_line_k_seat", 40, "set module 2", "module_arm_a", clearance_m, 0.050, 0.5,
-             {}, &out, margins, seat_m, 0.015);
+  StepFaults(tables, 0, "rover_cell_line_k_seat", 40, "set module 2", "module_arm_a", clearance_m,
+             0.050, 0.5, {}, &out, margins, seat_m, 0.015);
   return out;
 }
 

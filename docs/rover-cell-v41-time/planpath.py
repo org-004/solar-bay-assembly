@@ -75,8 +75,12 @@ def stage_path(plan, o, c):
         best, bt = None, -1e18
         for name, segs in arms.items():
             for i, s in enumerate(segs):
-                if s["kind"] != "wait" and s["t1"] <= t + EPS and s["t1"] > o + EPS \
-                        and s["t1"] > bt + EPS:
+                if (
+                    s["kind"] != "wait"
+                    and s["t1"] <= t + EPS
+                    and s["t1"] > o + EPS
+                    and s["t1"] > bt + EPS
+                ):
                     best, bt = (name, i), s["t1"]
         return best
 

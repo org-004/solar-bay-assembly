@@ -48,7 +48,8 @@ TEST(StuckGiveWay, FindsABlockOrderedAfterOneNotPlaced) {
 
 TEST(GiveWayCycle, LineQBayOf8AtSeed2Completes) {
   const char* dir = std::getenv("LAYOUT_DIR");
-  const std::string path = std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/rover_cell_line_q_m8.json";
+  const std::string path =
+      std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/rover_cell_line_q_m8.json";
   std::string error;
   const std::optional<Layout> layout = LoadLayout(path, &error);
   ASSERT_TRUE(layout.has_value()) << error;
@@ -56,7 +57,8 @@ TEST(GiveWayCycle, LineQBayOf8AtSeed2Completes) {
   options.seed = 2;
   options.bays = 2;
   options.threads = 2;
-  const PlanResult r = PlanLayout(*layout, ModelPaths::FromEnvironment(), Sha256OfFile(path), options);
+  const PlanResult r =
+      PlanLayout(*layout, ModelPaths::FromEnvironment(), Sha256OfFile(path), options);
   for (const std::string& f : r.faults) ADD_FAILURE() << f;
   EXPECT_TRUE(r.plan.complete);
   EXPECT_EQ(PlanExitStatus(r), 0);

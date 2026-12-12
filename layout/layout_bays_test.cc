@@ -4,6 +4,8 @@
 // layout (rover_cell_v4), and when the next tube comes in on the rover cell.
 // No bay is planned: that is //layout:plan_layout's work.
 
+#include "layout/layout_bays.h"
+
 #include <algorithm>
 #include <cstdlib>
 #include <memory>
@@ -13,13 +15,12 @@
 
 #include <gtest/gtest.h>
 
+#include "core/mj_handles.h"
 #include "layout/layout.h"
-#include "layout/layout_bays.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
 #include "layout/layout_plan.h"
 #include "layout/layout_scene.h"
-#include "core/mj_handles.h"
 
 namespace cell::layout {
 namespace {
@@ -63,11 +64,10 @@ BayStep Step(int number, const std::string& kind, int index) {
 
 TEST(Numbering, StepsOfBaysMoveOnlyTheModuleTakes) {
   CheckReport report;
-  report.steps = {Step(1, "tube_in", -1),    Step(2, "rail_take", 0),
-                  Step(3, "rail_set", 0),    Step(4, "module_take", 0),
-                  Step(5, "module_set", 1),  Step(6, "module_take", 1),
-                  Step(7, "module_set", 0),  Step(8, "pins_take", 0),
-                  Step(9, "pin", 5),         Step(10, "bay_out", -1)};
+  report.steps = {Step(1, "tube_in", -1),    Step(2, "rail_take", 0),  Step(3, "rail_set", 0),
+                  Step(4, "module_take", 0), Step(5, "module_set", 1), Step(6, "module_take", 1),
+                  Step(7, "module_set", 0),  Step(8, "pins_take", 0),  Step(9, "pin", 5),
+                  Step(10, "bay_out", -1)};
   ASSERT_EQ(ModulesPerBay(report), 2);
   const std::vector<StepInBay> all = StepsOfBays(report, 3);
   ASSERT_EQ(all.size(), 30u);
@@ -77,8 +77,7 @@ TEST(Numbering, StepsOfBaysMoveOnlyTheModuleTakes) {
     const StepInBay& s = all[i];
     EXPECT_EQ(s.bay, b);
     EXPECT_EQ(s.step.number, own.number + 10 * b);
-    EXPECT_EQ(s.step.index, own.kind == "module_take" ? own.index + 2 * b : own.index)
-        << own.kind;
+    EXPECT_EQ(s.step.index, own.kind == "module_take" ? own.index + 2 * b : own.index) << own.kind;
     EXPECT_EQ(s.step.kind, own.kind);
     EXPECT_EQ(s.step.what, own.what);
     EXPECT_EQ(PointIndexInBay(own, b, 2), s.step.index);
@@ -123,13 +122,14 @@ Plan OneBay() {
               {"clamp", 2, 40.0, 45.0},
               {"release", 5, 90.0, 95.0},
               {"bay_out", 6, 100.0, 140.0}};
-  p.steps = {{1, "tube in", "", 0.0, 40.0},   {2, "clamp", "", 40.0, 45.0},
-             {3, "move", "a", 45.0, 60.0},    {4, "work", "a", 60.0, 90.0},
-             {5, "release", "", 90.0, 95.0},  {6, "bay out", "", 100.0, 140.0}};
+  p.steps = {{1, "tube in", "", 0.0, 40.0},  {2, "clamp", "", 40.0, 45.0},
+             {3, "move", "a", 45.0, 60.0},   {4, "work", "a", 60.0, 90.0},
+             {5, "release", "", 90.0, 95.0}, {6, "bay out", "", 100.0, 140.0}};
   p.phases = {{"tube in", 40.0, 40.0}, {"clamp", 5.0, 5.0}};
   p.bay_planned_s = 140.0;
-  ArmPlan a{"a", {Seg("wait", 2, 0.0, 45.0), Seg("move", 3, 45.0, 60.0),
-                  Seg("work", 4, 60.0, 90.0), Seg("wait", 6, 90.0, 140.0)}};
+  ArmPlan a{"a",
+            {Seg("wait", 2, 0.0, 45.0), Seg("move", 3, 45.0, 60.0), Seg("work", 4, 60.0, 90.0),
+             Seg("wait", 6, 90.0, 140.0)}};
   ArmPlan b{"b", {Seg("wait", 2, 0.0, 45.0), Seg("wait", 6, 45.0, 140.0)}};
   p.arms = {a, b};
   return p;
@@ -158,8 +158,7 @@ const BayEvent& Event(const Plan& p, int bay, const std::string& kind) {
 
 TEST(JoinBays, ASharedCartPutsEachBayAfterTheLast) {
   const Plan one = OneBay();
-  const Plan p = JoinBays({one, one, one}, 6,
-                          [](const BayEvent& out) { return out.t1; });
+  const Plan p = JoinBays({one, one, one}, 6, [](const BayEvent& out) { return out.t1; });
   EXPECT_EQ(p.bays, 3);
   EXPECT_TRUE(p.complete);
   EXPECT_EQ(p.bay_planned_s, 140.0);
@@ -201,8 +200,7 @@ TEST(JoinBays, AnEarlierTubeCutsTheFirstWait) {
   const Plan one = OneBay();
   // The next tube comes in 30 s before the bay is out: its clamp ends at
   // 110 + 45 = 155 s, after the bay is out at 140 s.
-  const Plan p = JoinBays({one, one}, 6,
-                          [](const BayEvent& out) { return out.t1 - 30.0; });
+  const Plan p = JoinBays({one, one}, 6, [](const BayEvent& out) { return out.t1 - 30.0; });
   EXPECT_EQ(Event(p, 1, "tube_in").t0, 110.0);
   EXPECT_EQ(Event(p, 1, "clamp").t1, 155.0);
   EXPECT_EQ(Event(p, 1, "bay_out").t1, 250.0);
@@ -220,8 +218,7 @@ TEST(JoinBays, NoArmStartsBeforeTheLastBayIsOut) {
   const Plan one = OneBay();
   // A tube 50 s early would let the arms start at 135 s, while the last bay
   // still goes out: they and release and bay_out are put off by 5 s.
-  const Plan p = JoinBays({one, one}, 6,
-                          [](const BayEvent& out) { return out.t1 - 50.0; });
+  const Plan p = JoinBays({one, one}, 6, [](const BayEvent& out) { return out.t1 - 50.0; });
   EXPECT_EQ(Event(p, 1, "tube_in").t0, 90.0);
   EXPECT_EQ(Event(p, 1, "clamp").t1, 135.0);
   EXPECT_EQ(Event(p, 1, "release").t0, 90.0 + 95.0);
@@ -238,8 +235,7 @@ TEST(JoinBays, NoArmStartsBeforeTheLastBayIsOut) {
 
 TEST(JoinBays, ALaterTubeDrawsOutTheLastWait) {
   const Plan one = OneBay();
-  const Plan p = JoinBays({one, one}, 6,
-                          [](const BayEvent& out) { return out.t1 + 10.0; });
+  const Plan p = JoinBays({one, one}, 6, [](const BayEvent& out) { return out.t1 + 10.0; });
   EXPECT_EQ(Event(p, 1, "tube_in").t0, 150.0);
   ExpectNoGaps(p, 290.0);
   EXPECT_EQ(p.arms[1].segments[1].t1, 150.0);
@@ -251,8 +247,7 @@ TEST(JoinBays, OnePlanIsAsItWasAndAFileOfBaysReadsBack) {
   const Plan same = JoinBays({one}, 6, [](const BayEvent& out) { return out.t1; });
   EXPECT_EQ(PlanToJson(same), PlanToJson(one));
   EXPECT_EQ(PlanToJson(one).find("\"bay"), PlanToJson(one).find("\"bay_planned_s\""));
-  const Plan three = JoinBays({one, one, one}, 6,
-                              [](const BayEvent& out) { return out.t1; });
+  const Plan three = JoinBays({one, one, one}, 6, [](const BayEvent& out) { return out.t1; });
   const std::string text = PlanToJson(three);
   std::string error;
   const std::optional<Plan> back = PlanFromJson(text, &error);
@@ -275,8 +270,8 @@ TEST(CycleFigures, OfOneBayAndOfThree) {
   EXPECT_EQ(c1.one_bay_s, 140.0);
   EXPECT_EQ(c1.cycle_s, 140.0);
   EXPECT_EQ(c1.interval_s, 0.0);
-  const Plan three = JoinBays({one, one, one}, 6,
-                              [](const BayEvent& out) { return out.t1 - 30.0; });
+  const Plan three =
+      JoinBays({one, one, one}, 6, [](const BayEvent& out) { return out.t1 - 30.0; });
   const CycleFigures c3 = CycleFiguresOf(three);
   EXPECT_EQ(c3.bays, 3);
   EXPECT_EQ(c3.one_bay_s, 140.0);
@@ -326,7 +321,7 @@ Plan TwoBays(const Layout& layout, double tube_start, double move_at) {
 // The checker's six steps of a bay of TwoBays; step 3 is of `third` kind.
 CheckReport SixSteps(const std::string& third) {
   CheckReport r;
-  r.steps = {Step(1, "tube_in", -1), Step(2, "clamp", -1), Step(3, third, 0),
+  r.steps = {Step(1, "tube_in", -1),   Step(2, "clamp", -1),   Step(3, third, 0),
              Step(4, "strap_bolt", 0), Step(5, "release", -1), Step(6, "bay_out", -1)};
   r.steps[2].arm = "module_arm";
   return r;
@@ -359,16 +354,18 @@ TEST(BetweenBays, ASharedCartWaitsForTheBayToBeOut) {
   ASSERT_NE(w.scene, nullptr);
   const double out_end = 100.0 + layout.bay_out.time_s;
   const double clamp_end = out_end + layout.tube_in.time_s + layout.holder.clamp_s;
-  EXPECT_TRUE(BetweenBays(*w.scene, TwoBays(layout, out_end, clamp_end), SixSteps("rail_set"), 1e-3, 1e-4).empty());
-  const std::vector<std::string> early =
-      BetweenBays(*w.scene, TwoBays(layout, out_end - 10.0, clamp_end), SixSteps("rail_set"), 1e-3, 1e-4);
+  EXPECT_TRUE(
+      BetweenBays(*w.scene, TwoBays(layout, out_end, clamp_end), SixSteps("rail_set"), 1e-3, 1e-4)
+          .empty());
+  const std::vector<std::string> early = BetweenBays(
+      *w.scene, TwoBays(layout, out_end - 10.0, clamp_end), SixSteps("rail_set"), 1e-3, 1e-4);
   // The rover holds the bay on its cradles until its bay_out ends, so the
   // holder is empty only then: both rules find the early tube.
   ASSERT_EQ(early.size(), 2u);
   EXPECT_NE(early[0].find("before the holder is empty"), std::string::npos) << early[0];
   EXPECT_NE(early[1].find("before bay 0's bay_out ends"), std::string::npos) << early[1];
-  const std::vector<std::string> arm =
-      BetweenBays(*w.scene, TwoBays(layout, out_end, clamp_end - 1.0), SixSteps("rail_set"), 1e-3, 1e-4);
+  const std::vector<std::string> arm = BetweenBays(
+      *w.scene, TwoBays(layout, out_end, clamp_end - 1.0), SixSteps("rail_set"), 1e-3, 1e-4);
   ASSERT_EQ(arm.size(), 1u);
   EXPECT_NE(arm[0].find("arm module_arm starts its move of step 9"), std::string::npos) << arm[0];
 }
@@ -383,8 +380,10 @@ TEST(Player, EachBayStartsBareAndThePalletCountsOn) {
   for (int k : {1, 2}) report.steps[k].arm = "module_arm";
   Plan p;
   p.bays = 2;
-  p.events = {{"tube_in", 1, 0.0, 4.0, 0},    {"bay_out", 4, 9.0, 10.0, 0},
-              {"tube_in", 5, 10.0, 14.0, 1},  {"bay_out", 8, 19.0, 20.0, 1}};
+  p.events = {{"tube_in", 1, 0.0, 4.0, 0},
+              {"bay_out", 4, 9.0, 10.0, 0},
+              {"tube_in", 5, 10.0, 14.0, 1},
+              {"bay_out", 8, 19.0, 20.0, 1}};
   p.arms = {{"module_arm",
              {Seg("wait", 2, 0.0, 5.0), Seg("work", 2, 5.0, 6.0), Seg("wait", 3, 6.0, 7.0),
               Seg("work", 3, 7.0, 8.0), Seg("wait", 6, 8.0, 15.0), Seg("work", 6, 15.0, 16.0),
@@ -430,11 +429,12 @@ TEST(Rover, OneRoverTakesBothWaysSoTheNextTubeWaitsForTheBayToBeOut) {
   const Layout layout = LoadRover();
   const Ways w = WaysOf(layout);
   ASSERT_NE(w.scene, nullptr);
-  const std::vector<std::string> early = BetweenBays(
-      *w.scene, TwoBays(layout, 100.0 + layout.bay_out.time_s - 1.0, 1000.0),
-      SixSteps("rail_set"), 1e-3, 1e-4);
+  const std::vector<std::string> early =
+      BetweenBays(*w.scene, TwoBays(layout, 100.0 + layout.bay_out.time_s - 1.0, 1000.0),
+                  SixSteps("rail_set"), 1e-3, 1e-4);
   bool waits = false;
-  for (const std::string& e : early) waits = waits || e.find("before bay 0's bay_out ends") != std::string::npos;
+  for (const std::string& e : early)
+    waits = waits || e.find("before bay 0's bay_out ends") != std::string::npos;
   EXPECT_TRUE(waits) << early.size();
 }
 
@@ -481,7 +481,10 @@ TEST(Rover, ThePlayerPutsTheRoverWithTheTubeAtEveryStageAndBetweenBays) {
   t12.to_stage = 2;
   t23.from_stage = 2;
   t23.to_stage = 3;
-  p.events = {{"tube_in", 1, 0.0, in, 0}, t12, t23, {"bay_out", 2, 300.0, 300.0 + out, 0},
+  p.events = {{"tube_in", 1, 0.0, in, 0},
+              t12,
+              t23,
+              {"bay_out", 2, 300.0, 300.0 + out, 0},
               {"tube_in", 3, 300.0 + out, 300.0 + out + in, 1},
               {"bay_out", 4, 400.0, 400.0 + out, 1}};
   BayEvent u12 = t12, u23 = t23;
@@ -496,18 +499,18 @@ TEST(Rover, ThePlayerPutsTheRoverWithTheTubeAtEveryStageAndBetweenBays) {
   auto near = [](const Eigen::Vector3d& a, double want) {
     return std::abs(a[0]) < 1e-9 && std::abs(a[2]) < 1e-9 && std::abs(a[1] - want) < 1e-9;
   };
-  EXPECT_TRUE(near(y(0.0), -11.47)) << y(0.0).transpose();   // At the drop-off.
-  EXPECT_TRUE(near(y(17.0), 5.75)) << y(17.0).transpose();   // Gripping at the feeder.
-  EXPECT_TRUE(near(player.At(17.0).way_offset, 5.75));        // The tube there too.
-  EXPECT_TRUE(near(y(50.0), 0.0));                             // Stage 1.
+  EXPECT_TRUE(near(y(0.0), -11.47)) << y(0.0).transpose();  // At the drop-off.
+  EXPECT_TRUE(near(y(17.0), 5.75)) << y(17.0).transpose();  // Gripping at the feeder.
+  EXPECT_TRUE(near(player.At(17.0).way_offset, 5.75));      // The tube there too.
+  EXPECT_TRUE(near(y(50.0), 0.0));                          // Stage 1.
   EXPECT_TRUE(near(y(106.43), -3.432 / 2.0)) << y(106.43).transpose();
-  EXPECT_TRUE(near(y(150.0), -3.432));                          // Stage 2.
-  EXPECT_TRUE(near(y(250.0), -5.72));                           // Stage 3.
+  EXPECT_TRUE(near(y(150.0), -3.432));  // Stage 2.
+  EXPECT_TRUE(near(y(250.0), -5.72));   // Stage 3.
   EXPECT_TRUE(near(y(306.25), -5.72 - 2.875)) << y(306.25).transpose();
   const WorldAt back = player.At(300.0 + out + 7.24);
   EXPECT_EQ(back.bay, 1);
   EXPECT_TRUE(near(back.rover_offset, (-11.47 + 5.75) / 2.0)) << back.rover_offset.transpose();
-  EXPECT_TRUE(near(y(350.0), 0.0));  // Bay 1 at stage 1.
+  EXPECT_TRUE(near(y(350.0), 0.0));     // Bay 1 at stage 1.
   EXPECT_TRUE(near(y(500.0), -11.47));  // The last bay stays at the drop-off.
 }
 

@@ -23,7 +23,8 @@ namespace {
 
 // The chosen line and the line the controls' places were checked on
 // (docs/rover-cell-look/README.md).
-const char* const kLines[] = {"rover_cell_line_q_strap", "rover_cell_line_q_shaded_dock_seat_rails_hover",
+const char* const kLines[] = {"rover_cell_line_q_strap",
+                              "rover_cell_line_q_shaded_dock_seat_rails_hover",
                               "rover_cell_line_q_shaded_dock_seat_rails_hover_held"};
 
 struct Scene {
@@ -38,7 +39,8 @@ struct Scene {
 void Load(const std::string& name, Scene* s) {
   const char* dir = std::getenv("LAYOUT_DIR");
   std::string error;
-  s->layout = LoadLayout(std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json", &error);
+  s->layout = LoadLayout(
+      std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json", &error);
   ASSERT_TRUE(s->layout.has_value()) << error;
   LayoutState state;
   state.rails = BayRails(*s->layout);

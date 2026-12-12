@@ -66,10 +66,10 @@ namespace cell::field_placement {
 inline constexpr double kSiteModeShare = 0.9;
 
 struct SwayDamperSettings {
-  bool from_site = true;       // across_hz and slow_hz from the site's shapers (placement_run.cc)
-  bool damp = true;            // false: the swivel held at zero (215's entry)
-  double gain_s = 0.068;       // c (s): the swivel's rad per rad/s of sway rate
-  double lowpass_hz = 100.0;   // the rate's filter in the loop
+  bool from_site = true;      // across_hz and slow_hz from the site's shapers (placement_run.cc)
+  bool damp = true;           // false: the swivel held at zero (215's entry)
+  double gain_s = 0.068;      // c (s): the swivel's rad per rad/s of sway rate
+  double lowpass_hz = 100.0;  // the rate's filter in the loop
   // Task 311: the bay's pitch damped as its yaw, through the carriage's pitch
   // (the masts' differential lift) from the same unit's pitch rate.
   bool damp_pitch = true;
@@ -84,17 +84,19 @@ struct SwayDamperSettings {
   double pitch_handover = 0.005 * 3.14159265358979 / 180.0, across_handover = 0.0002;  // rad; m
   // 0.068 at 20 Hz went unstable (both signs, task 311); 0.02 through 5 Hz held at zero error.
   double across_gain_s = 0.02, across_max = 0.005, across_lowpass_hz = 5.0;  // s; m; Hz
-  double pitch_lowpass_hz = 20.0;  // the pitch rate's filter (100 Hz took the cradles' Z to 2,964 N on gyro noise)
+  double pitch_lowpass_hz =
+      20.0;  // the pitch rate's filter (100 Hz took the cradles' Z to 2,964 N on gyro noise)
   double swivel_max = 1.5 * 3.14159265358979 / 180.0;  // rad, within the swivel's +-2 deg
-  double bound_hz = 10.0;      // the bound's filter
-  double yaw_hz = 1.36, yaw_fastest_hz = 3.36;     // 235's bracket of the yaw mode
-  double across_hz = 0.95, across_fastest_hz = 1.6;  // the rover's across mode, 150-500 kN/m
-  double tilt_height = 1.5;    // m: the grip over the roll's pivot, at least (its force's tilt share)
-  double slow_hz = 2.0, fastest_hz = 5.0;          // along, vertical and pitch
-  double rate_noise = 0.0015 * 3.14159265358979 / 180.0;  // rad/s/sqrt(Hz)
+  double bound_hz = 10.0;                              // the bound's filter
+  double yaw_hz = 1.36, yaw_fastest_hz = 3.36;         // 235's bracket of the yaw mode
+  double across_hz = 0.95, across_fastest_hz = 1.6;    // the rover's across mode, 150-500 kN/m
+  double tilt_height = 1.5;  // m: the grip over the roll's pivot, at least (its force's tilt share)
+  double slow_hz = 2.0, fastest_hz = 5.0;                      // along, vertical and pitch
+  double rate_noise = 0.0015 * 3.14159265358979 / 180.0;       // rad/s/sqrt(Hz)
   double rate_bias = 1.0 * 3.14159265358979 / 180.0 / 3600.0;  // rad/s, at most
-  // Task 388 (R5, `--bound-less-plan`, off): the bound's along part reads the specific force along less
-  // the drive's planned acceleration (task 311: else it reads the drive's own braking for ~0.61 s).
+  // Task 388 (R5, `--bound-less-plan`, off): the bound's along part reads the specific force along
+  // less the drive's planned acceleration (task 311: else it reads the drive's own braking for
+  // ~0.61 s).
   bool along_less_plan = false;
   double force_noise = 1.3e-4;  // m/s^2/sqrt(Hz)
   // The hand-over's limits on the bound's parts (m): across + yaw, vertical +
@@ -112,9 +114,10 @@ class SwayDamper {
   // (m/s^2) in the grip's frame (x across, y along, z up; the scene's
   // sensors, to which the noise and bias are added here) and the planned
   // heading rate (rad/s). Returns the swivel's command (rad).
-  // `planned_along`: the drive's planned acceleration along the row (m/s^2; task 388, along_less_plan).
-  double Step(const std::array<double, 3>& rate, const std::array<double, 3>& force, double planned_rate,
-              double planned_along = 0.0);
+  // `planned_along`: the drive's planned acceleration along the row (m/s^2; task 388,
+  // along_less_plan).
+  double Step(const std::array<double, 3>& rate, const std::array<double, 3>& force,
+              double planned_rate, double planned_along = 0.0);
   // The bound on the ends' motion over the last window (m), and whether a
   // whole window has been seen.
   double SwayBound() const;
@@ -122,7 +125,7 @@ class SwayDamper {
   bool Within() const;
   bool WindowFull() const { return static_cast<int>(history_.size()) >= window_; }
   double swivel() const { return swivel_; }
-  double pitch() const { return pitch_; }  // task 311: the carriage's pitch command (rad)
+  double pitch() const { return pitch_; }    // task 311: the carriage's pitch command (rad)
   double across() const { return across_; }  // task 311: the side-shift's command (m)
   // Task 388: the last rates and specific forces read, noise and bias in.
   const std::array<double, 3>& rate_sensed() const { return rate_; }
@@ -132,7 +135,9 @@ class SwayDamper {
 
  private:
   SwayDamperSettings s_;
-  double reach_, dt_, alpha_, alpha_pitch_ = 1, alpha_across_ = 1, beta_, filtered_ = 0, swivel_ = 0, pitch_filtered_ = 0, pitch_ = 0, roll_filtered_ = 0, across_ = 0, rate_sigma_ = 0, force_sigma_ = 0;
+  double reach_, dt_, alpha_, alpha_pitch_ = 1, alpha_across_ = 1, beta_, filtered_ = 0,
+                              swivel_ = 0, pitch_filtered_ = 0, pitch_ = 0, roll_filtered_ = 0,
+                              across_ = 0, rate_sigma_ = 0, force_sigma_ = 0;
   std::array<double, 3> bias_{}, slow_{};  // the bound's filters: yaw rate, pitch rate, unused
   std::array<double, 3> force_{};          // the bound's filters: across, along, vertical
   std::array<double, 3> rate_{}, force_read_{};

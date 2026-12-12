@@ -8,6 +8,7 @@ does in C++). A card written before task 453 holds them: they are replaced by th
 is the layout's or the arms' (least_clearance_m, least_work_clearance_m, motor_torque_ratio) keep it in the card.
 Standard library only.
 """
+
 import json
 import os
 
@@ -23,7 +24,9 @@ def rules(root):
     """The rules of the tree at root; a tree without them (a test's scratch tree) takes this code's own."""
     path = os.path.join(root, RULES)
     if not os.path.isfile(path):
-        path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), RULES)
+        path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), RULES
+        )
     if not os.path.isfile(path):
         return {}
     with open(path, encoding="utf-8") as f:
@@ -47,8 +50,12 @@ def gates(card, rules_):
         g = dict(g)
         r = rules_.get(g.get("name"))
         if r is not None:
-            g.update(limit=r["limit"], holds=r["holds"], rule=r["rule"], **{"pass": holds(r["holds"], g.get("figure"),
-                                                                                       r["limit"])})
+            g.update(
+                limit=r["limit"],
+                holds=r["holds"],
+                rule=r["rule"],
+                **{"pass": holds(r["holds"], g.get("figure"), r["limit"])},
+            )
         else:
             g.setdefault("pass", False)
         out.append(g)

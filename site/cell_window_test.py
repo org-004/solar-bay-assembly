@@ -28,15 +28,21 @@ def main():
     text = open(txt_path).read()
     readme = open(readme_path).read()
     block = site_cell_window.readme_block(text)
-    check(block in readme, "site/README.md's figures are site_cell_window.txt's (else: site_cell_window.py --write)")
+    check(
+        block in readme,
+        "site/README.md's figures are site_cell_window.txt's (else: site_cell_window.py --write)",
+    )
     got = site_cell_window.parse(text)
     cases = sorted({c["case"] for c in got["cases"]})
     check(cases == ["cell 06-24", "cell 07-22"], "the cases are 07-22 and 06-24: %s" % cases)
     head = "## If the Secretary agreed: the cell builds after hours"
     check(readme.count(head) == 1, "the section's heading, once")
-    sec = readme[readme.find(head):]
-    sec = sec[:sec.find("\n## ", 1)]
-    check("**A labelled case, not the reference.**" in sec, "the section says it is a labelled case, not the reference")
+    sec = readme[readme.find(head) :]
+    sec = sec[: sec.find("\n## ", 1)]
+    check(
+        "**A labelled case, not the reference.**" in sec,
+        "the section says it is a labelled case, not the reference",
+    )
     check("Lawful at Bomen? Not as consented" in sec, "the section gives the lawfulness verdict")
     check(block in sec, "the figures are inside the section")
     ref = "{:,}".format(got["reference"])

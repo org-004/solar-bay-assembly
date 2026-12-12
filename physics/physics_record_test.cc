@@ -41,8 +41,7 @@ std::string Dir(const char* variable, const char* fallback) {
 
 std::string ReadFile(const std::string& path) {
   std::ifstream file(path, std::ios::binary);
-  return std::string((std::istreambuf_iterator<char>(file)),
-                     std::istreambuf_iterator<char>());
+  return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
 double Round6(double v) {
@@ -172,7 +171,8 @@ TEST(PhysicsRecord, TheRuleOfWhatCounts) {
   EXPECT_FALSE(StepCounts(r, r.takes[0], step));
   r.takes[0].set_down.yaw_deg = 0.0;
   // A union of spans: the steps' seconds to rounding.
-  EXPECT_NEAR(CountedSeconds(r), r.takes[0].steps[0].planned_s + r.takes[0].steps[1].planned_s, 1e-9);
+  EXPECT_NEAR(CountedSeconds(r), r.takes[0].steps[0].planned_s + r.takes[0].steps[1].planned_s,
+              1e-9);
   r.takes[0].steps[1].least_clearance_m = 0.001;
   r.takes[0].steps[1].counted = true;  // The stored flag is not what counts.
   EXPECT_NEAR(CountedSeconds(r), r.takes[0].steps[0].planned_s, 1e-9);
@@ -366,8 +366,9 @@ TEST(PhysicsRecord, ArmStepsCountTheirSpansAndNeedEveryMotorBelowItsLimit) {
   EXPECT_TRUE(ArmStepCounts(r, take));
   EXPECT_FALSE(ArmStepCounts(r, bolt));  // Joint 2 at its limit.
   // The take's 2.5 s count; its span inside rail set 0's step adds nothing.
-  const double counted = CountedSeconds(before) + 2.5 -
-                         std::max(0.0, take.end_s - std::max(take.end_s - 1.5, r.rails[0].step.start_s));
+  const double counted =
+      CountedSeconds(before) + 2.5 -
+      std::max(0.0, take.end_s - std::max(take.end_s - 1.5, r.rails[0].step.start_s));
   EXPECT_NEAR(CountedSeconds(r), counted, 1e-9);
   r.counted_s = Round6(CountedSeconds(r));
   EXPECT_TRUE(CheckPhysicsRecord(r, plan, sha).empty());
@@ -392,7 +393,8 @@ TEST(PhysicsRecord, ArmStepsCountTheirSpansAndNeedEveryMotorBelowItsLimit) {
   EXPECT_TRUE(Mentions(CheckPhysicsRecord(twice, plan, sha), "held twice"));
   PhysicsRecord outside = r;
   (*outside.arm_steps[0].spans)[0].second = take.end_s + 100.0;
-  EXPECT_TRUE(Mentions(CheckPhysicsRecord(outside, plan, sha), "a span outside the step's segments"));
+  EXPECT_TRUE(
+      Mentions(CheckPhysicsRecord(outside, plan, sha), "a span outside the step's segments"));
 }
 
 TEST(PhysicsRecord, ARecordOfTwoTakesOfOneBay) {
@@ -475,8 +477,8 @@ TEST(PhysicsRecord, JoiningRecordsOfOneTakeEach) {
 // TheChosenLayoutsCard and CommittedFile.IsWhatTheProgramComputes/rover_cell_v4.
 TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   std::string error;
-  const std::optional<Layout> layout = LoadLayout(
-      Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + kName + ".json", &error);
+  const std::optional<Layout> layout =
+      LoadLayout(Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + kName + ".json", &error);
   ASSERT_TRUE(layout.has_value()) << error;
   const Plan plan = LoadPlan(kName);
   const std::string layout_sha =
@@ -492,11 +494,10 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   ASSERT_TRUE(report.has_value()) << error;
   // ComputeScorecard of the layout and its plan with `physics`, from the report.
   auto card = [&](const PhysicsRecord* physics, const std::string& sha) {
-    return ComputeScorecardWithReport(*layout, plan, *rates, paths, sha, plan_sha,
-                                      rates_sha, physics, *report, &error);
+    return ComputeScorecardWithReport(*layout, plan, *rates, paths, sha, plan_sha, rates_sha,
+                                      physics, *report, &error);
   };
   const std::string refused = "not " + layout_sha;
-
 
   const PhysicsRecord record = Fixture(plan, plan_sha);
   PhysicsRecord wrong = record;
@@ -531,11 +532,9 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   EXPECT_GT(*m->value, 0.0);
   EXPECT_NE(m->basis.find("of one bay's"), std::string::npos) << m->basis;
   EXPECT_EQ(m->known, "measured");
-  EXPECT_NE(m->basis.find(std::string("physics/") + kName + ".json"),
-            std::string::npos)
+  EXPECT_NE(m->basis.find(std::string("physics/") + kName + ".json"), std::string::npos)
       << m->basis;
-  EXPECT_NE(m->basis.find("steps 88, 89 of module 4"), std::string::npos)
-      << m->basis;
+  EXPECT_NE(m->basis.find("steps 88, 89 of module 4"), std::string::npos) << m->basis;
 
   // Two takes: their seconds summed, the modules named.
   const Measure* summed = FindMeasure(*both, "physics_share");
@@ -560,25 +559,21 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   ASSERT_NE(off, nullptr);
   EXPECT_EQ(off->value, 0.0);
   EXPECT_EQ(off->known, "counted");
-  EXPECT_NE(off->basis.find("does not agree with the committed plan"),
-            std::string::npos)
+  EXPECT_NE(off->basis.find("does not agree with the committed plan"), std::string::npos)
       << off->basis;
 
   ASSERT_EQ(with->measures.size(), without->measures.size());
   for (size_t i = 0; i < with->measures.size(); ++i) {
     if (with->measures[i].name == "physics_share") continue;
-    EXPECT_EQ(with->measures[i].value, without->measures[i].value)
-        << with->measures[i].name;
-    EXPECT_EQ(with->measures[i].basis, without->measures[i].basis)
-        << with->measures[i].name;
+    EXPECT_EQ(with->measures[i].value, without->measures[i].value) << with->measures[i].name;
+    EXPECT_EQ(with->measures[i].basis, without->measures[i].basis) << with->measures[i].name;
     EXPECT_EQ(with->measures[i].known, without->measures[i].known);
   }
   EXPECT_EQ(with->gates.size(), without->gates.size());
   EXPECT_NE(without->gates[1].basis.find("does not verify"), std::string::npos);
   EXPECT_EQ(with->operations.size(), without->operations.size());
   // The file's text has no physics_sha256 unless the caller sets one.
-  EXPECT_EQ(ScorecardToJson(*without).find("physics_sha256"),
-            std::string::npos);
+  EXPECT_EQ(ScorecardToJson(*without).find("physics_sha256"), std::string::npos);
 }
 
 TEST(PhysicsRecord, EveryCommittedRecordAgreesWithItsPlanAndItsCard) {
@@ -605,17 +600,18 @@ TEST(PhysicsRecord, EveryCommittedRecordAgreesWithItsPlanAndItsCard) {
     ASSERT_TRUE(card.has_value()) << "rover_cell/scores/" << name << ".json: " << error;
     const Measure* m = FindMeasure(*card, "physics_share");
     ASSERT_NE(m, nullptr);
-    // Task 509: a branch that writes a new physics record (or a new plan) for a layout with a card does not
-    // compute the card again (the Scores workflow does on main when run by hand): a card computed from
-    // other files is named, not failed; one computed from these holds their share.
+    // Task 509: a branch that writes a new physics record (or a new plan) for a layout with a card
+    // does not compute the card again (the Scores workflow does on main when run by hand): a card
+    // computed from other files is named, not failed; one computed from these holds their share.
     if (card->physics_sha256 != Sha256OfFile(entry.path().string()) ||
         card->plan_sha256 != Sha256OfFile(PlanPath(name))) {
-      std::printf("rover_cell/scores/%s.json predates rover_cell/physics/%s.json or its plan; the Scores "
-                  "workflow computes it again when run\n", name.c_str(), name.c_str());
+      std::printf(
+          "rover_cell/scores/%s.json predates rover_cell/physics/%s.json or its plan; the Scores "
+          "workflow computes it again when run\n",
+          name.c_str(), name.c_str());
       continue;
     }
-    EXPECT_EQ(m->value,
-              Round6(CountedSeconds(*record) / CycleFiguresOf(plan).one_bay_s))
+    EXPECT_EQ(m->value, Round6(CountedSeconds(*record) / CycleFiguresOf(plan).one_bay_s))
         << "rover_cell/scores/" << name << ".json";
   }
 }

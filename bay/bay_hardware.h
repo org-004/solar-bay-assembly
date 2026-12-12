@@ -162,8 +162,8 @@ inline constexpr double kRailMass = 2.35;
 inline constexpr double kRailSlotAcrossTube = 0.0071;
 inline constexpr double kRailSlotAlongTube = 0.0135;
 // The strap, drawn as a square U under the tube with a block for its ears.
-inline constexpr double kStrapWidth = 0.080;  // along the tube (task 510; 40 before)
-inline constexpr double kStrapThickness = 0.0030;  // 2.5 before task 510
+inline constexpr double kStrapWidth = 0.080;         // along the tube (task 510; 40 before)
+inline constexpr double kStrapThickness = 0.0030;    // 2.5 before task 510
 inline constexpr double kStrapEarHalfWidth = 0.010;  // across the tube
 // The lowest point of the bay: the ears' underside, below the tube's axis.
 inline constexpr double kStrapEarBottom = -0.095;
@@ -178,13 +178,10 @@ inline constexpr double TubeLength(int modules) {
 inline constexpr double kTubeLength = TubeLength(kModuleCount);
 // One section as it is shipped, and so the bay's length: 10.616 m (9.472 m
 // with 8 modules, 11.760 m with 10).
-inline constexpr double SectionLength(int modules) {
-  return TubeLength(modules) + kNeckLength;
-}
+inline constexpr double SectionLength(int modules) { return TubeLength(modules) + kNeckLength; }
 inline constexpr double kSectionLength = SectionLength(kModuleCount);
 inline constexpr double TubeMass(int modules) {
-  return kTubeMassPerMetre * TubeLength(modules) +
-         kNeckMassPerMetre * kNeckLength;
+  return kTubeMassPerMetre * TubeLength(modules) + kNeckMassPerMetre * kNeckLength;
 }
 inline constexpr double kTubeMass = TubeMass(kModuleCount);
 
@@ -194,15 +191,14 @@ inline constexpr double kTubeMass = TubeMass(kModuleCount);
 inline constexpr double kStrapBoltHeight = -0.080;
 inline constexpr double kStrapBoltDiameter = 0.012;
 inline constexpr double kStrapBoltHole = 0.013;
-inline constexpr double kStrapBoltTorque = 84.0;  // N m
+inline constexpr double kStrapBoltTorque = 84.0;       // N m
 inline constexpr double kStrapBoltFreeRadius = 0.015;  // M12 socket; band 15.8 above
 // How far out from the ear's mouth, along the bolt's axis, that radius is
 // kept free: the length of socket and extension a tool must have before its
 // body begins. Ours; the reference gives none.
 inline constexpr double kStrapBoltFreeLength = 0.100;
 // Play of the bolt in its hole, each way across its axis.
-inline constexpr double kStrapBoltPlay =
-    (kStrapBoltHole - kStrapBoltDiameter) / 2.0;
+inline constexpr double kStrapBoltPlay = (kStrapBoltHole - kStrapBoltDiameter) / 2.0;
 
 // --------------------------------------------- fastening: module to rail
 // A 1/4 in pin with a swaged collar, along Z. The tool comes from below the
@@ -220,8 +216,7 @@ inline constexpr double kModulePlayAlongTube =
     (kRailSlotAlongTube - kPinDiameter) / 2.0 +
     (kModuleSlotAlongTube - kPinDiameter) / 2.0;  // 3.90 mm
 inline constexpr double kModulePlayYaw =
-    kModulePlayAcrossTube /
-    ((kModuleWidth - 2.0 * kHoleFromLongEdge) / 2.0);  // 4.0 mrad
+    kModulePlayAcrossTube / ((kModuleWidth - 2.0 * kHoleFromLongEdge) / 2.0);  // 4.0 mrad
 
 // ------------------------------------------------------------- the locator
 // The rail's tab, 10 mm across the tube (12 before task 489,
@@ -247,51 +242,40 @@ inline constexpr double kRailPlayYaw = 0.0144;
 // its hole (1.74 degrees), the angle a holder must keep, just inside it, and
 // the moment about the tube's axis a holder must resist.
 inline constexpr double kTubeTurnLimit = kRailPlayRound;
-inline constexpr double kHoldMoment = 150.0;                    // N m
+inline constexpr double kHoldMoment = 150.0;  // N m
 inline constexpr double kHoldAngle = 0.8 * 3.14159265358979323846 / 180.0;
 // The largest moment assembly puts on the tube: a module resting on one end
 // of its rails.
-inline constexpr double kLargestAssemblyMoment =
-    kModuleMass * 9.81 * kRailLength / 2.0;  // 73 N m
+inline constexpr double kLargestAssemblyMoment = kModuleMass * 9.81 * kRailLength / 2.0;  // 73 N m
 
 // ----------------------------------------------------------------- the bay
 inline constexpr int kRailFasteningCount = kRailCount;
 inline constexpr int kModuleFasteningCount = kModuleCount * kPinsPerModule;
-inline constexpr int kFasteningCount =
-    kRailFasteningCount + kModuleFasteningCount;
+inline constexpr int kFasteningCount = kRailFasteningCount + kModuleFasteningCount;
 inline constexpr int kLocatorCount = kRailCount;
 inline constexpr int HoldCount(int modules) { return RailCount(modules) + 1; }
 inline constexpr int kHoldCount = HoldCount(kModuleCount);
 inline constexpr double BayMass(int modules) {
-  return TubeMass(modules) + RailCount(modules) * kRailMass +
-         modules * kModuleMass;
+  return TubeMass(modules) + RailCount(modules) * kRailMass + modules * kModuleMass;
 }
 inline constexpr double kBayMass = BayMass(kModuleCount);
 // The bay's size along X, Y and Z.
 inline constexpr double kBayWidth = kModuleLength;
 inline constexpr double kBayLength = kSectionLength;
 inline constexpr double BayLength(int modules) { return SectionLength(modules); }
-inline constexpr double kBayHeight =
-    kRailTopHeight + kModuleThickness - kStrapEarBottom;
+inline constexpr double kBayHeight = kRailTopHeight + kModuleThickness - kStrapEarBottom;
 
 // The corners of the box that holds the whole bay, in the tube's frame.
-inline Eigen::Vector3d BayBoxMin() {
-  return {-kModuleLength / 2.0, 0.0, kStrapEarBottom};
-}
+inline Eigen::Vector3d BayBoxMin() { return {-kModuleLength / 2.0, 0.0, kStrapEarBottom}; }
 inline Eigen::Vector3d BayBoxMax(int modules = kModuleCount) {
-  return {kModuleLength / 2.0, SectionLength(modules),
-          kRailTopHeight + kModuleThickness};
+  return {kModuleLength / 2.0, SectionLength(modules), kRailTopHeight + kModuleThickness};
 }
 
 // ------------------------------------------------------------------ poses
 // The names of the model's bodies.
 inline std::string TubeName() { return "bay_tube"; }
-inline std::string RailName(int rail) {
-  return "bay_rail_" + std::to_string(rail);
-}
-inline std::string ModuleName(int module) {
-  return "bay_module_" + std::to_string(module);
-}
+inline std::string RailName(int rail) { return "bay_rail_" + std::to_string(rail); }
+inline std::string ModuleName(int module) { return "bay_module_" + std::to_string(module); }
 
 // Where rail `rail` (0 .. kRailCount - 1) stands along the tube.
 inline double RailY(int rail) { return kFirstRailY + rail * kModulePitch; }
@@ -309,9 +293,8 @@ inline Eigen::Isometry3d RailPose(int rail) {
 // `module + 1`.
 inline Eigen::Isometry3d ModulePose(int module) {
   Eigen::Isometry3d pose = Eigen::Isometry3d::Identity();
-  pose.translation() =
-      Eigen::Vector3d(0.0, RailY(module) + kModulePitch / 2.0,
-                      kRailTopHeight + kModuleThickness / 2.0);
+  pose.translation() = Eigen::Vector3d(0.0, RailY(module) + kModulePitch / 2.0,
+                                       kRailTopHeight + kModuleThickness / 2.0);
   return pose;
 }
 
@@ -403,10 +386,8 @@ inline std::vector<Fastening> Fastenings(int modules = kModuleCount) {
     f.part_a = RailName(rail);
     f.part_b = TubeName();
     f.tool_axis = Eigen::Vector3d(-1.0, 0.0, 0.0);
-    f.pose_a = MakePose(FrameAlongMinusX(),
-                        {kStrapEarHalfWidth, RailY(rail), kStrapBoltHeight});
-    f.pose_b =
-        MakePose(FrameAlongMinusX(), {0.0, RailY(rail), kStrapBoltHeight});
+    f.pose_a = MakePose(FrameAlongMinusX(), {kStrapEarHalfWidth, RailY(rail), kStrapBoltHeight});
+    f.pose_b = MakePose(FrameAlongMinusX(), {0.0, RailY(rail), kStrapBoltHeight});
     f.free_radius = kStrapBoltFreeRadius;
     f.clearance = kStrapBoltPlay;
     f.stack = kStrapEarHalfWidth;
@@ -421,18 +402,15 @@ inline std::vector<Fastening> Fastenings(int modules = kModuleCount) {
       const double inset = kModuleGap / 2.0 + kHoleFromLongEdge;
       const double y = RailY(rail) + (i / 2 == 0 ? inset : -inset);
       Fastening f;
-      f.name = "bay_fasten_module_" + std::to_string(module) + "_" +
-               std::to_string(i);
+      f.name = "bay_fasten_module_" + std::to_string(module) + "_" + std::to_string(i);
       f.kind = FasteningKind::kModule;
       f.part_a = RailName(rail);
       f.part_b = ModuleName(module);
       f.tool_axis = Eigen::Vector3d(0.0, 0.0, 1.0);
       // Each point is in the middle of its own sheet: the rail's top below
       // the resting face, the frame's flange above it.
-      f.pose_a = MakePose(FrameAlongPlusZ(),
-                          {x, y, kRailTopHeight - kRailSheet / 2.0});
-      f.pose_b = MakePose(FrameAlongPlusZ(),
-                          {x, y, kRailTopHeight + kFlangeThickness / 2.0});
+      f.pose_a = MakePose(FrameAlongPlusZ(), {x, y, kRailTopHeight - kRailSheet / 2.0});
+      f.pose_b = MakePose(FrameAlongPlusZ(), {x, y, kRailTopHeight + kFlangeThickness / 2.0});
       f.free_radius = kPinFreeRadius;
       f.clearance = kModulePlayAcrossTube;
       f.stack = kRailSheet / 2.0 + kFlangeThickness / 2.0;
@@ -506,8 +484,8 @@ inline std::vector<Hold> Holds(int modules = kModuleCount) {
   };
   add(0.0, kJointLength, kTubeRadius, false);
   for (int rail = 0; rail + 1 < RailCount(modules); ++rail) {
-    add(RailY(rail) + kRailTopWidth / 2.0,
-        RailY(rail + 1) - kRailTopWidth / 2.0, kTubeRadius, true);
+    add(RailY(rail) + kRailTopWidth / 2.0, RailY(rail + 1) - kRailTopWidth / 2.0, kTubeRadius,
+        true);
   }
   add(TubeLength(modules), SectionLength(modules), kNeckRadius, false);
   return all;
@@ -529,8 +507,7 @@ inline constexpr double kGateYaw = 0.15 * 3.14159265358979323846 / 180.0;
 
 // The free height above the frame's flange, under the laminate: the frame's
 // height less the flange and the laminate, 23.3 mm.
-inline constexpr double kFreeAboveFlange =
-    kModuleThickness - kFlangeThickness - kLaminateThickness;
+inline constexpr double kFreeAboveFlange = kModuleThickness - kFlangeThickness - kLaminateThickness;
 
 // The nose, hardened steel, on a mount that floats across and along (ours).
 // A ball tip 2 mm across, small enough to find a slot of 7.1 x 13.5 from
@@ -546,13 +523,11 @@ inline constexpr double kNoseTaperLength = 0.0086;
 // and the over-travel together.
 inline constexpr double kNoseLandLength = 0.0060;
 // Tip (its radius), taper and land: 15.6 mm.
-inline constexpr double kNoseLength =
-    kNoseTipDiameter / 2.0 + kNoseTaperLength + kNoseLandLength;
+inline constexpr double kNoseLength = kNoseTipDiameter / 2.0 + kNoseTaperLength + kNoseLandLength;
 // "Fully in": the land's upper end this far above the flange's top face.
 inline constexpr double kNoseOverTravel = 0.0010;
 // How high the tip then stands above the flange's top face: 10.6 mm.
-inline constexpr double kNoseRise =
-    kNoseOverTravel + kNoseTaperLength + kNoseTipDiameter / 2.0;
+inline constexpr double kNoseRise = kNoseOverTravel + kNoseTaperLength + kNoseTipDiameter / 2.0;
 // The tip enters when the opening is at least the tip and this.
 inline constexpr double kNoseTipClearance = 0.0005;
 // Static friction of the frame on the rail and of the nose on the slots'
@@ -605,8 +580,7 @@ struct ModulePlacement {
 // Hole `hole`'s place in the module's frame: X = -/+200, Y = -/+548.
 inline Eigen::Vector2d HolePlace(int hole) {
   return {(hole % 2 == 0 ? -0.5 : 0.5) * kHolePairSpacing,
-          (hole / 2 == 0 ? -1.0 : 1.0) *
-              (kModuleWidth / 2.0 - kHoleFromLongEdge)};
+          (hole / 2 == 0 ? -1.0 : 1.0) * (kModuleWidth / 2.0 - kHoleFromLongEdge)};
 }
 
 // Hole `hole`'s error for a placement, with its own tolerance taken at
@@ -614,18 +588,15 @@ inline Eigen::Vector2d HolePlace(int hole) {
 // (dx - yaw y + tx, dy + yaw x + ty). The yaw is small (the gate's is 2.6
 // mrad), so the turn is taken to first order, as the design has it; the
 // second-order terms are under 0.003 mm.
-inline Eigen::Vector2d HoleError(const ModulePlacement& p, int hole,
-                                 int sign_across, int sign_along,
-                                 const LocatingDims& d = {}) {
+inline Eigen::Vector2d HoleError(const ModulePlacement& p, int hole, int sign_across,
+                                 int sign_along, const LocatingDims& d = {}) {
   const Eigen::Vector2d place = HolePlace(hole);
   return {p.dx - p.yaw * place.y() + sign_across * d.hole_tolerance_across,
           p.dy + p.yaw * place.x() + sign_along * d.hole_tolerance_along};
 }
-inline Eigen::Vector2d HoleError(double dx, double dy, double yaw, int hole,
-                                 int sign_across, int sign_along,
-                                 const LocatingDims& d = {}) {
-  return HoleError(ModulePlacement{dx, dy, yaw}, hole, sign_across,
-                   sign_along, d);
+inline Eigen::Vector2d HoleError(double dx, double dy, double yaw, int hole, int sign_across,
+                                 int sign_along, const LocatingDims& d = {}) {
+  return HoleError(ModulePlacement{dx, dy, yaw}, hole, sign_across, sign_along, d);
 }
 
 // Half the straight part of each slot's centre line, across and along: the
@@ -636,11 +607,9 @@ inline Eigen::Vector2d HalfSegment(double across, double along) {
 }
 // How far the two slots' centre lines are apart for a hole error (ex, ey):
 // sqrt(max(0, |ex| - 1.5)^2 + max(0, |ey| - 3.2)^2) with the constants.
-inline Eigen::Vector2d SegmentExcess(double ex, double ey,
-                                     const LocatingDims& d = {}) {
-  const Eigen::Vector2d h =
-      HalfSegment(d.rail_slot_across, d.rail_slot_along) +
-      HalfSegment(d.frame_slot_across, d.frame_slot_along);
+inline Eigen::Vector2d SegmentExcess(double ex, double ey, const LocatingDims& d = {}) {
+  const Eigen::Vector2d h = HalfSegment(d.rail_slot_across, d.rail_slot_along) +
+                            HalfSegment(d.frame_slot_across, d.frame_slot_along);
   return {std::copysign(std::max(0.0, std::abs(ex) - h.x()), ex),
           std::copysign(std::max(0.0, std::abs(ey) - h.y()), ey)};
 }
@@ -657,14 +626,12 @@ inline double HalfWidths(const LocatingDims& d = {}) {
 // The diameter of the largest round thing that passes through both slots
 // at a hole error (ex, ey): min(7.0, 7.1, 7.05 - SegmentGap).
 inline double Opening(double ex, double ey, const LocatingDims& d = {}) {
-  return std::min({d.rail_slot_across, d.rail_slot_along, d.frame_slot_across,
-                   d.frame_slot_along, HalfWidths(d) - SegmentGap(ex, ey, d)});
+  return std::min({d.rail_slot_across, d.rail_slot_along, d.frame_slot_across, d.frame_slot_along,
+                   HalfWidths(d) - SegmentGap(ex, ey, d)});
 }
 
 // The least opening the tip enters: tip and clearance, 2.5 mm.
-inline double TipNeeds(const LocatingDims& d = {}) {
-  return d.tip + d.clearance;
-}
+inline double TipNeeds(const LocatingDims& d = {}) { return d.tip + d.clearance; }
 inline bool TipEnters(double ex, double ey, const LocatingDims& d = {}) {
   return Opening(ex, ey, d) >= TipNeeds(d);
 }
@@ -677,28 +644,22 @@ inline double GapFor(double diameter, const LocatingDims& d = {}) {
 // The largest hole error, across alone and along alone, that something of
 // `diameter` passes: the capture (6.05, 7.75) for the tip and its
 // clearance, what the nose leaves (1.95, 3.65), the pin's play (2.20, 3.90).
-inline Eigen::Vector2d ErrorLimitFor(double diameter,
-                                     const LocatingDims& d = {}) {
-  const Eigen::Vector2d h =
-      HalfSegment(d.rail_slot_across, d.rail_slot_along) +
-      HalfSegment(d.frame_slot_across, d.frame_slot_along);
+inline Eigen::Vector2d ErrorLimitFor(double diameter, const LocatingDims& d = {}) {
+  const Eigen::Vector2d h = HalfSegment(d.rail_slot_across, d.rail_slot_along) +
+                            HalfSegment(d.frame_slot_across, d.frame_slot_along);
   return h + Eigen::Vector2d::Constant(GapFor(diameter, d));
 }
 inline Eigen::Vector2d CaptureLimit(const LocatingDims& d = {}) {
   return ErrorLimitFor(TipNeeds(d), d);
 }
-inline Eigen::Vector2d NoseLeaves(const LocatingDims& d = {}) {
-  return ErrorLimitFor(d.nose, d);
-}
-inline Eigen::Vector2d PinPlay(const LocatingDims& d = {}) {
-  return ErrorLimitFor(d.pin, d);
-}
+inline Eigen::Vector2d NoseLeaves(const LocatingDims& d = {}) { return ErrorLimitFor(d.nose, d); }
+inline Eigen::Vector2d PinPlay(const LocatingDims& d = {}) { return ErrorLimitFor(d.pin, d); }
 
 // True if the nose fits both slots and is not smaller than the pin, so that
 // a hole it leaves is inside the pin's play.
 inline bool NoseFits(const LocatingDims& d = {}) {
-  return d.nose < std::min({d.rail_slot_across, d.rail_slot_along,
-                            d.frame_slot_across, d.frame_slot_along}) &&
+  return d.nose < std::min({d.rail_slot_across, d.rail_slot_along, d.frame_slot_across,
+                            d.frame_slot_along}) &&
          d.nose >= d.pin && d.tip < d.nose;
 }
 
@@ -706,8 +667,7 @@ inline bool NoseFits(const LocatingDims& d = {}) {
 // nearest error at which the nose's full diameter passes both slots (the
 // module slides no further than the nose makes it). An error the nose
 // already passes is left as it is.
-inline Eigen::Vector2d LocatedHole(double ex, double ey,
-                                   const LocatingDims& d = {}) {
+inline Eigen::Vector2d LocatedHole(double ex, double ey, const LocatingDims& d = {}) {
   const Eigen::Vector2d excess = SegmentExcess(ex, ey, d);
   const double gap = excess.norm();
   const double allowed = GapFor(d.nose, d);
@@ -720,8 +680,7 @@ inline bool InsidePinPlay(double ex, double ey, const LocatingDims& d = {}) {
   return SegmentGap(ex, ey, d) <= GapFor(d.pin, d) + 1e-12;
 }
 // How far the module slides at a hole: its error less where it is located.
-inline Eigen::Vector2d Slide(double ex, double ey,
-                             const LocatingDims& d = {}) {
+inline Eigen::Vector2d Slide(double ex, double ey, const LocatingDims& d = {}) {
   return Eigen::Vector2d(ex, ey) - LocatedHole(ex, ey, d);
 }
 
@@ -731,8 +690,7 @@ inline Eigen::Vector2d Slide(double ex, double ey,
 // hole. A placement inside the disc is never worse: SegmentGap is convex in
 // the hole error.
 inline constexpr int kRimSteps = 3600;
-inline ModulePlacement RimPlacement(double offset, double yaw, int step,
-                                    int steps = kRimSteps) {
+inline ModulePlacement RimPlacement(double offset, double yaw, int step, int steps = kRimSteps) {
   const double angle = 2.0 * 3.14159265358979323846 * step / steps;
   // The exact axes without rounding.
   double c = std::cos(angle), s = std::sin(angle);
@@ -758,10 +716,8 @@ struct GateWorst {
   double error_across = 0.0;
   double error_along = 0.0;
 };
-inline GateWorst WorstOverGate(double offset = kGateOffset,
-                               double yaw = kGateYaw,
-                               const LocatingDims& d = {},
-                               int steps = kRimSteps) {
+inline GateWorst WorstOverGate(double offset = kGateOffset, double yaw = kGateYaw,
+                               const LocatingDims& d = {}, int steps = kRimSteps) {
   GateWorst w;
   for (int step = 0; step < steps; ++step) {
     for (int ys : {1, -1}) {
@@ -799,8 +755,7 @@ inline bool CapturesGate(double offset = kGateOffset, double yaw = kGateYaw,
 // direction at yaw `yaw`, and the largest yaw at offset `offset`, with the
 // hole tolerance against them, for which the tip still enters every hole.
 // Found by halving, to well under a micrometre and a microradian.
-inline double CaptureOffsetAtYaw(double yaw = kGateYaw,
-                                 const LocatingDims& d = {},
+inline double CaptureOffsetAtYaw(double yaw = kGateYaw, const LocatingDims& d = {},
                                  int steps = kRimSteps) {
   double lo = 0.0, hi = 0.05;
   if (WorstOverGate(lo, yaw, d, steps).opening < TipNeeds(d)) return 0.0;
@@ -810,15 +765,13 @@ inline double CaptureOffsetAtYaw(double yaw = kGateYaw,
   }
   return lo;
 }
-inline double CaptureYawAtOffset(double offset = kGateOffset,
-                                 const LocatingDims& d = {},
+inline double CaptureYawAtOffset(double offset = kGateOffset, const LocatingDims& d = {},
                                  int steps = kRimSteps) {
   double lo = 0.0, hi = 0.05;
   if (WorstOverGate(offset, lo, d, steps).opening < TipNeeds(d)) return 0.0;
   for (int i = 0; i < 40; ++i) {
     const double mid = (lo + hi) / 2.0;
-    (WorstOverGate(offset, mid, d, steps).opening >= TipNeeds(d) ? lo : hi) =
-        mid;
+    (WorstOverGate(offset, mid, d, steps).opening >= TipNeeds(d) ? lo : hi) = mid;
   }
   return lo;
 }
@@ -839,9 +792,8 @@ inline const char* MotionName(LocateMotion m) {
 // The placement after the nose has located hole `hole` (its tolerance
 // signs `sign_across`, `sign_along`) by `motion`: that hole's error is then
 // LocatedHole of what it was.
-inline ModulePlacement AfterLocating(const ModulePlacement& p, int hole,
-                                     int sign_across, int sign_along,
-                                     LocateMotion motion,
+inline ModulePlacement AfterLocating(const ModulePlacement& p, int hole, int sign_across,
+                                     int sign_along, LocateMotion motion,
                                      const LocatingDims& d = {}) {
   const Eigen::Vector2d e = HoleError(p, hole, sign_across, sign_along, d);
   const Eigen::Vector2d target = LocatedHole(e.x(), e.y(), d);
@@ -855,8 +807,7 @@ inline ModulePlacement AfterLocating(const ModulePlacement& p, int hole,
   // phi x (rail_y - y, x), to first order; phi takes up the hole's error
   // across, and a shift along takes up what is left along.
   const Eigen::Vector2d place = HolePlace(hole);
-  const double rail_y = (place.y() < 0.0 ? 1.0 : -1.0) *
-                        (kModuleWidth / 2.0 + kModuleGap / 2.0);
+  const double rail_y = (place.y() < 0.0 ? 1.0 : -1.0) * (kModuleWidth / 2.0 + kModuleGap / 2.0);
   const double phi = (target.x() - e.x()) / (rail_y - place.y());
   const double along_left = target.y() - (e.y() + phi * place.x());
   return {p.dx + phi * rail_y, p.dy + along_left, p.yaw + phi};
@@ -867,15 +818,13 @@ inline ModulePlacement AfterLocating(const ModulePlacement& p, int hole,
 struct LaterHoles {
   double error_across = 0.0;
   double error_along = 0.0;
-  double opening = 1e9;  // the least
+  double opening = 1e9;       // the least
   ModulePlacement placement;  // where the least opening occurs
   int hole = 0;
   bool captured = true;
 };
-inline LaterHoles LaterHolesAfterFirst(LocateMotion motion,
-                                       double offset = kGateOffset,
-                                       double yaw = kGateYaw,
-                                       const LocatingDims& d = {},
+inline LaterHoles LaterHolesAfterFirst(LocateMotion motion, double offset = kGateOffset,
+                                       double yaw = kGateYaw, const LocatingDims& d = {},
                                        int steps = kRimSteps) {
   LaterHoles w;
   const int first = kLocateOrder[0];
@@ -911,10 +860,8 @@ inline LaterHoles LaterHolesAfterFirst(LocateMotion motion,
 
 // The largest slide of the module at hole kLocateOrder[0] over what the
 // gate accepts: across, along and in all (not together).
-inline Eigen::Vector3d WorstFirstSlide(double offset = kGateOffset,
-                                       double yaw = kGateYaw,
-                                       const LocatingDims& d = {},
-                                       int steps = kRimSteps) {
+inline Eigen::Vector3d WorstFirstSlide(double offset = kGateOffset, double yaw = kGateYaw,
+                                       const LocatingDims& d = {}, int steps = kRimSteps) {
   Eigen::Vector3d w = Eigen::Vector3d::Zero();
   for (int step = 0; step < steps; ++step) {
     for (int ys : {1, -1}) {
@@ -923,8 +870,7 @@ inline Eigen::Vector3d WorstFirstSlide(double offset = kGateOffset,
         for (int sl : {1, -1}) {
           const Eigen::Vector2d e = HoleError(p, kLocateOrder[0], sa, sl, d);
           const Eigen::Vector2d s = Slide(e.x(), e.y(), d);
-          w = w.cwiseMax(Eigen::Vector3d(std::abs(s.x()), std::abs(s.y()),
-                                         s.norm()));
+          w = w.cwiseMax(Eigen::Vector3d(std::abs(s.x()), std::abs(s.y()), s.norm()));
         }
       }
     }
@@ -944,8 +890,7 @@ inline double RailPlayAlongAtHole() {
 // The largest hole error along the tube over what the gate accepts, with
 // the rail's play added: what it would be from the tube's nominal frame.
 inline double HoleErrorAlongFromTubeFrame(const LocatingDims& d = {}) {
-  return WorstOverGate(kGateOffset, kGateYaw, d).error_along +
-         RailPlayAlongAtHole();
+  return WorstOverGate(kGateOffset, kGateYaw, d).error_along + RailPlayAlongAtHole();
 }
 
 // The forces, newtons. The module's weight, 32.4 x 9.81.
@@ -956,12 +901,8 @@ inline double NoseHalfAngle(const LocatingDims& d = {}) {
 }
 // Sliding the whole module on its two rails, and turning it about its other
 // rail (half its weight on the rail where it slides).
-inline double SlideForce(const LocatingDims& d = {}) {
-  return d.friction * ModuleWeight();
-}
-inline double TurnForce(const LocatingDims& d = {}) {
-  return SlideForce(d) / 2.0;
-}
+inline double SlideForce(const LocatingDims& d = {}) { return d.friction * ModuleWeight(); }
+inline double TurnForce(const LocatingDims& d = {}) { return SlideForce(d) / 2.0; }
 // The taper lifts the frame's edge as it pushes it: lift = push x
 // tan(half angle + atan(friction)).
 inline double LiftPerPush(const LocatingDims& d = {}) {
@@ -972,9 +913,7 @@ inline double LiftPerPush(const LocatingDims& d = {}) {
 inline double NosePush(const LocatingDims& d = {}) {
   return SlideForce(d) / (1.0 + d.friction * LiftPerPush(d));
 }
-inline double NoseLift(const LocatingDims& d = {}) {
-  return NosePush(d) * LiftPerPush(d);
-}
+inline double NoseLift(const LocatingDims& d = {}) { return NosePush(d) * LiftPerPush(d); }
 // The friction (the same on the rails and on the nose's faces) above which
 // the nose would lift the frame's edge instead of sliding the module: where
 // NoseLift reaches half the module's weight. NoseLift grows with the
@@ -991,9 +930,7 @@ inline double LiftLimitFriction(const LocatingDims& d = {}) {
 // The thrust along the nose's axis, an upper figure: wedged between the two
 // slots, the rail's side is taken to push back as hard as the frame's, so
 // the lift twice. Not a computed force.
-inline double NoseThrust(const LocatingDims& d = {}) {
-  return 2.0 * NoseLift(d);
-}
+inline double NoseThrust(const LocatingDims& d = {}) { return 2.0 * NoseLift(d); }
 
 }  // namespace cell::bay
 

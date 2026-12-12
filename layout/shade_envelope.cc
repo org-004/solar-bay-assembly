@@ -71,7 +71,8 @@ std::array<double, 3> HalfExtents(const mjModel& m, const mjData& d, int g) {
     switch (m.geom_type[g]) {
       case mjGEOM_BOX:
       case mjGEOM_ELLIPSOID:
-        h[i] = std::abs(r[3 * i]) * s[0] + std::abs(r[3 * i + 1]) * s[1] + std::abs(r[3 * i + 2]) * s[2];
+        h[i] = std::abs(r[3 * i]) * s[0] + std::abs(r[3 * i + 1]) * s[1] +
+               std::abs(r[3 * i + 2]) * s[2];
         break;
       case mjGEOM_CAPSULE:
       case mjGEOM_CYLINDER:
@@ -111,9 +112,9 @@ bool MeshBounds(const mjModel& m, const mjData& d, int g, std::array<double, 3>*
 std::string Line(const char* what, const Extent& e) {
   char text[400];
   std::snprintf(text, sizeof(text),
-                "%s: x %.4f .. %.4f, y %.4f .. %.4f (%.3f x %.3f m), top %.4f m at %.2f s (%s)", what,
-                e.lo[0], e.hi[0], e.lo[1], e.hi[1], e.hi[0] - e.lo[0], e.hi[1] - e.lo[1], e.hi[2],
-                e.top_t, e.top_geom.c_str());
+                "%s: x %.4f .. %.4f, y %.4f .. %.4f (%.3f x %.3f m), top %.4f m at %.2f s (%s)",
+                what, e.lo[0], e.hi[0], e.lo[1], e.hi[1], e.hi[0] - e.lo[0], e.hi[1] - e.lo[1],
+                e.hi[2], e.top_t, e.top_geom.c_str());
   return text;
 }
 
@@ -184,11 +185,13 @@ int Main(int argc, char** argv) {
     all.Add(arms[i]);
     racks[scene->arm(i).use->rack].Add(arms[i]);
   }
-  std::printf("layout: %s\nplan: %s\ninstants: %d at %.3f s\n", name.c_str(), plan_path.c_str(), n + 1,
-              sample);
-  std::printf("highest_arm_point_m: %.4f at %.2f s: %s\n", all.hi[2], all.top_t, all.top_geom.c_str());
+  std::printf("layout: %s\nplan: %s\ninstants: %d at %.3f s\n", name.c_str(), plan_path.c_str(),
+              n + 1, sample);
+  std::printf("highest_arm_point_m: %.4f at %.2f s: %s\n", all.hi[2], all.top_t,
+              all.top_geom.c_str());
   std::printf("%s\n", Line("arms_plan_view", all).c_str());
-  for (const auto& [rack, e] : racks) std::printf("%s\n", Line(("rack " + rack).c_str(), e).c_str());
+  for (const auto& [rack, e] : racks)
+    std::printf("%s\n", Line(("rack " + rack).c_str(), e).c_str());
   for (int i = 0; i < scene->ArmCount(); ++i) {
     std::printf("%s\n", Line(("arm " + scene->arm(i).use->name).c_str(), arms[i]).c_str());
   }

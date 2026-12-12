@@ -11,15 +11,18 @@ Its twin of 8 is made from it by rover_cell/bay_count/make_m8.py.
 
 BASE: rover_cell_line_k_seat_rails unless given.
 """
+
 import json
 import os
 import sys
 
-ROUNDING = 0.3   # rad; 0.5 (the most a layout may ask) gains nothing on this cell (README).
-WHAT = ("Moves that do not halt at their corners (the owner's remark on the modules close-up, "
-        "2026-12-09): move_rounding %s lets each move round its corners up to that many radians "
-        "off its waypoints, as far as the rounded path is free by the test its edges passed, "
-        "where before every sharp corner of a carry was a stop." % ROUNDING)
+ROUNDING = 0.3  # rad; 0.5 (the most a layout may ask) gains nothing on this cell (README).
+WHAT = (
+    "Moves that do not halt at their corners (the owner's remark on the modules close-up, "
+    "2026-12-09): move_rounding %s lets each move round its corners up to that many radians "
+    "off its waypoints, as far as the rounded path is free by the test its edges passed, "
+    "where before every sharp corner of a carry was a stop." % ROUNDING
+)
 
 
 def main(argv):
@@ -30,8 +33,14 @@ def main(argv):
     name = base + "_round"
     layout["name"] = name
     layout["title"] = layout["title"] + ", moves rounded"
-    layout["summary"] = layout["summary"] + " " + WHAT + " Made from " + base + \
-        " by docs/rover-cell-move-rounding/make_round.py."
+    layout["summary"] = (
+        layout["summary"]
+        + " "
+        + WHAT
+        + " Made from "
+        + base
+        + " by docs/rover-cell-move-rounding/make_round.py."
+    )
     layout["move_rounding"] = ROUNDING
     path = os.path.join(layouts, name + ".json")
     with open(path, "w") as f:

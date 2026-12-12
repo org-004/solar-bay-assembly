@@ -49,12 +49,12 @@ struct Box {
 // alone, and how they are set down. Rack "a" is the reference; the checker
 // moves rack "b" and what stands on it.
 struct TwoFlatRacksState {
-  std::string end_frames;      // "taken_off" or "dropped", both racks.
-  double gap_m = 0.025;        // Nominal gap between the long sides.
-  double gap_lo_m = 0.0;       // The tolerance of the gap as set down:
-  double gap_hi_m = 0.050;     //   from gap_lo_m to gap_hi_m.
-  double misalign_m = 0.025;   // Rack "b" along Y, either way, at the nominal gap.
-  std::string note;            // What the layout asks of the bases, in words.
+  std::string end_frames;     // "taken_off" or "dropped", both racks.
+  double gap_m = 0.025;       // Nominal gap between the long sides.
+  double gap_lo_m = 0.0;      // The tolerance of the gap as set down:
+  double gap_hi_m = 0.050;    //   from gap_lo_m to gap_hi_m.
+  double misalign_m = 0.025;  // Rack "b" along Y, either way, at the nominal gap.
+  std::string note;           // What the layout asks of the bases, in words.
   // Not in the file: how far rack "b" and what stands on it are moved from
   // their places at the nominal gap (MovedRackB sets it; zero as read).
   Vec3 b_shift{};
@@ -140,16 +140,16 @@ struct Grip {
 struct Holder {
   std::string does;
   std::vector<Grip> grips;
-  int angle_pin_hold = 0;      // The end stretch whose rivet holes fix the angle.
-  double resists_nm = 0.0;     // Moment about the tube's axis it is built for.
+  int angle_pin_hold = 0;         // The end stretch whose rivet holes fix the angle.
+  double resists_nm = 0.0;        // Moment about the tube's axis it is built for.
   double holds_within_deg = 0.0;  // How close to straight up it keeps the holes.
-  double clamp_s = 0.0;        // Time to close on a tube.
-  double release_s = 0.0;      // Time to let a finished bay go.
+  double clamp_s = 0.0;           // Time to close on a tube.
+  double release_s = 0.0;         // Time to let a finished bay go.
   double mass_kg = 0.0;
-  std::vector<Box> boxes;      // Its shape, in the layout's frame.
+  std::vector<Box> boxes;  // Its shape, in the layout's frame.
   bool travels_inside = true;
-  std::string rack;            // "a" or "b" on two_flat_racks, else "".
-  std::string basis;           // "ours" or "published".
+  std::string rack;   // "a" or "b" on two_flat_racks, else "".
+  std::string basis;  // "ours" or "published".
   std::string source;
 };
 
@@ -166,20 +166,20 @@ struct Stage {
   // module is one the pin arms reach after the tube has moved on (pin arms
   // that follow the tube). Read by the checker, not by the planner.
   std::string holes;
-  std::vector<Grip> grips;     // The holder's grips at this stage.
-  int angle_pin_hold = 0;      // The stretch whose rivet holes fix the angle.
+  std::vector<Grip> grips;  // The holder's grips at this stage.
+  int angle_pin_hold = 0;   // The stretch whose rivet holes fix the angle.
   // What puts its pin in those holes at this stage: "holder", or
   // "item:<name>", an item of the layout (an infeed or outfeed unit, which
   // need not travel); the stretch must lie at that thing's boxes.
   std::string angle_pin_by = "holder";
-  std::string held_by;         // What else holds the tube, in words.
+  std::string held_by;  // What else holds the tube, in words.
   std::string note;
 };
 
 struct Staging {
-  std::string why;             // Why these sections and stages.
-  double transfer_s = 0.0;     // Moving the tube from one stage to the next.
-  std::vector<Stage> stages;   // In order; at least one.
+  std::string why;            // Why these sections and stages.
+  double transfer_s = 0.0;    // Moving the tube from one stage to the next.
+  std::vector<Stage> stages;  // In order; at least one.
   std::string basis;
 };
 
@@ -187,8 +187,8 @@ struct Tool {
   std::string name;
   std::string does;
   double mass_kg = 0.0;
-  double length = 0.0;         // Flange to working point.
-  std::vector<Box> boxes;      // In the tool's frame.
+  double length = 0.0;     // Flange to working point.
+  std::vector<Box> boxes;  // In the tool's frame.
   // Where it waits when it is not on the flange: in the frame of the arm's
   // base (so it rides with a carriage), the centre of a box of wait_size.
   Vec3 waits_at{};
@@ -219,9 +219,9 @@ struct Track {
   Vec3 direction{0.0, 1.0, 0.0};
   double lo = 0.0;
   double hi = 0.0;
-  double speed = 0.0;          // m/s
-  double accel = 0.0;          // m/s^2
-  double mass_kg = 0.0;        // Beam and carriage together.
+  double speed = 0.0;    // m/s
+  double accel = 0.0;    // m/s^2
+  double mass_kg = 0.0;  // Beam and carriage together.
   // Optional (task 255): the carriage's own mass, kg, of mass_kg (the rest is
   // the beam's); absent (< 0), half of mass_kg, as before.
   double carriage_kg = -1.0;
@@ -237,8 +237,8 @@ struct Track {
   // presses its servo against the stop (task 264: a TMF-1 at 8 m/s^2 met
   // its 4,350 N there).
   double overtravel_m = 0.0;
-  Box beam;                    // Fixed, in the layout's frame.
-  Box carriage;                // Moves with the base, in the base's frame.
+  Box beam;      // Fixed, in the layout's frame.
+  Box carriage;  // Moves with the base, in the base's frame.
   // Optional: the arm whose beam this carriage also rides ("" when it rides
   // its own only). The arms of one shared beam may stand on one line: each
   // carriage counts as near by design to every beam of the group, as to its
@@ -250,14 +250,14 @@ struct Track {
 };
 
 struct ArmUse {
-  std::string name;            // Unique in the layout; prefixes its names in the model.
-  std::string model;           // A key of arm/arm_catalog.h.
+  std::string name;   // Unique in the layout; prefixes its names in the model.
+  std::string model;  // A key of arm/arm_catalog.h.
   std::string does;
-  Vec3 base_pos{};             // The arm's base frame at s = 0.
-  Vec3 base_rpy_deg{};         // Roll, pitch, yaw of the base frame.
+  Vec3 base_pos{};      // The arm's base frame at s = 0.
+  Vec3 base_rpy_deg{};  // Roll, pitch, yaw of the base frame.
   std::optional<Track> track;
   std::vector<Tool> tools;
-  std::string first_tool;      // On the flange when a bay starts.
+  std::string first_tool;  // On the flange when a bay starts.
   // Where the carriage stands for a kind of work: one value for every point
   // of the kind, or one for each point. A kind that is not listed leaves the
   // checker to search the track near the point.
@@ -266,9 +266,9 @@ struct ArmUse {
   double wait_track = 0.0;
   std::array<double, 6> stow_joints_deg{};  // For transport.
   double stow_track = 0.0;
-  std::string stow_tool;       // On the flange for transport; may be empty.
+  std::string stow_tool;  // On the flange for transport; may be empty.
   double tool_change_s = 0.0;
-  std::string rack;            // "a" or "b" on two_flat_racks, else "".
+  std::string rack;  // "a" or "b" on two_flat_racks, else "".
   // "one_posture_per_module" (optional, false when absent): the checker
   // gives all of this arm's holes of a module (locate, pin, swage) poses of
   // one pose family, chosen together (layout/layout_check.h, "One posture per
@@ -360,13 +360,13 @@ struct PalletDock {
 };
 
 struct Pallet {
-  Vec3 pos{};                  // Centre of its footprint, on the ground.
-  double yaw_deg = 0.0;        // 0: the modules' long side along X.
+  Vec3 pos{};            // Centre of its footprint, on the ground.
+  double yaw_deg = 0.0;  // 0: the modules' long side along X.
   int modules = 0;
-  std::string stands;          // "on_long_edge" or "flat".
-  std::string how;             // How the modules stand on it, in words.
-  double base_height = 0.0;    // Top of the pallet's deck above pos.
-  double pitch = 0.0;          // From one module to the next in the stack.
+  std::string stands;        // "on_long_edge" or "flat".
+  std::string how;           // How the modules stand on it, in words.
+  double base_height = 0.0;  // Top of the pallet's deck above pos.
+  double pitch = 0.0;        // From one module to the next in the stack.
   // "points" (optional; run 284): the module_take points of its modules,
   // top of the stack first, so that two arms' pallets interleave in the order
   // the bay takes them. Without it the pallets' points follow in order.
@@ -383,16 +383,16 @@ struct Pallet {
 // A stock of parts. The pick point is where the tool's working point is when
 // a part is taken, with the tool's z along pick_axis.
 struct Stock {
-  std::string name;            // "rails", "pins".
+  std::string name;  // "rails", "pins".
   std::string part;
-  std::string how;             // How the parts arrive and are presented.
+  std::string how;  // How the parts arrive and are presented.
   Vec3 pick_pos{};
   Vec3 pick_axis{0.0, 0.0, -1.0};
   int holds = 0;
   double mass_kg = 0.0;
-  std::vector<Box> boxes;      // In the layout's frame.
+  std::vector<Box> boxes;  // In the layout's frame.
   bool outside = true;
-  std::string rack;            // On two_flat_racks, for a stock not outside.
+  std::string rack;  // On two_flat_racks, for a stock not outside.
   std::string basis;
   std::string source;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
@@ -420,7 +420,7 @@ inline Vec3 PickOf(const Stock& s, int k) {
 // A way in or out: the thing moves through the offsets in order, each
 // measured from its place in the holder. The space it sweeps must be empty.
 struct Way {
-  std::string what;            // In words: carried by what, through which opening.
+  std::string what;  // In words: carried by what, through which opening.
   std::vector<Vec3> path;
   double time_s = 0.0;
   std::string basis;
@@ -433,7 +433,7 @@ struct Work {
   std::string kind;
   std::string arm;
   std::string tool;
-  std::string points;          // "all", or numbers and ranges: "0-11,14".
+  std::string points;  // "all", or numbers and ranges: "0-11,14".
   double process_s = 0.0;
   std::string note;
   std::string basis;
@@ -445,8 +445,8 @@ struct Item {
   std::string does;
   bool travels_inside = false;
   double mass_kg = 0.0;
-  std::vector<Box> boxes;      // In the layout's frame.
-  std::string rack;            // On two_flat_racks, for an item that travels.
+  std::vector<Box> boxes;  // In the layout's frame.
+  std::string rack;        // On two_flat_racks, for an item that travels.
   std::string basis;
   std::string source;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
@@ -485,11 +485,11 @@ inline constexpr double kCanopyCeilingHalfM = 10.0;
 
 // A port: where a separate unit stands against the cell.
 struct Port {
-  std::string name;            // Unique in the layout.
+  std::string name;  // Unique in the layout.
   // What crosses it, one of: "tubes" (bare tubes in), "bays" (finished bays
   // out), "modules", "rails", "pin_magazines".
   std::string crosses;
-  std::string unit;            // The unit that stands there, in words.
+  std::string unit;  // The unit that stands there, in words.
   // The port's frame, fixed to the base: its origin on the outline of the
   // base's footprint at the deck's height, its x axis turned by frame_yaw_deg
   // about z from the layout's x and pointing out of the base into the zone.
@@ -508,37 +508,38 @@ struct Port {
   // The name of another port whose zone this one shares because one unit
   // serves both (tubes in and bays out on one cart), or "".
   std::string shares_zone_with;
-  std::string presents;        // In which pose a part is presented, in words.
-  double per_bay = 0.0;        // How many parts cross it for one bay.
+  std::string presents;  // In which pose a part is presented, in words.
+  double per_bay = 0.0;  // How many parts cross it for one bay.
   std::string basis;
 };
 
 // A line of fixed stations (optional block "line"; run 284;
 // layout/layout_line.h says what it changes).
 struct Line {
-  double pitch_m = 0.0;         // The bay's pitch, 1.144 m.
-  int pitches_a_stop = 0;       // The tube is indexed by this many pitches a stop.
-  double index_settle_s = 0.0;  // Settling and sensing after each index's drive.
-  int rivets_a_module = 0;      // Blind rivets a module, set from below.
-  int rivet_heads = 0;          // Heads that set one rivet each at once, a module place.
-  double rivet_set_s = 0.0;     // One set of all heads, start to start.
-  double heads_clear_s = 0.0;   // The heads dropping out of the rails' hats.
-  double hold_down_s = 0.0;     // A rail's hold-down engaging (and again lifting).
-  bool back_to_back = false;    // The next tube comes up during the last stop.
-  double head_span_m = 0.0;     // Heads across the tube: the module's span (X).
-  double heads_park_x_m = 0.0;  // Where the heads wait across the tube while it indexes.
-  Vec3 head_size{};             // One head's box (x across, y along, z up).
-  double heads_drop_m = 0.0;    // How far the heads drop below their set pose.
+  double pitch_m = 0.0;           // The bay's pitch, 1.144 m.
+  int pitches_a_stop = 0;         // The tube is indexed by this many pitches a stop.
+  double index_settle_s = 0.0;    // Settling and sensing after each index's drive.
+  int rivets_a_module = 0;        // Blind rivets a module, set from below.
+  int rivet_heads = 0;            // Heads that set one rivet each at once, a module place.
+  double rivet_set_s = 0.0;       // One set of all heads, start to start.
+  double heads_clear_s = 0.0;     // The heads dropping out of the rails' hats.
+  double hold_down_s = 0.0;       // A rail's hold-down engaging (and again lifting).
+  bool back_to_back = false;      // The next tube comes up during the last stop.
+  double head_span_m = 0.0;       // Heads across the tube: the module's span (X).
+  double heads_park_x_m = 0.0;    // Where the heads wait across the tube while it indexes.
+  Vec3 head_size{};               // One head's box (x across, y along, z up).
+  double heads_drop_m = 0.0;      // How far the heads drop below their set pose.
   double hold_down_lift_m = 0.0;  // The hold-down's pad above a rail's top, lifted.
   // Optional "rail" (run 290): the rail's shape where it is not today's
   // (bay/bay_hardware.h); 0 is today's. RailMassOf, layout/layout_line.h.
-  double rail_length_m = 0.0;   // Across the tube.
-  double rail_sheet_m = 0.0;    // The hat's sheet.
-  double rail_mass_kg = 0.0;    // With its strap, pins and bolt.
+  double rail_length_m = 0.0;       // Across the tube.
+  double rail_sheet_m = 0.0;        // The hat's sheet.
+  double rail_mass_kg = 0.0;        // With its strap, pins and bolt.
   double rail_strap_mass_kg = 0.0;  // Of which the strap, pins and bolt.
-  double rail_yaw_inertia = 0.0;  // kg m2 about its CoG, the design's (stated).
-  double rail_span_m = 0.0;     // Its rivet holes across the tube (stated).
-  double rail_strap_width_m = 0.0, rail_strap_thickness_m = 0.0;  // The band drawn (task 510); 0: the M8's.
+  double rail_yaw_inertia = 0.0;    // kg m2 about its CoG, the design's (stated).
+  double rail_span_m = 0.0;         // Its rivet holes across the tube (stated).
+  double rail_strap_width_m = 0.0,
+         rail_strap_thickness_m = 0.0;  // The band drawn (task 510); 0: the M8's.
   // Optional "takes_early" (run 290): each arm's first take of a stage may
   // start with the transfer to it and hold its part through it.
   bool takes_early = false;
@@ -586,10 +587,10 @@ struct Approach {
   std::string approach_frame;  // "tool", "world" or "pallet" (layout/layout_line.h).
   Vec3 approach_dir{};         // From the work pose to the approach pose; unit length.
   double approach_m = 0.0;
-  std::string retreat_frame;   // "tool", "world" or "pallet".
-  Vec3 retreat_dir{};          // From the work pose to the retreat pose; unit length.
+  std::string retreat_frame;  // "tool", "world" or "pallet".
+  Vec3 retreat_dir{};         // From the work pose to the retreat pose; unit length.
   double retreat_m = 0.0;
-  std::string note;            // Why this direction and distance.
+  std::string note;  // Why this direction and distance.
   std::string basis;
 };
 

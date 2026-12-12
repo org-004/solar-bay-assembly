@@ -1,0 +1,21 @@
+# The format of every C++ file here (tools/format.py runs clang-format at its
+# pinned version; tools/check.sh and CI fail a file that differs).
+BasedOnStyle: Google
+ColumnLimit: 100
+# One pointer style everywhere, not the one each file happens to use most.
+DerivePointerAlignment: false
+PointerAlignment: Left
+# A string stays whole, so that a message can be found by searching for it.
+BreakStringLiterals: false
+# A file's own header, C headers, the standard library, other libraries, then
+# this repository's headers: each a block, sorted.
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<[a-z_]+\.h>$'
+    Priority: 1
+  - Regex: '^<[a-z_]+>$'
+    Priority: 2
+  - Regex: '^<.*>$'
+    Priority: 3
+  - Regex: '.*'
+    Priority: 4

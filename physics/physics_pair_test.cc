@@ -47,7 +47,8 @@ std::string ReadText(const std::string& path) {
 Eigen::Vector3d BodyPos(const mjModel& m, const mjData& d, const char* name) {
   const int b = mj_name2id(&m, mjOBJ_BODY, name);
   EXPECT_GE(b, 0) << name;
-  return b < 0 ? Eigen::Vector3d::Zero() : Eigen::Vector3d(d.xpos[3 * b], d.xpos[3 * b + 1], d.xpos[3 * b + 2]);
+  return b < 0 ? Eigen::Vector3d::Zero()
+               : Eigen::Vector3d(d.xpos[3 * b], d.xpos[3 * b + 1], d.xpos[3 * b + 2]);
 }
 
 TEST(PhysicsPair, LineLsPairIsHeldAsOneLoadAndSetOnItsRails) {
@@ -93,7 +94,8 @@ TEST(PhysicsPair, LineLsPairIsHeldAsOneLoadAndSetOnItsRails) {
 
   PhysicsOptions options;
   options.take = first->index;
-  std::unique_ptr<PhysicsRun> run = PhysicsRun::Create(*layout, *plan, *world, paths, options, &error);
+  std::unique_ptr<PhysicsRun> run =
+      PhysicsRun::Create(*layout, *plan, *world, paths, options, &error);
   ASSERT_TRUE(run != nullptr) << error;
   // The pair's carry: the move of the first set, after frame 2 has closed.
   double carry_t0 = 0.0, carry_t1 = 0.0;
@@ -139,8 +141,10 @@ TEST(PhysicsPair, LineLsPairIsHeldAsOneLoadAndSetOnItsRails) {
   const PhysicsResult r = run->Finish();
   ASSERT_TRUE(r.ok) << r.error;
   std::printf("%s", PhysicsText(r).c_str());
-  std::printf("carry of the pair: %d ticks, pitch within %.4f mm, distance within %.4f mm, level "
-              "within %.4f mm\n", samples, worst_pitch_mm, worst_spread_mm, worst_height_mm);
+  std::printf(
+      "carry of the pair: %d ticks, pitch within %.4f mm, distance within %.4f mm, level "
+      "within %.4f mm\n",
+      samples, worst_pitch_mm, worst_spread_mm, worst_height_mm);
   EXPECT_GT(samples, 1000);
   EXPECT_LT(worst_pitch_mm, 3.0);
   EXPECT_LT(worst_spread_mm, 0.1);

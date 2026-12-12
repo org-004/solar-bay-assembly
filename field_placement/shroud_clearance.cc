@@ -23,7 +23,9 @@ constexpr double kPlainModuleEdge = 0.155, kPlacedTube = 2.0, kPlacedModules = 3
 double Dot(Vec3 a, Vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 double Norm(Vec3 a) { return std::sqrt(Dot(a, a)); }
 Vec3 Unit(Vec3 a) { return (1.0 / Norm(a)) * a; }
-Vec3 Cross(Vec3 a, Vec3 b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+Vec3 Cross(Vec3 a, Vec3 b) {
+  return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+}
 
 // A convex solid: an oriented box (centre c, unit axes u[3], half sizes h)
 // or a solid cylinder (from p0 along the unit a for len, radius r).
@@ -73,7 +75,9 @@ double Distance(const Solid& p, const Solid& q, double beyond) {
   return Norm(q.Project(x) - x);
 }
 
-Vec3 Site(const mjData* d, int s) { return {d->site_xpos[3 * s], d->site_xpos[3 * s + 1], d->site_xpos[3 * s + 2]}; }
+Vec3 Site(const mjData* d, int s) {
+  return {d->site_xpos[3 * s], d->site_xpos[3 * s + 1], d->site_xpos[3 * s + 2]};
+}
 Vec3 SiteAxis(const mjData* d, int s, int k) {
   return {d->site_xmat[9 * s + k], d->site_xmat[9 * s + 3 + k], d->site_xmat[9 * s + 6 + k]};
 }
@@ -84,20 +88,26 @@ std::string ShroudText(const ShroudReport& r) {
   if (!r.on) return "";
   auto one = [](const ShroudC16& c) {
     char t[300];
-    std::snprintf(t, sizeof t, "%.1f mm of %.0f (%s, %s)", c.least_mm, c.limit_mm, c.what.c_str(),
-                  c.stage == -2 ? "the entry" : ("P" + std::to_string(c.stage / 10) + "." + std::to_string(c.stage % 10)).c_str());
+    std::snprintf(
+        t, sizeof t, "%.1f mm of %.0f (%s, %s)", c.least_mm, c.limit_mm, c.what.c_str(),
+        c.stage == -2
+            ? "the entry"
+            : ("P" + std::to_string(c.stage / 10) + "." + std::to_string(c.stage % 10)).c_str());
     return std::string(t);
   };
-  std::string out = "shrouds (C16, the tightest against its limit): J " + one(r.j) + "; F " + one(r.f) + "\n";
+  std::string out =
+      "shrouds (C16, the tightest against its limit): J " + one(r.j) + "; F " + one(r.f) + "\n";
   auto entry = [&](const ShroudC16& c, const double* s) {
     char t[300];
-    std::snprintf(t, sizeof t, "%.1f mm of 50 (%s; the carriage then across %.1f, along %.1f, up %.1f mm)", c.least_mm, c.what.c_str(),
-                  1e3 * s[0], 1e3 * s[1], 1e3 * s[2]);
+    std::snprintf(t, sizeof t,
+                  "%.1f mm of 50 (%s; the carriage then across %.1f, along %.1f, up %.1f mm)",
+                  c.least_mm, c.what.c_str(), 1e3 * s[0], 1e3 * s[1], 1e3 * s[2]);
     return std::string(t);
   };
   if (r.j_entry.least_mm < 1e8)
-    out += "shrouds in the entry's motion (least, and the carriage moved in the rover's frame since the entry began: the bay's sway, and the masts' planned lowering): J " +
-           entry(r.j_entry, r.j_entry_sway) + "; F " + entry(r.f_entry, r.f_entry_sway) + "\n";
+    out +=
+        "shrouds in the entry's motion (least, and the carriage moved in the rover's frame since the entry began: the bay's sway, and the masts' planned lowering): J " +
+        entry(r.j_entry, r.j_entry_sway) + "; F " + entry(r.f_entry, r.f_entry_sway) + "\n";
   return out;
 }
 
@@ -159,10 +169,12 @@ void ShroudClearance::Check(const mjData* d, bool skirts, bool still, int stage)
   auto pile = [&](int site, const char* pile_name, const char* saddle_name) {
     const Vec3 seat = Site(d, site);
     const double top = seat.z - kSeatAboveTop;
-    obs.push_back(Box(pile_name, {seat.x, seat.y, top / 2}, ex, ey, ez, {kPileHalf, kPileHalf, top / 2}));
+    obs.push_back(
+        Box(pile_name, {seat.x, seat.y, top / 2}, ex, ey, ez, {kPileHalf, kPileHalf, top / 2}));
     if (saddle_name != nullptr) {
       const double hi = seat.z + kSaddleTop;
-      obs.push_back(Box(saddle_name, {seat.x, seat.y, (top + hi) / 2}, ex, ey, ez, {kSaddleHalf, kSaddleHalf, (hi - top) / 2}));
+      obs.push_back(Box(saddle_name, {seat.x, seat.y, (top + hi) / 2}, ex, ey, ez,
+                        {kSaddleHalf, kSaddleHalf, (hi - top) / 2}));
     }
   };
   pile(saddle_a_, "pile A", "saddle A");
@@ -176,18 +188,23 @@ void ShroudClearance::Check(const mjData* d, bool skirts, bool still, int stage)
   if (drive_ < 0) {  // the placed bay's plain end: its tube and its modules
     obs.push_back(Cylinder("the placed tube", tg, back, kPlacedTube, kTubeRadius));
     const Vec3 c = tg + (kPlainModuleEdge + kPlacedModules / 2) * back + Vec3{0, 0, mod_z};
-    obs.push_back(Box("the placed modules", c, across, q, ez, {kBayHalfWidth, kPlacedModules / 2, mod_h}));
+    obs.push_back(
+        Box("the placed modules", c, across, q, ez, {kBayHalfWidth, kPlacedModules / 2, mod_h}));
   } else {  // the drive: its adapter, body and motor, and the first bay on its other side
-    obs.push_back(Cylinder("the drive's adapter", tg, back, kTtaMouth - kDriveHalfAlong, kTtaRadius));
-    obs.push_back(Box("the drive's body", Site(d, drive_), across, q, ez, {kDriveHalfAcross, kDriveHalfAlong, kDriveHalfHeight}));
+    obs.push_back(
+        Cylinder("the drive's adapter", tg, back, kTtaMouth - kDriveHalfAlong, kTtaRadius));
+    obs.push_back(Box("the drive's body", Site(d, drive_), across, q, ez,
+                      {kDriveHalfAcross, kDriveHalfAlong, kDriveHalfHeight}));
     if (motor_ >= 0)
-      obs.push_back(Box("the drive's motor", Site(d, motor_), across, q, ez,
-                        {(kMotorFar - kMotorNear) / 2, kMotorHalfAlong, (kMotorAbove + kMotorBelow) / 2}));
+      obs.push_back(
+          Box("the drive's motor", Site(d, motor_), across, q, ez,
+              {(kMotorFar - kMotorNear) / 2, kMotorHalfAlong, (kMotorAbove + kMotorBelow) / 2}));
     if (other_ >= 0) {
       const Vec3 om = Site(d, other_);
       obs.push_back(Cylinder("the other side's tube", om, back, bay_.length, kTubeRadius));
       const Vec3 c = om + (kOtherModulesFrom + bay_.length / 2) * back + Vec3{0, 0, mod_z};
-      obs.push_back(Box("the other side's modules", c, across, q, ez, {kBayHalfWidth, bay_.length / 2, mod_h}));
+      obs.push_back(Box("the other side's modules", c, across, q, ez,
+                        {kBayHalfWidth, bay_.length / 2, mod_h}));
     }
   }
   // The carriage's frame.
@@ -202,7 +219,8 @@ void ShroudClearance::Check(const mjData* d, bool skirts, bool still, int stage)
     ShroudC16& r = p.shroud == 'J' ? report_.j : report_.f;
     for (const Solid& ob : obs) {
       const double dist = Distance(part, ob, 0.5);
-      const double use = dist <= 1e-6 ? 1000.0 : 100.0 * limit / dist;  // met: the projections stall at ~1e-17
+      const double use =
+          dist <= 1e-6 ? 1000.0 : 100.0 * limit / dist;  // met: the projections stall at ~1e-17
       if (use > r.use) {
         r.use = use, r.least_mm = 1e3 * dist, r.limit_mm = 1e3 * limit, r.stage = stage;
         r.what = p.name + " to " + ob.name;

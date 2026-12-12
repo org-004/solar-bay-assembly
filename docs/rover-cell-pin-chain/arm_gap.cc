@@ -15,10 +15,11 @@
 #include <sstream>
 #include <string>
 
+#include <mujoco/mujoco.h>
+
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "layout/layout_scene.h"
-#include <mujoco/mujoco.h>
 
 namespace L = cell::layout;
 

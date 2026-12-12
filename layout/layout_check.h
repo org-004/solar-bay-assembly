@@ -348,16 +348,16 @@
 #include <Eigen/Core>
 
 #include "layout/layout.h"
-#include "layout/layout_pair.h"
 #include "layout/layout_model.h"
+#include "layout/layout_pair.h"
 #include "layout/layout_scene.h"
 
 namespace cell::layout {
 
 struct CheckRow {
-  std::string check;   // One of the kinds above.
-  std::string item;    // What was checked: "rail_set 3", "stowed height".
-  std::string arm;     // Empty where no arm is meant.
+  std::string check;  // One of the kinds above.
+  std::string item;   // What was checked: "rail_set 3", "stowed height".
+  std::string arm;    // Empty where no arm is meant.
   std::string tool;
   double figure = 0.0;
   std::string unit;    // Of the figure: "deg", "m", "kg", "s".
@@ -369,7 +369,7 @@ struct CheckRow {
 // One step of building a bay.
 struct BayStep {
   int number = 0;
-  std::string what;    // "set rail 3"
+  std::string what;  // "set rail 3"
   std::string arm;
   std::string tool;
   std::string part;
@@ -380,7 +380,7 @@ struct BayStep {
   // "tube_in", "clamp", "tool_change", "to_wait", "release", "bay_out",
   // "transfer" (staged work: the tube moved to the next stage).
   std::string kind;
-  int index = -1;          // The work point's number for a work kind.
+  int index = -1;  // The work point's number for a work kind.
   // The phase of the time model the step counts in: "tube in", "clamp",
   // "rails", "modules", "end" or, in staged work, "transfer".
   std::string phase;
@@ -438,15 +438,15 @@ struct CheckOptions {
 struct SolvedPoint {
   std::string kind;
   int index = 0;
-  std::string item;           // "module_set 3"
-  std::string arm;            // The arm the layout gives the point.
+  std::string item;  // "module_set 3"
+  std::string arm;   // The arm the layout gives the point.
   std::string tool;
   // The part held on each leg and at the work pose: "module", "rail",
   // "pin magazine" or "" (layout/layout_scene.h, Leg).
   std::string held_approach;
   std::string held_work;
   std::string held_retreat;
-  double track = 0.0;         // The carriage's value, the same on both legs.
+  double track = 0.0;  // The carriage's value, the same on both legs.
   std::array<double, 6> work_deg{};
   std::array<double, 6> approach_deg{};
   std::array<double, 6> retreat_deg{};
@@ -494,8 +494,8 @@ struct CheckReport {
   std::vector<CheckRow> rows;
   std::vector<BayStep> steps;
   double bay_time_s = 0.0;
-  std::string time_model;  // The model of a move, in words, for the output.
-  double clearance_m = 0.0;       // The margins used.
+  std::string time_model;    // The model of a move, in words, for the output.
+  double clearance_m = 0.0;  // The margins used.
   double joint_margin_deg = 0.0;
   // Every work point whose pose was looked for, kinds in WorkKinds() order,
   // points in index order. Empty when no check that needs poses was made.
@@ -507,8 +507,8 @@ struct CheckReport {
   // in staged work summed over the stages, and a sixth, "transfer".
   std::vector<std::pair<std::string, double>> phases;
   std::vector<PostureChanges> postures;  // Per arm, flat rack layouts only.
-  bool pass = false;       // Every row passes.
-  std::string error;       // Set when the model could not be built.
+  bool pass = false;                     // Every row passes.
+  std::string error;                     // Set when the model could not be built.
 };
 
 // The kinds of check, in the order of the output.
@@ -522,25 +522,24 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
 // part in it, the arm at the pose the reach check found. `kind` is a kind of
 // work of layout/layout.h and `index` the point's number. Returns false and
 // sets *error when the point is not reached.
-bool StateAt(const Layout& layout, const ModelPaths& paths,
-             const std::string& kind, int index, LayoutState* state,
-             std::string* error);
+bool StateAt(const Layout& layout, const ModelPaths& paths, const std::string& kind, int index,
+             LayoutState* state, std::string* error);
 
 // One point an arm must work at, in the layout's frame.
 struct WorkPoint {
   std::string kind;
   int index = 0;
-  std::string item;          // "pin 4/2"
+  std::string item;                               // "pin 4/2"
   Eigen::Vector3d pos = Eigen::Vector3d::Zero();  // The tool's working point.
   Eigen::Vector3d z = Eigen::Vector3d::UnitZ();   // The tool's z axis.
-  bool has_x = false;        // The tool's x axis is along `x`, either sign.
+  bool has_x = false;                             // The tool's x axis is along `x`, either sign.
   Eigen::Vector3d x = Eigen::Vector3d::UnitX();
-  int rail = -1;             // The rail worked on, if any.
-  int module = -1;           // The module worked on, if any.
-  int hole = -1;             // The hole of the module, 0..3.
-  int pallet = -1;           // module_take: the pallet place.
-  int pallet_modules = -1;   // module_take: modules on its pallet, j's included.
-  bool x_signed = false;     // The tool's x is `x` with its sign (a pair gripper, run 331).
+  int rail = -1;            // The rail worked on, if any.
+  int module = -1;          // The module worked on, if any.
+  int hole = -1;            // The hole of the module, 0..3.
+  int pallet = -1;          // module_take: the pallet place.
+  int pallet_modules = -1;  // module_take: modules on its pallet, j's included.
+  bool x_signed = false;    // The tool's x is `x` with its sign (a pair gripper, run 331).
 };
 // A pair gripper's takes and sets (layout/layout_pair.h): its working point
 // between its frames, the tool's x signed. Called by WorkPoints.
@@ -548,8 +547,7 @@ void PairPoints(const Layout& layout, const std::string& kind, std::vector<WorkP
 
 // The points of one kind of work, in index order. Empty for a kind that
 // needs a stock the layout does not have.
-std::vector<WorkPoint> WorkPoints(const Layout& layout,
-                                  const std::string& kind);
+std::vector<WorkPoint> WorkPoints(const Layout& layout, const std::string& kind);
 
 // The model of a move (see TimeModelText). Joint changes in degrees.
 double JointMoveTime(const std::array<double, 6>& change_deg,
@@ -564,13 +562,12 @@ inline constexpr double kSettleS = 0.3;
 // leader has finished unit k and it has finished unit k-1, so the end is
 // the largest over k of sum(lead[0..k]) + sum(follow[k..end]); 0 when
 // either is empty.
-double SideBySide(const std::vector<double>& lead,
-                  const std::vector<double>& follow);
+double SideBySide(const std::vector<double>& lead, const std::vector<double>& follow);
 
 // One piece of a phase of the time model (see TimeModelText): an arm's
 // working step on a unit (a rail, a module), its tool change included.
 struct TimePiece {
-  int arm = -1;           // Index of the arm in the layout.
+  int arm = -1;  // Index of the arm in the layout.
   int unit = 0;
   bool lead = false;      // The unit's take or set.
   bool set = false;       // The unit's set (lead too).
@@ -579,13 +576,11 @@ struct TimePiece {
 };
 
 // When a phase of `units` units ends, its pieces in the order of the steps.
-double PhaseEnd(const std::vector<TimePiece>& pieces, int units,
-                int arm_count);
+double PhaseEnd(const std::vector<TimePiece>& pieces, int units, int arm_count);
 
 // The time model's time for a move of one arm between two poses, settle
 // included; 0 when nothing changes.
-double ModelMoveSeconds(const LayoutScene& scene, int arm, const ArmPose& from,
-                        const ArmPose& to);
+double ModelMoveSeconds(const LayoutScene& scene, int arm, const ArmPose& from, const ArmPose& to);
 
 // The model of a move and of the bay's time, in words.
 std::string TimeModelText();

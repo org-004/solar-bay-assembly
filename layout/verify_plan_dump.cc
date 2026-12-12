@@ -35,8 +35,8 @@ std::string Dir(const char* variable, const char* fallback) {
 
 void Print(const char* what, const Closest& c) {
   std::printf("%s %.17g t=%.17g step=%d arm=%s a=%s b=%s other=%s design=%d zone=%d\n", what,
-              c.distance, c.t, c.step, c.arm.c_str(), c.a.c_str(), c.b.c_str(),
-              c.other_arm.c_str(), c.by_design ? 1 : 0, c.zone ? 1 : 0);
+              c.distance, c.t, c.step, c.arm.c_str(), c.a.c_str(), c.b.c_str(), c.other_arm.c_str(),
+              c.by_design ? 1 : 0, c.zone ? 1 : 0);
 }
 
 int Main(int argc, char** argv) {
@@ -95,8 +95,7 @@ int Main(int argc, char** argv) {
     hash = 1469598103934665603ull;
     measured = 0;
     const auto start = std::chrono::steady_clock::now();
-    r = VerifyPlanWithReport(*layout, ModelPaths::FromEnvironment(), *plan, sha, *report,
-                             options);
+    r = VerifyPlanWithReport(*layout, ModelPaths::FromEnvironment(), *plan, sha, *report, options);
     const std::chrono::duration<double> took = std::chrono::steady_clock::now() - start;
     std::fprintf(stderr, "verify %s: %.3f s, %lld queries\n", name.c_str(), took.count(),
                  static_cast<long long>(r.queries));
@@ -111,8 +110,8 @@ int Main(int argc, char** argv) {
   std::printf("least_clearance_m %.17g\nleast_arm_to_arm_m %.17g\nleast_work_clearance_m %.17g\n",
               r.least_clearance_m, r.least_arm_to_arm_m, r.least_work_clearance_m);
   for (const VerifyReport::JointMargin& j : r.joint_margins) {
-    std::printf("joint_margin %.17g arm=%s joint=%s step=%d t=%.17g\n", j.margin_deg,
-                j.arm.c_str(), j.joint.c_str(), j.step, j.t);
+    std::printf("joint_margin %.17g arm=%s joint=%s step=%d t=%.17g\n", j.margin_deg, j.arm.c_str(),
+                j.joint.c_str(), j.step, j.t);
   }
   std::printf("least_joint_margin_deg %.17g\nwaits %d\nwait_s %.17g\n", r.least_joint_margin_deg,
               r.waits, r.wait_s);

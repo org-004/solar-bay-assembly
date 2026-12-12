@@ -20,8 +20,8 @@
 
 #include <gtest/gtest.h>
 
-#include "interfaces/rover_envelope.h"
 #include "bay/bay_hardware.h"
+#include "interfaces/rover_envelope.h"
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
@@ -55,8 +55,7 @@ std::string LoadEdited(const std::string& from, const std::string& to) {
   EXPECT_NE(at, std::string::npos) << from;
   if (at != std::string::npos) text.replace(at, from.size(), to);
   const char* tmp = std::getenv("TEST_TMPDIR");
-  const std::string path =
-      std::string(tmp != nullptr ? tmp : "/tmp") + "/" + kPortal + ".json";
+  const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/" + kPortal + ".json";
   std::ofstream(path) << text;
   std::string error;
   const std::optional<Layout> l = LoadLayout(path, &error);
@@ -76,12 +75,10 @@ TEST(Portal, FiguresAreTheEnvelopes) {
   const Rover& r = *l.rover;
   EXPECT_TRUE(IsPortal(r));
   EXPECT_EQ(r.figures.size(), PortalFigureNames().size());
-  const interfaces::RoverEnvelope env =
-      interfaces::RoverEnvelope::Load(RoverEnvelopePath());
+  const interfaces::RoverEnvelope env = interfaces::RoverEnvelope::Load(RoverEnvelopePath());
   for (const auto& [figure, field] : PortalEnvelopeFigures()) {
-    const double want = figure == "rotation_max_deg"
-                            ? env.value(field) * 180.0 / std::numbers::pi
-                            : env.value(field);
+    const double want = figure == "rotation_max_deg" ? env.value(field) * 180.0 / std::numbers::pi
+                                                     : env.value(field);
     EXPECT_DOUBLE_EQ(RoverValue(r, figure), want) << figure;
   }
   // The rover's moves run at the envelope's cell speed.
@@ -90,20 +87,21 @@ TEST(Portal, FiguresAreTheEnvelopes) {
 
 TEST(Portal, RefusesAFigureTheEnvelopeGives) {
   const std::string from = "\"figures\": {";
-  EXPECT_NE(LoadEdited(from, from + "\"width_m\": {\"value\": 3.5, \"basis\": "
-                                    "\"ours\", \"source\": \"a copy\"},")
-                .find("read from the portal's envelope (interfaces/rover_envelope_105_portal.json)"),
-            std::string::npos);
+  EXPECT_NE(
+      LoadEdited(from, from + "\"width_m\": {\"value\": 3.5, \"basis\": "
+                              "\"ours\", \"source\": \"a copy\"},")
+          .find("read from the portal's envelope (interfaces/rover_envelope_105_portal.json)"),
+      std::string::npos);
   EXPECT_NE(LoadEdited("\"form\": \"portal\"", "\"form\": \"gantry\"").find("rover.form"),
             std::string::npos);
-  EXPECT_NE(LoadEdited("\"crossbeam_depth_m\": {", "\"crossbeam_depth\": {")
-                .find("crossbeam_depth"),
-            std::string::npos);
+  EXPECT_NE(
+      LoadEdited("\"crossbeam_depth_m\": {", "\"crossbeam_depth\": {").find("crossbeam_depth"),
+      std::string::npos);
   // A crossbeam so deep that it would stand over the bay.
   const std::string depth = "\"crossbeam_depth_m\": {\n        \"value\": 0.2";
-  EXPECT_NE(LoadEdited(depth, "\"crossbeam_depth_m\": {\n        \"value\": 0.6")
-                .find("over the bay"),
-            std::string::npos);
+  EXPECT_NE(
+      LoadEdited(depth, "\"crossbeam_depth_m\": {\n        \"value\": 0.6").find("over the bay"),
+      std::string::npos);
 }
 
 TEST(Portal, BoxesAreAPortal) {

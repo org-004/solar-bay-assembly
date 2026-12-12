@@ -75,7 +75,8 @@ TEST(LineM, TwinHeadWithItsFloatIsInsideTheKr10sDiagram) {
     const auto& t = a.at("tools").at(0);
     double v = 0.0, vz = 0.0, vx = 0.0, vy = 0.0;
     for (const auto& b : t.at("boxes")) {
-      const double vol = b.at("size")[0].get<double>() * b.at("size")[1].get<double>() * b.at("size")[2].get<double>();
+      const double vol = b.at("size")[0].get<double>() * b.at("size")[1].get<double>() *
+                         b.at("size")[2].get<double>();
       v += vol;
       vx += vol * b.at("pos")[0].get<double>();
       vy += vol * b.at("pos")[1].get<double>();

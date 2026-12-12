@@ -104,11 +104,11 @@ void ExpectWaitBeforeRetreat(const std::string& name, const std::string& held_ki
   o.schedule = false;
   o.edges = false;
   const std::string sha = Sha256OfFile(layout_path);
-  const VerifyReport held = VerifyPlanWithReport(
-      *layout, paths, WithWait(*plan, held_arm, held_g), sha, report, o);
+  const VerifyReport held =
+      VerifyPlanWithReport(*layout, paths, WithWait(*plan, held_arm, held_g), sha, report, o);
   EXPECT_FALSE(AnyFault(held, {"its wait", "stands neither"})) << name << ":\n" << Faults(held);
-  const VerifyReport plain = VerifyPlanWithReport(
-      *layout, paths, WithWait(*plan, plain_arm, plain_g), sha, report, o);
+  const VerifyReport plain =
+      VerifyPlanWithReport(*layout, paths, WithWait(*plan, plain_arm, plain_g), sha, report, o);
   EXPECT_TRUE(AnyFault(plain, {"its wait", "stands neither"})) << name << ":\n" << Faults(plain);
 }
 

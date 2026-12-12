@@ -9,6 +9,7 @@ the work pose), wait (standing at a wait or retreat pose for another step or the
 the plan's span over its bays for every arm. Then, for two plans, the second's change by arm and kind.
 Standard library only.
 """
+
 import json
 import sys
 
@@ -34,13 +35,17 @@ def main(argv):
         print(f)
         print("  %-14s" % "arm" + "".join("%9s" % k for k in KINDS) + "%9s" % "sum")
         for arm, a in acc.items():
-            print("  %-14s" % arm + "".join("%9.2f" % a[k] for k in KINDS) + "%9.2f" % sum(a.values()))
+            print(
+                "  %-14s" % arm + "".join("%9.2f" % a[k] for k in KINDS) + "%9.2f" % sum(a.values())
+            )
     if len(plans) == 2:
         (f0, a0), (f1, a1) = plans
         print("change, s a bay (%s against %s)" % (f1, f0))
         for arm in a1:
             if arm in a0:
-                print("  %-14s" % arm + "".join("%+9.2f" % (a1[arm][k] - a0[arm][k]) for k in KINDS))
+                print(
+                    "  %-14s" % arm + "".join("%+9.2f" % (a1[arm][k] - a0[arm][k]) for k in KINDS)
+                )
     return 0
 
 

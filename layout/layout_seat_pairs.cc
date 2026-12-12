@@ -24,7 +24,8 @@ ArmPose PoseOf(const std::array<double, 6>& deg, double track) {
   return p;
 }
 
-const SolvedPoint* Find(const std::vector<SolvedPoint>& points, const std::string& kind, int index) {
+const SolvedPoint* Find(const std::vector<SolvedPoint>& points, const std::string& kind,
+                        int index) {
   for (const SolvedPoint& p : points) {
     if (p.kind == kind && p.index == index) return &p;
   }
@@ -97,8 +98,10 @@ std::vector<CheckRow> SeatRows(const LayoutScene& scene, const std::vector<Solve
     row.unit = "m";
     row.limit = limit;
     const int fa = scene.ArmIndex(f.arm), sa = scene.ArmIndex(s->arm);
-    if (fa < 0 || sa < 0 || !f.work_reached || !s->approach_reached || s->approach_leg_deg.empty()) {
-      row.detail = !f.work_reached ? "the fastening has no work pose" : "the set's approach leg is not walked";
+    if (fa < 0 || sa < 0 || !f.work_reached || !s->approach_reached ||
+        s->approach_leg_deg.empty()) {
+      row.detail = !f.work_reached ? "the fastening has no work pose"
+                                   : "the set's approach leg is not walked";
       rows.push_back(row);
       continue;
     }
@@ -142,8 +145,8 @@ std::vector<CheckRow> SeatRows(const LayoutScene& scene, const std::vector<Solve
     row.figure = figure;
     row.pass = !into && figure >= limit;
     char text[160];
-    std::snprintf(text, sizeof(text), " at %.1f mm above the seat; %d samples over %.1f mm", at_m * 1e3, n,
-                  s->approach_length_m * 1e3);
+    std::snprintf(text, sizeof(text), " at %.1f mm above the seat; %d samples over %.1f mm",
+                  at_m * 1e3, n, s->approach_length_m * 1e3);
     row.detail = pair + text;
     rows.push_back(row);
   }

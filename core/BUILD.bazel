@@ -5,6 +5,7 @@ load("@rules_cc//cc:cc_test.bzl", "cc_test")
 # Include as "core/mj_handles.h".
 cc_library(
     name = "mj_handles",
+    hdrs = ["mj_handles.h"],
     visibility = [
         "//arm:__pkg__",
         "//bay:__pkg__",
@@ -13,7 +14,6 @@ cc_library(
         "//physics:__pkg__",
         "//viewer:__pkg__",
     ],
-    hdrs = ["mj_handles.h"],
     deps = ["@mujoco"],
 )
 
@@ -21,12 +21,12 @@ cc_library(
 # Include as "core/profile.h".
 cc_library(
     name = "profile",
+    srcs = ["profile.cc"],
+    hdrs = ["profile.h"],
     visibility = [
         "//arm:__pkg__",
         "//field_placement:__pkg__",
     ],
-    srcs = ["profile.cc"],
-    hdrs = ["profile.h"],
 )
 
 cc_test(
@@ -43,12 +43,12 @@ cc_test(
 # Include as "core/joint_move.h".
 cc_library(
     name = "joint_move",
+    srcs = ["joint_move.cc"],
+    hdrs = ["joint_move.h"],
     visibility = [
         "//arm:__pkg__",
         "//layout:__pkg__",
     ],
-    srcs = ["joint_move.cc"],
-    hdrs = ["joint_move.h"],
     deps = [
         ":profile",
         "@eigen",
@@ -71,12 +71,12 @@ cc_test(
 # Include as "core/portable_random.h".
 cc_library(
     name = "portable_random",
+    hdrs = ["portable_random.h"],
     visibility = [
         "//field_placement:__pkg__",
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],
-    hdrs = ["portable_random.h"],
 )
 
 # One heavy process at a time in a container (task 286): plan_layout,
@@ -84,12 +84,12 @@ cc_library(
 # builds. Include as "core/heavy_lock.h".
 cc_library(
     name = "heavy_lock",
+    srcs = ["heavy_lock.cc"],
+    hdrs = ["heavy_lock.h"],
     visibility = [
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],
-    srcs = ["heavy_lock.cc"],
-    hdrs = ["heavy_lock.h"],
 )
 
 cc_test(

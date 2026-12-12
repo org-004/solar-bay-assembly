@@ -73,8 +73,7 @@ std::vector<std::pair<int, int>> ArmsOnOneLine(const Layout& layout) {
   return pairs;
 }
 
-TrackMargins TrackMarginsOf(const Layout& layout, const PlanPlayer& player,
-                            double sample_s) {
+TrackMargins TrackMarginsOf(const Layout& layout, const PlanPlayer& player, double sample_s) {
   TrackMargins out;
   // The instants: the grid and every segment's ends.
   std::vector<double> times;
@@ -183,8 +182,7 @@ bool TorqueByBay(const Plan& plan, ArmDynamics* dynamics, const ArmMotion& motio
     for (const Segment& s : ap.segments) {
       if (s.kind != "move" || s.path.empty()) continue;
       auto it = bay_of.find(s.step);
-      if (it == bay_of.end() || it->second < 0 ||
-          it->second >= static_cast<int>(bays->size())) {
+      if (it == bay_of.end() || it->second < 0 || it->second >= static_cast<int>(bays->size())) {
         continue;
       }
       TorqueDemand d;

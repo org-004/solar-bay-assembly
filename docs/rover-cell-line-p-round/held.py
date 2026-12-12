@@ -16,6 +16,7 @@ fault causes, G1: dry glass 0.5, wet 0.2-0.3).
 
   python3 -I docs/rover-cell-line-p-round/held.py PLAN.json HELD.csv [--json OUT]
 """
+
 import json
 import sys
 from collections import defaultdict
@@ -35,18 +36,44 @@ def main(argv):
             p = line.strip().split(",")
             if p[0] != "H":
                 continue
-            r = dict(arm=p[1], step=int(p[2]), kind=p[3], t=float(p[4]), contact=p[5] == "1",
-                     need=(0.0, 0.0) if p[5] == "1" else (float(p[12]) / 0.5 + max(0.0, float(p[13])),
-                                                          float(p[12]) / 0.25 + max(0.0, float(p[13]))),
-                     v=tuple(map(float, p[6:9])), shear=float(p[12]), pull=float(p[13]),
-                     pk=tuple(map(float, p[16:22])))
+            r = dict(
+                arm=p[1],
+                step=int(p[2]),
+                kind=p[3],
+                t=float(p[4]),
+                contact=p[5] == "1",
+                need=(0.0, 0.0)
+                if p[5] == "1"
+                else (
+                    float(p[12]) / 0.5 + max(0.0, float(p[13])),
+                    float(p[12]) / 0.25 + max(0.0, float(p[13])),
+                ),
+                v=tuple(map(float, p[6:9])),
+                shear=float(p[12]),
+                pull=float(p[13]),
+                pk=tuple(map(float, p[16:22])),
+            )
             if last_t is None or r["t"] < last_t - 1e-9 or r["t"] > last_t + 1.5 * DT:
                 runs.append([])
             runs[-1].append(r)
             last_t = r["t"]
-    rows = defaultdict(lambda: defaultdict(lambda: dict(a=0.0, jerk=0.0, a_tick=0.0, shear=0.0, pull=0.0,
-                                                         press=0.0, peel=0.0, twist=0.0, s=0.0,
-                                                         need_dry=0.0, need_wet=0.0)))
+    rows = defaultdict(
+        lambda: defaultdict(
+            lambda: dict(
+                a=0.0,
+                jerk=0.0,
+                a_tick=0.0,
+                shear=0.0,
+                pull=0.0,
+                press=0.0,
+                peel=0.0,
+                twist=0.0,
+                s=0.0,
+                need_dry=0.0,
+                need_wet=0.0,
+            )
+        )
+    )
     for run in runs:
         acc = [None] * len(run)
         for k in range(1, len(run)):
@@ -61,7 +88,10 @@ def main(argv):
             if acc[k] is not None:
                 row["a"] = max(row["a"], sum(x * x for x in acc[k]) ** 0.5)
                 if k > 0 and acc[k - 1] is not None:
-                    row["jerk"] = max(row["jerk"], sum((acc[k][i] - acc[k - 1][i]) ** 2 for i in range(3)) ** 0.5 / DT)
+                    row["jerk"] = max(
+                        row["jerk"],
+                        sum((acc[k][i] - acc[k - 1][i]) ** 2 for i in range(3)) ** 0.5 / DT,
+                    )
             row["need_dry"] = max(row["need_dry"], r["need"][0])
             row["need_wet"] = max(row["need_wet"], r["need"][1])
             pk = r["pk"]
@@ -72,23 +102,40 @@ def main(argv):
             row["twist"] = max(row["twist"], pk[4])
             row["a_tick"] = max(row["a_tick"], pk[5])
     keys = ["a", "jerk", "a_tick", "shear", "pull", "peel", "twist", "need_dry", "need_wet"]
-    print("module arm          kind      held_s    a m/s2  jerk m/s3  a_tick  shear N  pull N  peel Nm  twist Nm")
+    print(
+        "module arm          kind      held_s    a m/s2  jerk m/s3  a_tick  shear N  pull N  peel Nm  twist Nm"
+    )
     worst = defaultdict(lambda: dict((k, 0.0) for k in keys))
     for module in sorted(rows, key=lambda m: int(m) if m.isdigit() else 99):
         for kind in ("retreat", "move", "approach", "work"):
             if kind not in rows[module]:
                 continue
             r = rows[module][kind]
-            print("%-6s %-12s %-9s %6.2f %9.2f %10.1f %7.2f %8.1f %7.1f %8.1f %9.1f" % (
-                module, r["arm"], kind, r["s"], r["a"], r["jerk"], r["a_tick"], r["shear"], r["pull"], r["peel"],
-                r["twist"]))
+            print(
+                "%-6s %-12s %-9s %6.2f %9.2f %10.1f %7.2f %8.1f %7.1f %8.1f %9.1f"
+                % (
+                    module,
+                    r["arm"],
+                    kind,
+                    r["s"],
+                    r["a"],
+                    r["jerk"],
+                    r["a_tick"],
+                    r["shear"],
+                    r["pull"],
+                    r["peel"],
+                    r["twist"],
+                )
+            )
             for k in keys:
                 worst[kind][k] = max(worst[kind][k], r[k])
     print("worst by kind:")
     for kind, w in worst.items():
         print("  %-9s " % kind + "  ".join("%s %.2f" % (k, w[k]) for k in keys))
-    print("vacuum force the cups need not to slip, at its largest: dry (mu 0.5) %.0f N, wet (mu 0.25) %.0f N" % (
-        max(w["need_dry"] for w in worst.values()), max(w["need_wet"] for w in worst.values())))
+    print(
+        "vacuum force the cups need not to slip, at its largest: dry (mu 0.5) %.0f N, wet (mu 0.25) %.0f N"
+        % (max(w["need_dry"] for w in worst.values()), max(w["need_wet"] for w in worst.values()))
+    )
     if out:
         with open(out, "w") as f:
             json.dump({"by_module": rows, "worst": worst}, f, indent=1, sort_keys=True)

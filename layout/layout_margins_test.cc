@@ -6,6 +6,8 @@
 // chosen layout's plan drives no KUKA KR 210 over its motors' limits in any
 // bay (run 154). Part of //:plan_replay_test.
 
+#include "layout/layout_margins.h"
+
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -21,7 +23,6 @@
 
 #include "layout/layout.h"
 #include "layout/layout_check.h"
-#include "layout/layout_margins.h"
 #include "layout/layout_model.h"
 #include "layout/layout_plan.h"
 #include "layout/layout_report_file.h"
@@ -109,8 +110,8 @@ TEST(LayoutMargins, TrackEndsAndCarriageGapsOfV19) {
   };
   // The figures of this test's run on rover_cell_v4's committed plan.
   const Want want[] = {
-      {"module_arm", 0.056, 0.0},   {"pin_arm_a", 0.0, 0.0},       {"pin_arm_b", 0.0, 0.0},
-      {"bolt_arm", 0.286, 0.0},     {"module_arm_a", 0.0, 0.68},
+      {"module_arm", 0.056, 0.0}, {"pin_arm_a", 0.0, 0.0},     {"pin_arm_b", 0.0, 0.0},
+      {"bolt_arm", 0.286, 0.0},   {"module_arm_a", 0.0, 0.68},
   };
   for (const Want& w : want) {
     SCOPED_TRACE(w.arm);

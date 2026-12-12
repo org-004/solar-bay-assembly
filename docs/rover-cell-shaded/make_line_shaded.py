@@ -9,6 +9,7 @@ part of the product. Nothing else of Q_saxm changes.
 
   python3 -I docs/rover-cell-shaded/make_line_shaded.py [--name NAME]   (from the root)
 """
+
 import argparse
 import copy
 import json
@@ -26,13 +27,17 @@ def make(name):
         raise SystemExit("%s carries no canopy" % BASE)
     del L["canopy"]
     L["name"] = name
-    L["title"] = ("Shaded line (task 493): line Q with SAXM cups (v61) without its canopy or the arms' ceiling; "
-                  "the cell works in shade set up on site")
-    L["summary"] = ("Line Q with SAXM cups (task 484, v61) without task 430's canopy (masts, roof and skirts, "
-                    "3,100 kg) and without the arms' 3.45 m ceiling it brought: the cell is assumed to work in "
-                    "shade set up on site, which is not part of the product and is not drawn (the owner, "
-                    "2026-12-10). Re-planned so the arms use the height they are given back. Nothing else of "
-                    "Q_saxm changes. Made by docs/rover-cell-shaded/make_line_shaded.py.")
+    L["title"] = (
+        "Shaded line (task 493): line Q with SAXM cups (v61) without its canopy or the arms' ceiling; "
+        "the cell works in shade set up on site"
+    )
+    L["summary"] = (
+        "Line Q with SAXM cups (task 484, v61) without task 430's canopy (masts, roof and skirts, "
+        "3,100 kg) and without the arms' 3.45 m ceiling it brought: the cell is assumed to work in "
+        "shade set up on site, which is not part of the product and is not drawn (the owner, "
+        "2026-12-10). Re-planned so the arms use the height they are given back. Nothing else of "
+        "Q_saxm changes. Made by docs/rover-cell-shaded/make_line_shaded.py."
+    )
     return L
 
 

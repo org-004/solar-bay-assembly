@@ -39,11 +39,14 @@ namespace cell {
 struct ViewerHooks {
   // Advances the simulation by one physics step. If empty, the viewer calls mj_step.
   std::function<void()> step;
-  // Puts the simulation back at its start (Backspace). If empty, the viewer resets to keyframe 0 if the model has one, else to the default state.
+  // Puts the simulation back at its start (Backspace). If empty, the viewer resets to keyframe 0 if
+  // the model has one, else to the default state.
   std::function<void()> reset;
-  // One or more lines of text drawn in a corner of the window each frame. If empty, nothing is drawn.
+  // One or more lines of text drawn in a corner of the window each frame. If empty, nothing is
+  // drawn.
   std::function<std::string()> status;
-  // Asked after each frame; when it returns true the viewer closes as if Escape were pressed. If empty, only the window or Escape closes it.
+  // Asked after each frame; when it returns true the viewer closes as if Escape were pressed. If
+  // empty, only the window or Escape closes it.
   std::function<bool()> quit;
   // Called each frame after the scene is updated from the model and before
   // it is drawn: it may hide, move or add the scene's geoms (a picture's
@@ -112,10 +115,12 @@ struct ViewerRun {
 // stepping is too slow for that, it steps for a fixed share of each frame and
 // lets simulated time fall behind, so the window keeps responding; the
 // corner text shows how fast the simulation is actually running.
-int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks = {}, const char* title = "solar-bay-assembly");
+int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks = {},
+              const char* title = "solar-bay-assembly");
 // The same, started and run as `options` say. Returns 1 also if the recording
 // file cannot be opened or written.
-int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks, const char* title, const ViewerOptions& options);
+int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks, const char* title,
+              const ViewerOptions& options);
 
 // Reads the options that every plain viewer program shares, from argv[first]
 // to the end, into `options` and `run`. The options are --lookat X,Y,Z,
@@ -131,8 +136,8 @@ int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks, cons
 // set them. Returns true on success. On the first bad, unknown or incomplete
 // option it returns false and sets *error to one line that says which. The
 // caller then prints *error and ViewerArgsUsage() and exits with 1.
-bool ParseViewerArgs(int argc, char** argv, int first, ViewerOptions* options,
-                     ViewerRun* run, std::string* error);
+bool ParseViewerArgs(int argc, char** argv, int first, ViewerOptions* options, ViewerRun* run,
+                     std::string* error);
 
 // The usage lines for the options ParseViewerArgs reads, to follow the
 // program's own "usage: NAME MODEL" line. Each line ends with a newline.
@@ -143,8 +148,7 @@ const char* ViewerArgsUsage();
 // keyframe. Sets *index and returns true; returns false with *error set when
 // the model has no such keyframe (an empty `key` on a model without
 // keyframes gives *index -1 and succeeds).
-bool ResolveKeyframe(const mjModel* model, const std::string& key, int* index,
-                     std::string* error);
+bool ResolveKeyframe(const mjModel* model, const std::string& key, int* index, std::string* error);
 
 }  // namespace cell
 

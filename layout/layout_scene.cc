@@ -3,17 +3,13 @@
 
 #include "layout/layout_scene.h"
 
-#include "layout/layout_line.h"
-#include "layout/layout_pair.h"
-#include "layout/pair_query_state.h"
-
 #include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <limits>
 #include <memory>
-#include <set>
 #include <numbers>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -22,6 +18,9 @@
 
 #include "bay/bay_hardware.h"
 #include "layout/layout_check.h"
+#include "layout/layout_line.h"
+#include "layout/layout_pair.h"
+#include "layout/pair_query_state.h"
 
 namespace cell::layout {
 namespace {
@@ -44,10 +43,8 @@ constexpr double kDeg = std::numbers::pi / 180.0;
     return box;
   }
   const mjtNum* a = m.geom_aabb + 6 * g;
-  Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> r(
-      d.geom_xmat + 9 * g);
-  const Vec p(d.geom_xpos[3 * g], d.geom_xpos[3 * g + 1],
-              d.geom_xpos[3 * g + 2]);
+  Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> r(d.geom_xmat + 9 * g);
+  const Vec p(d.geom_xpos[3 * g], d.geom_xpos[3 * g + 1], d.geom_xpos[3 * g + 2]);
   box.c = p + r * Vec(a[0], a[1], a[2]);
   box.h = r.cwiseAbs() * Vec(a[3], a[4], a[5]);
   return box;
@@ -59,9 +56,7 @@ std::vector<int> Range(int n) {
   return v;
 }
 
-void Insert(std::set<int>* s, const std::vector<int>& g) {
-  s->insert(g.begin(), g.end());
-}
+void Insert(std::set<int>* s, const std::vector<int>& g) { s->insert(g.begin(), g.end()); }
 
 }  // namespace
 
@@ -82,10 +77,8 @@ std::string HeldAtWork(const std::string& kind) {
   return "";
 }
 
-std::unique_ptr<LayoutScene> LayoutScene::Load(const Layout& layout,
-                                               const ModelPaths& paths,
-                                               double joint_margin_deg,
-                                               std::string* error) {
+std::unique_ptr<LayoutScene> LayoutScene::Load(const Layout& layout, const ModelPaths& paths,
+                                               double joint_margin_deg, std::string* error) {
   std::unique_ptr<LayoutScene> scene(new LayoutScene());
   scene->layout_ = layout;
   std::string e;
@@ -96,16 +89,15 @@ std::unique_ptr<LayoutScene> LayoutScene::Load(const Layout& layout,
   return scene;
 }
 
-bool LayoutScene::Init(const ModelPaths& paths, double joint_margin_deg,
-                       std::string* error) {
+bool LayoutScene::Init(const ModelPaths& paths, double joint_margin_deg, std::string* error) {
   LayoutState everything;
   everything.everything = true;
   model_ = LoadLayoutModel(layout_, everything, paths, error);
   if (!model_) return false;
   handles_ = FindHandles(*model_, layout_);
   if (handles_.arms.size() != layout_.arms.size()) {
-    *error = "the model has " + std::to_string(handles_.arms.size()) +
-             " arms, the layout " + std::to_string(layout_.arms.size());
+    *error = "the model has " + std::to_string(handles_.arms.size()) + " arms, the layout " +
+             std::to_string(layout_.arms.size());
     return false;
   }
   for (size_t i = 0; i < layout_.arms.size(); ++i) {
@@ -114,8 +106,7 @@ bool LayoutScene::Init(const ModelPaths& paths, double joint_margin_deg,
     a.cat = FindArmModel(a.use->model);
     a.h = &handles_.arms[i];
     if (a.cat == nullptr) {
-      *error = "arm " + a.use->name + ": model " + a.use->model +
-               " is not in the catalogue";
+      *error = "arm " + a.use->name + ": model " + a.use->model + " is not in the catalogue";
       return false;
     }
     for (int j = 0; j < 6; ++j) {
@@ -169,9 +160,7 @@ void LayoutScene::AllAtWait(mjData* d) const {
   }
 }
 
-const std::vector<int>& LayoutScene::BaseGeoms() const {
-  return handles_.base_geoms;
-}
+const std::vector<int>& LayoutScene::BaseGeoms() const { return handles_.base_geoms; }
 
 // True if the geom is fixed to the arm's carriage: no joint between its body
 // and the track's slide.
@@ -199,8 +188,7 @@ std::vector<MovingGeom> LayoutScene::Moving(int arm, const std::string& tool,
   auto t = a.h->tool_geoms.find(tool);
   if (t != a.h->tool_geoms.end()) {
     for (size_t i = 0; i < t->second.size(); ++i) {
-      out.push_back({t->second[i],
-                     i + 1 == t->second.size() ? kToolLast : kToolBody});
+      out.push_back({t->second[i], i + 1 == t->second.size() ? kToolLast : kToolBody});
     }
   }
   if (!held.empty()) {
@@ -217,8 +205,7 @@ std::vector<int> LayoutScene::LinksForHeld(int arm) const {
   const SceneArm& a = arms_[arm];
   std::set<int> wrist;  // The flange's body, up to and with the last joint.
   if (a.h->flange_site >= 0) {
-    for (int b = m.site_bodyid[a.h->flange_site]; b > 0;
-         b = m.body_parentid[b]) {
+    for (int b = m.site_bodyid[a.h->flange_site]; b > 0; b = m.body_parentid[b]) {
       wrist.insert(b);
       if (m.body_jntnum[b] > 0) break;
     }
@@ -230,9 +217,9 @@ std::vector<int> LayoutScene::LinksForHeld(int arm) const {
   return out;
 }
 
-std::vector<Obstacle> LayoutScene::Obstacles(
-    int active, const std::string& tool, const Built& b,
-    const DesignPairs& pairs, const ObstacleOptions& options) const {
+std::vector<Obstacle> LayoutScene::Obstacles(int active, const std::string& tool, const Built& b,
+                                             const DesignPairs& pairs,
+                                             const ObstacleOptions& options) const {
   const LayoutHandles& H = handles_;
   std::vector<Obstacle> out;
   constexpr unsigned kTool = kToolBody | kToolLast;
@@ -339,18 +326,14 @@ StepScene LayoutScene::AtWorkPointOne(const WorkPoint& p, Leg leg) const {
   const int pallet_total = PointCount(layout_, "module_take");
   static const std::vector<int> none;
   auto rail = [&](int k) -> const std::vector<int>& {
-    return k >= 0 && k < static_cast<int>(H.rail_geoms.size()) ? H.rail_geoms[k]
-                                                               : none;
+    return k >= 0 && k < static_cast<int>(H.rail_geoms.size()) ? H.rail_geoms[k] : none;
   };
   auto module = [&](int k) -> const std::vector<int>& {
-    return k >= 0 && k < static_cast<int>(H.module_geoms.size())
-               ? H.module_geoms[k]
-               : none;
+    return k >= 0 && k < static_cast<int>(H.module_geoms.size()) ? H.module_geoms[k] : none;
   };
   auto pallet_module = [&](int j) -> const std::vector<int>& {
-    return j >= 0 && j < static_cast<int>(H.pallet_module_geoms.size())
-               ? H.pallet_module_geoms[j]
-               : none;
+    return j >= 0 && j < static_cast<int>(H.pallet_module_geoms.size()) ? H.pallet_module_geoms[j]
+                                                                        : none;
   };
   // The modules in the order they are set (layout/layout.h, WorkOrder): the
   // first k of them, sorted, are on the bay once k have been set.
@@ -393,7 +376,8 @@ StepScene LayoutScene::AtWorkPointOne(const WorkPoint& p, Leg leg) const {
       // one frame's pitch, and the decks they stand on.
       for (const std::vector<int>& g : H.pallet_module_geoms) Insert(&d.zone, g);
       Insert(&d.zone, H.pallet_base_geoms);
-      for (const std::vector<int>& g : H.pallet_dock_geoms) Insert(&d.zone, g);  // Task 490: top, plate.
+      for (const std::vector<int>& g : H.pallet_dock_geoms)
+        Insert(&d.zone, g);  // Task 490: top, plate.
     } else if (kind == "module_set") {
       rails_modules(p.index, p.index + 1, p.index - 1, p.index + 1);
     } else if (IsHoleKind(kind)) {
@@ -409,9 +393,7 @@ StepScene LayoutScene::AtWorkPointOne(const WorkPoint& p, Leg leg) const {
       if (st != H.stock_geoms.end()) Insert(&d.held_skip, st->second);
     }
   } else if (kind == "strap_bolt") {
-    b.rails = layout_.rail_order == "each_rail_then_its_bolt"
-                  ? Range(p.index + 1)
-                  : Range(R);
+    b.rails = layout_.rail_order == "each_rail_then_its_bolt" ? Range(p.index + 1) : Range(R);
     Insert(&d.last_near, rail(p.index));
     // The bolt joins the strap's ears 18 mm under the tube, so the socket
     // on it is nearer the tube than the clearance by the bay's design.
@@ -424,12 +406,12 @@ StepScene LayoutScene::AtWorkPointOne(const WorkPoint& p, Leg leg) const {
     // deck it stands on (flat: only the last of its pallet).
     const int pi = std::max(0, p.pallet);
     const Pallet* pallet =
-        pi < static_cast<int>(layout_.pallets.size()) ? &layout_.pallets[pi]
-                                                      : nullptr;
+        pi < static_cast<int>(layout_.pallets.size()) ? &layout_.pallets[pi] : nullptr;
     const int n = p.pallet_modules;  // On its pallet, j included.
     if (n > 1) Insert(&d.held_skip, pallet_module(NextOnPallet(layout_, p.index)));
     // On a dock (task 490) it stands on the leaned top and the last leans on the plate.
-    if (pi < static_cast<int>(H.pallet_dock_geoms.size())) Insert(&d.held_skip, H.pallet_dock_geoms[pi]);
+    if (pi < static_cast<int>(H.pallet_dock_geoms.size()))
+      Insert(&d.held_skip, H.pallet_dock_geoms[pi]);
     if (pallet == nullptr || pallet->stands != "flat" || n == 1) {
       if (H.pallet_base_geoms.size() == layout_.pallets.size()) {
         Insert(&d.held_skip, {H.pallet_base_geoms[pi]});
@@ -481,8 +463,7 @@ StepScene LayoutScene::AtWorkPointOne(const WorkPoint& p, Leg leg) const {
   s.built.push_back(b);
   if (leg == Leg::kWork) return s;
 
-  const bool take =
-      kind == "rail_take" || kind == "module_take" || kind == "pins_take";
+  const bool take = kind == "rail_take" || kind == "module_take" || kind == "pins_take";
   const bool set = kind == "rail_set" || kind == "module_set";
   if (take && leg == Leg::kApproach) {
     // Nothing held yet; the tool against what it is about to take.
@@ -508,8 +489,7 @@ StepScene LayoutScene::AtWorkPointOne(const WorkPoint& p, Leg leg) const {
         x.rails = Range(p.index + 1);
         Insert(&s.pairs.tool_near, rail(p.index));
       } else {
-        x.modules = set_before(
-            (p.index >= 0 && p.index < M ? pos[p.index] : p.index) + 1);
+        x.modules = set_before((p.index >= 0 && p.index < M ? pos[p.index] : p.index) + 1);
         Insert(&s.pairs.tool_near, module(p.index));
       }
     }
@@ -529,7 +509,8 @@ StepScene LayoutScene::AtWorkPoint(const WorkPoint& p, Leg leg) const {
     if (k >= 0 && k < static_cast<int>(g.size())) to->insert(g[k].begin(), g[k].end());
   };
   if (p.kind == "module_take") {
-    if (PairFrameOfTake(layout_, p.index) == 2) s.held = leg == Leg::kApproach ? "module" : kHeldPairOpen;
+    if (PairFrameOfTake(layout_, p.index) == 2)
+      s.held = leg == Leg::kApproach ? "module" : kHeldPairOpen;
     return s;
   }
   const int other = p.kind == "module_set" ? PairPartner(layout_, p.index) : -1;
@@ -568,8 +549,7 @@ std::vector<std::string> LayoutScene::WayCarriers(WayKind way) const {
     // Run 011's rule, kept for its record.
     for (const Item& item : layout_.items) {
       const std::string does = lower(item.does);
-      if (does.find("tube") != std::string::npos ||
-          does.find("bay") != std::string::npos) {
+      if (does.find("tube") != std::string::npos || does.find("bay") != std::string::npos) {
         out.push_back(item.name);
       }
     }
@@ -578,8 +558,7 @@ std::vector<std::string> LayoutScene::WayCarriers(WayKind way) const {
   const std::string named = way == WayKind::kTubeIn ? "way:tube_in" : "way:bay_out";
   std::set<std::string> ports;
   for (const Port& p : layout_.ports) {
-    if (std::find(p.hands_over.begin(), p.hands_over.end(), named) !=
-        p.hands_over.end()) {
+    if (std::find(p.hands_over.begin(), p.hands_over.end(), named) != p.hands_over.end()) {
       ports.insert(p.name);
     }
   }
@@ -634,8 +613,7 @@ std::vector<Obstacle> LayoutScene::WayObstacles(WayKind way) const {
   for (const auto& s : H.stock_geoms) add(s.second);
   const std::vector<std::string> carriers = WayCarriers(way);
   for (const Item& item : layout_.items) {
-    if (std::find(carriers.begin(), carriers.end(), item.name) !=
-        carriers.end()) {
+    if (std::find(carriers.begin(), carriers.end(), item.name) != carriers.end()) {
       continue;
     }
     auto it = H.item_geoms.find(item.name);
@@ -666,8 +644,7 @@ double Relief(const MovingGeom& g, const Obstacle& o) {
 
 // LeastDistance's measuring, given its pairs (box gap below `far`) and the
 // pairs near by design whose boxes touch, in the order they were found.
-Nearest Measure(const mjModel& m, mjData* d,
-                const std::vector<MovingGeom>& moving,
+Nearest Measure(const mjModel& m, mjData* d, const std::vector<MovingGeom>& moving,
                 const std::vector<Obstacle>& obstacles, std::vector<Pair>& pairs,
                 const std::vector<Pair>& near, double far) {
   // The pairs in order of (gap, i, j), a strict order: popped from a heap,
@@ -687,8 +664,7 @@ Nearest Measure(const mjModel& m, mjData* d,
     const int g = moving[p.i].geom;
     const int h = obstacles[p.j].geom;
     const double relief = Relief(moving[p.i], obstacles[p.j]);
-    const double dist =
-        mj_geomDistance(&m, d, g, h, best.distance - relief, nullptr) + relief;
+    const double dist = mj_geomDistance(&m, d, g, h, best.distance - relief, nullptr) + relief;
     if (dist < best.distance) {
       best.distance = dist;
       best.moving = g;
@@ -714,15 +690,12 @@ Nearest Measure(const mjModel& m, mjData* d,
 
 }  // namespace
 
-Nearest LayoutScene::LeastDistance(mjData* d,
-                                   const std::vector<MovingGeom>& moving,
-                                   const std::vector<Obstacle>& obstacles,
-                                   double far) const {
+Nearest LayoutScene::LeastDistance(mjData* d, const std::vector<MovingGeom>& moving,
+                                   const std::vector<Obstacle>& obstacles, double far) const {
   return LeastDistanceIn(*model_, d, moving, obstacles, far);
 }
 
-Nearest LeastDistanceIn(const mjModel& m, mjData* d,
-                        const std::vector<MovingGeom>& moving,
+Nearest LeastDistanceIn(const mjModel& m, mjData* d, const std::vector<MovingGeom>& moving,
                         const std::vector<Obstacle>& obstacles, double far) {
   std::vector<Aabb> mb(moving.size()), ob(obstacles.size());
   for (size_t i = 0; i < moving.size(); ++i) {
@@ -736,8 +709,7 @@ Nearest LeastDistanceIn(const mjModel& m, mjData* d,
     for (size_t j = 0; j < obstacles.size(); ++j) {
       if (moving[i].geom == obstacles[j].geom) continue;
       if (obstacles[j].skip & moving[i].group) {
-        if ((obstacles[j].near & moving[i].group) &&
-            AabbGap(mb[i], ob[j]) <= 0.0) {
+        if ((obstacles[j].near & moving[i].group) && AabbGap(mb[i], ob[j]) <= 0.0) {
           near.push_back({0.0, static_cast<int>(i), static_cast<int>(j)});
         }
         continue;
@@ -752,11 +724,10 @@ Nearest LeastDistanceIn(const mjModel& m, mjData* d,
 }
 
 void MergePairs(DesignPairs* into, const DesignPairs& p) {
-  for (auto [to, from] : {std::pair{&into->held_skip, &p.held_skip},
-                          std::pair{&into->held_near, &p.held_near},
-                          std::pair{&into->last_near, &p.last_near},
-                          std::pair{&into->tool_near, &p.tool_near},
-                          std::pair{&into->zone, &p.zone}}) {
+  for (auto [to, from] :
+       {std::pair{&into->held_skip, &p.held_skip}, std::pair{&into->held_near, &p.held_near},
+        std::pair{&into->last_near, &p.last_near}, std::pair{&into->tool_near, &p.tool_near},
+        std::pair{&into->zone, &p.zone}}) {
     to->insert(from->begin(), from->end());
   }
 }
@@ -807,8 +778,7 @@ double Separation(const Aabb& b, const Vec& lo, const Vec& hi) {
 
 }  // namespace
 
-PairQuery::PairQuery(const LayoutScene& scene, int arm,
-                     std::vector<MovingGeom> moving,
+PairQuery::PairQuery(const LayoutScene& scene, int arm, std::vector<MovingGeom> moving,
                      std::vector<Obstacle> obstacles)
     : scene_(scene),
       moving_(std::move(moving)),
@@ -934,16 +904,14 @@ std::string LayoutScene::GeomName(int g) const {
   const char* name = mj_id2name(&m, mjOBJ_GEOM, g);
   if (name != nullptr && name[0] != '\0') return name;
   const char* body = mj_id2name(&m, mjOBJ_BODY, m.geom_bodyid[g]);
-  return std::string(body != nullptr ? body : "body") + "/geom" +
-         std::to_string(g);
+  return std::string(body != nullptr ? body : "body") + "/geom" + std::to_string(g);
 }
 
 std::string LayoutScene::PairText(const Nearest& n) const {
   if (n.moving < 0) return "nothing within 1 m";
   return GeomName(n.moving) + " to " + GeomName(n.obstacle) +
          (n.near ? " (near by design, but into each other)" : "") +
-         (n.relief > 0.0 ? " (in a working zone, against work_clearance_m)"
-                         : "");
+         (n.relief > 0.0 ? " (in a working zone, against work_clearance_m)" : "");
 }
 
 }  // namespace cell::layout

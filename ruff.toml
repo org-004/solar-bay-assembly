@@ -1,0 +1,4 @@
+# The format of every Python file here (tools/format.py runs ruff format at
+# its pinned version; tools/check.sh and CI fail a file that differs).
+line-length = 100
+target-version = "py312"

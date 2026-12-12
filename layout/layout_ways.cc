@@ -116,12 +116,11 @@ void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const A
 // ------------------------------------------------------------- the rules
 
 bool TakesAhead(const Layout& layout, const BayStep& step) {
-  return TakesEarly(layout) && step.kind == "module_take" && PairToolOf(layout, step.arm) != nullptr &&
-         StageIndexOf(layout, step) > 0;
+  return TakesEarly(layout) && step.kind == "module_take" &&
+         PairToolOf(layout, step.arm) != nullptr && StageIndexOf(layout, step) > 0;
 }
 
-bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,
-                    const BayStep& step) {
+bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step) {
   const int stage = StageIndexOf(layout, step);
   // takes_early (run 290): each arm's first take of the stage, rail or module.
   if (TakesEarly(layout) && (step.kind == "rail_take" || step.kind == "module_take")) {
@@ -181,7 +180,8 @@ int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, co
   return best;
 }
 
-std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step) {
+std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps,
+                           const BayStep& step) {
   std::vector<int> out;
   if (!HeldAtWorkStep(layout, step.kind, step.index)) return out;
   // A pair's second set holds both modules (layout/layout_pair.h, run 331).
@@ -282,13 +282,17 @@ WayWindow AheadWay(const Layout& layout, int stage, double from, double moved, c
 
 ClearWays::ClearWays(const Layout& layout, const LayoutScene& scene, const PlanFigures& f,
                      double shift)
-    : layout_(layout), scene_(scene), apart_(f.clearance_m + f.plan_pad_m),
-      step_(f.sample_s), shift_(shift), data_(scene.MakeData()) {}
+    : layout_(layout),
+      scene_(scene),
+      apart_(f.clearance_m + f.plan_pad_m),
+      step_(f.sample_s),
+      shift_(shift),
+      data_(scene.MakeData()) {}
 
 double ClearWays::Start(int from, const Built& built, double ready, double home,
                         const std::vector<ArmBack>& back, const PoseAtFn& pose) {
-  const double span = from < 0 ? layout_.bay_out.time_s
-                               : (layout_.staging ? layout_.staging->transfer_s : 0.0);
+  const double span =
+      from < 0 ? layout_.bay_out.time_s : (layout_.staging ? layout_.staging->transfer_s : 0.0);
   if (from < 0) ready = std::max(ready, home - span);
   if (back.empty() || ready >= home) return std::max(ready, home);
   std::vector<double> key{static_cast<double>(from), ready, home};
@@ -302,11 +306,12 @@ double ClearWays::Start(int from, const Built& built, double ready, double home,
 
 bool ClearWays::Clear(int from, const Built& built, double T, double home,
                       const std::vector<ArmBack>& back, const PoseAtFn& pose) {
-  const double span = from < 0 ? layout_.bay_out.time_s
-                               : (layout_.staging ? layout_.staging->transfer_s : 0.0);
+  const double span =
+      from < 0 ? layout_.bay_out.time_s : (layout_.staging ? layout_.staging->transfer_s : 0.0);
   const double end = std::min(home, T + span);
   // The next tube comes in from NextTubeStart of this bay_out.
-  const double next = from < 0 ? NextTubeStart(layout_, BayEvent{"bay_out", 0, T, T + span}) : 1e300;
+  const double next =
+      from < 0 ? NextTubeStart(layout_, BayEvent{"bay_out", 0, T, T + span}) : 1e300;
   std::vector<double> times;
   for (double t = T; t < end; t += step_) times.push_back(t);
   for (long k = static_cast<long>(std::ceil((T + shift_) / step_));
@@ -388,10 +393,10 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
   return false;
 }
 
-std::vector<std::string> WaysFaults(const LayoutScene& scene,
-                                    const std::vector<const std::vector<std::unique_ptr<LayoutScene>>*>& bay_scenes,
-                                    const BayRun& run, const Plan& plan, const VerifyOptions& options,
-                                    std::string* least) {
+std::vector<std::string> WaysFaults(
+    const LayoutScene& scene,
+    const std::vector<const std::vector<std::unique_ptr<LayoutScene>>*>& bay_scenes,
+    const BayRun& run, const Plan& plan, const VerifyOptions& options, std::string* least) {
   std::vector<std::string> out;
   bool any = false;
   for (const Layout* L : run.layouts) any = any || AnyEarlyTake(*L) || L->ways_when_clear;
@@ -444,7 +449,8 @@ std::vector<std::string> WaysFaults(const LayoutScene& scene,
     const LayoutScene& sc = own ? *bay_scenes[e.bay]->front() : scene;
     if (&sc != &scene && !twin_data.count(&sc)) twin_data[&sc] = sc.MakeData();
     mjData* d = &sc != &scene ? twin_data[&sc].get() : data.get();
-    for (long k = static_cast<long>(std::ceil(e.t0 / dt)); static_cast<double>(k) * dt < e.t1; ++k) {
+    for (long k = static_cast<long>(std::ceil(e.t0 / dt)); static_cast<double>(k) * dt < e.t1;
+         ++k) {
       const double t = static_cast<double>(k) * dt;
       const WorldAt w = player.At(t);
       if (&sc == &scene) {
@@ -471,28 +477,32 @@ std::vector<std::string> WaysFaults(const LayoutScene& scene,
         if (ahead) {  // Only a take of the stage after, ahead of its transfer.
           int sb = 0;
           const BayStep* q = StepOf(run, a.step, &sb);
-          if (q == nullptr || sb != e.bay || !TakesAhead(L, *q) || StageIndexOf(L, *q) != e.to_stage - 1) continue;
+          if (q == nullptr || sb != e.bay || !TakesAhead(L, *q) ||
+              StageIndexOf(L, *q) != e.to_stage - 1)
+            continue;
         }
         const std::vector<MovingGeom> set = sc.Moving(i, a.tool, a.held);
         std::vector<std::pair<Nearest, std::string>> found;
         if (w.tube) found.push_back({AgainstTheBay(sc, d, set, where, 5.0), "the bay"});
         if (next_in != nullptr && t >= next_in->t0 && t < next_in->t1) {
           const double u = WayFraction(next_in->t0, next_in->t1 - next_in->t0, t);
-          found.push_back({AgainstTheBay(sc, d, set, ComingIn(L, u), 5.0),
-                           "the next tube coming in"});
+          found.push_back(
+              {AgainstTheBay(sc, d, set, ComingIn(L, u), 5.0), "the next tube coming in"});
         }
         for (const auto& [n, what] : found) {
-          const std::string at = Fmt("%.4f m, bay %d, %s at %.3f s, arm %s %s, %s", n.distance,
-                                     e.bay, e.kind.c_str(), t, sa.use->name.c_str(),
-                                     a.held.empty() ? "holding nothing" : ("holding " + a.held).c_str(),
-                                     sc.PairText(n).c_str());
+          const std::string at =
+              Fmt("%.4f m, bay %d, %s at %.3f s, arm %s %s, %s", n.distance, e.bay, e.kind.c_str(),
+                  t, sa.use->name.c_str(),
+                  a.held.empty() ? "holding nothing" : ("holding " + a.held).c_str(),
+                  sc.PairText(n).c_str());
           Least& l = a.held.empty() ? back : held;
           if (n.distance < l.m) l = {n.distance, at};
           if (n.distance < floor && said.insert(sa.use->name).second) {
-            out.push_back(Fmt("arm %s, off its wait pose during %s of bay %d (%.3f to %.3f s), "
-                              "comes within %.4f m of %s at %.3f s (%s), under clearance_m",
-                              sa.use->name.c_str(), e.kind.c_str(), e.bay, e.t0, e.t1, n.distance,
-                              what.c_str(), t, sc.PairText(n).c_str()));
+            out.push_back(
+                Fmt("arm %s, off its wait pose during %s of bay %d (%.3f to %.3f s), "
+                    "comes within %.4f m of %s at %.3f s (%s), under clearance_m",
+                    sa.use->name.c_str(), e.kind.c_str(), e.bay, e.t0, e.t1, n.distance,
+                    what.c_str(), t, sc.PairText(n).c_str()));
           }
         }
       }

@@ -10,11 +10,11 @@ cc_binary(
     srcs = ["topp_tool.cc"],
     tags = ["manual"],
     deps = [
-        "//arm:arm",
+        "//arm",
         "//arm:arm_follower",
         "//arm:path_timing",
         "//core:mj_handles",
-        "//layout:layout",
+        "//layout",
         "//layout:layout_model",
         "//layout:layout_plan",
         "@eigen",

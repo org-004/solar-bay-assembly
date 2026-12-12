@@ -75,11 +75,13 @@ def main():
     phases = {ph["name"]: ph for ph in p["phases"] if ph.get("bay", 0) == bay}
     planned = b1 - b0
     model = sum(ph["model_s"] for ph in phases.values())
-    print(f"# {p['layout']}, bay {bay}: planned {planned:.2f} s, "
-          f"model {model:.2f} s, excess {planned - model:.2f} s")
-    print("# phases (planned / model s): " + ", ".join(
-        f"{n} {ph['planned_s']:.2f} / {ph['model_s']:.2f}"
-        for n, ph in phases.items()))
+    print(
+        f"# {p['layout']}, bay {bay}: planned {planned:.2f} s, model {model:.2f} s, excess {planned - model:.2f} s"
+    )
+    print(
+        "# phases (planned / model s): "
+        + ", ".join(f"{n} {ph['planned_s']:.2f} / {ph['model_s']:.2f}" for n, ph in phases.items())
+    )
 
     # 1. Per arm.
     arms = {}
@@ -87,8 +89,10 @@ def main():
         segs = [s for s in a["segments"] if s["t1"] > b0 + EPS and s["t0"] < b1 - EPS]
         arms[a["name"]] = segs
     print("\n## Per arm (s, bay window)")
-    print("| arm | moves | moving planned | model, same moves | excess | legs (approach+retreat) "
-          "| process | tool changes | waiting | busy % |")
+    print(
+        "| arm | moves | moving planned | model, same moves | excess | legs (approach+retreat) "
+        "| process | tool changes | waiting | busy % |"
+    )
     print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     waits = {}
     for name, segs in arms.items():
@@ -111,9 +115,11 @@ def main():
                 w[wait_on(s["reason"])] += d
         waits[name] = w
         busy = c["move"] + c["legs"] + c["process"] + c["tool"]
-        print(f"| {name} | {nmov} | {c['move']:.1f} | {mmodel:.1f} | {c['move'] - mmodel:+.1f} "
-              f"| {c['legs']:.1f} | {c['process']:.1f} | {c['tool']:.1f} | {c['wait']:.1f} "
-              f"| {100 * busy / planned:.0f} |")
+        print(
+            f"| {name} | {nmov} | {c['move']:.1f} | {mmodel:.1f} | {c['move'] - mmodel:+.1f} "
+            f"| {c['legs']:.1f} | {c['process']:.1f} | {c['tool']:.1f} | {c['wait']:.1f} "
+            f"| {100 * busy / planned:.0f} |"
+        )
     print("\n## Waiting, by whom or what (s)")
     keys = sorted({k for w in waits.values() for k in w})
     print("| arm | " + " | ".join(keys) + " |")
@@ -211,23 +217,36 @@ def main():
             mv_model[who] += s["model_s"]
     span = sum(t1 - t0 for _, _, t0, t1, _ in path)
     print(f"# path covers {span:.2f} s of {planned:.2f} s")
-    print("| on the path | moving planned | model, same moves | legs | process | tool changes "
-          "| waiting/gaps | events | total |")
+    print(
+        "| on the path | moving planned | model, same moves | legs | process | tool changes "
+        "| waiting/gaps | events | total |"
+    )
     print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     sums = collections.defaultdict(float)
     for who in list(arms) + ["tube in", "clamp", "transfer", "release", "bay out"]:
         if who not in tot:
             continue
         k = tot[who]
-        row = [k["move"], mv_model[who], k["legs"], k["process"], k["tool"],
-               k["wait"] + k["gap"], k["event"]]
+        row = [
+            k["move"],
+            mv_model[who],
+            k["legs"],
+            k["process"],
+            k["tool"],
+            k["wait"] + k["gap"],
+            k["event"],
+        ]
         for name, v in zip(["move", "model", "legs", "process", "tool", "wait", "event"], row):
             sums[name] += v
         total = row[0] + sum(row[2:])
         print(f"| {who} | " + " | ".join(f"{v:.1f}" for v in row) + f" | {total:.1f} |")
-    print("| all | " + " | ".join(f"{sums[n]:.1f}" for n in
-                                  ["move", "model", "legs", "process", "tool", "wait", "event"])
-          + f" | {span:.1f} |")
+    print(
+        "| all | "
+        + " | ".join(
+            f"{sums[n]:.1f}" for n in ["move", "model", "legs", "process", "tool", "wait", "event"]
+        )
+        + f" | {span:.1f} |"
+    )
 
     print("\n## On the path, by kind of step (s)")
     print("| kind of step | steps | moving planned | model, same moves | legs | process |")
@@ -245,8 +264,9 @@ def main():
         if kind == "move":
             by[key]["model"] += s["model_s"]
     for key, k in sorted(by.items(), key=lambda kv: -sum(kv[1].values())):
-        print(f"| {key} | {len(seen[key])} | {k['move']:.1f} | {k['model']:.1f} | {k['legs']:.1f} "
-              f"| {k['work']:.1f} |")
+        print(
+            f"| {key} | {len(seen[key])} | {k['move']:.1f} | {k['model']:.1f} | {k['legs']:.1f} | {k['work']:.1f} |"
+        )
 
     # Stages: which chain ends each stage.
     print("\n## The path, step by step (arm: steps, s)")
@@ -269,11 +289,17 @@ def main():
     print("\n## The excess over the time model, by cause along the path (s)")
     print("| cause | s |")
     print("|---|---:|")
-    print(f"| moves on the path slower than modelled (planned - model) | {sums['move'] - sums['model']:+.2f} |")
-    print(f"| approach and retreat legs on the path (not timed by the model) | {sums['legs']:+.2f} |")
+    print(
+        f"| moves on the path slower than modelled (planned - model) | {sums['move'] - sums['model']:+.2f} |"
+    )
+    print(
+        f"| approach and retreat legs on the path (not timed by the model) | {sums['legs']:+.2f} |"
+    )
     print(f"| waits on the path | {sums['wait']:+.2f} |")
-    print(f"| serialized work: the path's modelled moves, process and events less the model's bay "
-          f"({work_model:.2f} - {model:.2f}) | {work_model - model:+.2f} |")
+    print(
+        f"| serialized work: the path's modelled moves, process and events less the model's bay "
+        f"({work_model:.2f} - {model:.2f}) | {work_model - model:+.2f} |"
+    )
     print(f"| total (planned - model) | {planned - model:+.2f} |")
     return 0
 

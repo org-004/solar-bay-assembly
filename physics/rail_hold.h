@@ -38,10 +38,10 @@ struct RailHoldRule {
   // The tab's width across the tube: the rail's (10 mm since task 489, which
   // kept 12 mm as `count_faults --tab 12`).
   double tab_mm = bay::kTabWidth * 1e3;
-  double keep_mm = 0.34;         // Of the play kept for the rail look's own error.
-  double PlayAcrossMm() const;   // The tab's play in its hole, across the tube.
-  double PlayAlongMm() const;    // And along it.
-  double PlayRoundDeg() const;   // Across, as a turn round the tube.
+  double keep_mm = 0.34;        // Of the play kept for the rail look's own error.
+  double PlayAcrossMm() const;  // The tab's play in its hole, across the tube.
+  double PlayAlongMm() const;   // And along it.
+  double PlayRoundDeg() const;  // Across, as a turn round the tube.
 };
 
 // Where the station releases a rail, against its designed place: its turn

@@ -31,8 +31,8 @@ class MoveTrajectoryCache {
   // ConfigAt(segment, motion, f, t), with a move's trajectory solved once
   // for arm `arm`. `motion` and `f` must be the same for every call with
   // one arm (the planner's motions_[arm] and f_).
-  Config At(int arm, const Segment& segment, const ArmMotion& motion,
-            const PlanFigures& f, double t);
+  Config At(int arm, const Segment& segment, const ArmMotion& motion, const PlanFigures& f,
+            double t);
 
   // How many trajectories are kept.
   size_t size() const { return trajectories_.size(); }

@@ -47,8 +47,8 @@ std::array<double, 3> Transform(const Piece& p, double wheelbase) {
 // 162's compose: (x, y, psi) in its frame, psi + toward -x.
 std::array<double, 3> Compose(std::array<double, 3> st, std::array<double, 3> tf) {
   const double p = st[2];
-  return {st[0] - tf[0] * std::sin(p) - tf[1] * std::cos(p), st[1] + tf[0] * std::cos(p) - tf[1] * std::sin(p),
-          p + tf[2]};
+  return {st[0] - tf[0] * std::sin(p) - tf[1] * std::cos(p),
+          st[1] + tf[0] * std::cos(p) - tf[1] * std::sin(p), p + tf[2]};
 }
 
 }  // namespace
@@ -76,10 +76,13 @@ EntryPlan::EntryPlan(const EntryFigures& figures, double heading, int direction)
   // design_S: the second arc's length keeps the end in line; the first's
   // (bisection) makes the S cover the start offset.
   auto pieces = [&](double s1) {
-    const Piece r1{true, 0, delta_p_, ramp}, rm{true, delta_p_, -delta_p_, reversal}, r3{true, -delta_p_, 0, ramp};
-    const double dpsi = Transform(r1, f_.wheelbase)[2] + Transform(rm, f_.wheelbase)[2] + Transform(r3, f_.wheelbase)[2];
+    const Piece r1{true, 0, delta_p_, ramp}, rm{true, delta_p_, -delta_p_, reversal},
+        r3{true, -delta_p_, 0, ramp};
+    const double dpsi = Transform(r1, f_.wheelbase)[2] + Transform(rm, f_.wheelbase)[2] +
+                        Transform(r3, f_.wheelbase)[2];
     const double s2 = s1 + dpsi / kp;
-    return std::vector<Piece>{r1, {false, delta_p_, delta_p_, s1}, rm, {false, -delta_p_, -delta_p_, s2}, r3};
+    return std::vector<Piece>{
+        r1, {false, delta_p_, delta_p_, s1}, rm, {false, -delta_p_, -delta_p_, s2}, r3};
   };
   auto end_x = [&](double s1) {
     std::array<double, 3> st{f_.start_offset, 0, 0};
@@ -119,7 +122,8 @@ EntryPlan::EntryPlan(const EntryFigures& figures, double heading, int direction)
   const double xe = x, ye = y;
   const double c = std::cos(heading_), sn = std::sin(heading_);
   for (size_t i = 0; i < s_.size(); ++i) {
-    const double x_row = x162[i] - xe, y_row = -dir_ * (y162[i] - ye);  // task 418: mirrored when dir_ < 0
+    const double x_row = x162[i] - xe,
+                 y_row = -dir_ * (y162[i] - ye);  // task 418: mirrored when dir_ < 0
     x_.push_back(c * x_row + sn * y_row);  // the row's frame turned back by the heading error
     y_.push_back(-sn * x_row + c * y_row);
     yaw_.push_back(-dir_ * psi162[i]);
@@ -132,16 +136,19 @@ EntryPlan::EntryPlan(const EntryFigures& figures, double heading, int direction)
   for (size_t i = 0; i < n; ++i) {
     double v = f_.speed;
     if (slope[i] > 0) v = std::min(v, f_.steering_rate / slope[i]);
-    if (std::abs(kappa_[i]) > 1e-9) v = std::min(v, std::sqrt(f_.lateral_accel / std::abs(kappa_[i])));
+    if (std::abs(kappa_[i]) > 1e-9)
+      v = std::min(v, std::sqrt(f_.lateral_accel / std::abs(kappa_[i])));
     lim[i] = v;
   }
   for (size_t i = n - 1; i > 0; --i) lim[i] = std::min(lim[i], lim[i - 1]);
   lim[0] = lim[n - 1] = 0;
   vs_ = lim;
   for (size_t i = 1; i < n; ++i)
-    vs_[i] = std::min(vs_[i], std::sqrt(vs_[i - 1] * vs_[i - 1] + 2 * f_.accel * (s_[i] - s_[i - 1])));
+    vs_[i] =
+        std::min(vs_[i], std::sqrt(vs_[i - 1] * vs_[i - 1] + 2 * f_.accel * (s_[i] - s_[i - 1])));
   for (size_t i = n - 1; i-- > 0;)
-    vs_[i] = std::min(vs_[i], std::sqrt(vs_[i + 1] * vs_[i + 1] + 2 * f_.accel * (s_[i + 1] - s_[i])));
+    vs_[i] =
+        std::min(vs_[i], std::sqrt(vs_[i + 1] * vs_[i + 1] + 2 * f_.accel * (s_[i + 1] - s_[i])));
   ts_.assign(n, 0);
   for (size_t i = 1; i < n; ++i) {
     const double v = vs_[i] + vs_[i - 1];
@@ -156,8 +163,10 @@ EntryPlan::EntryPlan(const EntryFigures& figures, double heading, int direction)
   // mast_profile: a trapezoid from the raise to the hand-over's, ending with the unshaped drive.
   const double travel = f_.raise - f_.handover_rise;
   double ta = f_.mast_speed / f_.mast_accel, tc = 0;
-  if (f_.mast_accel * ta * ta >= travel) ta = std::sqrt(travel / f_.mast_accel);
-  else tc = (travel - f_.mast_accel * ta * ta) / f_.mast_speed;
+  if (f_.mast_accel * ta * ta >= travel)
+    ta = std::sqrt(travel / f_.mast_accel);
+  else
+    tc = (travel - f_.mast_accel * ta * ta) / f_.mast_speed;
   lower_s_ = 2 * ta + tc;
   t_lower_ = std::max(0.0, t_drive_ - lower_s_ - f_.lower_lead);
   t_end_ = std::max(t_drive_ + zv_delay_, t_lower_ + lower_s_);
@@ -165,7 +174,8 @@ EntryPlan::EntryPlan(const EntryFigures& figures, double heading, int direction)
 
 EntryPose EntryPlan::PoseAt(double s) const {
   s = std::clamp(s, 0.0, s_.back());
-  const size_t i = std::min<size_t>(std::upper_bound(s_.begin(), s_.end(), s) - s_.begin(), s_.size() - 1);
+  const size_t i =
+      std::min<size_t>(std::upper_bound(s_.begin(), s_.end(), s) - s_.begin(), s_.size() - 1);
   const size_t a = i == 0 ? 0 : i - 1, b = std::max<size_t>(i, 1);
   const double l = s_[b] - s_[a], u = l > 0 ? (s - s_[a]) / l : 0;
   EntryPose p;
@@ -218,13 +228,18 @@ double EntryPlan::RiseAt(double t) const {
   if (tau <= 0) return travel;
   if (tau >= lower_s_) return 0;
   double ta = f_.mast_speed / f_.mast_accel, tc = 0;
-  if (f_.mast_accel * ta * ta >= travel) ta = std::sqrt(travel / f_.mast_accel);
-  else tc = (travel - f_.mast_accel * ta * ta) / f_.mast_speed;
+  if (f_.mast_accel * ta * ta >= travel)
+    ta = std::sqrt(travel / f_.mast_accel);
+  else
+    tc = (travel - f_.mast_accel * ta * ta) / f_.mast_speed;
   const double vp = f_.mast_accel * ta;
   double d;
-  if (tau < ta) d = 0.5 * f_.mast_accel * tau * tau;
-  else if (tau < ta + tc) d = 0.5 * f_.mast_accel * ta * ta + vp * (tau - ta);
-  else d = travel - 0.5 * f_.mast_accel * (lower_s_ - tau) * (lower_s_ - tau);
+  if (tau < ta)
+    d = 0.5 * f_.mast_accel * tau * tau;
+  else if (tau < ta + tc)
+    d = 0.5 * f_.mast_accel * ta * ta + vp * (tau - ta);
+  else
+    d = travel - 0.5 * f_.mast_accel * (lower_s_ - tau) * (lower_s_ - tau);
   return travel - d;
 }
 

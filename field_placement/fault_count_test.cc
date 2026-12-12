@@ -5,12 +5,12 @@
 // noiseless sensors); draws repeat with their seed, site rows are the site's;
 // the undulation's draws keep the published shares; and the committed
 // record's totals are its bay lines'.
-#include <gtest/gtest.h>
-
 #include <fstream>
 #include <map>
 #include <sstream>
 #include <string>
+
+#include <gtest/gtest.h>
 
 #include "field_placement/fault_record.h"
 #include "field_placement/fault_spreads.h"
@@ -57,10 +57,29 @@ TEST(FaultCount, AtZeroSpreadADrawIsTheScenes) {
   const BayDraw b = DrawBay(rows, 1, 3, 4, zero);
   const Draw d0;
   const Draw& d = b.draw;
-  for (double v : {d.rover_x, d.rover_y, d.heading, d.pitch, d.pile_a_x, d.pile_a_y, d.pile_a_z, d.pile_b_x,
-                   d.pile_b_y, d.pile_b_z, d.prev_x, d.prev_z, d.neck_roll, d.neck_hole_x, d.neck_hole_y, d.pin_x,
-                   d.pin_y, d.pile_a_lean_along, d.pile_a_lean_across, d.pile_a_twist, d.pile_b_lean_along,
-                   d.pile_b_lean_across, d.pile_b_twist})
+  for (double v : {d.rover_x,
+                   d.rover_y,
+                   d.heading,
+                   d.pitch,
+                   d.pile_a_x,
+                   d.pile_a_y,
+                   d.pile_a_z,
+                   d.pile_b_x,
+                   d.pile_b_y,
+                   d.pile_b_z,
+                   d.prev_x,
+                   d.prev_z,
+                   d.neck_roll,
+                   d.neck_hole_x,
+                   d.neck_hole_y,
+                   d.pin_x,
+                   d.pin_y,
+                   d.pile_a_lean_along,
+                   d.pile_a_lean_across,
+                   d.pile_a_twist,
+                   d.pile_b_lean_along,
+                   d.pile_b_lean_across,
+                   d.pile_b_twist})
     EXPECT_EQ(v, 0.0);
   EXPECT_NEAR(d.neck_hole_d, d0.neck_hole_d, 1e-12);
   EXPECT_EQ(b.grade, 0.0);
@@ -75,7 +94,8 @@ TEST(FaultCount, AtZeroSpreadADrawIsTheScenes) {
 TEST(FaultCount, DrawsRepeatAndASiteKeepsItsGround) {
   const std::vector<SpreadRow> rows = Table();
   const SpreadScale one;
-  const BayDraw a = DrawBay(rows, 1, 7, 2, one), b = DrawBay(rows, 1, 7, 2, one), c = DrawBay(rows, 1, 7, 5, one);
+  const BayDraw a = DrawBay(rows, 1, 7, 2, one), b = DrawBay(rows, 1, 7, 2, one),
+                c = DrawBay(rows, 1, 7, 5, one);
   const BayDraw e = DrawBay(rows, 1, 8, 2, one);
   EXPECT_EQ(a.draw.rover_x, b.draw.rover_x);
   EXPECT_EQ(a.crest_deg, b.crest_deg);
@@ -128,8 +148,9 @@ TEST(FaultCount, TheCommittedRecordAddsUp) {
     n[1] += line.find(" fault ") != std::string::npos ? 1 : 0;
   }
   for (const char* t : {"9", "8"}) {
-    const std::string want = "measure faults type " + std::string(t) + " bays " + std::to_string(got[t][0]) +
-                             " faulted " + std::to_string(got[t][1]) + " ";
+    const std::string want = "measure faults type " + std::string(t) + " bays " +
+                             std::to_string(got[t][0]) + " faulted " + std::to_string(got[t][1]) +
+                             " ";
     EXPECT_NE(text.find(want), std::string::npos) << want;
     // 414's R3 asked 1,000 bays of each type; task 486's spec (R5) re-counts
     // the first 500 of each on 414's seeds, paired bay by bay with 414's.

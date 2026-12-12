@@ -82,10 +82,12 @@ std::vector<SpreadRow> ReadSpreads(const std::string& path, std::string* error) 
   std::string line;
   std::getline(in, line);
   const std::vector<std::string> head = CsvFields(line);
-  const std::vector<std::string> want = {"id",     "what",   "per",    "unit",  "distribution", "centre",
-                                         "low",    "high",   "points", "enters", "basis",       "source"};
+  const std::vector<std::string> want = {"id",           "what",   "per",   "unit",
+                                         "distribution", "centre", "low",   "high",
+                                         "points",       "enters", "basis", "source"};
   if (head != want) {
-    *error = path + ": the header is not " + "id,what,per,unit,distribution,centre,low,high,points,enters,basis,source";
+    *error = path + ": the header is not " +
+             "id,what,per,unit,distribution,centre,low,high,points,enters,basis,source";
     return {};
   }
   std::vector<SpreadRow> rows;
@@ -108,7 +110,8 @@ std::vector<SpreadRow> ReadSpreads(const std::string& path, std::string* error) 
     std::stringstream pts(f[8]);
     for (std::string pt; std::getline(pts, pt, ';');) {
       const size_t colon = pt.find(':');
-      if (colon != std::string::npos) r.points.emplace_back(Number(pt.substr(0, colon)), Number(pt.substr(colon + 1)));
+      if (colon != std::string::npos)
+        r.points.emplace_back(Number(pt.substr(0, colon)), Number(pt.substr(colon + 1)));
     }
     r.enters = f[9];
     r.basis = f[10];
@@ -124,12 +127,39 @@ std::vector<SpreadRow> ReadSpreads(const std::string& path, std::string* error) 
     }
     rows.push_back(r);
   }
-  for (const char* id : {"case_drive", "case_interior", "case_row_end", "stop_across", "stop_along", "stop_heading",
-                         "stop_pitch", "pile_along", "pile_across", "pile_top", "pile_plumb_along", "pile_plumb_across",
-                         "pile_twist", "drive_post_along", "drive_post_across", "drive_post_top", "placed_roll",
-                         "latch_hole_d", "latch_hole_around", "latch_hole_along", "latch_pin_around",
-                         "latch_pin_along", "grade", "cross", "undulation", "pile_height", "tyre_k", "ground_ci",
-                         "sensor_neck", "sensor_angle", "sensor_saddle", "sensor_pin", "sensor_coarse",
+  for (const char* id : {"case_drive",
+                         "case_interior",
+                         "case_row_end",
+                         "stop_across",
+                         "stop_along",
+                         "stop_heading",
+                         "stop_pitch",
+                         "pile_along",
+                         "pile_across",
+                         "pile_top",
+                         "pile_plumb_along",
+                         "pile_plumb_across",
+                         "pile_twist",
+                         "drive_post_along",
+                         "drive_post_across",
+                         "drive_post_top",
+                         "placed_roll",
+                         "latch_hole_d",
+                         "latch_hole_around",
+                         "latch_hole_along",
+                         "latch_pin_around",
+                         "latch_pin_along",
+                         "grade",
+                         "cross",
+                         "undulation",
+                         "pile_height",
+                         "tyre_k",
+                         "ground_ci",
+                         "sensor_neck",
+                         "sensor_angle",
+                         "sensor_saddle",
+                         "sensor_pin",
+                         "sensor_coarse",
                          "sensor_coarse_angle"})
     if (Find(rows, id) == nullptr) {
       *error = path + ": no row " + id;
@@ -139,7 +169,8 @@ std::vector<SpreadRow> ReadSpreads(const std::string& path, std::string* error) 
 }
 
 int RowBays(const std::vector<SpreadRow>& rows) {
-  return static_cast<int>(std::lround(Find(rows, "case_drive")->centre + Find(rows, "case_interior")->centre +
+  return static_cast<int>(std::lround(Find(rows, "case_drive")->centre +
+                                      Find(rows, "case_interior")->centre +
                                       Find(rows, "case_row_end")->centre));
 }
 
@@ -147,7 +178,9 @@ BayCase CaseOf(const std::vector<SpreadRow>& rows, int p) {
   const int drive = static_cast<int>(std::lround(Find(rows, "case_drive")->centre));
   const int interior = static_cast<int>(std::lround(Find(rows, "case_interior")->centre));
   BayCase c;
-  auto way = [](int k, int n) { return 2 * k < n ? 1 : -1; };  // the first half north, the rest south
+  auto way = [](int k, int n) {
+    return 2 * k < n ? 1 : -1;
+  };  // the first half north, the rest south
   if (p < drive) {
     c.on_drive = true;
     c.drive_side = way(p, drive);
@@ -168,9 +201,11 @@ double SpreadScale::Of(const std::string& id) const {
   return it == row.end() ? all : it->second;
 }
 
-BayDraw DrawBay(const std::vector<SpreadRow>& rows, std::uint32_t seed, int site, int p, const SpreadScale& scale) {
+BayDraw DrawBay(const std::vector<SpreadRow>& rows, std::uint32_t seed, int site, int p,
+                const SpreadScale& scale) {
   std::mt19937 site_rng(seed * 1000003u + static_cast<std::uint32_t>(site) * 7919u + 29u);
-  std::mt19937 bay_rng(seed * 1000003u + static_cast<std::uint32_t>(site * 100 + p) * 104729u + 31u);
+  std::mt19937 bay_rng(seed * 1000003u + static_cast<std::uint32_t>(site * 100 + p) * 104729u +
+                       31u);
   BayDraw b;
   b.bay_case = CaseOf(rows, p);
   std::map<std::string, std::vector<double>> v;  // each row's values, a pile row's one a pile
@@ -188,7 +223,8 @@ BayDraw DrawBay(const std::vector<SpreadRow>& rows, std::uint32_t seed, int site
       double x;
       int sign = 0;
       double q;
-      if (r.id == "ground_ci") {  // the ground's compliance scaled: CI / scale, rigid at 0; softer is farther out
+      if (r.id == "ground_ci") {  // the ground's compliance scaled: CI / scale, rigid at 0; softer
+                                  // is farther out
         const double u = UniformReal(rng, r.low, r.high);
         x = s > 0 ? u / s : 0;
         q = (r.high - u) / (r.high - r.low);
@@ -199,7 +235,7 @@ BayDraw DrawBay(const std::vector<SpreadRow>& rows, std::uint32_t seed, int site
         const double half = std::max(r.high - r.centre, r.centre - r.low);
         q = half > 0 ? std::abs(u - r.centre) / half : 0;
         sign = u > r.centre ? 1 : u < r.centre ? -1 : 0;
-      } else {  // exceedance
+      } else {                                    // exceedance
         const double u = 1.0 - UniformUnit(rng);  // (0, 1]
         sign = UniformUnit(rng) < 0.5 ? 1 : -1;
         const double m = Exceeding(r, u);
@@ -249,9 +285,11 @@ BayDraw DrawBay(const std::vector<SpreadRow>& rows, std::uint32_t seed, int site
   b.tyre_k = one("tyre_k");
   b.ground_ci = one("ground_ci");
   b.tyre_stiffness = OnGround(b.tyre_k * 1e3, b.ground_ci);
-  {  // the tyre on its ground, for the causes: 0 at the stiffest (235 kN/m on rigid ground), 1 at the softest
+  {  // the tyre on its ground, for the causes: 0 at the stiffest (235 kN/m on rigid ground), 1 at
+     // the softest
     const double hi = 235e3, lo = OnGround(195e3, 0.5);
-    b.values.push_back({"tyre_on_ground", b.tyre_stiffness / 1e3, std::clamp((hi - b.tyre_stiffness) / (hi - lo), 0.0, 1.0),
+    b.values.push_back({"tyre_on_ground", b.tyre_stiffness / 1e3,
+                        std::clamp((hi - b.tyre_stiffness) / (hi - lo), 0.0, 1.0),
                         b.tyre_stiffness < 215e3 ? -1 : 1});
   }
   SensorSettings& sn = b.sensor;

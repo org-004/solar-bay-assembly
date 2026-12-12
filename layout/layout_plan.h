@@ -4,13 +4,12 @@
 // PlanLayout takes a layout that passes the checker (layout/layout_check.h),
 // plans every move of every arm for one bay (or several back to back, as
 // below) in the order of the bay's steps, times it, and schedules the arms
-// so that they work at the same time without meeting. The result is a Plan: for every arm a row of segments
-// that covers the bay's time without a gap. //layout:plan_layout prints it and
-// writes it as rover_cell/plans/<name>.json; VerifyPlan checks a plan without planning
-// anything, and //layout:plan_replay_test runs it on the committed plan of the
-// chosen layout; PlanPlayer says where everything is at an instant, for the
-// verifier and for the viewer's playback, so what is watched is what was
-// checked. Kinematic only: nothing here steps the physics.
+// so that they work at the same time without meeting. The result is a Plan: for every arm a row of
+// segments that covers the bay's time without a gap. //layout:plan_layout prints it and writes it
+// as rover_cell/plans/<name>.json; VerifyPlan checks a plan without planning anything, and
+// //layout:plan_replay_test runs it on the committed plan of the chosen layout; PlanPlayer says
+// where everything is at an instant, for the verifier and for the viewer's playback, so what is
+// watched is what was checked. Kinematic only: nothing here steps the physics.
 //
 // What moves, what is there, what touches and what is near by design, and
 // the one distance function are layout/layout_scene.h's. The poses are the
@@ -134,13 +133,12 @@
 //                  magazine take's retreat left it (or, if another arm is in
 //                  its way, at the tool-change pose).
 // Which pin arm works which hole is the layout's `work` list, as before.
-// At every instant, sampled every sample_s, every arm with its carriage, the tool on its flange, its waiting tools and what
-// it holds is at least clearance_m from every other arm with the same, and
-// from the bay, the pallets and the stocks as they are at that instant;
-// while an arm is on a leg or at work, the pairs that touch or are near by
-// design at that work point (LayoutScene::AtWorkPoint) are held as the
-// checker's approach rows hold them: never into each other. Where two arms
-// would come too near, the one that is scheduled later waits and the wait's
+// At every instant, sampled every sample_s, every arm with its carriage, the tool on its flange,
+// its waiting tools and what it holds is at least clearance_m from every other arm with the same,
+// and from the bay, the pallets and the stocks as they are at that instant; while an arm is on a
+// leg or at work, the pairs that touch or are near by design at that work point
+// (LayoutScene::AtWorkPoint) are held as the checker's approach rows hold them: never into each
+// other. Where two arms would come too near, the one that is scheduled later waits and the wait's
 // reason names the other arm. The blocks are placed one at a time: of the
 // arms whose next block may start, the one that can start earliest (ties by
 // the layout's order of arms), put off by 0.25 s at a time while another
@@ -188,9 +186,9 @@
 
 #include "core/joint_move.h"
 #include "layout/layout.h"
+#include "layout/layout_bays.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
-#include "layout/layout_bays.h"
 #include "layout/layout_plan_data.h"
 #include "layout/layout_player.h"
 #include "layout/layout_rounding.h"
@@ -209,8 +207,8 @@ namespace cell::layout {
 // MoveWorld per thread.
 class MoveWorld {
  public:
-  MoveWorld(const LayoutScene& scene, int arm, const std::string& tool,
-            const std::string& held, const Built& built, double clearance_m);
+  MoveWorld(const LayoutScene& scene, int arm, const std::string& tool, const std::string& held,
+            const Built& built, double clearance_m);
   // The least distance at the configuration, out to `far`.
   Nearest Least(mjData* d, const Config& c, double far) const;
   bool Free(mjData* d, const Config& c) const;
@@ -231,7 +229,7 @@ struct MoveRow {
   int waypoints = 0;
   std::int64_t queries = 0;
   double planned_s = 0.0, model_s = 0.0;
-  std::string note;        // Why it was not found.
+  std::string note;  // Why it was not found.
 };
 
 struct PlanOptions {
@@ -257,8 +255,6 @@ struct PlanOptions {
 
 // PlanResult and PlanLayout are declared at the end, after VerifyReport.
 
-
-
 // Checks a plan against its layout without planning anything: that it was
 // made for this layout's file (`layout_sha256`: of the file as it is now),
 // that the segments of every arm cover the time without a gap and in the
@@ -268,9 +264,8 @@ struct PlanOptions {
 // rounded path: layout/layout_rounding.h), that every timing is what its figures give, that
 // the order of R21 holds and that the clearances of R22 hold at every
 // sample.
-VerifyReport VerifyPlan(const Layout& layout, const ModelPaths& paths,
-                        const Plan& plan, const std::string& layout_sha256,
-                        const VerifyOptions& options = {});
+VerifyReport VerifyPlan(const Layout& layout, const ModelPaths& paths, const Plan& plan,
+                        const std::string& layout_sha256, const VerifyOptions& options = {});
 // VerifyPlan of a mixed run (Plan::bay_modules, run 206): each bay against
 // the layout of its count, `twin` (with its file's `twin_sha256`) for the
 // bays of the twin's count, the bays on one clock as in any plan.
@@ -283,11 +278,11 @@ VerifyReport VerifyMixedPlan(const Layout& layout, const Layout& twin, const Mod
 
 struct PlanResult {
   Plan plan;
-  std::vector<MoveRow> rows;   // Every move, in the order of the steps.
-  std::int64_t queries = 0;    // All collision queries of planning.
-  double seconds = 0.0;        // Wall time of planning (steady clock).
+  std::vector<MoveRow> rows;        // Every move, in the order of the steps.
+  std::int64_t queries = 0;         // All collision queries of planning.
+  double seconds = 0.0;             // Wall time of planning (steady clock).
   std::vector<std::string> faults;  // Why the plan is not complete.
-  VerifyReport verify;         // VerifyPlan's report on the plan, when run.
+  VerifyReport verify;              // VerifyPlan's report on the plan, when run.
   // A line back to back (run 290): the bays' plans, tube starts and arms'
   // shifts that JoinBays joined, so that PlanRun may join them again with a
   // bay put off (JoinLineAgain, layout/layout_bays_plan.cc).
@@ -312,8 +307,7 @@ inline int PlanExitStatus(const PlanResult& r) {
 // The plan is complete when every move is found, every bay is scheduled
 // and the verifier finds no fault.
 PlanResult PlanLayout(const Layout& layout, const ModelPaths& paths,
-                      const std::string& layout_sha256,
-                      const PlanOptions& options = {});
+                      const std::string& layout_sha256, const PlanOptions& options = {});
 // A mixed run (options.bay_modules, run 206): the bays of the layout's count
 // are the layout's, the others `twin`'s (one cell, another count; its file's
 // sha256 `twin_sha256`). The plan is the layout's and names its twin.
@@ -328,8 +322,7 @@ PlanResult PlanMixed(const Layout& layout, const Layout& twin, const ModelPaths&
 // end, and, when it is not found, each budget's RRT report. Plans no other
 // move. Uses the options' budgets.
 std::vector<std::string> WhyMoves(const Layout& layout, const ModelPaths& paths,
-                                  const std::vector<int>& steps,
-                                  const PlanOptions& options = {});
+                                  const std::vector<int>& steps, const PlanOptions& options = {});
 
 // ----------------------------------------------------- planning by bays
 // (layout/layout_bays_plan.cc, layout/layout_replay.cc)
@@ -366,15 +359,13 @@ PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& p
 // VerifyPlan with the checker's report of the layout already made
 // (CheckLayout(layout, paths)): for tests that verify many copies of one
 // plan. Defined in layout/layout_replay.cc.
-VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
-                                  const Plan& plan, const std::string& layout_sha256,
-                                  const CheckReport& report,
+VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths, const Plan& plan,
+                                  const std::string& layout_sha256, const CheckReport& report,
                                   const VerifyOptions& options = {});
 // The same for any plan, a mixed run's too (Plan::bay_modules, run 206):
 // `twin`, its file's sha256 and its report for the bays of the twin's count.
-VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
-                                  const ModelPaths& paths, const Plan& plan,
-                                  const std::string& layout_sha256,
+VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin, const ModelPaths& paths,
+                                  const Plan& plan, const std::string& layout_sha256,
                                   const std::string& twin_sha256, const CheckReport& report,
                                   const CheckReport* twin_report,
                                   const VerifyOptions& options = {});

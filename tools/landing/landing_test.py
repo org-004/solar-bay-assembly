@@ -22,6 +22,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "evolution"))
 import gates as gate_rules  # noqa: E402  (task 453: a gate's limit and verdict from layout/gate_rules.json)
+
 TREE = os.path.dirname(os.path.dirname(HERE))
 MAX_BYTES = 8 * 1000 * 1000
 FAILS = []
@@ -39,6 +40,7 @@ def load(rel):
 
 class Page(html.parser.HTMLParser):
     """The <data> figures, the visible text outside figures, the cards and the outside links."""
+
     SKIP = {"svg", "style", "title", "data", "time"}
 
     def __init__(self):
@@ -60,7 +62,7 @@ class Page(html.parser.HTMLParser):
         for k in ("src", "href", "poster"):
             if a.get(k):
                 self.refs.append((tag, a[k]))
-        if cls == "cite":   # a cited document's number: not a figure, and read at its source
+        if cls == "cite":  # a cited document's number: not a figure, and read at its source
             self.cites.append((tag, a.get("href", "")))
         if tag == "data":
             self.cur = {"key": a.get("data-key"), "value": a.get("value"), "text": ""}
@@ -97,21 +99,44 @@ def shown_number(text):
         return None, None
     s = m.group(0).replace(",", "")
     places = len(s.split(".")[1]) if "." in s else 0
-    return float(s), 0.5 * 10 ** -places + 1e-9
+    return float(s), 0.5 * 10**-places + 1e-9
 
 
 def run_all(out):
     env = dict(os.environ)
     commit = []
-    if subprocess.run(["git", "-C", TREE, "rev-parse", "HEAD"], capture_output=True).returncode != 0:
+    if (
+        subprocess.run(["git", "-C", TREE, "rev-parse", "HEAD"], capture_output=True).returncode
+        != 0
+    ):
         commit = ["--commit", "test"]
     procs = {
-        "build": subprocess.Popen([sys.executable, "-B", os.path.join(HERE, "build.py"), "--out", out,
-                                   "--tree", TREE] + commit, stdout=subprocess.PIPE, text=True, env=env),
-        "kpi": subprocess.Popen([sys.executable, "-B", os.path.join(TREE, "kpi", "site.py"), "--kpi",
-                                 "modules_per_day", TREE], stdout=subprocess.PIPE, text=True, env=env),
-        "site": subprocess.Popen([sys.executable, "-B", os.path.join(TREE, "site", "site_run.py"), "--tree", TREE],
-                                 stdout=subprocess.PIPE, text=True, env=env),
+        "build": subprocess.Popen(
+            [sys.executable, "-B", os.path.join(HERE, "build.py"), "--out", out, "--tree", TREE]
+            + commit,
+            stdout=subprocess.PIPE,
+            text=True,
+            env=env,
+        ),
+        "kpi": subprocess.Popen(
+            [
+                sys.executable,
+                "-B",
+                os.path.join(TREE, "kpi", "site.py"),
+                "--kpi",
+                "modules_per_day",
+                TREE,
+            ],
+            stdout=subprocess.PIPE,
+            text=True,
+            env=env,
+        ),
+        "site": subprocess.Popen(
+            [sys.executable, "-B", os.path.join(TREE, "site", "site_run.py"), "--tree", TREE],
+            stdout=subprocess.PIPE,
+            text=True,
+            env=env,
+        ),
     }
     got = {}
     for name, p in procs.items():
@@ -126,7 +151,9 @@ def grab(pattern, text, n=1):
     m = re.search(pattern, text)
     if not m:
         raise SystemExit("FAIL: the site model's output lacks /%s/" % pattern)
-    return [float(m.group(i + 1).replace(",", "")) for i in range(n)] if n > 1 else float(m.group(1))
+    return (
+        [float(m.group(i + 1).replace(",", "")) for i in range(n)] if n > 1 else float(m.group(1))
+    )
 
 
 def sources(got):
@@ -140,14 +167,24 @@ def sources(got):
     s = got["site"]
     want["mw_per_day"] = grab(r"MW a day: ([\d.]+) MWdc", s)
     want["days_site"], want["days_1gw"], want["days_target"], want["systems_1gw_90d"] = grab(
-        r"the site ([\d.]+), 100 MW [\d.]+, 1 GW ([\d.]+); working systems for 1 GW in (\d+) days: (\d+)", s, 4)
+        r"the site ([\d.]+), 100 MW [\d.]+, 1 GW ([\d.]+); working systems for 1 GW in (\d+) days: (\d+)",
+        s,
+        4,
+    )
     want["site_modules"], want["site_bays"], want["site_mw"] = grab(
-        r"; (\d+) modules of [\d.]+ W in (\d+) bays, ([\d.]+) MWdc", s, 3)
-    want["hero_bays_set"] = int(want["site_bays"] * 0.5)   # the drawing is taken when half are set
+        r"; (\d+) modules of [\d.]+ W in (\d+) bays, ([\d.]+) MWdc", s, 3
+    )
+    want["hero_bays_set"] = int(want["site_bays"] * 0.5)  # the drawing is taken when half are set
     want["fleet"], want["hours_a_day"], want["moves"] = grab(
-        r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, ([\d.]+) h a day, .*?, (\d+) moves of", s, 3)
-    m = re.search(r"people a shift \(reference_site.json 'crew', every number ours\): (\d+) -- the system's (\d+) "
-                  r"\(([^)]*)\), others' (\d+) \(([^)]*)\); a move: move crew (\d+) ", s)
+        r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, ([\d.]+) h a day, .*?, (\d+) moves of",
+        s,
+        3,
+    )
+    m = re.search(
+        r"people a shift \(reference_site.json 'crew', every number ours\): (\d+) -- the system's (\d+) "
+        r"\(([^)]*)\), others' (\d+) \(([^)]*)\); a move: move crew (\d+) ",
+        s,
+    )
     if not m:
         raise SystemExit("FAIL: the site model's output lacks the crew line")
     want["crew"] = float(m.group(1))
@@ -158,7 +195,10 @@ def sources(got):
     want["crew.move_crew"] = float(m.group(6))
     want["mph_system"], want["mph_site"] = grab(
         r"modules a person-hour \(simulated\): the system's own work ([\d.]+) .*?; everything the site gets from "
-        r"the system ([\d.]+) ", s, 2)
+        r"the system ([\d.]+) ",
+        s,
+        2,
+    )
     want["row_end_share"] = (grab(r"row-end bays ([\d.]+) %", s) / 100.0, 100.0)
     want["cycle_s"] = grab(r"cycle ([\d.]+) / [\d.]+ s a bay of 9", s)
     version = re.search(r"inputs at \S+: cell (v\d+) ", s).group(1)
@@ -170,7 +210,13 @@ def sources(got):
     mix = {m["name"]: m["value"] for m in card["mix"]["measures"]}
     want["version"] = version
     want["s_per_module"] = mix["s_per_module"]
-    for k in ("mass_in_transit_kg", "robotics_in_transit_kg", "assumed_kg", "failures_per_bay", "arms"):
+    for k in (
+        "mass_in_transit_kg",
+        "robotics_in_transit_kg",
+        "assumed_kg",
+        "failures_per_bay",
+        "arms",
+    ):
         want[k] = meas[k]
     want["physics_share"] = (meas["physics_share"], 100.0)
     want["process_all_s"] = card["process"]["all_s"]
@@ -181,7 +227,9 @@ def sources(got):
     if os.path.isfile(os.path.join(TREE, "docs/landing/films.json")):
         films = load("docs/landing/films.json")["films"]
         for key, name in (("cell", "cell_film"), ("module", "joint_film")):
-            fv = [x for x in reg["versions"] if key in films and x["id"] == films[key].get("version")]
+            fv = [
+                x for x in reg["versions"] if key in films and x["id"] == films[key].get("version")
+            ]
             if not fv:
                 continue
             want[name + "_version"] = fv[0]["id"]
@@ -198,7 +246,10 @@ def sources(got):
         if "site" in films:
             sf = films["site"]
             want["site_film_at"], want["site_film_version"] = sf["recorded_at"], sf["version"]
-            want["site_film_modules_per_day"], want["site_film_days"] = sf["modules_per_day"], sf["days"]
+            want["site_film_modules_per_day"], want["site_film_days"] = (
+                sf["modules_per_day"],
+                sf["days"],
+            )
 
     for g in gate_rules.gates(card, gate_rules.rules(TREE)):
         scale = 1000.0 if g["unit"] == "m" else 1.0
@@ -215,7 +266,9 @@ def sources(got):
         for k, it in sitef[section].items():
             if isinstance(it, dict) and "value" in it:
                 # The shares the page shows as percentages are held to their source times a hundred.
-                want["assumed." + k] = (it["value"], 100.0) if k in ("mud_days", "ramp_start_rate") else it["value"]
+                want["assumed." + k] = (
+                    (it["value"], 100.0) if k in ("mud_days", "ramp_start_rate") else it["value"]
+                )
 
     pts = []
     for x in sorted(reg["versions"], key=lambda x: x["id"]):
@@ -232,8 +285,10 @@ def sources(got):
 
 
 CREW_WORDS = r"robot[- ](?:assisted )?crews?|published crews?|maximo|luminous|gritt"
-CLAIM_WORDS = (r"level with|on a par|on par|par with|matches|matching|equal|as (?:many|fast|productive)|above|higher|greater|"
-               r"more\b[\w\s-]*?\bthan|beats?|better|exceeds?|ahead|outpaces?|outperforms?|tops?|best|rivals?|faster")
+CLAIM_WORDS = (
+    r"level with|on a par|on par|par with|matches|matching|equal|as (?:many|fast|productive)|above|higher|greater|"
+    r"more\b[\w\s-]*?\bthan|beats?|better|exceeds?|ahead|outpaces?|outperforms?|tops?|best|rivals?|faster"
+)
 
 
 def crew_claims(text, mph_system, bar):
@@ -242,7 +297,10 @@ def crew_claims(text, mph_system, bar):
     bar: {name: modules a person-hour}; a sentence naming no crew is held to the lowest robot crew's."""
     bad = []
     for sentence in re.split(r"(?<=[.;!?])\s+", re.sub(r"\s+", " ", text)):
-        if not (re.search(CREW_WORDS, sentence, re.I) and re.search(r"\b(?:%s)\b" % CLAIM_WORDS, sentence, re.I)):
+        if not (
+            re.search(CREW_WORDS, sentence, re.I)
+            and re.search(r"\b(?:%s)\b" % CLAIM_WORDS, sentence, re.I)
+        ):
             continue
         named = [v for k, v in bar.items() if re.search(r"\b%s\b" % k, sentence, re.I)]
         if mph_system < (max(named) if named else min(bar.values())):
@@ -283,8 +341,16 @@ def check_figures(page, want, figures_json, commit):
         num, half = shown_number(text)
         if num is None or abs(num - exp * scale) > half:
             fail("%s: the page shows %r, its source %s (x %g)" % (key, text, exp, scale))
-    for k in ("modules_per_day", "mw_per_day", "days_site", "days_1gw", "s_per_module",
-              "mass_in_transit_kg", "crew", "row_end_share"):
+    for k in (
+        "modules_per_day",
+        "mw_per_day",
+        "days_site",
+        "days_1gw",
+        "s_per_module",
+        "mass_in_transit_kg",
+        "crew",
+        "row_end_share",
+    ):
         if k not in seen:
             fail("the page lacks the figure %s" % k)
     # A video of a version that is not the chosen one must say which version it is of.
@@ -293,17 +359,26 @@ def check_figures(page, want, figures_json, commit):
         shown = {os.path.basename(ref) for tag, ref in page.refs if tag == "video"}
         for key, name in (("cell", "cell_film_version"), ("module", "joint_film_version")):
             f = films.get(key)
-            if f and os.path.basename(f["video"]) in shown and f["version"] != want["version"] and name not in seen:
-                fail("the page shows %s, a recording of %s, beside version %s without naming it"
-                     % (f["video"], f["version"], want["version"]))
+            if (
+                f
+                and os.path.basename(f["video"]) in shown
+                and f["version"] != want["version"]
+                and name not in seen
+            ):
+                fail(
+                    "the page shows %s, a recording of %s, beside version %s without naming it"
+                    % (f["video"], f["version"], want["version"])
+                )
         # C18 (the owner, 2026-12-10): the page shows each of its four films and posters whatever the tree's
         # version, placement recording or site figures; nothing in build.py swaps one for another recording.
         for key in ("cell", "module", "placement", "site"):
             f = films.get(key)
             if not f or os.path.basename(f["video"]) not in shown:
-                fail("the page does not show its %s film (docs/landing/films.json): its films change only on the "
-                     "owner's word (C18)" % key)
-            elif os.path.basename(f["poster"]) not in shown:   # a <video>'s src and its poster
+                fail(
+                    "the page does not show its %s film (docs/landing/films.json): its films change only on the "
+                    "owner's word (C18)" % key
+                )
+            elif os.path.basename(f["poster"]) not in shown:  # a <video>'s src and its poster
                 fail("the page shows %s without its poster %s" % (f["video"], f["poster"]))
         # The site's film carries its run's figures in its frames: when they are not the page's, the page
         # names them and the run's commit and version.
@@ -313,16 +388,34 @@ def check_figures(page, want, figures_json, commit):
             for key, name in (("modules_per_day", "modules_per_day"), ("days", "days_site")):
                 exp = want[name][0] if isinstance(want[name], tuple) else want[name]
                 differs = differs or abs(f[key] - exp) > 0.05
-            if differs and not all(k in seen for k in ("site_film_at", "site_film_version", "site_film_modules_per_day",
-                                                         "site_film_days")):
-                fail("the page shows %s, recorded at %s (%s, %s modules a day, %s days), beside its own figures "
-                     "without naming the film's" % (f["video"], f["recorded_at"], f["version"], f["modules_per_day"],
-                                                    f["days"]))
+            if differs and not all(
+                k in seen
+                for k in (
+                    "site_film_at",
+                    "site_film_version",
+                    "site_film_modules_per_day",
+                    "site_film_days",
+                )
+            ):
+                fail(
+                    "the page shows %s, recorded at %s (%s, %s modules a day, %s days), beside its own figures "
+                    "without naming the film's"
+                    % (f["video"], f["recorded_at"], f["version"], f["modules_per_day"], f["days"])
+                )
         f = films.get("placement")
-        if f and os.path.basename(f["video"]) in shown and f["recorded_at"] != want["placement_at"] and not all(
-                k in seen for k in ("placement_film_at", "placement_film_s", "placement_film_with_entry_s")):
-            fail("the page shows %s, recorded at %s, beside the placement of %s without naming it"
-                 % (f["video"], f["recorded_at"], want["placement_at"]))
+        if (
+            f
+            and os.path.basename(f["video"]) in shown
+            and f["recorded_at"] != want["placement_at"]
+            and not all(
+                k in seen
+                for k in ("placement_film_at", "placement_film_s", "placement_film_with_entry_s")
+            )
+        ):
+            fail(
+                "the page shows %s, recorded at %s, beside the placement of %s without naming it"
+                % (f["video"], f["recorded_at"], want["placement_at"])
+            )
     fj = {x["key"]: x["text"] for x in figures_json["figures"]}
     if fj != seen:
         fail("figures.json and the page's figures differ")
@@ -350,9 +443,12 @@ def main():
             fail("the page runs %d scripts" % page.scripts)
         for tag, ref in page.cites:
             if tag != "a" or not ref.startswith("https://"):
-                fail("a citation on the page is not a link to the document it cites: <%s href=%r>" % (tag, ref))
+                fail(
+                    "a citation on the page is not a link to the document it cites: <%s href=%r>"
+                    % (tag, ref)
+                )
         for tag, ref in page.refs:
-            if ref.startswith("#"):   # a place on this page
+            if ref.startswith("#"):  # a place on this page
                 continue
             outside = re.match(r"[a-z]+:", ref)
             if tag in ("img", "link", "script", "source", "video") and outside:
@@ -362,18 +458,29 @@ def main():
         if page.cards < 7 or page.card_tags != page.cards:
             fail("%d figure cards, %d of them marked a simulation" % (page.cards, page.card_tags))
         banner = re.search(r'<div class="banner"[^>]*>(.*?)</div>', text, re.S)
-        if not banner or "Simulation" not in banner.group(1) or figures_json["commit"] not in banner.group(1):
+        if (
+            not banner
+            or "Simulation" not in banner.group(1)
+            or figures_json["commit"] not in banner.group(1)
+        ):
             fail("the top of the page does not say it is a simulation with its commit")
         bar = robot_bar(got["site"])
         mph = sources(got)["mph_system"]
-        probe = "The system's %s modules a person-hour sit level with Maximo's claimed %g." % (mph, bar["Maximo"])
+        probe = "The system's %s modules a person-hour sit level with Maximo's claimed %g." % (
+            mph,
+            bar["Maximo"],
+        )
         if mph < bar["Maximo"] and not crew_claims(probe, mph, bar):
             fail("the crew-claim check misses a claim it must catch: %r" % probe)
-        print("crew: the system's %s modules a person-hour; published robot crews %s" % (
-            mph, ", ".join("%s %g" % kv for kv in sorted(bar.items()))))
+        print(
+            "crew: the system's %s modules a person-hour; published robot crews %s"
+            % (mph, ", ".join("%s %g" % kv for kv in sorted(bar.items())))
+        )
         for claim in crew_claims(" ".join(page.text), mph, bar):
-            fail("the page puts the system level with or above a published robot crew its figures are below: %r"
-                 % claim)
+            fail(
+                "the page puts the system level with or above a published robot crew its figures are below: %r"
+                % claim
+            )
         for word in ("will ", "proven", "deployed"):
             if re.search(r"\b" + word, re.sub(r"<[^>]+>", " ", text), re.I):
                 fail("the page says %r of simulated results" % word.strip())

@@ -40,6 +40,7 @@ the KR 10s wait with A3 at 140 degrees, not 150.
 
   python3 -I docs/rover-cell-line-g/make_line_g.py [--name NAME] [--clip-s S]   (from the root)
 """
+
 import argparse
 import importlib.util
 import json
@@ -48,17 +49,24 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location(
-    "make_line", os.path.join(HERE, "..", "rover-cell-line", "make_line.py"))
+    "make_line", os.path.join(HERE, "..", "rover-cell-line", "make_line.py")
+)
 F = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(F)
 
-RAIL = {"length_m": 0.85, "sheet_m": 0.0025, "mass_kg": 5.12, "strap_mass_kg": 0.45, "yaw_inertia_kgm2": 0.281,
-        "rivet_span_m": 0.79,
-        "source": "Run 287 (docs/rover-cell-rail-790/README.md, R1): hat 100/80/10 in 2.5 mm "
-                  "S350GD with saddle plate, 850 mm across the tube, 4.67 kg rail + 0.45 kg strap, "
-                  "pins and bolt; yaw inertia m L^2/12 of the rail; slots 7.0 x 9.0 at X = +/-0.395.",
-        "basis": "derived (run 287's design arithmetic, rail.py)"}
-MAGAZINE_X = (-2.85, -1.90)   # 0.95 m along X, the rail's long side (parts.md: >= 0.95 m)
+RAIL = {
+    "length_m": 0.85,
+    "sheet_m": 0.0025,
+    "mass_kg": 5.12,
+    "strap_mass_kg": 0.45,
+    "yaw_inertia_kgm2": 0.281,
+    "rivet_span_m": 0.79,
+    "source": "Run 287 (docs/rover-cell-rail-790/README.md, R1): hat 100/80/10 in 2.5 mm "
+    "S350GD with saddle plate, 850 mm across the tube, 4.67 kg rail + 0.45 kg strap, "
+    "pins and bolt; yaw inertia m L^2/12 of the rail; slots 7.0 x 9.0 at X = +/-0.395.",
+    "basis": "derived (run 287's design arithmetic, rail.py)",
+}
+MAGAZINE_X = (-2.85, -1.90)  # 0.95 m along X, the rail's long side (parts.md: >= 0.95 m)
 
 
 def swap_module_places(L, n):
@@ -78,20 +86,24 @@ def swap_module_places(L, n):
         a["stow_joints_deg"][0] = 180 if side == "a" else 0
         if side == "b":
             a["base_rpy_deg"] = [0, 0, 90]
-        a["does"] = ("A fixed KUKA KR 210 R2700-2 on a pedestal on platform %s at module place %d: "
-                     "takes each module of its place from its own pallet beside the platform, "
-                     "turning through %sY, away from the other module place, sets it on its two "
-                     "rails and holds it while the rivet units below set its rivets."
-                     % (side, place[side], "-" if side == "a" else "+"))
+        a["does"] = (
+            "A fixed KUKA KR 210 R2700-2 on a pedestal on platform %s at module place %d: "
+            "takes each module of its place from its own pallet beside the platform, "
+            "turning through %sY, away from the other module place, sets it on its two "
+            "rails and holds it while the rivet units below set its rivets."
+            % (side, place[side], "-" if side == "a" else "+")
+        )
     for k, side in enumerate(("a", "b")):
         p = L["pallets"][k]
         p["pos"][1] = y_of[side]
         p["points"] = F.fmt(pts[side])
-        p["how"] = ("Task 290: the maker's pallet of 36 modules on a dock beside platform %s's %sX "
-                    "side, opposite module place %d, standing on their long edge, the stack along "
-                    "X, the glass of each toward the cell; module_arm_%s takes the nearest one. Its "
-                    "points are the takes of module_arm_%s, bay after bay."
-                    % (side, "-" if side == "a" else "+", place[side], side, side))
+        p["how"] = (
+            "Task 290: the maker's pallet of 36 modules on a dock beside platform %s's %sX "
+            "side, opposite module place %d, standing on their long edge, the stack along "
+            "X, the glass of each toward the cell; module_arm_%s takes the nearest one. Its "
+            "points are the takes of module_arm_%s, bay after bay."
+            % (side, "-" if side == "a" else "+", place[side], side, side)
+        )
     for p in L["ports"]:
         if p["name"] in ("modules_a", "modules_b"):
             side = p["name"][-1]
@@ -114,7 +126,8 @@ def swap_module_places(L, n):
         "(module_arm_a's), whose set waits for the start of place 0's (LineSetBefore); take_ahead "
         "and takes_early: each module arm takes its next module as the tube indexes and holds it "
         "by its pallet; module_set_after rail_sets: in a line those rails were set and bolted at an "
-        "earlier stop (run 262's rule).")
+        "earlier stop (run 262's rule)."
+    )
 
 
 def make(n, name, src, clip_s=3.0):
@@ -132,10 +145,17 @@ def make(n, name, src, clip_s=3.0):
         "heads_clear_s: the heads' 0.14 m drop on a Gudel FP-5 Z axis (281); hold_down_s: ours. "
         "Four rivets at the 790 mm span, a 1.5 mm stainless clip under each (283, 287). "
         "takes_early: each arm's first take of a stop starts with the index to it."
-        % (clip_s, ", the clips fitted to the rails at the rail feeder, off the line" if clip_s <= 3.0
-           else ", with the clip placed by the heads (287's 5.0 s)"))
-    L["title"] = ("Line G (task 290): line F's stations with run 287's 850 mm rail (790 mm rivet "
-                  "span, clips fitted off the line) and each stop's takes during the index")
+        % (
+            clip_s,
+            ", the clips fitted to the rails at the rail feeder, off the line"
+            if clip_s <= 3.0
+            else ", with the clip placed by the heads (287's 5.0 s)",
+        )
+    )
+    L["title"] = (
+        "Line G (task 290): line F's stations with run 287's 850 mm rail (790 mm rivet "
+        "span, clips fitted off the line) and each stop's takes during the index"
+    )
     L["summary"] = (
         "Line F (task 284) with two changes on the same stations: run 287's rail (850 mm, 5.12 kg "
         "with its strap, rivets at the 790 mm span, a 0.95 m magazine, run 289's 10 kg compact "
@@ -143,31 +163,43 @@ def make(n, name, src, clip_s=3.0):
         "pallet, and each rail arm its next rail from the magazine, while the tube indexes "
         "(line.takes_early), and the module arms swap places (module_arm_b sets place 0 turning "
         "through +Y, module_arm_a place 1 turning through -Y), so neither swings over the other's "
-        "place. Made by docs/rover-cell-line-g/make_line_g.py.")
+        "place. Made by docs/rover-cell-line-g/make_line_g.py."
+    )
     swap_module_places(L, n)
     for a in L["arms"]:
         if a["model"] == "kr20_r1810_2":
-            a["tools"] = [{
-                "name": "rail_gripper",
-                "does": "Grips a rail's top between two jaws: run 289's compact gripper for the "
-                        "850 mm rail.",
-                "mass_kg": 10.0, "length": 0.12,
-                "boxes": [{"name": "body", "size": [0.12, 0.10, 0.08], "pos": [0, 0, 0.04]},
-                          {"name": "jaws", "size": [0.15, 0.12, 0.04], "pos": [0, 0, 0.10]}],
-                "waits_at": [0, 0, 0], "wait_size": [0, 0, 0], "basis": "ours",
-                "source": "Run 289: at most 10 kg, 120 mm from flange to grip face and 150 x 120 mm "
-                          "keep the rail and gripper at 0.351 kg m2 of the KR 20's rated 0.36."}]
+            a["tools"] = [
+                {
+                    "name": "rail_gripper",
+                    "does": "Grips a rail's top between two jaws: run 289's compact gripper for the 850 mm rail.",
+                    "mass_kg": 10.0,
+                    "length": 0.12,
+                    "boxes": [
+                        {"name": "body", "size": [0.12, 0.10, 0.08], "pos": [0, 0, 0.04]},
+                        {"name": "jaws", "size": [0.15, 0.12, 0.04], "pos": [0, 0, 0.10]},
+                    ],
+                    "waits_at": [0, 0, 0],
+                    "wait_size": [0, 0, 0],
+                    "basis": "ours",
+                    "source": "Run 289: at most 10 kg, 120 mm from flange to grip face and 150 x 120 mm "
+                    "keep the rail and gripper at 0.351 kg m2 of the KR 20's rated 0.36.",
+                }
+            ]
         if a["model"] == "kr10_r1100_2":
             a["wait_joints_deg"] = [0, -170, 140, 0, 60, 0]
     st = L["stocks"][0]
     ym = round((F.Y_RAIL0 + F.Y_RAIL1) / 2, 4)
-    st["boxes"] = [F.box("magazine", (MAGAZINE_X[0], ym - 0.25, F.DECK), (MAGAZINE_X[1], ym + 0.25, 1.33))]
+    st["boxes"] = [
+        F.box("magazine", (MAGAZINE_X[0], ym - 0.25, F.DECK), (MAGAZINE_X[1], ym + 0.25, 1.33))
+    ]
     st["pick_pos"] = [round(sum(MAGAZINE_X) / 2, 4), ym, 1.53]
     st["mass_kg"] = 250.0
-    st["how"] = ("A rail magazine 0.95 m long on platform a between the two rail arms, presenting "
-                 "one 850 mm rail at a time top up, long side along X, its clips on and its strap "
-                 "hanging open, its top 1.53 m above the ground; refilled from the rails' port at "
-                 "platform a's -X side.")
+    st["how"] = (
+        "A rail magazine 0.95 m long on platform a between the two rail arms, presenting "
+        "one 850 mm rail at a time top up, long side along X, its clips on and its strap "
+        "hanging open, its top 1.53 m above the ground; refilled from the rails' port at "
+        "platform a's -X side."
+    )
     st["source"] = "Designed here (task 290): run 287's rail needs a magazine at least 0.95 m long."
     for it in L["items"]:
         if it["name"] in ("hold_down_0", "hold_down_1"):
@@ -176,12 +208,15 @@ def make(n, name, src, clip_s=3.0):
             y = yr - 0.25 if place == 0 else yr + 0.25
             for b in it["boxes"]:
                 b["pos"][1] = round(y, 4)
-            it["does"] = it["does"].replace("0.25 m beside the rail place",
-                                            "0.25 m beside the rail place on the far side from the "
-                                            "magazine")
+            it["does"] = it["does"].replace(
+                "0.25 m beside the rail place",
+                "0.25 m beside the rail place on the far side from the magazine",
+            )
     for p in L["ports"]:
         if p["name"] == "rails":
-            p["presents"] = "Rails of 850 mm with their clips, straps and bolts on, into the magazine."
+            p["presents"] = (
+                "Rails of 850 mm with their clips, straps and bolts on, into the magazine."
+            )
     return L
 
 

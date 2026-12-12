@@ -27,6 +27,7 @@ commit in name order; files not yet on HEAD's history last). `write` refuses to 
 A new version's "commit" of "this" becomes the short hash of the commit that landed its file, and its
 "competed_with" may name a layout, written as that layout's number. Python 3 standard library only.
 """
+
 import argparse
 import datetime
 import hashlib
@@ -43,7 +44,11 @@ OUT = "rover_cell/versions.json"
 EVOLUTION = "docs/evolution"
 STATUSES = ("chosen", "superseded", "candidate")
 MAX_RECORDING = 2500000
-BY_BASE = {"flat_rack": "one-40ft-flat-rack", "two_flat_racks": "two-20ft-flat-racks", "rover_lane": "rover-cell"}
+BY_BASE = {
+    "flat_rack": "one-40ft-flat-rack",
+    "two_flat_racks": "two-20ft-flat-racks",
+    "rover_lane": "rover-cell",
+}
 
 
 class Error(Exception):
@@ -107,8 +112,18 @@ def git(root, *args):
 
 def landing(root):
     """{path: (position, short hash)}: the first-parent commit of HEAD that added each version file, in order."""
-    out = git(root, "log", "--first-parent", "--diff-merges=first-parent", "--reverse", "--diff-filter=A",
-              "--name-only", "--format=@%h", "--", SRC)
+    out = git(
+        root,
+        "log",
+        "--first-parent",
+        "--diff-merges=first-parent",
+        "--reverse",
+        "--diff-filter=A",
+        "--name-only",
+        "--format=@%h",
+        "--",
+        SRC,
+    )
     order = {}
     commit = None
     for line in (out or "").splitlines():
@@ -131,7 +146,7 @@ def derive(root):
     head = load(os.path.join(root, HEAD))
     srcs = sources(root)
     out_path = os.path.join(root, OUT)
-    given = {}                                       # layout path -> id, as versions.json numbers them now
+    given = {}  # layout path -> id, as versions.json numbers them now
     if os.path.isfile(out_path):
         for v in load(out_path).get("versions", []):
             if v.get("layout"):
@@ -173,12 +188,16 @@ def derive(root):
     versions.sort(key=lambda v: number(v["id"]))
     reg = {"about": head["about"], "directions": head["directions"], "versions": versions}
     if os.path.isfile(out_path):
-        now = {v["id"]: (v.get("layout") or {}).get("path") for v in load(out_path).get("versions", [])}
+        now = {
+            v["id"]: (v.get("layout") or {}).get("path") for v in load(out_path).get("versions", [])
+        }
         for vid, path in now.items():
             got = next((v for v in versions if v["id"] == vid), None)
             if got is None or (got.get("layout") or {}).get("path") != path:
-                raise Error("%s is %s in %s; a given number never changes (the sources now give it %s)"
-                            % (vid, path, OUT, (got or {}).get("layout", {}).get("path", "to nothing")))
+                raise Error(
+                    "%s is %s in %s; a given number never changes (the sources now give it %s)"
+                    % (vid, path, OUT, (got or {}).get("layout", {}).get("path", "to nothing"))
+                )
     return reg, ids, [ids[rel] for rel in new]
 
 
@@ -197,15 +216,19 @@ def faults(root, reg, ids):
             chosen.setdefault(v.get("direction"), []).append(v["id"])
         cw = v.get("competed_with")
         if cw and cw not in [x["id"] for x in reg["versions"]]:
-            out.append("%s competed with %s, which is no version nor a registered layout" % (v["id"], cw))
+            out.append(
+                "%s competed with %s, which is no version nor a registered layout" % (v["id"], cw)
+            )
     for d, vs in chosen.items():
         if len(vs) > 1:
             out.append("direction %s has %d chosen versions: %s" % (d, len(vs), ", ".join(vs)))
     for rel, e in srcs.items():
         vid, name = ids[rel], os.path.splitext(os.path.basename(rel))[0]
         if not e.get("layout") or layout_name(e) != name:
-            out.append("%s does not record rover_cell/layouts/%s.json (a version's file is named by its layout)"
-                       % (rel, name))
+            out.append(
+                "%s does not record rover_cell/layouts/%s.json (a version's file is named by its layout)"
+                % (rel, name)
+            )
             continue
         if e.get("id"):
             continue
@@ -214,13 +237,21 @@ def faults(root, reg, ids):
             if not os.path.isfile(p):
                 out.append("%s: %s does not exist" % (rel, e[key]["path"]))
             elif "rehashed" not in e and sha256_of(p) != e[key]["sha256"]:
-                out.append("%s: %s is not the file registered (a registered version never changes)"
-                           % (rel, e[key]["path"]))
+                out.append(
+                    "%s: %s is not the file registered (a registered version never changes)"
+                    % (rel, e[key]["path"])
+                )
         if not os.path.isfile(os.path.join(root, e.get("scores", ""))):
             out.append("%s: its scorecard %s does not exist" % (rel, e.get("scores")))
-        rec, pend = os.path.join(root, recording_of(vid)), os.path.join(root, pending_recording(name))
+        rec, pend = (
+            os.path.join(root, recording_of(vid)),
+            os.path.join(root, pending_recording(name)),
+        )
         if not os.path.isfile(rec) and not os.path.isfile(pend):
-            out.append("%s has no recording: neither %s nor %s" % (rel, recording_of(vid), pending_recording(name)))
+            out.append(
+                "%s has no recording: neither %s nor %s"
+                % (rel, recording_of(vid), pending_recording(name))
+            )
         for p in (rec, pend):
             if os.path.isfile(p) and os.path.getsize(p) > MAX_RECORDING:
                 out.append("%s is larger than %d bytes" % (os.path.relpath(p, root), MAX_RECORDING))
@@ -232,14 +263,29 @@ def caption(root, vid, pending):
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path.insert(0, os.path.join(os.path.dirname(here), "publish"))
     import films  # noqa: E402  (tools/publish/films.py: ffmpeg and DejaVu, installed on a GitHub runner)
+
     films.tools()
-    p = subprocess.run([sys.executable, "-I", "-B", os.path.join(here, "pages.py"), "caption", vid, "--root", root],
-                       capture_output=True, text=True)
+    p = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            os.path.join(here, "pages.py"),
+            "caption",
+            vid,
+            "--root",
+            root,
+        ],
+        capture_output=True,
+        text=True,
+    )
     if p.returncode != 0:
         raise Error("pages.py caption %s: %s" % (vid, p.stderr.strip()))
     lines = p.stdout.splitlines()
     out = os.path.join(root, recording_of(vid))
-    p = subprocess.run([os.path.join(here, "caption.sh"), pending, out] + lines, capture_output=True, text=True)
+    p = subprocess.run(
+        [os.path.join(here, "caption.sh"), pending, out] + lines, capture_output=True, text=True
+    )
     if p.returncode != 0:
         raise Error("caption.sh for %s: %s%s" % (vid, p.stdout, p.stderr))
     os.remove(pending)
@@ -252,12 +298,16 @@ def do_write(root):
     if bad:
         raise Error("the sources are not a registry: " + "; ".join(bad))
     write_text(os.path.join(root, OUT), dumps(reg))
-    print("registry: %s written, %d versions%s" % (OUT, len(reg["versions"]),
-                                                   " (new: %s)" % ", ".join(new) if new else ""))
+    print(
+        "registry: %s written, %d versions%s"
+        % (OUT, len(reg["versions"]), " (new: %s)" % ", ".join(new) if new else "")
+    )
     for rel, e in sources(root):
         if e.get("layout"):
             pend = os.path.join(root, pending_recording(layout_name(e)))
-            if os.path.isfile(pend) and not os.path.isfile(os.path.join(root, recording_of(ids[rel]))):
+            if os.path.isfile(pend) and not os.path.isfile(
+                os.path.join(root, recording_of(ids[rel]))
+            ):
                 caption(root, ids[rel], pend)
     return 0
 
@@ -267,10 +317,18 @@ def do_check(root):
     bad = faults(root, reg, ids)
     out = os.path.join(root, OUT)
     if not os.path.isfile(out) or open(out, encoding="utf-8").read() != dumps(reg):
-        bad.append("%s is not the sources' (python3 tools/evolution/registry.py write, on main: the publish job)" % OUT)
+        bad.append(
+            "%s is not the sources' (python3 tools/evolution/registry.py write, on main: the publish job)"
+            % OUT
+        )
     for rel, e in sources(root):
-        if e.get("layout") and os.path.isfile(os.path.join(root, pending_recording(layout_name(e)))):
-            bad.append("%s is not captioned into %s yet" % (pending_recording(layout_name(e)), recording_of(ids[rel])))
+        if e.get("layout") and os.path.isfile(
+            os.path.join(root, pending_recording(layout_name(e)))
+        ):
+            bad.append(
+                "%s is not captioned into %s yet"
+                % (pending_recording(layout_name(e)), recording_of(ids[rel]))
+            )
     for b in bad:
         print("registry: " + b)
     if not bad:
@@ -281,8 +339,15 @@ def do_check(root):
 def do_list(root):
     reg, ids, new = derive(root)
     for v in reg["versions"]:
-        print("%s\t%s\t%s%s" % (v["id"], v["status"], layout_name(v) if v.get("layout") else "-",
-                                "\t(not on main yet: numbered when it lands)" if v["id"] in new else ""))
+        print(
+            "%s\t%s\t%s%s"
+            % (
+                v["id"],
+                v["status"],
+                layout_name(v) if v.get("layout") else "-",
+                "\t(not on main yet: numbered when it lands)" if v["id"] in new else "",
+            )
+        )
     return 0
 
 
@@ -298,10 +363,14 @@ def git_date(root, commit):
 def do_add(a, root):
     if a.layout == "directions":
         raise Error("a layout cannot be named directions")
-    lpath, ppath, spath = ("rover_cell/%s/%s.json" % (d, a.layout) for d in ("layouts", "plans", "scores"))
+    lpath, ppath, spath = (
+        "rover_cell/%s/%s.json" % (d, a.layout) for d in ("layouts", "plans", "scores")
+    )
     for rel in (lpath, ppath, spath):
         if not os.path.exists(os.path.join(root, rel)):
-            raise Error("%s does not exist (a version needs the layout, its plan and its scores)" % rel)
+            raise Error(
+                "%s does not exist (a version needs the layout, its plan and its scores)" % rel
+            )
     dst = os.path.join(root, source_path(a.layout))
     if os.path.exists(dst):
         raise Error("%s exists: %s is registered" % (source_path(a.layout), a.layout))
@@ -309,13 +378,17 @@ def do_add(a, root):
     for rel, v in sources(root):
         for key, sha in (("layout", lsha), ("plan", psha)):
             if (v.get(key) or {}).get("sha256") == sha:
-                raise Error("the %s file is already registered with the same sha256 in %s" % (key, rel))
+                raise Error(
+                    "the %s file is already registered with the same sha256 in %s" % (key, rel)
+                )
     head = load(os.path.join(root, HEAD))
     direction = a.direction
     if not direction:
         base = load(os.path.join(root, lpath)).get("base")
         if base not in BY_BASE:
-            raise Error("cannot tell the direction of %s (base %r): pass --direction" % (lpath, base))
+            raise Error(
+                "cannot tell the direction of %s (base %r): pass --direction" % (lpath, base)
+            )
         direction = BY_BASE[base]
     if direction not in [d["id"] for d in head["directions"]]:
         raise Error("unknown direction %s" % direction)
@@ -325,16 +398,27 @@ def do_add(a, root):
         if os.path.isfile(os.path.join(root, OUT)):
             known = {v["id"] for v in load(os.path.join(root, OUT))["versions"]}
         if a.competed_with not in names | known:
-            raise Error("--competed-with %s is no version on main nor a registered layout" % a.competed_with)
-    entry = {"date": git_date(root, a.commit), "commit": a.commit, "title": a.title, "direction": direction,
-             "status": "candidate", "changed": a.changed, "why": a.why}
+            raise Error(
+                "--competed-with %s is no version on main nor a registered layout" % a.competed_with
+            )
+    entry = {
+        "date": git_date(root, a.commit),
+        "commit": a.commit,
+        "title": a.title,
+        "direction": direction,
+        "status": "candidate",
+        "changed": a.changed,
+        "why": a.why,
+    }
     if a.competed_with:
         entry["competed_with"] = a.competed_with
     entry["layout"] = {"path": lpath, "sha256": lsha}
     entry["plan"] = {"path": ppath, "sha256": psha}
     entry["scores"] = spath
     write_text(dst, dumps(entry))
-    print("registry: %s written (a candidate, numbered when it lands on main)" % source_path(a.layout))
+    print(
+        "registry: %s written (a candidate, numbered when it lands on main)" % source_path(a.layout)
+    )
     return 0
 
 

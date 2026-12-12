@@ -12,7 +12,8 @@ constexpr int kAverage = 20;  // samples of 0.5 ms to one of 10 ms
 
 // Least squares of x on the columns (1, e cos, e sin): the residual's sum of
 // squares, and the amplitude.
-double Residual(const std::vector<double>& t, const std::vector<double>& x, double w, double s, double* amp) {
+double Residual(const std::vector<double>& t, const std::vector<double>& x, double w, double s,
+                double* amp) {
   double m[3][3] = {}, r[3] = {};
   for (size_t i = 0; i < t.size(); ++i) {
     const double e = std::exp(-s * t[i]);
@@ -63,7 +64,8 @@ double Place(double f, const double (&at)[3]) {
 
 }  // namespace
 
-RingDown FitRingDown(const std::vector<double>& t, const std::vector<double>& x, double lo_hz, double hi_hz) {
+RingDown FitRingDown(const std::vector<double>& t, const std::vector<double>& x, double lo_hz,
+                     double hi_hz) {
   RingDown out;
   if (t.size() < 20) return out;
   std::vector<double> tt(t.size());

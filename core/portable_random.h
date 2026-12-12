@@ -73,8 +73,7 @@ inline int UniformIndex(std::mt19937& rng, std::uint32_t n) {
 // spare; a fresh one starts a new pair.
 class NormalDraw {
  public:
-  explicit NormalDraw(double mean = 0.0, double stddev = 1.0)
-      : mean_(mean), stddev_(stddev) {}
+  explicit NormalDraw(double mean = 0.0, double stddev = 1.0) : mean_(mean), stddev_(stddev) {}
 
   double operator()(std::mt19937& rng) {
     double standard;

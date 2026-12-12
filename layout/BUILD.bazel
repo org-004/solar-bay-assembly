@@ -1,6 +1,7 @@
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
 load("//bazel:check_report.bzl", "check_report")
 load(
     "//bazel:check_reports.bzl",
@@ -13,7 +14,6 @@ load(
 )
 load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("//bazel:memory.bzl", "takes_mib")
-load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
 load("//bazel:test_of.bzl", "cc_test_of")
 
 # The arm used until the KUKA model exists: MuJoCo Menagerie's UR10e, fetched
@@ -111,9 +111,6 @@ CHECK_REPORT_ENV = {"CHECK_REPORT_DIR": "layout/check_reports"}
 
 cc_library(
     name = "layout",
-    visibility = [
-        "//physics:__pkg__",
-    ],
     srcs = [
         "layout.cc",
         "layout_line.cc",
@@ -139,6 +136,9 @@ cc_library(
         "pallet_dock.h",
         "torque_limits.h",
     ],
+    visibility = [
+        "//physics:__pkg__",
+    ],
     deps = [
         "//arm:arm_catalog",
         "//bay:bay_hardware",
@@ -150,19 +150,19 @@ cc_library(
 
 cc_library(
     name = "layout_model",
-    visibility = [
-        "//physics:__pkg__",
-    ],
     srcs = [
         "layout_handles.cc",
         "layout_model.cc",
     ],
     hdrs = ["layout_model.h"],
+    visibility = [
+        "//physics:__pkg__",
+    ],
     deps = [
+        ":layout",
         "//bay:bay_hardware",
         "//bay:bay_model",
         "//bay:flat_rack",
-        ":layout",
         "//core:mj_handles",
         "@eigen",
         "@mujoco",
@@ -181,10 +181,10 @@ cc_test(
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
     deps = [
-        "//bay:bay_hardware",
-        "//bay:flat_rack",
         ":layout",
         ":layout_model",
+        "//bay:bay_hardware",
+        "//bay:flat_rack",
         "//core:mj_handles",
         "@eigen",
         "@googletest//:gtest_main",
@@ -305,9 +305,6 @@ cc_binary(
 # them.
 cc_library(
     name = "layout_check",
-    visibility = [
-        "//physics:__pkg__",
-    ],
     srcs = [
         "layout_check.cc",
         "layout_pair_points.cc",
@@ -337,11 +334,14 @@ cc_library(
         "layout_sweep.h",
         "pair_query_cache.h",
     ],
+    visibility = [
+        "//physics:__pkg__",
+    ],
     deps = [
-        "//bay:bay_hardware",
-        "//bay:flat_rack",
         ":layout",
         ":layout_model",
+        "//bay:bay_hardware",
+        "//bay:flat_rack",
         "//core:mj_handles",
         "//core:portable_random",
         "@eigen",
@@ -530,18 +530,18 @@ LAYOUT_CHECK_TEST = dict(
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
     deps = [
-        "//bay:bay_hardware",
-        "@nlohmann_json//:json",
-        "//bay:bay_model",
-        "//bay:flat_rack",
         ":layout",
         ":layout_check",
         ":layout_model",
         ":layout_plan_data",
+        "//bay:bay_hardware",
+        "//bay:bay_model",
+        "//bay:flat_rack",
+        "//core:mj_handles",
         "@eigen",
         "@googletest//:gtest_main",
         "@mujoco",
-        "//core:mj_handles",
+        "@nlohmann_json//:json",
     ],
 )
 
@@ -553,19 +553,19 @@ LAYOUT_CHECK_WEEKLY = ":".join([
 
 cc_test_of(
     name = "layout_check_test",
-    tags = TAKES_2_CPUS + takes_mib(1600),
     args = ["--gtest_filter=-" + LAYOUT_CHECK_WEEKLY],
-    shard_count = 4,
     common = LAYOUT_CHECK_TEST,
+    shard_count = 4,
+    tags = TAKES_2_CPUS + takes_mib(1600),
 )
 
 #   bazel test --config=opt //layout:layout_check_weekly_test
 cc_test_of(
     name = "layout_check_weekly_test",
     args = ["--gtest_filter=" + LAYOUT_CHECK_WEEKLY],
+    common = LAYOUT_CHECK_TEST,
     data = LAYOUT_CHECK_TEST["data"] + [":check_report_rover_cell_v1"],
     tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1600),
-    common = LAYOUT_CHECK_TEST,
 )
 
 # The ways rows with the infeed and outfeed units measured, the tube at rest,
@@ -575,9 +575,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:layout_stage_rows_test
 cc_test(
     name = "layout_stage_rows_test",
-    tags = TAKES_2_CPUS + takes_mib(1500),
     size = "medium",
-    shard_count = 2,
     srcs = [
         "layout_portal_test.cc",
         "layout_rover_test.cc",
@@ -586,11 +584,13 @@ cc_test(
     ],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
+    shard_count = 2,
+    tags = TAKES_2_CPUS + takes_mib(1500),
     deps = [
-        "//bay:bay_hardware",
         ":layout",
         ":layout_check",
         ":layout_model",
+        "//bay:bay_hardware",
         "//interfaces:rover_envelope",
         "@googletest//:gtest_main",
     ],
@@ -601,11 +601,11 @@ cc_test(
 #   bazel test --config=opt //layout:layout_scene_test
 cc_test(
     name = "layout_scene_test",
-    tags = takes_mib(900),
     size = "small",
     srcs = ["layout_scene_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
+    tags = takes_mib(900),
     deps = [
         ":layout",
         ":layout_check",
@@ -643,18 +643,18 @@ WORK_ZONE_WEEKLY = "WorkZone.TheVerifierMeasuresAZonesPairOnItsOwn"
 cc_test_of(
     name = "work_zone_test",
     args = ["--gtest_filter=-" + WORK_ZONE_WEEKLY],
+    common = WORK_ZONE_TEST,
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     tags = TAKES_2_CPUS + takes_mib(1700),
-    common = WORK_ZONE_TEST,
 )
 
 #   bazel test --config=opt //layout:work_zone_weekly_test
 cc_test_of(
     name = "work_zone_weekly_test",
     args = ["--gtest_filter=" + WORK_ZONE_WEEKLY],
+    common = WORK_ZONE_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v5"]),
     tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1700),
-    common = WORK_ZONE_TEST,
 )
 
 # The rover beneath the modules (run 173): the heading in the checker's rover
@@ -700,11 +700,11 @@ cc_test(
 # pin tool inside its arm is seen, v5 and v6 keep clear by clearance_m.
 cc_test(
     name = "wait_pose_test",
-    tags = takes_mib(800),
     size = "small",
     srcs = ["wait_pose_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
+    tags = takes_mib(800),
     deps = [
         ":layout",
         ":layout_check",
@@ -719,16 +719,16 @@ cc_test(
 # code is part of the library layout_check.
 cc_test(
     name = "layout_rows_test",
-    tags = takes_mib(1300),
     size = "small",
     srcs = ["layout_rows_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
+    tags = takes_mib(1300),
     deps = [
-        "//bay:flat_rack",
         ":layout",
         ":layout_check",
         ":layout_model",
+        "//bay:flat_rack",
         "@googletest//:gtest_main",
     ],
 )
@@ -757,8 +757,8 @@ cc_binary(
         ":layout",
         ":layout_canopy",
         ":layout_check",
-        ":layout_player",
         ":layout_plan_data",
+        ":layout_player",
         ":layout_report",
     ],
 )
@@ -774,8 +774,8 @@ cc_binary(
     deps = [
         ":layout",
         ":layout_check",
-        ":layout_player",
         ":layout_plan_data",
+        ":layout_player",
         ":layout_report",
     ],
 )
@@ -795,8 +795,8 @@ cc_test(
         ":layout_canopy",
         ":layout_check",
         ":layout_model",
-        ":layout_player",
         ":layout_plan_data",
+        ":layout_player",
         ":layout_report",
         "@googletest//:gtest_main",
     ],
@@ -842,9 +842,9 @@ cc_library(
         "//physics:__pkg__",
     ],
     deps = [
-        "//core:joint_move",
         ":layout",
         ":layout_report",
+        "//core:joint_move",
         "@nlohmann_json//:json",
     ],
 )
@@ -860,18 +860,15 @@ cc_library(
 # the planner out of its closure and of those tests'.
 cc_library(
     name = "layout_player",
-    visibility = [
-        "//physics:__pkg__",
-    ],
     srcs = [
         "layout_bays.cc",
+        "layout_hover.cc",
         "layout_least.cc",
         "layout_leg_spline.cc",
         "layout_measure.cc",
         "layout_motion.cc",
-        "layout_player.cc",
         "layout_plan_stages.cc",
-        "layout_hover.cc",
+        "layout_player.cc",
         "layout_rounding.cc",
         "layout_seat.cc",
         "layout_topp.cc",
@@ -880,29 +877,32 @@ cc_library(
     ],
     hdrs = [
         "layout_bays.h",
+        "layout_hover.h",
         "layout_least.h",
         "layout_leg_spline.h",
         "layout_measure.h",
-        "layout_player.h",
         "layout_plan_stages.h",
-        "layout_hover.h",
+        "layout_player.h",
         "layout_rounding.h",
         "layout_seat.h",
         "layout_topp.h",
         "layout_torque.h",
         "layout_ways.h",
     ],
+    visibility = [
+        "//physics:__pkg__",
+    ],
     deps = [
-        "//bay:bay_hardware",
-        "//core:joint_move",
         ":layout",
         ":layout_check",
         ":layout_model",
         ":layout_plan_data",
         ":layout_report",
-        "//core:mj_handles",
         "//arm:path_timing",
         "//arm:rrt",
+        "//bay:bay_hardware",
+        "//core:joint_move",
+        "//core:mj_handles",
         "@eigen",
         "@mujoco",
         "@nlohmann_json//:json",
@@ -915,9 +915,6 @@ cc_library(
 # The player is :layout_player's.
 cc_library(
     name = "layout_plan",
-    visibility = [
-        "//physics:__pkg__",
-    ],
     srcs = [
         "layout_bays_plan.cc",
         "layout_move_world.cc",
@@ -932,19 +929,22 @@ cc_library(
         "layout_plan.h",
         "layout_plan_tries.h",
     ],
+    visibility = [
+        "//physics:__pkg__",
+    ],
     deps = [
-        "//bay:bay_hardware",
-        "//core:joint_move",
         ":layout",
         ":layout_check",
         ":layout_model",
         ":layout_plan_data",
         ":layout_player",
         ":layout_report",
-        "//core:mj_handles",
         "//arm:path_timing",
-        "//core:portable_random",
         "//arm:rrt",
+        "//bay:bay_hardware",
+        "//core:joint_move",
+        "//core:mj_handles",
+        "//core:portable_random",
         "@eigen",
         "@mujoco",
         "@nlohmann_json//:json",
@@ -1042,11 +1042,11 @@ cc_binary(
 #   bazel test --config=opt //layout:layout_plan_test
 cc_test(
     name = "layout_plan_test",
-    tags = TAKES_2_CPUS + takes_mib(1500),
     size = "medium",
     srcs = ["layout_plan_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = TAKES_2_CPUS + takes_mib(1500),
     deps = [
         ":layout",
         ":layout_check",
@@ -1064,11 +1064,11 @@ cc_test(
 #   bazel test --config=opt //layout:give_way_cycle_test
 cc_test(
     name = "give_way_cycle_test",
-    tags = TAKES_2_CPUS + takes_mib(4300),
     size = "large",
     srcs = ["give_way_cycle_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
+    tags = TAKES_2_CPUS + takes_mib(4300),
     deps = [
         ":layout",
         ":layout_model",
@@ -1084,11 +1084,11 @@ cc_test(
 #   bazel test --config=opt //layout:move_torque_test
 cc_test(
     name = "move_torque_test",
-    tags = takes_mib(1500),
     size = "medium",
     srcs = ["move_torque_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1500),
     deps = [
         ":layout",
         ":layout_model",
@@ -1124,12 +1124,11 @@ cc_test(
 #   bazel test --config=opt //layout:torque_gate_test
 cc_test(
     name = "torque_gate_test",
-    tags = takes_mib(1500),
     size = "medium",
     srcs = ["torque_gate_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + [
-        "//rover_cell:bay_count/make_m8.py",
         "//rover_cell:bay_count/m8_test.py",
+        "//rover_cell:bay_count/make_m8.py",
         "//tools:evolution/bay_types.py",
         "//tools:evolution/gates.py",
     ],
@@ -1137,6 +1136,7 @@ cc_test(
         "PLAN_DIR": "rover_cell/plans",
         "SCORES_DIR": "rover_cell/scores",
     },
+    tags = takes_mib(1500),
     deps = [
         ":layout",
         ":layout_model",
@@ -1181,12 +1181,12 @@ PLAN_REPLAY_TEST = dict(
         "PLAN_DIR": "rover_cell/plans",
     },
     deps = [
-        "//bay:bay_hardware",
         ":layout",
         ":layout_check",
         ":layout_margins",
         ":layout_model",
         ":layout_plan",
+        "//bay:bay_hardware",
         "@googletest//:gtest_main",
         "@nlohmann_json//:json",
     ],
@@ -1235,7 +1235,6 @@ PLAN_REPLAY_SRCS = [
 
 cc_test_of(
     name = "plan_replay_test",
-    tags = takes_mib(1300),
     # layout/retreat_legs_test.cc: a layout's retreat_legs (run 036);
     # layout/path_tries_test.cc: a layout's path_tries (run 042);
     # layout/layout_margins_test.cc: v19's track ends, carriage gaps and
@@ -1246,8 +1245,9 @@ cc_test_of(
     # modules (borrowed_last, run 072); its verify left in run 177.
     srcs = PLAN_REPLAY_SRCS,
     args = ["--gtest_filter=-" + PLAN_REPLAY_WEEKLY],
-    shard_count = 3,
     common = PLAN_REPLAY_TEST,
+    shard_count = 3,
+    tags = takes_mib(1300),
 )
 
 #   bazel test --config=opt //layout:plan_replay_weekly_test
@@ -1255,9 +1255,9 @@ cc_test_of(
     name = "plan_replay_weekly_test",
     srcs = PLAN_REPLAY_SRCS,
     args = ["--gtest_filter=" + PLAN_REPLAY_WEEKLY],
+    common = PLAN_REPLAY_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
     tags = WEEKLY_TAGS + takes_mib(1300),
-    common = PLAN_REPLAY_TEST,
 )
 
 # The test's dependencies as a library of their own (run 246): the test is
@@ -1265,18 +1265,18 @@ cc_test_of(
 # data (the weekly reports).
 cc_library(
     name = "layout_critical_deps",
+    testonly = True,
     deps = [
-        "//bay:bay_hardware",
         ":layout",
         ":layout_check",
         ":layout_margins",
         ":layout_model",
         ":layout_player",
         ":layout_report",
+        "//bay:bay_hardware",
         "@googletest//:gtest_main",
         "@nlohmann_json//:json",
     ],
-    testonly = True,
 )
 
 # layout/layout_critical_test.cc: the critical chains of a small plan and of
@@ -1284,13 +1284,13 @@ cc_library(
 # one shard, so that its cases plan the chosen layout once (about 190 s when
 # they were spread over plan_replay_test's four shards).
 LAYOUT_CRITICAL_TEST = dict(
+    size = "large",
     srcs = ["layout_critical_test.cc"],
+    env = PLAN_REPLAY_TEST["env"],
     # Not the planner (run 214): it plays the committed plan and plans nothing,
     # so an edit to layout_replay.cc or layout_plan.cc leaves its 170 to 250 s
     # as they were (genquery layout_critical_test_reaches_plan below).
     deps = [":layout_critical_deps"],
-    size = "large",
-    env = PLAN_REPLAY_TEST["env"],
 )
 
 # Weekly only (run 246): every case reads a report made in the weekly run
@@ -1301,13 +1301,13 @@ LAYOUT_CRITICAL_TEST = dict(
 #   bazel test --config=opt //layout:layout_critical_test
 cc_test_of(
     name = "layout_critical_test",
+    common = LAYOUT_CRITICAL_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files([
         "rover_cell_v1",
         "rover_cell_v4",
         "rover_cell_v8_ta",
     ]),
     tags = WEEKLY_TAGS + takes_mib(500),
-    common = LAYOUT_CRITICAL_TEST,
 )
 
 # first_rail_early and ways_when_clear (layout/layout_ways.h, run 222): the
@@ -1320,11 +1320,11 @@ cc_test_of(
 cc_test_of(
     name = "layout_ways_weekly_test",
     srcs = ["layout_ways_test.cc"],
+    common = PLAN_REPLAY_TEST,
     data = PLAN_REPLAY_TEST["data"] + report_files(["rover_cell_v13"]) + [
         "testdata/rover_cell_v13_r12.json",
     ],
     tags = WEEKLY_TAGS,
-    common = PLAN_REPLAY_TEST,
 )
 
 # Run 245: physics_run_weekly_test runs this plan's take on its layout.
@@ -1335,9 +1335,6 @@ exports_files(
 
 [check_report(
     name = "check_report_" + n,
-    visibility = [
-        "//physics:__pkg__",
-    ],
     layout = "//rover_cell:layouts/%s.json" % n,
     layout_name = n,
     models = LAYOUT_MODEL_FILES + [
@@ -1347,6 +1344,9 @@ exports_files(
     tags = WEEKLY_TAGS if n in WEEKLY_ONE_POSTURE_LAYOUTS else [],
     tool = ":check_layout",
     ur10e = UR10E,
+    visibility = [
+        "//physics:__pkg__",
+    ],
 ) for n in ONE_POSTURE_LAYOUTS]
 
 # The committed plan of the chosen layout verified whole, broken, tampered
@@ -1378,17 +1378,17 @@ PLAN_REPLAY_COMMITTED_WEEKLY = "Committed.HoldsItsClearanceBetweenItsSamples"
 
 cc_test_of(
     name = "plan_replay_committed_test",
-    tags = takes_mib(1500),
     args = ["--gtest_filter=-" + PLAN_REPLAY_COMMITTED_WEEKLY],
     common = PLAN_REPLAY_COMMITTED_TEST,
+    tags = takes_mib(1500),
 )
 
 #   bazel test --config=opt //layout:plan_replay_committed_weekly_test
 cc_test_of(
     name = "plan_replay_committed_weekly_test",
     args = ["--gtest_filter=" + PLAN_REPLAY_COMMITTED_WEEKLY],
-    tags = WEEKLY_TAGS + takes_mib(1500),
     common = PLAN_REPLAY_COMMITTED_TEST,
+    tags = WEEKLY_TAGS + takes_mib(1500),
 )
 
 # The committed plans of the two-rack cell, v11's, the balanced
@@ -1429,29 +1429,37 @@ PLAN_REPLAY_STAGED_TEST = dict(
 # v9, v9_two and v10, in play, stay weekly as run 177 left them.
 PLAN_REPLAY_STAGED_SCHEDULE_WEEKLY = [
     "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
-    for v in ["V9", "V9Two", "V10"]
+    for v in [
+        "V9",
+        "V9Two",
+        "V10",
+    ]
 ]
 
 PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS = [
     pattern % gtest_name(n)
     for n in WEEKLY_ONE_POSTURE_LAYOUTS
-    for pattern in ["Pieces/*/%s", "Pieces/*/%s_*"]
+    for pattern in [
+        "Pieces/*/%s",
+        "Pieces/*/%s_*",
+    ]
 ]
 
 # V1Plan reads rover_cell_v1's plan and report (run 246).
 PLAN_REPLAY_STAGED_WEEKLY = ":".join(
-    PLAN_REPLAY_STAGED_SCHEDULE_WEEKLY + PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS +
-    ["V1Plan.MeetsOnlyThePlatformsSideRails"],
+    PLAN_REPLAY_STAGED_SCHEDULE_WEEKLY + PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS + [
+        "V1Plan.MeetsOnlyThePlatformsSideRails",
+    ],
 )
 
 cc_test_of(
     name = "plan_replay_staged_test",
-    tags = TAKES_2_CPUS + takes_mib(1400),
     args = ["--gtest_filter=-" + PLAN_REPLAY_STAGED_WEEKLY],
+    common = PLAN_REPLAY_STAGED_TEST,
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     shard_count = 3,
-    common = PLAN_REPLAY_STAGED_TEST,
+    tags = TAKES_2_CPUS + takes_mib(1400),
 )
 
 #   bazel test --config=opt //layout:plan_replay_staged_weekly_test
@@ -1459,10 +1467,10 @@ cc_test_of(
     name = "plan_replay_staged_weekly_test",
     timeout = "eternal",
     args = ["--gtest_filter=" + PLAN_REPLAY_STAGED_WEEKLY],
+    common = PLAN_REPLAY_STAGED_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1400),
-    common = PLAN_REPLAY_STAGED_TEST,
 )
 
 # The checker's report as a file (layout/check_report_file_test.cc): v1's
@@ -1502,13 +1510,13 @@ CHECK_REPORT_FILE_WEEKLY = ":".join([
 
 cc_test_of(
     name = "check_report_file_test",
-    tags = takes_mib(1300),
     args = ["--gtest_filter=-" + CHECK_REPORT_FILE_WEEKLY],
+    common = CHECK_REPORT_FILE_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "PER_PUSH_CHECK_REPORTS": " ".join(PER_PUSH_ONE_POSTURE_LAYOUTS),
     },
-    common = CHECK_REPORT_FILE_TEST,
+    tags = takes_mib(1300),
 )
 
 # Every one-posture layout has its report file, weekly-only ones included
@@ -1518,10 +1526,10 @@ cc_test_of(
 cc_test_of(
     name = "check_report_file_weekly_test",
     args = ["--gtest_filter=" + CHECK_REPORT_FILE_WEEKLY],
+    common = CHECK_REPORT_FILE_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
     tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1300),
-    common = CHECK_REPORT_FILE_TEST,
 )
 
 # Bays planned back to back (layout/layout_bays.h, in //layout:layout_plan): the
@@ -1530,11 +1538,11 @@ cc_test_of(
 #   bazel test --config=opt //layout:layout_bays_test
 cc_test(
     name = "layout_bays_test",
-    tags = takes_mib(900),
     size = "small",
     srcs = ["layout_bays_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
+    tags = takes_mib(900),
     deps = [
         ":layout",
         ":layout_check",
@@ -1564,19 +1572,20 @@ PLAN_REPLAY_MIXED_TEST = dict(
 
 cc_test_of(
     name = "plan_replay_mixed_test",
-    tags = takes_mib(1700),
+    common = PLAN_REPLAY_MIXED_TEST,
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "MIXED_RUNS": "push",
         "PLAN_DIR": "rover_cell/plans",
         "WEEKLY_CHECK_REPORTS": " ".join(WEEKLY_ONE_POSTURE_LAYOUTS),
     },
-    common = PLAN_REPLAY_MIXED_TEST,
+    tags = takes_mib(1700),
 )
 
 #   bazel test --config=opt //layout:plan_replay_mixed_weekly_test
 cc_test_of(
     name = "plan_replay_mixed_weekly_test",
+    common = PLAN_REPLAY_MIXED_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "MIXED_RUNS": "weekly",
@@ -1584,7 +1593,6 @@ cc_test_of(
         "WEEKLY_CHECK_REPORTS": " ".join(WEEKLY_ONE_POSTURE_LAYOUTS),
     },
     tags = WEEKLY_TAGS,
-    common = PLAN_REPLAY_MIXED_TEST,
 )
 
 # A mixed run of bays of 9 and 8 modules (run 206, layout/layout_bays.h,
@@ -1592,11 +1600,11 @@ cc_test_of(
 #   bazel test --config=opt //layout:layout_mixed_test
 cc_test(
     name = "layout_mixed_test",
-    tags = takes_mib(400),
     size = "small",
     srcs = ["layout_mixed_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
+    tags = takes_mib(400),
     deps = [
         ":layout",
         ":layout_check",
@@ -1636,9 +1644,6 @@ cc_test(
 # (layout/scorecard.h, layout/scorecard.md).
 cc_library(
     name = "scorecard",
-    visibility = [
-        "//physics:__pkg__",
-    ],
     srcs = [
         "cell_mass.cc",
         "gate_rules.cc",
@@ -1656,13 +1661,16 @@ cc_library(
         "scorecard_process.h",
         "scorecard_torque.h",
     ],
+    visibility = [
+        "//physics:__pkg__",
+    ],
     deps = [
-        "//arm:arm_catalog",
-        "//bay:flat_rack",
         ":layout",
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        "//arm:arm_catalog",
+        "//bay:flat_rack",
         "//physics:physics_record",
         "//rover_cell/bound",
         "@nlohmann_json//:json",
@@ -1731,8 +1739,8 @@ SCORECARD_TEST = dict(
         ":layout",
         ":layout_model",
         ":layout_plan",
-        "//physics:physics_record",
         ":scorecard",
+        "//physics:physics_record",
         "@googletest//:gtest_main",
     ],
 )
@@ -1777,10 +1785,10 @@ SCORECARD_WEEKLY = ":".join([
 cc_test_of(
     name = "scorecard_test",
     timeout = "eternal",
-    tags = takes_mib(1500),
     args = ["--gtest_filter=-EveryPlan/CommittedFile.*:" + SCORECARD_WEEKLY],
-    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + CHECK_REPORT_FILES,
     common = SCORECARD_TEST,
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + CHECK_REPORT_FILES,
+    tags = takes_mib(1500),
 )
 
 #   bazel test --config=opt //layout:scorecard_weekly_test
@@ -1788,9 +1796,9 @@ cc_test_of(
     name = "scorecard_weekly_test",
     timeout = "eternal",
     args = ["--gtest_filter=" + SCORECARD_WEEKLY],
+    common = SCORECARD_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + ALL_CHECK_REPORT_FILES,
     tags = WEEKLY_TAGS + takes_mib(1500),
-    common = SCORECARD_TEST,
 )
 
 # Process seconds of a bay and the critical path, assumed and backed (task 205):
@@ -2184,11 +2192,11 @@ no_weekly_report_on_push(name = "weekly_report_test")
 # profile, the field, and v43's committed legs re-timed within limit and caps.
 cc_test(
     name = "layout_leg_topp_test",
-    tags = takes_mib(1500),
     size = "medium",
     srcs = ["layout_leg_topp_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1500),
     deps = [
         ":layout",
         ":layout_model",
@@ -2203,11 +2211,11 @@ cc_test(
 #   bazel test --config=opt //layout:layout_topp_test
 cc_test(
     name = "layout_topp_test",
-    tags = takes_mib(1500),
     size = "medium",
     srcs = ["layout_topp_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1500),
     deps = [
         ":layout",
         ":layout_model",

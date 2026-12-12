@@ -59,8 +59,8 @@
 #include <mujoco/mujoco.h>
 
 #include "arm/arm.h"
-#include "core/joint_move.h"
 #include "arm/path_timing.h"
+#include "core/joint_move.h"
 
 namespace cell {
 
@@ -152,16 +152,15 @@ class ArmFollower {
   // several poses in one go. Once the plan has ended a new move may start at
   // once, before the arm has quite settled; it starts from the old goal, so
   // the command does not jump.
-  bool MoveTo(const Eigen::VectorXd& goal, const mjData& data,
-              const MoveOptions& options = {}, std::string* reason = nullptr);
+  bool MoveTo(const Eigen::VectorXd& goal, const mjData& data, const MoveOptions& options = {},
+              std::string* reason = nullptr);
 
   // Plans moves through every waypoint in turn, starting at data.time. The
   // arm comes to rest at each (only for an instant: the next leg starts at
   // once). All waypoints are checked before anything is planned: if one is
   // refused, nothing is. Same refusals as MoveTo, plus an empty list.
-  bool MoveThrough(const std::vector<Eigen::VectorXd>& waypoints,
-                   const mjData& data, const MoveOptions& options = {},
-                   std::string* reason = nullptr);
+  bool MoveThrough(const std::vector<Eigen::VectorXd>& waypoints, const mjData& data,
+                   const MoveOptions& options = {}, std::string* reason = nullptr);
 
   // Goes through every waypoint in one motion, starting at data.time from
   // the commanded pose: a Trajectory (arm/path_timing.h) through the
@@ -173,9 +172,8 @@ class ArmFollower {
   //
   // The arm passes near, not through, the waypoints between the first and
   // the last: within max_deviation of the straight lines between them.
-  bool MoveAlong(const std::vector<Eigen::VectorXd>& waypoints,
-                 const mjData& data, const MoveOptions& options = {},
-                 std::string* reason = nullptr);
+  bool MoveAlong(const std::vector<Eigen::VectorXd>& waypoints, const mjData& data,
+                 const MoveOptions& options = {}, std::string* reason = nullptr);
 
   // Runs `trajectory` from data.time. It must start where the arm is
   // commanded to be (Goal(), to within 1e-9 rad), so that the command does
@@ -183,15 +181,13 @@ class ArmFollower {
   // scaled by a speed no more than 1). Refused, as MoveTo is, if a move is
   // still running or a waypoint has the wrong length or is outside a
   // joint's range; and if it starts elsewhere.
-  bool Follow(const Trajectory& trajectory, const mjData& data,
-              std::string* reason = nullptr);
+  bool Follow(const Trajectory& trajectory, const mjData& data, std::string* reason = nullptr);
 
   // Runs `path` from data.time. Refused, as MoveTo is, if a move is still
   // running, if the duration is not positive and finite or there is no
   // function, and if path.At(0) is not where the arm is commanded to be
   // (Goal(), to within 1e-9 rad) or its end is outside a joint's range.
-  bool Follow(const TimedPath& path, const mjData& data,
-              std::string* reason = nullptr);
+  bool Follow(const TimedPath& path, const mjData& data, std::string* reason = nullptr);
 
   // The planned accelerations, now, of the degrees of freedom that carry
   // the arm (dof address in qvel, acceleration), for the model feedforward

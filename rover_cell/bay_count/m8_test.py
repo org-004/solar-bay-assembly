@@ -18,6 +18,7 @@ task 452) and gripping the 9-module bay's holds (task 464), and every recorded m
 layout and plan file has the sha256 its version records.
 Exit 0 when all hold.
 """
+
 import copy
 import json
 import os
@@ -27,31 +28,42 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_m8  # noqa: E402
 
-PAIRS = [("rover_cell_v8", "rover_cell_v8_m8"), ("rover_cell_v8_ta", "rover_cell_v8_ta_m8"),
-         ("rover_cell_v11", "rover_cell_v11_m8"), ("rover_cell_v12", "rover_cell_v12_m8"),
-         ("rover_cell_v13", "rover_cell_v13_m8"),
-         ("rover_cell_v14", "rover_cell_v14_m8"), ("rover_cell_v15", "rover_cell_v15_m8"),
-         ("rover_cell_v15_legs", "rover_cell_v15_legs_m8"),
-         ("rover_cell_v16_legs", "rover_cell_v16_legs_m8"),
-         ("rover_cell_v17_legs", "rover_cell_v17_legs_m8"),
-         ("rover_cell_line_f", "rover_cell_line_f_m8"),
-         ("rover_cell_line_g", "rover_cell_line_g_m8"),
-         ("rover_cell_line_h", "rover_cell_line_h_m8"),
-         ("rover_cell_line_i", "rover_cell_line_i_m8"),
-         ("rover_cell_line_j", "rover_cell_line_j_m8"),
-         ("rover_cell_line_k", "rover_cell_line_k_m8"),
-         ("rover_cell_line_l", "rover_cell_line_l_m8"),
-         ("rover_cell_line_m", "rover_cell_line_m_m8"),
-         ("rover_cell_line_n", "rover_cell_line_n_m8"),
-         ("rover_cell_line_o", "rover_cell_line_o_m8"),
-         ("rover_cell_line_p", "rover_cell_line_p_m8"),
-         ("rover_cell_line_q", "rover_cell_line_q_m8"),
-         ("rover_cell_line_q_saxm", "rover_cell_line_q_saxm_m8"),
-         ("rover_cell_line_q_dock", "rover_cell_line_q_dock_m8"),
-         ("rover_cell_line_q_shaded", "rover_cell_line_q_shaded_m8"),
-         ("rover_cell_line_q_shaded_dock_seat_rails_hover", "rover_cell_line_q_shaded_dock_seat_rails_hover_m8"),
-         ("rover_cell_line_q_shaded_dock_seat_rails_hover_held", "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8"),
-         ("rover_cell_line_q_strap", "rover_cell_line_q_strap_m8")]
+PAIRS = [
+    ("rover_cell_v8", "rover_cell_v8_m8"),
+    ("rover_cell_v8_ta", "rover_cell_v8_ta_m8"),
+    ("rover_cell_v11", "rover_cell_v11_m8"),
+    ("rover_cell_v12", "rover_cell_v12_m8"),
+    ("rover_cell_v13", "rover_cell_v13_m8"),
+    ("rover_cell_v14", "rover_cell_v14_m8"),
+    ("rover_cell_v15", "rover_cell_v15_m8"),
+    ("rover_cell_v15_legs", "rover_cell_v15_legs_m8"),
+    ("rover_cell_v16_legs", "rover_cell_v16_legs_m8"),
+    ("rover_cell_v17_legs", "rover_cell_v17_legs_m8"),
+    ("rover_cell_line_f", "rover_cell_line_f_m8"),
+    ("rover_cell_line_g", "rover_cell_line_g_m8"),
+    ("rover_cell_line_h", "rover_cell_line_h_m8"),
+    ("rover_cell_line_i", "rover_cell_line_i_m8"),
+    ("rover_cell_line_j", "rover_cell_line_j_m8"),
+    ("rover_cell_line_k", "rover_cell_line_k_m8"),
+    ("rover_cell_line_l", "rover_cell_line_l_m8"),
+    ("rover_cell_line_m", "rover_cell_line_m_m8"),
+    ("rover_cell_line_n", "rover_cell_line_n_m8"),
+    ("rover_cell_line_o", "rover_cell_line_o_m8"),
+    ("rover_cell_line_p", "rover_cell_line_p_m8"),
+    ("rover_cell_line_q", "rover_cell_line_q_m8"),
+    ("rover_cell_line_q_saxm", "rover_cell_line_q_saxm_m8"),
+    ("rover_cell_line_q_dock", "rover_cell_line_q_dock_m8"),
+    ("rover_cell_line_q_shaded", "rover_cell_line_q_shaded_m8"),
+    (
+        "rover_cell_line_q_shaded_dock_seat_rails_hover",
+        "rover_cell_line_q_shaded_dock_seat_rails_hover_m8",
+    ),
+    (
+        "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
+        "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
+    ),
+    ("rover_cell_line_q_strap", "rover_cell_line_q_strap_m8"),
+]
 LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 # Task 464: the registry's sources (task 452, one file a version), which a branch edits and versions.json
@@ -60,11 +72,24 @@ VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 SOURCES = os.environ.get("VERSIONS_SOURCES", "rover_cell/versions")
 
 # Paths (dotted, list indices as [i]) where the two files may differ.
-TEXT = [r"name", r"title", r"summary", r"order\.note", r"rover\.does", r"staging\.why",
-        r"staging\.stages\[\d+\]\.(note|held_by)"]
-COUNT = [r"bay_modules", r"order\.modules(\[\d+\])?", r"rover\.grips(\[\d+\])?", r"rover\.angle_pin_hold",
-         r"staging\.stages\[\d+\]\.(rails|modules)", r"work\[\d+\]\.points",
-         r"arms\[\d+\]\.stops\.[a-z_]+(\[\d+\])?"]
+TEXT = [
+    r"name",
+    r"title",
+    r"summary",
+    r"order\.note",
+    r"rover\.does",
+    r"staging\.why",
+    r"staging\.stages\[\d+\]\.(note|held_by)",
+]
+COUNT = [
+    r"bay_modules",
+    r"order\.modules(\[\d+\])?",
+    r"rover\.grips(\[\d+\])?",
+    r"rover\.angle_pin_hold",
+    r"staging\.stages\[\d+\]\.(rails|modules)",
+    r"work\[\d+\]\.points",
+    r"arms\[\d+\]\.stops\.[a-z_]+(\[\d+\])?",
+]
 ALLOWED = re.compile("^(" + "|".join(TEXT + COUNT) + ")$")
 
 
@@ -96,8 +121,11 @@ def faults(l9, l8):
     line = "line" in l9
     # A line (run 284): each arm takes from its own pallet in the bay's order
     # of takes, so a bay of 8 deals the pallets' points anew (make_m8.py).
-    out = ["%s differs" % p for p in diffs(l9, l8)
-           if not ALLOWED.match(p) and not (line and re.match(r"pallets\[\d+\]\.points$", p))]
+    out = [
+        "%s differs" % p
+        for p in diffs(l9, l8)
+        if not ALLOWED.match(p) and not (line and re.match(r"pallets\[\d+\]\.points$", p))
+    ]
     if l8.get("bay_modules") != 8:
         out.append("bay_modules is %r, not 8" % l8.get("bay_modules"))
     pp = make_m8.parse_points
@@ -118,7 +146,10 @@ def faults(l9, l8):
                 out.append("work[%d] (%s) points changed" % (i, w9["kind"]))
                 continue
             if pp(w8["points"]) != [p for p in pp(w9["points"]) if p < lim]:
-                out.append("work[%d] (%s) points are not the 9-module ones less the bay's last" % (i, w9["kind"]))
+                out.append(
+                    "work[%d] (%s) points are not the 9-module ones less the bay's last"
+                    % (i, w9["kind"])
+                )
     for i, (a9, a8) in enumerate(zip(l9["arms"], l8["arms"])):
         s9, s8 = a9.get("stops", {}), a8.get("stops", {})
         if set(s9) != set(s8):
@@ -145,9 +176,14 @@ def faults(l9, l8):
             out.append("the order is not the 9-module order's modules, stage by stage")
     r9, r8 = l9["rover"], l8["rover"]
     same = r8["grips"] == r9["grips"] and r8["angle_pin_hold"] == r9["angle_pin_hold"]
-    legacy = r8["grips"] == [k - 1 for k in r9["grips"]] and r8["angle_pin_hold"] == r9["angle_pin_hold"] - 1
+    legacy = (
+        r8["grips"] == [k - 1 for k in r9["grips"]]
+        and r8["angle_pin_hold"] == r9["angle_pin_hold"] - 1
+    )
     if not same and not legacy:
-        out.append("the rover's grips are neither the 9-module bay's (task 464) nor one hold nearer the plain end")
+        out.append(
+            "the rover's grips are neither the 9-module bay's (task 464) nor one hold nearer the plain end"
+        )
     return out
 
 
@@ -174,22 +210,28 @@ def entries():
 
 
 def chosen_version():
-    chosen = [v for v in entries() if v.get("direction") == "rover-cell" and v.get("status") == "chosen"]
+    chosen = [
+        v for v in entries() if v.get("direction") == "rover-cell" and v.get("status") == "chosen"
+    ]
     return chosen[-1] if chosen else None
 
 
 def registry_faults():
     """Task 197 R1 on the registry: the chosen rover-cell version carries both types."""
     import hashlib
+
     out = []
     v = chosen_version()
     if v is not None:
         if not isinstance(v.get("m8"), dict):
-            out.append("the chosen version %s carries no 8-module type (\"m8\")" % v["id"])
+            out.append('the chosen version %s carries no 8-module type ("m8")' % v["id"])
         else:
             with open(v["layout"]["path"]) as f9, open(v["m8"]["layout"]["path"]) as f8:
                 if json.load(f9)["rover"]["grips"] != json.load(f8)["rover"]["grips"]:
-                    out.append("the chosen version %s's twin does not grip the 9-module bay's holds (task 464)" % v["id"])
+                    out.append(
+                        "the chosen version %s's twin does not grip the 9-module bay's holds (task 464)"
+                        % v["id"]
+                    )
     for v in entries():
         for key in ("layout", "plan"):
             rec = (v.get("m8") or {}).get(key)
@@ -197,7 +239,10 @@ def registry_faults():
                 continue
             with open(rec["path"], "rb") as f:
                 if hashlib.sha256(f.read()).hexdigest() != rec["sha256"]:
-                    out.append("%s's m8 %s %s changed since it was registered" % (v["id"], key, rec["path"]))
+                    out.append(
+                        "%s's m8 %s %s changed since it was registered"
+                        % (v["id"], key, rec["path"])
+                    )
     return out
 
 

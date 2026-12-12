@@ -42,8 +42,7 @@ std::string ArmFollower::CheckGoal(const Eigen::VectorXd& goal) const {
     if (!std::isfinite(goal[i])) return joint + " is not finite";
     if (goal[i] < arm_.lower[i] || goal[i] > arm_.upper[i]) {
       return joint + " at " + std::to_string(goal[i]) + " is outside [" +
-             std::to_string(arm_.lower[i]) + ", " +
-             std::to_string(arm_.upper[i]) + "]";
+             std::to_string(arm_.lower[i]) + ", " + std::to_string(arm_.upper[i]) + "]";
     }
   }
   return "";
@@ -54,9 +53,8 @@ bool ArmFollower::MoveTo(const Eigen::VectorXd& goal, const mjData& data,
   return MoveThrough({goal}, data, options, reason);
 }
 
-bool ArmFollower::MoveThrough(const std::vector<Eigen::VectorXd>& waypoints,
-                              const mjData& data, const MoveOptions& options,
-                              std::string* reason) {
+bool ArmFollower::MoveThrough(const std::vector<Eigen::VectorXd>& waypoints, const mjData& data,
+                              const MoveOptions& options, std::string* reason) {
   auto refuse = [reason](std::string why) {
     if (reason != nullptr) *reason = std::move(why);
     return false;
@@ -64,8 +62,7 @@ bool ArmFollower::MoveThrough(const std::vector<Eigen::VectorXd>& waypoints,
 
   if (waypoints.empty()) return refuse("no waypoints");
   if (!(options.speed > 0.0 && options.speed <= 1.0)) {
-    return refuse("speed " + std::to_string(options.speed) +
-                  " is not in (0, 1]");
+    return refuse("speed " + std::to_string(options.speed) + " is not in (0, 1]");
   }
   if (TimeLeft(data) > 0.0) return refuse("a move is still running");
   for (size_t k = 0; k < waypoints.size(); ++k) {
@@ -89,8 +86,7 @@ bool ArmFollower::MoveThrough(const std::vector<Eigen::VectorXd>& waypoints,
   Eigen::VectorXd from = Goal(data);
   double start_time = data.time;
   for (size_t k = 0; k < waypoints.size(); ++k) {
-    std::optional<JointMove> move =
-        JointMove::Plan(from, waypoints[k], limits, options.shape);
+    std::optional<JointMove> move = JointMove::Plan(from, waypoints[k], limits, options.shape);
     if (!move) {
       return refuse("waypoint " + std::to_string(k) + ": could not plan");
     }
@@ -105,9 +101,8 @@ bool ArmFollower::MoveThrough(const std::vector<Eigen::VectorXd>& waypoints,
   return true;
 }
 
-bool ArmFollower::MoveAlong(const std::vector<Eigen::VectorXd>& waypoints,
-                            const mjData& data, const MoveOptions& options,
-                            std::string* reason) {
+bool ArmFollower::MoveAlong(const std::vector<Eigen::VectorXd>& waypoints, const mjData& data,
+                            const MoveOptions& options, std::string* reason) {
   auto refuse = [reason](std::string why) {
     if (reason != nullptr) *reason = std::move(why);
     return false;
@@ -115,8 +110,7 @@ bool ArmFollower::MoveAlong(const std::vector<Eigen::VectorXd>& waypoints,
 
   if (waypoints.empty()) return refuse("no waypoints");
   if (!(options.speed > 0.0 && options.speed <= 1.0)) {
-    return refuse("speed " + std::to_string(options.speed) +
-                  " is not in (0, 1]");
+    return refuse("speed " + std::to_string(options.speed) + " is not in (0, 1]");
   }
   if (!(options.max_deviation >= 0.0)) {
     return refuse("max_deviation " + std::to_string(options.max_deviation) +
@@ -134,14 +128,12 @@ bool ArmFollower::MoveAlong(const std::vector<Eigen::VectorXd>& waypoints,
   std::vector<Eigen::VectorXd> path = {Goal(data)};
   path.insert(path.end(), waypoints.begin(), waypoints.end());
   std::optional<Trajectory> trajectory = Trajectory::Plan(
-      path, arm_.limits,
-      {.max_deviation = options.max_deviation, .speed = options.speed});
+      path, arm_.limits, {.max_deviation = options.max_deviation, .speed = options.speed});
   if (!trajectory) return refuse("could not plan");
   return Follow(*trajectory, data, reason);
 }
 
-bool ArmFollower::Follow(const Trajectory& trajectory, const mjData& data,
-                         std::string* reason) {
+bool ArmFollower::Follow(const Trajectory& trajectory, const mjData& data, std::string* reason) {
   auto refuse = [reason](std::string why) {
     if (reason != nullptr) *reason = std::move(why);
     return false;
@@ -159,8 +151,7 @@ bool ArmFollower::Follow(const Trajectory& trajectory, const mjData& data,
   }
   const double gap = (waypoints.front() - Goal(data)).cwiseAbs().maxCoeff();
   if (gap > 1e-9) {
-    return refuse("the trajectory starts " + std::to_string(gap) +
-                  " rad from the commanded pose");
+    return refuse("the trajectory starts " + std::to_string(gap) + " rad from the commanded pose");
   }
 
   Adopt(data);
@@ -170,8 +161,7 @@ bool ArmFollower::Follow(const Trajectory& trajectory, const mjData& data,
   return true;
 }
 
-bool ArmFollower::Follow(const TimedPath& path, const mjData& data,
-                         std::string* reason) {
+bool ArmFollower::Follow(const TimedPath& path, const mjData& data, std::string* reason) {
   auto refuse = [reason](std::string why) {
     if (reason != nullptr) *reason = std::move(why);
     return false;
@@ -190,8 +180,7 @@ bool ArmFollower::Follow(const TimedPath& path, const mjData& data,
   }
   const double gap = (start.position - Goal(data)).cwiseAbs().maxCoeff();
   if (gap > 1e-9) {
-    return refuse("the path starts " + std::to_string(gap) +
-                  " rad from the commanded pose");
+    return refuse("the path starts " + std::to_string(gap) + " rad from the commanded pose");
   }
   Adopt(data);
   held_ = end.position;
@@ -264,9 +253,7 @@ JointSample ArmFollower::Planned(const mjData& data) const {
   return {HeldPose(data), zero, zero, zero};
 }
 
-Eigen::VectorXd ArmFollower::Goal(const mjData& data) const {
-  return HeldPose(data);
-}
+Eigen::VectorXd ArmFollower::Goal(const mjData& data) const { return HeldPose(data); }
 
 Eigen::VectorXd ArmFollower::TrackingError(const mjData& data) const {
   return JointAngles(arm_, data) - Planned(data).position;

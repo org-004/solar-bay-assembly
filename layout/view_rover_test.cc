@@ -34,8 +34,8 @@ struct Scene {
 void Load(const std::string& name, Scene* s) {
   const char* dir = std::getenv("LAYOUT_DIR");
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json", &error);
+  const std::optional<Layout> layout = LoadLayout(
+      std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json", &error);
   ASSERT_TRUE(layout.has_value()) << error;
   LayoutState state;
   state.rails = BayRails(*layout);
@@ -108,7 +108,8 @@ TEST(ViewRover, TheChosenCellsRoverIsTheLooks) {
     const double size[3] = {e.size[0], e.kind == rover_look::Kind::kBox ? e.size[1] : e.size[0],
                             e.kind == rover_look::Kind::kBox ? e.size[2] : e.size[1]};
     for (int i = 0; i < 3; ++i) EXPECT_NEAR(g.size[i], size[i], 1e-5) << "shape " << k;
-    // The model's rover stands axis-aligned: the look's place is the body's centre on the floor plus its own.
+    // The model's rover stands axis-aligned: the look's place is the body's centre on the floor
+    // plus its own.
     EXPECT_NEAR(g.pos[0], centre[0] + e.pos[0], 1e-4) << k;
     EXPECT_NEAR(g.pos[1], centre[1] + e.pos[1], 1e-4) << k;
     EXPECT_NEAR(g.pos[2], e.pos[2], 1e-4) << k;
@@ -116,11 +117,12 @@ TEST(ViewRover, TheChosenCellsRoverIsTheLooks) {
   // Each cradle sits under the tube at its saddle, at the tube's axis height.
   int cradles = 0;
   for (size_t k = 0; k < drawn.size(); ++k) {
-    if (expected[k].frame != rover_look::Frame::kCradle || expected[k].material != rover_look::Material::kCradle ||
-        expected[k].pos[0] != 0.0) {
+    if (expected[k].frame != rover_look::Frame::kCradle ||
+        expected[k].material != rover_look::Material::kCradle || expected[k].pos[0] != 0.0) {
       continue;
     }
-    const int saddle = Named(m, ("holder_rover_saddle_" + std::to_string(cradles < 1 ? 3 : 7)).c_str());
+    const int saddle =
+        Named(m, ("holder_rover_saddle_" + std::to_string(cradles < 1 ? 3 : 7)).c_str());
     ASSERT_GE(saddle, 0);
     EXPECT_NEAR(drawn[k]->pos[1], s.data->geom_xpos[3 * saddle + 1], 1e-4);
     EXPECT_NEAR(drawn[k]->pos[2], 1.85 - 0.062 - 0.03, 1e-3);  // the layout's tube axis, 1.85 m

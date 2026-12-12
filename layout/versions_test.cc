@@ -63,8 +63,8 @@ TEST(Versions, ARegisteredVersionDoesNotChange) {
       if (!file) continue;
       const std::string now = Sha256OfFile(file->path);
       EXPECT_EQ(now, file->sha256)
-          << "rover_cell/versions.json: " << v.id << " records " << file->path
-          << " with sha256 " << file->sha256 << " but the file now has " << now
+          << "rover_cell/versions.json: " << v.id << " records " << file->path << " with sha256 "
+          << file->sha256 << " but the file now has " << now
           << ". A registered version does not change: a change to the chosen "
              "layout or its plan adds a new layout file and a new version with "
              "tools/evolution/add.sh.";
@@ -107,13 +107,11 @@ TEST(Versions, TheChosenLayoutIsTheNewestChosenVersions) {
   const std::optional<std::string> chosen =
       ChosenLayout(Env("VERSIONS_JSON", "rover_cell/versions.json"), &error);
   ASSERT_TRUE(chosen.has_value()) << error;
-  EXPECT_EQ(*chosen, chosen_names[std::distance(
-                         newest.begin(), newest.find(kDefaultDirection))]);
+  EXPECT_EQ(*chosen, chosen_names[std::distance(newest.begin(), newest.find(kDefaultDirection))]);
   // The chosen layout is a layout that loads; LoadLayout refuses a file that
   // still has a "chosen" field, so every layout loading means none says it.
   for (const std::string& name : ListLayouts(dir)) {
-    const std::optional<Layout> layout =
-        LoadLayout(dir + "/" + name + ".json", &error);
+    const std::optional<Layout> layout = LoadLayout(dir + "/" + name + ".json", &error);
     EXPECT_TRUE(layout.has_value()) << error;
   }
   const std::vector<std::string> names = ListLayouts(dir);
@@ -157,23 +155,20 @@ TEST(Versions, TheEvolutionDirectoryIsSmall) {
   // not only those a version names, against 750,000 bytes for each version
   // of the registry and for 60 more.
   const long long versions = static_cast<long long>(Versions().size());
-  const long long cap =
-      kEvolutionBytesPerVersion * (versions + kEvolutionRoomVersions);
+  const long long cap = kEvolutionBytesPerVersion * (versions + kEvolutionRoomVersions);
   long long total = 0;
   int files = 0;
   std::error_code ec;
-  for (const auto& entry :
-       std::filesystem::directory_iterator("docs/evolution", ec)) {
+  for (const auto& entry : std::filesystem::directory_iterator("docs/evolution", ec)) {
     if (!entry.is_regular_file()) continue;
     ++files;
     total += std::max(0LL, SizeOf(entry.path().string()));
   }
   EXPECT_FALSE(ec) << "cannot list docs/evolution: " << ec.message();
   EXPECT_GT(files, 0) << "docs/evolution/ holds no recording";
-  EXPECT_LE(total, cap)
-      << "the files of docs/evolution/ together are " << total
-      << " bytes, more than " << cap << " (750,000 bytes for each of the "
-      << versions << " versions and for 60 more)";
+  EXPECT_LE(total, cap) << "the files of docs/evolution/ together are " << total
+                        << " bytes, more than " << cap << " (750,000 bytes for each of the "
+                        << versions << " versions and for 60 more)";
 }
 
 TEST(Versions, EveryScorecardExists) {

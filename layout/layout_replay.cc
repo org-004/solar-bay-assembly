@@ -4,8 +4,6 @@
 // an instant layout/layout_measure.cc's, the plan as a file
 // layout/layout_plan_file.cc's.
 
-#include "layout/layout_plan.h"
-
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -17,14 +15,15 @@
 #include <tuple>
 #include <utility>
 
+#include "arm/path_timing.h"
+#include "arm/rrt.h"
 #include "layout/layout_bays.h"
 #include "layout/layout_least.h"
 #include "layout/layout_measure.h"
+#include "layout/layout_plan.h"
 #include "layout/layout_plan_stages.h"
-#include "layout/layout_ways.h"
 #include "layout/layout_rover.h"
-#include "arm/path_timing.h"
-#include "arm/rrt.h"
+#include "layout/layout_ways.h"
 
 namespace cell::layout {
 namespace {
@@ -95,10 +94,10 @@ Config SegmentEnd(const Segment& s) {
 
 // A pose the steps give, to compare a stored configuration with.
 struct PoseRef {
-  std::string what;           // "the approach pose of module_set 3"
+  std::string what;  // "the approach pose of module_set 3"
   Config c{};
-  bool joints_only = false;   // The tool-change pose: the track is the stored one's.
-  bool wait = false;          // Compared in joints and track.
+  bool joints_only = false;  // The tool-change pose: the track is the stored one's.
+  bool wait = false;         // Compared in joints and track.
   bool set = false;
 };
 
@@ -110,11 +109,20 @@ class Verifier {
   Verifier(const Layout& layout, const Plan& plan, const BayRun& run,
            const std::vector<const Scenes*>& scenes, const PlanPlayer& player,
            const VerifyOptions& options, VerifyReport* r)
-      : L_(layout), plan_(plan), run_(run), scenes_(scenes), scene_(*scenes.front()->front()),
-        player_(player), o_(options), r_(r),
-        f_(plan.figures), data_(scene_.MakeData()),
-        n_(run.stride), bays_(std::max(1, plan.bays)),
-        all_(StepsOfBays(run)), events_(bays_) {
+      : L_(layout),
+        plan_(plan),
+        run_(run),
+        scenes_(scenes),
+        scene_(*scenes.front()->front()),
+        player_(player),
+        o_(options),
+        r_(r),
+        f_(plan.figures),
+        data_(scene_.MakeData()),
+        n_(run.stride),
+        bays_(std::max(1, plan.bays)),
+        all_(StepsOfBays(run)),
+        events_(bays_) {
     for (const StepInBay& s : all_) steps_[s.step.number] = &s.step;
     for (const CheckReport* report : run.reports) {
       for (const SolvedPoint& p : report->points) points_[{report, p.kind, p.index}] = &p;
@@ -123,8 +131,7 @@ class Verifier {
       if (e.bay >= 0 && e.bay < bays_) {
         events_[e.bay][e.kind] = &e;
       } else {
-        Fault(Fmt("the event %s is of bay %d; the plan has %d bays", e.kind.c_str(), e.bay,
-                  bays_));
+        Fault(Fmt("the event %s is of bay %d; the plan has %d bays", e.kind.c_str(), e.bay, bays_));
       }
     }
   }
@@ -145,12 +152,13 @@ class Verifier {
     for (int i = 0; i < scene_.ArmCount(); ++i) CheckArm(i);
     StepsAndPhases();
     for (int b = 0; b < bays_; ++b) Order(b);
-    for (const std::string& f : BetweenBays(scene_, plan_, run_, o_.time_tolerance_s,
-                                            o_.tolerance_m)) {
+    for (const std::string& f :
+         BetweenBays(scene_, plan_, run_, o_.time_tolerance_s, o_.tolerance_m)) {
       Fault(f);
     }
     for (const std::string& f : StagedFaults(scene_, run_, plan_, o_)) Fault(f);
-    for (const std::string& f : WaysFaults(scene_, scenes_, run_, plan_, o_, &r_->ways_least)) Fault(f);
+    for (const std::string& f : WaysFaults(scene_, scenes_, run_, plan_, o_, &r_->ways_least))
+      Fault(f);
   }
 
   double bay_end() const { return bay_end_; }
@@ -163,7 +171,8 @@ class Verifier {
   // The bay of step `number` of the plan, within the run.
   int BayOf(int number) const { return std::clamp(BayOfStep(number, n_), 0, run_.Bays() - 1); }
   const SolvedPoint* Point(const BayStep& s) const {
-    auto it = points_.find({run_.reports[BayOf(s.number)], s.kind, PairSetPoint(*run_.layouts[BayOf(s.number)], s.kind, s.index)});
+    auto it = points_.find({run_.reports[BayOf(s.number)], s.kind,
+                            PairSetPoint(*run_.layouts[BayOf(s.number)], s.kind, s.index)});
     return it == points_.end() ? nullptr : it->second;
   }
   std::string Arm(int i) const { return scene_.arm(i).use->name; }
@@ -176,11 +185,10 @@ class Verifier {
   std::string Of(int bay) const { return bays_ > 1 ? Fmt("bay %d: ", bay) : ""; }
 
   void Events(int b) {
-    const std::vector<std::pair<std::string, double>> want = {
-        {"tube_in", L_.tube_in.time_s},
-        {"clamp", L_.holder.clamp_s},
-        {"release", L_.holder.release_s},
-        {"bay_out", L_.bay_out.time_s}};
+    const std::vector<std::pair<std::string, double>> want = {{"tube_in", L_.tube_in.time_s},
+                                                              {"clamp", L_.holder.clamp_s},
+                                                              {"release", L_.holder.release_s},
+                                                              {"bay_out", L_.bay_out.time_s}};
     for (const auto& [kind, seconds] : want) {
       const BayEvent* e = Event(b, kind);
       if (e == nullptr) {
@@ -258,12 +266,11 @@ class Verifier {
       deg = std::max(deg, std::acos(dot) * 180.0 / kPi);
     }
     if (mm <= o_.pose_tolerance_m && deg <= o_.pose_tolerance_deg) return "";
-    return Fmt("the working point %.2f mm and the axes %.3f deg off %s", mm * 1000.0,
-               deg, ref.what.c_str());
+    return Fmt("the working point %.2f mm and the axes %.3f deg off %s", mm * 1000.0, deg,
+               ref.what.c_str());
   }
 
-  void CheckPose(int arm, const Segment& s, const Config& c, const PoseRef& ref,
-                 const char* end) {
+  void CheckPose(int arm, const Segment& s, const Config& c, const PoseRef& ref, const char* end) {
     if (!ref.set) return;
     const std::string off = Off(arm, s.tool, c, ref);
     if (!off.empty()) {
@@ -297,8 +304,9 @@ class Verifier {
     PoseRef r;
     if (p == nullptr) return r;
     const std::string w = which;
-    const std::array<double, 6>& deg =
-        w == "work" ? p->work_deg : w == "approach" ? p->approach_deg : p->retreat_deg;
+    const std::array<double, 6>& deg = w == "work"       ? p->work_deg
+                                       : w == "approach" ? p->approach_deg
+                                                         : p->retreat_deg;
     r.what = "the " + w + " pose of " + p->item;
     r.c = FromDeg(deg, p->track);
     r.set = true;
@@ -325,9 +333,8 @@ class Verifier {
     // Coverage and continuity.
     for (size_t g = 0; g < segs.size(); ++g) {
       const Segment& s = segs[g];
-      const std::string where =
-          Fmt("arm %s, %s, its %s from %.3f s", name.c_str(),
-              StepName(Step(s.step), s.step).c_str(), s.kind.c_str(), s.t0);
+      const std::string where = Fmt("arm %s, %s, its %s from %.3f s", name.c_str(),
+                                    StepName(Step(s.step), s.step).c_str(), s.kind.c_str(), s.t0);
       if (s.path.empty()) {
         Fault(where + " has no configuration");
         continue;
@@ -349,31 +356,39 @@ class Verifier {
       }
       if (s.kind == "wait") {
         if (s.reason.empty()) Fault(where + " is a wait with no reason");
-        // R21: an arm waits at its wait pose, where its last retreat ended, at the tool-change pose, at its work pose
-        // between two work steps (run 029), before a held step's retreat (303), a seat fastening's work (layout_seat.h), or at a set's approach pose (layout_hover.h).
+        // R21: an arm waits at its wait pose, where its last retreat ended, at the tool-change
+        // pose, at its work pose between two work steps (run 029), before a held step's retreat
+        // (303), a seat fastening's work (layout_seat.h), or at a set's approach pose
+        // (layout_hover.h).
         int before = static_cast<int>(g) - 1;
         while (before >= 0 && segs[before].kind == "wait") --before;
         const bool after_retreat = before >= 0 && segs[before].kind == "retreat" &&
                                    !segs[before].path.empty() &&
                                    MaxDiff(segs[before].path.back(), s.path.front()) <= kSameConfig;
         const BayStep* by = before >= 0 ? Step(segs[before].step) : nullptr;
-        const bool after_tool_change = before >= 0 && segs[before].kind == "work" &&
-                                       by != nullptr && by->kind == "tool_change" &&
-                                       !segs[before].path.empty() &&
-                                       MaxDiff(segs[before].path.back(), s.path.front()) <= kSameConfig;
+        const bool after_tool_change =
+            before >= 0 && segs[before].kind == "work" && by != nullptr &&
+            by->kind == "tool_change" && !segs[before].path.empty() &&
+            MaxDiff(segs[before].path.back(), s.path.front()) <= kSameConfig;
         const Layout* lb = by != nullptr ? run_.layouts[BayOf(segs[before].step)] : nullptr;
         const bool held = lb != nullptr && HeldAtWork(*lb, by->kind);
-        const bool seat = lb != nullptr && ((SeatFastening(*lb, by->kind) && WaitBeforeItsWork(segs, static_cast<int>(g))) || (HoversAt(*lb, by->kind) && WaitBeforeItsApproach(segs, static_cast<int>(g))));
-        if (!after_retreat && !after_tool_change && !seat && !WaitAtItsWork(segs, static_cast<int>(g), held) &&
+        const bool seat =
+            lb != nullptr &&
+            ((SeatFastening(*lb, by->kind) && WaitBeforeItsWork(segs, static_cast<int>(g))) ||
+             (HoversAt(*lb, by->kind) && WaitBeforeItsApproach(segs, static_cast<int>(g))));
+        if (!after_retreat && !after_tool_change && !seat &&
+            !WaitAtItsWork(segs, static_cast<int>(g), held) &&
             !Off(i, s.tool, s.path.front(), WaitPose(i)).empty()) {
-          Fault(where + " stands neither at the arm's wait pose, where a retreat just before "
-                        "it ended, nor where a tool change just before it ended");
+          Fault(where +
+                " stands neither at the arm's wait pose, where a retreat just before "
+                "it ended, nor where a tool change just before it ended");
         }
         if (s.t1 - s.t0 > tol) {
           ++r_->waits;
           r_->wait_s += s.t1 - s.t0;
         }
-      } else if (s.kind != "move" && s.kind != "approach" && s.kind != "work" && s.kind != "retreat") {
+      } else if (s.kind != "move" && s.kind != "approach" && s.kind != "work" &&
+                 s.kind != "retreat") {
         Fault(where + " is of no known kind");
       }
       if (s.kind == "move") MoveBuilt(s, where);
@@ -381,7 +396,8 @@ class Verifier {
       if (s.kind == "approach" || s.kind == "retreat") Leg(i, s, where);
     }
     if (std::abs(segs.back().t1 - bay_end_) > tol) {
-      Fault(Fmt("arm %s ends at %.3f s, the bay at %.3f s", name.c_str(), segs.back().t1, bay_end_));
+      Fault(
+          Fmt("arm %s ends at %.3f s, the bay at %.3f s", name.c_str(), segs.back().t1, bay_end_));
     }
     // The arm at its wait pose during each bay's tube_in, clamp and bay_out,
     // with its first tool during tube_in and bay_out.
@@ -400,12 +416,13 @@ class Verifier {
           Fault(Of(e.bay) +
                 Fmt("arm %s is not at its wait pose%s during %s (%.3f to %.3f s): its %s "
                     "of %s from %.3f s%s",
-                    name.c_str(), first ? " with its first tool" : "",
-                    kind.c_str(), e.t0, e.t1, s.kind.c_str(),
-                    StepName(Step(s.step), s.step).c_str(), s.t0,
-                    off.empty() ? (tool_ok ? "" : (", with tool \"" + s.tool + "\" holding \"" +
-                                                   s.held + "\"").c_str())
-                                : (": " + off).c_str()));
+                    name.c_str(), first ? " with its first tool" : "", kind.c_str(), e.t0, e.t1,
+                    s.kind.c_str(), StepName(Step(s.step), s.step).c_str(), s.t0,
+                    off.empty()
+                        ? (tool_ok ? ""
+                                   : (", with tool \"" + s.tool + "\" holding \"" + s.held + "\"")
+                                         .c_str())
+                        : (": " + off).c_str()));
           break;
         }
       }
@@ -457,8 +474,8 @@ class Verifier {
       }
       double deg = 0.0;
       for (int c = 0; c < 3; ++c) {
-        deg = std::max(deg, std::acos(std::clamp(rot[k].col(c).dot(work.col(c)), -1.0, 1.0)) *
-                                180.0 / kPi);
+        deg = std::max(
+            deg, std::acos(std::clamp(rot[k].col(c).dot(work.col(c)), -1.0, 1.0)) * 180.0 / kPi);
       }
       std::string why;
       if (off > o_.pose_tolerance_m) {
@@ -504,9 +521,7 @@ class Verifier {
     // this data was used for before.
     sc.AllAtWait(d);
     std::int64_t queries = 0;
-    const IsFree is_free = [&](const Eigen::VectorXd& v) {
-      return world.Free(d, ToConfig(v));
-    };
+    const IsFree is_free = [&](const Eigen::VectorXd& v) { return world.Free(d, ToConfig(v)); };
     if (++queries; !is_free(ToVector(s.path.front()))) {
       const Nearest n = world.Least(d, s.path.front(), kSceneFar);
       Fault(where + Fmt(": its first waypoint is not free: %s at %.4f m", sc.PairText(n).c_str(),
@@ -515,15 +530,17 @@ class Verifier {
       return;
     }
     for (size_t k = 1; k < s.path.size(); ++k) {
-      if (!EdgeIsFree(ToVector(s.path[k - 1]), ToVector(s.path[k]), is_free,
-                      f_.edge_resolution, motion.weights, EdgeOrder::kBisection,
-                      &queries)) {
-        Fault(where + Fmt(": the edge from waypoint %zu to %zu is not free by R16's test", k - 1,
-                          k));
+      if (!EdgeIsFree(ToVector(s.path[k - 1]), ToVector(s.path[k]), is_free, f_.edge_resolution,
+                      motion.weights, EdgeOrder::kBisection, &queries)) {
+        Fault(where +
+              Fmt(": the edge from waypoint %zu to %zu is not free by R16's test", k - 1, k));
         break;
       }
     }
-    if (const std::string e = RoundingFault(s, motion, f_, run_.layouts[bay]->move_rounding, is_free, &queries); !e.empty()) Fault(where + ": " + e);
+    if (const std::string e =
+            RoundingFault(s, motion, f_, run_.layouts[bay]->move_rounding, is_free, &queries);
+        !e.empty())
+      Fault(where + ": " + e);
     r_->queries += queries;
   }
 
@@ -544,7 +561,8 @@ class Verifier {
     std::vector<Group> groups;
     for (size_t g = 0; g < segs.size(); ++g) {
       if (segs[g].kind == "wait") continue;
-      if (groups.empty() || groups.back().step != segs[g].step) groups.push_back({segs[g].step, {}});
+      if (groups.empty() || groups.back().step != segs[g].step)
+        groups.push_back({segs[g].step, {}});
       groups.back().segs.push_back(static_cast<int>(g));
     }
     size_t next = 0;  // Into `mine`.
@@ -562,8 +580,8 @@ class Verifier {
         continue;
       }
       if (group_of.count(grp.step)) {
-        Fault(Fmt("arm %s: the segments of %s are not together (again from %.3f s)",
-                  name.c_str(), StepName(step, grp.step).c_str(), first.t0));
+        Fault(Fmt("arm %s: the segments of %s are not together (again from %.3f s)", name.c_str(),
+                  StepName(step, grp.step).c_str(), first.t0));
         continue;
       }
       group_of[grp.step] = static_cast<int>(gi);
@@ -579,8 +597,8 @@ class Verifier {
       }
       for (size_t k = next; k < found; ++k) {
         Fault(Fmt("arm %s leaves out %s (before %s at %.3f s)", name.c_str(),
-                  StepName(mine[k], mine[k]->number).c_str(),
-                  StepName(step, grp.step).c_str(), first.t0));
+                  StepName(mine[k], mine[k]->number).c_str(), StepName(step, grp.step).c_str(),
+                  first.t0));
       }
       next = found + 1;
       // The waits before the group: what the arm has and holds.
@@ -614,10 +632,11 @@ class Verifier {
 
   void WaitHas(int i, const Segment& s, const std::string& tool, const std::string& held) {
     if (s.tool != tool || s.held != held) {
-      Fault(Fmt("arm %s, the wait of %s from %.3f s has tool \"%s\" holding \"%s\"; the steps "
-                "give tool \"%s\" holding \"%s\"",
-                Arm(i).c_str(), StepName(Step(s.step), s.step).c_str(), s.t0, s.tool.c_str(),
-                s.held.c_str(), tool.c_str(), held.c_str()));
+      Fault(
+          Fmt("arm %s, the wait of %s from %.3f s has tool \"%s\" holding \"%s\"; the steps "
+              "give tool \"%s\" holding \"%s\"",
+              Arm(i).c_str(), StepName(Step(s.step), s.step).c_str(), s.t0, s.tool.c_str(),
+              s.held.c_str(), tool.c_str(), held.c_str()));
     }
   }
 
@@ -638,9 +657,8 @@ class Verifier {
   // arm goes back to its wait pose, so that it stands there when the bay
   // goes out: that move is the tool change's.
   void StepSegments(int i, const BayStep& step, bool last, bool park,
-                    const std::vector<Segment>& segs,
-                    const std::vector<int>& idx, const ArmMotion& motion, std::string* tool,
-                    std::string* held, PoseRef* at) {
+                    const std::vector<Segment>& segs, const std::vector<int>& idx,
+                    const ArmMotion& motion, std::string* tool, std::string* held, PoseRef* at) {
     const std::string name = Arm(i);
     const std::string label = StepName(&step, step.number);
     // Parking: a step may begin with a move to the wait pose (and a wait,
@@ -649,15 +667,17 @@ class Verifier {
     if (idx.size() >= 2 && segs[idx[0]].kind == "move" && segs[idx[1]].kind == "move") {
       const Segment& s = segs[idx[0]];
       if (!park) {
-        Fault(Fmt("arm %s, %s: it parks at its wait pose from %.3f s, which only an arm that "
-                  "follows the rails' leader may do, after its last step of the rails",
-                  name.c_str(), label.c_str(), s.t0));
+        Fault(
+            Fmt("arm %s, %s: it parks at its wait pose from %.3f s, which only an arm that "
+                "follows the rails' leader may do, after its last step of the rails",
+                name.c_str(), label.c_str(), s.t0));
       }
       if (s.tool != *tool || s.held != *held) {
-        Fault(Fmt("arm %s, %s: its move to park from %.3f s has tool \"%s\" holding \"%s\"; "
-                  "the step gives tool \"%s\" holding \"%s\"",
-                  name.c_str(), label.c_str(), s.t0, s.tool.c_str(), s.held.c_str(),
-                  tool->c_str(), held->c_str()));
+        Fault(
+            Fmt("arm %s, %s: its move to park from %.3f s has tool \"%s\" holding \"%s\"; "
+                "the step gives tool \"%s\" holding \"%s\"",
+                name.c_str(), label.c_str(), s.t0, s.tool.c_str(), s.held.c_str(), tool->c_str(),
+                held->c_str()));
       }
       if (!s.path.empty()) {
         CheckPose(i, s, s.path.front(), *at, "starts");
@@ -673,7 +693,8 @@ class Verifier {
       own = 1;
     }
     std::string kinds;
-    for (size_t k = own; k < idx.size(); ++k) kinds += (kinds.empty() ? "" : ",") + segs[idx[k]].kind;
+    for (size_t k = own; k < idx.size(); ++k)
+      kinds += (kinds.empty() ? "" : ",") + segs[idx[k]].kind;
     const bool work_kind = step.index >= 0 && step.kind != "tool_change" && step.kind != "to_wait";
     bool pattern_ok = false;
     if (work_kind) {
@@ -696,8 +717,8 @@ class Verifier {
       Fault(Fmt("arm %s, %s: the checker has no pose for it", name.c_str(), label.c_str()));
     }
     if (work_kind && step.tool != *tool) {
-      Fault(Fmt("arm %s, %s needs tool \"%s\" and the arm has \"%s\"", name.c_str(),
-                label.c_str(), step.tool.c_str(), tool->c_str()));
+      Fault(Fmt("arm %s, %s needs tool \"%s\" and the arm has \"%s\"", name.c_str(), label.c_str(),
+                step.tool.c_str(), tool->c_str()));
     }
     const PoseRef work = step.kind == "tool_change" ? ToolChangePose(i) : PointPose(p, "work");
     const PoseRef approach =
@@ -711,10 +732,11 @@ class Verifier {
       if (p != nullptr && (s.kind == "approach" || s.kind == "work")) want_held = p->held_approach;
       if (p != nullptr && s.kind == "retreat") want_held = p->held_retreat;
       if (s.tool != *tool || s.held != want_held) {
-        Fault(Fmt("arm %s, %s: its %s from %.3f s has tool \"%s\" holding \"%s\"; the step "
-                  "gives tool \"%s\" holding \"%s\"",
-                  name.c_str(), label.c_str(), s.kind.c_str(), s.t0, s.tool.c_str(),
-                  s.held.c_str(), tool->c_str(), want_held.c_str()));
+        Fault(
+            Fmt("arm %s, %s: its %s from %.3f s has tool \"%s\" holding \"%s\"; the step "
+                "gives tool \"%s\" holding \"%s\"",
+                name.c_str(), label.c_str(), s.kind.c_str(), s.t0, s.tool.c_str(), s.held.c_str(),
+                tool->c_str(), want_held.c_str()));
       }
       if (s.path.empty()) continue;
       if (s.kind == "move") {
@@ -729,17 +751,25 @@ class Verifier {
           Fault(Fmt("arm %s, %s: its move from %.3f s says planned_s %.4f s, its path gives %.4f s",
                     name.c_str(), label.c_str(), s.t0, s.planned_s, d));
         }
-        if ((s.speed_scale != 1.0 && !(s.speed_scale > 0.0 && s.speed_scale < 1.0 && scene_.arm(i).use->move_torque_limit > 0.0)) ||
+        if ((s.speed_scale != 1.0 && !(s.speed_scale > 0.0 && s.speed_scale < 1.0 &&
+                                       scene_.arm(i).use->move_torque_limit > 0.0)) ||
             (!s.path_speed.empty() && !(scene_.arm(i).use->move_time_optimal > 0.0))) {
-          Fault(Fmt("arm %s, %s: its move from %.3f s has speed_scale %.4f without move_torque_limit%s", name.c_str(), label.c_str(),
-                    s.t0, s.speed_scale, s.path_speed.empty() ? "" : " (or path speeds without move_time_optimal)"));
+          Fault(Fmt(
+              "arm %s, %s: its move from %.3f s has speed_scale %.4f without move_torque_limit%s",
+              name.c_str(), label.c_str(), s.t0, s.speed_scale,
+              s.path_speed.empty() ? "" : " (or path speeds without move_time_optimal)"));
         }
         *at = to;
       } else if (s.kind == "approach") {
         CheckPose(i, s, s.path.front(), approach, "starts");
         CheckPose(i, s, s.path.back(), work, "ends");
-        Timing(i, s, LegSegmentDuration(s, p != nullptr ? p->approach_length_m : 0.0, false, motion, f_), "the leg's law");
-        if (const std::string e = LegToppFault(s, p != nullptr ? p->approach_length_m : 0.0, false, scene_.arm(i).use->leg_time_optimal > 0.0, f_); !e.empty()) Fault("arm " + name + ", " + label + ": " + e);
+        Timing(i, s,
+               LegSegmentDuration(s, p != nullptr ? p->approach_length_m : 0.0, false, motion, f_),
+               "the leg's law");
+        if (const std::string e = LegToppFault(s, p != nullptr ? p->approach_length_m : 0.0, false,
+                                               scene_.arm(i).use->leg_time_optimal > 0.0, f_);
+            !e.empty())
+          Fault("arm " + name + ", " + label + ": " + e);
         *at = work;
       } else if (s.kind == "work") {
         CheckPose(i, s, s.path.front(), work, "starts");
@@ -747,7 +777,8 @@ class Verifier {
         if (step.kind == "tool_change") {
           want = scene_.arm(i).use->tool_change_s;
         } else if (const Work* w = FindWork(L_, step.kind, step.index)) {
-          want = PairSecond(*run_.layouts[BayOf(s.step)], step.kind, step.index) ? 0.0 : w->process_s;
+          want =
+              PairSecond(*run_.layouts[BayOf(s.step)], step.kind, step.index) ? 0.0 : w->process_s;
         }
         Timing(i, s, want,
                step.kind == "tool_change" ? "the arm's tool_change_s" : "the work's process_s");
@@ -759,8 +790,13 @@ class Verifier {
       } else if (s.kind == "retreat") {
         CheckPose(i, s, s.path.front(), work, "starts");
         CheckPose(i, s, s.path.back(), retreat, "ends");
-        Timing(i, s, LegSegmentDuration(s, p != nullptr ? p->retreat_length_m : 0.0, true, motion, f_), "the retreat's law");
-        if (const std::string e = LegToppFault(s, p != nullptr ? p->retreat_length_m : 0.0, true, scene_.arm(i).use->leg_time_optimal > 0.0, f_); !e.empty()) Fault("arm " + name + ", " + label + ": " + e);
+        Timing(i, s,
+               LegSegmentDuration(s, p != nullptr ? p->retreat_length_m : 0.0, true, motion, f_),
+               "the retreat's law");
+        if (const std::string e = LegToppFault(s, p != nullptr ? p->retreat_length_m : 0.0, true,
+                                               scene_.arm(i).use->leg_time_optimal > 0.0, f_);
+            !e.empty())
+          Fault("arm " + name + ", " + label + ": " + e);
         *at = retreat;
       }
     }
@@ -772,7 +808,8 @@ class Verifier {
     times_[step.number] = t;
     // R21's order counts a step from its own segments, after a park before
     // it: an arm that parks at its wait pose touches nothing of the bay.
-    own_start_[step.number] = segs[idx[std::min(own + (MovesEarly(L_, step.kind) ? 1 : 0), idx.size() - 1)]].t0;
+    own_start_[step.number] =
+        segs[idx[std::min(own + (MovesEarly(L_, step.kind) ? 1 : 0), idx.size() - 1)]].t0;
   }
 
   void StepsAndPhases() {
@@ -787,8 +824,8 @@ class Verifier {
       const BayStep& s = all_[k].step;
       if (t.number != s.number || t.what != s.what || t.arm != s.arm ||
           (bays_ > 1 && t.bay != all_[k].bay)) {
-        Fault(Fmt("the plan's step time %zu is \"%d %s %s\", the bay's step is \"%d %s %s\"",
-                  k, t.number, t.what.c_str(), t.arm.c_str(), s.number, s.what.c_str(),
+        Fault(Fmt("the plan's step time %zu is \"%d %s %s\", the bay's step is \"%d %s %s\"", k,
+                  t.number, t.what.c_str(), t.arm.c_str(), s.number, s.what.c_str(),
                   s.arm.c_str()));
         continue;
       }
@@ -833,16 +870,15 @@ class Verifier {
         return e != nullptr ? e->t1 - e->t0 : 0.0;
       };
       const double end = bays_ > 1 && out != nullptr ? out->t1 : bay_end_;
-      std::vector<std::pair<std::string, double>> want = {
-          {"tube in", event_span("tube_in")},
-          {"clamp", event_span("clamp")},
-          {"rails", rails_end - clamp_end},
-          {"modules", modules_end - rails_end},
-          {"end", end - modules_end}};
+      std::vector<std::pair<std::string, double>> want = {{"tube in", event_span("tube_in")},
+                                                          {"clamp", event_span("clamp")},
+                                                          {"rails", rails_end - clamp_end},
+                                                          {"modules", modules_end - rails_end},
+                                                          {"end", end - modules_end}};
       if (L_.staging) {
         want.clear();
-        for (const PhaseTime& p : StagedPhases(*run_.layouts[b], *run_.reports[b], b, times_,
-                                               plan_.events, end, n_)) {
+        for (const PhaseTime& p :
+             StagedPhases(*run_.layouts[b], *run_.reports[b], b, times_, plan_.events, end, n_)) {
           want.emplace_back(p.name, p.planned_s);
         }
       }
@@ -855,8 +891,7 @@ class Verifier {
         if (p.name != want[k].first || std::abs(p.planned_s - want[k].second) > tol ||
             (bays_ > 1 && p.bay != b)) {
           Fault(Of(b) + Fmt("the phase \"%s\" says %.3f s; by the schedule \"%s\" takes %.3f s",
-                            p.name.c_str(), p.planned_s, want[k].first.c_str(),
-                            want[k].second));
+                            p.name.c_str(), p.planned_s, want[k].first.c_str(), want[k].second));
         }
       }
       if (b == 0 && (std::abs(plan_.bay_planned_s - sum) > tol ||
@@ -890,7 +925,8 @@ class Verifier {
       auto it = times_.find(n);
       return it == times_.end() ? -1.0 : it->second.start;
     };
-    auto end_of_work = [&](const std::string& kind, int index, bool seat = false) {  // `seat`: its start instead.
+    auto end_of_work = [&](const std::string& kind, int index,
+                           bool seat = false) {  // `seat`: its start instead.
       auto it = number.find({kind, index});
       if (it == number.end()) return -1.0;
       auto w = work.find(it->second);
@@ -901,22 +937,26 @@ class Verifier {
     bool first_take = true;
     for (const BayStep& s : run_.reports[b]->steps) {
       const int n = in_plan(s.number);
-      // fasten_at_seat (layout/layout_seat.h): a fastening is held by its work, from its part's seat on.
+      // fasten_at_seat (layout/layout_seat.h): a fastening is held by its work, from its part's
+      // seat on.
       const bool seat = SeatFastening(L, s.kind) && work.count(n) > 0;
       const double start = seat ? work[n].first : start_of(n);
       if (start < 0.0) continue;
       const std::string label = StepName(&s, n) + (seat ? "'s work" : "");
       auto before = [&](double t, const std::string& what) {
         if (t >= 0.0 && start < t - tol) {
-          Fault(Fmt("arm %s starts %s at %.3f s, before %s at %.3f s", s.arm.c_str(), label.c_str(), start, what.c_str(), t));
+          Fault(Fmt("arm %s starts %s at %.3f s, before %s at %.3f s", s.arm.c_str(), label.c_str(),
+                    start, what.c_str(), t));
         }
       };
       if (s.kind == "strap_bolt") {
-        before(end_of_work("rail_set", s.index, seat), Fmt(seat ? "rail %d is seated" : "rail %d's set has ended", s.index));
+        before(end_of_work("rail_set", s.index, seat),
+               Fmt(seat ? "rail %d is seated" : "rail %d's set has ended", s.index));
       }
       if (IsHoleKind(s.kind)) {  // A rivet (run 304) waits for its module's set alone.
         const int m = s.index / 4;
-        before(end_of_work("module_set", m, seat), Fmt(seat ? "module %d is seated" : "module %d's set has ended", m));
+        before(end_of_work("module_set", m, seat),
+               Fmt(seat ? "module %d is seated" : "module %d's set has ended", m));
         // swage_after_pins (layout/layout.h): a swage after the module's last
         // pin, not after the swage before it.
         const bool after_pins = L.swage_after_pins && s.kind == "swage";
@@ -936,13 +976,16 @@ class Verifier {
       for (int rail : RailsBoltedBefore(L, s)) {
         auto it = number.find({RailStepBefore(L), rail});
         auto t = it == number.end() ? times_.end() : times_.find(it->second);
-        if (t != times_.end()) before(t->second.end, Fmt(sets ? "rail %d is set" : "rail %d's strap bolt is driven", rail));
+        if (t != times_.end())
+          before(t->second.end,
+                 Fmt(sets ? "rail %d is set" : "rail %d's strap bolt is driven", rail));
       }
       if (s.kind == "module_take" && first_take && !L.staging && FirstTakeAfterAllBolts(L)) {
         first_take = false;
         before(last_strap_end_[b], "the last strap bolt is driven");
       }
-      if (s.kind == "release") before(last_modules_end_[b], "the last step of the modules has ended");
+      if (s.kind == "release")
+        before(last_modules_end_[b], "the last step of the modules has ended");
       if (s.kind == "bay_out" && Event(b, "release") != nullptr) {
         before(Event(b, "release")->t1, "release has ended");
       }
@@ -952,15 +995,15 @@ class Verifier {
   const Layout& L_;
   const Plan& plan_;
   const BayRun& run_;
-  const std::vector<const Scenes*>& scenes_;  // Each bay's, each stage's.
-  const LayoutScene& scene_;                  // Bay 0's first.
+  const std::vector<const Scenes*>& scenes_;          // Each bay's, each stage's.
+  const LayoutScene& scene_;                          // Bay 0's first.
   std::map<const LayoutScene*, DataPtr> stage_data_;  // For the others.
   const PlanPlayer& player_;
   const VerifyOptions& o_;
   VerifyReport* r_;
   const PlanFigures& f_;
   DataPtr data_;
-  const int n_;      // The run's stride: the step numbers of one bay.
+  const int n_;  // The run's stride: the step numbers of one bay.
   const int bays_;
   const std::vector<StepInBay> all_;  // Every step of every bay.
   std::map<int, const BayStep*> steps_;
@@ -996,30 +1039,32 @@ VerifyReport VerifyMixedPlan(const Layout& layout, const Layout& twin, const Mod
                               CheckLayout(layout, paths), &twin_report, options);
 }
 
-VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
-                                  const Plan& plan, const std::string& layout_sha256,
-                                  const CheckReport& report, const VerifyOptions& options) {
+VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths, const Plan& plan,
+                                  const std::string& layout_sha256, const CheckReport& report,
+                                  const VerifyOptions& options) {
   return VerifyRunWithReports(layout, nullptr, paths, plan, layout_sha256, "", report, nullptr,
                               options);
 }
 
-VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
-                                  const ModelPaths& paths, const Plan& plan,
-                                  const std::string& layout_sha256,
+VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin, const ModelPaths& paths,
+                                  const Plan& plan, const std::string& layout_sha256,
                                   const std::string& twin_sha256, const CheckReport& report,
                                   const CheckReport* twin_report, const VerifyOptions& options) {
   VerifyReport r;
   const bool mixed = !plan.bay_modules.empty();
   if (layout_sha256 != plan.layout_sha256) {
-    r.faults.push_back("the plan was made for another version of the layout: its file's "
-                       "sha256 is " + layout_sha256 + ", the plan's is " + plan.layout_sha256);
+    r.faults.push_back(
+        "the plan was made for another version of the layout: its file's "
+        "sha256 is " +
+        layout_sha256 + ", the plan's is " + plan.layout_sha256);
     r.ok = false;
     return r;
   }
   if (mixed && (twin == nullptr || twin_report == nullptr || twin->name != plan.twin ||
                 twin_sha256 != plan.twin_sha256)) {
-    r.faults.push_back("the plan is a mixed run with twin " + plan.twin + " (sha256 " + plan.twin_sha256 +
-                       "), verified with " + (twin ? twin->name + " (sha256 " + twin_sha256 + ")" : "none"));
+    r.faults.push_back("the plan is a mixed run with twin " + plan.twin + " (sha256 " +
+                       plan.twin_sha256 + "), verified with " +
+                       (twin ? twin->name + " (sha256 " + twin_sha256 + ")" : "none"));
     r.ok = false;
     return r;
   }
@@ -1038,8 +1083,8 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
         if (row.pass) continue;
         if (++count <= 3) rows += (rows.empty() ? "" : "; ") + row.check + "," + row.item;
       }
-      r.faults.push_back(of + Fmt("the layout does not pass the checker: %d rows fail (%s)",
-                                  count, rows.c_str()));
+      r.faults.push_back(
+          of + Fmt("the layout does not pass the checker: %d rows fail (%s)", count, rows.c_str()));
     }
     if (std::abs(plan.figures.clearance_m - rep->clearance_m) > 1e-12 ||
         std::abs(plan.figures.joint_margin_deg - rep->joint_margin_deg) > 1e-12) {
@@ -1077,13 +1122,13 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
       }
     }
     if (f.shorten_tries != d.shorten_tries) {
-      r.faults.push_back(Fmt("the plan's figure shorten_tries is %d, not ours, %d",
-                             f.shorten_tries, d.shorten_tries));
+      r.faults.push_back(Fmt("the plan's figure shorten_tries is %d, not ours, %d", f.shorten_tries,
+                             d.shorten_tries));
     }
     const int tries = layout.path_tries ? *layout.path_tries : d.path_tries;
     if (f.path_tries != tries) {
-      r.faults.push_back(Fmt("the plan's figure path_tries is %d, not ours, %d",
-                             f.path_tries, tries));
+      r.faults.push_back(
+          Fmt("the plan's figure path_tries is %d, not ours, %d", f.path_tries, tries));
     }
     if (f.seed < 1) {
       r.faults.push_back(Fmt("the plan's figure seed is %u, not one of ours, 1 or more", f.seed));
@@ -1109,8 +1154,8 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
     reports.push_back(own ? &report : twin_report);
   }
   if (mixed && static_cast<int>(layouts.size()) != plan.bays) {
-    r.faults.push_back(Fmt("the plan has %d bays and %zu counts of modules", plan.bays,
-                           layouts.size()));
+    r.faults.push_back(
+        Fmt("the plan has %d bays and %zu counts of modules", plan.bays, layouts.size()));
     return r;
   }
   const BayRun run = mixed ? BaysOf(layouts, reports) : SameBays(named, report, plan.bays);

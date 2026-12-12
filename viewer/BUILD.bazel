@@ -6,11 +6,11 @@ load("@rules_cc//cc:cc_test.bzl", "cc_test")
 # "viewer/viewer_lib.h".
 cc_library(
     name = "viewer_lib",
+    srcs = ["viewer_lib.cc"],
+    hdrs = ["viewer_lib.h"],
     visibility = [
         "//layout:__pkg__",
     ],
-    srcs = ["viewer_lib.cc"],
-    hdrs = ["viewer_lib.h"],
     deps = [
         "//core:mj_handles",
         "@glfw",
@@ -23,12 +23,12 @@ cc_library(
 # (field_placement/placement_visual.cc) draw. Include as "viewer/rover_look.h".
 cc_library(
     name = "rover_look",
+    srcs = ["rover_look.cc"],
+    hdrs = ["rover_look.h"],
     visibility = [
         "//field_placement:__pkg__",
         "//layout:__pkg__",
     ],
-    srcs = ["rover_look.cc"],
-    hdrs = ["rover_look.h"],
 )
 
 cc_test(

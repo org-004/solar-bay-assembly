@@ -70,17 +70,17 @@ inline constexpr char kLegToppLimitBasis[] =
 // One arm's worst demand over the plan.
 struct ArmTorque {
   std::string arm;
-  std::string model;          // The catalogue key.
+  std::string model;  // The catalogue key.
   bool gated = false;
-  std::string why;            // Not gated: why.
-  double ratio = 0.0;         // Worst |force| / limit, rounded to 4 decimals.
-  double limit = 1.0;         // The gate's limit at the figure's segment (TorqueLimitOf).
-  bool pair_limit = false;    // The limit is the pair gripper's (not in the file).
-  std::string axis;           // "j1" to "j6" or "track"; "" when no segment.
-  int step = -1, bay = -1;    // Where the worst is; -1 when no segment.
-  std::string segment;        // "move wait -> tools", "approach", "work", ...
-  int segments = 0;           // Segments run through the dynamics.
-  double exact = 0.0;         // The worst unrounded (not in the file): the gate holds it.
+  std::string why;          // Not gated: why.
+  double ratio = 0.0;       // Worst |force| / limit, rounded to 4 decimals.
+  double limit = 1.0;       // The gate's limit at the figure's segment (TorqueLimitOf).
+  bool pair_limit = false;  // The limit is the pair gripper's (not in the file).
+  std::string axis;         // "j1" to "j6" or "track"; "" when no segment.
+  int step = -1, bay = -1;  // Where the worst is; -1 when no segment.
+  std::string segment;      // "move wait -> tools", "approach", "work", ...
+  int segments = 0;         // Segments run through the dynamics.
+  double exact = 0.0;       // The worst unrounded (not in the file): the gate holds it.
   // Its legs timed time-optimally (task 268), held apart to LegToppLimitOf:
   // the same figures over them; leg_segments 0 (and nothing in the file)
   // without such legs, whose segments are in the figures above.
@@ -97,8 +97,7 @@ bool ModelHasTorqueLimits(const std::string& key);
 // `plan`. Nothing, with *error set, when a gated arm's dynamics cannot be
 // built or a segment cannot be run.
 std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, const Plan& plan,
-                                                       const ModelPaths& paths,
-                                                       std::string* error);
+                                                       const ModelPaths& paths, std::string* error);
 
 // One arm's demand in one step of the plan: the worst of each axis over the
 // step's segments (joints 1 to 6, then the track), unrounded.
@@ -124,11 +123,9 @@ struct SegmentTorque {
   bool topp_leg = false;
   std::array<double, 7> ratio{};
 };
-std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, const Plan& plan,
-                                                         const ModelPaths& paths,
-                                                         std::string* error,
-                                                         bool smooth_legs = false,
-                                                         std::vector<SegmentTorque>* segments = nullptr);
+std::optional<std::vector<StepTorque>> ComputeStepTorque(
+    const Layout& layout, const Plan& plan, const ModelPaths& paths, std::string* error,
+    bool smooth_legs = false, std::vector<SegmentTorque>* segments = nullptr);
 
 // The card's section: one line per arm.
 std::string TorqueText(const std::vector<ArmTorque>& arms);

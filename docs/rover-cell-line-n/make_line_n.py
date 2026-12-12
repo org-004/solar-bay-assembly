@@ -12,6 +12,7 @@ everything at 0.87 against the single-module gate of 0.88. Everything else is M'
   python3 -I docs/rover-cell-line-n/make_line_n.py [--name NAME] [--limit X] [--off-axis Y]
       (from the root; --off-axis 0 times everything at --limit: the screen at 0.86 throughout)
 """
+
 import argparse
 import importlib.util
 import json
@@ -20,13 +21,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location(
-    "make_line_m", os.path.join(HERE, "..", "rover-cell-line-m", "make_line_m.py"))
+    "make_line_m", os.path.join(HERE, "..", "rover-cell-line-m", "make_line_m.py")
+)
 LM = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(LM)
 
 # The KR 210's limits with the pair gripper (layout/torque_limits.h): the planner refuses more.
-LIMIT = 0.88       # holding nothing or the closed pair: the model's
-OFF_AXIS = 0.86    # holding one module off the flange's axis
+LIMIT = 0.88  # holding nothing or the closed pair: the model's
+OFF_AXIS = 0.86  # holding one module off the flange's axis
 
 
 def make(n, name, src, limit=LIMIT, off_axis=OFF_AXIS):
@@ -38,17 +40,24 @@ def make(n, name, src, limit=LIMIT, off_axis=OFF_AXIS):
             if off_axis > 0.0:
                 a["off_axis_torque_limit"] = off_axis
     if off_axis > 0.0:
-        timed = ("%.2f of its motors' torque while it holds one module off the flange's axis and "
-                 "%.2f otherwise" % (off_axis, limit))
+        timed = (
+            "%.2f of its motors' torque while it holds one module off the flange's axis and %.2f otherwise"
+            % (
+                off_axis,
+                limit,
+            )
+        )
     else:
         timed = "%.2f of its motors' torque throughout" % limit
-    L["title"] = ("Line N (task 385): line M with its KR 210 and the two-module gripper timed "
-                  "within the pair's physics limits")
+    L["title"] = (
+        "Line N (task 385): line M with its KR 210 and the two-module gripper timed within the pair's physics limits"
+    )
     L["summary"] = (
         "Line M (task 368, v54: line L with four KUKA KR 10 R1100-2 rivet arms carrying twin "
         "battery rivet heads on an XY float, the rivet move started early) with its module arm "
         "timed at %s, the KR 210's physics limits with the pair gripper (run 369, task 385), in "
-        "place of M's 0.87 throughout. Made by docs/rover-cell-line-n/make_line_n.py." % timed)
+        "place of M's 0.87 throughout. Made by docs/rover-cell-line-n/make_line_n.py." % timed
+    )
     return L
 
 
@@ -57,9 +66,13 @@ def main(argv):
     ap.add_argument("--name", default="rover_cell_line_n")
     ap.add_argument("--dir", default=os.path.join("rover_cell", "layouts"))
     ap.add_argument("--limit", type=float, default=LIMIT)
-    ap.add_argument("--off-axis", type=float, default=OFF_AXIS,
-                    help="off_axis_torque_limit: the module arm's moves holding one module off "
-                         "its flange's axis timed at this, the rest at --limit")
+    ap.add_argument(
+        "--off-axis",
+        type=float,
+        default=OFF_AXIS,
+        help="off_axis_torque_limit: the module arm's moves holding one module off "
+        "its flange's axis timed at this, the rest at --limit",
+    )
     a = ap.parse_args(argv[1:])
     with open(os.path.join("rover_cell", "layouts", "rover_cell_v16_legs.json")) as f:
         src = json.load(f)

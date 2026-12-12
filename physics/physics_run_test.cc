@@ -6,6 +6,8 @@
 // platform or compiler, not for a change: MuJoCo's arithmetic may differ in
 // the last digits, which a contact can grow to a few microns.
 
+#include "physics/physics_run.h"
+
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -19,14 +21,13 @@
 #include <gtest/gtest.h>
 
 #include "layout/layout.h"
-#include "layout/layout_model.h"
 #include "layout/layout_check.h"
 #include "layout/layout_line.h"
+#include "layout/layout_model.h"
 #include "layout/layout_player.h"
 #include "layout/layout_report_file.h"
 #include "layout/layout_scene.h"
 #include "physics/physics_record.h"
-#include "physics/physics_run.h"
 #include "physics/rail_hold.h"
 
 namespace cell::layout {
@@ -89,7 +90,8 @@ int RailHeldTake(const Plan& p, std::string* holder) {
 // joint margin (rover_cell_first: no one-posture arm, seconds).
 TEST(PhysicsRun, TheWorldIsTheCheckersReportAndItsScene) {
   std::string error;
-  const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/rover_cell_first.json";
+  const std::string layout_path =
+      Env("LAYOUT_DIR", "rover_cell/layouts") + "/rover_cell_first.json";
   const std::optional<Layout> layout = LoadLayout(layout_path, &error);
   ASSERT_TRUE(layout.has_value()) << error;
   const ModelPaths paths = ModelPaths::FromEnvironment();
@@ -123,9 +125,8 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   const PhysicsTake& run = r.record.takes.front();
   ASSERT_EQ(run.steps.size(), 2u);
   for (const PhysicsStep& s : run.steps) {
-    EXPECT_TRUE(s.counted) << "step " << s.number << ": least clearance "
-                           << s.least_clearance_m << " m, set-down "
-                           << run.set_down.offset_mm << " mm";
+    EXPECT_TRUE(s.counted) << "step " << s.number << ": least clearance " << s.least_clearance_m
+                           << " m, set-down " << run.set_down.offset_mm << " mm";
   }
   EXPECT_TRUE(CheckPhysicsRecord(r.record, *plan, Sha256OfFile(plan_path)).empty());
 
@@ -158,10 +159,12 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
           RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), options,
                      Sha256OfFile(layout_path), Sha256OfFile(plan_path));
       ASSERT_TRUE(held.ok) << held.error;
-      std::printf("take %d, a rail held by %s:\n%s", take, holder.c_str(), PhysicsText(held).c_str());
+      std::printf("take %d, a rail held by %s:\n%s", take, holder.c_str(),
+                  PhysicsText(held).c_str());
       ASSERT_EQ(held.record.takes.size(), 1u);
       for (const PhysicsStep& s : held.record.takes.front().steps) {
-        EXPECT_TRUE(s.counted) << "step " << s.number << ": least clearance " << s.least_clearance_m;
+        EXPECT_TRUE(s.counted) << "step " << s.number << ": least clearance "
+                               << s.least_clearance_m;
       }
     }
   }
@@ -193,9 +196,10 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
     EXPECT_NEAR(a.least_clearance_m, b.least_clearance_m, 1e-4) << "step " << a.number;
     EXPECT_NEAR(a.plan_least_clearance_m, b.plan_least_clearance_m, 1e-4) << "step " << a.number;
     EXPECT_NEAR(a.max_joint_error_mrad, b.max_joint_error_mrad,
-                0.05 + 0.05 * a.max_joint_error_mrad) << "step " << a.number;
-    EXPECT_NEAR(a.max_frame_error_mm, b.max_frame_error_mm,
-                0.05 + 0.05 * a.max_frame_error_mm) << "step " << a.number;
+                0.05 + 0.05 * a.max_joint_error_mrad)
+        << "step " << a.number;
+    EXPECT_NEAR(a.max_frame_error_mm, b.max_frame_error_mm, 0.05 + 0.05 * a.max_frame_error_mm)
+        << "step " << a.number;
   }
   EXPECT_NEAR(kept->set_down.offset_mm, run.set_down.offset_mm, 0.05);
   EXPECT_NEAR(kept->set_down.yaw_deg, run.set_down.yaw_deg, 0.005);
@@ -226,14 +230,16 @@ TEST(PhysicsRun, ATakeWhileAnotherArmHoldsARailOnV8) {
   std::string error;
   const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
   ASSERT_TRUE(name.has_value()) << error;
-  const std::optional<Plan> chosen_plan = PlanFromJson(
-      ReadText(Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json"), &error);
+  const std::optional<Plan> chosen_plan =
+      PlanFromJson(ReadText(Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json"), &error);
   ASSERT_TRUE(chosen_plan.has_value()) << error;
   std::string chosen_holder;
   if (RailHeldTake(*chosen_plan, &chosen_holder) >= 0) {
-    GTEST_SKIP() << *name << " has such a take: TheChosenLayoutsModuleIsCarriedAndSetAsRecorded runs it";
+    GTEST_SKIP() << *name
+                 << " has such a take: TheChosenLayoutsModuleIsCarriedAndSetAsRecorded runs it";
   }
-  const std::string held_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/rover_cell_v13_r12.json";
+  const std::string held_path =
+      Env("LAYOUT_DIR", "rover_cell/layouts") + "/rover_cell_v13_r12.json";
   const std::string held_plan_path = "layout/testdata/rover_cell_v13_r12.json";
   const std::optional<Layout> held_layout = LoadLayout(held_path, &error);
   ASSERT_TRUE(held_layout.has_value()) << error;
@@ -248,8 +254,9 @@ TEST(PhysicsRun, ATakeWhileAnotherArmHoldsARailOnV8) {
               holder.c_str());
   PhysicsOptions options;
   options.take = take;
-  const PhysicsResult held = RunPhysics(*held_layout, *held_plan, *held_world, ModelPaths::FromEnvironment(),
-                                        options, Sha256OfFile(held_path), Sha256OfFile(held_plan_path));
+  const PhysicsResult held =
+      RunPhysics(*held_layout, *held_plan, *held_world, ModelPaths::FromEnvironment(), options,
+                 Sha256OfFile(held_path), Sha256OfFile(held_plan_path));
   ASSERT_TRUE(held.ok) << held.error;
   std::printf("take %d, a rail held by %s:\n%s", take, holder.c_str(), PhysicsText(held).c_str());
   ASSERT_EQ(held.record.takes.size(), 1u);
@@ -328,7 +335,8 @@ TEST(PhysicsRun, TheChosenLayoutsRailIsReleasedAsTheStationHoldsIt) {
   // The chosen line (its rail arms hold each rail until its strap's bolt is
   // run), or the layout an environment names.
   std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
-  if (const char* named = std::getenv("SBA_RAIL_HOLD_LAYOUT"); named != nullptr && named[0] != '\0') name = named;
+  if (const char* named = std::getenv("SBA_RAIL_HOLD_LAYOUT"); named != nullptr && named[0] != '\0')
+    name = named;
   ASSERT_TRUE(name.has_value()) << error;
   const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + *name + ".json";
   const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json";
@@ -356,18 +364,22 @@ TEST(PhysicsRun, TheChosenLayoutsRailIsReleasedAsTheStationHoldsIt) {
     rule.policy = c.policy;
     const RailHold hold = HoldRail(rule, c.round_mm, c.along_mm);
     PhysicsOptions options;
-    options.rail = std::getenv("SBA_RAIL_HOLD_RAIL") ? std::atoi(std::getenv("SBA_RAIL_HOLD_RAIL")) : rails.front();
+    options.rail = std::getenv("SBA_RAIL_HOLD_RAIL") ? std::atoi(std::getenv("SBA_RAIL_HOLD_RAIL"))
+                                                     : rails.front();
     options.rail_round = hold.round_rad;
     options.rail_along_m = hold.along_mm * 1e-3;
     options.strap_holds_rail = RailsHeld(*layout);
-    const PhysicsResult r = RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), options,
-                                       Sha256OfFile(layout_path), Sha256OfFile(plan_path));
+    const PhysicsResult r = RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(),
+                                       options, Sha256OfFile(layout_path), Sha256OfFile(plan_path));
     ASSERT_TRUE(r.ok) << r.error;
-    std::printf("%s hole %.2f round, %.2f along: held %.4f deg, %.3f mm; released %.4f deg, %.3f mm\n",
-                RailHoldName(c.policy).c_str(), c.round_mm, c.along_mm, hold.round_rad * 180.0 / M_PI,
-                hold.along_mm, r.rail_pose.round_deg, r.rail_pose.along_mm);
+    std::printf(
+        "%s hole %.2f round, %.2f along: held %.4f deg, %.3f mm; released %.4f deg, %.3f mm\n",
+        RailHoldName(c.policy).c_str(), c.round_mm, c.along_mm, hold.round_rad * 180.0 / M_PI,
+        hold.along_mm, r.rail_pose.round_deg, r.rail_pose.along_mm);
     std::string why;
-    EXPECT_TRUE(ReleasedAsHeld(rule, c.round_mm, r.rail_pose.round_deg, kRailHoldToleranceDeg, &why)) << why;
+    EXPECT_TRUE(
+        ReleasedAsHeld(rule, c.round_mm, r.rail_pose.round_deg, kRailHoldToleranceDeg, &why))
+        << why;
     EXPECT_NEAR(r.rail_pose.along_mm, hold.along_mm, 0.05);
     EXPECT_GE(r.rail_tube_contacts, 1);
     EXPECT_LT(r.rail_speed_mm_s, 1.0);

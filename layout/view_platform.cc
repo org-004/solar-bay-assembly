@@ -101,7 +101,8 @@ class Sketch {
     Add(mjGEOM_BOX, h, c, kIdentity, rgba, specular);
   }
   // A box of half sizes `h` at `c`, turned by the row-major rotation `mat`.
-  void Turned(const P3& c, const P3& h, const mjtNum* mat, const Rgba& rgba, float specular = 0.2f) {
+  void Turned(const P3& c, const P3& h, const mjtNum* mat, const Rgba& rgba,
+              float specular = 0.2f) {
     Add(mjGEOM_BOX, h, c, mat, rgba, specular);
   }
   // A vertical cylinder of radius r from z0 to z1 at (x, y).
@@ -123,8 +124,8 @@ class Sketch {
     for (double& v : y) v /= ny;
     x = {y[1] * d[2] - y[2] * d[1], y[2] * d[0] - y[0] * d[2], y[0] * d[1] - y[1] * d[0]};
     const mjtNum mat[9] = {x[0], y[0], d[0], x[1], y[1], d[1], x[2], y[2], d[2]};
-    Add(type, {r, len / 2, 0}, {(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2}, mat,
-        rgba, specular);
+    Add(type, {r, len / 2, 0}, {(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2}, mat, rgba,
+        specular);
   }
 
  private:
@@ -157,9 +158,9 @@ void Flange(Sketch* s, const Section& w, bool along_x, double a0, double a1, dou
       s->Box({across + c0, a0, z0}, {across + c1, a1, z1}, rgba);
     }
   };
-  box(-w.bf / 2, w.bf / 2, top - w.tf, top);                       // top flange
-  box(-w.tw / 2, w.tw / 2, top - w.d + w.tf, top - w.tf);          // web
-  box(-w.bf / 2, w.bf / 2, top - w.d, top - w.d + w.tf);           // bottom flange
+  box(-w.bf / 2, w.bf / 2, top - w.tf, top);               // top flange
+  box(-w.tw / 2, w.tw / 2, top - w.d + w.tf, top - w.tf);  // web
+  box(-w.bf / 2, w.bf / 2, top - w.d, top - w.d + w.tf);   // bottom flange
 }
 
 // One platform as the racks' members give it.
@@ -180,7 +181,6 @@ struct Pedestal {
   const ArmKind* kind = nullptr;
   double mount_z = 0;
 };
-
 
 // Where each platform's controls stand (ours, a picture's; not checked): u
 // inward from the platform's outer long edge to the stand's back, v the
@@ -249,7 +249,8 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     const mjtNum* h = model.geom_size + 3 * g;
     P3 out{};
     for (int i = 0; i < 3; ++i) {
-      out[i] = std::abs(m[3 * i]) * h[0] + std::abs(m[3 * i + 1]) * h[1] + std::abs(m[3 * i + 2]) * h[2];
+      out[i] =
+          std::abs(m[3 * i]) * h[0] + std::abs(m[3 * i + 1]) * h[1] + std::abs(m[3 * i + 2]) * h[2];
     }
     return out;
   };
@@ -341,35 +342,37 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     const double xc = (p.x0 + p.x1) / 2, top = p.top;
     const Section& r = kW14x26;
     const double nose = 0.17, rise = nose * std::tan(30.0 * kPi / 180.0);
-    const std::array<double, 2> runners = {xc + p.inward * kRunnerInner, xc - p.inward * kRunnerOuter};
+    const std::array<double, 2> runners = {xc + p.inward * kRunnerInner,
+                                           xc - p.inward * kRunnerOuter};
     // Runners, sled-nosed at both ends, on shim packs.
     for (double xr : runners) {
       s.Box({xr - r.bf / 2, p.y0, top - r.tf}, {xr + r.bf / 2, p.y1, top}, kGalvanized);
-      s.Box({xr - r.tw / 2, p.y0 + nose, top - r.d + r.tf}, {xr + r.tw / 2, p.y1 - nose, top - r.tf},
-            kGalvanizedDark);
+      s.Box({xr - r.tw / 2, p.y0 + nose, top - r.d + r.tf},
+            {xr + r.tw / 2, p.y1 - nose, top - r.tf}, kGalvanizedDark);
       s.Box({xr - r.bf / 2, p.y0 + nose, top - r.d}, {xr + r.bf / 2, p.y1 - nose, top - r.d + r.tf},
             kGalvanized);
       for (int e = 0; e < 2; ++e) {
         const double sign = e == 0 ? -1.0 : 1.0, yend = e == 0 ? p.y0 : p.y1;
         const double yin = yend - sign * nose;
-        s.Box({xr - r.tw / 2, std::min(yin, yend), top - r.d + rise}, {xr + r.tw / 2, std::max(yin, yend), top - r.tf},
-              kGalvanizedDark);
+        s.Box({xr - r.tw / 2, std::min(yin, yend), top - r.d + rise},
+              {xr + r.tw / 2, std::max(yin, yend), top - r.tf}, kGalvanizedDark);
         const double a = sign * 30.0 * kPi / 180.0;
         const mjtNum turn[9] = {1, 0, 0, 0, std::cos(a), -std::sin(a), 0, std::sin(a), std::cos(a)};
         s.Turned({xr, (yin + yend) / 2, top - r.d + rise / 2 + r.tf / 2},
                  {r.bf / 2, nose / std::cos(a) / 2, r.tf / 2}, turn, kGalvanized);
         // The padeye for the winch line, its shackle's pin.
         const double y1 = yend - sign * 0.02, y2 = yend - sign * 0.15;
-        s.Box({xr - 0.015, std::min(y1, y2), top - r.d + rise + 0.01}, {xr + 0.015, std::max(y1, y2), top - 0.12},
-              kYellow);
+        s.Box({xr - 0.015, std::min(y1, y2), top - r.d + rise + 0.01},
+              {xr + 0.015, std::max(y1, y2), top - 0.12}, kYellow);
         s.Rod({xr - 0.04, yend - sign * 0.06, top - r.d + rise + 0.07},
-              {xr + 0.04, yend - sign * 0.06, top - r.d + rise + 0.07}, 0.014, kShim, mjGEOM_CYLINDER);
+              {xr + 0.04, yend - sign * 0.06, top - r.d + rise + 0.07}, 0.014, kShim,
+              mjGEOM_CYLINDER);
       }
       const double length = p.y1 - p.y0;
       for (int k = 0; k < kShims; ++k) {
         const double y = p.y0 + (k + 0.5) * length / kShims;
-        s.Box({xr - r.bf / 2 - 0.01, y - kShimLength / 2, 0.0}, {xr + r.bf / 2 + 0.01, y + kShimLength / 2, top - r.d},
-              kShim);
+        s.Box({xr - r.bf / 2 - 0.01, y - kShimLength / 2, 0.0},
+              {xr + r.bf / 2 + 0.01, y + kShimLength / 2, top - r.d}, kShim);
       }
     }
     // Cross members: a pair under each pedestal's base plate, bolt lines
@@ -399,10 +402,12 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     const double gx0 = p.x0 + kEdgeAngle, gx1 = p.x1 - kEdgeAngle;
     const double gy0 = p.y0 + header_in, gy1 = p.y1 - header_in;
     for (double x = gx0 + kBarPitch / 2; x < gx1; x += kBarPitch) {
-      s.Box({x - kBarWidth / 2, gy0, top - kGratingDepth}, {x + kBarWidth / 2, gy1, top - 0.0008}, kAluminium, 0.35f);
+      s.Box({x - kBarWidth / 2, gy0, top - kGratingDepth}, {x + kBarWidth / 2, gy1, top - 0.0008},
+            kAluminium, 0.35f);
     }
     for (double y = gy0 + kCrossBarPitch / 2; y < gy1; y += kCrossBarPitch) {
-      s.Box({gx0, y - kCrossBarWidth / 2, top - 0.012}, {gx1, y + kCrossBarWidth / 2, top - 0.0025}, kAluminium, 0.35f);
+      s.Box({gx0, y - kCrossBarWidth / 2, top - 0.012}, {gx1, y + kCrossBarWidth / 2, top - 0.0025},
+            kAluminium, 0.35f);
     }
     // Edge angles, the lane's in safety yellow with a painted strip.
     for (int e = 0; e < 2; ++e) {
@@ -415,8 +420,8 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
       s.Box({std::min(xe, xe + sign * kEdgeAngle), p.y0, top - kGratingDepth - kEdgeAngleT},
             {std::max(xe, xe + sign * kEdgeAngle), p.y1, top - kGratingDepth}, kGalvanized);
       if (lane) {
-        s.Box({std::min(xe, xe + sign * 0.05), p.y0, top - 0.0005}, {std::max(xe, xe + sign * 0.05), p.y1, top + 0.0015},
-              kYellow);
+        s.Box({std::min(xe, xe + sign * 0.05), p.y0, top - 0.0005},
+              {std::max(xe, xe + sign * 0.05), p.y1, top + 0.0015}, kYellow);
       }
     }
     // Six levelling jacks, backed off: three beside each runner on its outer
@@ -430,7 +435,8 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
       const double side = xr > xc ? 1.0 : -1.0;
       const double xj = xr + side * (r.bf / 2 + 0.05);
       for (double y : {p.y0 + header_in + 0.16, y_mid, p.y1 - header_in - 0.16}) {
-        s.Box({xj - 0.045, y - 0.045, top - 0.11}, {xj + 0.045, y + 0.045, top - kGratingDepth - 0.005}, kGalvanizedDark);
+        s.Box({xj - 0.045, y - 0.045, top - 0.11},
+              {xj + 0.045, y + 0.045, top - kGratingDepth - 0.005}, kGalvanizedDark);
         s.Post(xj, y, 0.021, 0.03, top - kGratingDepth - 0.01, kShim, 0.5f);
         s.Post(xj, y, 0.15, 0.012, 0.032, kShim);
       }
@@ -448,8 +454,10 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     const double room = 2.0 * std::min(ped.h[0], ped.h[1]);
     const double plate = std::min(k.base_plate, room), top_plate = std::min(k.top_plate, room);
     const double a = std::min(k.shs, top_plate), z1 = ped.mount_z;
-    s.Box({cx - plate / 2, cy - plate / 2, zb}, {cx + plate / 2, cy + plate / 2, zb + t}, kPedestal, 0.3f);
-    s.Box({cx - top_plate / 2, cy - top_plate / 2, z1 - t}, {cx + top_plate / 2, cy + top_plate / 2, z1}, kPedestal, 0.3f);
+    s.Box({cx - plate / 2, cy - plate / 2, zb}, {cx + plate / 2, cy + plate / 2, zb + t}, kPedestal,
+          0.3f);
+    s.Box({cx - top_plate / 2, cy - top_plate / 2, z1 - t},
+          {cx + top_plate / 2, cy + top_plate / 2, z1}, kPedestal, 0.3f);
     s.Box({cx - a / 2, cy - a / 2, zb + t}, {cx + a / 2, cy + a / 2, z1 - t}, kPedestal, 0.3f);
     const double column = z1 - zb - 2 * t, tg = std::max(0.010, t * 0.5);
     // A gusset: a square plate turned 45 degrees about the face's normal,
@@ -469,8 +477,9 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
           const P3 tangent = {-dy, dx, 0.0};
           const mjtNum mat[9] = {dx * c45, tangent[0], -dx * c45,  //
                                  dy * c45, tangent[1], -dy * c45,  //
-                                 c45, 0.0, c45};
-          const P3 corner = {cx + dx * a / 2 + tangent[0] * along, cy + dy * a / 2 + tangent[1] * along, z};
+                                 c45,      0.0,        c45};
+          const P3 corner = {cx + dx * a / 2 + tangent[0] * along,
+                             cy + dy * a / 2 + tangent[1] * along, z};
           s.Turned(corner, {reach * c45, tg / 2, reach * c45}, mat, kPedestal, 0.3f);
         }
       }
@@ -481,9 +490,11 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     if (over > 0.02) {
       for (int f = 0; f < 4; ++f) {
         const double dx = f == 0 ? 1 : f == 1 ? -1 : 0, dy = f == 2 ? 1 : f == 3 ? -1 : 0;
-        const P3 c = {cx + dx * (a / 2 + over / 2), cy + dy * (a / 2 + over / 2), z1 - t - over * 0.6};
+        const P3 c = {cx + dx * (a / 2 + over / 2), cy + dy * (a / 2 + over / 2),
+                      z1 - t - over * 0.6};
         const P3 h = {dx != 0 ? over / 2 : tg / 2, dy != 0 ? over / 2 : tg / 2, over * 0.6};
-        s.Box({c[0] - h[0], c[1] - h[1], c[2] - h[2]}, {c[0] + h[0], c[1] + h[1], c[2] + h[2]}, kPedestal, 0.3f);
+        s.Box({c[0] - h[0], c[1] - h[1], c[2] - h[2]}, {c[0] + h[0], c[1] + h[1], c[2] + h[2]},
+              kPedestal, 0.3f);
       }
     }
     const double inset = std::max(0.035, plate * 0.07), r = 0.010 + plate * 0.015;
@@ -502,13 +513,13 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     s.Mark(p->deck);
     const double z0 = c[2] - h[2], z1 = c[2] + h[2];
     s.Box({c[0] - h[0], c[1] - h[1], z0}, {c[0] + h[0], c[1] + h[1], z0 + 0.012}, kPedestal, 0.3f);
-    s.Box({c[0] - h[0] + 0.015, c[1] - h[1] + 0.015, z0 + 0.012}, {c[0] + h[0] - 0.015, c[1] + h[1] - 0.015, z1 - 0.02},
-          kGrey, 0.25f);
-    s.Box({c[0] - h[0] + 0.005, c[1] - h[1] + 0.005, z1 - 0.02}, {c[0] + h[0] - 0.005, c[1] + h[1] - 0.005, z1},
-          kGrey, 0.35f);
+    s.Box({c[0] - h[0] + 0.015, c[1] - h[1] + 0.015, z0 + 0.012},
+          {c[0] + h[0] - 0.015, c[1] + h[1] - 0.015, z1 - 0.02}, kGrey, 0.25f);
+    s.Box({c[0] - h[0] + 0.005, c[1] - h[1] + 0.005, z1 - 0.02},
+          {c[0] + h[0] - 0.005, c[1] + h[1] - 0.005, z1}, kGrey, 0.35f);
     for (int i = 0; i < 4; ++i) {
-      s.Post(c[0] + (i % 2 == 0 ? -1 : 1) * (h[0] - 0.007), c[1] + (i < 2 ? -1 : 1) * (h[1] - 0.007), 0.006,
-             z0 + 0.012, z0 + 0.022, kShim, 0.5f);
+      s.Post(c[0] + (i % 2 == 0 ? -1 : 1) * (h[0] - 0.007),
+             c[1] + (i < 2 ? -1 : 1) * (h[1] - 0.007), 0.006, z0 + 0.012, z0 + 0.022, kShim, 0.5f);
     }
   }
 
@@ -522,12 +533,13 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     s.Mark(p->deck);
     const double z0 = c[2] - h[2], z1 = c[2] + h[2], t = 0.012;
     const P3 lo = {c[0] - h[0], c[1] - h[1], z0}, hi = {c[0] + h[0], c[1] + h[1], z1};
-    s.Box(lo, {hi[0], hi[1], z0 + 0.03}, kStock, 0.2f);                        // floor
-    s.Box(lo, {lo[0] + t, hi[1], z1}, kStock, 0.2f);                            // walls
+    s.Box(lo, {hi[0], hi[1], z0 + 0.03}, kStock, 0.2f);  // floor
+    s.Box(lo, {lo[0] + t, hi[1], z1}, kStock, 0.2f);     // walls
     s.Box({hi[0] - t, lo[1], z0}, hi, kStock, 0.2f);
     s.Box({lo[0], lo[1], z0}, {hi[0], lo[1] + t, z1}, kStock, 0.2f);
     s.Box({lo[0], hi[1] - t, z0}, {hi[0], hi[1], z1}, kStock, 0.2f);
-    s.Box({lo[0] + t, lo[1] + t, z1 - 0.10}, {hi[0] - t, hi[1] - t, z1 - 0.09}, kPanel, 0.1f);  // the stack's top, inside
+    s.Box({lo[0] + t, lo[1] + t, z1 - 0.10}, {hi[0] - t, hi[1] - t, z1 - 0.09}, kPanel,
+          0.1f);  // the stack's top, inside
   }
 
   // The controls on each platform.
@@ -538,7 +550,7 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     }
     if (spot == nullptr) continue;
     const double outer = p.inward > 0 ? p.x0 : p.x1;  // the outer long edge
-    const double xb = outer + p.inward * spot->u;      // the stand's back
+    const double xb = outer + p.inward * spot->u;     // the stand's back
     // The units: each arm's controller, the nutrunners', the enclosures.
     std::vector<Unit> floor, high;
     std::vector<const Pedestal*> mine;
@@ -552,8 +564,9 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
       if (m == "kr10_r1100_2") ++micros;
       if (StartsWith(ped.arm->name, "nut_arm")) ++nutrunners;
     }
-    high.insert(high.begin(), {0.60, 0.21, 0.60, kEnclosure, true, false, true});  // power distribution
-    if (key == "a") high.push_back({0.60, 0.21, 0.60, kEnclosure, true});           // cell PLC and safety
+    high.insert(high.begin(),
+                {0.60, 0.21, 0.60, kEnclosure, true, false, true});        // power distribution
+    if (key == "a") high.push_back({0.60, 0.21, 0.60, kEnclosure, true});  // cell PLC and safety
     double used = 0.06, used_high = 0.06;
     for (const Unit& u : floor) used += u.along + 0.02;
     if (micros + nutrunners > 0) used += 0.32;
@@ -571,7 +584,8 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     const bool flip = big != nullptr && big->c[1] > spot->v;  // units from y1 down
     // A unit's start along y: from y0 up, or mirrored from y1 down.
     auto along = [&](double y, double length) { return flip ? y0 + y1 - y - length : y; };
-    const double y_far = flip ? y0 : y1, toward = flip ? 1.0 : -1.0;  // the far end, and back into the stand
+    const double y_far = flip ? y0 : y1,
+                 toward = flip ? 1.0 : -1.0;  // the far end, and back into the stand
     const double top = p.top, zt = top + kStandHeight;
     bool clear = y0 > p.y0 && y1 < p.y1;
     for (const auto& [c, h] : others) {
@@ -581,8 +595,9 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
       }
     }
     for (const Pedestal& ped : pedestals) {
-      if (std::max(xb, xf) + 0.05 > ped.c[0] - ped.h[0] && std::min(xb, xf) - 0.05 < ped.c[0] + ped.h[0] &&
-          y1 + 0.05 > ped.c[1] - ped.h[1] && y0 - 0.05 < ped.c[1] + ped.h[1]) {
+      if (std::max(xb, xf) + 0.05 > ped.c[0] - ped.h[0] &&
+          std::min(xb, xf) - 0.05 < ped.c[0] + ped.h[0] && y1 + 0.05 > ped.c[1] - ped.h[1] &&
+          y0 - 0.05 < ped.c[1] + ped.h[1]) {
         clear = false;
       }
     }
@@ -599,11 +614,13 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     }
     for (double z : {top, zt - 0.05}) {
       for (double x : {xb, xf - p.inward * 0.05}) {
-        s.Box({std::min(x, x + p.inward * 0.05), y0, z}, {std::max(x, x + p.inward * 0.05), y1, z + 0.05}, kPedestal, 0.3f);
+        s.Box({std::min(x, x + p.inward * 0.05), y0, z},
+              {std::max(x, x + p.inward * 0.05), y1, z + 0.05}, kPedestal, 0.3f);
       }
     }
     const double xback = xf - p.inward * 0.006, out = -p.inward;
-    s.Box({std::min(xf, xback), y0, top + 0.05}, {std::max(xf, xback), y1, zt - 0.05}, kEnclosure, 0.1f);
+    s.Box({std::min(xf, xback), y0, top + 0.05}, {std::max(xf, xback), y1, zt - 0.05}, kEnclosure,
+          0.1f);
     double y = y0 + 0.03;
     for (const Unit& u : floor) {
       DrawUnit(&s, xback, out, along(y, u.along), top + 0.05, u);
@@ -629,9 +646,11 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     const double xl = (xb + xf) / 2, yl = y_far + toward * 0.08;
     s.Post(xl, yl, 0.012, zt, zt + 0.12, kPedestal);
     const Rgba lights[] = {kGreen, kAmber, kRed};
-    for (int i = 0; i < 3; ++i) s.Post(xl, yl, 0.035, zt + 0.12 + i * 0.07, zt + 0.185 + i * 0.07, lights[i], 0.5f);
+    for (int i = 0; i < 3; ++i)
+      s.Post(xl, yl, 0.035, zt + 0.12 + i * 0.07, zt + 0.185 + i * 0.07, lights[i], 0.5f);
 
-    unchecked_.push_back({"controls_stand_" + key, {std::min(xb - p.inward * 0.08, xf), y0, top},
+    unchecked_.push_back({"controls_stand_" + key,
+                          {std::min(xb - p.inward * 0.08, xf), y0, top},
                           {std::max(xb - p.inward * 0.08, xf), y1, zt + 0.33}});
   }
 }
@@ -643,7 +662,8 @@ void PlatformPicture::Draw(const mjModel& model, const mjData& /*data*/, mjvScen
   int kept = 0;
   for (int i = 0; i < scene->ngeom; ++i) {
     const mjvGeom& g = scene->geoms[i];
-    if (g.objtype == mjOBJ_GEOM && g.objid >= 0 && g.objid < model.ngeom && hide[g.objid] != 0) continue;
+    if (g.objtype == mjOBJ_GEOM && g.objid >= 0 && g.objid < model.ngeom && hide[g.objid] != 0)
+      continue;
     scene->geoms[kept++] = g;
   }
   scene->ngeom = kept;

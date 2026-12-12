@@ -12,13 +12,20 @@ dynamics and that of the arm's segment before it (the servo carries the decelera
 seam). Prints each model's largest excess over time-optimal legs, legs on their law, and moves,
 where inverse dynamics is at most 1.0, and the limit 1.0 less it rounded down to 0.01.
 """
+
 import argparse
 import json
 import math
 
 AXES = ["j1", "j2", "j3", "j4", "j5", "j6", "track"]
-MODEL = {"module_arm": "KR 210", "module_arm_a": "KR 210", "pin_arm_a": "KR 20",
-         "pin_arm_b": "KR 20", "pin_arm_c": "KR 20", "bolt_arm": "KR 10"}
+MODEL = {
+    "module_arm": "KR 210",
+    "module_arm_a": "KR 210",
+    "pin_arm_a": "KR 20",
+    "pin_arm_b": "KR 20",
+    "pin_arm_c": "KR 20",
+    "bolt_arm": "KR 10",
+}
 
 
 def key(s):
@@ -47,7 +54,13 @@ def main(phys_path, id_path, lifted):
                 continue
             seen.add(k)
             s = ident[k]
-            group = "time-optimal legs" if s["topp_leg"] else ("legs on their law" if s["kind"] in ("approach", "retreat") else s["kind"] + "s")
+            group = (
+                "time-optimal legs"
+                if s["topp_leg"]
+                else (
+                    "legs on their law" if s["kind"] in ("approach", "retreat") else s["kind"] + "s"
+                )
+            )
             m = MODEL.get(p["arm"], p["arm"])
             count[(m, group)] = count.get((m, group), 0) + 1
             if max(p["ratio"][:6]) >= 0.999:
@@ -64,8 +77,10 @@ def main(phys_path, id_path, lifted):
                     worst[(m, group)] = e
     for (m, group), e in sorted(worst.items()):
         limit = math.floor((1.0 - e[0]) * 100 + 1e-9) / 100
-        print(f"{m:7s} {group:18s} {count[(m, group)]:4d} segments ({count.get((m, group + ' clipped'), 0)} clipped): "
-              f"largest excess {e[0]:+.4f} ({e[1]} step {e[2]} {e[3]} {e[4]}: {e[5]:.4f} - {e[6]:.4f}), limit {limit:.2f}")
+        print(
+            f"{m:7s} {group:18s} {count[(m, group)]:4d} segments ({count.get((m, group + ' clipped'), 0)} clipped): "
+            f"largest excess {e[0]:+.4f} ({e[1]} step {e[2]} {e[3]} {e[4]}: {e[5]:.4f} - {e[6]:.4f}), limit {limit:.2f}"
+        )
 
 
 if __name__ == "__main__":

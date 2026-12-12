@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """Task 244's reading of plans (python3 only; plans nothing).
 
-    python3 -I docs/rover-cell-pin-c-work/analyze.py spans PLAN.json [...]
-        cycle_s, each bay's stage spans (tools/time/stages.py's windows) and the swages whose
-        work starts before the module's last pin's work ends, from the arms' segments (run 212's
-        screen.py reads step spans, whose start includes the arm's wait before the step, so it
-        flags v41's pin_arm_c swage 1/3 that waits from 42 s; the work segment is the process).
-    python3 -I docs/rover-cell-pin-c-work/analyze.py stage PLAN.json BAY
-        per stage of the bay and per pin arm: seconds of work, of moves, of approach and retreat
-        legs, and of waits by what they wait for (an arm's step, an arm to pass, other).
-    python3 -I docs/rover-cell-pin-c-work/analyze.py mix DIR BASE NAME [NAME ...]
-        AC3's table from DIR/<name>_b3_s<seed>.json and DIR/<name>_m8_b3_s<seed>.json, seeds 1
-        and 2: cycle_s at 9 and 8, the mix (cycle_s 8 + cycle_s 9) / 17 and the change against BASE.
+python3 -I docs/rover-cell-pin-c-work/analyze.py spans PLAN.json [...]
+    cycle_s, each bay's stage spans (tools/time/stages.py's windows) and the swages whose
+    work starts before the module's last pin's work ends, from the arms' segments (run 212's
+    screen.py reads step spans, whose start includes the arm's wait before the step, so it
+    flags v41's pin_arm_c swage 1/3 that waits from 42 s; the work segment is the process).
+python3 -I docs/rover-cell-pin-c-work/analyze.py stage PLAN.json BAY
+    per stage of the bay and per pin arm: seconds of work, of moves, of approach and retreat
+    legs, and of waits by what they wait for (an arm's step, an arm to pass, other).
+python3 -I docs/rover-cell-pin-c-work/analyze.py mix DIR BASE NAME [NAME ...]
+    AC3's table from DIR/<name>_b3_s<seed>.json and DIR/<name>_m8_b3_s<seed>.json, seeds 1
+    and 2: cycle_s at 9 and 8, the mix (cycle_s 8 + cycle_s 9) / 17 and the change against BASE.
 """
+
 import collections
 import json
 import os
@@ -26,7 +27,9 @@ def windows(events, bay):
     clamp = [x for x in e if x["kind"] == "clamp"][0]
     moves = sorted([x for x in e if x["kind"] == "transfer"], key=lambda x: x["t0"])
     out = [x for x in e if x["kind"] == "bay_out"][0]
-    return list(zip([clamp["t1"]] + [t["t1"] for t in moves], [t["t0"] for t in moves] + [out["t0"]]))
+    return list(
+        zip([clamp["t1"]] + [t["t1"] for t in moves], [t["t0"] for t in moves] + [out["t0"]])
+    )
 
 
 def cycle_s(plan):
@@ -57,9 +60,12 @@ def early_swages(plan):
                 pins[key] = max(pins.get(key, 0.0), g["t1"])
             else:
                 swages.append((key, g["t0"], s["what"], arm["name"]))
-    return ["bay %d %s (%s) at %.1f s, last pin of module %d ends %.1f s"
-            % (k[0], what, arm, t0, k[1], pins[k]) for k, t0, what, arm in swages
-            if t0 < pins.get(k, 0.0) - 1e-6]
+    return [
+        "bay %d %s (%s) at %.1f s, last pin of module %d ends %.1f s"
+        % (k[0], what, arm, t0, k[1], pins[k])
+        for k, t0, what, arm in swages
+        if t0 < pins.get(k, 0.0) - 1e-6
+    ]
 
 
 def spans(paths):
@@ -69,11 +75,14 @@ def spans(paths):
             print("%s | incomplete (the plan's fault is in its log)" % os.path.basename(path))
             continue
         c, bays = cycle_s(plan)
-        sp = " ; ".join("/".join("%.1f" % (b - a) for a, b in windows(plan["events"], k))
-                        for k in range(bays))
+        sp = " ; ".join(
+            "/".join("%.1f" % (b - a) for a, b in windows(plan["events"], k)) for k in range(bays)
+        )
         bad = early_swages(plan)
-        print("%s | cycle_s %.2f | bays %d | stage spans %s | swages before the last pin: %d"
-              % (os.path.basename(path), c, bays, sp, len(bad)))
+        print(
+            "%s | cycle_s %.2f | bays %d | stage spans %s | swages before the last pin: %d"
+            % (os.path.basename(path), c, bays, sp, len(bad))
+        )
         for b in bad[:6]:
             print("    " + b)
 
@@ -107,10 +116,15 @@ def stage(path, bay):
                     t["legs"] += d
                 else:
                     t[g["kind"]] += d
-            waits = ", ".join("%s %.1f" % (w, v) for w, v in sorted(t.items())
-                              if w not in ("work", "move", "legs") and v >= 0.05)
-            print("| %d | %.1f | %s | %.1f | %.1f | %.1f | %s |"
-                  % (k + 1, b - a, arm["name"], t["work"], t["move"], t["legs"], waits))
+            waits = ", ".join(
+                "%s %.1f" % (w, v)
+                for w, v in sorted(t.items())
+                if w not in ("work", "move", "legs") and v >= 0.05
+            )
+            print(
+                "| %d | %.1f | %s | %.1f | %.1f | %.1f | %s |"
+                % (k + 1, b - a, arm["name"], t["work"], t["move"], t["legs"], waits)
+            )
 
 
 def mix(d, base, names):
@@ -132,11 +146,19 @@ def mix(d, base, names):
             g = lambda x: "%+.2f" % x if x is not None else "-"
             m = (c9 + c8) / 17 if None not in (c9, c8) else None
             bm = (b9 + b8) / 17 if None not in (b9, b8) else None
-            print("| %s | %d | %s | %s | %s | %s | %s | %s |" % (
-                n, s, f(c9), f(c8), f(m),
-                g(c9 - b9 if None not in (c9, b9) else None),
-                g(c8 - b8 if None not in (c8, b8) else None),
-                g(m - bm if None not in (m, bm) else None)))
+            print(
+                "| %s | %d | %s | %s | %s | %s | %s | %s |"
+                % (
+                    n,
+                    s,
+                    f(c9),
+                    f(c8),
+                    f(m),
+                    g(c9 - b9 if None not in (c9, b9) else None),
+                    g(c8 - b8 if None not in (c8, b8) else None),
+                    g(m - bm if None not in (m, bm) else None),
+                )
+            )
 
 
 def main(argv):

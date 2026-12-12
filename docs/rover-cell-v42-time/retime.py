@@ -26,12 +26,21 @@ interval after the last pin-arm step ends (the last arm back to wait). Variants:
               under the plan's chain and under V1, passing waits kept
 Standard library only.
 """
+
 import json
 import re
 import sys
 
-ORDER = [("locate", 0), ("pin", 0), ("locate", 2), ("pin", 2), ("locate", 3), ("pin", 3),
-         ("locate", 1), ("pin", 1)]
+ORDER = [
+    ("locate", 0),
+    ("pin", 0),
+    ("locate", 2),
+    ("pin", 2),
+    ("locate", 3),
+    ("pin", 3),
+    ("locate", 1),
+    ("pin", 1),
+]
 PIN_ARMS = ("pin_arm_a", "pin_arm_b", "pin_arm_c")
 
 
@@ -45,8 +54,12 @@ def stages(plan, bay):
     ev = [e for e in plan["events"] if e.get("bay", 0) == bay]
     one = {e["kind"]: e for e in ev if e["kind"] != "transfer"}
     tr = sorted([e for e in ev if e["kind"] == "transfer"], key=lambda e: e["t0"])
-    return list(zip([one["clamp"]["t1"]] + [t["t1"] for t in tr],
-                    [t["t0"] for t in tr] + [one["bay_out"]["t0"]]))
+    return list(
+        zip(
+            [one["clamp"]["t1"]] + [t["t1"] for t in tr],
+            [t["t0"] for t in tr] + [one["bay_out"]["t0"]],
+        )
+    )
 
 
 def stage_model(plan, bay, o, c):
@@ -98,8 +111,12 @@ def preds(x, acts, chain):
     if chain == "V0" or i <= 4:
         return [y for y in mod if y["kind"] != "swage" and ORDER.index((y["kind"], y["hole"])) < i]
     # V1: locate h3 / h1 after pin h2; pin hN after its own locate.
-    need = {("locate", 3): [("pin", 2)], ("pin", 3): [("locate", 3)],
-            ("locate", 1): [("pin", 2)], ("pin", 1): [("locate", 1)]}[key]
+    need = {
+        ("locate", 3): [("pin", 2)],
+        ("pin", 3): [("locate", 3)],
+        ("locate", 1): [("pin", 2)],
+        ("pin", 1): [("locate", 1)],
+    }[key]
     return [y for y in mod if (y["kind"], y["hole"]) in need]
 
 
@@ -107,8 +124,13 @@ def with_c(acts):
     """242's reassignment on the plan's poses (see the docstring)."""
     out = [dict(x) for x in acts]
     for x in [y for y in out if y["arm"] == "pin_arm_c" and y["kind"] == "swage"]:
-        lp = [y for y in out if y["module"] == x["module"] and y["hole"] == x["hole"]
-              and y["kind"] in ("locate", "pin")]
+        lp = [
+            y
+            for y in out
+            if y["module"] == x["module"]
+            and y["hole"] == x["hole"]
+            and y["kind"] in ("locate", "pin")
+        ]
         if not lp or any(y["arm"] == "pin_arm_c" for y in lp):
             continue
         for y in lp:
@@ -131,8 +153,10 @@ def run(acts, sets, o, chain, passing, sets_at_open):
         progressed = False
         for x in list(todo):
             # an arm's steps in its own order
-            if any(y["arm"] == x["arm"] and id(y) != id(x) and acts.index(y) < acts.index(x)
-                   for y in todo):
+            if any(
+                y["arm"] == x["arm"] and id(y) != id(x) and acts.index(y) < acts.index(x)
+                for y in todo
+            ):
                 continue
             ps = preds(x, acts, chain)
             if any(id(p) not in end for p in ps):
@@ -157,26 +181,42 @@ def run(acts, sets, o, chain, passing, sets_at_open):
 
 def main(argv):
     plan, bay = load(argv)
-    print("# %s, bay %d: each stage re-timed under relaxed rules (s from the stage's opening)\n"
-          % (plan["layout"], bay))
-    print("| stage | plan span | re-time: plan rules | no passing waits | V1 | V1, no passing "
-          "waits | sets at the opening | C | C + V1 | C + V1, no passing waits | last set (s) | "
-          "passing waits on the arms (s) |")
+    print(
+        "# %s, bay %d: each stage re-timed under relaxed rules (s from the stage's opening)\n"
+        % (plan["layout"], bay)
+    )
+    print(
+        "| stage | plan span | re-time: plan rules | no passing waits | V1 | V1, no passing "
+        "waits | sets at the opening | C | C + V1 | C + V1, no passing waits | last set (s) | "
+        "passing waits on the arms (s) |"
+    )
     print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for k, (o, c) in enumerate(stages(plan, bay)):
         acts, sets = stage_model(plan, bay, o, c)
         last_plan = max(x["first"] + 0 for x in acts)  # noqa
         e0, _ = run(acts, sets, o, "V0", True, False)
         close = c - e0  # the plan's close after the re-timed last step (back to wait, ways)
-        r = [run(acts, sets, o, ch, p, s)[0] + close - o for ch, p, s in (
-            ("V0", True, False), ("V0", False, False), ("V1", True, False), ("V1", False, False),
-            ("V0", True, True))]
+        r = [
+            run(acts, sets, o, ch, p, s)[0] + close - o
+            for ch, p, s in (
+                ("V0", True, False),
+                ("V0", False, False),
+                ("V1", True, False),
+                ("V1", False, False),
+                ("V0", True, True),
+            )
+        ]
         ca = with_c(acts)
-        r += [run(ca, sets, o, ch, p, False)[0] + close - o for ch, p in (
-            ("V0", True), ("V1", True), ("V1", False))]
+        r += [
+            run(ca, sets, o, ch, p, False)[0] + close - o
+            for ch, p in (("V0", True), ("V1", True), ("V1", False))
+        ]
         pw = sum(x["passing"] for x in acts)
-        print("| %d | %.2f | " % (k + 1, c - o) + " | ".join("blocked" if v != v else "%.2f" % v for v in r)
-              + " | %.2f | %.2f |" % (max(sets.values()) - o if sets else 0, pw))
+        print(
+            "| %d | %.2f | " % (k + 1, c - o)
+            + " | ".join("blocked" if v != v else "%.2f" % v for v in r)
+            + " | %.2f | %.2f |" % (max(sets.values()) - o if sets else 0, pw)
+        )
     return 0
 
 

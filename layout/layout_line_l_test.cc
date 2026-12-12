@@ -130,7 +130,8 @@ TEST(LineL, MixedRunTakesEachFrameFromItsPallet) {
       const Layout& x = n == 9 ? a : b;
       const std::vector<int> order = ModuleOrder(x);
       for (int k = 0; k < n; ++k) {
-        EXPECT_EQ(PairFrameOfTake(x, taken + k), PairFirst(x, order[k]) ? 1 : 2) << n << " " << taken + k;
+        EXPECT_EQ(PairFrameOfTake(x, taken + k), PairFirst(x, order[k]) ? 1 : 2)
+            << n << " " << taken + k;
       }
       taken += n;
     }
@@ -159,7 +160,8 @@ TEST(LineL, PairAndFrameReadAndRefused) {
   ASSERT_NE(tool, nullptr);
   const nlohmann::json pair = (*tool)["pair"];
   std::string error;
-  for (const auto& [key, bad] : std::vector<std::pair<std::string, double>>{{"pitch_m", 0.0}, {"open_m", -0.01}}) {
+  for (const auto& [key, bad] :
+       std::vector<std::pair<std::string, double>>{{"pitch_m", 0.0}, {"open_m", -0.01}}) {
     (*tool)["pair"] = pair;
     (*tool)["pair"][key] = bad;
     error.clear();
@@ -238,8 +240,10 @@ TEST(LineL, PlanSetsEachStopsModulesAsOneLoad) {
         ASSERT_EQ(segs[k + 3].at("kind"), "retreat") << name << " " << what[n2];
         const double release = segs[k + 2].at("t1").get<double>();
         const int b = bay[n1];
-        EXPECT_NEAR(release, std::max(tack_end.at({b, m1}), tack_end.at({b, m2})), 1e-6) << name << " " << what[n1];
-        for (int m : {m1, m2}) EXPECT_GT(finish_start.at({b, m}), first.at("t1").get<double>()) << name << " " << m;
+        EXPECT_NEAR(release, std::max(tack_end.at({b, m1}), tack_end.at({b, m2})), 1e-6)
+            << name << " " << what[n1];
+        for (int m : {m1, m2})
+          EXPECT_GT(finish_start.at({b, m}), first.at("t1").get<double>()) << name << " " << m;
         // The take before: frame 2's spread pair, closed after its retreat.
         ASSERT_GE(k, 3u);
         EXPECT_EQ(segs[k - 3].at("kind"), "retreat") << name;
@@ -265,8 +269,9 @@ TEST(LineL, PlanSetsEachStopsModulesAsOneLoad) {
             continue;
           }
           size_t j = k;
-          while (j < segs.size() && !(segs[j].at("kind") == "work" &&
-                                      what[segs[j].at("step").get<int>()].rfind("set module ", 0) == 0)) {
+          while (j < segs.size() &&
+                 !(segs[j].at("kind") == "work" &&
+                   what[segs[j].at("step").get<int>()].rfind("set module ", 0) == 0)) {
             ++j;
           }
           if (j < segs.size() && segs[j].at("t0").get<double>() >= e.at("t1").get<double>()) {

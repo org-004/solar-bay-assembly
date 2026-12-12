@@ -163,7 +163,8 @@ constexpr std::size_t kPortalFields = 21;
 
 // The fields the form leaves open (null, with the reason in "basis").
 // Task 217 set mast_speed and mast_accel.
-const std::vector<std::string> kOpen = {"speed_working", "alignment_error", "inner_clear_width", "roll_added_mass"};
+const std::vector<std::string> kOpen = {"speed_working", "alignment_error", "inner_clear_width",
+                                        "roll_added_mass"};
 const std::vector<std::string> kPortalOpen = {"speed_working", "grip_force", "alignment_error"};
 
 bool In(const std::vector<std::string>& names, const std::string& name) {
@@ -276,9 +277,9 @@ TEST(RoverEnvelope, HandsOutTheEntrysFigures) {
 // (its cradles are mast_y_min/mast_y_max, unchanged), and the 8-module bay at
 // hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck, task 464;
 // hold_2/hold_6 from the plain end before it), cradles -1.716 / +2.860 m from
-// its centre, CoG 4.736 m from the plain end. For each, hold k at 1.144 k - 0.412 m from the plain end
-// (bay/bay_hardware.h) less the CoG is where the envelope puts its cradle,
-// so the masts' one spacing (4.576 m) grips both.
+// its centre, CoG 4.736 m from the plain end. For each, hold k at 1.144 k - 0.412 m from the plain
+// end (bay/bay_hardware.h) less the CoG is where the envelope puts its cradle, so the masts' one
+// spacing (4.576 m) grips both.
 TEST(RoverEnvelope, HoldsBothBaysOfTheMix) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
   ASSERT_EQ(e.bays().size(), 2u);
@@ -340,12 +341,14 @@ TEST(RoverEnvelope, ABayIsAskedForByItsModuleCountAndRefusedWhenNotSet) {
         {"name": "mass", "unit": "kg", "what": "m", "value": null}]}])";
   const std::string mast = R"({"name": "mast_y_min", "unit": "m", "what": "w", "value": -2.288},
       {"name": "mast_y_max", "unit": "m", "what": "w", "value": 2.288})";
-  const RoverEnvelope set = RoverEnvelope::Parse(R"({"status": "set", "fields": [)" + mast + "], " + bays + "}");
+  const RoverEnvelope set =
+      RoverEnvelope::Parse(R"({"status": "set", "fields": [)" + mast + "], " + bays + "}");
   EXPECT_NEAR(set.cradle_y_near(8), -2.860, 1e-12);
   EXPECT_NEAR(set.cradle_y_far(8), 1.716, 1e-12);
   EXPECT_THROW(set.bay_value(8, "mass"), NotSet);
   EXPECT_THROW(set.bay_value(9, "mass"), std::out_of_range);
-  const RoverEnvelope draft = RoverEnvelope::Parse(R"({"status": "not set", "fields": [)" + mast + "], " + bays + "}");
+  const RoverEnvelope draft =
+      RoverEnvelope::Parse(R"({"status": "not set", "fields": [)" + mast + "], " + bays + "}");
   EXPECT_THROW(draft.bay_value(8, "masts_midpoint_y"), NotSet);
   // A document without bays (the portal's record) has none.
   EXPECT_TRUE(RoverEnvelope::Load(PortalPath()).bays().empty());
@@ -355,23 +358,41 @@ TEST(RoverEnvelope, RefusesAMalformedBay) {
   const auto doc = [](const std::string& bay) {
     return R"({"status": "set", "fields": [], "bays": [)" + bay + "]}";
   };
-  const std::string fields = R"("fields": [{"name": "mass", "unit": "kg", "what": "m", "value": 1}])";
-  const std::string good = R"({"modules": 8, "grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", )" + fields + "}";
+  const std::string fields =
+      R"("fields": [{"name": "mass", "unit": "kg", "what": "m", "value": 1}])";
+  const std::string good =
+      R"({"modules": 8, "grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", )" +
+      fields + "}";
   EXPECT_NO_THROW(RoverEnvelope::Parse(doc(good)));
   EXPECT_THROW(RoverEnvelope::Parse(doc(good + ", " + good)), std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", )" + fields + "}")),
+  EXPECT_THROW(RoverEnvelope::Parse(
+                   doc(R"({"grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", )" +
+                       fields + "}")),
                std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [6, 2], "design_case": true, "basis": "b", "findings": "f", )" + fields + "}")),
+  EXPECT_THROW(
+      RoverEnvelope::Parse(doc(
+          R"({"modules": 8, "grips": [6, 2], "design_case": true, "basis": "b", "findings": "f", )" +
+          fields + "}")),
+      std::runtime_error);
+  EXPECT_THROW(
+      RoverEnvelope::Parse(doc(
+          R"({"modules": 8, "grips": [2, 9], "design_case": true, "basis": "b", "findings": "f", )" +
+          fields + "}")),
+      std::runtime_error);
+  EXPECT_THROW(
+      RoverEnvelope::Parse(
+          doc(R"({"modules": 8, "grips": [2, 6], "basis": "b", "findings": "f", )" + fields + "}")),
+      std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(
+                   doc(R"({"modules": 8, "grips": [2, 6], "design_case": true, "findings": "f", )" +
+                       fields + "}")),
                std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [2, 9], "design_case": true, "basis": "b", "findings": "f", )" + fields + "}")),
+  EXPECT_THROW(
+      RoverEnvelope::Parse(doc(
+          R"({"modules": 8, "grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", "fields": [{"name": "mass", "unit": "kg", "what": "m", "value": "heavy"}]})")),
+      std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(R"({"status": "set", "fields": [], "bays": {}})"),
                std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [2, 6], "basis": "b", "findings": "f", )" + fields + "}")),
-               std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [2, 6], "design_case": true, "findings": "f", )" + fields + "}")),
-               std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", "fields": [{"name": "mass", "unit": "kg", "what": "m", "value": "heavy"}]})")),
-               std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(R"({"status": "set", "fields": [], "bays": {}})"), std::runtime_error);
 }
 
 // Task 327's drive, re-derived by task 362 at run 360's converged laden mass
@@ -394,7 +415,8 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
               1.0);
   EXPECT_NEAR(e.value("drive_traction_ratio_start"),
               e.value("drive_force_start") / e.value("drive_driven_wheel_load"), 0.001);
-  EXPECT_NEAR(e.value("drive_wheel_torque_peak"), e.value("drive_force_start") * e.value("tyre_rolling_radius") / 4.0, 1.0);
+  EXPECT_NEAR(e.value("drive_wheel_torque_peak"),
+              e.value("drive_force_start") * e.value("tyre_rolling_radius") / 4.0, 1.0);
   EXPECT_GT(e.value("drive_force_hold"), 2500.0);  // run 140's drive does not hold 15 % laden
   EXPECT_LT(e.value("drive_traction_ratio_start"), 0.5);
   // Task 362 (run 360): sized at speed_travel, 2.0 m/s; task 327 sized it at 1.0.
@@ -403,16 +425,19 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   // 2 W: the force is given to the newton.
   EXPECT_NEAR(e.value("drive_power_peak"), e.value("drive_force_start") * v / 0.85, 2.0);
   EXPECT_NEAR(e.value("drive_power_peak"), 22401.0, 50.0);
-  EXPECT_NEAR(e.value("drive_added_power_peak"), e.value("drive_power_peak") - 2500.0 * v / 0.85, 1.0);
-  const double climb = e.value("drive_force_hold") + e.value("drive_rolling_resistance") * e.value("drive_driven_wheel_load");
+  EXPECT_NEAR(e.value("drive_added_power_peak"), e.value("drive_power_peak") - 2500.0 * v / 0.85,
+              1.0);
+  const double climb = e.value("drive_force_hold") +
+                       e.value("drive_rolling_resistance") * e.value("drive_driven_wheel_load");
   EXPECT_NEAR(e.value("drive_power_continuous"), climb * v / 0.85, 2.0);
   EXPECT_NEAR(e.value("drive_power_continuous"), 15469.0, 50.0);
   EXPECT_LT(e.value("drive_power_continuous"), e.value("drive_power_peak"));
   EXPECT_LT(e.value("drive_added_mass_min"), e.value("drive_added_mass_max"));
   EXPECT_DOUBLE_EQ(e.value("drive_added_mass_max"), e.value("drive_mass"));
-  EXPECT_DOUBLE_EQ(e.value("drive_mass"), 197.6);  // task 486: 4 x (gear 33.1 + PMS 120 12.3 + inverter 4.0)
-  EXPECT_NEAR(e.value("drive_added_mass_min"), e.value("drive_mass") * (1.0 - 2500.0 / e.value("drive_force_start")),
-              0.5);
+  EXPECT_DOUBLE_EQ(e.value("drive_mass"),
+                   197.6);  // task 486: 4 x (gear 33.1 + PMS 120 12.3 + inverter 4.0)
+  EXPECT_NEAR(e.value("drive_added_mass_min"),
+              e.value("drive_mass") * (1.0 - 2500.0 / e.value("drive_force_start")), 0.5);
   // The laden mass it was sized at is the rover everything counted with this
   // drive and the battery: mass 1,500 + mast tops, carriages and wheels 290
   // (the scene) + the steering + reeving 20 + the sensors + the suspension +
@@ -420,9 +445,12 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   // the drive with task 374's 0.4 kg of valving in the suspension; task 486
   // with the lashing eyes and the shrouds, its converge counting the
   // battery in whole 24-cell modules (253.5 kg, the field's 251.5: +2.0 kg).
-  EXPECT_NEAR(kMass, e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 + e.value("sensors_mass") +
-                         e.value("suspension_added_mass") + e.value("drive_mass") + e.value("battery_added_mass") +
-                         e.value("tie_down_added_mass") + e.value("shroud_added_mass") + e.bay_value(9, "mass"),
+  EXPECT_NEAR(kMass,
+              e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 +
+                  e.value("sensors_mass") + e.value("suspension_added_mass") +
+                  e.value("drive_mass") + e.value("battery_added_mass") +
+                  e.value("tie_down_added_mass") + e.value("shroud_added_mass") +
+                  e.bay_value(9, "mass"),
               2.1);
 }
 
@@ -433,9 +461,11 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
 TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
   constexpr double kWh = 3.6e6;
-  const double series = e.value("battery_cells_series"), parallel = e.value("battery_cells_parallel");
+  const double series = e.value("battery_cells_series"),
+               parallel = e.value("battery_cells_parallel");
   EXPECT_DOUBLE_EQ(series, 21.0);
-  EXPECT_DOUBLE_EQ(series * parallel, 21.0 * 17.0);  // task 486: 17 strings (run 360's 14 modules' 336 cells before)
+  EXPECT_DOUBLE_EQ(series * parallel,
+                   21.0 * 17.0);  // task 486: 17 strings (run 360's 14 modules' 336 cells before)
   EXPECT_NEAR(e.value("battery_energy_nominal"), series * parallel * 20.0 * 2.3 * 3600.0, 3600.0);
   EXPECT_NEAR(e.value("battery_energy_usable"), 0.85 * e.value("battery_energy_nominal"), 3600.0);
   EXPECT_NEAR(e.value("battery_string_voltage_nominal"), series * 2.3, 0.05);
@@ -443,23 +473,29 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   EXPECT_NEAR(e.value("battery_string_voltage_max"), series * 2.7, 0.05);
   EXPECT_LE(e.value("battery_string_voltage_max"), 60.0);  // Enduro+ UL 583 listing
   EXPECT_DOUBLE_EQ(e.value("battery_contact_current_rated"), 2 * 600.0);
-  EXPECT_NEAR(e.value("battery_contact_current_max"), e.value("battery_charge_power") / (series * 2.2), 1.0);
+  EXPECT_NEAR(e.value("battery_contact_current_max"),
+              e.value("battery_charge_power") / (series * 2.2), 1.0);
   EXPECT_LE(e.value("battery_contact_current_max"), e.value("battery_contact_current_rated"));
   // 3 C of the nominal energy, for the visit less 10 s.
-  EXPECT_NEAR(e.value("battery_charge_power"), 3.0 * e.value("battery_energy_nominal") / 3600.0, 2.0);
+  EXPECT_NEAR(e.value("battery_charge_power"), 3.0 * e.value("battery_energy_nominal") / 3600.0,
+              2.0);
   EXPECT_DOUBLE_EQ(e.value("battery_charge_time"), 147.4 - 10.0);
-  // At the rover re-converged with the shrouds and the eyes (task 486; 2.162 and 57.155 at task 379's).
+  // At the rover re-converged with the shrouds and the eyes (task 486; 2.162 and 57.155 at task
+  // 379's).
   EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.229, 0.0005);
   EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 58.942, 0.05);
-  const double cycles = std::ceil(e.value("battery_energy_shift") / e.value("battery_energy_cycle"));
-  const double shortfall =
-      e.value("battery_energy_cycle") - e.value("battery_charge_power") * e.value("battery_charge_time");
-  // 0.02 kWh: task 486's need is 362's, at the charge power of whole 24-cell modules (15: 49.5 kW), the
-  // field's 357 cells take 49.3 kW (14 modules' 336 cells were both before).
-  EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"), 0.02 * kWh);
+  const double cycles =
+      std::ceil(e.value("battery_energy_shift") / e.value("battery_energy_cycle"));
+  const double shortfall = e.value("battery_energy_cycle") -
+                           e.value("battery_charge_power") * e.value("battery_charge_time");
+  // 0.02 kWh: task 486's need is 362's, at the charge power of whole 24-cell modules (15: 49.5 kW),
+  // the field's 357 cells take 49.3 kW (14 modules' 336 cells were both before).
+  EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"),
+              0.02 * kWh);
   EXPECT_LT(e.value("battery_shift_need"), e.value("battery_energy_usable"));
   // The cells x 14 kg / 24 cells (a module's) x 1.15 pack + 2 collectors x 6 kg.
-  EXPECT_NEAR(e.value("battery_added_mass"), series * parallel * 14.0 / 24.0 * 1.15 + 2 * 6.0, 0.05);
+  EXPECT_NEAR(e.value("battery_added_mass"), series * parallel * 14.0 / 24.0 * 1.15 + 2 * 6.0,
+              0.05);
 }
 
 // Task 327: the sensors the landed placement controller reads, each with its
@@ -468,19 +504,22 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
 TEST(RoverEnvelope, HandsOutThePlacementSensors) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
   ASSERT_EQ(e.sensors().size(), 3u);
-  const std::vector<std::pair<std::string, int>> kSensors = {{"grip_imu", 1}, {"profilers", 2}, {"snapshot_camera", 1}};
+  const std::vector<std::pair<std::string, int>> kSensors = {
+      {"grip_imu", 1}, {"profilers", 2}, {"snapshot_camera", 1}};
   double mass = 0, power = 0;
   for (std::size_t i = 0; i < kSensors.size(); ++i) {
     const EnvelopeSensor& s = e.sensors()[i];
     EXPECT_EQ(s.name, kSensors[i].first);
     EXPECT_EQ(s.count, kSensors[i].second) << s.name;
-    EXPECT_FALSE(s.part.empty() || s.where.empty() || s.phases.empty() || s.basis.empty()) << s.name;
+    EXPECT_FALSE(s.part.empty() || s.where.empty() || s.phases.empty() || s.basis.empty())
+        << s.name;
     mass += s.count * e.sensor_value(s.name, "mass");
     power += s.count * e.sensor_value(s.name, "power");
   }
   EXPECT_NE(e.sensor("grip_imu").part.find("ADIS16495"), std::string::npos);
   EXPECT_NE(e.sensor("profilers").part.find("Gocator 2350"), std::string::npos);
-  // Task 486: the Mech-Eye PRO S in place of the Zivid 2+ M60 (439's F2), its capture and light rating.
+  // Task 486: the Mech-Eye PRO S in place of the Zivid 2+ M60 (439's F2), its capture and light
+  // rating.
   EXPECT_NE(e.sensor("snapshot_camera").part.find("Mech-Eye PRO S"), std::string::npos);
   EXPECT_NE(e.sensor("snapshot_camera").phases.find("P1"), std::string::npos);
   EXPECT_DOUBLE_EQ(e.sensor_value("profilers", "power"), 13.0);
@@ -511,7 +550,8 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_LT(e.value("speed_travel_locked"), e.value("speed_travel"));
   EXPECT_DOUBLE_EQ(e.value("width"), 1.29);
   EXPECT_DOUBLE_EQ(e.value("track"), 1.10);
-  // Task 486: the AF302 at its widest in service (379), 1.0 mm a side beyond the body (was the 6.50-10's 0.180).
+  // Task 486: the AF302 at its widest in service (379), 1.0 mm a side beyond the body (was
+  // the 6.50-10's 0.180).
   EXPECT_DOUBLE_EQ(e.value("tyre_section_width_max"), 0.192);
   const double outer_wall = e.value("track") / 2.0 + e.value("tyre_section_width_max") / 2.0;
   EXPECT_NEAR(outer_wall - e.value("width") / 2.0, 0.001, 1e-9);
@@ -549,7 +589,8 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
               2946.3 * 9.81 / 4.0 / e.value("tyre_vertical_stiffness") / section_height, 0.001);
   EXPECT_LT(e.value("tyre_rolling_radius"), e.value("tyre_outside_diameter") / 2.0);
   const auto locked = [](double tyre) { return 1.0 / (1.0 / tyre + 1.0 / 9.0e6); };
-  EXPECT_NEAR(e.value("suspension_locked_stiffness_min"), locked(e.value("tyre_vertical_stiffness")), 1000.0);
+  EXPECT_NEAR(e.value("suspension_locked_stiffness_min"),
+              locked(e.value("tyre_vertical_stiffness")), 1000.0);
   EXPECT_NEAR(e.value("suspension_locked_stiffness_max"), locked(235.0e3), 1000.0);
   EXPECT_LT(e.value("suspension_locked_stiffness_min"), e.value("tyre_vertical_stiffness"));
   // The design soils (run 367): 0.5-1.5 MPa, a gentle start below 0.7 MPa,
@@ -594,13 +635,14 @@ TEST(RoverEnvelope, HandsOutTheTieDowns) {
   EXPECT_NEAR(e.value("tie_down_added_mass"), 4 * (0.77 + 0.20 * 0.15 * 0.010 * 7850.0), 0.05);
   // Run 328's mast tops 60, carriages 130, wheels 100 and reeving 20.
   EXPECT_DOUBLE_EQ(e.value("frame_added_mass"), 60.0 + 130.0 + 100.0 + 20.0);
-  const double counted = e.value("mass") + e.value("steering_added_mass_max") + e.value("drive_added_mass_max") +
-                         e.value("sensors_mass") + e.value("suspension_added_mass") +
-                         e.value("battery_added_mass") + e.value("frame_added_mass") +
-                         e.value("tie_down_added_mass") + e.value("shroud_added_mass");
+  const double counted =
+      e.value("mass") + e.value("steering_added_mass_max") + e.value("drive_added_mass_max") +
+      e.value("sensors_mass") + e.value("suspension_added_mass") + e.value("battery_added_mass") +
+      e.value("frame_added_mass") + e.value("tie_down_added_mass") + e.value("shroud_added_mass");
   EXPECT_NEAR(e.value("mass_counted"), counted, 0.05);
   // Task 486: the shrouds of task 441 (J at the joint, F at the far saddle).
-  EXPECT_DOUBLE_EQ(e.value("shroud_added_mass"), e.value("shroud_joint_mass") + e.value("shroud_far_mass"));
+  EXPECT_DOUBLE_EQ(e.value("shroud_added_mass"),
+                   e.value("shroud_joint_mass") + e.value("shroud_far_mass"));
   EXPECT_DOUBLE_EQ(e.value("shroud_joint_mass"), 38.8);
   EXPECT_DOUBLE_EQ(e.value("shroud_far_mass"), 18.8);
   EXPECT_DOUBLE_EQ(e.value("shroud_close_time"), 0.45);
@@ -611,23 +653,39 @@ TEST(RoverEnvelope, RefusesAMalformedSensor) {
   const auto doc = [](const std::string& sensor) {
     return R"({"status": "set", "fields": [], "sensors": [)" + sensor + "]}";
   };
-  const std::string fields = R"("fields": [{"name": "mass", "unit": "kg", "what": "m", "value": null}])";
-  const std::string good = R"({"name": "imu", "part": "p", "count": 1, "where": "w", "phases": "P1", "basis": "b", )" + fields + "}";
+  const std::string fields =
+      R"("fields": [{"name": "mass", "unit": "kg", "what": "m", "value": null}])";
+  const std::string good =
+      R"({"name": "imu", "part": "p", "count": 1, "where": "w", "phases": "P1", "basis": "b", )" +
+      fields + "}";
   EXPECT_NO_THROW(RoverEnvelope::Parse(doc(good)));
   EXPECT_THROW(RoverEnvelope::Parse(doc(good)).sensor_value("imu", "mass"), NotSet);
   EXPECT_THROW(RoverEnvelope::Parse(doc(good + ", " + good)), std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "part": "p", "count": 0, "where": "w", "phases": "P1", "basis": "b", )" + fields + "}")),
+  EXPECT_THROW(
+      RoverEnvelope::Parse(doc(
+          R"({"name": "imu", "part": "p", "count": 0, "where": "w", "phases": "P1", "basis": "b", )" +
+          fields + "}")),
+      std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(
+                   R"({"name": "imu", "part": "p", "count": 1, "phases": "P1", "basis": "b", )" +
+                   fields + "}")),
                std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "part": "p", "count": 1, "phases": "P1", "basis": "b", )" + fields + "}")),
+  EXPECT_THROW(RoverEnvelope::Parse(
+                   doc(R"({"name": "imu", "part": "p", "count": 1, "where": "w", "basis": "b", )" +
+                       fields + "}")),
                std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "part": "p", "count": 1, "where": "w", "basis": "b", )" + fields + "}")),
+  EXPECT_THROW(RoverEnvelope::Parse(doc(
+                   R"({"name": "imu", "count": 1, "where": "w", "phases": "P1", "basis": "b", )" +
+                   fields + "}")),
                std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "count": 1, "where": "w", "phases": "P1", "basis": "b", )" + fields + "}")),
+  EXPECT_THROW(
+      RoverEnvelope::Parse(doc(
+          R"({"name": "imu", "part": "p", "count": 1, "where": "w", "phases": "P1", "basis": "b"})")),
+      std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(R"({"status": "set", "fields": [], "sensors": {}})"),
                std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "part": "p", "count": 1, "where": "w", "phases": "P1", "basis": "b"})")),
-               std::runtime_error);
-  EXPECT_THROW(RoverEnvelope::Parse(R"({"status": "set", "fields": [], "sensors": {}})"), std::runtime_error);
-  const std::string draft = R"({"status": "not set", "fields": [], "sensors": [{"name": "imu", "part": "p", "count": 1, "where": "w", "phases": "P1", "basis": "b", "fields": [{"name": "mass", "unit": "kg", "what": "m", "value": 0.04}]}]})";
+  const std::string draft =
+      R"({"status": "not set", "fields": [], "sensors": [{"name": "imu", "part": "p", "count": 1, "where": "w", "phases": "P1", "basis": "b", "fields": [{"name": "mass", "unit": "kg", "what": "m", "value": 0.04}]}]})";
   EXPECT_THROW(RoverEnvelope::Parse(draft).sensor_value("imu", "mass"), NotSet);
 }
 

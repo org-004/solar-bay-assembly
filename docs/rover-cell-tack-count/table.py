@@ -8,6 +8,7 @@ RECORD: a count's record (count_faults --out or --write). S1,S2: the mix's secon
 seeds 1 and 2 (else read from the seed files in this directory and the plans' cards).
 Standard library only: the exact (Garwood) interval from the chi-square quantiles by bisection.
 """
+
 import json
 import math
 import sys
@@ -63,8 +64,10 @@ def interval(n):
 
 
 def main(argv):
-    print("| pattern | modules | faults | per 1,000 | 95 % interval | tacked stage (kinds) | per 1,000 | "
-          "s a module, seed 1 / 2 |")
+    print(
+        "| pattern | modules | faults | per 1,000 | 95 % interval | tacked stage (kinds) | per 1,000 | "
+        "s a module, seed 1 / 2 |"
+    )
     print("|---|---|---|---|---|---|---|---|")
     for arg in argv[1:]:
         name, rest = arg.split("=", 1)
@@ -77,9 +80,23 @@ def main(argv):
         lo, hi = interval(n)
         tlo, thi = interval(nt)
         kinds = ", ".join("%s %d" % (k, v) for k, v in sorted(tack.items())) or "none"
-        print("| %s | %d | %d | %.1f | %.1f-%.1f | %d (%s) | %.1f (%.1f-%.1f) | %s |" % (
-            name, m, n, 1000.0 * n / m, 1000.0 * lo / m, 1000.0 * hi / m, nt, kinds, 1000.0 * nt / m,
-            1000.0 * tlo / m, 1000.0 * thi / m, secs.replace(",", " / ") or "-"))
+        print(
+            "| %s | %d | %d | %.1f | %.1f-%.1f | %d (%s) | %.1f (%.1f-%.1f) | %s |"
+            % (
+                name,
+                m,
+                n,
+                1000.0 * n / m,
+                1000.0 * lo / m,
+                1000.0 * hi / m,
+                nt,
+                kinds,
+                1000.0 * nt / m,
+                1000.0 * tlo / m,
+                1000.0 * thi / m,
+                secs.replace(",", " / ") or "-",
+            )
+        )
     return 0
 
 

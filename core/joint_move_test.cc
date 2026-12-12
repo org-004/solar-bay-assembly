@@ -3,13 +3,13 @@
 //
 //   bazel test //core:joint_move_test
 
+#include "core/joint_move.h"
+
 #include <cmath>
 #include <optional>
 
 #include <Eigen/Core>
 #include <gtest/gtest.h>
-
-#include "core/joint_move.h"
 
 namespace {
 
@@ -39,21 +39,18 @@ struct PeakRatios {
   VectorXd jerk;
 };
 
-PeakRatios Sweep(const JointMove& move, const JointLimits& limits,
-                 bool with_jerk) {
+PeakRatios Sweep(const JointMove& move, const JointLimits& limits, bool with_jerk) {
   const Eigen::Index n = limits.velocity.size();
   PeakRatios peaks{VectorXd::Zero(n), VectorXd::Zero(n), VectorXd::Zero(n)};
 
   const int steps = 2000;
   for (int i = 0; i <= steps; ++i) {
     const JointSample s = move.At(move.duration() * i / steps);
-    peaks.velocity = peaks.velocity.cwiseMax(
-        s.velocity.cwiseAbs().cwiseQuotient(limits.velocity));
-    peaks.acceleration = peaks.acceleration.cwiseMax(
-        s.acceleration.cwiseAbs().cwiseQuotient(limits.acceleration));
+    peaks.velocity = peaks.velocity.cwiseMax(s.velocity.cwiseAbs().cwiseQuotient(limits.velocity));
+    peaks.acceleration =
+        peaks.acceleration.cwiseMax(s.acceleration.cwiseAbs().cwiseQuotient(limits.acceleration));
     if (with_jerk) {
-      peaks.jerk =
-          peaks.jerk.cwiseMax(s.jerk.cwiseAbs().cwiseQuotient(limits.jerk));
+      peaks.jerk = peaks.jerk.cwiseMax(s.jerk.cwiseAbs().cwiseQuotient(limits.jerk));
     }
   }
   return peaks;
@@ -69,8 +66,7 @@ TEST_P(JointMoveTest, EveryJointStaysWithinItsLimits) {
   const VectorXd start{{0.0, -1.5, 1.5, 0.0, 0.5, 0.0}};
   const VectorXd goal{{3.0, -0.5, 0.2, -2.0, 0.5, 6.0}};
 
-  const std::optional<JointMove> move =
-      JointMove::Plan(start, goal, limits, GetParam());
+  const std::optional<JointMove> move = JointMove::Plan(start, goal, limits, GetParam());
   ASSERT_TRUE(move.has_value());
   ASSERT_GT(move->duration(), 0.0);
 
@@ -94,8 +90,7 @@ TEST_P(JointMoveTest, StartsAtStartAndEndsExactlyOnGoalAtRest) {
   const VectorXd start{{0.1, -1.5, 1.5, 0.3, 0.5, -0.7}};
   const VectorXd goal{{3.0, -0.5, 0.2, -2.0, 0.5, 6.0}};
 
-  const std::optional<JointMove> move =
-      JointMove::Plan(start, goal, limits, GetParam());
+  const std::optional<JointMove> move = JointMove::Plan(start, goal, limits, GetParam());
   ASSERT_TRUE(move.has_value());
 
   for (double t : {-1.0, 0.0}) {
@@ -124,14 +119,12 @@ TEST_P(JointMoveTest, JointsMoveInStep) {
   const VectorXd start{{0.0, -1.5, 1.5, 0.0, 0.5, 0.0}};
   const VectorXd goal{{3.0, -0.5, 0.2, -2.0, 1.0, 6.0}};
 
-  const std::optional<JointMove> move =
-      JointMove::Plan(start, goal, limits, GetParam());
+  const std::optional<JointMove> move = JointMove::Plan(start, goal, limits, GetParam());
   ASSERT_TRUE(move.has_value());
 
   for (int i = 1; i < 20; ++i) {
     const JointSample s = move->At(move->duration() * i / 20);
-    const VectorXd fraction =
-        (s.position - start).cwiseQuotient(goal - start);
+    const VectorXd fraction = (s.position - start).cwiseQuotient(goal - start);
     EXPECT_GT(fraction[0], 0.0);
     EXPECT_LT(fraction[0], 1.0);
     for (Eigen::Index joint = 1; joint < fraction.size(); ++joint) {
@@ -149,19 +142,16 @@ TEST_P(JointMoveTest, SlowestJointSetsThePace) {
 
   VectorXd goal = VectorXd::Zero(6);
   goal[0] = 2.0;
-  const std::optional<JointMove> alone =
-      JointMove::Plan(start, goal, limits, GetParam());
+  const std::optional<JointMove> alone = JointMove::Plan(start, goal, limits, GetParam());
   ASSERT_TRUE(alone.has_value());
 
   goal[5] = 0.1;
-  const std::optional<JointMove> with_small =
-      JointMove::Plan(start, goal, limits, GetParam());
+  const std::optional<JointMove> with_small = JointMove::Plan(start, goal, limits, GetParam());
   ASSERT_TRUE(with_small.has_value());
   EXPECT_DOUBLE_EQ(with_small->duration(), alone->duration());
 
   goal[5] = 60.0;
-  const std::optional<JointMove> with_large =
-      JointMove::Plan(start, goal, limits, GetParam());
+  const std::optional<JointMove> with_large = JointMove::Plan(start, goal, limits, GetParam());
   ASSERT_TRUE(with_large.has_value());
   EXPECT_GT(with_large->duration(), alone->duration());
 }
@@ -172,8 +162,7 @@ TEST_P(JointMoveTest, JointsThatDoNotMoveStayPut) {
   VectorXd goal = start;
   goal[2] = -1.0;
 
-  const std::optional<JointMove> move =
-      JointMove::Plan(start, goal, limits, GetParam());
+  const std::optional<JointMove> move = JointMove::Plan(start, goal, limits, GetParam());
   ASSERT_TRUE(move.has_value());
 
   for (int i = 0; i <= 20; ++i) {
@@ -189,8 +178,7 @@ TEST_P(JointMoveTest, NoMoveTakesNoTime) {
   const JointLimits limits = SixJointLimits();
   const VectorXd start{{0.3, -1.5, 1.5, 0.0, 0.5, 0.0}};
 
-  const std::optional<JointMove> move =
-      JointMove::Plan(start, start, limits, GetParam());
+  const std::optional<JointMove> move = JointMove::Plan(start, start, limits, GetParam());
   ASSERT_TRUE(move.has_value());
   EXPECT_EQ(move->duration(), 0.0);
   EXPECT_EQ(move->At(0.0).position, start);
@@ -222,12 +210,11 @@ TEST_P(JointMoveTest, BadInputGivesNothing) {
   EXPECT_FALSE(JointMove::Plan(six, ones, negative_acceleration, GetParam()));
 }
 
-INSTANTIATE_TEST_SUITE_P(
-    Shapes, JointMoveTest,
-    ::testing::Values(ProfileShape::kTrapezoid, ProfileShape::kSCurve),
-    [](const ::testing::TestParamInfo<ProfileShape>& info) {
-      return info.param == ProfileShape::kTrapezoid ? "Trapezoid" : "SCurve";
-    });
+INSTANTIATE_TEST_SUITE_P(Shapes, JointMoveTest,
+                         ::testing::Values(ProfileShape::kTrapezoid, ProfileShape::kSCurve),
+                         [](const ::testing::TestParamInfo<ProfileShape>& info) {
+                           return info.param == ProfileShape::kTrapezoid ? "Trapezoid" : "SCurve";
+                         });
 
 TEST(JointMoveShapeTest, TrapezoidDoesNotNeedJerkLimits) {
   JointLimits limits = SixJointLimits();

@@ -22,8 +22,8 @@ namespace {
 Layout Named(const std::string& name) {
   const char* dir = std::getenv("LAYOUT_DIR");
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json", &error);
+  const std::optional<Layout> layout = LoadLayout(
+      std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json", &error);
   EXPECT_TRUE(layout.has_value()) << error;
   return layout.value_or(Layout{});
 }

@@ -168,7 +168,7 @@ struct PhysicsOptions {
   // moments), and the friction the shear and the twist need over the cups'
   // force less their pull is kept (PhysicsTake::grip).
   std::vector<std::array<double, 2>> cups;
-  double cup_force_n = 0.0;  // Each cup's holding force at the vacuum.
+  double cup_force_n = 0.0;     // Each cup's holding force at the vacuum.
   double grip_window_s = 0.02;  // The loads are averaged over this (the cups' bellows).
   // Task 471: the friction the cups need is the exact limit of a rigid plate
   // on its cups (physics/grip_limit.h), each cup holding its force less its
@@ -219,8 +219,8 @@ inline constexpr double kDifference = 1e-3;  // s
 // The figures of one segment (or, summed up, of a step).
 struct PhysicsFigures {
   int step = 0;
-  std::string kind;              // The segment's kind, or "step".
-  double t0 = 0.0, t1 = 0.0;     // Plan time.
+  std::string kind;           // The segment's kind, or "step".
+  double t0 = 0.0, t1 = 0.0;  // Plan time.
   double joint_error_mrad = 0.0;
   double track_error_mm = 0.0;
   double frame_error_mm = 0.0;
@@ -248,8 +248,8 @@ void AppendSegmentTorque(const std::string& arm, const PhysicsFigures& f);
 // Task 476: the seat's pairs of `arm` among `all` (Closest::seat) into
 // f->seat_clearance_m and seat_pair, the least kept; a pair near by design
 // only when into each other by more than touch_m.
-void SeatFigures(const std::vector<Closest>& all, const std::string& arm, double relief, double touch_m,
-                 PhysicsFigures* f);
+void SeatFigures(const std::vector<Closest>& all, const std::string& arm, double relief,
+                 double touch_m, PhysicsFigures* f);
 
 struct PhysicsResult {
   bool ok = false;
@@ -262,17 +262,17 @@ struct PhysicsResult {
   std::vector<PhysicsFigures> steps;     // The take, then the set.
   PhysicsFigures settle;                 // After the set's retreat.
   SetDown set_down;
-  RailSetPose rail_pose;                 // A rail set's, unrounded.
-  int rail_tube_contacts = 0;            // Its contacts with the tube at the end.
-  double rail_speed_mm_s = 0.0;          // Its speed at the end.
-  double grip_offset_mm = 0.0;           // Tool tip to glass at the grip.
+  RailSetPose rail_pose;         // A rail set's, unrounded.
+  int rail_tube_contacts = 0;    // Its contacts with the tube at the end.
+  double rail_speed_mm_s = 0.0;  // Its speed at the end.
+  double grip_offset_mm = 0.0;   // Tool tip to glass at the grip.
   // A pair gripper's second module (run 369, physics/physics_pair.cc): its
   // module, its module_take, its set-down and its frame's grip; -1 without.
   int pair_module = -1, pair_take = -1;
   SetDown pair_set_down;
   double pair_grip_offset_mm = 0.0;
-  PhysicsRecord record;                  // The record of these figures.
-  double one_bay_s = 0.0;                // The plan's bay_planned_s: bay 0.
+  PhysicsRecord record;    // The record of these figures.
+  double one_bay_s = 0.0;  // The plan's bay_planned_s: bay 0.
 };
 
 // The checker's world of one layout: its report and the scene built from it.
@@ -292,10 +292,8 @@ class PhysicsRun {
   // (LoadPhysicsWorld) and must outlive the run. Returns nullptr and sets
   // *error on a fault.
   static std::unique_ptr<PhysicsRun> Create(const Layout& layout, const Plan& plan,
-                                            const PhysicsWorld& world,
-                                            const ModelPaths& paths,
-                                            const PhysicsOptions& options,
-                                            std::string* error);
+                                            const PhysicsWorld& world, const ModelPaths& paths,
+                                            const PhysicsOptions& options, std::string* error);
   ~PhysicsRun();
   PhysicsRun(const PhysicsRun&) = delete;
   PhysicsRun& operator=(const PhysicsRun&) = delete;
@@ -322,10 +320,9 @@ class PhysicsRun {
 
 // The whole run, as //physics:run_physics does it, and its record.
 // layout_sha256 and plan_sha256 are those of the files, for the record.
-PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
-                         const PhysicsWorld& world, const ModelPaths& paths, const PhysicsOptions& options,
-                         const std::string& layout_sha256,
-                         const std::string& plan_sha256);
+PhysicsResult RunPhysics(const Layout& layout, const Plan& plan, const PhysicsWorld& world,
+                         const ModelPaths& paths, const PhysicsOptions& options,
+                         const std::string& layout_sha256, const std::string& plan_sha256);
 
 // The figures as text, the same for the same result.
 std::string PhysicsText(const PhysicsResult& result);
@@ -353,11 +350,10 @@ struct PhysicsBayResult {
   PhysicsRecord record;             // The joined record.
   double one_bay_s = 0.0;
 };
-PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan,
-                                 const PhysicsWorld& world, const ModelPaths& paths, const PhysicsOptions& options,
+PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan, const PhysicsWorld& world,
+                                 const ModelPaths& paths, const PhysicsOptions& options,
                                  const std::vector<int>& takes, const std::vector<int>& rails,
-                                 const std::string& command,
-                                 const std::string& layout_sha256,
+                                 const std::string& command, const std::string& layout_sha256,
                                  const std::string& plan_sha256);
 
 // Each run's text, then a table of the takes, one of the rail sets, and the

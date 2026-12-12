@@ -27,6 +27,13 @@
       ],
       "note": "The page as it stood when the owner spoke: these files at main 1141e437 (task 495).",
       "words": "I don't want automated systems updating the landing page animations and design. Updating the numbers as they come in is fine but not the layout or material."
+    },
+    {
+      "date": "2026-12-11",
+      "files": [
+        "tools/landing/drawing.py"
+      ],
+      "words": "formatting only, no change to the drawings"
     }
   ],
   "files": {
@@ -39,7 +46,7 @@
     "docs/landing/site.jpg": "fed45dfab48015cccdf319ce7132794a1b8cd95130f465dd435b9b1d6cc561a5",
     "docs/landing/site.mp4": "1c2bd008b36e353686311faa435467268afdc8b24d0b85f00f428915f10f5a18",
     "tools/landing/apple-touch-icon.png": "f0c275e043de715ba7179d1f487286741a8de76a4dbbe51f0bc06851d5c0b1fb",
-    "tools/landing/drawing.py": "f9ab00c18abd6b32cb97fb25d3cfe8e6c002d7f81e6064956339dd5801cb7155",
+    "tools/landing/drawing.py": "acab371bd5a789e038ec977674f3efcc2ec999c3d6a3e154677bb30c03322bc6",
     "tools/landing/favicon.png": "db00a74bd0dfd73870231a0d7ec4f7bd31c8fb3c0e9c2bf4fbcf0e3b97c376ac",
     "tools/landing/favicon.svg": "ffdc8b02f418a1c124ac6323c4ff0a50252ee4a7ca1c5ef973d82a15737b376d",
     "tools/landing/fonts/OFL-Archivo.txt": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",

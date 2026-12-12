@@ -16,6 +16,8 @@
 //
 //   bazel test --config=opt //layout:layout_model_test --test_output=all
 
+#include "layout/layout_model.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -37,10 +39,9 @@
 
 #include "arm/arm_catalog.h"
 #include "bay/bay_hardware.h"
-#include "layout/layout.h"
-#include "layout/layout_model.h"
-#include "layout/layout_rover.h"
 #include "core/mj_handles.h"
+#include "layout/layout.h"
+#include "layout/layout_rover.h"
 
 namespace cell::layout {
 namespace {
@@ -52,9 +53,7 @@ std::string LayoutDir() {
   return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
-std::string LayoutPath(const std::string& name) {
-  return LayoutDir() + "/" + name + ".json";
-}
+std::string LayoutPath(const std::string& name) { return LayoutDir() + "/" + name + ".json"; }
 
 std::string ReadText(const std::string& path) {
   std::ifstream in(path);
@@ -93,8 +92,7 @@ std::string ChosenName() {
 std::optional<Layout> LoadGood(const nlohmann::json& j, const std::string& name,
                                const std::string& which) {
   const char* tmp = std::getenv("TEST_TMPDIR");
-  const std::filesystem::path dir =
-      std::filesystem::path(tmp != nullptr ? tmp : "/tmp") / which;
+  const std::filesystem::path dir = std::filesystem::path(tmp != nullptr ? tmp : "/tmp") / which;
   std::filesystem::create_directories(dir);
   const std::string path = (dir / (name + ".json")).string();
   std::ofstream(path) << j.dump(1);
@@ -131,11 +129,9 @@ TEST(Layouts, OrderOfWork) {
 }
 
 // Writes `j` as <tmp>/<which>/<name>.json and loads it; the load must fail.
-std::string LoadBroken(const nlohmann::json& j, const std::string& name,
-                       const std::string& which) {
+std::string LoadBroken(const nlohmann::json& j, const std::string& name, const std::string& which) {
   const char* tmp = std::getenv("TEST_TMPDIR");
-  const std::filesystem::path dir =
-      std::filesystem::path(tmp != nullptr ? tmp : "/tmp") / which;
+  const std::filesystem::path dir = std::filesystem::path(tmp != nullptr ? tmp : "/tmp") / which;
   std::filesystem::create_directories(dir);
   const std::string path = (dir / (name + ".json")).string();
   std::ofstream(path) << j.dump(1);
@@ -296,10 +292,8 @@ std::string GeomName(const mjModel* m, int g) {
   const char* n = mj_id2name(m, mjOBJ_GEOM, g);
   if (n != nullptr) return n;
   const char* b = mj_id2name(m, mjOBJ_BODY, m->geom_bodyid[g]);
-  return std::string("(geom ") + std::to_string(g) + " of " +
-         (b != nullptr ? b : "?") + ")";
+  return std::string("(geom ") + std::to_string(g) + " of " + (b != nullptr ? b : "?") + ")";
 }
-
 
 // The greatest value of dir . p over the points p of a geom: exact for a
 // mesh (its vertices) and a box, a bound for other primitives (their aabb).
@@ -328,8 +322,7 @@ TEST(ChosenLayout, CompilesWithABareTubeAndAFinishedBay) {
     ASSERT_TRUE(b.model);
     EXPECT_EQ(b.handles.rail_geoms.size(), static_cast<size_t>(state.rails));
     EXPECT_EQ(b.handles.module_geoms.size(), static_cast<size_t>(state.modules));
-    EXPECT_EQ(b.handles.pallet_module_geoms.size(),
-              static_cast<size_t>(layout.pallets[0].modules));
+    EXPECT_EQ(b.handles.pallet_module_geoms.size(), static_cast<size_t>(layout.pallets[0].modules));
     EXPECT_EQ(b.handles.tube_geoms.size(), 2u);
     EXPECT_FALSE(b.handles.base_geoms.empty());
     EXPECT_EQ(b.handles.base_body, "two_flat_racks_frame");
@@ -412,8 +405,8 @@ TEST(ChosenLayout, AgreesWithTheFile) {
     // Its boxes where the file says, in the flange's frame.
     if (first != nullptr) {
       for (const Box& box : first->boxes) {
-        const int g = mj_name2id(m, mjOBJ_GEOM,
-                                 (arm.name + "_tool_" + first->name + "_" + box.name).c_str());
+        const int g =
+            mj_name2id(m, mjOBJ_GEOM, (arm.name + "_tool_" + first->name + "_" + box.name).c_str());
         ASSERT_GE(g, 0);
         EXPECT_LT((V(d->geom_xpos + 3 * g) - (flange + fr * V(box.pos))).norm(), 1e-9);
         EXPECT_LT((V(m->geom_size + 3 * g) - V(box.size) / 2.0).norm(), 1e-12);
@@ -446,7 +439,8 @@ TEST(ChosenLayout, AgreesWithTheFile) {
   EXPECT_NEAR(std::fabs(d->geom_xmat[9 * tube + 5]), 1.0, tol);  // Its z along Y.
   // Rail 9 and module 8 where the header puts them, in the layout's frame.
   const int rail9 = mj_name2id(m, mjOBJ_BODY, bay::RailName(9).c_str());
-  EXPECT_LT((V(d->xpos + 3 * rail9) - BayPoint(layout, bay::RailPose(9).translation())).norm(), tol);
+  EXPECT_LT((V(d->xpos + 3 * rail9) - BayPoint(layout, bay::RailPose(9).translation())).norm(),
+            tol);
   const int module8 = mj_name2id(m, mjOBJ_BODY, bay::ModuleName(8).c_str());
   EXPECT_LT((V(d->xpos + 3 * module8) - BayPoint(layout, bay::ModulePose(8).translation())).norm(),
             tol);
@@ -466,8 +460,9 @@ TEST(ChosenLayout, AgreesWithTheFile) {
   // The pallet's place, its deck and its stack.
   const Pallet& p = layout.pallets[0];
   const int deck = b.handles.pallet_base_geoms.at(0);
-  EXPECT_LT((V(d->geom_xpos + 3 * deck) - (V(p.pos) + Eigen::Vector3d(0, 0, p.base_height / 2))).norm(),
-            tol);
+  EXPECT_LT(
+      (V(d->geom_xpos + 3 * deck) - (V(p.pos) + Eigen::Vector3d(0, 0, p.base_height / 2))).norm(),
+      tol);
   EXPECT_NEAR(m->geom_size[3 * deck + 2], p.base_height / 2, tol);
   ASSERT_EQ(b.handles.pallet_module_geoms.size(), static_cast<size_t>(p.modules));
   // Each module where layout/layout.h, Pallet, puts it, in the pallet's frame.
@@ -481,7 +476,8 @@ TEST(ChosenLayout, AgreesWithTheFile) {
       local = {0.0, (j - (p.modules - 1) / 2.0) * p.pitch, p.base_height + bay::kModuleWidth / 2.0};
       glass_normal = -Eigen::Vector3d::UnitY();
     } else {
-      local = {0.0, 0.0, p.base_height + (p.modules - 1 - j) * p.pitch + bay::kModuleThickness / 2.0};
+      local = {0.0, 0.0,
+               p.base_height + (p.modules - 1 - j) * p.pitch + bay::kModuleThickness / 2.0};
       glass_normal = Eigen::Vector3d::UnitZ();
     }
     EXPECT_LT((V(d->xpos + 3 * body) - (V(p.pos) + yaw * local)).norm(), 1e-9) << j;
@@ -667,8 +663,7 @@ TEST(SmallKukaArms, ModelsFollowTheVendorChain) {
     while (layout.arms[index].name != use->name) ++index;
     const ArmHandle& a = b.handles.arms[index];
     ASSERT_GE(a.flange_site, 0);
-    const int root =
-        mj_name2id(m, mjOBJ_BODY, (use->name + "_" + catalog->root_body).c_str());
+    const int root = mj_name2id(m, mjOBJ_BODY, (use->name + "_" + catalog->root_body).c_str());
     ASSERT_GE(root, 0);
 
     // The joint ranges: the catalog's inside the model's. The URDF writes its
@@ -680,13 +675,14 @@ TEST(SmallKukaArms, ModelsFollowTheVendorChain) {
       ASSERT_GE(j, 0) << i;
       EXPECT_TRUE(m->jnt_limited[j]) << i;
       EXPECT_GE(catalog->joint_lo_deg[i] * kPi / 180.0, m->jnt_range[2 * j] - kUrdfRounding) << i;
-      EXPECT_LE(catalog->joint_hi_deg[i] * kPi / 180.0, m->jnt_range[2 * j + 1] + kUrdfRounding) << i;
+      EXPECT_LE(catalog->joint_hi_deg[i] * kPi / 180.0, m->jnt_range[2 * j + 1] + kUrdfRounding)
+          << i;
       EXPECT_LT(catalog->joint_lo_deg[i], catalog->joint_hi_deg[i]) << i;
       EXPECT_GT(catalog->joint_speed_deg_s[i], 0.0) << i;
     }
 
-    const std::array<std::array<double, 6>, 3> poses = {
-        std::array<double, 6>{}, spec.pose_a, spec.pose_b};
+    const std::array<std::array<double, 6>, 3> poses = {std::array<double, 6>{}, spec.pose_a,
+                                                        spec.pose_b};
     for (size_t p = 0; p < poses.size(); ++p) {
       SCOPED_TRACE("pose " + std::to_string(p));
       for (int i = 0; i < 6; ++i) d->qpos[a.qpos[i]] = poses[p][i];
@@ -705,9 +701,13 @@ TEST(SmallKukaArms, ModelsFollowTheVendorChain) {
       EXPECT_LT((rot.col(0) - want.linear().col(0)).norm(), 1e-9);
       // The separate calculation, in the base frame.
       const Eigen::Isometry3d in_base = UrdfFlange(spec, poses[p]);
-      const std::array<double, 3>& expect_pos =
-          p == 0 ? spec.zero_pos : p == 1 ? spec.pose_a_pos : spec.pose_b_pos;
-      EXPECT_LT((in_base.translation() - Eigen::Vector3d(expect_pos[0], expect_pos[1], expect_pos[2])).norm(), 1e-8);
+      const std::array<double, 3>& expect_pos = p == 0   ? spec.zero_pos
+                                                : p == 1 ? spec.pose_a_pos
+                                                         : spec.pose_b_pos;
+      EXPECT_LT(
+          (in_base.translation() - Eigen::Vector3d(expect_pos[0], expect_pos[1], expect_pos[2]))
+              .norm(),
+          1e-8);
       if (p > 0) {
         const std::array<double, 3>& z = p == 1 ? spec.pose_a_z : spec.pose_b_z;
         EXPECT_LT((in_base.linear().col(2) - Eigen::Vector3d(z[0], z[1], z[2])).norm(), 1e-8);
@@ -775,7 +775,8 @@ std::map<int, Thing> Things(const mjModel* m, const Layout& layout, const Layout
   for (const ArmHandle& a : h.arms) {
     put(a.link_geoms, {"links", a.name});
     for (const auto& [tool, geoms] : a.tool_geoms) put(geoms, {"tool", a.name, -1, tool});
-    for (const auto& [tool, geoms] : a.waiting_tool_geoms) put(geoms, {"waiting", a.name, -1, tool});
+    for (const auto& [tool, geoms] : a.waiting_tool_geoms)
+      put(geoms, {"waiting", a.name, -1, tool});
     for (const auto& [part, geoms] : a.held_geoms) put(geoms, {"held", a.name, -1, part});
     put(a.carriage_geoms, {"carriage", a.name});
     put(a.beam_geoms, {"beam", a.name});
@@ -844,7 +845,8 @@ std::string TouchesByDesign(const mjModel* m, const Layout& layout, const Thing&
     if (m->geom_bodyid[geom_of("links")] == root) return "an arm's base stands on its carriage";
   }
   // A tool waiting on its carriage (the rack is the carriage's top).
-  if (either("waiting", "carriage") && a.arm == b.arm) return "a waiting tool stands on its carriage";
+  if (either("waiting", "carriage") && a.arm == b.arm)
+    return "a waiting tool stands on its carriage";
   // The waiting tools of one arm stand side by side in one rack.
   if (is(a, "waiting") && is(b, "waiting") && a.arm == b.arm) {
     return "waiting tools stand side by side in one rack";
@@ -921,8 +923,7 @@ struct OverlapReport {
 // Every pair of geoms of different things that is not further apart than
 // zero and does not touch by design, and every pair that touches by design
 // but sinks in deeper than kTouchDepth, one line each.
-OverlapReport Overlaps(const mjModel* m, mjData* d, const Layout& layout,
-                       const LayoutHandles& h) {
+OverlapReport Overlaps(const mjModel* m, mjData* d, const Layout& layout, const LayoutHandles& h) {
   OverlapReport report;
   std::vector<std::string>& out = report.lines;
   const std::map<int, Thing> things = Things(m, layout, h);
@@ -946,10 +947,9 @@ OverlapReport Overlaps(const mjModel* m, mjData* d, const Layout& layout,
       if (dist > 0.0) continue;
       const std::string reason = TouchesByDesign(m, layout, t1, g1, t2, g2);
       char line[400];
-      std::snprintf(line, sizeof(line), "%s [%s] and %s [%s]: %.6f m%s%s",
-                    GeomName(m, g1).c_str(), t1.Text().c_str(), GeomName(m, g2).c_str(),
-                    t2.Text().c_str(), dist, reason.empty() ? "" : ", touching by design: ",
-                    reason.c_str());
+      std::snprintf(line, sizeof(line), "%s [%s] and %s [%s]: %.6f m%s%s", GeomName(m, g1).c_str(),
+                    t1.Text().c_str(), GeomName(m, g2).c_str(), t2.Text().c_str(), dist,
+                    reason.empty() ? "" : ", touching by design: ", reason.c_str());
       if (!reason.empty()) {
         if (dist < report.worst_excused) {
           report.worst_excused = dist;
@@ -974,7 +974,8 @@ void ExpectNoOverlaps(const Layout& layout, const LayoutState& state, const std:
   std::printf("%s, %s: worst pair touching by design: %s\n", layout.name.c_str(), what.c_str(),
               report.worst_excused_pair.empty() ? "none" : report.worst_excused_pair.c_str());
   EXPECT_TRUE(report.lines.empty())
-      << layout.name << ", " << what << ": " << report.lines.size() << " overlaps\n" << all;
+      << layout.name << ", " << what << ": " << report.lines.size() << " overlaps\n"
+      << all;
 }
 
 TEST(ChosenLayout, NothingOverlapsWithABareTube) {
@@ -1169,8 +1170,7 @@ TEST(LayoutForm, RefusalsOfTheWiderForm) {
     other["points"] = "3,6-9";
     j["work"].push_back(other);
     const std::string e = LoadBroken(j, name, "point_to_two_arms");
-    EXPECT_TRUE(has(e, "point rail_take 3 is given to two arms (module_arm and bolt_arm)"))
-        << e;
+    EXPECT_TRUE(has(e, "point rail_take 3 is given to two arms (module_arm and bolt_arm)")) << e;
   }
   for (const char* bad : {"0-3,x", "", "1-", "-2", "5-2", "0,,1", "1 2", "0-9,4"}) {
     nlohmann::json j = good;
@@ -1248,7 +1248,8 @@ TEST(LayoutForm, DividedWorkAndTheLookups) {
   // each pin arm (since task 227 the chosen layout has run 216's pin_arm_c).
   EXPECT_EQ(PointCount(*l, "pins_take"), 3);
   ASSERT_EQ(PinStocks(*l).size(), 3u);
-  for (int i = 0; i < 3; ++i) EXPECT_EQ(PinStocks(*l)[i]->name, i ? "pins_" + std::to_string(i) : "pins");
+  for (int i = 0; i < 3; ++i)
+    EXPECT_EQ(PinStocks(*l)[i]->name, i ? "pins_" + std::to_string(i) : "pins");
   EXPECT_EQ(PointsOf(*l, l->work[0]), (std::vector<int>{0, 1, 2, 3, 4, 5, 9}));
   EXPECT_EQ(PointsOf(*l, l->work.back()), (std::vector<int>{6, 7, 8}));
   EXPECT_EQ(FindWork(*l, "rail_take", 9)->arm, "module_arm");
@@ -1485,7 +1486,7 @@ TEST(LayoutForm, RefusesWhatThePlatformsAndStagesForbid) {
   {
     nlohmann::json j = good;
     ASSERT_EQ(j["staging"]["stages"][0]["rails"], "0-4");  // Rail 4 a stage early (task 227).
-    j["staging"]["stages"][1]["rails"] = "4-7";  // Rail 4 is also in stage 1.
+    j["staging"]["stages"][1]["rails"] = "4-7";            // Rail 4 is also in stage 1.
     const std::string e = LoadBroken(j, name, "rail_twice");
     EXPECT_NE(e.find("rail 4"), std::string::npos) << e;
     EXPECT_NE(e.find("two stages"), std::string::npos) << e;

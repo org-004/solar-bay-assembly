@@ -29,6 +29,7 @@ the record's hash is not the tree's, or one of its files is missing. ffmpeg's by
 machine, so a film is recorded only when stale, never to compare. Standard library, ffmpeg and DejaVu fonts;
 on a GitHub runner without them they are installed with apt-get.
 """
+
 import hashlib
 import json
 import os
@@ -47,20 +48,38 @@ BENBAN_SITE = "site/sites/benban_16_2.json"
 US_SITE = "site/sites/fifth_standard.json"
 # name: (the record its stamp hashes, every file it writes, the film's own code it reads, the command)
 FILMS = {
-    "site": ("docs/site/site.json",
-             ["docs/site/site.gif", "docs/site/site_close.gif", "docs/site/site.json"],
-             ("site/site_film.py", "tools/video/site_film.sh"),
-             ["tools/video/site_film.sh"]),
-    "benban": ("docs/site-benban/benban_night.json",
-               ["docs/site-benban/benban_night.gif", "docs/site-benban/benban_night_frames.png",
-                "docs/site-benban/benban_night.json"],
-               ("site/site_film.py", "tools/video/site_film_second.sh"),
-               ["tools/video/site_film_second.sh"]),
-    "us": ("docs/site-us/fifth_standard_permit.json",
-           ["docs/site-us/fifth_standard_permit.gif", "docs/site-us/fifth_standard_permit_frames.png",
-            "docs/site-us/fifth_standard_permit.json"],
-           ("site/site_film.py", "tools/video/site_film_second.sh"),
-           ["tools/video/site_film_second.sh", US_SITE, "permit", "docs/site-us", "fifth_standard_permit"]),
+    "site": (
+        "docs/site/site.json",
+        ["docs/site/site.gif", "docs/site/site_close.gif", "docs/site/site.json"],
+        ("site/site_film.py", "tools/video/site_film.sh"),
+        ["tools/video/site_film.sh"],
+    ),
+    "benban": (
+        "docs/site-benban/benban_night.json",
+        [
+            "docs/site-benban/benban_night.gif",
+            "docs/site-benban/benban_night_frames.png",
+            "docs/site-benban/benban_night.json",
+        ],
+        ("site/site_film.py", "tools/video/site_film_second.sh"),
+        ["tools/video/site_film_second.sh"],
+    ),
+    "us": (
+        "docs/site-us/fifth_standard_permit.json",
+        [
+            "docs/site-us/fifth_standard_permit.gif",
+            "docs/site-us/fifth_standard_permit_frames.png",
+            "docs/site-us/fifth_standard_permit.json",
+        ],
+        ("site/site_film.py", "tools/video/site_film_second.sh"),
+        [
+            "tools/video/site_film_second.sh",
+            US_SITE,
+            "permit",
+            "docs/site-us",
+            "fifth_standard_permit",
+        ],
+    ),
 }
 # The second sites' files and the window each film records (task 472).
 SECOND = {"benban": (BENBAN_SITE, "night"), "us": (US_SITE, "permit")}
@@ -84,14 +103,17 @@ def fingerprint(tree, name):
     if name == "site":
         return sf.fingerprint(tree, own)
     site, _ = SECOND[name]
-    fp, commit = sf.site_fingerprint(tree, os.path.join(os.path.abspath(tree), site),
-                                     **({"code": ()} if name == "us" else {}))
+    fp, commit = sf.site_fingerprint(
+        tree, os.path.join(os.path.abspath(tree), site), **({"code": ()} if name == "us" else {})
+    )
     return hashlib.sha256((fp + files_hash(tree, own)).encode()).hexdigest()[:16], commit
 
 
 def record_hash(tree, name):
     path = os.path.join(tree, FILMS[name][0])
-    return hashlib.sha256(open(path, "rb").read()).hexdigest()[:16] if os.path.isfile(path) else None
+    return (
+        hashlib.sha256(open(path, "rb").read()).hexdigest()[:16] if os.path.isfile(path) else None
+    )
 
 
 def load_stamp(tree):
@@ -109,8 +131,11 @@ def why_stale(tree, name, stamp=None):
         return "missing %s" % ", ".join(missing)
     fp, _ = fingerprint(tree, name)
     if st.get("fingerprint") != fp:
-        return "the inputs' fingerprint is %s, the stamp's %s (recorded at %s)" % (fp, st.get("fingerprint"),
-                                                                                    st.get("commit"))
+        return "the inputs' fingerprint is %s, the stamp's %s (recorded at %s)" % (
+            fp,
+            st.get("fingerprint"),
+            st.get("commit"),
+        )
     if st.get("record") != record_hash(tree, name):
         return "%s is not the record the stamp's run wrote" % FILMS[name][0]
     return None
@@ -125,11 +150,26 @@ def tools():
     if shutil.which("ffmpeg") and os.path.isfile(FONT):
         return
     if not os.environ.get("GITHUB_ACTIONS"):
-        sys.exit("films: needs ffmpeg and DejaVu fonts (%s): apt-get install ffmpeg fonts-dejavu-core" % FONT)
+        sys.exit(
+            "films: needs ffmpeg and DejaVu fonts (%s): apt-get install ffmpeg fonts-dejavu-core"
+            % FONT
+        )
     t0 = time.time()
-    for cmd in (["sudo", "apt-get", "update", "-qq"],
-                ["sudo", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", "-qq",
-                 "--no-install-recommends", "ffmpeg", "fonts-dejavu-core"]):
+    for cmd in (
+        ["sudo", "apt-get", "update", "-qq"],
+        [
+            "sudo",
+            "env",
+            "DEBIAN_FRONTEND=noninteractive",
+            "apt-get",
+            "install",
+            "-y",
+            "-qq",
+            "--no-install-recommends",
+            "ffmpeg",
+            "fonts-dejavu-core",
+        ],
+    ):
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
     print("films: installed ffmpeg and fonts (%.0f s)" % (time.time() - t0), flush=True)
 
@@ -141,20 +181,24 @@ def run(names):
         return 0
     tools()
     stamp = load_stamp(ROOT)
-    work = tempfile.mkdtemp(prefix="films-", dir=os.environ.get("RUNNER_TEMP") or os.path.expanduser("~"))
+    work = tempfile.mkdtemp(
+        prefix="films-", dir=os.environ.get("RUNNER_TEMP") or os.path.expanduser("~")
+    )
     try:
         for name in names:
             t0 = time.time()
             # FILMS_IN_PUBLISH: the job's earlier generators leave derived inputs (rover_cell/versions.json) uncommitted
             env = dict(os.environ, V=os.path.join(work, name), CASES="0", FILMS_IN_PUBLISH="1")
-            env.pop("OWNER_WORDS", None)   # C18: the job never records the landing page's film
+            env.pop("OWNER_WORDS", None)  # C18: the job never records the landing page's film
             p = subprocess.run(FILMS[name][3], cwd=ROOT, env=env, stdout=subprocess.PIPE, text=True)
             sys.stderr.write(p.stdout[-3000:])
             if p.returncode != 0:
                 sys.exit("films: %s exited %d" % (" ".join(FILMS[name][3]), p.returncode))
             fp, commit = fingerprint(ROOT, name)
             stamp[name] = {"fingerprint": fp, "commit": commit, "record": record_hash(ROOT, name)}
-            print("films: %s recorded at %s in %.0f s" % (name, commit, time.time() - t0), flush=True)
+            print(
+                "films: %s recorded at %s in %.0f s" % (name, commit, time.time() - t0), flush=True
+            )
     finally:
         shutil.rmtree(work, ignore_errors=True)
     with open(os.path.join(ROOT, STAMP), "w", encoding="utf-8", newline="\n") as f:
@@ -169,8 +213,13 @@ def proof(names):
     try:
         for name in names or list(FILMS):
             rec = os.path.join(work, name + ".jsonl.gz")
-            args = ["--site", SECOND[name][0], "--window", SECOND[name][1]] if name in SECOND else []
-            for cmd in (["site/site_run.py"] + args + ["--record", rec], ["site/site_check.py", rec]):
+            args = (
+                ["--site", SECOND[name][0], "--window", SECOND[name][1]] if name in SECOND else []
+            )
+            for cmd in (
+                ["site/site_run.py"] + args + ["--record", rec],
+                ["site/site_check.py", rec],
+            ):
                 subprocess.run(py + cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     finally:
         shutil.rmtree(work, ignore_errors=True)

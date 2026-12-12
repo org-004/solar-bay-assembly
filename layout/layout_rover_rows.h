@@ -82,10 +82,9 @@ std::vector<GapVariant> RoverVariants(const Layout& layout);
 
 // The ways rows of one stage (`stage` null without staging); `end` is the
 // bay as built at the stage's end.
-std::vector<CheckRow> RoverWaysRows(const LayoutScene& scene, mjData* d,
-                                    const Layout& layout,
-                                    const StageScope* stage, const Built& end,
-                                    double clearance_m, double step_m);
+std::vector<CheckRow> RoverWaysRows(const LayoutScene& scene, mjData* d, const Layout& layout,
+                                    const StageScope* stage, const Built& end, double clearance_m,
+                                    double step_m);
 
 }  // namespace cell::layout
 

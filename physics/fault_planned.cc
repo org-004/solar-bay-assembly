@@ -52,8 +52,10 @@ std::string Agreement(const BayType& type, const std::vector<FaultRun>& runs) {
     for (const FaultRun& r : runs) {
       for (const PhysicsTake& t : r.record.takes) {
         if (t.module != c.module) continue;
-        if (Same(t.set_down.offset_mm, c.set_down.offset_mm) && Same(t.set_down.yaw_deg, c.set_down.yaw_deg) &&
-            Same(t.set_down.along_mm, c.set_down.along_mm) && Same(t.set_down.across_mm, c.set_down.across_mm)) {
+        if (Same(t.set_down.offset_mm, c.set_down.offset_mm) &&
+            Same(t.set_down.yaw_deg, c.set_down.yaw_deg) &&
+            Same(t.set_down.along_mm, c.set_down.along_mm) &&
+            Same(t.set_down.across_mm, c.set_down.across_mm)) {
           ++same;
         } else {
           differ += " module " + std::to_string(c.module);
@@ -63,7 +65,8 @@ std::string Agreement(const BayType& type, const std::vector<FaultRun>& runs) {
   }
   // The count holds a rails_held line's rails by their straps (task 428):
   // the committed record lets them go free, so their poses are not compared.
-  for (const PhysicsRailSet& c : RailsHeld(type.layout) ? std::vector<PhysicsRailSet>{} : committed->rails) {
+  for (const PhysicsRailSet& c :
+       RailsHeld(type.layout) ? std::vector<PhysicsRailSet>{} : committed->rails) {
     ++all;
     for (const FaultRun& r : runs) {
       for (const PhysicsRailSet& t : r.record.rails) {
@@ -100,7 +103,6 @@ std::string SetDownAlong(const BayType& type, const std::vector<FaultRun>& runs)
   std::snprintf(end, sizeof(end), "; worst %.4f mm", worst);
   return s + end;
 }
-
 
 // Moved from physics/fault_count.cc (task 499, its file at the size cap).
 std::string LayoutSlots(const std::string& layout_path) {

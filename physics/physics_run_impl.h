@@ -14,8 +14,8 @@
 #include <numbers>
 #include <optional>
 #include <set>
-#include <utility>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <Eigen/Core>
@@ -40,7 +40,8 @@ namespace cell::layout {
 namespace run_internal {
 
 inline constexpr double kRadToDeg = 180.0 / std::numbers::pi;
-inline constexpr double kTouchM = 1e-6;  // A pair near by design closer than this is into each other.
+inline constexpr double kTouchM =
+    1e-6;  // A pair near by design closer than this is into each other.
 
 std::string Fmt(const char* format, ...);
 Frame BodyFrame(const mjData& d, int body);
@@ -62,20 +63,20 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f);
 // open_m after its take's retreat; both are let go together at the end of the
 // second set's hold.
 struct PairRun {
-  const Tool* tool = nullptr;       // The arm's pair tool; nullptr: no pair.
-  bool both = false;                // The run carries both modules of a stop.
-  const BayStep* take = nullptr;    // Frame 2's take.
-  const BayStep* set = nullptr;     // The pair's second set (the hold).
-  int module = -1;                  // Frame 2's module.
-  double grip_t = 0.0;              // End of frame 2's take work.
-  double close_t = 0.0;             // End of frame 2's take retreat: the frame closes.
+  const Tool* tool = nullptr;     // The arm's pair tool; nullptr: no pair.
+  bool both = false;              // The run carries both modules of a stop.
+  const BayStep* take = nullptr;  // Frame 2's take.
+  const BayStep* set = nullptr;   // The pair's second set (the hold).
+  int module = -1;                // Frame 2's module.
+  double grip_t = 0.0;            // End of frame 2's take work.
+  double close_t = 0.0;           // End of frame 2's take retreat: the frame closes.
   bool gripped = false;
-  int tool_body = -1;               // The physics arm's tool mount.
-  int frame1_weld = -1;             // "suction": frame 1's.
-  int body = -1;                    // "pair_module".
-  int hold_weld = -1, grip_weld = -1;  // "pair_hold", "pair_suction".
+  int tool_body = -1;                                  // The physics arm's tool mount.
+  int frame1_weld = -1;                                // "suction": frame 1's.
+  int body = -1;                                       // "pair_module".
+  int hold_weld = -1, grip_weld = -1;                  // "pair_hold", "pair_suction".
   Eigen::Vector3d open_pos = Eigen::Vector3d::Zero();  // Frame 2's weld, as gripped.
-  double grip_offset_mm = 0.0;      // Frame 2's centre to its glass at the grip.
+  double grip_offset_mm = 0.0;                         // Frame 2's centre to its glass at the grip.
   // In the checker's model: frame 2's held module, closed and spread, and
   // its body and geoms on the bay.
   int scene_closed_body = -1, scene_open_body = -1;
@@ -117,19 +118,19 @@ struct PhysicsRun::Impl {
   std::unique_ptr<GripLimit> grip_limit;
   // InstantDistances' answers, its lists kept from sample to sample (task 473).
   std::unique_ptr<InstantMeasurer> distances;
-  int arm = -1;            // Index of the module arm.
-  std::string tool;        // On its flange through the two steps.
+  int arm = -1;      // Index of the module arm.
+  std::string tool;  // On its flange through the two steps.
 
   // The physics world.
   ModelPtr model;
   DataPtr data;
-  LayoutHandles handles;   // Of the physics model.
+  LayoutHandles handles;  // Of the physics model.
   std::optional<Arm> follower_arm;
   std::unique_ptr<ArmFollower> follower;
   std::optional<Suction> suction;
   int track_motor = -1;
   double track_lag = 0.0;
-  int module_body = -1;    // The free module, in the physics model.
+  int module_body = -1;  // The free module, in the physics model.
   // A rail set (options.rail >= 0): the free rail, its weld, and the part
   // the arm carries ("module" or "rail") and the body that is it.
   bool rail_mode = false;
@@ -139,11 +140,11 @@ struct PhysicsRun::Impl {
   std::string part = "module";
   int carried_body = -1;
   int pallet_weld = -1;
-  int work_site = -1;      // The tool's working point, in the physics model.
+  int work_site = -1;  // The tool's working point, in the physics model.
 
   // In the checker's model.
-  int scene_held_body = -1;     // The held module's body.
-  int scene_set_body = -1;      // The module's (or rail's) body in the bay.
+  int scene_held_body = -1;          // The held module's body.
+  int scene_set_body = -1;           // The module's (or rail's) body in the bay.
   std::vector<int> scene_set_geoms;  // Its geoms.
   int scene_work_site = -1;
 
@@ -195,8 +196,8 @@ struct PhysicsRun::Impl {
   // about the tube's axis and shifted along it by them (the station's hold
   // against its hole, physics/rail_hold.h); the arm keeps the plan's angles.
   void TurnHeldRail();
-  bool rail_turned = false;   // By TurnHeldRail: the turn, as a move of
-  Frame turn_from, turn_to;   // turn_from to turn_to (MoveGeoms).
+  bool rail_turned = false;  // By TurnHeldRail: the turn, as a move of
+  Frame turn_from, turn_to;  // turn_from to turn_to (MoveGeoms).
   void Fail(const std::string& why) {
     if (!failed) result.error = why;
     failed = true;
@@ -237,8 +238,8 @@ struct PhysicsRun::Impl {
     acceleration[h.track_dof] = a[6];
     mj_mulM(model.get(), data.get(), torque.data(), acceleration.data());
     const double kp = model->actuator_gainprm[mjNGAIN * track_motor];
-    data->ctrl[track_motor] = q[6] + track_lag * v[6] +
-                              (torque[h.track_dof] + data->qfrc_bias[h.track_dof]) / kp;
+    data->ctrl[track_motor] =
+        q[6] + track_lag * v[6] + (torque[h.track_dof] + data->qfrc_bias[h.track_dof]) / kp;
     follower->SetCarrier({{h.track_dof, a[6]}});
   }
 
@@ -261,7 +262,8 @@ struct PhysicsRun::Impl {
         if (d < best) {
           best = d;
           if (pair != nullptr) {
-            *pair = c.a + " to " + c.b + (c.by_design ? " (near by design, but into each other)" : "") +
+            *pair = c.a + " to " + c.b +
+                    (c.by_design ? " (near by design, but into each other)" : "") +
                     (c.zone ? " (in a working zone, with its relief)" : "");
           }
         }
@@ -284,7 +286,7 @@ struct PhysicsRun::Impl {
       physics_frame = SiteFrame(*data, work_site);
     }
     const bool pair_held = PairHeld(w);
-    const auto [mm, deg] = pair_held ? PairFrameError(w)
+    const auto [mm, deg] = pair_held            ? PairFrameError(w)
                            : held && !rail_mode ? ModuleError(planned_frame, physics_frame)
                                                 : FrameError(planned_frame, physics_frame);
     f->frame_error_mm = mm;
@@ -311,13 +313,15 @@ struct PhysicsRun::Impl {
         // A rail the station turned against its hole (task 428), held while
         // the plan has it on the tube already (rails_held): the bay's rail
         // goes where the held one is, as it does once let go.
-        if (set && rail_turned) MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module_in_scene);
+        if (set && rail_turned)
+          MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module_in_scene);
       } else if (set) {
         MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module_in_scene);
       }
       // The tool turned with its rail from the grip, as the wrist would turn
       // it (the arm's change of posture is left out: TurnHeldRail).
-      if (rail_turned && t >= grip_t) MoveGeoms(d, H.arms[arm].tool_geoms.at(tool), turn_from, turn_to);
+      if (rail_turned && t >= grip_t)
+        MoveGeoms(d, H.arms[arm].tool_geoms.at(tool), turn_from, turn_to);
       PairAdjust(w, d);
     };
     std::string pair;

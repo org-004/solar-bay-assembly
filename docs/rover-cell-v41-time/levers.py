@@ -10,6 +10,7 @@ tenfold over its re-plan).
 The torque_moves outputs (layout/torque_moves.cc, --limit at the arm's move_torque_limit) give
 each module_arm_a move's duration at the KR 210's datasheet speed (scale 1, no torque limit).
 """
+
 import collections
 import os
 import sys
@@ -61,13 +62,19 @@ def main(argv):
                         frac = d / span if span > 0 else 1.0
                         settle = span - f[1]
                         # The move at datasheet speed: full_s + settle in place of planned_s + settle.
-                        got["module_arm_a: s saved, its moves on the path at the KR 210's datasheet speed"] += \
-                            frac * (f[1] - f[3])
-                        got["module_arm_a: s saved, its moves on the path at a gantry's %.1f s + settle"
-                            % GANTRY_MOVE_S] += max(0.0, frac * (f[1] - GANTRY_MOVE_S))
+                        got[
+                            "module_arm_a: s saved, its moves on the path at the KR 210's datasheet speed"
+                        ] += frac * (f[1] - f[3])
+                        got[
+                            "module_arm_a: s saved, its moves on the path at a gantry's %.1f s + settle"
+                            % GANTRY_MOVE_S
+                        ] += max(0.0, frac * (f[1] - GANTRY_MOVE_S))
                     elif kind == "wait":
-                        got["module_arm_a: its waits on the path (on " + pp.wait_on(
-                            seg["reason"]) + ")"] += d
+                        got[
+                            "module_arm_a: its waits on the path (on "
+                            + pp.wait_on(seg["reason"])
+                            + ")"
+                        ] += d
                 if arm in pp.PIN_ARMS and kind == "wait" and seg is not None:
                     who = pp.wait_on(seg["reason"])
                     if who.endswith("(passing)"):
@@ -79,24 +86,37 @@ def main(argv):
                     got["pin arm back to wait at a stage's end (222: ways_when_clear)"] += d
                 if w.startswith("take rail") and arm == "module_arm":
                     got["rail take on the path (222: first_rail_early)"] += d
-                if w == "take a pin magazine" or (arm == "pin_arm_c" and kind == "wait"
-                                                  and k == 0 and seg is not None
-                                                  and "bolt_arm" in seg["reason"]):
+                if w == "take a pin magazine" or (
+                    arm == "pin_arm_c"
+                    and kind == "wait"
+                    and k == 0
+                    and seg is not None
+                    and "bolt_arm" in seg["reason"]
+                ):
                     got["pin_arm_c's magazine take and its wait in stage 1"] += d
                 if arm in pp.PIN_ARMS and kind == "move" and seg is not None:
                     span = seg["t1"] - seg["t0"]
                     got["pin moves slower than the time model"] += d - seg["model_s"] * (
-                        d / span if span > 0 else 1.0)
+                        d / span if span > 0 else 1.0
+                    )
         # The magazine wait's own size: module_arm_a's set of module 0 waits for pin_arm_c's
         # magazine; without it, the set waits for its rails' (0, 1) strap bolts.
-        bolts = max(st["end"] for st in plan["steps"] if st.get("bay", 0) == b
-                    and st["what"] in ("bolt rail 0", "bolt rail 1"))
+        bolts = max(
+            st["end"]
+            for st in plan["steps"]
+            if st.get("bay", 0) == b and st["what"] in ("bolt rail 0", "bolt rail 1")
+        )
         for a in plan["arms"]:
             for seg in a["segments"]:
-                if a["name"] == "module_arm_a" and seg["kind"] == "wait" and \
-                        "pin magazine" in seg["reason"] and bay_of_step(plan, seg["step"]) == b:
-                    got["module 0's set without the magazine wait (next: bolt rails 0, 1)"] += \
-                        max(0.0, seg["t1"] - max(bolts, seg["t0"]))
+                if (
+                    a["name"] == "module_arm_a"
+                    and seg["kind"] == "wait"
+                    and "pin magazine" in seg["reason"]
+                    and bay_of_step(plan, seg["step"]) == b
+                ):
+                    got["module 0's set without the magazine wait (next: bolt rails 0, 1)"] += max(
+                        0.0, seg["t1"] - max(bolts, seg["t0"])
+                    )
         for key, v in got.items():
             rows.setdefault(key, [0.0] * bays)[b] = v
     print("# %s: re-timed lever sizes on the critical path (s)\n" % plan["layout"])
@@ -110,8 +130,11 @@ def main(argv):
             order += sorted(k2 for k2 in rows if k2.startswith("  "))
     for key in order:
         vals = rows[key]
-        print("| %s | " % key + " | ".join("%.2f" % v for v in vals) + " | %.2f |"
-              % (sum(vals) / bays))
+        print(
+            "| %s | " % key
+            + " | ".join("%.2f" % v for v in vals)
+            + " | %.2f |" % (sum(vals) / bays)
+        )
     return 0
 
 

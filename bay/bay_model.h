@@ -74,8 +74,9 @@ struct RailShape {
   // Of the mass, the strap's with its pins and bolt; negative: every box
   // takes its share of the volume, as today's rail.
   double strap_mass = -1.0;
-  // The strap's band as drawn (task 510): the M8 strap's 40 x 2.5 for a layout that names none (every
-  // version before task 510); a line's rail may name O1b's 80 x 3.0 (kStrapWidth, kStrapThickness).
+  // The strap's band as drawn (task 510): the M8 strap's 40 x 2.5 for a layout that names none
+  // (every version before task 510); a line's rail may name O1b's 80 x 3.0 (kStrapWidth,
+  // kStrapThickness).
   double strap_width = 0.040;
   double strap_thickness = 0.0025;
 };
@@ -83,8 +84,7 @@ struct RailShape {
 struct BayModelOptions {
   // The origin of the tube's frame in the world. The section is centred along
   // Y on the world's origin.
-  std::array<double, 3> frame_pos = {kDefaultFrameX, -kSectionLength / 2.0,
-                                     kDefaultFrameHeight};
+  std::array<double, 3> frame_pos = {kDefaultFrameX, -kSectionLength / 2.0, kDefaultFrameHeight};
   // How many modules the finished bay has, kMinModuleCount to
   // kMaxModuleCount: the tube's length, its sites and the range of rails and
   // modules follow from it.
@@ -128,16 +128,13 @@ std::string TubeBodyXml(int bay_modules = kModuleCount);
 // between the webs under the tube or below that slab. The rail's mass is the
 // same either way. layout/layout_model.cc draws a rail an arm holds open and the
 // rails on the tube closed; models/bay.xml has only closed straps.
-std::string RailBodyXml(const std::string& name,
-                        const std::array<double, 3>& pos, int index = -1,
-                        bool strap_open = false,
-                        int bay_modules = kModuleCount,
+std::string RailBodyXml(const std::string& name, const std::array<double, 3>& pos, int index = -1,
+                        bool strap_open = false, int bay_modules = kModuleCount,
                         const RailShape& shape = {});
 
 // One module, as a body of the given name at `pos`: nine geoms, and with
 // `index` 0 .. bay_modules - 1 the _b site of each of that module's pins.
-std::string ModuleBodyXml(const std::string& name,
-                          const std::array<double, 3>& pos, int index = -1,
+std::string ModuleBodyXml(const std::string& name, const std::array<double, 3>& pos, int index = -1,
                           int bay_modules = kModuleCount);
 
 }  // namespace cell::bay

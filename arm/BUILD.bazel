@@ -29,10 +29,10 @@ IK_SCENE = "//models:ik_scene.xml"
 # Include as "arm/arm_catalog.h".
 cc_library(
     name = "arm_catalog",
+    hdrs = ["arm_catalog.h"],
     visibility = [
         "//layout:__pkg__",
     ],
-    hdrs = ["arm_catalog.h"],
 )
 
 # The catalogue's payload curves (task 332).
@@ -66,11 +66,11 @@ cc_test(
 # Include as "arm/suction.h".
 cc_library(
     name = "suction",
+    srcs = ["suction.cc"],
+    hdrs = ["suction.h"],
     visibility = [
         "//physics:__pkg__",
     ],
-    srcs = ["suction.cc"],
-    hdrs = ["suction.h"],
     deps = [
         "@eigen",
         "@mujoco",
@@ -88,9 +88,9 @@ cc_test(
     data = SUCTION_SCENE_FILES,
     env = {"MODEL_PATH": "$(rootpath %s)" % SUCTION_SCENE},
     deps = [
+        ":suction",
         "//core:joint_move",
         "//core:mj_handles",
-        ":suction",
         "@eigen",
         "@googletest//:gtest_main",
         "@mujoco",
@@ -101,11 +101,11 @@ cc_test(
 # limits. Include as "arm/arm.h".
 cc_library(
     name = "arm",
+    srcs = ["arm.cc"],
+    hdrs = ["arm.h"],
     visibility = [
         "//physics:__pkg__",
     ],
-    srcs = ["arm.cc"],
-    hdrs = ["arm.h"],
     deps = [
         "//core:joint_move",
         "@eigen",
@@ -117,15 +117,15 @@ cc_library(
 # Include as "arm/arm_follower.h".
 cc_library(
     name = "arm_follower",
+    srcs = ["arm_follower.cc"],
+    hdrs = ["arm_follower.h"],
     visibility = [
         "//physics:__pkg__",
     ],
-    srcs = ["arm_follower.cc"],
-    hdrs = ["arm_follower.h"],
     deps = [
         ":arm",
-        "//core:joint_move",
         ":path_timing",
+        "//core:joint_move",
         "@eigen",
         "@mujoco",
     ],
@@ -198,11 +198,11 @@ cc_test(
 # abstract collision check. Include as "arm/rrt.h".
 cc_library(
     name = "rrt",
+    srcs = ["rrt.cc"],
+    hdrs = ["rrt.h"],
     visibility = [
         "//layout:__pkg__",
     ],
-    srcs = ["rrt.cc"],
-    hdrs = ["rrt.h"],
     deps = ["@eigen"],
 )
 
@@ -243,11 +243,11 @@ cc_test(
 # Include as "arm/path_timing.h".
 cc_library(
     name = "path_timing",
+    srcs = ["path_timing.cc"],
+    hdrs = ["path_timing.h"],
     visibility = [
         "//layout:__pkg__",
     ],
-    srcs = ["path_timing.cc"],
-    hdrs = ["path_timing.h"],
     deps = [
         "//core:joint_move",
         "//core:profile",
@@ -264,8 +264,8 @@ cc_test(
     size = "small",
     srcs = ["path_timing_test.cc"],
     deps = [
-        "//core:joint_move",
         ":path_timing",
+        "//core:joint_move",
         "//core:profile",
         "@eigen",
         "@googletest//:gtest_main",
@@ -287,8 +287,8 @@ cc_test(
         ":arm",
         ":arm_follower",
         ":ik",
-        "//core:mj_handles",
         ":path_timing",
+        "//core:mj_handles",
         "@eigen",
         "@googletest//:gtest_main",
         "@mujoco",

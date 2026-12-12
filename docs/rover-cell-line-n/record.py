@@ -6,6 +6,7 @@ the record counts it (counted_s) and the module arm's steps one by one.
 
   python3 -I docs/rover-cell-line-n/record.py NAME [NAME ...] [--steps]    (from the root)
 """
+
 import json
 import sys
 
@@ -43,7 +44,10 @@ def main(argv):
                 worst[a] = (m, j, s["number"], s.get("what", ""))
             if a == "module_arm":
                 rows.append((s["number"], s.get("what", ""), m, j))
-        print("## %s: %d steps, clips %d, counted %.6f s" % (name, len(seen), len(clips), r["counted_s"]))
+        print(
+            "## %s: %d steps, clips %d, counted %.6f s"
+            % (name, len(seen), len(clips), r["counted_s"])
+        )
         for c in clips:
             print("clip:", c)
         print("| arm | worst ratio | joint | step | what |")

@@ -13,6 +13,7 @@ owner's word; its figures follow main. docs/landing/approved.json holds the sha2
 owner last approved them, and each approval: its date, the owner's words and the files it covered.
 tools/video/landing_films.sh records it when given OWNER_WORDS. Standard library only.
 """
+
 import datetime
 import glob
 import hashlib
@@ -24,15 +25,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.dirname(os.path.dirname(HERE))
 RECORD = "docs/landing/approved.json"
 # The page's material: its films and posters, its pictures, template, styling, drawings and fonts.
-PATTERNS = ("docs/landing/*.mp4", "docs/landing/*.jpg", "tools/landing/page.html", "tools/landing/style.css",
-            "tools/landing/drawing.py", "tools/landing/fonts/*", "tools/landing/favicon.svg",
-            "tools/landing/favicon.png", "tools/landing/apple-touch-icon.png")
-RULE = ("The public page's films, pictures, animations, layout and styling change only on the owner's word "
-        "(C18, the owner, 2026-12-10); its figures follow main.")
-HOW = ("If the owner approved this change, record their words with it: python3 tools/landing/approved.py record "
-       "--words \"<the owner's words>\" [--date YYYY-MM-DD] PATH... (tools/video/landing_films.sh does this when "
-       "given OWNER_WORDS), and commit docs/landing/approved.json with the change. Otherwise put the file back: "
-       "git checkout origin/main -- PATH.")
+PATTERNS = (
+    "docs/landing/*.mp4",
+    "docs/landing/*.jpg",
+    "tools/landing/page.html",
+    "tools/landing/style.css",
+    "tools/landing/drawing.py",
+    "tools/landing/fonts/*",
+    "tools/landing/favicon.svg",
+    "tools/landing/favicon.png",
+    "tools/landing/apple-touch-icon.png",
+)
+RULE = (
+    "The public page's films, pictures, animations, layout and styling change only on the owner's word "
+    "(C18, the owner, 2026-12-10); its figures follow main."
+)
+HOW = (
+    "If the owner approved this change, record their words with it: python3 tools/landing/approved.py record "
+    '--words "<the owner\'s words>" [--date YYYY-MM-DD] PATH... (tools/video/landing_films.sh does this when '
+    "given OWNER_WORDS), and commit docs/landing/approved.json with the change. Otherwise put the file back: "
+    "git checkout origin/main -- PATH."
+)
 
 
 def sha256(tree, rel):
@@ -75,8 +88,10 @@ def check(tree=TREE):
     if not bad:
         doc = load(tree)
         last = doc["approvals"][-1]
-        print("approved: the page's %d films, pictures, template, styling, drawings and fonts are those the owner "
-              "approved on %s" % (len(doc["files"]), last["date"]))
+        print(
+            "approved: the page's %d films, pictures, template, styling, drawings and fonts are those the owner "
+            "approved on %s" % (len(doc["files"]), last["date"])
+        )
         return 0
     for rel, why in bad:
         print("FAIL: %s: %s" % (rel, why))
@@ -86,7 +101,9 @@ def check(tree=TREE):
 
 def record(tree, words, date, paths):
     if not words.strip():
-        sys.exit("approved: no owner's words given; the page's films and design change only on the owner's word (C18)")
+        sys.exit(
+            "approved: no owner's words given; the page's films and design change only on the owner's word (C18)"
+        )
     doc = load(tree)
     have = present(tree)
     paths = [p.replace(os.sep, "/") for p in paths] or [rel for rel, _ in differs(tree)]
@@ -96,7 +113,10 @@ def record(tree, words, date, paths):
         elif rel in doc["files"] and not os.path.exists(os.path.join(tree, rel)):
             del doc["files"][rel]
         else:
-            sys.exit("approved: %s is not one of the page's films, pictures or design files (%s)" % (rel, PATTERNS))
+            sys.exit(
+                "approved: %s is not one of the page's films, pictures or design files (%s)"
+                % (rel, PATTERNS)
+            )
     doc["approvals"].append({"date": date, "words": words, "files": sorted(paths)})
     with open(os.path.join(tree, RECORD), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(doc, indent=2, sort_keys=True) + "\n")

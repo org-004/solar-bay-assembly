@@ -10,6 +10,7 @@ Run from the repository root. Pure Python 3 (no numpy): reads
 rover_cell/layouts/rover_cell_line_l{,_m8}.json, rover_cell/plans/rover_cell_line_l{,_m8}.json
 and models/arm.xml (the KR 210 R2700-2's bodies and masses).
 """
+
 import json
 import math
 import sys
@@ -18,18 +19,18 @@ import xml.etree.ElementTree as ET
 ARM = "module_arm"
 NAMES = ["rover_cell_line_l", "rover_cell_line_l_m8"]
 V_DEG_S = [120.0, 115.0, 112.0, 179.0, 172.0, 220.0]  # arm/arm_catalog.h, KR 210 R2700-2
-WRIST_TO_FLANGE = 0.215    # models/arm.xml
-FLANGE_TO_MODULE = 0.315   # the pair gripper's module centre from the flange (line L README)
-FRAME_Y = 0.572            # each frame's centre off the flange axis (tool y)
+WRIST_TO_FLANGE = 0.215  # models/arm.xml
+FLANGE_TO_MODULE = 0.315  # the pair gripper's module centre from the flange (line L README)
+FRAME_Y = 0.572  # each frame's centre off the flange axis (tool y)
 MODULE = (2.382, 1.134, 0.030)
 MODULE_KG = 32.4
 GRIPPER_KG = 90.0
-DECK_MARGIN = 0.02         # layout/layout_model.cc kPalletDeckMargin
+DECK_MARGIN = 0.02  # layout/layout_model.cc kPalletDeckMargin
 PLATFORM_A = (-3.3585, -0.9205, -3.029, 3.029)  # x0, x1, y0, y1 (ports' frames; lane 1.841 m)
-LANE_OUT_X = 1.4           # bays_out zone half width beyond the -Y end
+LANE_OUT_X = 1.4  # bays_out zone half width beyond the -Y end
 C16 = 0.050
-FORKLIFT_DEPTH = 3.0       # clear ground behind a pallet for a forklift (ours)
-STOP_FLOOR_S = 21.6        # next station that binds a stop (rail chain + index), from the plan
+FORKLIFT_DEPTH = 3.0  # clear ground behind a pallet for a forklift (ours)
+STOP_FLOOR_S = 21.6  # next station that binds a stop (rail chain + index), from the plan
 CHECK = "--check" in sys.argv
 
 
@@ -55,9 +56,11 @@ def axis_angle(ax, ang):
     n = math.sqrt(sum(x * x for x in ax))
     x, y, z = (c / n for c in ax)
     c, s, t = math.cos(ang), math.sin(ang), 1 - math.cos(ang)
-    return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y],
-            [t * x * y + s * z, t * y * y + c, t * y * z - s * x],
-            [t * x * z - s * y, t * y * z + s * x, t * z * z + c]]
+    return [
+        [t * x * x + c, t * x * y - s * z, t * x * z + s * y],
+        [t * x * y + s * z, t * y * y + c, t * y * z - s * x],
+        [t * x * z - s * y, t * y * z + s * x, t * z * z + c],
+    ]
 
 
 def read_arm(path="models/arm.xml"):
@@ -71,8 +74,16 @@ def read_arm(path="models/arm.xml"):
         inert = body.find("inertial")
         com = [float(v) for v in inert.get("pos").split()] if inert is not None else [0, 0, 0]
         mass = float(inert.get("mass")) if inert is not None else 0.0
-        chain.append({"name": body.get("name"), "pos": pos, "rot": axis_angle(aa[:3], aa[3]),
-                      "joint": body.find("joint") is not None, "com": com, "mass": mass})
+        chain.append(
+            {
+                "name": body.get("name"),
+                "pos": pos,
+                "rot": axis_angle(aa[:3], aa[3]),
+                "joint": body.find("joint") is not None,
+                "com": com,
+                "mass": mass,
+            }
+        )
         body = body.find("body")
     return chain
 
@@ -92,9 +103,14 @@ def fk(chain, q):
 
 def tool_points(held):
     """Point masses in the flange frame: the gripper's boxes (uniform density) and the modules."""
-    boxes = [([0.16, 0.16, 0.2], [0, 0, 0.1]), ([0.2, 1.444, 0.04], [0, 0, 0.22]),
-             ([1.2, 0.6, 0.04], [0, -FRAME_Y, 0.26]), ([1.0, 0.44, 0.018], [0, -FRAME_Y, 0.289]),
-             ([1.2, 0.6, 0.04], [0, FRAME_Y, 0.26]), ([1.0, 0.44, 0.018], [0, FRAME_Y, 0.289])]
+    boxes = [
+        ([0.16, 0.16, 0.2], [0, 0, 0.1]),
+        ([0.2, 1.444, 0.04], [0, 0, 0.22]),
+        ([1.2, 0.6, 0.04], [0, -FRAME_Y, 0.26]),
+        ([1.0, 0.44, 0.018], [0, -FRAME_Y, 0.289]),
+        ([1.2, 0.6, 0.04], [0, FRAME_Y, 0.26]),
+        ([1.0, 0.44, 0.018], [0, FRAME_Y, 0.289]),
+    ]
     vol = sum(s[0] * s[1] * s[2] for s, _ in boxes)
     pts = [(GRIPPER_KG * s[0] * s[1] * s[2] / vol, c) for s, c in boxes]
     for y in held:
@@ -156,8 +172,11 @@ def ik_shift(chain, q0, dz):
             for c in range(3):
                 a = [rr[i][c] for i in range(3)]
                 b = [r[i][c] for i in range(3)]
-                cr = [b[1] * a[2] - b[2] * a[1], b[2] * a[0] - b[0] * a[2],
-                      b[0] * a[1] - b[1] * a[0]]
+                cr = [
+                    b[1] * a[2] - b[2] * a[1],
+                    b[2] * a[0] - b[0] * a[2],
+                    b[0] * a[1] - b[1] * a[0],
+                ]
                 o2 = [o2[i] + 0.5 * cr[i] / 1e-6 for i in range(3)]
             jac.append(col + o2)
         dq = solve6([[jac[k][i] for k in range(6)] for i in range(6)], e)
@@ -196,13 +215,13 @@ def a1_net(seg):
 def move_kind(seg):
     f, t = seg.get("from", ""), seg.get("to", "")
     if f.startswith("module_set") and t == "wait":
-        return "back"          # set -> wait over pallet 0, empty
+        return "back"  # set -> wait over pallet 0, empty
     if f == "wait" and t.startswith("module_take"):
-        return "to_take"       # wait -> first take, empty
+        return "to_take"  # wait -> first take, empty
     if f.startswith("module_take") and t.startswith("module_take"):
-        return "swing"         # take 1 -> take 2, one module held off the flange axis
+        return "swing"  # take 1 -> take 2, one module held off the flange axis
     if f.startswith("module_take") and t.startswith("module_set"):
-        return "to_set"        # take -> set, the pair (or one module on a single stop)
+        return "to_set"  # take -> set, the pair (or one module on a single stop)
     return "other"
 
 
@@ -245,18 +264,23 @@ def plan_table(names):
 
 
 # ---------------------------------------------------------------- take geometry (A1)
-BASE = (-2.3, -1.432)   # module_arm base_pos; base yaw -90: A1 = -90 - bearing (deg)
+BASE = (-2.3, -1.432)  # module_arm base_pos; base yaw -90: A1 = -90 - bearing (deg)
 SET_A1 = -90.0
 WRIST_AHEAD = WRIST_TO_FLANGE + FLANGE_TO_MODULE  # wrist centre off the glass, along its normal
 
 
 def take_points(pallet, j):
     """World x, y of pallet slot j's module centre and its glass normal (toward the cell)."""
-    c, yaw, n, pitch = pallet["pos"], math.radians(pallet["yaw_deg"]), pallet["modules"], pallet["pitch"]
-    ly = (j - (n - 1) / 2.0) * pitch          # layout_model.cc: slot j at local y
+    c, yaw, n, pitch = (
+        pallet["pos"],
+        math.radians(pallet["yaw_deg"]),
+        pallet["modules"],
+        pallet["pitch"],
+    )
+    ly = (j - (n - 1) / 2.0) * pitch  # layout_model.cc: slot j at local y
     x = c[0] - math.sin(yaw) * ly
     y = c[1] + math.cos(yaw) * ly
-    nx, ny = math.sin(yaw), -math.cos(yaw)    # local -y: the glass faces the cell (+X at yaw 90)
+    nx, ny = math.sin(yaw), -math.cos(yaw)  # local -y: the glass faces the cell (+X at yaw 90)
     return x, y, nx, ny
 
 
@@ -323,8 +347,12 @@ def deck(pallet):
     pts = []
     for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
         lx, ly = sx * hx, sy * hy
-        pts.append((c[0] + math.cos(yaw) * lx - math.sin(yaw) * ly,
-                    c[1] + math.sin(yaw) * lx + math.cos(yaw) * ly))
+        pts.append(
+            (
+                c[0] + math.cos(yaw) * lx - math.sin(yaw) * ly,
+                c[1] + math.sin(yaw) * lx + math.cos(yaw) * ly,
+            )
+        )
     return pts
 
 
@@ -335,8 +363,12 @@ def behind(pallet, depth=FORKLIFT_DEPTH):
     hy = pallet["modules"] * pallet["pitch"] / 2 + DECK_MARGIN
     pts = []
     for lx, ly in ((hx, hy), (-hx, hy), (-hx, hy + depth), (hx, hy + depth)):
-        pts.append((c[0] + math.cos(yaw) * lx - math.sin(yaw) * ly,
-                    c[1] + math.sin(yaw) * lx + math.cos(yaw) * ly))
+        pts.append(
+            (
+                c[0] + math.cos(yaw) * lx - math.sin(yaw) * ly,
+                c[1] + math.sin(yaw) * lx + math.cos(yaw) * ly,
+            )
+        )
     return pts
 
 
@@ -390,22 +422,35 @@ def turned(pallet, phi_deg, push=0.0):
 
 def loop_a1(p0, p1, j):
     a0, a1 = take_a1(p0, j), take_a1(p1, j)
-    return abs(a0 - SET_A1) + abs(a1 - a0) + abs(SET_A1 - a1), (a0 - SET_A1), abs(a1 - a0), abs(SET_A1 - a1)
+    return (
+        abs(a0 - SET_A1) + abs(a1 - a0) + abs(SET_A1 - a1),
+        (a0 - SET_A1),
+        abs(a1 - a0),
+        abs(SET_A1 - a1),
+    )
 
 
 def margins(p0, p1):
     """Least gaps (m): decks to keep-outs, deck to deck, forklift ground to keep-outs/decks."""
     d0, d1 = deck(p0), deck(p1)
-    m = {"deck-keepout": min(gap(d, k) for d in (d0, d1) for k in KEEP_OUT.values()),
-         "deck-deck": gap(d0, d1),
-         "forklift-keepout": min(gap(b, k) for b in (behind(p0), behind(p1)) for k in KEEP_OUT.values()),
-         "forklift-deck": min(gap(behind(p0), d1), gap(behind(p1), d0))}
+    m = {
+        "deck-keepout": min(gap(d, k) for d in (d0, d1) for k in KEEP_OUT.values()),
+        "deck-deck": gap(d0, d1),
+        "forklift-keepout": min(
+            gap(b, k) for b in (behind(p0), behind(p1)) for k in KEEP_OUT.values()
+        ),
+        "forklift-deck": min(gap(behind(p0), d1), gap(behind(p1), d0)),
+    }
     return m
 
 
 def feasible(m):
-    return (m["deck-keepout"] >= C16 and m["deck-deck"] >= C16 and m["forklift-keepout"] >= 0.0
-            and m["forklift-deck"] >= 0.0)
+    return (
+        m["deck-keepout"] >= C16
+        and m["deck-deck"] >= C16
+        and m["forklift-keepout"] >= 0.0
+        and m["forklift-deck"] >= 0.0
+    )
 
 
 def mean_loop(p0, p1, js=range(36)):
@@ -430,8 +475,8 @@ def search(pallets, push_max=0.0):
     return best
 
 
-R_RANGE = (1.35, 2.20)   # wrist radius of the takes (L's: 1.404-2.164 m), ours
-OFF_MAX = 62.0           # approach off the radial (L's: 35-61.5 deg), ours
+R_RANGE = (1.35, 2.20)  # wrist radius of the takes (L's: 1.404-2.164 m), ours
+OFF_MAX = 62.0  # approach off the radial (L's: 35-61.5 deg), ours
 
 
 def single_ok(p):
@@ -483,8 +528,14 @@ def pair_search(singles, keep=4000):
 # The recommended placement (found by free_search + pair_search at 0.05 m / 5 deg, R_RANGE
 # 1.20-2.45 m; pallet 0 is taken first, so it is the farther one in A1).
 RECOMMENDED = [
-    {"pos": [-4.55, -2.05, 0.0], "yaw_deg": 90.0},    # pallet 0: -X side, centred 0.62 m toward -Y of the arm
-    {"pos": [-2.70, -3.85, 0.0], "yaw_deg": 180.0},   # pallet 1: beyond platform a's -Y end, glass toward +Y
+    {
+        "pos": [-4.55, -2.05, 0.0],
+        "yaw_deg": 90.0,
+    },  # pallet 0: -X side, centred 0.62 m toward -Y of the arm
+    {
+        "pos": [-2.70, -3.85, 0.0],
+        "yaw_deg": 180.0,
+    },  # pallet 1: beyond platform a's -Y end, glass toward +Y
 ]
 
 
@@ -515,12 +566,12 @@ def probe_layout(name, base_height=None, spec=RECOMMENDED, retreat=None):
         cx, cy = p["pos"][0], p["pos"][1]
         xs = [c[0] for c in deck(p)]
         ys = [c[1] for c in deck(p)]
-        if abs(p["yaw_deg"] - 90.0) < 1e-9:     # beside the -X side: the deck and 0.31 m behind
+        if abs(p["yaw_deg"] - 90.0) < 1e-9:  # beside the -X side: the deck and 0.31 m behind
             x0, x1 = min(xs) - 0.31, max(xs) + 0.02
             port["frame_pos"] = [PLATFORM_A[0], cy, 0.37]
             port["frame_yaw_deg"] = 180.0
             port["zone"] = {"size": [x1 - x0, 2.45, 2.4], "pos": [(x0 + x1) / 2, cy, 1.2]}
-        else:                                    # beyond the -Y end: the deck and 0.31 m behind
+        else:  # beyond the -Y end: the deck and 0.31 m behind
             y0, y1 = min(ys) - 0.31, max(ys) + 0.02
             port["frame_pos"] = [cx, PLATFORM_A[2], 0.37]
             port["frame_yaw_deg"] = -90.0
@@ -541,7 +592,7 @@ def write_probes(out_dir):
             print("wrote %s/%s.json" % (out_dir, lay["name"]))
 
 
-BED_DECK_M = 0.14   # a maker's module pallet's own deck height on the ground (ours: 120-150 mm)
+BED_DECK_M = 0.14  # a maker's module pallet's own deck height on the ground (ours: 120-150 mm)
 
 
 def last_slots(lay, shift_slots=35):
@@ -556,7 +607,7 @@ def last_slots(lay, shift_slots=35):
 
 
 # ---------------------------------------------------------------- seconds
-MODULES_MIX = 51      # three bays of 9 and three of 8
+MODULES_MIX = 51  # three bays of 9 and three of 8
 STOPS = {"rover_cell_line_l": (4, 1), "rover_cell_line_l_m8": (3, 2)}  # (pair, single) stops a bay
 
 
@@ -569,8 +620,7 @@ def new_thetas(p0, p1, js=range(36)):
         swing += abs(a1 - a0)
         to_set += abs(SET_A1 - a1)
     n = float(len(js))
-    return {"back": back / n, "swing": swing / n, "to_set": to_set / n,
-            "single": 2.0 * back / n}
+    return {"back": back / n, "swing": swing / n, "to_set": to_set / n, "single": 2.0 * back / n}
 
 
 def stop_savings(table, th_now, th_new):
@@ -578,7 +628,10 @@ def stop_savings(table, th_now, th_new):
     in its length, so no move saves more) and a low estimate (time as sqrt of A1: all
     acceleration); capped by the next station that binds the stop."""
     out = {}
-    for key, kinds in (("pair stop", ("back", "swing", "to_set")), ("single stop", ("back", "to_set"))):
+    for key, kinds in (
+        ("pair stop", ("back", "swing", "to_set")),
+        ("single stop", ("back", "to_set")),
+    ):
         by, period = table[key]["by"], table[key]["period"] / table[key]["n"]
         up = lo = 0.0
         for k in kinds:
@@ -624,8 +677,15 @@ def bed_statics(base_height=BED_DECK_M):
             for tag, qq in (("stand 0.752 m", q), ("bed %.2f m" % base_height, qb)):
                 for h in (held, held_after):
                     t, _, _, _ = gravity(chain, qq, h)
-                    out.append((s["step"], tag, len(h), [abs(x) / pk for x, pk in zip(t, PEAK_NM)],
-                                [deg(v) for v in qq]))
+                    out.append(
+                        (
+                            s["step"],
+                            tag,
+                            len(h),
+                            [abs(x) / pk for x, pk in zip(t, PEAK_NM)],
+                            [deg(v) for v in qq],
+                        )
+                    )
             out.append((s["step"], "lowered by", round(p0[2] - pf[2], 3), None, None))
     return out
 
@@ -658,23 +718,40 @@ PROBES = {
 # check_layout on the probe layouts (all with probe.patch): failing rows, or "0 failing".
 CHECKS = [
     ("recommended, stands (all 36 slots of both pallets reached)", "0 failing of 727"),
-    ("recommended, pallets moved 35 slots back (reach beyond the last module)",
-     "slots up to 47 (pallet 0) and 42 (pallet 1) reached"),
-    ("L's placement on the bed, retreat 45", "approach 0.0370 m, retreat -0.0391 m to platform a's side rail (0.050)"),
-    ("L's placement on the bed, retreat 60", "approach 0.0370 m, retreat 0.0162 m to the side rail"),
+    (
+        "recommended, pallets moved 35 slots back (reach beyond the last module)",
+        "slots up to 47 (pallet 0) and 42 (pallet 1) reached",
+    ),
+    (
+        "L's placement on the bed, retreat 45",
+        "approach 0.0370 m, retreat -0.0391 m to platform a's side rail (0.050)",
+    ),
+    (
+        "L's placement on the bed, retreat 60",
+        "approach 0.0370 m, retreat 0.0162 m to the side rail",
+    ),
     ("L's placement on the bed, 0.10 m out, retreat 60", "0 failing"),
     ("recommended on the bed, retreat 45", "pallet 1 retreat 0.0361 m to platform a's end sill"),
     ("recommended on the bed, pallet 1 20 mm out", "pallet 1 slot 35 not reached, 0.010 m short"),
-    ("recommended on the bed, retreat 60", "0 failing (slot 35 of pallet 1 the last reached when moved back)"),
+    (
+        "recommended on the bed, retreat 60",
+        "0 failing (slot 35 of pallet 1 the last reached when moved back)",
+    ),
 ]
 # Mean seconds of each move of a pair stop: L committed against placed (seed 1, both types).
-PROBE_MOVES = {"back": (4.74, 4.49, 240, 152), "swing": (5.40, 4.21, 125, 45),
-               "to_set": (4.09, 4.63, 113, 108), "pair stop period": (29.19, 28.63, None, None)}
+PROBE_MOVES = {
+    "back": (4.74, 4.49, 240, 152),
+    "swing": (5.40, 4.21, 125, 45),
+    "to_set": (4.09, 4.63, 113, 108),
+    "pair stop period": (29.19, 28.63, None, None),
+}
 
 
 # The second take's work pose (frame 2 at the glass, frame 1 holding) from each plan, deg.
-TAKE2_POSES = [("L (committed, step 41)", [28.5, -69.4, 128.7, -65.0, -75.9, 117.6]),
-               ("placed (probe_382, step 41)", [16.4, -70.7, 130.7, -161.3, 61.3, 260.8])]
+TAKE2_POSES = [
+    ("L (committed, step 41)", [28.5, -69.4, 128.7, -65.0, -75.9, 117.6]),
+    ("placed (probe_382, step 41)", [16.4, -70.7, 130.7, -161.3, 61.3, 260.8]),
+]
 
 
 def mix(c9, c8):
@@ -683,43 +760,75 @@ def mix(c9, c8):
 
 # ---------------------------------------------------------------- R1: presenting a pallet
 LB = 0.45359237
-PALLET_FULL_KG = 1300.0   # rows.csv's "~1.3 t": 36 x 32.4 kg = 1,166.4 published + packaging (ours)
+PALLET_FULL_KG = 1300.0  # rows.csv's "~1.3 t": 36 x 32.4 kg = 1,166.4 published + packaging (ours)
 
 
 def steel_table():
     """A fabricated steel dock for one pallet (derived): 2.45 x 1.15 m top at 0.75 m, S355 RHS;
     section areas from the tube's outline less its bore (7,850 kg/m^3)."""
+
     def rhs(b, h, t):
         return (b * h - (b - 2 * t) * (h - 2 * t)) * 1e-6 * 7850.0  # kg/m
-    parts = [("long beams RHS 100x50x3", 2, 2.45, rhs(100, 50, 3)),
-             ("cross beams SHS 50x50x3", 3, 1.15, rhs(50, 50, 3)),
-             ("legs SHS 60x60x3", 6, 0.72, rhs(60, 60, 3)),
-             ("braces SHS 40x40x3", 4, 1.0, rhs(40, 40, 3))]
+
+    parts = [
+        ("long beams RHS 100x50x3", 2, 2.45, rhs(100, 50, 3)),
+        ("cross beams SHS 50x50x3", 3, 1.15, rhs(50, 50, 3)),
+        ("legs SHS 60x60x3", 6, 0.72, rhs(60, 60, 3)),
+        ("braces SHS 40x40x3", 4, 1.0, rhs(40, 40, 3)),
+    ]
     kg = sum(n * length * m for _, n, length, m in parts) + 6 * 0.8  # six 150x150x5 feet
     # Each long beam spans 1.2 m between legs under half the pallet, uniform: M = w L^2 / 8.
     w = PALLET_FULL_KG * 9.81 / 2.0 / 2.45
-    m = w * 1.2 ** 2 / 8.0
-    i = (50 * 100 ** 3 - 44 * 94 ** 3) / 12.0  # mm^4
-    sigma = m * 1e3 * 50.0 / i                 # MPa
+    m = w * 1.2**2 / 8.0
+    i = (50 * 100**3 - 44 * 94**3) / 12.0  # mm^4
+    sigma = m * 1e3 * 50.0 / i  # MPa
     return kg, sigma, parts
 
 
 R1 = [
     # option, parts, qty a pallet, kg each, basis, source
-    ("L today: Uline H-2508 steel pallet stand", 2, 250 * LB, "published",
-     "250 lb, 5,000 lb capacity, deck 42 x 40 in, 20/30/35 in",
-     "https://www.uline.com/Product/Detail/H-2508/Stackers-and-Positioners/Pallet-Stand-5000-lb-Capacity"),
-    ("(a) Little Giant SPS-4048-AH-LR stationary pallet stand", 2, 123 * LB, "published",
-     "123 lb, 4,000 lb capacity, deck 40 x 48 in, 27.5-43.5 in adjustable",
-     "https://spill911.com/products/little-giant-sps-4048-ah-lr"),
-    ("(a) Uline H-10612 mobile pallet stand", 2, 211 * LB, "published",
-     "211 lb, 3,600 lb capacity, 24-34 in", "https://www.uline.com/Product/Detail/H-10612/Stackers-and-Positioners/Mobile-Pallet-Stand-3600-lb-Capacity"),
+    (
+        "L today: Uline H-2508 steel pallet stand",
+        2,
+        250 * LB,
+        "published",
+        "250 lb, 5,000 lb capacity, deck 42 x 40 in, 20/30/35 in",
+        "https://www.uline.com/Product/Detail/H-2508/Stackers-and-Positioners/Pallet-Stand-5000-lb-Capacity",
+    ),
+    (
+        "(a) Little Giant SPS-4048-AH-LR stationary pallet stand",
+        2,
+        123 * LB,
+        "published",
+        "123 lb, 4,000 lb capacity, deck 40 x 48 in, 27.5-43.5 in adjustable",
+        "https://spill911.com/products/little-giant-sps-4048-ah-lr",
+    ),
+    (
+        "(a) Uline H-10612 mobile pallet stand",
+        2,
+        211 * LB,
+        "published",
+        "211 lb, 3,600 lb capacity, 24-34 in",
+        "https://www.uline.com/Product/Detail/H-10612/Stackers-and-Positioners/Mobile-Pallet-Stand-3600-lb-Capacity",
+    ),
     ("(a) fabricated steel dock, one a pallet", 1, None, "derived", "steel_table()", ""),
     ("(b) the pallet on the levelled bed", 0, 0.0, "ours", "no part", ""),
-    ("(c) a site forklift holds the pallet at take height", 0, 0.0, "ours",
-     "no part carried; a forklift kept at the cell ~36 x 17.9 s = 10.7 min a pallet", ""),
-    ("(c) empty module pallets as dunnage under the full one", 0, 0.0, "ours",
-     "site material, not carried; height in 0.14 m steps, level unsensed", ""),
+    (
+        "(c) a site forklift holds the pallet at take height",
+        0,
+        0.0,
+        "ours",
+        "no part carried; a forklift kept at the cell ~36 x 17.9 s = 10.7 min a pallet",
+        "",
+    ),
+    (
+        "(c) empty module pallets as dunnage under the full one",
+        0,
+        0.0,
+        "ours",
+        "site material, not carried; height in 0.14 m steps, level unsensed",
+        "",
+    ),
 ]
 
 
@@ -736,12 +845,24 @@ def r1_rows():
 # ---------------------------------------------------------------- R4: lighter arms (catalogue)
 R4 = [
     # arm, mass kg, payload kg, A6 inertia kg m2, reach mm, source
-    ("KUKA KR 210 R2700-2 (L)", 1077, 210, 105.0, 2701,
-     "arm_catalog.h; inertia: KR QUANTEC prime spec (L README)"),
-    ("Yaskawa GP180", 1020, 180, 46.3, 2702,
-     "https://a.storyblok.com/f/298593/x/8fe862fd5a/ds_gp180.pdf ; https://www.yaskawaindia.in/products-details.php?slug=gp180"),
+    (
+        "KUKA KR 210 R2700-2 (L)",
+        1077,
+        210,
+        105.0,
+        2701,
+        "arm_catalog.h; inertia: KR QUANTEC prime spec (L README)",
+    ),
+    (
+        "Yaskawa GP180",
+        1020,
+        180,
+        46.3,
+        2702,
+        "https://a.storyblok.com/f/298593/x/8fe862fd5a/ds_gp180.pdf ; https://www.yaskawaindia.in/products-details.php?slug=gp180",
+    ),
 ]
-LOAD_INERTIA = 95.1   # kg m^2 about the flange axis, the pair (L README R3)
+LOAD_INERTIA = 95.1  # kg m^2 about the flange axis, the pair (L README R3)
 
 
 # ---------------------------------------------------------------- report
@@ -754,109 +875,192 @@ def main():
     print("== The module arm's loop in L's committed plans (three bays of 9 and of 8)")
     tab = plan_table(NAMES)
     for key, r in tab.items():
-        print("%-11s %2d stops, period %.2f s:" % (key, r["n"], r["period"] / r["n"]),
-              ", ".join("%s %.2f s / A1 %.0f deg net (%.0f path)" % (k, b[1] / b[0], b[2] / b[0], b[3] / b[0])
-                        for k, b in r["by"].items()))
+        print(
+            "%-11s %2d stops, period %.2f s:" % (key, r["n"], r["period"] / r["n"]),
+            ", ".join(
+                "%s %.2f s / A1 %.0f deg net (%.0f path)"
+                % (k, b[1] / b[0], b[2] / b[0], b[3] / b[0])
+                for k, b in r["by"].items()
+            ),
+        )
     pair = tab["pair stop"]["by"]
     swing_s = sum(pair[k][1] / pair[k][0] for k in ("back", "swing", "to_set"))
     figs["swing_s"] = swing_s
-    print("swinging between pallets and bay a pair stop: %.2f s of %.2f" % (swing_s, tab["pair stop"]["period"] / tab["pair stop"]["n"]))
+    print(
+        "swinging between pallets and bay a pair stop: %.2f s of %.2f"
+        % (swing_s, tab["pair stop"]["period"] / tab["pair stop"]["n"])
+    )
 
     err = 0.0
     for n in NAMES:
         l2, takes = plan_take_a1(n)
         err = max([err] + [abs(a - take_a1(l2["pallets"][p], s)) for p, s, a in takes])
     figs["a1_err"] = err
-    print("take A1 model (wrist centre %.3f m off the glass) against all %d planned takes: max error %.3f deg"
-          % (WRIST_AHEAD, 51, err))
+    print(
+        "take A1 model (wrist centre %.3f m off the glass) against all %d planned takes: max error %.3f deg"
+        % (WRIST_AHEAD, 51, err)
+    )
 
     print("\n== Placement: L against the recommended (pallet 0 = first take, frame 1)")
     for tag, ps in (("L", now), ("recommended", rec)):
         for i, p in enumerate(ps):
-            print("%-11s pallet %d at (%.2f, %.2f) yaw %.0f: take A1 %.1f..%.1f, wrist radius %.3f..%.3f m, "
-                  "off radial %.0f..%.0f deg" % (tag, i, p["pos"][0], p["pos"][1], p["yaw_deg"], take_a1(p, 0),
-                                                 take_a1(p, 35), wrist_radius(p, 0), wrist_radius(p, 35),
-                                                 off_radial(p, 0), off_radial(p, 35)))
+            print(
+                "%-11s pallet %d at (%.2f, %.2f) yaw %.0f: take A1 %.1f..%.1f, wrist radius %.3f..%.3f m, "
+                "off radial %.0f..%.0f deg"
+                % (
+                    tag,
+                    i,
+                    p["pos"][0],
+                    p["pos"][1],
+                    p["yaw_deg"],
+                    take_a1(p, 0),
+                    take_a1(p, 35),
+                    wrist_radius(p, 0),
+                    wrist_radius(p, 35),
+                    off_radial(p, 0),
+                    off_radial(p, 35),
+                )
+            )
         m = margins(*ps)
-        print("%-11s gaps: deck to platforms/lanes %.3f m, deck to deck %.3f, forklift ground to platforms/lanes %.3f, "
-              "to the other deck %.3f" % (tag, m["deck-keepout"], m["deck-deck"], m["forklift-keepout"], m["forklift-deck"]))
+        print(
+            "%-11s gaps: deck to platforms/lanes %.3f m, deck to deck %.3f, forklift ground to platforms/lanes %.3f, "
+            "to the other deck %.3f"
+            % (tag, m["deck-keepout"], m["deck-deck"], m["forklift-keepout"], m["forklift-deck"])
+        )
         figs[tag + " margins"] = m
-    for label, js in (("plan window, slots 0-13", range(14)), ("pallet life, slots 0-35", range(36))):
+    for label, js in (
+        ("plan window, slots 0-13", range(14)),
+        ("pallet life, slots 0-35", range(36)),
+    ):
         tn, tw = new_thetas(*now, js=js), new_thetas(*rec, js=js)
         sav = stop_savings(tab, tn, tw)
         a_now = tn["back"] + tn["swing"] + tn["to_set"]
         a_new = tw["back"] + tw["swing"] + tw["to_set"]
         figs["a1 " + label] = (a_now, a_new)
         figs["paper " + label] = (per_module(sav, 0), per_module(sav, 1))
-        print("%s: A1 a pair stop %.0f -> %.0f deg (back %.0f->%.0f, swing %.0f->%.0f, to set %.0f->%.0f); "
-              "paper seconds a module: upper bound %.2f (time linear in A1), %.2f if time ~ sqrt(A1)"
-              % (label, a_now, a_new, tn["back"], tw["back"], tn["swing"], tw["swing"], tn["to_set"],
-                 tw["to_set"], per_module(sav, 0), per_module(sav, 1)))
-    print("cap: a stop cannot drop below %.1f s (the rail chain and the index), %.1f s under L's pair stop"
-          % (STOP_FLOOR_S, tab["pair stop"]["period"] / tab["pair stop"]["n"] - STOP_FLOOR_S))
+        print(
+            "%s: A1 a pair stop %.0f -> %.0f deg (back %.0f->%.0f, swing %.0f->%.0f, to set %.0f->%.0f); "
+            "paper seconds a module: upper bound %.2f (time linear in A1), %.2f if time ~ sqrt(A1)"
+            % (
+                label,
+                a_now,
+                a_new,
+                tn["back"],
+                tw["back"],
+                tn["swing"],
+                tw["swing"],
+                tn["to_set"],
+                tw["to_set"],
+                per_module(sav, 0),
+                per_module(sav, 1),
+            )
+        )
+    print(
+        "cap: a stop cannot drop below %.1f s (the rail chain and the index), %.1f s under L's pair stop"
+        % (STOP_FLOOR_S, tab["pair stop"]["period"] / tab["pair stop"]["n"] - STOP_FLOOR_S)
+    )
 
-    print("\n== Planner probes (plan_layout, scratch LAYOUT_DIR; s = cycle_s, or one_bay_s for one bay)")
+    print(
+        "\n== Planner probes (plan_layout, scratch LAYOUT_DIR; s = cycle_s, or one_bay_s for one bay)"
+    )
     for k, (n, seed, bays, c, lc) in PROBES.items():
-        print("%-52s %-22s seed %d, %d bay(s): %s s, least clearance %s m" % (k, n, seed, bays,
-              "%.2f" % c if c else "-", "%.4f" % lc if lc else "-"))
+        print(
+            "%-52s %-22s seed %d, %d bay(s): %s s, least clearance %s m"
+            % (k, n, seed, bays, "%.2f" % c if c else "-", "%.4f" % lc if lc else "-")
+        )
     g = lambda k: PROBES[k][3]
     figs["mix L"] = mix(g("L 9, committed"), g("L 8, committed"))
     figs["mix placed"] = mix(g("placed 9"), g("placed 8"))
-    print("mix, seed 1: L %.3f s a module, placed %.3f (%+.3f)" % (figs["mix L"], figs["mix placed"],
-                                                                    figs["mix placed"] - figs["mix L"]))
+    print(
+        "mix, seed 1: L %.3f s a module, placed %.3f (%+.3f)"
+        % (figs["mix L"], figs["mix placed"], figs["mix placed"] - figs["mix L"])
+    )
     if g("L 9, seed 2") and g("placed 9, seed 2"):
         figs["mix L s2"] = mix(g("L 9, seed 2"), g("L 8, seed 2"))
         figs["mix placed s2"] = mix(g("placed 9, seed 2"), g("placed 8, seed 2"))
-        print("mix, seed 2: L %.3f s a module, placed %.3f (%+.3f)" % (figs["mix L s2"], figs["mix placed s2"],
-                                                                        figs["mix placed s2"] - figs["mix L s2"]))
+        print(
+            "mix, seed 2: L %.3f s a module, placed %.3f (%+.3f)"
+            % (figs["mix L s2"], figs["mix placed s2"], figs["mix placed s2"] - figs["mix L s2"])
+        )
     figs["mix bed"] = mix(g("placed 9 on the bed"), g("placed 8 on the bed"))
-    print("mix, seed 1: placed on the bed %.3f s a module (%+.3f against L, %+.3f against placed on stands)"
-          % (figs["mix bed"], figs["mix bed"] - figs["mix L"], figs["mix bed"] - figs["mix placed"]))
-    for k, base in (("L 9 on the bed (0.10 m out, retreat 60), one bay", "L 9, one bay"),
-                    ("placed 9 on the bed, one bay", "placed 9, one bay")):
+    print(
+        "mix, seed 1: placed on the bed %.3f s a module (%+.3f against L, %+.3f against placed on stands)"
+        % (figs["mix bed"], figs["mix bed"] - figs["mix L"], figs["mix bed"] - figs["mix placed"])
+    )
+    for k, base in (
+        ("L 9 on the bed (0.10 m out, retreat 60), one bay", "L 9, one bay"),
+        ("placed 9 on the bed, one bay", "placed 9, one bay"),
+    ):
         d = g(k) - g(base)
         figs[k] = d
-        print("%s: %+.2f s a bay of 9 against %s (%+.2f s a module if every bay moves alike)" % (k, d, base, d / 9.0))
+        print(
+            "%s: %+.2f s a bay of 9 against %s (%+.2f s a module if every bay moves alike)"
+            % (k, d, base, d / 9.0)
+        )
 
-    print("\n== R1: presenting one pallet of 36 (full pallet %.0f kg: 36 x 32.4 = 1,166.4 published + packaging, ours)"
-          % PALLET_FULL_KG)
+    print(
+        "\n== R1: presenting one pallet of 36 (full pallet %.0f kg: 36 x 32.4 = 1,166.4 published + packaging, ours)"
+        % PALLET_FULL_KG
+    )
     for name, qty, each, per, both, saved, basis, what, url in r1_rows():
-        print("%-56s %d x %6.1f kg = %6.1f a pallet, %6.1f both, saves %6.1f of 453.6 | %s | %s %s"
-              % (name, qty, each, per, both, saved, basis, what, url))
+        print(
+            "%-56s %d x %6.1f kg = %6.1f a pallet, %6.1f both, saves %6.1f of 453.6 | %s | %s %s"
+            % (name, qty, each, per, both, saved, basis, what, url)
+        )
         figs["r1 " + name] = both
     kg, sigma, parts = steel_table()
-    print("fabricated dock (derived): %s; %.1f kg with feet; long beam stress %.0f MPa under the full pallet (S355)"
-          % ("; ".join("%d x %.2f m %s %.2f kg/m" % (n, l, p, m) for p, n, l, m in parts), kg, sigma))
-    print("stand loads: %.0f kg a Little Giant (two a pallet) against %.0f kg rated (%.0f %%)"
-          % (PALLET_FULL_KG / 2, 4000 * LB, 100 * PALLET_FULL_KG / 2 / (4000 * LB)))
+    print(
+        "fabricated dock (derived): %s; %.1f kg with feet; long beam stress %.0f MPa under the full pallet (S355)"
+        % ("; ".join("%d x %.2f m %s %.2f kg/m" % (n, l, p, m) for p, n, l, m in parts), kg, sigma)
+    )
+    print(
+        "stand loads: %.0f kg a Little Giant (two a pallet) against %.0f kg rated (%.0f %%)"
+        % (PALLET_FULL_KG / 2, 4000 * LB, 100 * PALLET_FULL_KG / 2 / (4000 * LB))
+    )
 
     print("\n== R1(b): static torques at L's take poses, share of each joint's model peak (j1..j6)")
     for step, tag, n, share, q in bed_statics():
         if share is None:
             print("step %d: the take lowered %.3f m" % (step, n))
             continue
-        print("step %d %-14s holding %d: %s  q %s" % (step, tag, n, " ".join("%.3f" % x for x in share),
-                                                     [round(v) for v in q]))
+        print(
+            "step %d %-14s holding %d: %s  q %s"
+            % (step, tag, n, " ".join("%.3f" % x for x in share), [round(v) for v in q])
+        )
         figs["statics %d %s %d" % (step, tag, n)] = share
 
-    print("pair stop moves, L -> placed (seed 1): " + ", ".join(
-        "%s %.2f -> %.2f s (%+.2f)%s" % (k, v[0], v[1], v[1] - v[0],
-                                         " A1 %d -> %d" % (v[2], v[3]) if v[2] else "")
-        for k, v in PROBE_MOVES.items()))
+    print(
+        "pair stop moves, L -> placed (seed 1): "
+        + ", ".join(
+            "%s %.2f -> %.2f s (%+.2f)%s"
+            % (k, v[0], v[1], v[1] - v[0], " A1 %d -> %d" % (v[2], v[3]) if v[2] else "")
+            for k, v in PROBE_MOVES.items()
+        )
+    )
     print("checker screens:")
     for k, v in CHECKS:
         print("  %-75s %s" % (k, v))
     chain = read_arm()
-    print("step-41 take (frame 2 takes, frame 1's module held 0.572 m off the axis), static share j1..j6:")
+    print(
+        "step-41 take (frame 2 takes, frame 1's module held 0.572 m off the axis), static share j1..j6:"
+    )
     for tag, q in TAKE2_POSES:
-        sh = [abs(x) / p for x, p in zip(gravity(chain, [math.radians(v) for v in q], [-FRAME_Y])[0], PEAK_NM)]
+        sh = [
+            abs(x) / p
+            for x, p in zip(gravity(chain, [math.radians(v) for v in q], [-FRAME_Y])[0], PEAK_NM)
+        ]
         print("  %-40s %s  q %s" % (tag, " ".join("%.3f" % x for x in sh), q))
         figs["take2 " + tag] = sh
-    print("\n== R4: arms lighter than the KR 210 R2700-2 for the pair (154.8 kg, %.1f kg m^2)" % LOAD_INERTIA)
+    print(
+        "\n== R4: arms lighter than the KR 210 R2700-2 for the pair (154.8 kg, %.1f kg m^2)"
+        % LOAD_INERTIA
+    )
     for arm, kg, pay, inertia, reach, src in R4:
         ok = pay >= 154.8 and inertia >= LOAD_INERTIA and reach >= 2700
-        print("%-26s %5d kg, %3d kg, A6 inertia %5.1f kg m^2, reach %d mm: %s | %s"
-              % (arm, kg, pay, inertia, reach, "carries the pair" if ok else "fails (inertia)", src))
+        print(
+            "%-26s %5d kg, %3d kg, A6 inertia %5.1f kg m^2, reach %d mm: %s | %s"
+            % (arm, kg, pay, inertia, reach, "carries the pair" if ok else "fails (inertia)", src)
+        )
     return figs
 
 

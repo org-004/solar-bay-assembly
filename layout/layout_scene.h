@@ -154,10 +154,10 @@
 #include <mujoco/mujoco.h>
 
 #include "arm/arm_catalog.h"
+#include "core/mj_handles.h"
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "layout/layout_place.h"
-#include "core/mj_handles.h"
 
 namespace cell::layout {
 
@@ -232,12 +232,12 @@ std::string HeldAtWork(const std::string& kind);
 
 // What is there and what moves at a work point, on one of its legs.
 struct StepScene {
-  int arm = -1;              // Index into the layout's arms.
+  int arm = -1;  // Index into the layout's arms.
   std::string tool;
   std::string held;          // "module", "rail", "pin magazine" or "".
   std::vector<Built> built;  // One or two; the worse counts.
   DesignPairs pairs;
-  std::string error;         // No arm, no tool, no work: nothing else is set.
+  std::string error;  // No arm, no tool, no work: nothing else is set.
 };
 
 // The two ways of a layout (layout/layout.h, Way).
@@ -276,10 +276,8 @@ class LayoutScene {
  public:
   // Builds the layout's `everything` model. The joint margin sets each
   // arm's lo and hi. Returns nullptr and sets *error on a fault.
-  static std::unique_ptr<LayoutScene> Load(const Layout& layout,
-                                           const ModelPaths& paths,
-                                           double joint_margin_deg,
-                                           std::string* error);
+  static std::unique_ptr<LayoutScene> Load(const Layout& layout, const ModelPaths& paths,
+                                           double joint_margin_deg, std::string* error);
   LayoutScene(const LayoutScene&) = delete;
   LayoutScene& operator=(const LayoutScene&) = delete;
 
@@ -300,15 +298,13 @@ class LayoutScene {
 
   // (a) What moves: the arm's links, carriage, tool on the flange and the
   // part it holds ("module", "rail"; anything else has no geoms).
-  std::vector<MovingGeom> Moving(int arm, const std::string& tool,
-                                 const std::string& held) const;
+  std::vector<MovingGeom> Moving(int arm, const std::string& tool, const std::string& held) const;
   // The arm's link geoms that its held part counts against.
   std::vector<int> LinksForHeld(int arm) const;
 
   // (b) What is there for `arm` with `tool` on its flange, the bay as
   // `built`, with the pairs' marks.
-  std::vector<Obstacle> Obstacles(int arm, const std::string& tool,
-                                  const Built& built,
+  std::vector<Obstacle> Obstacles(int arm, const std::string& tool, const Built& built,
                                   const DesignPairs& pairs,
                                   const ObstacleOptions& options = {}) const;
 
@@ -325,8 +321,7 @@ class LayoutScene {
   // (d) The least distance between the moving geoms and the obstacles, as
   // of the data's geom poses, out to `far`.
   Nearest LeastDistance(mjData* d, const std::vector<MovingGeom>& moving,
-                        const std::vector<Obstacle>& obstacles,
-                        double far = kSceneFar) const;
+                        const std::vector<Obstacle>& obstacles, double far = kSceneFar) const;
 
   // Per body of the model, whether its pose depends on one of the arm's
   // joints or its track: the bodies SetPose moves.
@@ -344,8 +339,7 @@ class LayoutScene {
   // AtWorkPoint for one module (AtWorkPoint adds a pair gripper's, run 331).
   StepScene AtWorkPointOne(const WorkPoint& point, Leg leg) const;
   LayoutScene() = default;
-  bool Init(const ModelPaths& paths, double joint_margin_deg,
-            std::string* error);
+  bool Init(const ModelPaths& paths, double joint_margin_deg, std::string* error);
   bool RidesCarriage(const SceneArm& a, int g) const;
 
   Layout layout_;
@@ -357,10 +351,8 @@ class LayoutScene {
 // LayoutScene::LeastDistance on any model made by LoadLayoutModel (a
 // stowed one, for the transport rows, layout/layout_stowed.h): the same
 // measuring, the data's geom poses as they are.
-Nearest LeastDistanceIn(const mjModel& m, mjData* d,
-                        const std::vector<MovingGeom>& moving,
-                        const std::vector<Obstacle>& obstacles,
-                        double far = kSceneFar);
+Nearest LeastDistanceIn(const mjModel& m, mjData* d, const std::vector<MovingGeom>& moving,
+                        const std::vector<Obstacle>& obstacles, double far = kSceneFar);
 
 // PlaceBody, PlaceFrame, Placeable and ArmPlacer: layout/layout_place.h.
 

@@ -187,7 +187,8 @@ LineParams ParseLineParams(const std::string& json_text) {
     }
     for (const LineStop& s : p.stops) {
       for (const int part : kind == std::string("module_set") ? s.modules : s.rails) {
-        if (part < 0 || part >= n) throw std::runtime_error("stop " + s.name + ": " + Part(kind, part));
+        if (part < 0 || part >= n)
+          throw std::runtime_error("stop " + s.name + ": " + Part(kind, part));
         ++at_stop[part];
       }
     }
@@ -235,7 +236,8 @@ LineResult ComputeLine(const LineParams& p) {
     if (!arm.takes.empty()) {
       const double move = MoveS(arm.motion.stock_bay_m, arm.motion) + p.settle_s;
       const double take = approach(arm.takes, arm.leg_time_optimal) +
-                          p.kinds.at(arm.takes).process_s + retreat(arm.takes, arm.leg_time_optimal);
+                          p.kinds.at(arm.takes).process_s +
+                          retreat(arm.takes, arm.leg_time_optimal);
       r.visit_s[arm.takes] = take;
       f.trip = move + take + move;
       f.first = p.settle_s + take + move;
@@ -253,9 +255,11 @@ LineResult ComputeLine(const LineParams& p) {
   int last_arrival = -1, last_out = -1, prev_out = -1;
   for (int b = 0; b < p.bays; ++b) {
     const std::string bay = "bay " + std::to_string(b) + " ";
-    const int tube = b == 0 ? 0 : s.Add({{last_arrival, 0.0, bay + "tube_in once bay " +
-                                          std::to_string(b - 1) + " is at its last stop",
-                                          "back_to_back"}});
+    const int tube =
+        b == 0 ? 0
+               : s.Add({{last_arrival, 0.0,
+                         bay + "tube_in once bay " + std::to_string(b - 1) + " is at its last stop",
+                         "back_to_back"}});
     int arrival = s.Add({{tube, p.tube_in_s + p.align_s, bay + "tube_in and align", "exchange"}});
     if (b == 0) {
       for (size_t i = 0; i < p.arms.size(); ++i) {
@@ -268,8 +272,7 @@ LineResult ComputeLine(const LineParams& p) {
       const LineStop& stop = p.stops[k];
       const std::string at = bay + "stop " + stop.name + " ";
       std::vector<Schedule::In> leave = {{arrival, 0.0, at + "arrival", "index"}};
-      auto visit = [&](const std::string& kind, int part,
-                       std::vector<Schedule::In> also) -> int {
+      auto visit = [&](const std::string& kind, int part, std::vector<Schedule::In> also) -> int {
         const int ai = arm_of.at({kind, part});
         const LineArm& arm = p.arms[ai];
         const ArmFloors& f = floors[arm.name];
@@ -288,13 +291,14 @@ LineResult ComputeLine(const LineParams& p) {
       };
       for (const int rail : stop.rails) {
         const int set_end = visit("rail_set", rail, {});
-        bolted[rail] = visit("strap_bolt", rail, {{set_end, p.settle_s,
-                                                   at + "move into the bolt", "rail_chain"}});
+        bolted[rail] = visit("strap_bolt", rail,
+                             {{set_end, p.settle_s, at + "move into the bolt", "rail_chain"}});
       }
       for (const int m : stop.modules) {
         std::vector<Schedule::In> rails;
         for (const int rail : {m, m + 1}) {
-          if (bolted.count(rail)) rails.push_back({bolted[rail], 0.0, at + "rails bolted", "rail_chain"});
+          if (bolted.count(rail))
+            rails.push_back({bolted[rail], 0.0, at + "rails bolted", "rail_chain"});
         }
         visit("module_set", m, rails);
       }

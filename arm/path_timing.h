@@ -185,9 +185,9 @@ class Trajectory {
   // one replaces the one before it instead, so the end is exact); the
   // path then strays up to 1e-9 rad more. max_deviation 0 stops at every
   // corner that turns, which is what JointMoves one after another do.
-  static std::optional<Trajectory> Plan(
-      const std::vector<Eigen::VectorXd>& waypoints, const JointLimits& limits,
-      const PathTimingOptions& options = {});
+  static std::optional<Trajectory> Plan(const std::vector<Eigen::VectorXd>& waypoints,
+                                        const JointLimits& limits,
+                                        const PathTimingOptions& options = {});
 
   // How long it takes. Zero if every waypoint is the same.
   double duration() const { return duration_; }

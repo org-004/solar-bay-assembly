@@ -83,8 +83,7 @@ class Suction {
   // `options`. Returns nothing, and says why in `error` if it is not null,
   // when one is missing or the weld is not a weld between bodies whose first
   // body is the tool.
-  static std::optional<Suction> Create(const mjModel& model,
-                                       const SuctionOptions& options = {},
+  static std::optional<Suction> Create(const mjModel& model, const SuctionOptions& options = {},
                                        std::string* error = nullptr);
 
   // Grips the module whose glass tool_tip is on: within max_distance of the
@@ -97,8 +96,7 @@ class Suction {
   //
   // Recomputes the positions in `data` from data->qpos first (mj_kinematics),
   // so it may be called straight after mj_step.
-  std::optional<int> Grip(mjModel* model, mjData* data,
-                          GripFailure* failure = nullptr);
+  std::optional<int> Grip(mjModel* model, mjData* data, GripFailure* failure = nullptr);
 
   // Lets the held module go: switches the weld off. Nothing happens if
   // nothing is held.
@@ -131,13 +129,8 @@ class Suction {
   std::optional<Pose> HeldPoseInTipAtGrip() const;
 
  private:
-  Suction(const SuctionOptions& options, int tool, int tip, int weld,
-          std::vector<int> modules)
-      : options_(options),
-        tool_(tool),
-        tip_(tip),
-        weld_(weld),
-        modules_(std::move(modules)) {}
+  Suction(const SuctionOptions& options, int tool, int tip, int weld, std::vector<int> modules)
+      : options_(options), tool_(tool), tip_(tip), weld_(weld), modules_(std::move(modules)) {}
 
   SuctionOptions options_;
   int tool_ = -1;  // body id

@@ -64,7 +64,10 @@ bool IsStop(const BayStep& s) { return s.kind == "clamp" || s.kind == "transfer"
 const std::vector<LookKind>& LookKinds() {
   static const std::vector<LookKind> kinds = {
       {"rail", "rail_set", "look_miss_rail", {"rail_trueness", "rail_fit"}},
-      {"module", "module_set", "look_miss_module", {"kr210_trueness", "kr210_fit", "kr210_look_yaw"}},
+      {"module",
+       "module_set",
+       "look_miss_module",
+       {"kr210_trueness", "kr210_fit", "kr210_look_yaw"}},
       {"rivet", "rivet", "look_miss_rivet", {"rivet_trueness", "rivet_fit"}},
       {"nut", "strap_bolt", "look_miss_nut", {"nut_trueness", "nut_fit"}},
       {"pallet", "module_take", "look_miss_pallet", {"pallet_look"}},
@@ -100,7 +103,8 @@ BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const 
   }
   std::vector<const BayStep*> steps;
   for (const BayStep& s : report.steps) steps.push_back(&s);
-  std::stable_sort(steps.begin(), steps.end(), [](const BayStep* a, const BayStep* b) { return a->number < b->number; });
+  std::stable_sort(steps.begin(), steps.end(),
+                   [](const BayStep* a, const BayStep* b) { return a->number < b->number; });
   for (size_t i = 0; i < steps.size(); ++i) {
     const BayStep& s = *steps[i];
     const LookKind* kind = nullptr;
@@ -115,18 +119,22 @@ BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const 
       inst = "stop" + std::to_string(s.number);
       for (size_t j = i + 1; j < steps.size() && !IsStop(*steps[j]); ++j) {
         for (const int m : Serves(*steps[j], modules)) serves.insert(m);
-        if (steps[j]->kind == "rail_set" || steps[j]->kind == "strap_bolt") rails.insert(steps[j]->index);
+        if (steps[j]->kind == "rail_set" || steps[j]->kind == "strap_bolt")
+          rails.insert(steps[j]->index);
       }
     } else {
       serves = Serves(s, modules);
-      inst = kind->kind + std::to_string(kind->kind == "pallet" && serves.size() == 1 ? *serves.begin() : s.index);
+      inst =
+          kind->kind +
+          std::to_string(kind->kind == "pallet" && serves.size() == 1 ? *serves.begin() : s.index);
       if (kind->kind == "rail" || kind->kind == "nut") rails.insert(s.index);
     }
     // A look serving only modules the line has stopped at is not made.
     if (!serves.empty() && std::all_of(serves.begin(), serves.end(), [&](int m) {
           const auto g = gone.find(m);
           const auto st = out.stopped.find(m);
-          return (g != gone.end() && g->second < s.number) || (st != out.stopped.end() && st->second <= s.number);
+          return (g != gone.end() && g->second < s.number) ||
+                 (st != out.stopped.end() && st->second <= s.number);
         })) {
       continue;
     }
@@ -142,8 +150,9 @@ BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const 
       const double u = 0.5 * (draws.Uniform(kind->miss_row, bay, inst, a) + 1.0);
       if (a == 0) out.first_try.emplace_back(kind->kind, u);
       // Task 499 (R3): after a miss, the cause stays with chance `repeat`.
-      const bool again = a > 0 && repeat > 0.0 &&
-                         0.5 * (draws.Uniform(kind->miss_row, bay, inst + "/repeat", a) + 1.0) < repeat;
+      const bool again =
+          a > 0 && repeat > 0.0 &&
+          0.5 * (draws.Uniform(kind->miss_row, bay, inst + "/repeat", a) + 1.0) < repeat;
       if (!(u < rate) && !again) break;
       ++misses;
     }
@@ -172,7 +181,9 @@ BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const 
       stop = !saved;
     }
     // A coarse look's error against its room (the look returned points).
-    const std::string coarse = kind->kind == "pallet" ? "pallet_look" : kind->kind == "rover_stop" ? "rover_stop_look" : "";
+    const std::string coarse = kind->kind == "pallet"       ? "pallet_look"
+                               : kind->kind == "rover_stop" ? "rover_stop_look"
+                                                            : "";
     const CaptureRow* room = coarse.empty() ? nullptr : tables.Capture(coarse + "_room");
     if (!stop && room != nullptr) {
       const auto ex = draws.Terms("outcome:" + coarse, bay, {{"operation", inst}}, 0);
@@ -181,8 +192,9 @@ BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const 
       for (const auto& t : ex) x += t.second;
       for (const auto& t : ey) y += t.second;
       const double e = std::hypot(x, y);
-      NoteMargin(margins, coarse == "pallet_look" ? "pallet look" : "rover stop look", e, room->value,
-                 room->value - e, "mm", type + " bay " + std::to_string(bay) + " step " + std::to_string(s.number));
+      NoteMargin(margins, coarse == "pallet_look" ? "pallet look" : "rover stop look", e,
+                 room->value, room->value - e, "mm",
+                 type + " bay " + std::to_string(bay) + " step " + std::to_string(s.number));
       if (e > room->value) {
         Fault c = f;
         c.kind = "coarse_look_off";
@@ -226,7 +238,8 @@ std::vector<Fault> WithLooks(const std::vector<Fault>& faults, const BayLooks& l
   return out;
 }
 
-LookSweep SumLooks(double rate, const std::vector<Fault>& faults, const std::vector<BayLooks>& looks) {
+LookSweep SumLooks(double rate, const std::vector<Fault>& faults,
+                   const std::vector<BayLooks>& looks) {
   LookSweep out;
   out.rate = rate;
   for (const LookKind& k : LookKinds()) out.looks[k.kind];
@@ -237,7 +250,8 @@ LookSweep SumLooks(double rate, const std::vector<Fault>& faults, const std::vec
     if (f.outcome == "recovered") ++out.recovered;
     if (f.outcome == "spoilt") ++out.spoilt;
     const std::string look = LookOfCause(f.cause);
-    const bool by_look = f.kind == "look_retried" || f.kind == "look_missed" || f.kind == "coarse_look_off";
+    const bool by_look =
+        f.kind == "look_retried" || f.kind == "look_missed" || f.kind == "coarse_look_off";
     if (!look.empty() && !by_look) ++out.looks[look].camera;
   }
   for (const BayLooks& b : looks) {
@@ -271,7 +285,8 @@ void SweepLooks(const FaultCountOptions& options, const LookEvaluate& evaluate, 
   const std::map<std::string, double> none = every(0.0);
   std::vector<BayLooks> looks;
   const LookSweep zero = SumLooks(0.0, evaluate(&none, &looks), looks);
-  const int need = static_cast<int>(std::ceil(options.look_target_per_1000 * out->modules / 1000.0 - 1e-9));
+  const int need =
+      static_cast<int>(std::ceil(options.look_target_per_1000 * out->modules / 1000.0 - 1e-9));
   out->look_target_per_1000 = options.look_target_per_1000;
   std::vector<std::string> kinds;
   for (const LookKind& k : LookKinds()) kinds.push_back(k.kind);
@@ -305,7 +320,8 @@ void SweepLooks(const FaultCountOptions& options, const LookEvaluate& evaluate, 
       std::vector<BayLooks> at;
       const LookSweep w = SumLooks(t.rate, evaluate(&rates, &at), at);
       for (const auto& [k, x] : w.looks) {
-        if (kind == "all" || k == kind) t.sensing_faults += x.retried + x.missed + x.coarse_off + x.camera;
+        if (kind == "all" || k == kind)
+          t.sensing_faults += x.retried + x.missed + x.coarse_off + x.camera;
       }
     }
     out->look_targets.push_back(t);
@@ -314,13 +330,16 @@ void SweepLooks(const FaultCountOptions& options, const LookEvaluate& evaluate, 
 
 double ScoredCycleS(const std::string& name) {
   const char* dir = std::getenv("SCORES_DIR");
-  const std::string path = std::string(dir != nullptr && dir[0] != '\0' ? dir : "rover_cell/scores") + "/" + name + ".json";
+  const std::string path =
+      std::string(dir != nullptr && dir[0] != '\0' ? dir : "rover_cell/scores") + "/" + name +
+      ".json";
   std::ifstream in(path);
   if (!in) return 0.0;
   const nlohmann::json j = nlohmann::json::parse(in, nullptr, false);
   if (j.is_discarded() || !j.contains("measures") || !j["measures"].is_array()) return 0.0;
   for (const auto& m : j["measures"]) {
-    if (m.value("name", "") == "cycle_s" && m.contains("value") && m["value"].is_number()) return m["value"].get<double>();
+    if (m.value("name", "") == "cycle_s" && m.contains("value") && m["value"].is_number())
+      return m["value"].get<double>();
   }
   return 0.0;
 }
@@ -341,7 +360,9 @@ double ScoredPerModule(const FaultCount& c) {
   return modules > 0 ? s / modules : 0.0;
 }
 
-std::string RateText(double rate) { return rate < 0.0 ? std::string("table") : Fmt("%.3f %%", 100.0 * rate); }
+std::string RateText(double rate) {
+  return rate < 0.0 ? std::string("table") : Fmt("%.3f %%", 100.0 * rate);
+}
 
 std::string SweepLine(const FaultCount& c, const LookSweep& w) {
   LookTally all;
@@ -353,10 +374,11 @@ std::string SweepLine(const FaultCount& c, const LookSweep& w) {
   }
   const double per = c.modules > 0 ? w.retry_s / c.modules : 0.0;
   const double base = ScoredPerModule(c);
-  std::string s = Fmt("  %-9s %5d %8.1f %6d %6d | %5d %8.1f  %5d %5d %5d %5d | %6.3f", RateText(w.rate).c_str(), w.faults,
-                      1000.0 * w.faults / std::max(1, c.modules), w.line_stops, w.recovered, Sensing(all),
-                      1000.0 * Sensing(all) / std::max(1, c.modules), all.retried, all.missed, all.coarse_off,
-                      all.camera, per);
+  std::string s =
+      Fmt("  %-9s %5d %8.1f %6d %6d | %5d %8.1f  %5d %5d %5d %5d | %6.3f", RateText(w.rate).c_str(),
+          w.faults, 1000.0 * w.faults / std::max(1, c.modules), w.line_stops, w.recovered,
+          Sensing(all), 1000.0 * Sensing(all) / std::max(1, c.modules), all.retried, all.missed,
+          all.coarse_off, all.camera, per);
   if (base > 0.0) s += Fmt("  %7.3f", base + per);
   return s + "\n";
 }
@@ -364,16 +386,22 @@ std::string SweepLine(const FaultCount& c, const LookSweep& w) {
 }  // namespace
 
 std::string LooksText(const FaultCount& c) {
-  std::string s = "\nsensing (task 431): every look's camera error at the canopy's light, and its misses\n";
-  s += Fmt("  a missed try is tried again %d times, %.2f s each (on the critical path: an upper bound); "
-           "a look missed on every try stops its modules\n", c.look_retries, c.look_retry_s);
+  std::string s =
+      "\nsensing (task 431): every look's camera error at the canopy's light, and its misses\n";
+  s += Fmt(
+      "  a missed try is tried again %d times, %.2f s each (on the critical path: an upper bound); "
+      "a look missed on every try stops its modules\n",
+      c.look_retries, c.look_retry_s);
   for (const std::string& k : c.skip_looks) {
-    s += Fmt("  the %s look is not made (task 499, --skip-look): its arm sets from the other looks' poses, "
-             "the stack below\n", k.c_str());
+    s += Fmt(
+        "  the %s look is not made (task 499, --skip-look): its arm sets from the other looks' poses, "
+        "the stack below\n",
+        k.c_str());
   }
   if (c.look_retry_repeat > 0.0) {
-    s += Fmt("  a try after a miss misses again with chance %.3f whatever the rate (task 499, --look-retry-repeat)\n",
-             c.look_retry_repeat);
+    s += Fmt(
+        "  a try after a miss misses again with chance %.3f whatever the rate (task 499, --look-retry-repeat)\n",
+        c.look_retry_repeat);
   }
   const double base = ScoredPerModule(c);
   if (base > 0.0) {
@@ -389,9 +417,12 @@ std::string LooksText(const FaultCount& c) {
   } else {
     s += "  s a module over the mix: a type is not scored (rover_cell/scores)\n";
   }
-  s += Fmt("  over %d modules; sensing faults: a look retried or missed, a coarse look off its room, "
-           "or a fault whose largest term is a look's camera row\n", c.modules);
-  s += "  miss rate   all  per 1,000  stops  recov | sensing per 1,000 retried missed coarse camera | +s a module  s a module\n";
+  s += Fmt(
+      "  over %d modules; sensing faults: a look retried or missed, a coarse look off its room, "
+      "or a fault whose largest term is a look's camera row\n",
+      c.modules);
+  s +=
+      "  miss rate   all  per 1,000  stops  recov | sensing per 1,000 retried missed coarse camera | +s a module  s a module\n";
   s += SweepLine(c, c.looks);
   for (const LookSweep& w : c.look_sweep) s += SweepLine(c, w);
   for (const LookSweep* w : [&] {
@@ -399,9 +430,12 @@ std::string LooksText(const FaultCount& c) {
          for (const LookSweep& x : c.look_sweep) v.push_back(&x);
          return v;
        }()) {
-    s += Fmt("  by look kind at %s (looks / retried / missed / coarse off / camera-caused / retries):", RateText(w->rate).c_str());
+    s += Fmt(
+        "  by look kind at %s (looks / retried / missed / coarse off / camera-caused / retries):",
+        RateText(w->rate).c_str());
     for (const auto& [k, t] : w->looks) {
-      s += Fmt(" %s %d/%d/%d/%d/%d/%d;", k.c_str(), t.looks, t.retried, t.missed, t.coarse_off, t.camera, t.retries);
+      s += Fmt(" %s %d/%d/%d/%d/%d/%d;", k.c_str(), t.looks, t.retried, t.missed, t.coarse_off,
+               t.camera, t.retries);
     }
     s += "\n";
     std::map<std::string, int> causes;
@@ -411,16 +445,19 @@ std::string LooksText(const FaultCount& c) {
     s += "\n";
   }
   if (!c.look_targets.empty()) {
-    s += Fmt("  target (R4): the miss rate a try at which a kind's sensing faults reach %.1f per 1,000 modules "
-             "(the kind alone, every other kind at 0)\n", c.look_target_per_1000);
+    s += Fmt(
+        "  target (R4): the miss rate a try at which a kind's sensing faults reach %.1f per 1,000 modules "
+        "(the kind alone, every other kind at 0)\n",
+        c.look_target_per_1000);
     for (const LookTarget& t : c.look_targets) {
       if (t.rate < 0.0) {
-        s += Fmt("    %-10s %6d looks (%.2f a module): not reached over the count's looks\n", t.kind.c_str(), t.looks,
-                 static_cast<double>(t.looks) / std::max(1, c.modules));
+        s += Fmt("    %-10s %6d looks (%.2f a module): not reached over the count's looks\n",
+                 t.kind.c_str(), t.looks, static_cast<double>(t.looks) / std::max(1, c.modules));
       } else {
-        s += Fmt("    %-10s %6d looks (%.2f a module): %.4f %% a try (%d sensing faults, %.2f per 1,000)\n", t.kind.c_str(),
-                 t.looks, static_cast<double>(t.looks) / std::max(1, c.modules), 100.0 * t.rate, t.sensing_faults,
-                 1000.0 * t.sensing_faults / std::max(1, c.modules));
+        s += Fmt(
+            "    %-10s %6d looks (%.2f a module): %.4f %% a try (%d sensing faults, %.2f per 1,000)\n",
+            t.kind.c_str(), t.looks, static_cast<double>(t.looks) / std::max(1, c.modules),
+            100.0 * t.rate, t.sensing_faults, 1000.0 * t.sensing_faults / std::max(1, c.modules));
       }
     }
   }
@@ -432,8 +469,8 @@ nlohmann::ordered_json LooksJson(const FaultCount& c) {
   auto row = [&](const LookSweep& w) {
     J kinds = J::object();
     for (const auto& [k, t] : w.looks) {
-      kinds[k] = {{"looks", t.looks}, {"retried", t.retried}, {"missed", t.missed}, {"coarse_off", t.coarse_off},
-                  {"camera", t.camera}, {"retries", t.retries}};
+      kinds[k] = {{"looks", t.looks},           {"retried", t.retried}, {"missed", t.missed},
+                  {"coarse_off", t.coarse_off}, {"camera", t.camera},   {"retries", t.retries}};
     }
     J by = J::object();
     for (const auto& [k, n] : w.by_kind) by[k] = n;
@@ -450,19 +487,21 @@ nlohmann::ordered_json LooksJson(const FaultCount& c) {
   for (const LookSweep& w : c.look_sweep) sweep.push_back(row(w));
   J targets = J::array();
   for (const LookTarget& t : c.look_targets) {
-    targets.push_back({{"kind", t.kind}, {"looks", t.looks}, {"rate", t.rate < 0.0 ? J(nullptr) : J(Round(t.rate))},
+    targets.push_back({{"kind", t.kind},
+                       {"looks", t.looks},
+                       {"rate", t.rate < 0.0 ? J(nullptr) : J(Round(t.rate))},
                        {"sensing_faults", t.sensing_faults}});
   }
   J cycle = J::array();
   for (const double x : c.cycle_s) cycle.push_back(Round(x));
   J out{{"retries", c.look_retries},
-           {"retry_s", Round(c.look_retry_s)},
-           {"scored_cycle_s", cycle},
-           {"s_a_module_scored", Round(ScoredPerModule(c))},
-           {"at_table_rates", row(c.looks)},
-           {"sweep", sweep},
-           {"target_per_1000", Round(c.look_target_per_1000)},
-           {"targets", targets}};
+        {"retry_s", Round(c.look_retry_s)},
+        {"scored_cycle_s", cycle},
+        {"s_a_module_scored", Round(ScoredPerModule(c))},
+        {"at_table_rates", row(c.looks)},
+        {"sweep", sweep},
+        {"target_per_1000", Round(c.look_target_per_1000)},
+        {"targets", targets}};
   if (!c.skip_looks.empty()) out["skip_looks"] = c.skip_looks;  // Task 499, only when given.
   if (c.look_retry_repeat > 0.0) out["retry_repeat"] = Round(c.look_retry_repeat);
   return out;

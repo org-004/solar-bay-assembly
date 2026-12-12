@@ -42,11 +42,12 @@ inline constexpr double kTtaMouth = 0.84;         // m, the mouth from the drive
 inline constexpr double kDriveHalfAlong = 0.15;   // m (416)
 inline constexpr double kDriveHalfAcross = 0.20;  // m (ours)
 inline constexpr double kDriveHalfHeight = 0.20;  // m about the axis (ours)
-inline constexpr double kMotorNear = 0.20, kMotorFar = 0.55;      // m across from the axis (ours)
-inline constexpr double kMotorHalfAlong = 0.10;                    // m (ours)
-inline constexpr double kMotorBelow = 0.25, kMotorAbove = 0.05;    // m about the axis (ours)
-inline constexpr double kTtaRadius = 0.062;       // m: the socket takes the neck a plain end takes, at its OD (ours)
-inline constexpr double kOtherModulesFrom = 0.16; // m past the other mouth: its last rail and neck
+inline constexpr double kMotorNear = 0.20, kMotorFar = 0.55;     // m across from the axis (ours)
+inline constexpr double kMotorHalfAlong = 0.10;                  // m (ours)
+inline constexpr double kMotorBelow = 0.25, kMotorAbove = 0.05;  // m about the axis (ours)
+inline constexpr double kTtaRadius =
+    0.062;  // m: the socket takes the neck a plain end takes, at its OD (ours)
+inline constexpr double kOtherModulesFrom = 0.16;  // m past the other mouth: its last rail and neck
 
 // The TTA's mouth (its face's centre) and roll for a draw.
 struct TtaPose {

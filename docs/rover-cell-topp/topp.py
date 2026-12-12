@@ -86,7 +86,10 @@ def topp_part(part, L, vmax):
     dq = np.array(part["dq"])
     n = len(s)
     with np.errstate(divide="ignore"):
-        xvel = np.min(np.where(np.abs(dq) > 1e-12, (vmax / np.maximum(np.abs(dq), 1e-300)) ** 2, np.inf), axis=1)
+        xvel = np.min(
+            np.where(np.abs(dq) > 1e-12, (vmax / np.maximum(np.abs(dq), 1e-300)) ** 2, np.inf),
+            axis=1,
+        )
     hi = np.zeros(n)
     for i in range(n - 2, -1, -1):
         delta = s[i + 1] - s[i]
@@ -165,16 +168,31 @@ def solve(dump, gate=None):
             parts.append({"s": part["s"], "x": x.tolist()})
         top = max(bind.items(), key=lambda kv: kv[1]) if bind else ("-", 0.0)
         plan_axis = int(np.argmax(mv["plan_peak"]))
-        rows.append({
-            "step": mv["step"], "bay": mv["bay"], "t0": mv["t0"], "held": mv["held"] or "-",
-            "from": mv["from"], "to": mv["to"], "planned_s": mv["planned_s"],
-            "settled_s": mv["t1"] - mv["t0"], "speed_scale": mv["speed_scale"],
-            "plan_peak": max(mv["plan_peak"]), "plan_axis": AXES[plan_axis],
-            "floor_s": floor_s(mv["path"], vmax), "topp_s": total,
-            "binding": top[0], "binding_share": top[1] / total if total > 0 else 0.0,
-            "torque_share": sum(v for k, v in bind.items() if k.startswith("torque")) / total if total > 0 else 0.0,
-            "parts": len(mv["parts"]), "clipped": clipped, "worst_grid_ratio": worst,
-        })
+        rows.append(
+            {
+                "step": mv["step"],
+                "bay": mv["bay"],
+                "t0": mv["t0"],
+                "held": mv["held"] or "-",
+                "from": mv["from"],
+                "to": mv["to"],
+                "planned_s": mv["planned_s"],
+                "settled_s": mv["t1"] - mv["t0"],
+                "speed_scale": mv["speed_scale"],
+                "plan_peak": max(mv["plan_peak"]),
+                "plan_axis": AXES[plan_axis],
+                "floor_s": floor_s(mv["path"], vmax),
+                "topp_s": total,
+                "binding": top[0],
+                "binding_share": top[1] / total if total > 0 else 0.0,
+                "torque_share": sum(v for k, v in bind.items() if k.startswith("torque")) / total
+                if total > 0
+                else 0.0,
+                "parts": len(mv["parts"]),
+                "clipped": clipped,
+                "worst_grid_ratio": worst,
+            }
+        )
         if mv["bay"] == 0:
             profiles.append({"step": mv["step"], "t0": mv["t0"], "parts": parts})
     return rows, profiles, limit_frac
@@ -184,21 +202,42 @@ def table(dump, rows, limit_frac, out):
     """Bay 0's moves."""
     rows = [r for r in rows if r["bay"] == 0]
     w = out.write
-    w("%s (%s), bay 0, gate %.2f of every motor's limit, datasheet speeds\n\n" % (dump["arm"], dump["model"], limit_frac))
-    w("| step | held | from -> to | scale | plan peak | planned s | floor s | TOPP s | gain s | binds (share of TOPP time) |\n")
+    w(
+        "%s (%s), bay 0, gate %.2f of every motor's limit, datasheet speeds\n\n"
+        % (dump["arm"], dump["model"], limit_frac)
+    )
+    w(
+        "| step | held | from -> to | scale | plan peak | planned s | floor s | TOPP s | gain s | binds (share of TOPP time) |\n"
+    )
     w("|---|---|---|---|---|---|---|---|---|---|\n")
     for r in rows:
-        w("| %d | %s | %s -> %s | %.2f | %.3f %s | %.3f | %.3f | %.3f | %.3f | %s (%.0f%%) |\n" % (
-            r["step"], r["held"], r["from"], r["to"], r["speed_scale"], r["plan_peak"], r["plan_axis"],
-            r["planned_s"], r["floor_s"], r["topp_s"], r["planned_s"] - r["topp_s"], r["binding"],
-            100 * r["binding_share"]))
+        w(
+            "| %d | %s | %s -> %s | %.2f | %.3f %s | %.3f | %.3f | %.3f | %.3f | %s (%.0f%%) |\n"
+            % (
+                r["step"],
+                r["held"],
+                r["from"],
+                r["to"],
+                r["speed_scale"],
+                r["plan_peak"],
+                r["plan_axis"],
+                r["planned_s"],
+                r["floor_s"],
+                r["topp_s"],
+                r["planned_s"] - r["topp_s"],
+                r["binding"],
+                100 * r["binding_share"],
+            )
+        )
     P = sum(r["planned_s"] for r in rows)
     S = sum(r["settled_s"] for r in rows)
     F = sum(r["floor_s"] for r in rows)
     T = sum(r["topp_s"] for r in rows)
-    w("\nsum over %d moves: planned %.2f s (%.2f with settle), joint-speed floor %.2f s, "
-      "time-optimal %.2f s, gain %.2f s (%.1f%%); time-optimal / floor %.2f\n" % (
-          len(rows), P, S, F, T, P - T, 100 * (P - T) / P if P else 0.0, T / F if F else 0.0))
+    w(
+        "\nsum over %d moves: planned %.2f s (%.2f with settle), joint-speed floor %.2f s, "
+        "time-optimal %.2f s, gain %.2f s (%.1f%%); time-optimal / floor %.2f\n"
+        % (len(rows), P, S, F, T, P - T, 100 * (P - T) / P if P else 0.0, T / F if F else 0.0)
+    )
     clipped = sum(r["clipped"] for r in rows)
     if clipped:
         w("grid points where the forward pass left the feasible u: %d\n" % clipped)
@@ -220,7 +259,11 @@ def main():
             json.dump({"arm": dump["arm"], "gate": frac, "moves": profiles}, f)
     if a.json:
         with open(a.json, "w") as f:
-            json.dump({"arm": dump["arm"], "model": dump["model"], "gate": frac, "rows": rows}, f, indent=1)
+            json.dump(
+                {"arm": dump["arm"], "model": dump["model"], "gate": frac, "rows": rows},
+                f,
+                indent=1,
+            )
     table(dump, rows, frac, sys.stdout)
     return 0
 

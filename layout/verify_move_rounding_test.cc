@@ -123,7 +123,8 @@ TEST(VerifyMoveRounding, ThePlanVerifiesAndItsCarriesDoNotHalt) {
   EXPECT_FALSE(refused.ok);
   bool named = false;
   for (const std::string& f : refused.faults) {
-    named = named || f.find("the layout's move_rounding allows up to 0.000000") != std::string::npos;
+    named =
+        named || f.find("the layout's move_rounding allows up to 0.000000") != std::string::npos;
   }
   EXPECT_TRUE(named) << Faults(refused);
 }

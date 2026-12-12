@@ -43,14 +43,32 @@ import site_model  # noqa: E402
 import site_run  # noqa: E402
 from site_geometry import Site  # noqa: E402
 
-UNLIMITED = 100000          # stands: the stock is not limited, to find what it needs
-AFTER_CREW = (("cell attendant", 1, "clears the cell's stops first (cell_reset_min's 2 min try): the reset rule needs one at the cell"),
-              ("technician", 1, "based at the cell: the 26 % of stops escalated (about 8 min each, cell_reset_min); and nobody works alone at night"),
-              ("yard hand", 1, "a quarter pallet change, a tube and the rails a bay at the cell (yard_s_a_bay 45 s), from the kits staged by day"))
+UNLIMITED = 100000  # stands: the stock is not limited, to find what it needs
+AFTER_CREW = (
+    (
+        "cell attendant",
+        1,
+        "clears the cell's stops first (cell_reset_min's 2 min try): the reset rule needs one at the cell",
+    ),
+    (
+        "technician",
+        1,
+        "based at the cell: the 26 % of stops escalated (about 8 min each, cell_reset_min); and nobody works alone at night",
+    ),
+    (
+        "yard hand",
+        1,
+        "a quarter pallet change, a tube and the rails a bay at the cell (yard_s_a_bay 45 s), from the kits staged by day",
+    ),
+)
 # Task 440: what the cases read beyond site_figures.fingerprint's (site_inputs.read, the model's code, the weather).
 INPUT_FILES = ("site/site_cell_window.py", "site/cell_noise.json")
 STAMP = os.path.join("docs", "site-cell-window", "fingerprint.json")
-STAND_M = (1.0, 1.0, 6.0)   # clear length beyond the bay, clear width beside it, a lane at the stands' ends (m, ours)
+STAND_M = (
+    1.0,
+    1.0,
+    6.0,
+)  # clear length beyond the bay, clear width beside it, a lane at the stands' ends (m, ours)
 
 
 def energy_sum(levels):
@@ -82,7 +100,9 @@ def lp(lw, r):
 
 def stands(inp, rows_per_zone):
     """[(x, y, share of the bays built there)] of the cell's stands under a zone width (None: never moved)."""
-    site = site_model.site_for(inp, rows_per_zone is not None)   # task 482: a moving cell's corridors widened
+    site = site_model.site_for(
+        inp, rows_per_zone is not None
+    )  # task 482: a moving cell's corridors widened
     zs = site_model.zones(site, rows_per_zone)
     n = float(sum(len(rows) for _, rows in zs))
     return site, [(st[0], site.corridor_y(st[1]), len(rows) / n) for st, rows in zs]
@@ -104,8 +124,11 @@ def run_case(inp, window_h, stand_share, stock, quick, yard_kits=None):
         ov["yard_kits"] = yard_kits
     p = site_model.params(inp, overrides=ov)
     if stock <= 0:
-        return site_run.run_case(inp) if not quick else site_model.run(inp, p, None, rule="never",
-                                                                         stop_after_bays=3000)
+        return (
+            site_run.run_case(inp)
+            if not quick
+            else site_model.run(inp, p, None, rule="never", stop_after_bays=3000)
+        )
     return site_model.run(inp, p, None, rule="never", stop_after_bays=3000 if quick else None)
 
 
@@ -120,21 +143,30 @@ def main(argv):
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
-    ap.add_argument("--full", action="store_true", help="--check: run the cases even when the fingerprint matches")
+    ap.add_argument(
+        "--full",
+        action="store_true",
+        help="--check: run the cases even when the fingerprint matches",
+    )
     a = ap.parse_args(argv)
     if a.check and not a.full and not a.quick:
         txt_path, readme_path = paths(a.tree)
         import site_figures
+
         fp, _ = site_figures.fingerprint(a.tree, INPUT_FILES)
         old_txt = open(txt_path).read() if os.path.isfile(txt_path) else ""
         why = site_figures.stamp_stale(os.path.join(a.tree, STAMP), fp, old_txt)
         if why is None:
             readme = open(readme_path).read()
             if with_block(readme, readme_block(old_txt)) != readme:
-                print("site_cell_window.py: site/README.md is stale: run python3 site/site_cell_window.py --write")
+                print(
+                    "site_cell_window.py: site/README.md is stale: run python3 site/site_cell_window.py --write"
+                )
                 return 1
-            print("site_cell_window.py --check: ok (fingerprint %s: the inputs are those of the committed output; "
-                  "--full runs the cases)" % fp)
+            print(
+                "site_cell_window.py --check: ok (fingerprint %s: the inputs are those of the committed output; "
+                "--full runs the cases)" % fp
+            )
             return 0
         print("site_cell_window.py --check: running the cases (%s)" % why)
     out = []
@@ -150,15 +182,25 @@ def main(argv):
     new_readme = with_block(readme, readme_block(text))
     old_txt = open(txt_path).read() if os.path.isfile(txt_path) else ""
     if a.check:
-        bad = [p for p, old, new in ((txt_path, old_txt, text), (readme_path, readme, new_readme)) if old != new]
+        bad = [
+            p
+            for p, old, new in ((txt_path, old_txt, text), (readme_path, readme, new_readme))
+            if old != new
+        ]
         for p in bad:
-            print("site_cell_window.py: %s is stale: run python3 site/site_cell_window.py --write" % os.path.relpath(p, a.tree))
+            print(
+                "site_cell_window.py: %s is stale: run python3 site/site_cell_window.py --write"
+                % os.path.relpath(p, a.tree)
+            )
         return 1 if bad else 0
     open(txt_path, "w").write(text)
     open(readme_path, "w").write(new_readme)
     import site_figures
+
     fp, commit = site_figures.fingerprint(a.tree, INPUT_FILES)
-    site_figures.write_stamp(os.path.join(a.tree, STAMP), "python3 site/site_cell_window.py --write", fp, commit, text)
+    site_figures.write_stamp(
+        os.path.join(a.tree, STAMP), "python3 site/site_cell_window.py --write", fp, commit, text
+    )
     sys.stdout.write(text)
     return 0
 
@@ -166,14 +208,18 @@ def main(argv):
 BEGIN = "<!-- site_cell_window.py --write: begin (figures from docs/site-cell-window/site_cell_window.txt) -->"
 END = "<!-- site_cell_window.py --write: end -->"
 WINDOWS = {"cell 07-22": "07:00-22:00", "cell 06-24": "06:00-24:00"}
-BINDS = {"the cell": "the cell's own hours (the fleet keeps up)",
-         "the stock": "the stock: the stands hold %s bays, under what the cell would build",
-         "the fleet": "the fleet: the rovers' daylight hours set every bay the cell builds"}
+BINDS = {
+    "the cell": "the cell's own hours (the fleet keeps up)",
+    "the stock": "the stock: the stands hold %s bays, under what the cell would build",
+    "the fleet": "the fleet: the rovers' daylight hours set every bay the cell builds",
+}
 
 
 def paths(tree):
-    return (os.path.join(tree, "docs", "site-cell-window", "site_cell_window.txt"),
-            os.path.join(tree, "site", "README.md"))
+    return (
+        os.path.join(tree, "docs", "site-cell-window", "site_cell_window.txt"),
+        os.path.join(tree, "site", "README.md"),
+    )
 
 
 def thousands(x):
@@ -191,40 +237,76 @@ def parse(text):
     got["r08_m"], got["r08_dba"] = int(m.group(1)), m.group(2)
     m = re.search(r"^\s+secretary\s+(\d+) dBA", text, re.M)
     got["secretary_dba"] = int(m.group(1))
-    row = re.compile(r"^\s+(cell \d\d-\d\d)\s+([\d.]+)\s+(\S+)\s+(\d+)\s+([+-][\d.]+)%\s+(the \w+)\s+(\d+)\s+(\d+)\s+(\d+)", re.M)
+    row = re.compile(
+        r"^\s+(cell \d\d-\d\d)\s+([\d.]+)\s+(\S+)\s+(\d+)\s+([+-][\d.]+)%\s+(the \w+)\s+(\d+)\s+(\d+)\s+(\d+)",
+        re.M,
+    )
     for m in row.finditer(text):
         if float(m.group(2)) <= 0:
-            continue                    # no stand meets the level: the reference again
-        got["cases"].append({"case": m.group(1), "stock": m.group(3), "a_day": int(m.group(4)), "pct": m.group(5),
-                             "binds": m.group(6), "stock_max": int(m.group(7)), "area_m2": int(m.group(9))})
+            continue  # no stand meets the level: the reference again
+        got["cases"].append(
+            {
+                "case": m.group(1),
+                "stock": m.group(3),
+                "a_day": int(m.group(4)),
+                "pct": m.group(5),
+                "binds": m.group(6),
+                "stock_max": int(m.group(7)),
+                "area_m2": int(m.group(9)),
+            }
+        )
     return got
 
 
 def readme_block(text):
     """The labelled section's figures (markdown), from the command's output text."""
     g = parse(text)
-    out = [BEGIN, "",
-           "| If the Secretary agreed: the cell's hours (rovers 07:00-18:00) | Stock of bays on stands | Modules a day, "
-           "rover-set | Against the reference | What binds it |", "|---|---|---|---|---|"]
+    out = [
+        BEGIN,
+        "",
+        "| If the Secretary agreed: the cell's hours (rovers 07:00-18:00) | Stock of bays on stands | Modules a day, "
+        "rover-set | Against the reference | What binds it |",
+        "|---|---|---|---|---|",
+    ]
     for c in g["cases"]:
-        stock = ("not limited: at most %d bays, %s m2" if c["stock"] == "any" else "limited to %s bays (%s m2)") % (
-            c["stock_max"] if c["stock"] == "any" else int(c["stock"]), thousands(c["area_m2"]))
+        stock = (
+            "not limited: at most %d bays, %s m2"
+            if c["stock"] == "any"
+            else "limited to %s bays (%s m2)"
+        ) % (
+            c["stock_max"] if c["stock"] == "any" else int(c["stock"]),
+            thousands(c["area_m2"]),
+        )
         binds = BINDS[c["binds"]] % c["stock"] if "%s" in BINDS[c["binds"]] else BINDS[c["binds"]]
-        out.append("| %s | %s | **%s** | %s %% | %s |" % (WINDOWS[c["case"]], stock, thousands(c["a_day"]), c["pct"], binds))
-    out += ["",
-            "The fleet alone, with a cell that never makes a rover wait, could set %s a day (%s %%): the ceiling of "
-            "this lever. The cell alone after hours is about %s dBA at the nearest residence (R08, %s m), under the "
-            "%d dBA the Secretary would apply." % (thousands(g["fleet"]), g["fleet_pct"], g["r08_dba"],
-                                                     thousands(g["r08_m"]), g["secretary_dba"]),
-            "", END]
+        out.append(
+            "| %s | %s | **%s** | %s %% | %s |"
+            % (WINDOWS[c["case"]], stock, thousands(c["a_day"]), c["pct"], binds)
+        )
+    out += [
+        "",
+        "The fleet alone, with a cell that never makes a rover wait, could set %s a day (%s %%): the ceiling of "
+        "this lever. The cell alone after hours is about %s dBA at the nearest residence (R08, %s m), under the "
+        "%d dBA the Secretary would apply."
+        % (
+            thousands(g["fleet"]),
+            g["fleet_pct"],
+            g["r08_dba"],
+            thousands(g["r08_m"]),
+            g["secretary_dba"],
+        ),
+        "",
+        END,
+    ]
     return "\n".join(out)
 
 
 def with_block(readme, block):
     i, j = readme.find(BEGIN), readme.find(END)
     if i < 0 or j < i:
-        sys.exit("site_cell_window.py: site/README.md has no section markers (%s ... %s)" % (BEGIN, END))
-    return readme[:i] + block + readme[j + len(END):]
+        sys.exit(
+            "site_cell_window.py: site/README.md has no section markers (%s ... %s)" % (BEGIN, END)
+        )
+    return readme[:i] + block + readme[j + len(END) :]
 
 
 def lines(a, w):
@@ -233,37 +315,69 @@ def lines(a, w):
     ops = inp["site"]["operations"]
 
     # 1. Sound power.
-    w("1. The cell alone after hours (%s, site/cell_noise.json): sound power LwA, low / central / high" % inp["version"])
-    cut_sets = (("no cuts", ()), ("bowl hoods", ("bowl_hoods",)), ("bowl hoods and an enclosure", ("bowl_hoods", "enclosure")))
+    w(
+        "1. The cell alone after hours (%s, site/cell_noise.json): sound power LwA, low / central / high"
+        % inp["version"]
+    )
+    cut_sets = (
+        ("no cuts", ()),
+        ("bowl hoods", ("bowl_hoods",)),
+        ("bowl hoods and an enclosure", ("bowl_hoods", "enclosure")),
+    )
     lws = {}
     for name, cuts in cut_sets:
         lws[name] = [cell_lw(noise, c, cuts) for c in range(3)]
         w("   %-28s %5.1f / %5.1f / %5.1f dB(A)" % (name, *lws[name]))
     for it in noise["items"]:
-        w("     %-20s %5.1f dB(A) central (%d x %.1f, duty %.3f)" % (
-            it["id"], it["lw"][1] + 10 * math.log10(it["count"] * it["duty"]), it["count"], it["lw"][1], it["duty"]))
+        w(
+            "     %-20s %5.1f dB(A) central (%d x %.1f, duty %.3f)"
+            % (
+                it["id"],
+                it["lw"][1] + 10 * math.log10(it["count"] * it["duty"]),
+                it["count"],
+                it["lw"][1],
+                it["duty"],
+            )
+        )
 
     # 2. Levels at the receivers and the stand share.
     site, ref_st = stands(inp, None)
     x, y, _ = ref_st[0]
-    w("\n2. Levels at Bomen's residences from the reference stand (the cell never moves: x %.0f, y %.0f m; "
-      "Lp = Lw - 20 log r - 8)" % (x, y))
+    w(
+        "\n2. Levels at Bomen's residences from the reference stand (the cell never moves: x %.0f, y %.0f m; "
+        "Lp = Lw - 20 log r - 8)" % (x, y)
+    )
     for rid, r in receivers_from(site, noise, x, y):
-        w("   %-20s %5.0f m: %s" % (rid, r, ", ".join("%s %.1f" % (n, lp(lws[n][1], r)) for n, _ in cut_sets)))
+        w(
+            "   %-20s %5.0f m: %s"
+            % (rid, r, ", ".join("%s %.1f" % (n, lp(lws[n][1], r)) for n, _ in cut_sets))
+        )
     shares = {}
-    w("   share of the cell's days at stands meeting the level at every residence (never moved / a station each "
-      "104 rows / each 52 rows, if it moved), central / high Lw:")
+    w(
+        "   share of the cell's days at stands meeting the level at every residence (never moved / a station each "
+        "104 rows / each 52 rows, if it moved), central / high Lw:"
+    )
     for cname, cr in noise["criteria"].items():
         for name, _ in cut_sets:
             got = []
             for n in (None, 104, 52):
                 s2, sts = stands(inp, n)
-                got.append((share(s2, noise, sts, lws[name][1], cr["db"]), share(s2, noise, sts, lws[name][2], cr["db"])))
+                got.append(
+                    (
+                        share(s2, noise, sts, lws[name][1], cr["db"]),
+                        share(s2, noise, sts, lws[name][2], cr["db"]),
+                    )
+                )
             shares[(cname, name)] = got[0]
-            w("   %-9s %4.0f dBA, %-28s %s" % (cname, cr["db"], name, " / ".join("%.2f-%.2f" % g for g in got)))
+            w(
+                "   %-9s %4.0f dBA, %-28s %s"
+                % (cname, cr["db"], name, " / ".join("%.2f-%.2f" % g for g in got))
+            )
         worst = min(r for _, r in receivers_from(site, noise, x, y))
-        w("     the reference stand meets it up to Lw %.1f dB(A) (the nearest residence at %.0f m)" % (
-            cr["db"] + 8 + 20 * math.log10(worst), worst))
+        w(
+            "     the reference stand meets it up to Lw %.1f dB(A) (the nearest residence at %.0f m)"
+            % (cr["db"] + 8 + 20 * math.log10(worst), worst)
+        )
 
     # 3. The cases.
     windows = [("reference: the placing window 07-18", ops["hours_a_day"]["window_h"])]
@@ -291,9 +405,13 @@ def lines(a, w):
     import concurrent.futures
 
     def run_all(keys):
-        jobs = [((wh, sh, st), inp, wh, sh, st, a.quick, kits_for(wh) if st else None) for wh, sh, st in keys]
+        jobs = [
+            ((wh, sh, st), inp, wh, sh, st, a.quick, kits_for(wh) if st else None)
+            for wh, sh, st in keys
+        ]
         with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, min(4, len(jobs)))) as ex:
             return dict(ex.map(_job, jobs))
+
     # first: each case with a stock that is not limited, and the fleet alone (a cell that always has a bay
     # ready: a cell window of 1,000 h); then each case with its stock limited to one stretch of the cell's
     # own hours (the most bays it begins in one, rounded up to 10)
@@ -310,7 +428,9 @@ def lines(a, w):
     mpd0 = ref["modules_per_day"]
     pallet = site_inputs.value(inp["site"]["module"], "per_pallet")
     bl = max(inp["rover"]["bay_length"].values())
-    area_bay = (bl + 2 * STAND_M[0]) * (site.module_length + STAND_M[1]) + STAND_M[2] * (site.module_length + STAND_M[1])
+    area_bay = (bl + 2 * STAND_M[0]) * (site.module_length + STAND_M[1]) + STAND_M[2] * (
+        site.module_length + STAND_M[1]
+    )
 
     def limit_of(r):
         """The cell or its stops (no stock: site_run's rule); with a stock: the stock when the same window
@@ -324,12 +444,30 @@ def lines(a, w):
         if r["modules_per_day"] >= 0.97 * fleet["modules_per_day"]:
             return "the fleet"
         return "the cell"
-    w("\n3. Modules a day (rover-set) by cell window and stand share; the cell never moves, as at the reference. "
-      "Stock 'any': not limited, to find what it needs; else limited to one stretch of the cell's own hours")
-    w("   the fleet alone (the cell never makes a rover wait; stock not limited): %.0f a day (%+.1f %%)" % (
-        fleet["modules_per_day"], 100 * (fleet["modules_per_day"] - mpd0) / mpd0))
-    w("   %-38s %6s %6s %8s %8s %-11s %7s %7s %8s %6s" % ("window", "share", "limit", "a day", "vs ref", "limits",
-                                                          "stock", "stands", "area m2", "kits"))
+
+    w(
+        "\n3. Modules a day (rover-set) by cell window and stand share; the cell never moves, as at the reference. "
+        "Stock 'any': not limited, to find what it needs; else limited to one stretch of the cell's own hours"
+    )
+    w(
+        "   the fleet alone (the cell never makes a rover wait; stock not limited): %.0f a day (%+.1f %%)"
+        % (fleet["modules_per_day"], 100 * (fleet["modules_per_day"] - mpd0) / mpd0)
+    )
+    w(
+        "   %-38s %6s %6s %8s %8s %-11s %7s %7s %8s %6s"
+        % (
+            "window",
+            "share",
+            "limit",
+            "a day",
+            "vs ref",
+            "limits",
+            "stock",
+            "stands",
+            "area m2",
+            "kits",
+        )
+    )
     table = []
     for label, wh in windows:
         for (wh2, sh, st), r in sorted(res.items(), key=lambda kv: (-kv[0][1], -kv[0][2])):
@@ -337,32 +475,65 @@ def lines(a, w):
                 continue
             smax = r.get("stock_max", 0)
             table.append((label, wh, sh, st, r))
-            w("   %-38s %6.2f %6s %8.0f %+7.1f%% %-11s %7d %7d %8.0f %6s" % (
-                label, sh, "any" if st == UNLIMITED else str(st), r["modules_per_day"],
-                100 * (r["modules_per_day"] - mpd0) / mpd0, limit_of(r), smax,
-                smax + 1 if st else 0, (smax + 1) * area_bay if st else 0,
-                r.get("yard_kits", "") if st else ""))
-    w("   (stock: the most bays on stands; stands: one more, in the cell; area: %.0f m2 a stand with its share of a "
-      "rovers' lane, ours; kits: the cell yard's loads of %d bays, staged by day)" % (area_bay, kit))
+            w(
+                "   %-38s %6.2f %6s %8.0f %+7.1f%% %-11s %7d %7d %8.0f %6s"
+                % (
+                    label,
+                    sh,
+                    "any" if st == UNLIMITED else str(st),
+                    r["modules_per_day"],
+                    100 * (r["modules_per_day"] - mpd0) / mpd0,
+                    limit_of(r),
+                    smax,
+                    smax + 1 if st else 0,
+                    (smax + 1) * area_bay if st else 0,
+                    r.get("yard_kits", "") if st else "",
+                )
+            )
+    w(
+        "   (stock: the most bays on stands; stands: one more, in the cell; area: %.0f m2 a stand with its share of a "
+        "rovers' lane, ours; kits: the cell yard's loads of %d bays, staged by day)"
+        % (area_bay, kit)
+    )
 
     # 4. Crew.
-    w("\n4. People and paid hours (reference_site.json 'crew' by day; after hours: %s)" % ", ".join(
-        "%s %d" % (n, k) for n, k, _ in AFTER_CREW))
+    w(
+        "\n4. People and paid hours (reference_site.json 'crew' by day; after hours: %s)"
+        % ", ".join("%s %d" % (n, k) for n, k, _ in AFTER_CREW)
+    )
     n_after = sum(k for _, k, _ in AFTER_CREW)
     hol = ops["hours_a_day"].get("public_holidays_a_year", 0) / 365.25
-    w("   %-38s %6s %8s %10s %10s %10s %8s %8s" % ("window", "share", "a day", "ph system", "ph after", "ph site",
-                                                     "mph sys", "mph site"))
+    w(
+        "   %-38s %6s %8s %10s %10s %10s %8s %8s"
+        % ("window", "share", "a day", "ph system", "ph after", "ph site", "mph sys", "mph site")
+    )
     for label, wh, sh, st, r in table:
         c = site_crew.crew(inp, r)
-        extra_paid = n_after * max(0, wh - ops["hours_a_day"]["window_h"]) * (1 - hol) * sh * r["days"] if st else 0.0
+        extra_paid = (
+            n_after * max(0, wh - ops["hours_a_day"]["window_h"]) * (1 - hol) * sh * r["days"]
+            if st
+            else 0.0
+        )
         ph_sys = c["person_hours"]["system"] + extra_paid
         ph_site = c["person_hours"]["site"] + extra_paid
-        w("   %-38s %6.2f %8.0f %10.1f %10.1f %10.1f %8.1f %8.1f" % (
-            label, sh, r["modules_per_day"], ph_sys / r["days"], extra_paid / r["days"], ph_site / r["days"],
-            r["rover_modules"] / ph_sys, r["modules"] / ph_site))
-    w("   (person-hours a calendar day of the build; after hours paid every hour of the cell's window beyond 18:00 "
-      "(and before 07:00), the weather's stops and public holidays as by day; evening and night rates are dollars, "
-      "not hours, and are not counted)")
+        w(
+            "   %-38s %6.2f %8.0f %10.1f %10.1f %10.1f %8.1f %8.1f"
+            % (
+                label,
+                sh,
+                r["modules_per_day"],
+                ph_sys / r["days"],
+                extra_paid / r["days"],
+                ph_site / r["days"],
+                r["rover_modules"] / ph_sys,
+                r["modules"] / ph_site,
+            )
+        )
+    w(
+        "   (person-hours a calendar day of the build; after hours paid every hour of the cell's window beyond 18:00 "
+        "(and before 07:00), the weather's stops and public holidays as by day; evening and night rates are dollars, "
+        "not hours, and are not counted)"
+    )
 
     # 5. Deliveries.
     w("\n5. Deliveries by day only (trucks to standard hours) and the pallets staged for the night")
@@ -371,12 +542,27 @@ def lines(a, w):
             continue
         nb = r.get("night_bays_max", 0)
         mods = nb * sum(site.row_bays) / len(site.row_bays)
-        w("   %-38s share %.2f, stock %s: %.0f modules, %.0f tubes, %.0f rails a day (%.1f pallets of %g, %.1f containers of 620); "
-          "the most bays built in one stretch of the cell's own hours %d: %.0f modules (%.1f pallets), %d tubes and "
-          "%.0f rails staged at the cell by 18:00" % (
-              label, sh, "any" if st == UNLIMITED else st, r["site_modules_per_day"], r["tubes_per_day"], r["rails_per_day"],
-              r["site_modules_per_day"] / pallet, pallet, r["site_modules_per_day"] / 620.0, nb, mods,
-              mods / pallet, nb, nb * (mods / max(nb, 1) + 1)))
+        w(
+            "   %-38s share %.2f, stock %s: %.0f modules, %.0f tubes, %.0f rails a day (%.1f pallets of %g, %.1f containers of 620); "
+            "the most bays built in one stretch of the cell's own hours %d: %.0f modules (%.1f pallets), %d tubes and "
+            "%.0f rails staged at the cell by 18:00"
+            % (
+                label,
+                sh,
+                "any" if st == UNLIMITED else st,
+                r["site_modules_per_day"],
+                r["tubes_per_day"],
+                r["rails_per_day"],
+                r["site_modules_per_day"] / pallet,
+                pallet,
+                r["site_modules_per_day"] / 620.0,
+                nb,
+                mods,
+                mods / pallet,
+                nb,
+                nb * (mods / max(nb, 1) + 1),
+            )
+        )
 
 
 if __name__ == "__main__":

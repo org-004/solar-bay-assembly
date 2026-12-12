@@ -13,6 +13,7 @@ rover_cell_v10 (two rovers), as bound_v6.py (run 173) made v6's.
 3. reference_cycle_s from the arguments (the scorecards' cycle_s).
 Then: bazel run //rover_cell/bound:cycle_bound -- rover_cell/bound/rover_cell_v10.json [--levers]
 """
+
 import json
 import os
 import shutil
@@ -39,8 +40,19 @@ def main(argv):
             continue
         out = os.path.join(B, name + ".json")
         shutil.copy(os.path.join(B, "rover_cell_v5.json"), out)
-        subprocess.run([sys.executable, "-I", os.path.join(B, "layout_terms.py"), out, layout, plan,
-                        "--write"], check=True, capture_output=True)
+        subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                os.path.join(B, "layout_terms.py"),
+                out,
+                layout,
+                plan,
+                "--write",
+            ],
+            check=True,
+            capture_output=True,
+        )
         p = json.load(open(out))
         p["name"] = name
         two = name.endswith("_two") or name == "rover_cell_v10"
@@ -50,18 +62,39 @@ def main(argv):
             "committed plan plans/%s.json, the rover beneath the modules. The moves' tool speeds "
             "are the datasheet's, not the slowed ones: a faster tool gives a lower term, so the "
             "floor stays a lower bound. %s 'reference_cycle_s' is the scorecard's cycle_s."
-            % (name, name, name,
-               "Two rovers: the exchange of run 163's case (b) as the layout's time model has it."
-               if two else "One rover: the exchange is the plan's, as v5's (the same rover and paths)."))
+            % (
+                name,
+                name,
+                name,
+                "Two rovers: the exchange of run 163's case (b) as the layout's time model has it."
+                if two
+                else "One rover: the exchange is the plan's, as v5's (the same rover and paths).",
+            )
+        )
         if two:
             path = drive(5.75, 3.0, 2.0)
             p["exchange"] = {
-                "first_in_s": {"value": round(path + 5.0, 6), "basis": "plan: bay 0's tube_in %.6f s (the second rover, its tube gripped at the feeder before, 5.75 m in at 3.0 m/s, 2.0 m/s^2) + clamp 5.000000 s (align_s)" % path},
-                "between_s": {"value": round(path + 5.0, 6), "basis": "plan: the next tube_in %.6f s starts with the bay_out %.6f s (no release: the rover keeps the bay) + clamp 5.000000 s; run 163's case (b), layout/layout_rover.h 'Two rovers'" % (path, path)},
-                "last_out_s": {"value": round(path, 6), "basis": "plan: bay_out %.6f s, no release in the cell" % path},
+                "first_in_s": {
+                    "value": round(path + 5.0, 6),
+                    "basis": "plan: bay 0's tube_in %.6f s (the second rover, its tube gripped at the feeder before, 5.75 m in at 3.0 m/s, 2.0 m/s^2) + clamp 5.000000 s (align_s)"
+                    % path,
+                },
+                "between_s": {
+                    "value": round(path + 5.0, 6),
+                    "basis": "plan: the next tube_in %.6f s starts with the bay_out %.6f s (no release: the rover keeps the bay) + clamp 5.000000 s; run 163's case (b), layout/layout_rover.h 'Two rovers'"
+                    % (path, path),
+                },
+                "last_out_s": {
+                    "value": round(path, 6),
+                    "basis": "plan: bay_out %.6f s, no release in the cell" % path,
+                },
             }
         if cycles[k] is not None:
-            p["reference_cycle_s"] = {"value": cycles[k], "basis": "scores/%s.json cycle_s: %.2f s a bay over three bays (run 187)" % (name, cycles[k])}
+            p["reference_cycle_s"] = {
+                "value": cycles[k],
+                "basis": "scores/%s.json cycle_s: %.2f s a bay over three bays (run 187)"
+                % (name, cycles[k]),
+            }
         with open(out, "w") as f:
             json.dump(p, f, indent=2)
             f.write("\n")

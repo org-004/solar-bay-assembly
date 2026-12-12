@@ -74,11 +74,11 @@ struct EntryReport {
   // The sensed bound's parts at the end of the motion (mm): across + yaw,
   // vertical + pitch, along, yaw alone (entry_sway.h).
   double motion_parts_mm[4] = {0, 0, 0, 0};
-  double planned_s = 0;       // the plan's end of commands (entry_path.h)
+  double planned_s = 0;  // the plan's end of commands (entry_path.h)
   double path_m = 0, peak_steer_deg = 0;
-  double traction_n = 0;      // the drive's force along the heading, peak
-  double cornering_n = 0;     // the wheels' force across the heading, peak
-  double drive_n = 0;         // a0's force (along the row), peak (limit 2.5 kN)
+  double traction_n = 0;   // the drive's force along the heading, peak
+  double cornering_n = 0;  // the wheels' force across the heading, peak
+  double drive_n = 0;      // a0's force (along the row), peak (limit 2.5 kN)
   // At the hand-over, against the hand-over pose: the wheels across and
   // along (mm), the heading (deg), the carriage's height (mm).
   double pose_x_mm = 0, pose_y_mm = 0, pose_yaw_deg = 0, pose_z_mm = 0;
@@ -108,9 +108,9 @@ std::vector<double> SetEntryStart(const mjModel* m, mjData* d, const EntryPlan& 
 // after every physics step (the harness's truth: forces and strokes).
 // d->time runs from 0 to the entry's seconds. Task 388: `imu`, when given,
 // takes the unit's sensed rates every control step (p1_imu.h).
-EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const BayFigures& bay, bool settle,
-                       const SwayDamperSettings& damping, std::uint32_t seed, const std::function<void()>& each_step,
-                       ImuTrack* imu = nullptr);
+EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const BayFigures& bay,
+                       bool settle, const SwayDamperSettings& damping, std::uint32_t seed,
+                       const std::function<void()>& each_step, ImuTrack* imu = nullptr);
 
 // The report as lines of text for placement_sweep (each line indented by `indent`).
 std::string EntryText(const EntryReport& r, const char* indent = "");

@@ -123,18 +123,15 @@ Eigen::Vector3d StageOffset(const Layout& layout, int s);
 // for a staged layout, the layout itself without staging.
 Layout LayoutOfStage(const Layout& layout, int s);
 // One scene for each stage (LayoutOfStage); empty and *error set on a fault.
-std::vector<std::unique_ptr<LayoutScene>> StageScenes(const Layout& layout,
-                                                      const ModelPaths& paths,
-                                                      double joint_margin_deg,
-                                                      std::string* error);
+std::vector<std::unique_ptr<LayoutScene>> StageScenes(const Layout& layout, const ModelPaths& paths,
+                                                      double joint_margin_deg, std::string* error);
 
 // For an arm that follows another (bolts, pins): every part the leading
 // arms may set before its move ends, by the move's phase: "rails" adds all
 // rails, "modules" and "end" all rails and all nine modules, anything else
 // nothing. In staged work (`stage` given) "all" is the earlier stages' and
 // this stage's (above).
-void LeadersParts(const StageScope* stage, const std::string& phase, Built* b,
-                  int bay_modules);
+void LeadersParts(const StageScope* stage, const std::string& phase, Built* b, int bay_modules);
 
 // Where the tube stands at time t of a plan, for bay `bay`: the stage
 // (0-based), its offset from the first stage's place, and whether a
@@ -174,8 +171,8 @@ void WaitsThroughTransfers(const Layout& layout, const std::vector<BayEvent>& ev
 std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckReport& report,
                                       const Plan& plan, const VerifyOptions& options);
 // The same for the bays of a run, each with its layout and report.
-std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& run,
-                                      const Plan& plan, const VerifyOptions& options);
+std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& run, const Plan& plan,
+                                      const VerifyOptions& options);
 
 }  // namespace cell::layout
 

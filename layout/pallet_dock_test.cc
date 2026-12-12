@@ -76,8 +76,11 @@ TEST(PalletDock, TheStackLeansBackOnItsTopAgainstThePlate) {
     }
   }
   // The plate stands its gap behind the last module's back, normal to the lean.
-  const Eigen::Vector3d back = turn * Eigen::Vector3d(0.0, 17.5 * p.pitch + bay::kModuleThickness / 2.0, 0.8);
-  const Eigen::Vector3d plate = turn * Eigen::Vector3d(0.0, 17.5 * p.pitch + bay::kModuleThickness / 2.0 + kDockPlateGapM, 0.8);
+  const Eigen::Vector3d back =
+      turn * Eigen::Vector3d(0.0, 17.5 * p.pitch + bay::kModuleThickness / 2.0, 0.8);
+  const Eigen::Vector3d plate =
+      turn *
+      Eigen::Vector3d(0.0, 17.5 * p.pitch + bay::kModuleThickness / 2.0 + kDockPlateGapM, 0.8);
   EXPECT_NEAR((plate - back).norm(), kDockPlateGapM, 1e-12);
   const std::string xml = DockGeomsXml(p, "pallet", "layout_pallet");
   EXPECT_NE(xml.find("pallet_top"), std::string::npos);
@@ -88,7 +91,8 @@ TEST(PalletDock, TheStackLeansBackOnItsTopAgainstThePlate) {
 
 TEST(PalletDock, LineQDockedReadsItsDocks) {
   std::string error;
-  const std::optional<Layout> l = LoadLayout("rover_cell/layouts/rover_cell_line_q_dock.json", &error);
+  const std::optional<Layout> l =
+      LoadLayout("rover_cell/layouts/rover_cell_line_q_dock.json", &error);
   ASSERT_TRUE(l.has_value()) << error;
   ASSERT_EQ(l->pallets.size(), 2u);
   for (const Pallet& p : l->pallets) {

@@ -79,7 +79,8 @@ TEST(LineI, NoHoldDownsAndTwoLanes) {
   ASSERT_TRUE(h) << error;
   EXPECT_FALSE(RailsHeld(*h));
   EXPECT_DOUBLE_EQ(h->line->hold_down_s, 0.3);
-  EXPECT_NEAR(WorkPoints(*h, "rail_take")[1].pos.y(), WorkPoints(*h, "rail_take")[0].pos.y(), 1e-12);
+  EXPECT_NEAR(WorkPoints(*h, "rail_take")[1].pos.y(), WorkPoints(*h, "rail_take")[0].pos.y(),
+              1e-12);
 }
 
 TEST(LineI, RefusesHoldDownSecondsAndSwingWithoutHolding) {
@@ -137,9 +138,9 @@ TEST(LineI, HeldRailSetWaitsForTheStopsFirstModuleSet) {
   ASSERT_TRUE(l) << error;
   // Stop 3: rails 4 and 5, modules 2 (place 0, first in the order) and 1.
   const std::vector<BayStep> steps = {
-      Step(10, "rail_set", "rail_arm_0", 4, "3"),      Step(11, "rail_set", "rail_arm_1", 5, "3"),
-      Step(12, "module_set", "module_arm_a", 1, "3"),  Step(13, "module_set", "module_arm_b", 2, "3"),
-      Step(14, "strap_bolt", "nut_arm_0", 4, "3")};
+      Step(10, "rail_set", "rail_arm_0", 4, "3"), Step(11, "rail_set", "rail_arm_1", 5, "3"),
+      Step(12, "module_set", "module_arm_a", 1, "3"),
+      Step(13, "module_set", "module_arm_b", 2, "3"), Step(14, "strap_bolt", "nut_arm_0", 4, "3")};
   EXPECT_EQ(HeldRailSetAfter(*l, steps, steps[0]), 13);
   EXPECT_EQ(HeldRailSetAfter(*l, steps, steps[1]), 13);
   EXPECT_EQ(HeldRailSetAfter(*l, steps, steps[4]), -1);
@@ -182,7 +183,8 @@ TEST(LineI, PlanHoldsEachRailUntilItsBoltEnds) {
         ++held;
       }
     }
-    EXPECT_EQ(held, std::string(name).find("_m8") != std::string::npos ? 27 : 30) << name;  // 3 bays.
+    EXPECT_EQ(held, std::string(name).find("_m8") != std::string::npos ? 27 : 30)
+        << name;  // 3 bays.
   }
 }
 

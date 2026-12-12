@@ -60,11 +60,11 @@
 //              box from the ground at its place, the figure being the least
 //              margin across, along and at the top, the detail giving each
 //              with its geom; "rack a above the deck" and "rack b above the
-//              deck", the lowest geom against the deck; "rack a mass" and "rack b mass": what stands on
-//              it against 10,700 kg (flat_rack::kTransitMassLimitKg), stocks inside left out as infed parts; "nothing spans the gap": no stowed geom
-//              of the cell lies in the band between the racks, the figure
-//              the least distance of any from it. The rows on the deck keep
-//              to the thing's own rack.
+//              deck", the lowest geom against the deck; "rack a mass" and "rack b mass": what
+//              stands on it against 10,700 kg (flat_rack::kTransitMassLimitKg), stocks inside left
+//              out as infed parts; "nothing spans the gap": no stowed geom of the cell lies in the
+//              band between the racks, the figure the least distance of any from it. The rows on
+//              the deck keep to the thing's own rack.
 //
 // The parts of the mass row are TransportMassParts below, so that the
 // scorecard (layout/scorecard.h) reads them from here and does not add them up
@@ -97,9 +97,9 @@ bool ModuleArmAllowed(const ArmModel& arm);
 // a fault returns one failing row that says what could not be built.
 std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths);
 
-// The `transport` rows of a layout, the rows without a limit included. Builds the stowed model itself.
-std::vector<CheckRow> FlatRackTransportRows(const Layout& layout,
-                                            const ModelPaths& paths);
+// The `transport` rows of a layout, the rows without a limit included. Builds the stowed model
+// itself.
+std::vector<CheckRow> FlatRackTransportRows(const Layout& layout, const ModelPaths& paths);
 
 // One thing that the transport row's mass adds up. `component` is the word
 // of the row's detail it is summed under: "arms" (an arm by its catalogue

@@ -65,10 +65,10 @@ std::vector<std::pair<double, double>> SpansOfStep(const Plan& plan, const Check
                                                    int arm, int number);
 
 struct ArmChain {
-  int arm = -1;                // Index into the layout's arms.
-  std::string name;            // The arm's name.
-  int stage = 0;               // Index into the layout's stages.
-  int first = 0, last = 0;     // Segment indices of the arm, both run.
+  int arm = -1;                   // Index into the layout's arms.
+  std::string name;               // The arm's name.
+  int stage = 0;                  // Index into the layout's stages.
+  int first = 0, last = 0;        // Segment indices of the arm, both run.
   double start = 0.0, end = 0.0;  // Plan time.
 };
 
@@ -81,8 +81,8 @@ struct ArmChainResult {
   bool ok = false;
   std::string error;
   ArmChain chain;
-  std::vector<PhysicsFigures> segments;     // In time order.
-  std::map<int, PhysicsFigures> steps;      // By step number: what ran of it.
+  std::vector<PhysicsFigures> segments;  // In time order.
+  std::map<int, PhysicsFigures> steps;   // By step number: what ran of it.
 };
 
 // One chain in physics.
@@ -100,7 +100,7 @@ std::vector<PhysicsStep> ArmStepsOf(const Plan& plan, const CheckReport& report,
 // records joined as one whose arm_steps are the chains' steps beside the
 // rails' takes.
 struct PhysicsAllResult {
-  PhysicsBayResult bay;               // Its record is the joined one.
+  PhysicsBayResult bay;  // Its record is the joined one.
   std::vector<ArmChainResult> chains;
 };
 PhysicsAllResult RunPhysicsAll(const Layout& layout, const Plan& plan, const PhysicsWorld& world,
@@ -113,8 +113,8 @@ PhysicsAllResult RunPhysicsAll(const Layout& layout, const Plan& plan, const Phy
 // step run (joint and Cartesian error, least clearance, motors over their
 // limits), every step that does not count with why and its plan time, and
 // bay 0's seconds that do not count, by kind; the share last.
-std::string PhysicsAllText(const PhysicsAllResult& result, const Layout& layout,
-                           const Plan& plan, const CheckReport& report);
+std::string PhysicsAllText(const PhysicsAllResult& result, const Layout& layout, const Plan& plan,
+                           const CheckReport& report);
 
 }  // namespace cell::layout
 

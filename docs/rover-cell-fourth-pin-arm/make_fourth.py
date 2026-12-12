@@ -19,6 +19,7 @@ taken from whichever arm had them; "lpN,M" gives it lp and swage at the holes li
 Files go to OUT_DIR, never rover_cell/layouts/. Standard library only:
     python3 -I docs/rover-cell-fourth-pin-arm/make_fourth.py OUT_DIR cb:all bb:all ...
 """
+
 import copy
 import json
 import os
@@ -49,13 +50,16 @@ def second_nest(lay, lane_name, x, y, stock_name, for_arm):
     lane = next(i for i in lay["items"] if i["name"] == lane_name)
     names = {b["name"] for b in lane["boxes"]}
     if not any(abs(b["pos"][1] - y) < 0.01 for b in lane["boxes"] if b["name"].startswith("nest")):
-        lane["boxes"].append({"name": "nest_%d" % len(names), "size": [0.1, 0.14, 0.05],
-                              "pos": [x, y, 0.495]})
+        lane["boxes"].append(
+            {"name": "nest_%d" % len(names), "size": [0.1, 0.14, 0.05], "pos": [x, y, 0.495]}
+        )
     st = copy.deepcopy(next(s for s in lay["stocks"] if s["name"] == "pins_2"))
     st["name"], st["rack"] = stock_name, lane["rack"]
     st["pick_pos"] = [x, y, 0.57]
-    st["how"] = ("Magazines of 36 pins and collars on %s, in a nest beside %s (run 272)."
-                 % (lane_name, for_arm))
+    st["how"] = "Magazines of 36 pins and collars on %s, in a nest beside %s (run 272)." % (
+        lane_name,
+        for_arm,
+    )
     lay["stocks"].append(st)
 
 
@@ -72,8 +76,11 @@ def geometry(lay, g):
         c["track"]["hi"] = 1.6
         t["lo"], t["hi"] = -1.6, 2.6
         y0 = t["lo"] - 0.25
-        t["beam"] = {"name": "guide", "size": [0.055, 2.85 - y0, 0.23],
-                     "pos": [x - 0.125 - 0.0275, (y0 + 2.85) / 2, 0.485]}
+        t["beam"] = {
+            "name": "guide",
+            "size": [0.055, 2.85 - y0, 0.23],
+            "pos": [x - 0.125 - 0.0275, (y0 + 2.85) / 2, 0.485],
+        }
         t["shares_beam_with"] = C
         t["source"] = "Run 272: a second carriage on pin_arm_c's beam (shares_beam_with)."
         # pin_arm_c's wait pose. At the +Y end (2.4-2.6) every joint-1 turn screened put a link
@@ -92,8 +99,11 @@ def geometry(lay, g):
         t["lo"], t["hi"] = -1.0, 2.45
         t["mass_kg"] = 70.0
         y0 = t["lo"] - 0.25
-        t["beam"] = {"name": "guide", "size": [0.055, 2.7 - y0, 0.43],
-                     "pos": [x + 0.125 + 0.0275, (y0 + 2.7) / 2, 0.585]}
+        t["beam"] = {
+            "name": "guide",
+            "size": [0.055, 2.7 - y0, 0.43],
+            "pos": [x + 0.125 + 0.0275, (y0 + 2.7) / 2, 0.585],
+        }
         t["shares_beam_with"] = "bolt_arm"
         t["source"] = "Run 272: a second carriage on bolt_arm's beam (shares_beam_with)."
         d["wait_joints_deg"] = [0.0, -15.0, -130.0, -180.0, 100.0, 81.6]
@@ -138,8 +148,11 @@ def make(name):
     lay["title"] = "v44 with a fourth pin arm, geometry %s, split %s (run 272)" % (g, s)
     lay["summary"] = "Run 272 candidate; not chosen, not registered."
     src = copy.deepcopy(lay)
-    src["work"] = [w for w in src["work"] if w["kind"] not in mg.KINDS.values()
-                   or min(make_m8.parse_points(w["points"])) < 32]
+    src["work"] = [
+        w
+        for w in src["work"]
+        if w["kind"] not in mg.KINDS.values() or min(make_m8.parse_points(w["points"])) < 32
+    ]
     twin = make_m8.make_m8(src)
     twin["order"] = copy.deepcopy(base_m8["order"])
     return lay, twin

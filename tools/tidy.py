@@ -43,6 +43,7 @@ unit that does not parse, 2 on bad usage. When the change cannot be computed
 (a shallow clone, REV missing) it exits 1 and says to use --all.
 Environment: CLANG_TIDY (default clang-tidy-18), BAZEL (default bazel).
 """
+
 import argparse
 import concurrent.futures
 import hashlib
@@ -66,8 +67,9 @@ DIAG = re.compile(r"^(.+?):(\d+):(\d+): (warning|error): (.*)$")
 
 
 def git(*args):
-    p = subprocess.run(["git"] + list(args), cwd=ROOT, stdout=subprocess.PIPE,
-                       stderr=subprocess.PIPE, text=True)
+    p = subprocess.run(
+        ["git"] + list(args), cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
     if p.returncode != 0:
         raise RuntimeError("git %s: %s" % (" ".join(args), p.stderr.strip()))
     return p.stdout
@@ -120,11 +122,20 @@ def compile_database(bazel, flags, own, outdir):
     """Writes outdir/compile_commands.json for the units in own.
 
     Returns (the units, the execution root, the units only cc_test targets compile)."""
-    execroot = subprocess.run(bazel + ["info"] + flags + ["execution_root"], cwd=ROOT, check=True,
-                              stdout=subprocess.PIPE, text=True).stdout.strip()
-    out = subprocess.run(bazel + ["aquery"] + flags + ['mnemonic("CppCompile", //...)',
-                                                       "--output=jsonproto"],
-                         cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True).stdout
+    execroot = subprocess.run(
+        bazel + ["info"] + flags + ["execution_root"],
+        cwd=ROOT,
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
+    ).stdout.strip()
+    out = subprocess.run(
+        bazel + ["aquery"] + flags + ['mnemonic("CppCompile", //...)', "--output=jsonproto"],
+        cwd=ROOT,
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
+    ).stdout
     # Outside libraries are read from the output base's external/, which no
     # later Bazel command unlinks, rather than through the execution root.
     external = os.path.join(os.path.dirname(os.path.dirname(execroot)), "external")
@@ -141,9 +152,15 @@ def compile_database(bazel, flags, own, outdir):
         if unit in entries:
             continue
         # clang-tidy is another compiler: drop what only GCC understands.
-        args = [re.sub(r"^(-I|-isystem|-iquote|-idirafter)?external/",
-                       lambda m: (m.group(1) or "") + external + "/", a)
-                for a in args if not a.startswith("-W") and a != "-fno-canonical-system-headers"]
+        args = [
+            re.sub(
+                r"^(-I|-isystem|-iquote|-idirafter)?external/",
+                lambda m: (m.group(1) or "") + external + "/",
+                a,
+            )
+            for a in args
+            if not a.startswith("-W") and a != "-fno-canonical-system-headers"
+        ]
         entries[unit] = {"directory": execroot, "file": unit, "arguments": args}
     with open(os.path.join(outdir, "compile_commands.json"), "w") as f:
         json.dump(list(entries.values()), f)
@@ -215,8 +232,12 @@ class Cache:
         size = 0
         for i, (mtime, nbytes, p) in enumerate(entries):
             size += nbytes
-            if p.endswith(".tmp") or now - mtime > CACHE_MAX_AGE or i >= CACHE_MAX_ENTRIES \
-                    or size > CACHE_MAX_BYTES:
+            if (
+                p.endswith(".tmp")
+                or now - mtime > CACHE_MAX_AGE
+                or i >= CACHE_MAX_ENTRIES
+                or size > CACHE_MAX_BYTES
+            ):
                 size -= nbytes
                 try:
                     os.remove(p)
@@ -234,8 +255,14 @@ def include_closure(entry):
             skip = True
         elif a not in ("-c", "-MD", "-MMD", "-MP", "-MG"):
             cmd.append(a)
-    p = subprocess.run(cmd + ["-M"], cwd=entry["directory"], stdout=subprocess.PIPE,
-                       stderr=subprocess.DEVNULL, text=True, errors="replace")
+    p = subprocess.run(
+        cmd + ["-M"],
+        cwd=entry["directory"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        errors="replace",
+    )
     if p.returncode != 0:
         return None
     text = p.stdout.replace("\\\n", " ")
@@ -281,8 +308,14 @@ def main():
         return 1
     bazel = shlex.split(os.environ.get("BAZEL", "bazel"))
     flags = ["--config=opt"] + ["--config=" + c for c in o.config]
-    subprocess.run(bazel + ["build"] + flags + [
-        "--output_groups=compilation_prerequisites_INTERNAL_", "//..."], cwd=ROOT, check=True)
+    subprocess.run(
+        bazel
+        + ["build"]
+        + flags
+        + ["--output_groups=compilation_prerequisites_INTERNAL_", "//..."],
+        cwd=ROOT,
+        check=True,
+    )
 
     with tempfile.TemporaryDirectory(prefix="tidy-") as tmp:
         known, execroot, tests = compile_database(bazel, flags, own, tmp)
@@ -294,18 +327,26 @@ def main():
         for u in sorted(set(chosen or ()) - known):
             print("tidy: %s is compiled by no Bazel target; skipped" % u)
         # The biggest first, so that the last units to run are small.
-        units = sorted(known if chosen is None else known & set(chosen),
-                       key=lambda u: -os.path.getsize(os.path.join(ROOT, u)))
+        units = sorted(
+            known if chosen is None else known & set(chosen),
+            key=lambda u: -os.path.getsize(os.path.join(ROOT, u)),
+        )
         # Findings in the repository's own headers, by exact path; the headers
         # of outside libraries are read, not judged.
         headers = sorted(f for f in files if f.endswith(".h"))
         header_filter = "(^|/)(%s)$" % "|".join(re.escape(h) for h in headers)
-        cmd = tidy + ["-p", tmp, "--quiet", "--config-file=" + os.path.join(ROOT, ".clang-tidy"),
-                      "--header-filter=" + header_filter]
+        cmd = tidy + [
+            "-p",
+            tmp,
+            "--quiet",
+            "--config-file=" + os.path.join(ROOT, ".clang-tidy"),
+            "--header-filter=" + header_filter,
+        ]
 
         cache = Cache(not o.no_cache)
-        version = subprocess.run(tidy + ["--version"], stdout=subprocess.PIPE, text=True,
-                                 errors="replace").stdout
+        version = subprocess.run(
+            tidy + ["--version"], stdout=subprocess.PIPE, text=True, errors="replace"
+        ).stdout
         with open(os.path.join(ROOT, ".clang-tidy"), "rb") as f:
             config = f.read()
 
@@ -317,20 +358,30 @@ def main():
                 deps = include_closure(commands[unit])
                 if deps is not None:
                     root = commands[unit]["directory"]
-                    key = digest(version, config, header_filter, " ".join(extra),
-                                 "\n".join(commands[unit]["arguments"]),
-                                 *["%s %s" % (d, cache.file_digest(os.path.join(root, d)))
-                                   for d in deps])
+                    key = digest(
+                        version,
+                        config,
+                        header_filter,
+                        " ".join(extra),
+                        "\n".join(commands[unit]["arguments"]),
+                        *["%s %s" % (d, cache.file_digest(os.path.join(root, d))) for d in deps],
+                    )
                     hit = cache.get(key)
                     if hit is not None:
                         return unit, hit[0], hit[1], True, key
-            p = subprocess.run(cmd + extra + [unit], cwd=ROOT, stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, text=True, errors="replace")
+            p = subprocess.run(
+                cmd + extra + [unit],
+                cwd=ROOT,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                errors="replace",
+            )
             return unit, p.returncode, p.stdout, False, key
 
         def own_path(path):
             p = os.path.realpath(path if os.path.isabs(path) else os.path.join(execroot, path))
-            return p[len(ROOT) + 1:] if p.startswith(ROOT + "/") else None
+            return p[len(ROOT) + 1 :] if p.startswith(ROOT + "/") else None
 
         findings, failed, hits, reran = set(), [], 0, []
         with concurrent.futures.ThreadPoolExecutor(max(1, o.jobs)) as ex:
@@ -358,13 +409,24 @@ def main():
         if cache.enabled:
             cache.prune()
             if hits and reran:
-                print("tidy: run, not cached: %s%s" % (" ".join(reran[:20]),
-                                                       " ..." if len(reran) > 20 else ""))
+                print(
+                    "tidy: run, not cached: %s%s"
+                    % (" ".join(reran[:20]), " ..." if len(reran) > 20 else "")
+                )
     for line in sorted(findings) + failed:
         print(line)
-    print("tidy: %d units (%d cached, %d test units without the analyzer), %d findings, "
-          "%d failed, %.0f s" % (len(units), hits, len(lean & set(units)), len(findings),
-                                 len(failed), time.monotonic() - started))
+    print(
+        "tidy: %d units (%d cached, %d test units without the analyzer), %d findings, "
+        "%d failed, %.0f s"
+        % (
+            len(units),
+            hits,
+            len(lean & set(units)),
+            len(findings),
+            len(failed),
+            time.monotonic() - started,
+        )
+    )
     return 1 if findings or failed else 0
 
 

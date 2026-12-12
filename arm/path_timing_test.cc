@@ -11,6 +11,8 @@
 // The measured numbers are printed; to see them:
 //   bazel test //arm:path_timing_test --test_output=all
 
+#include "arm/path_timing.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -24,7 +26,6 @@
 #include <gtest/gtest.h>
 
 #include "core/joint_move.h"
-#include "arm/path_timing.h"
 #include "core/profile.h"
 
 namespace {
@@ -50,10 +51,8 @@ double Bound(double limit) { return limit * (1.0 + kSlack) + 1e-12; }
 // accelerations, and jerk ten times the acceleration.
 JointLimits ArmLimits() {
   JointLimits limits;
-  limits.velocity = VectorXd{{2.0384, 1.9451, 1.95477, 3.12414, 3.00197,
-                              3.83972}};
-  limits.acceleration = VectorXd{{1.98271, 1.26288, 2.56508, 7.03857,
-                                  1.76397, 1.87268}};
+  limits.velocity = VectorXd{{2.0384, 1.9451, 1.95477, 3.12414, 3.00197, 3.83972}};
+  limits.acceleration = VectorXd{{1.98271, 1.26288, 2.56508, 7.03857, 1.76397, 1.87268}};
   limits.jerk = 10.0 * limits.acceleration;
   return limits;
 }
@@ -68,22 +67,18 @@ JointLimits Scaled(JointLimits limits, double speed) {
 Trajectory MakeTrajectory(const std::vector<VectorXd>& waypoints,
                           const PathTimingOptions& options = {},
                           const JointLimits& limits = ArmLimits()) {
-  std::optional<Trajectory> trajectory =
-      Trajectory::Plan(waypoints, limits, options);
+  std::optional<Trajectory> trajectory = Trajectory::Plan(waypoints, limits, options);
   EXPECT_TRUE(trajectory.has_value());
   return *trajectory;
 }
 
 // Distance from q to the polyline through `points`.
-double DistanceToPolyline(const VectorXd& q,
-                          const std::vector<VectorXd>& points) {
+double DistanceToPolyline(const VectorXd& q, const std::vector<VectorXd>& points) {
   double closest = (q - points.front()).norm();
   for (size_t k = 0; k + 1 < points.size(); ++k) {
     const VectorXd ab = points[k + 1] - points[k];
     const double squared = ab.squaredNorm();
-    const double x =
-        squared > 0.0 ? std::clamp((q - points[k]).dot(ab) / squared, 0.0, 1.0)
-                      : 0.0;
+    const double x = squared > 0.0 ? std::clamp((q - points[k]).dot(ab) / squared, 0.0, 1.0) : 0.0;
     closest = std::min(closest, (q - (points[k] + x * ab)).norm());
   }
   return closest;
@@ -91,13 +86,11 @@ double DistanceToPolyline(const VectorXd& q,
 
 // Stopping at every waypoint: one S-curve JointMove per leg, one after
 // another, as ArmFollower::MoveThrough does.
-double StopAtEveryWaypoint(const std::vector<VectorXd>& waypoints,
-                           const JointLimits& limits) {
+double StopAtEveryWaypoint(const std::vector<VectorXd>& waypoints, const JointLimits& limits) {
   double total = 0.0;
   for (size_t k = 0; k + 1 < waypoints.size(); ++k) {
-    total += JointMove::Plan(waypoints[k], waypoints[k + 1], limits,
-                             ProfileShape::kSCurve)
-                 ->duration();
+    total +=
+        JointMove::Plan(waypoints[k], waypoints[k + 1], limits, ProfileShape::kSCurve)->duration();
   }
   return total;
 }
@@ -106,38 +99,29 @@ double StopAtEveryWaypoint(const std::vector<VectorXd>& waypoints,
 // polyline: about what the path would take if it did not bend. Not a strict
 // lower bound (another direction may suit the joints' limits better), but
 // close to the best possible for a path that bends only a little.
-double StraightSameLength(const std::vector<VectorXd>& waypoints,
-                          const JointLimits& limits) {
+double StraightSameLength(const std::vector<VectorXd>& waypoints, const JointLimits& limits) {
   double length = 0.0;
   for (size_t k = 0; k + 1 < waypoints.size(); ++k) {
     length += (waypoints[k + 1] - waypoints[k]).norm();
   }
-  const VectorXd direction =
-      (waypoints[1] - waypoints[0]).normalized() * length;
-  return JointMove::Plan(waypoints[0], waypoints[0] + direction, limits,
-                         ProfileShape::kSCurve)
+  const VectorXd direction = (waypoints[1] - waypoints[0]).normalized() * length;
+  return JointMove::Plan(waypoints[0], waypoints[0] + direction, limits, ProfileShape::kSCurve)
       ->duration();
 }
 
 // Seconds that Plan takes, on this machine, in this build.
-double PlanTime(const std::vector<VectorXd>& waypoints,
-                const PathTimingOptions& options = {}) {
+double PlanTime(const std::vector<VectorXd>& waypoints, const PathTimingOptions& options = {}) {
   const auto start = std::chrono::steady_clock::now();
   const int repeats = 5;
   for (int k = 0; k < repeats; ++k) {
     EXPECT_TRUE(Trajectory::Plan(waypoints, ArmLimits(), options));
   }
-  return std::chrono::duration<double>(std::chrono::steady_clock::now() -
-                                       start)
-             .count() /
-         repeats;
+  return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() / repeats;
 }
 
 // Straight from the first waypoint to the last, ignoring the others.
-double StraightThere(const std::vector<VectorXd>& waypoints,
-                     const JointLimits& limits) {
-  return JointMove::Plan(waypoints.front(), waypoints.back(), limits,
-                         ProfileShape::kSCurve)
+double StraightThere(const std::vector<VectorXd>& waypoints, const JointLimits& limits) {
+  return JointMove::Plan(waypoints.front(), waypoints.back(), limits, ProfileShape::kSCurve)
       ->duration();
 }
 
@@ -166,10 +150,8 @@ struct Peaks {
 // not trust the reported derivatives and fail on a jump. The reported
 // velocity and acceleration are also checked against finite differences of
 // the reported positions, so they cannot be wrong together.
-Peaks CheckTrajectory(const Trajectory& trajectory,
-                      const std::vector<VectorXd>& waypoints,
-                      const JointLimits& limits, double max_deviation,
-                      int steps = 3000) {
+Peaks CheckTrajectory(const Trajectory& trajectory, const std::vector<VectorXd>& waypoints,
+                      const JointLimits& limits, double max_deviation, int steps = 3000) {
   Peaks peaks;
   const double duration = trajectory.duration();
   const VectorXd zero = VectorXd::Zero(kJoints);
@@ -200,8 +182,7 @@ Peaks CheckTrajectory(const Trajectory& trajectory,
     EXPECT_LT(last.velocity.cwiseAbs().maxCoeff(), 1e-9);
     EXPECT_LT(last.acceleration.cwiseAbs().maxCoeff(), 1e-8);
     const JointSample first = trajectory.At(std::nextafter(0.0, 1.0));
-    EXPECT_LT((first.position - waypoints.front()).cwiseAbs().maxCoeff(),
-              1e-12);
+    EXPECT_LT((first.position - waypoints.front()).cwiseAbs().maxCoeff(), 1e-12);
     EXPECT_LT(first.acceleration.cwiseAbs().maxCoeff(), 1e-8);
   }
 
@@ -216,18 +197,15 @@ Peaks CheckTrajectory(const Trajectory& trajectory,
 
     double slowest_here = 0.0;
     for (int i = 0; i < kJoints; ++i) {
-      const double v = limits.velocity[i], a = limits.acceleration[i],
-                   j = limits.jerk[i];
+      const double v = limits.velocity[i], a = limits.acceleration[i], j = limits.jerk[i];
       peaks.velocity = std::max(peaks.velocity, std::abs(s.velocity[i]) / v);
-      peaks.acceleration =
-          std::max(peaks.acceleration, std::abs(s.acceleration[i]) / a);
+      peaks.acceleration = std::max(peaks.acceleration, std::abs(s.acceleration[i]) / a);
       peaks.jerk = std::max(peaks.jerk, std::abs(s.jerk[i]) / j);
       slowest_here = std::max(slowest_here, std::abs(s.velocity[i]) / v);
 
       // Reported values within limits.
       EXPECT_LE(std::abs(s.velocity[i]), Bound(v)) << "t=" << t << " i=" << i;
-      EXPECT_LE(std::abs(s.acceleration[i]), Bound(a))
-          << "t=" << t << " i=" << i;
+      EXPECT_LE(std::abs(s.acceleration[i]), Bound(a)) << "t=" << t << " i=" << i;
       EXPECT_LE(std::abs(s.jerk[i]), Bound(j)) << "t=" << t << " i=" << i;
 
       // Reported velocity and acceleration agree with the positions. With
@@ -236,37 +214,28 @@ Peaks CheckTrajectory(const Trajectory& trajectory,
       // the acceleration, and the second difference of positions within
       // j h / 3 of it; the rest is rounding.
       const double dq = (after.position[i] - before.position[i]) / (2 * h);
-      EXPECT_NEAR(dq, s.velocity[i], j * h * h / 6 + 1e-9)
-          << "t=" << t << " i=" << i;
+      EXPECT_NEAR(dq, s.velocity[i], j * h * h / 6 + 1e-9) << "t=" << t << " i=" << i;
       const double dv = (after.velocity[i] - before.velocity[i]) / (2 * h);
-      EXPECT_NEAR(dv, s.acceleration[i], j * h / 2 + 1e-9)
-          << "t=" << t << " i=" << i;
-      const double ddq = (after.position[i] - 2 * s.position[i] +
-                          before.position[i]) /
-                         (h * h);
-      EXPECT_NEAR(ddq, s.acceleration[i], j * h / 3 + 1e-7)
-          << "t=" << t << " i=" << i;
+      EXPECT_NEAR(dv, s.acceleration[i], j * h / 2 + 1e-9) << "t=" << t << " i=" << i;
+      const double ddq = (after.position[i] - 2 * s.position[i] + before.position[i]) / (h * h);
+      EXPECT_NEAR(ddq, s.acceleration[i], j * h / 3 + 1e-7) << "t=" << t << " i=" << i;
 
       // Change since the previous sample within limits: no jump in
       // position, velocity or acceleration.
       if (k > 0) {
-        EXPECT_LE(std::abs(s.position[i] - previous.position[i]),
-                  Bound(v * dt))
+        EXPECT_LE(std::abs(s.position[i] - previous.position[i]), Bound(v * dt))
             << "t=" << t << " i=" << i;
-        EXPECT_LE(std::abs(s.velocity[i] - previous.velocity[i]),
-                  Bound(a * dt))
+        EXPECT_LE(std::abs(s.velocity[i] - previous.velocity[i]), Bound(a * dt))
             << "t=" << t << " i=" << i;
-        EXPECT_LE(std::abs(s.acceleration[i] - previous.acceleration[i]),
-                  Bound(j * dt))
+        EXPECT_LE(std::abs(s.acceleration[i] - previous.acceleration[i]), Bound(j * dt))
             << "t=" << t << " i=" << i;
       }
     }
     if (k > 0) {
       double needed = 0.0;
       for (int i = 0; i < kJoints; ++i) {
-        needed = std::max(needed, std::abs(s.position[i] -
-                                           previous.position[i]) /
-                                      limits.velocity[i]);
+        needed =
+            std::max(needed, std::abs(s.position[i] - previous.position[i]) / limits.velocity[i]);
       }
       peaks.full_speed_time += needed;
     }
@@ -312,29 +281,18 @@ TEST(PathTimingTest, TwoWaypointsAreTheSCurveJointMove) {
   // JointMove: same time, same positions.
   const JointLimits limits = ArmLimits();
   const std::vector<VectorXd> goals = {
-      kHome + VectorXd{{1.0, 0.6, -1.0, 1.0, -1.0, 1.0}},
-      kHome + VectorXd{{0.001, 0, 0, 0, 0, 0}},
-      kHome + VectorXd{{-0.02, 0.01, 0.03, 0, 0, -0.05}},
-      kHome + VectorXd{{3.0, 0, 0, 0, 0, 0}}};
+      kHome + VectorXd{{1.0, 0.6, -1.0, 1.0, -1.0, 1.0}}, kHome + VectorXd{{0.001, 0, 0, 0, 0, 0}},
+      kHome + VectorXd{{-0.02, 0.01, 0.03, 0, 0, -0.05}}, kHome + VectorXd{{3.0, 0, 0, 0, 0, 0}}};
   for (const VectorXd& goal : goals) {
     const Trajectory trajectory = MakeTrajectory({kHome, goal});
-    const JointMove move =
-        *JointMove::Plan(kHome, goal, limits, ProfileShape::kSCurve);
-    EXPECT_NEAR(trajectory.duration(), move.duration(),
-                1e-9 * move.duration());
+    const JointMove move = *JointMove::Plan(kHome, goal, limits, ProfileShape::kSCurve);
+    EXPECT_NEAR(trajectory.duration(), move.duration(), 1e-9 * move.duration());
     for (int k = 0; k <= 20; ++k) {
       const double t = move.duration() * k / 20;
-      EXPECT_LT((trajectory.At(t).position - move.At(t).position)
-                    .cwiseAbs()
-                    .maxCoeff(),
-                1e-9);
-      EXPECT_LT((trajectory.At(t).velocity - move.At(t).velocity)
-                    .cwiseAbs()
-                    .maxCoeff(),
-                1e-8);
+      EXPECT_LT((trajectory.At(t).position - move.At(t).position).cwiseAbs().maxCoeff(), 1e-9);
+      EXPECT_LT((trajectory.At(t).velocity - move.At(t).velocity).cwiseAbs().maxCoeff(), 1e-8);
     }
-    CheckTrajectory(trajectory, {kHome, goal}, limits,
-                    PathTimingOptions::kDefaultMaxDeviation);
+    CheckTrajectory(trajectory, {kHome, goal}, limits, PathTimingOptions::kDefaultMaxDeviation);
     EXPECT_EQ(trajectory.stretches(), 1);
   }
 }
@@ -348,8 +306,7 @@ TEST(PathTimingTest, RepeatedWaypointsAreDropped) {
   const Trajectory trajectory = MakeTrajectory(repeated);
   EXPECT_EQ(trajectory.waypoints().size(), 3u);
   EXPECT_NEAR(trajectory.duration(), plain.duration(), 1e-12);
-  CheckTrajectory(trajectory, repeated, ArmLimits(),
-                  PathTimingOptions::kDefaultMaxDeviation);
+  CheckTrajectory(trajectory, repeated, ArmLimits(), PathTimingOptions::kDefaultMaxDeviation);
 
   // Nearly repeated: within 1e-9 of the one before. The last waypoint is
   // still where the trajectory ends, exactly.
@@ -361,8 +318,7 @@ TEST(PathTimingTest, RepeatedWaypointsAreDropped) {
   const Trajectory near = MakeTrajectory(nearly);
   EXPECT_EQ(near.waypoints().size(), 3u);
   EXPECT_EQ(near.At(near.duration()).position, c_again);
-  CheckTrajectory(near, nearly, ArmLimits(),
-                  PathTimingOptions::kDefaultMaxDeviation);
+  CheckTrajectory(near, nearly, ArmLimits(), PathTimingOptions::kDefaultMaxDeviation);
 }
 
 TEST(PathTimingTest, SmallOutAndBackWithinTheDeviation) {
@@ -374,8 +330,7 @@ TEST(PathTimingTest, SmallOutAndBackWithinTheDeviation) {
   for (const std::vector<VectorXd>& waypoints :
        {std::vector<VectorXd>{a, b, a}, std::vector<VectorXd>{a, b, c, a}}) {
     const Trajectory trajectory = MakeTrajectory(waypoints);
-    CheckTrajectory(trajectory, waypoints, ArmLimits(),
-                    PathTimingOptions::kDefaultMaxDeviation);
+    CheckTrajectory(trajectory, waypoints, ArmLimits(), PathTimingOptions::kDefaultMaxDeviation);
     EXPECT_EQ(trajectory.At(trajectory.duration()).position, a);
   }
 }
@@ -385,21 +340,20 @@ TEST(PathTimingTest, CollinearWaypointsNeedNoSlowing) {
   // the straight move, in one stretch.
   const VectorXd a = kHome;
   const VectorXd d{{0.8, -0.3, 0.5, 1.2, -0.4, 0.9}};
-  const std::vector<VectorXd> waypoints = {a, a + 0.2 * d, a + 0.25 * d,
-                                           a + 0.9 * d, a + d};
+  const std::vector<VectorXd> waypoints = {a, a + 0.2 * d, a + 0.25 * d, a + 0.9 * d, a + d};
   const Trajectory trajectory = MakeTrajectory(waypoints);
   const Trajectory straight = MakeTrajectory({a, a + d});
-  EXPECT_NEAR(trajectory.duration(), straight.duration(),
-              1e-9 * straight.duration());
+  EXPECT_NEAR(trajectory.duration(), straight.duration(), 1e-9 * straight.duration());
   EXPECT_EQ(trajectory.stretches(), 1);
-  const Peaks peaks = CheckTrajectory(trajectory, waypoints, ArmLimits(),
-                                      PathTimingOptions::kDefaultMaxDeviation);
+  const Peaks peaks =
+      CheckTrajectory(trajectory, waypoints, ArmLimits(), PathTimingOptions::kDefaultMaxDeviation);
   EXPECT_LT(peaks.deviation, 1e-12);
   // Stopping at each would take far longer.
   const double stop = StopAtEveryWaypoint(waypoints, ArmLimits());
-  std::printf("collinear, 4 legs: %.3f s; straight %.3f s; stopping at each "
-              "%.3f s\n",
-              trajectory.duration(), straight.duration(), stop);
+  std::printf(
+      "collinear, 4 legs: %.3f s; straight %.3f s; stopping at each "
+      "%.3f s\n",
+      trajectory.duration(), straight.duration(), stop);
   EXPECT_LT(trajectory.duration(), 0.6 * stop);
 }
 
@@ -410,12 +364,11 @@ TEST(PathTimingTest, ReversalComesToRestAtTheTurn) {
   const VectorXd b = a + VectorXd{{0.5, 0.2, -0.3, 0, 0.1, 0}};
   const std::vector<VectorXd> back = {a, b, a};
   const Trajectory trajectory = MakeTrajectory(back);
-  const Peaks peaks = CheckTrajectory(trajectory, back, ArmLimits(),
-                                      PathTimingOptions::kDefaultMaxDeviation);
+  const Peaks peaks =
+      CheckTrajectory(trajectory, back, ArmLimits(), PathTimingOptions::kDefaultMaxDeviation);
   EXPECT_LT(peaks.deviation, 1e-12);
   EXPECT_LT(peaks.slowest, 0.01);
-  EXPECT_LE(trajectory.duration(),
-            StopAtEveryWaypoint(back, ArmLimits()) * (1 + kSlack));
+  EXPECT_LE(trajectory.duration(), StopAtEveryWaypoint(back, ArmLimits()) * (1 + kSlack));
 
   // Nearly straight back, turning by 179 degrees: still nearly at rest at
   // the turn, and within the deviation.
@@ -423,12 +376,13 @@ TEST(PathTimingTest, ReversalComesToRestAtTheTurn) {
   const VectorXd e = c + 0.6 * InPlane(kPi - 1.0 * kDegree);
   const std::vector<VectorXd> nearly = {a, c, e};
   const Trajectory sharp = MakeTrajectory(nearly);
-  const Peaks sharp_peaks = CheckTrajectory(
-      sharp, nearly, ArmLimits(), PathTimingOptions::kDefaultMaxDeviation);
-  std::printf("reversal: %.3f s, slowest %.4f of the limit; 179 degree turn: "
-              "%.3f s, slowest %.4f, %.2e rad off the polyline\n",
-              trajectory.duration(), peaks.slowest, sharp.duration(),
-              sharp_peaks.slowest, sharp_peaks.deviation);
+  const Peaks sharp_peaks =
+      CheckTrajectory(sharp, nearly, ArmLimits(), PathTimingOptions::kDefaultMaxDeviation);
+  std::printf(
+      "reversal: %.3f s, slowest %.4f of the limit; 179 degree turn: "
+      "%.3f s, slowest %.4f, %.2e rad off the polyline\n",
+      trajectory.duration(), peaks.slowest, sharp.duration(), sharp_peaks.slowest,
+      sharp_peaks.deviation);
   EXPECT_LT(sharp_peaks.slowest, 0.05);
 }
 
@@ -440,12 +394,9 @@ TEST(PathTimingTest, CornersUseTheDeviationAndStraightPartsAreExact) {
     SCOPED_TRACE(testing::Message() << turn << " degrees");
     const double deviation = 0.01;
     const VectorXd corner = kHome + 1.0 * InPlane(0.0);
-    const std::vector<VectorXd> waypoints = {
-        kHome, corner, corner + 1.0 * InPlane(turn * kDegree)};
-    const Trajectory trajectory =
-        MakeTrajectory(waypoints, {.max_deviation = deviation});
-    const Peaks peaks =
-        CheckTrajectory(trajectory, waypoints, ArmLimits(), deviation);
+    const std::vector<VectorXd> waypoints = {kHome, corner, corner + 1.0 * InPlane(turn * kDegree)};
+    const Trajectory trajectory = MakeTrajectory(waypoints, {.max_deviation = deviation});
+    const Peaks peaks = CheckTrajectory(trajectory, waypoints, ArmLimits(), deviation);
     EXPECT_EQ(trajectory.blends(), 1);
     EXPECT_NEAR(trajectory.deviation(), deviation, 1e-9);
     EXPECT_GT(peaks.deviation, 0.99 * deviation);
@@ -455,8 +406,7 @@ TEST(PathTimingTest, CornersUseTheDeviationAndStraightPartsAreExact) {
     const double reach = deviation / (3.0 / 16.0 * std::sin(turn * kDegree));
     int beyond = 0;
     for (int k = 0; k <= 2000; ++k) {
-      const VectorXd q =
-          trajectory.At(trajectory.duration() * k / 2000).position;
+      const VectorXd q = trajectory.At(trajectory.duration() * k / 2000).position;
       if ((q - corner).norm() > reach * 1.001) {
         ++beyond;
         EXPECT_LT(DistanceToPolyline(q, waypoints), 1e-12);
@@ -473,13 +423,11 @@ TEST(PathTimingTest, SharpCornersAreTakenAsQuicklyAsStopping) {
   for (double turn : {45.0, 90.0, 150.0, 180.0}) {
     SCOPED_TRACE(testing::Message() << turn << " degrees");
     const VectorXd corner = kHome + 1.0 * InPlane(0.0);
-    const std::vector<VectorXd> waypoints = {
-        kHome, corner, corner + 1.0 * InPlane(turn * kDegree)};
+    const std::vector<VectorXd> waypoints = {kHome, corner, corner + 1.0 * InPlane(turn * kDegree)};
     const Trajectory trajectory = MakeTrajectory(waypoints);
     const Peaks peaks = CheckTrajectory(trajectory, waypoints, ArmLimits(),
                                         PathTimingOptions::kDefaultMaxDeviation);
-    EXPECT_LE(trajectory.duration(),
-              StopAtEveryWaypoint(waypoints, ArmLimits()) * (1 + kSlack));
+    EXPECT_LE(trajectory.duration(), StopAtEveryWaypoint(waypoints, ArmLimits()) * (1 + kSlack));
     EXPECT_LT(peaks.slowest, 0.1);
   }
 }
@@ -494,13 +442,10 @@ TEST(PathTimingTest, ShortSegmentsShrinkTheBlends) {
   std::vector<VectorXd> waypoints = {kHome};
   for (int k = 0; k < 12; ++k) {
     const double length = k % 3 == 0 ? 0.002 : 0.02;
-    waypoints.push_back(waypoints.back() +
-                        length * InPlane((k % 2 == 0 ? 10.0 : -10.0) * kDegree));
+    waypoints.push_back(waypoints.back() + length * InPlane((k % 2 == 0 ? 10.0 : -10.0) * kDegree));
   }
-  const Trajectory trajectory =
-      MakeTrajectory(waypoints, {.max_deviation = deviation});
-  const Peaks peaks =
-      CheckTrajectory(trajectory, waypoints, ArmLimits(), deviation);
+  const Trajectory trajectory = MakeTrajectory(waypoints, {.max_deviation = deviation});
+  const Peaks peaks = CheckTrajectory(trajectory, waypoints, ArmLimits(), deviation);
   // The pieces fit together end to end.
   double s = 0.0;
   for (const Trajectory::Piece& piece : trajectory.pieces()) {
@@ -510,11 +455,11 @@ TEST(PathTimingTest, ShortSegmentsShrinkTheBlends) {
   // And blends are no longer than the legs they sit on allow: each pair of
   // neighbouring blends fits in the leg between their corners.
   const double stop = StopAtEveryWaypoint(waypoints, ArmLimits());
-  std::printf("zig-zag of 12 short legs: %.3f s with %d blends, stopping at "
-              "each %.3f s; %.4f rad off at most, slowest %.3f of the "
-              "limit\n",
-              trajectory.duration(), trajectory.blends(), stop,
-              peaks.deviation, peaks.slowest);
+  std::printf(
+      "zig-zag of 12 short legs: %.3f s with %d blends, stopping at "
+      "each %.3f s; %.4f rad off at most, slowest %.3f of the "
+      "limit\n",
+      trajectory.duration(), trajectory.blends(), stop, peaks.deviation, peaks.slowest);
   EXPECT_GT(trajectory.blends(), 0);
   EXPECT_GT(peaks.slowest, 0.0);
   EXPECT_LT(trajectory.duration(), 0.5 * stop);
@@ -522,12 +467,10 @@ TEST(PathTimingTest, ShortSegmentsShrinkTheBlends) {
 
 TEST(PathTimingTest, ZeroDeviationStopsAtEveryCornerLikeJointMoves) {
   const VectorXd a = kHome;
-  const std::vector<VectorXd> waypoints = {
-      a, a + VectorXd{{0.4, 0, 0, 0, 0, 0}},
-      a + VectorXd{{0.4, 0.3, 0, 0.2, 0, 0}},
-      a + VectorXd{{0.1, 0.3, -0.5, 0.2, 0, 0.6}}};
-  const Trajectory trajectory =
-      MakeTrajectory(waypoints, {.max_deviation = 0.0});
+  const std::vector<VectorXd> waypoints = {a, a + VectorXd{{0.4, 0, 0, 0, 0, 0}},
+                                           a + VectorXd{{0.4, 0.3, 0, 0.2, 0, 0}},
+                                           a + VectorXd{{0.1, 0.3, -0.5, 0.2, 0, 0.6}}};
+  const Trajectory trajectory = MakeTrajectory(waypoints, {.max_deviation = 0.0});
   const double stop = StopAtEveryWaypoint(waypoints, ArmLimits());
   EXPECT_NEAR(trajectory.duration(), stop, 1e-9 * stop);
   EXPECT_EQ(trajectory.blends(), 0);
@@ -536,20 +479,16 @@ TEST(PathTimingTest, ZeroDeviationStopsAtEveryCornerLikeJointMoves) {
 }
 
 TEST(PathTimingTest, SpeedPlaysTheSameTrajectorySlower) {
-  const std::vector<VectorXd> waypoints = {
-      kHome, kHome + VectorXd{{0.5, 0.1, 0, 0, 0, 0}},
-      kHome + VectorXd{{0.6, 0.4, -0.2, 0, 0.3, 0}},
-      kHome + VectorXd{{0.2, 0.5, -0.4, 0.5, 0.3, 0.2}}};
+  const std::vector<VectorXd> waypoints = {kHome, kHome + VectorXd{{0.5, 0.1, 0, 0, 0, 0}},
+                                           kHome + VectorXd{{0.6, 0.4, -0.2, 0, 0.3, 0}},
+                                           kHome + VectorXd{{0.2, 0.5, -0.4, 0.5, 0.3, 0.2}}};
   const Trajectory full = MakeTrajectory(waypoints, {.max_deviation = 0.02});
   for (double speed : {0.9, 0.5, 0.1}) {
-    const Trajectory slow =
-        MakeTrajectory(waypoints, {.max_deviation = 0.02, .speed = speed});
-    EXPECT_NEAR(slow.duration(), full.duration() / speed,
-                1e-9 * slow.duration());
+    const Trajectory slow = MakeTrajectory(waypoints, {.max_deviation = 0.02, .speed = speed});
+    EXPECT_NEAR(slow.duration(), full.duration() / speed, 1e-9 * slow.duration());
     for (int k = 0; k <= 50; ++k) {
       const double t = full.duration() * k / 50;
-      EXPECT_LT(
-          (slow.At(t / speed).position - full.At(t).position).norm(), 1e-9);
+      EXPECT_LT((slow.At(t / speed).position - full.At(t).position).norm(), 1e-9);
     }
     CheckTrajectory(slow, waypoints, Scaled(ArmLimits(), speed), 0.02, 1000);
   }
@@ -560,8 +499,7 @@ TEST(PathTimingTest, BadInputGivesNothing) {
   const double inf = std::numeric_limits<double>::infinity();
   const JointLimits limits = ArmLimits();
   const VectorXd a = kHome, b = kHome + VectorXd::Constant(kJoints, 0.1);
-  auto plan = [](const std::vector<VectorXd>& waypoints,
-                 const JointLimits& limits,
+  auto plan = [](const std::vector<VectorXd>& waypoints, const JointLimits& limits,
                  const PathTimingOptions& options = {}) {
     return Trajectory::Plan(waypoints, limits, options).has_value();
   };
@@ -577,9 +515,8 @@ TEST(PathTimingTest, BadInputGivesNothing) {
     EXPECT_FALSE(plan({q}, limits)) << bad;
   }
   // Finite but too far apart to measure.
-  EXPECT_FALSE(plan({VectorXd::Constant(kJoints, -1e308),
-                     VectorXd::Constant(kJoints, 1e308)},
-                    limits));
+  EXPECT_FALSE(
+      plan({VectorXd::Constant(kJoints, -1e308), VectorXd::Constant(kJoints, 1e308)}, limits));
   for (double bad : {0.0, -1.0, nan, inf}) {
     JointLimits l = limits;
     l.velocity[1] = bad;
@@ -598,12 +535,10 @@ TEST(PathTimingTest, BadInputGivesNothing) {
     EXPECT_FALSE(plan({a, b}, limits, {.speed = speed})) << speed;
   }
   for (double deviation : {-1e-6, nan}) {
-    EXPECT_FALSE(plan({a, b}, limits, {.max_deviation = deviation}))
-        << deviation;
+    EXPECT_FALSE(plan({a, b}, limits, {.max_deviation = deviation})) << deviation;
   }
   // No bound at all is allowed: the blends are then as large as the legs.
-  EXPECT_TRUE(plan({a, b, b + 0.2 * InPlane(1.0)}, limits,
-                   {.max_deviation = inf}));
+  EXPECT_TRUE(plan({a, b, b + 0.2 * InPlane(1.0)}, limits, {.max_deviation = inf}));
 }
 
 // ------------------------------------------------- how much time is saved
@@ -614,26 +549,22 @@ TEST(PathTimingTest, TimeSavedAtOneCornerByItsAngle) {
   // sharp one must slow nearly to rest, and then saves little.
   std::printf("one corner between two 0.5 rad legs (stopping there: %.3f s)\n",
               StopAtEveryWaypoint({kHome, kHome + 0.5 * InPlane(0.0),
-                                   kHome + 0.5 * InPlane(0.0) +
-                                       0.5 * InPlane(kPi / 2)},
+                                   kHome + 0.5 * InPlane(0.0) + 0.5 * InPlane(kPi / 2)},
                                   ArmLimits()));
-  std::printf("  turn, deg   time at 0.002 rad   at 0.02 rad   stop at it   "
-              "straight, same length\n");
+  std::printf(
+      "  turn, deg   time at 0.002 rad   at 0.02 rad   stop at it   "
+      "straight, same length\n");
   for (double turn : {2.0, 10.0, 30.0, 60.0, 90.0, 135.0, 170.0, 180.0}) {
     const VectorXd corner = kHome + 0.5 * InPlane(0.0);
-    const std::vector<VectorXd> waypoints = {
-        kHome, corner, corner + 0.5 * InPlane(turn * kDegree)};
+    const std::vector<VectorXd> waypoints = {kHome, corner, corner + 0.5 * InPlane(turn * kDegree)};
     const Trajectory tight = MakeTrajectory(waypoints);
-    const Trajectory loose =
-        MakeTrajectory(waypoints, {.max_deviation = 0.02});
+    const Trajectory loose = MakeTrajectory(waypoints, {.max_deviation = 0.02});
     const double stop = StopAtEveryWaypoint(waypoints, ArmLimits());
-    std::printf("  %9.0f   %17.3f   %11.3f   %10.3f   %21.3f\n", turn,
-                tight.duration(), loose.duration(), stop,
-                StraightSameLength(waypoints, ArmLimits()));
+    std::printf("  %9.0f   %17.3f   %11.3f   %10.3f   %21.3f\n", turn, tight.duration(),
+                loose.duration(), stop, StraightSameLength(waypoints, ArmLimits()));
     EXPECT_LE(tight.duration(), stop * (1 + kSlack));
     EXPECT_LE(loose.duration(), tight.duration() * (1 + kSlack));
-    CheckTrajectory(tight, waypoints, ArmLimits(),
-                    PathTimingOptions::kDefaultMaxDeviation, 1000);
+    CheckTrajectory(tight, waypoints, ArmLimits(), PathTimingOptions::kDefaultMaxDeviation, 1000);
     CheckTrajectory(loose, waypoints, ArmLimits(), 0.02, 1000);
   }
 }
@@ -646,14 +577,12 @@ TEST(PathTimingTest, FinelySampledCurveRunsAsOneMotion) {
   std::vector<VectorXd> waypoints;
   for (int k = 0; k <= 30; ++k) {
     const double x = k / 30.0;
-    waypoints.push_back(
-        kHome + VectorXd{{0.2 * x, 0.35 * x + 0.05 * x * x,
-                          -0.4 * x + 0.1 * x * x, 0.05 * std::sin(2 * x),
-                          0.1 * x * x, -0.15 * x}});
+    waypoints.push_back(kHome + VectorXd{{0.2 * x, 0.35 * x + 0.05 * x * x, -0.4 * x + 0.1 * x * x,
+                                          0.05 * std::sin(2 * x), 0.1 * x * x, -0.15 * x}});
   }
   const Trajectory trajectory = MakeTrajectory(waypoints);
-  const Peaks peaks = CheckTrajectory(trajectory, waypoints, ArmLimits(),
-                                      PathTimingOptions::kDefaultMaxDeviation);
+  const Peaks peaks =
+      CheckTrajectory(trajectory, waypoints, ArmLimits(), PathTimingOptions::kDefaultMaxDeviation);
   const double stop = StopAtEveryWaypoint(waypoints, ArmLimits());
   const double straight = StraightThere(waypoints, ArmLimits());
   std::printf(
@@ -662,8 +591,8 @@ TEST(PathTimingTest, FinelySampledCurveRunsAsOneMotion) {
       "length %.3f s; at the velocity limit along the same path (a lower "
       "bound) %.3f s; %.1e rad off the polyline; planned in %.1f ms\n",
       trajectory.duration(), trajectory.stretches(), stop, straight,
-      StraightSameLength(waypoints, ArmLimits()), peaks.full_speed_time,
-      peaks.deviation, 1e3 * PlanTime(waypoints));
+      StraightSameLength(waypoints, ArmLimits()), peaks.full_speed_time, peaks.deviation,
+      1e3 * PlanTime(waypoints));
   EXPECT_LT(trajectory.duration(), 0.2 * stop);
   EXPECT_LT(trajectory.duration(), 1.5 * straight);
 }
@@ -707,15 +636,13 @@ TEST(PathTimingTest, RandomPolylinesKeepEveryGuarantee) {
     }
     const double deviation = deviations[generator() % 5];
     const double speed = speeds[generator() % 3];
-    const PathTimingOptions options{.max_deviation = deviation,
-                                    .speed = speed};
+    const PathTimingOptions options{.max_deviation = deviation, .speed = speed};
     const JointLimits limits = Scaled(ArmLimits(), speed);
     const Trajectory trajectory = MakeTrajectory(waypoints, options);
     const double plan = PlanTime(waypoints, options);
     worst_plan = std::max(worst_plan, plan);
     sum_plan += plan;
-    const Peaks peaks =
-        CheckTrajectory(trajectory, waypoints, limits, deviation, 2000);
+    const Peaks peaks = CheckTrajectory(trajectory, waypoints, limits, deviation, 2000);
     worst_velocity = std::max(worst_velocity, peaks.velocity);
     worst_acceleration = std::max(worst_acceleration, peaks.acceleration);
     worst_jerk = std::max(worst_jerk, peaks.jerk);
@@ -729,8 +656,7 @@ TEST(PathTimingTest, RandomPolylinesKeepEveryGuarantee) {
     double bound = peaks.full_speed_time;
     for (int i = 0; i < kJoints; ++i) {
       const double travel = waypoints.back()[i] - waypoints.front()[i];
-      const cell::Limits joint{limits.velocity[i], limits.acceleration[i],
-                               limits.jerk[i]};
+      const cell::Limits joint{limits.velocity[i], limits.acceleration[i], limits.jerk[i]};
       bound = std::max(bound, cell::Profile::SCurve(travel, joint)->duration());
     }
     const double vs_bound = trajectory.duration() / bound;
@@ -741,8 +667,7 @@ TEST(PathTimingTest, RandomPolylinesKeepEveryGuarantee) {
     sum_vs_bound += vs_bound;
     const double straight = StraightThere(waypoints, limits);
     if (straight > 0.0) {
-      worst_vs_straight =
-          std::max(worst_vs_straight, trajectory.duration() / straight);
+      worst_vs_straight = std::max(worst_vs_straight, trajectory.duration() / straight);
     }
   }
   std::printf(
@@ -753,9 +678,9 @@ TEST(PathTimingTest, RandomPolylinesKeepEveryGuarantee) {
       "  peak fraction of the limits: velocity %.3f, acceleration %.3f, "
       "jerk %.3f\n"
       "  planning: mean %.1f ms, worst %.1f ms\n",
-      trials, sum_vs_stop / trials, worst_vs_stop, sum_vs_bound / trials,
-      worst_vs_bound, worst_vs_straight, worst_velocity, worst_acceleration,
-      worst_jerk, 1e3 * sum_plan / trials, 1e3 * worst_plan);
+      trials, sum_vs_stop / trials, worst_vs_stop, sum_vs_bound / trials, worst_vs_bound,
+      worst_vs_straight, worst_velocity, worst_acceleration, worst_jerk, 1e3 * sum_plan / trials,
+      1e3 * worst_plan);
 }
 
 }  // namespace

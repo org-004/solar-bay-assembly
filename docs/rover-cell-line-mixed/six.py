@@ -10,6 +10,7 @@ last bay's bay_out end over all modules (the scorecard's s_per_module_six,
 layout/scorecard_mix.cc), beside the two-plan figure (cycle_s at 9 + at 8,
 over 17 modules).
 """
+
 import re
 import sys
 
@@ -39,7 +40,10 @@ def main():
         for k in sorted(keys):
             if k.startswith(("steady_s_", "changeover_s_", "least_")):
                 print("  %s: %s" % (k, keys[k]))
-        print("  span_s: %.2f over %d modules: %.3f s a module" % (span, sum(counts), span / sum(counts)))
+        print(
+            "  span_s: %.2f over %d modules: %.3f s a module"
+            % (span, sum(counts), span / sum(counts))
+        )
 
 
 if __name__ == "__main__":

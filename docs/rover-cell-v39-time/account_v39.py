@@ -27,21 +27,43 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import planpath as pp  # noqa: E402
 
 TERMS = [
-    ("floor", "floor w_s: cycle_bound's stage term (head + pin work / 2 + moves + tail)",
-     "cycle_bound `stage N window`"),
-    ("rail", "module_arm (rails: take, set) on the path, less the floor's head where it is "
-     "this arm's (group rail_arm)", "plan path; cycle_bound head"),
+    (
+        "floor",
+        "floor w_s: cycle_bound's stage term (head + pin work / 2 + moves + tail)",
+        "cycle_bound `stage N window`",
+    ),
+    (
+        "rail",
+        "module_arm (rails: take, set) on the path, less the floor's head where it is this arm's (group rail_arm)",
+        "plan path; cycle_bound head",
+    ),
     ("bolt", "bolt_arm (strap bolts) on the path", "plan path"),
-    ("mset", "module_arm_a (module take, hold, set) on the path, less the floor's head where it "
-     "is this arm's (group module_arm)", "plan path; cycle_bound head"),
-    ("proc", "pin process on the path, less the floor's even split of the stage's holes",
-     "plan path; parameter file process_s"),
-    ("legs", "pin legs and settles on the path, less the floor's visits",
-     "plan path; cycle_bound work less process"),
-    ("mmodel", "pin moves at the time model (settle out), less the floor's moves",
-     "plan Segment.model_s; cycle_bound moves"),
-    ("mslow", "pin moves slower than the time model (planned - model_s)",
-     "plan Segment.planned_s - model_s"),
+    (
+        "mset",
+        "module_arm_a (module take, hold, set) on the path, less the floor's head where it "
+        "is this arm's (group module_arm)",
+        "plan path; cycle_bound head",
+    ),
+    (
+        "proc",
+        "pin process on the path, less the floor's even split of the stage's holes",
+        "plan path; parameter file process_s",
+    ),
+    (
+        "legs",
+        "pin legs and settles on the path, less the floor's visits",
+        "plan path; cycle_bound work less process",
+    ),
+    (
+        "mmodel",
+        "pin moves at the time model (settle out), less the floor's moves",
+        "plan Segment.model_s; cycle_bound moves",
+    ),
+    (
+        "mslow",
+        "pin moves slower than the time model (planned - model_s)",
+        "plan Segment.planned_s - model_s",
+    ),
     ("pwait", "pin arms waiting on the path (on module_arm_a, on each other)", "plan path"),
     ("open", "waits for the stage's opening", "plan path"),
 ]
@@ -51,11 +73,23 @@ SETTLE = 0.3
 def bound_stages(text):
     """[(window, head, who, work, moves, tail)] per stage, and the scalar lines."""
     st = []
-    for m in re.finditer(r"^stage (\d+)\s+window\s+([\d.]+)\s+(\S+)\s+head ([\d.]+) \((\w+)\) \+ "
-                         r"work ([\d.]+) \+ moves ([\d.]+) \+ tail ([\d.]+)", text, re.M):
-        st.append(dict(window=float(m.group(2)), group=m.group(3), head=float(m.group(4)),
-                       head_by=m.group(5), work=float(m.group(6)), moves=float(m.group(7)),
-                       tail=float(m.group(8))))
+    for m in re.finditer(
+        r"^stage (\d+)\s+window\s+([\d.]+)\s+(\S+)\s+head ([\d.]+) \((\w+)\) \+ "
+        r"work ([\d.]+) \+ moves ([\d.]+) \+ tail ([\d.]+)",
+        text,
+        re.M,
+    ):
+        st.append(
+            dict(
+                window=float(m.group(2)),
+                group=m.group(3),
+                head=float(m.group(4)),
+                head_by=m.group(5),
+                work=float(m.group(6)),
+                moves=float(m.group(7)),
+                tail=float(m.group(8)),
+            )
+        )
     ex = float(re.search(r"exchange share .* = ([\d.]+) s", text).group(1))
     bound = float(re.search(r"^bound_s ([\d.]+)", text, re.M).group(1))
     tr = re.search(r"transfers ([\d.]+)\s*$", re.search(r"^stages .*$", text, re.M).group(0))
@@ -71,8 +105,9 @@ def stage_account(plan, steps, o, c, fl, holes_n, proc_per_hole):
     t["floor"] = fl["window"]
     # The floor's head and tail go to the arm whose group the bound names (rail_arm is the arm
     # module_arm, module_arm the arm module_arm_a); a tail by the path goes to the pin side.
-    head_row = {"rail_arm": "rail", "module_arm": "mset", "bolt_arm": "bolt"}.get(fl["head_by"],
-                                                                               "proc")
+    head_row = {"rail_arm": "rail", "module_arm": "mset", "bolt_arm": "bolt"}.get(
+        fl["head_by"], "proc"
+    )
     t[head_row] -= fl["head"]
     t["proc"] -= fl["tail"]
     t["proc"] -= proc_f
@@ -136,16 +171,24 @@ def table(rows_by_stage, head, extra_rows, total, check_label, check):
         vals = [r[key] for r in rows_by_stage]
         if all(abs(v) < 0.005 for v in vals):
             continue
-        print("| %s | %s | " % (label, src) + " | ".join(fmt(v) for v in vals)
-              + " | %s |" % fmt(sum(vals)))
+        print(
+            "| %s | %s | " % (label, src)
+            + " | ".join(fmt(v) for v in vals)
+            + " | %s |" % fmt(sum(vals))
+        )
     spans = [sum(r.values()) for r in rows_by_stage]
-    print("| stage span (sum of the terms above) | plan events | "
-          + " | ".join(fmt(v) for v in spans) + " | %s |" % fmt(sum(spans)))
+    print(
+        "| stage span (sum of the terms above) | plan events | "
+        + " | ".join(fmt(v) for v in spans)
+        + " | %s |" % fmt(sum(spans))
+    )
     for row in extra_rows[head:]:
         print("| %s | %s |" % (row[0], row[1]) + " |" * n + " %s |" % fmt(row[2]))
     print("| **%s** | sum of the rows | " % check_label + " |" * n + " **%s** |" % fmt(total))
-    print("\n%s: plan %.4f, terms %.4f, difference %.4f s" % (check_label, check, total,
-                                                            total - check))
+    print(
+        "\n%s: plan %.4f, terms %.4f, difference %.4f s"
+        % (check_label, check, total, total - check)
+    )
 
 
 def main(argv):
@@ -168,9 +211,14 @@ def main(argv):
         return tr
 
     print("# %s: from cycle_bound's floor to the plan" % plan["layout"])
-    print("\nfloor (cycle_bound bound_s) %.3f s; plan one_bay_s %.2f s, cycle_s %.2f s\n"
-          % (bound, plan["events"][[e["kind"] for e in plan["events"]].index("bay_out")]["t1"],
-             max(e["t1"] for e in plan["events"]) / bays))
+    print(
+        "\nfloor (cycle_bound bound_s) %.3f s; plan one_bay_s %.2f s, cycle_s %.2f s\n"
+        % (
+            bound,
+            plan["events"][[e["kind"] for e in plan["events"]].index("bay_out")]["t1"],
+            max(e["t1"] for e in plan["events"]) / bays,
+        )
+    )
 
     # One bay (bay 0).
     one, _ = pp.bay_events(plan, 0)
@@ -179,15 +227,25 @@ def main(argv):
     rows = [a[2] for a in acc[0]]
     stage_sum = sum(sum(r.values()) for r in rows)
     print("## Bay 0 (one_bay_s)\n")
-    extra = [("first in + last out (tube_in, clamp; bay_out)", "parameter file `exchange`",
-              first_in + last_out),
-             ("transfers between stages (two, at the least transfer)", "cycle_bound `stages`",
-              transfers),
-             ("transfers beyond the least", "plan events", tr0 - transfers)]
+    extra = [
+        (
+            "first in + last out (tube_in, clamp; bay_out)",
+            "parameter file `exchange`",
+            first_in + last_out,
+        ),
+        (
+            "transfers between stages (two, at the least transfer)",
+            "cycle_bound `stages`",
+            transfers,
+        ),
+        ("transfers beyond the least", "plan events", tr0 - transfers),
+    ]
     total = extra[0][2] + extra[1][2] + extra[2][2] + stage_sum
     table(rows, 2, extra, total, "one_bay_s", one_bay)
-    print("\nfloor of one bay: first in + last out + transfers + sum of w_s = %.3f s"
-          % (first_in + last_out + transfers + sum(s["window"] for s in st)))
+    print(
+        "\nfloor of one bay: first in + last out + transfers + sum of w_s = %.3f s"
+        % (first_in + last_out + transfers + sum(s["window"] for s in st))
+    )
 
     # Three bays (cycle_s): the mean of each bay's stage terms.
     print("\n## Three bays, the mean (cycle_s)\n")
@@ -200,11 +258,19 @@ def main(argv):
         mean.append(m)
     tr_mean = sum(bay_extra(b) for b in range(bays)) / bays
     span = max(e["t1"] for e in plan["events"]) - one["tube_in"]["t0"]
-    extra = [("exchange share (first_in + last_out + 2 between) / 3", "cycle_bound `exchange share`",
-              ex),
-             ("transfers between stages (two, at the least transfer)", "cycle_bound `stages`",
-              transfers),
-             ("transfers beyond the least", "plan events", tr_mean - transfers)]
+    extra = [
+        (
+            "exchange share (first_in + last_out + 2 between) / 3",
+            "cycle_bound `exchange share`",
+            ex,
+        ),
+        (
+            "transfers between stages (two, at the least transfer)",
+            "cycle_bound `stages`",
+            transfers,
+        ),
+        ("transfers beyond the least", "plan events", tr_mean - transfers),
+    ]
     stage_sum = sum(sum(r.values()) for r in mean)
     total = ex + transfers + (tr_mean - transfers) + stage_sum
     table(mean, 2, extra, total, "cycle_s", span / bays)
@@ -219,8 +285,9 @@ def main(argv):
     # Re-timed lever sizes: what the path spends on a piece a lever would take off it, the mean
     # over the bays (cycle_s) and bay 0 (one_bay_s). Each is an upper bound on that lever's gain
     # with the rest of the plan held (the next-longest chain may take over).
-    print("\n## Pieces of the path a lever would remove (s; re-timed from the plan's step "
-          "durations)\n")
+    print(
+        "\n## Pieces of the path a lever would remove (s; re-timed from the plan's step durations)\n"
+    )
     print("| piece | bay 0 | bay 1 | bay 2 | mean (cycle_s) |")
     print("|---|---:|---:|---:|---:|")
     pieces = collections.OrderedDict()
@@ -235,39 +302,59 @@ def main(argv):
                 if w.startswith("set rail") or w.startswith("bolt rail"):
                     first_take = False
                 if w == "back to wait":
-                    got["pin arm back to its wait pose at a stage's end (transfer, bay_out wait)"] += d
+                    got[
+                        "pin arm back to its wait pose at a stage's end (transfer, bay_out wait)"
+                    ] += d
                 if w.startswith("bolt rail"):
                     got["strap bolt on the path (the set waits for its rails' bolts)"] += d
-                if kind == "wait" and seg is not None and pp.wait_on(seg["reason"]).endswith(
-                        "(passing)") and arm in pp.PIN_ARMS:
+                if (
+                    kind == "wait"
+                    and seg is not None
+                    and pp.wait_on(seg["reason"]).endswith("(passing)")
+                    and arm in pp.PIN_ARMS
+                ):
                     got["pin arm waiting for another arm to pass"] += d
-                if kind == "wait" and seg is not None and arm in pp.PIN_ARMS and not pp.wait_on(
-                        seg["reason"]).endswith("(passing)"):
+                if (
+                    kind == "wait"
+                    and seg is not None
+                    and arm in pp.PIN_ARMS
+                    and not pp.wait_on(seg["reason"]).endswith("(passing)")
+                ):
                     got["pin arm waiting on another arm's step"] += d
                 if arm in pp.PIN_ARMS and kind == "move" and seg is not None:
                     full = seg["t1"] - seg["t0"]
                     got["pin moves slower than the time model"] += d - seg["model_s"] * (
-                        d / full if full > 0 else 1.0)
+                        d / full if full > 0 else 1.0
+                    )
                 if arm == "module_arm_a" and w.startswith("take module"):
                     got["module take on the path (module_arm_a)"] += d
         for key, v in got.items():
             pieces.setdefault(key, [0.0] * bays)[b] = v
     for key, vals in pieces.items():
-        print("| %s | " % key + " | ".join(fmt(v) for v in vals) + " | %s |" % fmt(sum(vals) / bays))
+        print(
+            "| %s | " % key + " | ".join(fmt(v) for v in vals) + " | %s |" % fmt(sum(vals) / bays)
+        )
 
     if chains:
-        print("\n## Bay 0: each stage's critical path (arm: what, from - to, s from the stage's "
-              "opening)\n")
+        print(
+            "\n## Bay 0: each stage's critical path (arm: what, from - to, s from the stage's opening)\n"
+        )
         for k, (o, c, t, chain) in enumerate(acc[0]):
             print("### Stage %d: %.2f -> %.2f (%.2f s)\n" % (k + 1, o, c, c - o))
             runs = []
             for arm, kind, t0, t1, w, s in chain:
-                label = w if kind not in ("wait", "gap") else (
-                    "wait on " + pp.wait_on(s["reason"]) if s else kind)
+                label = (
+                    w
+                    if kind not in ("wait", "gap")
+                    else ("wait on " + pp.wait_on(s["reason"]) if s else kind)
+                )
                 if kind in ("approach", "retreat", "move", "work") and w:
                     label = w
-                if runs and runs[-1][0] == arm and (runs[-1][3] == label or kind in (
-                        "approach", "retreat")):
+                if (
+                    runs
+                    and runs[-1][0] == arm
+                    and (runs[-1][3] == label or kind in ("approach", "retreat"))
+                ):
                     runs[-1][2] = t1
                     continue
                 if runs and runs[-1][0] == arm and kind == "work" and runs[-1][3] == w:

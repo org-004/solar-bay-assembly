@@ -6,6 +6,7 @@
 A fake memory.max (SBA_MEMORY_MAX_FILE) and a fake Bazel (BAZEL_REAL, which prints
 its arguments) stand in for the container and the real binary.
 """
+
 import os
 import shutil
 import subprocess
@@ -26,8 +27,11 @@ class Case(unittest.TestCase):
         os.chmod(self.fake, 0o755)
 
     def env(self, limit, **extra):
-        env = {k: v for k, v in os.environ.items()
-               if k not in ("GITHUB_ACTIONS", "SBA_MEMORY_MAX_FILE")}
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("GITHUB_ACTIONS", "SBA_MEMORY_MAX_FILE")
+        }
         path = os.path.join(self.dir.name, "memory.max")
         if os.path.exists(path):
             os.remove(path)
@@ -40,8 +44,13 @@ class Case(unittest.TestCase):
         return env
 
     def budget(self, limit, **extra):
-        return subprocess.run([os.path.join(HERE, "memory_budget.sh")], env=self.env(limit, **extra),
-                              capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run(
+            [os.path.join(HERE, "memory_budget.sh")],
+            env=self.env(limit, **extra),
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
 
 
 class MemoryBudgetTest(Case):
@@ -75,9 +84,13 @@ class BazelWrapperTest(Case):
         self.rc = os.path.join(self.ws, "bazel-memory.bazelrc")
 
     def run_bazel(self, limit, *args, **extra):
-        return subprocess.run([os.path.join(self.ws, "tools", "bazel"), *args],
-                              env=self.env(limit, **extra), capture_output=True, text=True,
-                              check=True).stdout.split()
+        return subprocess.run(
+            [os.path.join(self.ws, "tools", "bazel"), *args],
+            env=self.env(limit, **extra),
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.split()
 
     def read_rc(self):
         with open(self.rc) as f:
@@ -97,7 +110,11 @@ class BazelWrapperTest(Case):
         self.assertEqual(self.read_rc(), "build --local_resources=memory=4608\n")
 
     def test_no_file_with_no_limit_or_on_ci(self):
-        for limit, extra in (("max", {}), (None, {}), (str(6450 * MIB), {"GITHUB_ACTIONS": "true"})):
+        for limit, extra in (
+            ("max", {}),
+            (None, {}),
+            (str(6450 * MIB), {"GITHUB_ACTIONS": "true"}),
+        ):
             self.run_bazel(str(6450 * MIB), "info")  # a file left by an earlier command
             self.assertTrue(os.path.exists(self.rc))
             self.assertEqual(self.run_bazel(limit, "test", "//a", **extra), ["test", "//a"])

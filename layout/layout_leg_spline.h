@@ -58,9 +58,9 @@ class LegSpline {
   const std::vector<double>& knots() const { return s_; }
 
  private:
-  std::vector<double> s_;    // Knots.
-  std::vector<Config> q_;    // Waypoints at the knots.
-  std::vector<Config> m_;    // Second derivatives in s at the knots.
+  std::vector<double> s_;  // Knots.
+  std::vector<Config> q_;  // Waypoints at the knots.
+  std::vector<Config> m_;  // Second derivatives in s at the knots.
 };
 
 // Where the arm is at plan time t of a leg segment on the smooth reference:
@@ -82,7 +82,7 @@ class SmoothReference {
  private:
   const PlanPlayer& player_;
   int arm_;
-  int plan_arm_ = -1;  // Index into the plan's arms, -1 if it has none.
+  int plan_arm_ = -1;                         // Index into the plan's arms, -1 if it has none.
   mutable std::map<int, LegSpline> splines_;  // By segment index.
 };
 

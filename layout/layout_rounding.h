@@ -40,13 +40,12 @@ bool RoundedPathIsFree(const std::vector<Config>& path, const ArmMotion& motion,
 std::vector<Config> CornersOut(const std::vector<Config>& path, double out);
 
 // Gives a move its rounding: of most, most / 2, most / 4 ... above twice
-// f.max_deviation (each to the plan file's six decimals), each with the path as it is and with its corners out by
-// the same (CornersOut, kept only inside the motion's range with every edge
-// free), the candidate whose MoveDuration is least among those whose rounded
-// path is free (RoundedPathIsFree), if that is less than the path's duration
-// within f.max_deviation. Then *path is that candidate's and its rounding is
-// returned; else *path is unchanged and 0 is returned (the figures' own): so
-// for a path without a corner or `most` not above f.max_deviation.
+// f.max_deviation (each to the plan file's six decimals), each with the path as it is and with its
+// corners out by the same (CornersOut, kept only inside the motion's range with every edge free),
+// the candidate whose MoveDuration is least among those whose rounded path is free
+// (RoundedPathIsFree), if that is less than the path's duration within f.max_deviation. Then *path
+// is that candidate's and its rounding is returned; else *path is unchanged and 0 is returned (the
+// figures' own): so for a path without a corner or `most` not above f.max_deviation.
 double RoundMove(std::vector<Config>* path, const ArmMotion& motion, const PlanFigures& f,
                  double most, const IsFree& is_free, std::int64_t* queries);
 

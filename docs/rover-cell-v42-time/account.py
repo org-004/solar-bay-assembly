@@ -32,24 +32,55 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import planpath as pp  # noqa: E402
 
 TERMS = [
-    ("floor", "floor w_s: cycle_bound's stage term (head + work / arms + moves + tail)",
-     "cycle_bound `stage N window`"),
-    ("rail", "module_arm (rails: take, set) on the path, less the floor's head where it is "
-     "this arm's (rail_arm)", "plan path; cycle_bound head"),
+    (
+        "floor",
+        "floor w_s: cycle_bound's stage term (head + work / arms + moves + tail)",
+        "cycle_bound `stage N window`",
+    ),
+    (
+        "rail",
+        "module_arm (rails: take, set) on the path, less the floor's head where it is this arm's (rail_arm)",
+        "plan path; cycle_bound head",
+    ),
     ("bolt", "bolt_arm (strap bolts) on the path", "plan path"),
-    ("mset", "module_arm_a (module take, hold, set) on the path, less the floor's head, work "
-     "and moves where they are this arm's (group module_arm)", "plan path; cycle_bound"),
-    ("proc", "pin process on the path, less the floor's even split of the stage's holes over "
-     "the pin arms, or the floor's tail after the last set", "plan path; process_s; cycle_bound"),
-    ("legs", "pin legs and settles on the path, less the floor's visits",
-     "plan path; cycle_bound work less process"),
-    ("mmodel", "pin moves at the time model (settle out), less the floor's moves",
-     "plan Segment.model_s; cycle_bound moves"),
-    ("mslow", "pin moves against the time model (TOPP with the track lifted - model_s)",
-     "plan Segment.model_s; track_time free_s"),
-    ("track", "track-limited seconds of every arm's moves on the path (planned - TOPP with the "
-     "track's acceleration, speed and force lifted)", "track_time.cc (ToppTime twice)"),
-    ("pwait", "pin arms waiting on the path (for another arm to pass, or on its step)", "plan path"),
+    (
+        "mset",
+        "module_arm_a (module take, hold, set) on the path, less the floor's head, work "
+        "and moves where they are this arm's (group module_arm)",
+        "plan path; cycle_bound",
+    ),
+    (
+        "proc",
+        "pin process on the path, less the floor's even split of the stage's holes over "
+        "the pin arms, or the floor's tail after the last set",
+        "plan path; process_s; cycle_bound",
+    ),
+    (
+        "legs",
+        "pin legs and settles on the path, less the floor's visits",
+        "plan path; cycle_bound work less process",
+    ),
+    (
+        "mmodel",
+        "pin moves at the time model (settle out), less the floor's moves",
+        "plan Segment.model_s; cycle_bound moves",
+    ),
+    (
+        "mslow",
+        "pin moves against the time model (TOPP with the track lifted - model_s)",
+        "plan Segment.model_s; track_time free_s",
+    ),
+    (
+        "track",
+        "track-limited seconds of every arm's moves on the path (planned - TOPP with the "
+        "track's acceleration, speed and force lifted)",
+        "track_time.cc (ToppTime twice)",
+    ),
+    (
+        "pwait",
+        "pin arms waiting on the path (for another arm to pass, or on its step)",
+        "plan path",
+    ),
     ("open", "waits for the stage's opening", "plan path"),
 ]
 SETTLE = 0.3
@@ -58,11 +89,23 @@ SETTLE = 0.3
 def bound_stages(text):
     """[(window, head, who, work, moves, tail)] per stage, and the scalar lines."""
     st = []
-    for m in re.finditer(r"^stage (\d+)\s+window\s+([\d.]+)\s+(\S+)\s+head ([\d.]+) \((\w+)\) \+ "
-                         r"work ([\d.]+) \+ moves ([\d.]+) \+ tail ([\d.]+)", text, re.M):
-        st.append(dict(window=float(m.group(2)), group=m.group(3), head=float(m.group(4)),
-                       head_by=m.group(5), work=float(m.group(6)), moves=float(m.group(7)),
-                       tail=float(m.group(8))))
+    for m in re.finditer(
+        r"^stage (\d+)\s+window\s+([\d.]+)\s+(\S+)\s+head ([\d.]+) \((\w+)\) \+ "
+        r"work ([\d.]+) \+ moves ([\d.]+) \+ tail ([\d.]+)",
+        text,
+        re.M,
+    ):
+        st.append(
+            dict(
+                window=float(m.group(2)),
+                group=m.group(3),
+                head=float(m.group(4)),
+                head_by=m.group(5),
+                work=float(m.group(6)),
+                moves=float(m.group(7)),
+                tail=float(m.group(8)),
+            )
+        )
     npin = int(re.search(r"^group:pin_arms .*\) / (\d+) \+", text, re.M).group(1))
     for x in st:
         x["npin"] = npin
@@ -80,8 +123,10 @@ def load_track(path):
         if line.startswith("#") or not line.strip():
             continue
         arm, step, t0, t1, planned, replay, noacc, free = line.split()
-        TRACK[(arm, int(step), round(float(t0), 4))] = (float(planned) - float(free),
-                                                        float(planned) - float(noacc))
+        TRACK[(arm, int(step), round(float(t0), 4))] = (
+            float(planned) - float(free),
+            float(planned) - float(noacc),
+        )
 
 
 def track_of(arm, s, frac):
@@ -98,8 +143,9 @@ def stage_account(plan, steps, o, c, fl, holes_n, proc_per_hole):
     # The floor's head goes to the arm whose group the bound names (rail_arm is the arm
     # module_arm, module_arm the arm module_arm_a); a tail by the path goes to the pin side (it
     # is the module's locate-pins and swage after the stage's last set).
-    head_row = {"rail_arm": "rail", "module_arm": "mset", "bolt_arm": "bolt"}.get(fl["head_by"],
-                                                                               "proc")
+    head_row = {"rail_arm": "rail", "module_arm": "mset", "bolt_arm": "bolt"}.get(
+        fl["head_by"], "proc"
+    )
     t[head_row] -= fl["head"]
     t["proc"] -= fl["tail"]
     if fl["group"] == "group:pin_arms":
@@ -192,16 +238,24 @@ def table(rows_by_stage, head, extra_rows, total, check_label, check):
         vals = [r[key] for r in rows_by_stage]
         if all(abs(v) < 0.005 for v in vals):
             continue
-        print("| %s | %s | " % (label, src) + " | ".join(fmt(v) for v in vals)
-              + " | %s |" % fmt(sum(vals)))
+        print(
+            "| %s | %s | " % (label, src)
+            + " | ".join(fmt(v) for v in vals)
+            + " | %s |" % fmt(sum(vals))
+        )
     spans = [sum(r.values()) for r in rows_by_stage]
-    print("| stage span (sum of the terms above) | plan events | "
-          + " | ".join(fmt(v) for v in spans) + " | %s |" % fmt(sum(spans)))
+    print(
+        "| stage span (sum of the terms above) | plan events | "
+        + " | ".join(fmt(v) for v in spans)
+        + " | %s |" % fmt(sum(spans))
+    )
     for row in extra_rows[head:]:
         print("| %s | %s |" % (row[0], row[1]) + " |" * n + " %s |" % fmt(row[2]))
     print("| **%s** | sum of the rows | " % check_label + " |" * n + " **%s** |" % fmt(total))
-    print("\n%s: plan %.4f, terms %.4f, difference %.4f s" % (check_label, check, total,
-                                                            total - check))
+    print(
+        "\n%s: plan %.4f, terms %.4f, difference %.4f s"
+        % (check_label, check, total, total - check)
+    )
 
 
 def main(argv):
@@ -226,9 +280,14 @@ def main(argv):
         return tr
 
     print("# %s: from cycle_bound's floor to the plan" % plan["layout"])
-    print("\nfloor (cycle_bound bound_s) %.3f s; plan one_bay_s %.2f s, cycle_s %.2f s\n"
-          % (bound, plan["events"][[e["kind"] for e in plan["events"]].index("bay_out")]["t1"],
-             max(e["t1"] for e in plan["events"]) / bays))
+    print(
+        "\nfloor (cycle_bound bound_s) %.3f s; plan one_bay_s %.2f s, cycle_s %.2f s\n"
+        % (
+            bound,
+            plan["events"][[e["kind"] for e in plan["events"]].index("bay_out")]["t1"],
+            max(e["t1"] for e in plan["events"]) / bays,
+        )
+    )
 
     # One bay (bay 0).
     one, _ = pp.bay_events(plan, 0)
@@ -237,15 +296,25 @@ def main(argv):
     rows = [a[2] for a in acc[0]]
     stage_sum = sum(sum(r.values()) for r in rows)
     print("## Bay 0 (one_bay_s)\n")
-    extra = [("first in + last out (tube_in, clamp; bay_out)", "parameter file `exchange`",
-              first_in + last_out),
-             ("transfers between stages (two, at the least transfer)", "cycle_bound `stages`",
-              transfers),
-             ("transfers beyond the least", "plan events", tr0 - transfers)]
+    extra = [
+        (
+            "first in + last out (tube_in, clamp; bay_out)",
+            "parameter file `exchange`",
+            first_in + last_out,
+        ),
+        (
+            "transfers between stages (two, at the least transfer)",
+            "cycle_bound `stages`",
+            transfers,
+        ),
+        ("transfers beyond the least", "plan events", tr0 - transfers),
+    ]
     total = extra[0][2] + extra[1][2] + extra[2][2] + stage_sum
     table(rows, 2, extra, total, "one_bay_s", one_bay)
-    print("\nfloor of one bay: first in + last out + transfers + sum of w_s = %.3f s"
-          % (first_in + last_out + transfers + sum(s["window"] for s in st)))
+    print(
+        "\nfloor of one bay: first in + last out + transfers + sum of w_s = %.3f s"
+        % (first_in + last_out + transfers + sum(s["window"] for s in st))
+    )
 
     # Three bays (cycle_s): the mean of each bay's stage terms.
     print("\n## Three bays, the mean (cycle_s)\n")
@@ -258,11 +327,19 @@ def main(argv):
         mean.append(m)
     tr_mean = sum(bay_extra(b) for b in range(bays)) / bays
     span = max(e["t1"] for e in plan["events"]) - one["tube_in"]["t0"]
-    extra = [("exchange share (first_in + last_out + 2 between) / 3", "cycle_bound `exchange share`",
-              ex),
-             ("transfers between stages (two, at the least transfer)", "cycle_bound `stages`",
-              transfers),
-             ("transfers beyond the least", "plan events", tr_mean - transfers)]
+    extra = [
+        (
+            "exchange share (first_in + last_out + 2 between) / 3",
+            "cycle_bound `exchange share`",
+            ex,
+        ),
+        (
+            "transfers between stages (two, at the least transfer)",
+            "cycle_bound `stages`",
+            transfers,
+        ),
+        ("transfers beyond the least", "plan events", tr_mean - transfers),
+    ]
     stage_sum = sum(sum(r.values()) for r in mean)
     total = ex + transfers + (tr_mean - transfers) + stage_sum
     table(mean, 2, extra, total, "cycle_s", span / bays)
@@ -277,8 +354,9 @@ def main(argv):
     # Re-timed lever sizes: what the path spends on a piece a lever would take off it, the mean
     # over the bays (cycle_s) and bay 0 (one_bay_s). Each is an upper bound on that lever's gain
     # with the rest of the plan held (the next-longest chain may take over).
-    print("\n## Pieces of the path a lever would remove (s; re-timed from the plan's step "
-          "durations)\n")
+    print(
+        "\n## Pieces of the path a lever would remove (s; re-timed from the plan's step durations)\n"
+    )
     print("| piece | bay 0 | bay 1 | bay 2 | mean (cycle_s) |")
     print("|---|---:|---:|---:|---:|")
     pieces = collections.OrderedDict()
@@ -293,39 +371,63 @@ def main(argv):
                 if w.startswith("set rail") or w.startswith("bolt rail"):
                     first_take = False
                 if w == "back to wait":
-                    got["pin arm back to its wait pose at a stage's end (transfer, bay_out wait)"] += d
+                    got[
+                        "pin arm back to its wait pose at a stage's end (transfer, bay_out wait)"
+                    ] += d
                 if w.startswith("bolt rail"):
                     got["strap bolt on the path (the set waits for its rails' bolts)"] += d
-                if kind == "wait" and seg is not None and pp.wait_on(seg["reason"]).endswith(
-                        "(passing)") and arm in pp.PIN_ARMS:
+                if (
+                    kind == "wait"
+                    and seg is not None
+                    and pp.wait_on(seg["reason"]).endswith("(passing)")
+                    and arm in pp.PIN_ARMS
+                ):
                     got["pin arm waiting for another arm to pass"] += d
-                if kind == "wait" and seg is not None and arm in pp.PIN_ARMS and not pp.wait_on(
-                        seg["reason"]).endswith("(passing)"):
+                if (
+                    kind == "wait"
+                    and seg is not None
+                    and arm in pp.PIN_ARMS
+                    and not pp.wait_on(seg["reason"]).endswith("(passing)")
+                ):
                     got["pin arm waiting on another arm's step"] += d
                 if arm in pp.PIN_ARMS and kind == "move" and seg is not None:
                     full = seg["t1"] - seg["t0"]
-                    got["pin moves against the time model (track lifted)"] += d - seg[
-                        "model_s"] * (d / full if full > 0 else 1.0) - track_of(
-                        arm, seg, d / full if full > 0 else 1.0)
+                    got["pin moves against the time model (track lifted)"] += (
+                        d
+                        - seg["model_s"] * (d / full if full > 0 else 1.0)
+                        - track_of(arm, seg, d / full if full > 0 else 1.0)
+                    )
                 if kind == "move" and seg is not None:
                     full = seg["t1"] - seg["t0"]
                     got["track-limited seconds, every arm's moves"] += track_of(
-                        arm, seg, d / full if full > 0 else 1.0)
+                        arm, seg, d / full if full > 0 else 1.0
+                    )
                 if arm == "module_arm_a" and kind == "move" and seg is not None:
                     got["module_arm_a moves on the path"] += d
                 if arm == "module_arm_a" and w.startswith("take module"):
                     got["module take on the path (module_arm_a)"] += d
-                    if k > 0 and seg is not None and all(
-                            not x[4].startswith("take module") or x[0] != "module_arm_a"
-                            or x[2] >= t0 - 1e-9 or x[4] == w for x in chain):
+                    if (
+                        k > 0
+                        and seg is not None
+                        and all(
+                            not x[4].startswith("take module")
+                            or x[0] != "module_arm_a"
+                            or x[2] >= t0 - 1e-9
+                            or x[4] == w
+                            for x in chain
+                        )
+                    ):
                         got["first module take of stages 2 and 3 on the path"] += d
                 if kind in ("approach", "retreat") and seg is not None:
-                    got["legs on the path above the leg law at full speed (d x (1 - scale))"] += \
+                    got["legs on the path above the leg law at full speed (d x (1 - scale))"] += (
                         d * (1.0 - seg.get("speed_scale", 1.0))
+                    )
         for key, v in got.items():
             pieces.setdefault(key, [0.0] * bays)[b] = v
     for key, vals in pieces.items():
-        print("| %s | " % key + " | ".join(fmt(v) for v in vals) + " | %s |" % fmt(sum(vals) / bays))
+        print(
+            "| %s | " % key + " | ".join(fmt(v) for v in vals) + " | %s |" % fmt(sum(vals) / bays)
+        )
 
     # R2: who holds each stage of bay 0's path, by arm and kind (the pieces tile the span).
     print("\n## Bay 0: who holds each stage's critical path (s)\n")
@@ -344,33 +446,56 @@ def main(argv):
             h[(arm, kk)] += t1 - t0
         hold.append(h)
     keys = sorted({x for h in hold for x in h})
-    side = lambda arm: ("module side (module_arm_a)" if arm == "module_arm_a" else
-                        "pin side" if arm in pp.PIN_ARMS else "rails (module_arm)"
-                        if arm == "module_arm" else "bolts (bolt_arm)" if arm == "bolt_arm"
-                        else "opening")
-    print("| side | arm | kind | " + " | ".join("stage %d" % (k + 1) for k in range(len(hold)))
-          + " | bay 0 |")
+    side = lambda arm: (
+        "module side (module_arm_a)"
+        if arm == "module_arm_a"
+        else "pin side"
+        if arm in pp.PIN_ARMS
+        else "rails (module_arm)"
+        if arm == "module_arm"
+        else "bolts (bolt_arm)"
+        if arm == "bolt_arm"
+        else "opening"
+    )
+    print(
+        "| side | arm | kind | "
+        + " | ".join("stage %d" % (k + 1) for k in range(len(hold)))
+        + " | bay 0 |"
+    )
     print("|---|---|---|" + "---:|" * (len(hold) + 1))
     for arm, kk in sorted(keys, key=lambda x: (side(x[0]), x)):
         vals = [h.get((arm, kk), 0.0) for h in hold]
-        print("| %s | %s | %s | " % (side(arm), arm, kk) + " | ".join(fmt(v) for v in vals)
-              + " | %s |" % fmt(sum(vals)))
+        print(
+            "| %s | %s | %s | " % (side(arm), arm, kk)
+            + " | ".join(fmt(v) for v in vals)
+            + " | %s |" % fmt(sum(vals))
+        )
     for sd in sorted({side(a) for a, _ in keys}):
         vals = [sum(v for (a, _), v in h.items() if side(a) == sd) for h in hold]
-        print("| **%s** | | all | " % sd + " | ".join(fmt(v) for v in vals)
-              + " | %s |" % fmt(sum(vals)))
-    print("| **stage span** | | | " + " | ".join(fmt(c - o) for o, c, _, _ in acc[0]) + " | %s |"
-          % fmt(sum(c - o for o, c, _, _ in acc[0])))
+        print(
+            "| **%s** | | all | " % sd
+            + " | ".join(fmt(v) for v in vals)
+            + " | %s |" % fmt(sum(vals))
+        )
+    print(
+        "| **stage span** | | | "
+        + " | ".join(fmt(c - o) for o, c, _, _ in acc[0])
+        + " | %s |" % fmt(sum(c - o for o, c, _, _ in acc[0]))
+    )
 
     if chains:
-        print("\n## Bay 0: each stage's critical path (arm: what, from - to, s from the stage's "
-              "opening)\n")
+        print(
+            "\n## Bay 0: each stage's critical path (arm: what, from - to, s from the stage's opening)\n"
+        )
         for k, (o, c, t, chain) in enumerate(acc[0]):
             print("### Stage %d: %.2f -> %.2f (%.2f s)\n" % (k + 1, o, c, c - o))
             runs = []
             for arm, kind, t0, t1, w, s in chain:
-                label = w if kind not in ("wait", "gap") else (
-                    "wait on " + pp.wait_on(s["reason"]) if s else kind)
+                label = (
+                    w
+                    if kind not in ("wait", "gap")
+                    else ("wait on " + pp.wait_on(s["reason"]) if s else kind)
+                )
                 if kind == "wait" and s is not None:  # task 257: where it waits, and why
                     label += " at " + pose_of(plan, pp.steps_of(plan), arm, s)
                     m = re.match(r"for \w+ to pass: (\S+) to (\S+)", s["reason"])
@@ -378,8 +503,11 @@ def main(argv):
                         label += " (%s to %s)" % (m.group(1), m.group(2))
                 if kind in ("approach", "retreat", "move", "work") and w:
                     label = w
-                if runs and runs[-1][0] == arm and (runs[-1][3] == label or kind in (
-                        "approach", "retreat")):
+                if (
+                    runs
+                    and runs[-1][0] == arm
+                    and (runs[-1][3] == label or kind in ("approach", "retreat"))
+                ):
                     runs[-1][2] = t1
                     continue
                 if runs and runs[-1][0] == arm and kind == "work" and runs[-1][3] == w:

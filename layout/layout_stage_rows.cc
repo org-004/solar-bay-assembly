@@ -26,8 +26,7 @@ void AddGeoms(const LayoutScene& scene, const std::vector<std::string>& items,
 
 // The grips (boxes named "jaw..." and "head") of the item that the stage's
 // angle_pin_by names, if it is an item.
-std::set<int> GripGeoms(const LayoutScene& scene, const Layout& layout,
-                        const Stage& stage) {
+std::set<int> GripGeoms(const LayoutScene& scene, const Layout& layout, const Stage& stage) {
   std::set<int> out;
   if (stage.angle_pin_by.rfind("item:", 0) != 0) return out;
   const std::string name = stage.angle_pin_by.substr(5);
@@ -45,8 +44,8 @@ std::set<int> GripGeoms(const LayoutScene& scene, const Layout& layout,
   return out;
 }
 
-SweepSpec Base(const LayoutScene& scene, const std::string& item,
-               double clearance_m, double step_m) {
+SweepSpec Base(const LayoutScene& scene, const std::string& item, double clearance_m,
+               double step_m) {
   const LayoutHandles& H = scene.handles();
   SweepSpec s;
   s.item = item;
@@ -59,9 +58,8 @@ SweepSpec Base(const LayoutScene& scene, const std::string& item,
 
 }  // namespace
 
-CheckRow WayRow(const LayoutScene& scene, mjData* d, const std::string& item,
-                const Layout& layout, WayKind way,
-                const std::vector<Vec3>& path, bool units, double clearance_m,
+CheckRow WayRow(const LayoutScene& scene, mjData* d, const std::string& item, const Layout& layout,
+                WayKind way, const std::vector<Vec3>& path, bool units, double clearance_m,
                 double step_m) {
   SweepSpec s = Base(scene, item, clearance_m, step_m);
   s.moving = scene.WayMoving(way);
@@ -80,12 +78,10 @@ CheckRow WayRow(const LayoutScene& scene, mjData* d, const std::string& item,
   return SweepRow(scene, d, s);
 }
 
-CheckRow TransferRow(const LayoutScene& scene, mjData* d,
-                     const StageScope& stage, const Built& end,
+CheckRow TransferRow(const LayoutScene& scene, mjData* d, const StageScope& stage, const Built& end,
                      double clearance_m, double step_m) {
   const LayoutHandles& H = scene.handles();
-  SweepSpec s = Base(scene, "stage " + stage.name + " to " + stage.next,
-                     clearance_m, step_m);
+  SweepSpec s = Base(scene, "stage " + stage.name + " to " + stage.next, clearance_m, step_m);
   // The tube in a group of its own (kHeld), the rails and modules built on
   // it in another (kCarriage), so that the holder's geoms the tube slides in
   // can be left out against the tube alone.
@@ -103,19 +99,16 @@ CheckRow TransferRow(const LayoutScene& scene, mjData* d,
   s.obstacles = scene.WayObstacles(WayKind::kTubeIn);
   s.path = {Vec3{0.0, 0.0, 0.0}, Vec3{0.0, stage.to_next_m, 0.0}};
   s.slide = true;
-  AddGeoms(scene, scene.WayCarriers(WayKind::kTubeIn), &s.by_design,
-           &s.obstacles);
-  AddGeoms(scene, scene.WayCarriers(WayKind::kBayOut), &s.by_design,
-           &s.obstacles);
+  AddGeoms(scene, scene.WayCarriers(WayKind::kTubeIn), &s.by_design, &s.obstacles);
+  AddGeoms(scene, scene.WayCarriers(WayKind::kBayOut), &s.by_design, &s.obstacles);
   return SweepRow(scene, d, s);
 }
 
-CheckRow TubeAtRestRow(const LayoutScene& scene, mjData* d,
-                       const Layout& stage_layout, const StageScope& stage,
-                       const Built& end, double clearance_m, double step_m) {
+CheckRow TubeAtRestRow(const LayoutScene& scene, mjData* d, const Layout& stage_layout,
+                       const StageScope& stage, const Built& end, double clearance_m,
+                       double step_m) {
   const LayoutHandles& H = scene.handles();
-  SweepSpec s = Base(scene, "stage " + stage.name + ": tube at rest",
-                     clearance_m, step_m);
+  SweepSpec s = Base(scene, "stage " + stage.name + ": tube at rest", clearance_m, step_m);
   for (int g : H.tube_geoms) s.moving.push_back({g, kHeld});
   for (int k : end.rails) {
     if (k < static_cast<int>(H.rail_geoms.size())) {

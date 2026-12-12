@@ -10,6 +10,9 @@ exports_files(
 # block is written; //site:figures_test reads them when they are there.
 filegroup(
     name = "start_years",
-    srcs = glob(["fifth_standard_start_years.*"], allow_empty = True),
+    srcs = glob(
+        ["fifth_standard_start_years.*"],
+        allow_empty = True,
+    ),
     visibility = ["//site:__pkg__"],
 )

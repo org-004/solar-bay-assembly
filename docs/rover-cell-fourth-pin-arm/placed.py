@@ -21,6 +21,7 @@ their own rows. --plan-split: the same with nothing on pin_arm_d (the base it is
 --c-cap Y: pin_arm_c's poses only at track <= Y (a sensitivity: pin_arm_d waits at 1.0, and the
 checker found pin_arm_c's base 0.051 m into pin_arm_d's at module 8's h1, h3, track 1.1-1.25).
 """
+
 import json
 import math
 import os
@@ -49,31 +50,57 @@ def reach(path):
     bad = {}
     for row in r["rows"]:
         mm = re.search(r"(locate|pin|swage) (\d+)/(\d+)", row["item"])
-        if mm and row.get("arm") in (D, "", None) and row["check"] in ("reach", "clearance",
-                                                                          "approach") \
-                and not row["pass"] and D in (row.get("arm") or row["item"]):
+        if (
+            mm
+            and row.get("arm") in (D, "", None)
+            and row["check"] in ("reach", "clearance", "approach")
+            and not row["pass"]
+            and D in (row.get("arm") or row["item"])
+        ):
             bad.setdefault((int(mm.group(2)), int(mm.group(3))), []).append(
-                "%s %s %.4f" % (row["check"], row["item"], row["figure"]))
-    out = {"layout": rep["layout"], "holes": {}, "arms": {D: {}},
-           "tolerance_rows": ["%s %s: %.4f (limit %.4f) %s; %s" % (
-               row["check"], row["item"], row["figure"], row["limit"],
-               "pass" if row["pass"] else "fail", row["detail"].split(";")[0])
-               for row in r["rows"] if row["check"] in ("rover", "gap")]}
+                "%s %s %.4f" % (row["check"], row["item"], row["figure"])
+            )
+    out = {
+        "layout": rep["layout"],
+        "holes": {},
+        "arms": {D: {}},
+        "tolerance_rows": [
+            "%s %s: %.4f (limit %.4f) %s; %s"
+            % (
+                row["check"],
+                row["item"],
+                row["figure"],
+                row["limit"],
+                "pass" if row["pass"] else "fail",
+                row["detail"].split(";")[0],
+            )
+            for row in r["rows"]
+            if row["check"] in ("rover", "gap")
+        ],
+    }
     for p in r["points"]:
         mm = re.match(r"(locate|swage) (\d+)/(\d+)$", p["item"])
         if p["arm"] != D or not mm:
             continue
         m, h = int(mm.group(2)), int(mm.group(3))
         kind = "lp" if mm.group(1) == "locate" else "swage"
-        ok = p["work_reached"] and p["approach_reached"] and p["retreat_reached"] \
+        ok = (
+            p["work_reached"]
+            and p["approach_reached"]
+            and p["retreat_reached"]
             and (m, h) not in bad
+        )
         out["holes"].setdefault("%d/%d" % (m, h), {})[kind] = (
-            "counts" if ok else "fails: " + "; ".join(bad.get((m, h), ["not reached"])))
+            "counts" if ok else "fails: " + "; ".join(bad.get((m, h), ["not reached"]))
+        )
         key = "%d/%d/%s" % (m - OFFS[stage_of[(m, h)]], h, kind)
         if ok and key not in out["arms"][D]:
-            out["arms"][D][key] = {"module": m, "track": p["track"],
-                                   "qa": [math.radians(x) for x in p["approach_deg"]],
-                                   "qr": [math.radians(x) for x in p["retreat_deg"]]}
+            out["arms"][D][key] = {
+                "module": m,
+                "track": p["track"],
+                "qa": [math.radians(x) for x in p["approach_deg"]],
+                "qr": [math.radians(x) for x in p["retreat_deg"]],
+            }
     out["arms"][D] = dict(sorted(out["arms"][D].items()))
     json.dump(out, sys.stdout, indent=1)
     print()
@@ -83,6 +110,7 @@ def reach(path):
 def plan_owner(layout):
     """(m, h, kind) -> arm, from the layout's locate and swage rows."""
     import make_geometry as mg
+
     own = {}
     for w in layout["work"]:
         if w["kind"] in ("locate", "swage"):
@@ -98,7 +126,7 @@ def floor(argv):
     if "--c-cap" in rest:  # pin_arm_c's track at most this (out of pin_arm_d's waiting place)
         i = rest.index("--c-cap")
         cap = float(rest[i + 1])
-        rest = rest[:i] + rest[i + 2:]
+        rest = rest[:i] + rest[i + 2 :]
     split_a = "--split-a" in rest or "--plan-split" in rest
     plan_split = "--plan-split" in rest
     rest = [x for x in rest if x not in ("--split-a", "--plan-split")]
@@ -127,9 +155,12 @@ def floor(argv):
             lim = {a["name"]: (a["track"]["lo"], a["track"]["hi"]) for a in cand["arms"]}
             if cap is not None:
                 lim["pin_arm_c"] = (lim["pin_arm_c"][0], cap)
-            for k in [k for k, v in self.at.items()
-                      if not lim[k[0]][0] - 1e-9 <= v[0][6] <= lim[k[0]][1] + 1e-9
-                      or not lim[k[0]][0] - 1e-9 <= v[1][6] <= lim[k[0]][1] + 1e-9]:
+            for k in [
+                k
+                for k, v in self.at.items()
+                if not lim[k[0]][0] - 1e-9 <= v[0][6] <= lim[k[0]][1] + 1e-9
+                or not lim[k[0]][0] - 1e-9 <= v[1][6] <= lim[k[0]][1] + 1e-9
+            ]:
                 del self.at[k]
             self.arms[D] = pf.Arm(darm, plan["figures"])
             self.wait[D] = [math.radians(x) for x in darm["wait_joints_deg"]] + [darm["wait_track"]]
@@ -138,21 +169,31 @@ def floor(argv):
                     an, m, h, kind = k
                     mine = own.get((m, h, kind))
                     if an == D:
-                        if plan_split or not (own.get((m, 0, "lp")) == "pin_arm_a" and kind == "lp"
-                                and h in (1, 3)):
+                        if plan_split or not (
+                            own.get((m, 0, "lp")) == "pin_arm_a" and kind == "lp" and h in (1, 3)
+                        ):
                             del self.at[k]
                     elif an != mine:
                         del self.at[k]
 
     pr.Model = Placed
-    note = (" pin_arm_d placed as %s (its own poses from %s, wait pose and track; every arm's "
-            "poses within its track there%s)%s."
-            % (cand["name"], os.path.basename(reach_p),
-               "; pin_arm_c's track at most %.2f" % cap if cap is not None else "",
-               ("; the plan's split: every step on the arm v44's rows give it, none on pin_arm_d"
-                if plan_split else "; V1 alone split between pin_arm_a and pin_arm_d: every step on "
-                "the plan's arm, lp h1 and h3 of pin_arm_a's modules also on pin_arm_d")
-               if split_a else ""))
+    note = (
+        " pin_arm_d placed as %s (its own poses from %s, wait pose and track; every arm's "
+        "poses within its track there%s)%s."
+        % (
+            cand["name"],
+            os.path.basename(reach_p),
+            "; pin_arm_c's track at most %.2f" % cap if cap is not None else "",
+            (
+                "; the plan's split: every step on the arm v44's rows give it, none on pin_arm_d"
+                if plan_split
+                else "; V1 alone split between pin_arm_a and pin_arm_d: every step on "
+                "the plan's arm, lp h1 and h3 of pin_arm_a's modules also on pin_arm_d"
+            )
+            if split_a
+            else "",
+        )
+    )
     real_print = print
 
     def tagged(*a, **k):

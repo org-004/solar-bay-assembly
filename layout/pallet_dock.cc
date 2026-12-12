@@ -1,8 +1,8 @@
 // A pallet's dock (task 490): layout/pallet_dock.h.
 #include "layout/pallet_dock.h"
 
-#include <cmath>
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 #include "bay/bay_hardware.h"
@@ -20,7 +20,8 @@ std::string Num(double x) {
 
 // The y of the plate's centre, on a level deck.
 double PlateY(const Pallet& p) {
-  return (p.modules - 1) / 2.0 * p.pitch + bay::kModuleThickness / 2.0 + kDockPlateGapM + kDockPlateM / 2.0;
+  return (p.modules - 1) / 2.0 * p.pitch + bay::kModuleThickness / 2.0 + kDockPlateGapM +
+         kDockPlateM / 2.0;
 }
 
 }  // namespace
@@ -31,7 +32,8 @@ namespace {
 
 // The back edge of the tilting top: the deck's, or the plate's back if further.
 double TopBackY(const Pallet& p) {
-  return std::max(DeckHalfY(p), p.dock && p.dock->plate_m > 0.0 ? PlateY(p) + kDockPlateM / 2.0 : 0.0);
+  return std::max(DeckHalfY(p),
+                  p.dock && p.dock->plate_m > 0.0 ? PlateY(p) + kDockPlateM / 2.0 : 0.0);
 }
 
 }  // namespace
@@ -49,7 +51,8 @@ Eigen::Isometry3d DeckTurn(const Pallet& p) {
 void UprightTake(const Pallet& p, int j, Eigen::Vector3d* pos, Eigen::Vector3d* z) {
   // The pallet's x and y in the layout's frame, as the checker always took them.
   const double yaw = p.yaw_deg * kDeg;
-  const Eigen::Vector3d px(std::cos(yaw), std::sin(yaw), 0.0), py(-std::sin(yaw), std::cos(yaw), 0.0);
+  const Eigen::Vector3d px(std::cos(yaw), std::sin(yaw), 0.0),
+      py(-std::sin(yaw), std::cos(yaw), 0.0);
   const double y = (j - (p.modules - 1) / 2.0) * p.pitch - bay::kModuleThickness / 2.0;
   const double h = p.base_height + bay::kModuleWidth / 2.0;
   if (!p.dock) {  // Bit for bit as before task 490.
@@ -77,13 +80,14 @@ std::string DockGeomsXml(const Pallet& p, const std::string& prefix, const std::
   // The top under the stack (the body's frame is the level deck's, lifted
   // by the top's thickness: the top lies just below z = base_height).
   std::string t = "      <geom name=\"" + prefix + "_top\" class=\"" + cls + "\" pos=\"0 " +
-                  Num((front + back) / 2.0) + " " + Num(p.base_height - kDockTopM / 2.0) + "\" size=\"" +
-                  Num(half_x) + " " + Num((back - front) / 2.0) + " " + Num(kDockTopM / 2.0) + "\" mass=\"" +
-                  Num(m * top_v) + "\"/>\n";
+                  Num((front + back) / 2.0) + " " + Num(p.base_height - kDockTopM / 2.0) +
+                  "\" size=\"" + Num(half_x) + " " + Num((back - front) / 2.0) + " " +
+                  Num(kDockTopM / 2.0) + "\" mass=\"" + Num(m * top_v) + "\"/>\n";
   if (plate_v > 0.0) {
-    t += "      <geom name=\"" + prefix + "_plate\" class=\"" + cls + "\" pos=\"0 " + Num(PlateY(p)) + " " +
-         Num(p.base_height + p.dock->plate_m / 2.0) + "\" size=\"" + Num(bay::kModuleLength / 2.0) + " " +
-         Num(kDockPlateM / 2.0) + " " + Num(p.dock->plate_m / 2.0) + "\" mass=\"" + Num(m * plate_v) + "\"/>\n";
+    t += "      <geom name=\"" + prefix + "_plate\" class=\"" + cls + "\" pos=\"0 " +
+         Num(PlateY(p)) + " " + Num(p.base_height + p.dock->plate_m / 2.0) + "\" size=\"" +
+         Num(bay::kModuleLength / 2.0) + " " + Num(kDockPlateM / 2.0) + " " +
+         Num(p.dock->plate_m / 2.0) + "\" mass=\"" + Num(m * plate_v) + "\"/>\n";
   }
   return t;
 }

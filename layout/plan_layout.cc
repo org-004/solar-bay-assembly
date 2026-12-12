@@ -20,8 +20,8 @@
 // --first-step, is always one bay). --bays 9,9,9,8,8,8,9 plans one bay of
 // each count in turn, a mixed run (run 206): a bay of another count than
 // the layout's is its twin's, <name>_m<count> (one cell); --summary then
-// also prints each bay's interval and the changeover (ChangeoverOf). --no-early-steps keeps every step of a
-// later bay after its clamp (without R10, layout/layout_bays.h, TouchesTheBay).
+// also prints each bay's interval and the changeover (ChangeoverOf). --no-early-steps keeps every
+// step of a later bay after its clamp (without R10, layout/layout_bays.h, TouchesTheBay).
 // --out PATH writes the plan as JSON
 // (PlanToJson). --budgets sets the RRT iteration budgets (default
 // the figures' 5000,40000,160000). --seed N (default 1) draws every move's
@@ -52,14 +52,14 @@
 // a move or leg cannot be timed (task 255), the schedule is blocked or the
 // verifier found a fault; 2 on a usage or loading error.
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
-#include <optional>
-#include <algorithm>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -68,8 +68,8 @@
 #include "layout/layout_bays.h"
 #include "layout/layout_check.h"
 #include "layout/layout_critical.h"
-#include "layout/layout_model.h"
 #include "layout/layout_margins.h"
+#include "layout/layout_model.h"
 #include "layout/layout_plan.h"
 #include "layout/layout_scene.h"
 #include "layout/torque_limits.h"
@@ -104,16 +104,16 @@ std::string Num(double v, int digits = 2) {
 }
 
 int Usage() {
-  std::fprintf(stderr,
-               "usage: plan_layout <name> [--bays N|M1,M2,...] [--no-early-steps] [--summary] [--out PATH] "
-               "[--threads N] [--first-step A --last-step B] [--pretty] "
-               "[--budgets A,B,C] [--seed N] [--why STEP|all-failed]... "
-               "| plan_layout <name> --margins [--pretty]\n");
+  std::fprintf(
+      stderr,
+      "usage: plan_layout <name> [--bays N|M1,M2,...] [--no-early-steps] [--summary] [--out PATH] "
+      "[--threads N] [--first-step A --last-step B] [--pretty] "
+      "[--budgets A,B,C] [--seed N] [--why STEP|all-failed]... "
+      "| plan_layout <name> --margins [--pretty]\n");
   return 2;
 }
 
-void PrintTable(const std::vector<std::vector<std::string>>& rows,
-                bool pretty) {
+void PrintTable(const std::vector<std::vector<std::string>>& rows, bool pretty) {
   std::vector<size_t> width;
   if (pretty) {
     for (const auto& r : rows) {
@@ -165,23 +165,23 @@ constexpr double kTrackSampleS = 0.01;
 // "events") and one critical_next row per other arm's last module step.
 void PrintCritical(const std::vector<CriticalChain>& chains, bool pretty) {
   std::vector<std::vector<std::string>> rows;
-  rows.push_back({"critical", "bay", "link", "step", "what", "arm", "start_s", "end_s",
-                  "chain_s", "wait_s", "way_s", "way_for", "hold_s", "motion_s", "work_s",
-                  "slowed_s", "cause", "why"});
+  rows.push_back({"critical", "bay", "link", "step", "what", "arm", "start_s", "end_s", "chain_s",
+                  "wait_s", "way_s", "way_for", "hold_s", "motion_s", "work_s", "slowed_s", "cause",
+                  "why"});
   for (const CriticalChain& c : chains) {
     int k = 0;
     for (const ChainLink& l : c.links) {
       rows.push_back({"critical", std::to_string(c.bay), std::to_string(++k),
                       std::to_string(l.step), l.what, l.arm.empty() ? "events" : l.arm,
-                      Num(l.start), Num(l.end), Num(l.end - l.start), Num(l.wait_s),
-                      Num(l.way_s), l.by, Num(l.hold_s),
-                      Num(l.motion_s), Num(l.work_s), Num(l.slowed_s), l.cause, l.text});
+                      Num(l.start), Num(l.end), Num(l.end - l.start), Num(l.wait_s), Num(l.way_s),
+                      l.by, Num(l.hold_s), Num(l.motion_s), Num(l.work_s), Num(l.slowed_s), l.cause,
+                      l.text});
     }
   }
   PrintTable(rows, pretty);
   std::vector<std::vector<std::string>> sums;
-  sums.push_back({"critical_arm", "bay", "arm", "links", "motion_s", "work_s", "slowed_s",
-                  "wait_s", "total_s", "share_of_chain"});
+  sums.push_back({"critical_arm", "bay", "arm", "links", "motion_s", "work_s", "slowed_s", "wait_s",
+                  "total_s", "share_of_chain"});
   for (const CriticalChain& c : chains) {
     const double span = c.to_s - c.from_s;
     for (const ChainArm& a : c.arms) {
@@ -198,9 +198,9 @@ void PrintCritical(const std::vector<CriticalChain>& chains, bool pretty) {
   for (const CriticalChain& c : chains) {
     const double last = c.links.size() >= 2 ? c.links[c.links.size() - 2].block_end : c.to_s;
     for (const CriticalChain::Next& n : c.next) {
-      next.push_back({"critical_next", std::to_string(c.bay), n.arm, std::to_string(n.step),
-                      n.what, Num(n.end), Num(n.span_s), Num(last - n.end),
-                      std::to_string(n.shared_step), Num(n.shared_until)});
+      next.push_back({"critical_next", std::to_string(c.bay), n.arm, std::to_string(n.step), n.what,
+                      Num(n.end), Num(n.span_s), Num(last - n.end), std::to_string(n.shared_step),
+                      Num(n.shared_until)});
     }
   }
   PrintTable(next, pretty);
@@ -225,25 +225,22 @@ bool RefusedTiming(const Layout& layout) {
   return refused;
 }
 
-int PrintMargins(const Layout& layout, const ModelPaths& paths,
-                 const std::string& layout_path, const std::string& sha,
-                 const std::string& name, bool pretty) {
+int PrintMargins(const Layout& layout, const ModelPaths& paths, const std::string& layout_path,
+                 const std::string& sha, const std::string& name, bool pretty) {
   const char* dir = std::getenv("PLAN_DIR");
   const std::string plan_path =
-      std::string(dir != nullptr && dir[0] != '\0' ? dir : "rover_cell/plans") + "/" +
-      name + ".json";
+      std::string(dir != nullptr && dir[0] != '\0' ? dir : "rover_cell/plans") + "/" + name +
+      ".json";
   std::ifstream file(plan_path, std::ios::binary);
   if (!file) {
     std::fprintf(stderr, "plan_layout: cannot read %s\n", plan_path.c_str());
     return 2;
   }
-  const std::string text((std::istreambuf_iterator<char>(file)),
-                         std::istreambuf_iterator<char>());
+  const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
   std::string error;
   const std::optional<Plan> plan = PlanFromJson(text, &error);
   if (!plan) {
-    std::fprintf(stderr, "plan_layout: %s: %s\n", plan_path.c_str(),
-                 error.c_str());
+    std::fprintf(stderr, "plan_layout: %s: %s\n", plan_path.c_str(), error.c_str());
     return 2;
   }
   VerifyOptions options;
@@ -259,40 +256,37 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
   const PlanFigures& fig = plan->figures;
   bool all_pass = v.ok;
   std::vector<std::vector<std::string>> table;
-  table.push_back({"kind", "rank", "figure", "unit", "limit", "a", "b", "arm",
-                   "step", "time_s", "detail"});
+  table.push_back(
+      {"kind", "rank", "figure", "unit", "limit", "a", "b", "arm", "step", "time_s", "detail"});
   auto against = [](const Closest& c) {
-    return c.other_arm.empty() ? std::string("against the cell")
-                               : "against " + c.other_arm;
+    return c.other_arm.empty() ? std::string("against the cell") : "against " + c.other_arm;
   };
   int rank = 0;
   for (const Closest& c : v.least) {
-    table.push_back({"distance", std::to_string(++rank), Num(c.distance, 4),
-                     "m", Num(fig.clearance_m, 4), c.a, c.b, c.arm,
-                     std::to_string(c.step), Num(c.t), against(c)});
+    table.push_back({"distance", std::to_string(++rank), Num(c.distance, 4), "m",
+                     Num(fig.clearance_m, 4), c.a, c.b, c.arm, std::to_string(c.step), Num(c.t),
+                     against(c)});
   }
   // C16: the pairs inside working zones, against work_clearance_m (a layout
   // without the field has none).
   rank = 0;
   const double work = fig.clearance_m - ZoneRelief(layout.margins);
   for (const Closest& c : v.least_zone) {
-    table.push_back({"zone_distance", std::to_string(++rank), Num(c.distance, 4),
-                     "m", Num(work, 4), c.a, c.b, c.arm,
-                     std::to_string(c.step), Num(c.t), "in a working zone"});
+    table.push_back({"zone_distance", std::to_string(++rank), Num(c.distance, 4), "m", Num(work, 4),
+                     c.a, c.b, c.arm, std::to_string(c.step), Num(c.t), "in a working zone"});
   }
   rank = 0;
   for (const Closest& c : v.arm_pairs) {
     const std::string other = c.other_arm.empty() ? "?" : c.other_arm;
-    table.push_back({"arm_pair", std::to_string(++rank), Num(c.distance, 4),
-                     "m", Num(fig.clearance_m, 4), c.a, c.b, c.arm,
-                     std::to_string(c.step), Num(c.t),
+    table.push_back({"arm_pair", std::to_string(++rank), Num(c.distance, 4), "m",
+                     Num(fig.clearance_m, 4), c.a, c.b, c.arm, std::to_string(c.step), Num(c.t),
                      "arms " + c.arm + " and " + other});
   }
   rank = 0;
   for (const VerifyReport::JointMargin& j : v.joint_margins) {
-    table.push_back({"joint_margin", std::to_string(++rank),
-                     Num(j.margin_deg, 2), "deg", Num(fig.joint_margin_deg, 1),
-                     j.joint, "", j.arm, std::to_string(j.step), Num(j.t), ""});
+    table.push_back({"joint_margin", std::to_string(++rank), Num(j.margin_deg, 2), "deg",
+                     Num(fig.joint_margin_deg, 1), j.joint, "", j.arm, std::to_string(j.step),
+                     Num(j.t), ""});
   }
   // The checker's rows of a kind, tightest first: by how far the figure is
   // inside its limit (for a mass, the share of the limit that is left).
@@ -311,10 +305,9 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
       }
       return r->figure;
     };
-    std::stable_sort(rows.begin(), rows.end(),
-                     [&](const CheckRow* x, const CheckRow* y) {
-                       return tightness(x) < tightness(y);
-                     });
+    std::stable_sort(rows.begin(), rows.end(), [&](const CheckRow* x, const CheckRow* y) {
+      return tightness(x) < tightness(y);
+    });
     int n = 0;
     for (const CheckRow* r : rows) {
       const bool tool = kind == "tool_fit";
@@ -324,9 +317,8 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
         work = r->item.substr(prefix.size() + 1);
         work = work.substr(0, work.find(' '));
       }
-      table.push_back({kind, std::to_string(++n), Num(r->figure, 4), r->unit,
-                       Num(r->limit, 4), tool ? r->tool : r->item, work,
-                       r->arm, "", "", r->detail});
+      table.push_back({kind, std::to_string(++n), Num(r->figure, 4), r->unit, Num(r->limit, 4),
+                       tool ? r->tool : r->item, work, r->arm, "", "", r->detail});
     }
   };
   add_rows("tool_fit", "clearance", "tool in free space");
@@ -347,17 +339,17 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
   rank = 0;
   for (const TrackEnd& e : tracks.ends) {
     const ArmUse* arm = FindArm(layout, e.arm);
-    table.push_back({"track_end", std::to_string(++rank), Num(e.slack, 4), "m",
-                     Num(0.0, 4), e.end, "", e.arm, std::to_string(e.step),
-                     Num(e.t), "track " + Num(arm->track->lo, 3) + " to " +
-                     Num(arm->track->hi, 3) + ", least at " + Num(e.value, 3)});
+    table.push_back({"track_end", std::to_string(++rank), Num(e.slack, 4), "m", Num(0.0, 4), e.end,
+                     "", e.arm, std::to_string(e.step), Num(e.t),
+                     "track " + Num(arm->track->lo, 3) + " to " + Num(arm->track->hi, 3) +
+                         ", least at " + Num(e.value, 3)});
   }
   rank = 0;
   for (const CarriageGap& g : tracks.gaps) {
     table.push_back({"carriage_gap", std::to_string(++rank), Num(g.distance, 4), "m",
-                     Num(g.contact, 4), g.a, g.b, g.a, std::to_string(g.step_a),
-                     Num(g.t), g.b + " at step " + std::to_string(g.step_b) +
-                     "; boxes " + Num(g.distance - g.contact, 4) + " m apart"});
+                     Num(g.contact, 4), g.a, g.b, g.a, std::to_string(g.step_a), Num(g.t),
+                     g.b + " at step " + std::to_string(g.step_b) + "; boxes " +
+                         Num(g.distance - g.contact, 4) + " m apart"});
   }
   PrintTable(table, pretty);
   // Run 055: each bay's critical chain (layout/layout_critical.h), from the
@@ -373,23 +365,21 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
   std::printf("# layout: %s\n", layout_path.c_str());
   std::printf("# plan sha256: %s\n", plan->layout_sha256.c_str());
   std::printf("# least_clearance_m %s\n", Num(v.least_clearance_m, 4).c_str());
-  std::printf("# least_arm_to_arm_m %s\n",
-              Num(v.least_arm_to_arm_m, 4).c_str());
+  std::printf("# least_arm_to_arm_m %s\n", Num(v.least_arm_to_arm_m, 4).c_str());
   if (!v.least_zone.empty()) {
     std::printf("# least_work_clearance_m %s (in working zones)\n",
                 Num(v.least_work_clearance_m, 4).c_str());
   }
-  if (!v.least.empty() &&
-      Num(v.least.front().distance, 4) != Num(v.least_clearance_m, 4)) {
+  if (!v.least.empty() && Num(v.least.front().distance, 4) != Num(v.least_clearance_m, 4)) {
     std::printf("# note: the first distance row is not least_clearance_m\n");
   }
   // The plan's sample interval (layout/layout.h's sample_s) and seed.
   std::printf("# figures: sample_s %s, seed %u\n", Num(fig.sample_s, 3).c_str(), fig.seed);
-  std::printf("# schedule collision queries: %lld\n",
-              static_cast<long long>(v.queries));
-  std::printf("# track_end and carriage_gap: %d instants, every %s s and at "
-              "every segment's ends\n",
-              tracks.samples, Num(kTrackSampleS, 3).c_str());
+  std::printf("# schedule collision queries: %lld\n", static_cast<long long>(v.queries));
+  std::printf(
+      "# track_end and carriage_gap: %d instants, every %s s and at "
+      "every segment's ends\n",
+      tracks.samples, Num(kTrackSampleS, 3).c_str());
   for (const std::string& f : v.faults) std::printf("# fault: %s\n", f.c_str());
   return all_pass ? 0 : 1;
 }
@@ -465,8 +455,7 @@ int main(int argc, char** argv) {
       while (at <= v.size()) {
         const size_t comma = v.find(',', at);
         const std::string part =
-            v.substr(at, comma == std::string::npos ? std::string::npos
-                                                    : comma - at);
+            v.substr(at, comma == std::string::npos ? std::string::npos : comma - at);
         const int b = std::atoi(part.c_str());
         if (b <= 0) return Usage();
         options.budgets.push_back(b);
@@ -523,8 +512,8 @@ int main(int argc, char** argv) {
     const std::string twin_path = LayoutDir() + "/" + name + "_m" + std::to_string(m) + ".json";
     twin = LoadLayout(twin_path, &error);
     if (!twin) {
-      std::fprintf(stderr, "plan_layout: a bay of %d modules needs %s: %s\n", m,
-                   twin_path.c_str(), error.c_str());
+      std::fprintf(stderr, "plan_layout: a bay of %d modules needs %s: %s\n", m, twin_path.c_str(),
+                   error.c_str());
       return 2;
     }
     twin_sha = Sha256OfFile(twin_path);
@@ -558,10 +547,9 @@ int main(int argc, char** argv) {
   }
   if (summary) {
     int module_arms = 0, pin_arms = 0;
-    const std::vector<std::string> leaders = ArmsDoing(
-        *layout, {"rail_take", "rail_set", "module_take", "module_set"});
-    const std::vector<std::string> holers =
-        ArmsDoing(*layout, {"locate", "pin", "swage"});
+    const std::vector<std::string> leaders =
+        ArmsDoing(*layout, {"rail_take", "rail_set", "module_take", "module_set"});
+    const std::vector<std::string> holers = ArmsDoing(*layout, {"locate", "pin", "swage"});
     module_arms = static_cast<int>(leaders.size());
     pin_arms = static_cast<int>(holers.size());
     std::printf("layout: %s\n", layout->name.c_str());
@@ -571,20 +559,18 @@ int main(int argc, char** argv) {
     std::printf("arms: %d\n", static_cast<int>(layout->arms.size()));
     std::printf("clearance_m: %s\n", Num(plan.figures.clearance_m, 4).c_str());
     std::printf("plan_pad_m: %s\n", Num(plan.figures.plan_pad_m, 4).c_str());
-    std::printf("joint_margin_deg: %s\n",
-                Num(plan.figures.joint_margin_deg, 1).c_str());
+    std::printf("joint_margin_deg: %s\n", Num(plan.figures.joint_margin_deg, 1).c_str());
     std::printf("moves: %d\n", static_cast<int>(r.rows.size()));
     std::printf("moves_found: %d\n", found);
     std::printf("bay_planned_s: %s\n", Num(plan.bay_planned_s).c_str());
     std::printf("bay_model_s: %s\n", Num(plan.bay_model_s).c_str());
     std::printf("bays: %d\n", plan.bays);
     for (const BayEvent& e : plan.events) {
-      const std::string kind =
-          e.kind == "transfer" ? "transfer_" + std::to_string(e.from_stage) + "_to_" +
-                                     std::to_string(e.to_stage)
-                               : e.kind;
-      std::printf("bay_%d_%s: %s to %s s\n", e.bay, kind.c_str(),
-                  Num(e.t0).c_str(), Num(e.t1).c_str());
+      const std::string kind = e.kind == "transfer" ? "transfer_" + std::to_string(e.from_stage) +
+                                                          "_to_" + std::to_string(e.to_stage)
+                                                    : e.kind;
+      std::printf("bay_%d_%s: %s to %s s\n", e.bay, kind.c_str(), Num(e.t0).c_str(),
+                  Num(e.t1).c_str());
     }
     // Staged work: each stage's stretch, from the clamp's or its transfer's
     // end to the next transfer's start or the bay_out's.
@@ -596,7 +582,8 @@ int main(int argc, char** argv) {
           continue;
         }
         if (e.kind != "clamp") {
-          const int k = e.kind == "transfer" ? e.from_stage - 1 : static_cast<int>(stages.size()) - 1;
+          const int k =
+              e.kind == "transfer" ? e.from_stage - 1 : static_cast<int>(stages.size()) - 1;
           std::printf("bay_%d_stage_%s: %s to %s s (%s s)\n", b, stages[k].name.c_str(),
                       Num(from).c_str(), Num(e.t0).c_str(), Num(e.t0 - from).c_str());
         }
@@ -633,25 +620,20 @@ int main(int argc, char** argv) {
         if (c == ' ') c = '_';
       }
       if (plan.bays > 1) key = "bay_" + std::to_string(p.bay) + "_" + key;
-      std::printf("phase_%s_planned_s: %s\n", key.c_str(),
-                  Num(p.planned_s).c_str());
+      std::printf("phase_%s_planned_s: %s\n", key.c_str(), Num(p.planned_s).c_str());
       std::printf("phase_%s_model_s: %s\n", key.c_str(), Num(p.model_s).c_str());
     }
     const bool verified = !r.verify.least.empty() || r.verify.ok;
     auto least = [&](double v, int digits) {
       return verified ? Num(v, digits) : std::string("none");
     };
-    std::printf("least_clearance_m: %s\n",
-                least(r.verify.least_clearance_m, 4).c_str());
-    std::printf("least_arm_to_arm_m: %s\n",
-                least(r.verify.least_arm_to_arm_m, 4).c_str());
+    std::printf("least_clearance_m: %s\n", least(r.verify.least_clearance_m, 4).c_str());
+    std::printf("least_arm_to_arm_m: %s\n", least(r.verify.least_arm_to_arm_m, 4).c_str());
     // first_rail_early / ways_when_clear (layout/layout_ways.h): the tightest at a way.
     if (!r.verify.ways_least.empty()) std::printf("ways_least: %s\n", r.verify.ways_least.c_str());
-    std::printf("least_joint_margin_deg: %s\n",
-                least(r.verify.least_joint_margin_deg, 2).c_str());
+    std::printf("least_joint_margin_deg: %s\n", least(r.verify.least_joint_margin_deg, 2).c_str());
     std::printf("waits: %d\n", verified ? r.verify.waits : waits);
-    std::printf("wait_s: %s\n",
-                Num(verified ? r.verify.wait_s : wait_s).c_str());
+    std::printf("wait_s: %s\n", Num(verified ? r.verify.wait_s : wait_s).c_str());
     std::printf("planning_s: %s\n", Num(r.seconds, 1).c_str());
     std::printf("planning_queries: %lld\n", static_cast<long long>(r.queries));
     std::printf("complete: %s\n", plan.complete ? "true" : "false");
@@ -660,19 +642,14 @@ int main(int argc, char** argv) {
     }
   } else {
     std::vector<std::vector<std::string>> table;
-    table.push_back({"step", "arm", "from", "to", "found", "budget",
-                     "waypoints", "queries", "planned_s", "model_s", "ratio",
-                     "note"});
+    table.push_back({"step", "arm", "from", "to", "found", "budget", "waypoints", "queries",
+                     "planned_s", "model_s", "ratio", "note"});
     for (const MoveRow& row : r.rows) {
       table.push_back(
-          {std::to_string(row.step), row.arm, row.from, row.to,
-           row.found ? "yes" : "no", std::to_string(row.budget),
-           std::to_string(row.waypoints), std::to_string(row.queries),
-           row.found ? Num(row.planned_s) : "",
-           Num(row.model_s),
-           row.found && row.model_s > 0.0 ? Num(row.planned_s / row.model_s)
-                                          : "",
-           row.note});
+          {std::to_string(row.step), row.arm, row.from, row.to, row.found ? "yes" : "no",
+           std::to_string(row.budget), std::to_string(row.waypoints), std::to_string(row.queries),
+           row.found ? Num(row.planned_s) : "", Num(row.model_s),
+           row.found && row.model_s > 0.0 ? Num(row.planned_s / row.model_s) : "", row.note});
     }
     PrintTable(table, pretty);
     const PlanFigures& f = plan.figures;
@@ -687,51 +664,43 @@ int main(int argc, char** argv) {
         "budgets %s, seed %u, sample_s %s; planned_s and model_s include the "
         "settle\n",
         Num(f.clearance_m, 4).c_str(), Num(f.plan_pad_m, 4).c_str(),
-        Num(f.joint_margin_deg, 1).c_str(),
-        Num(f.to_full_speed_s).c_str(), Num(f.jerk_rise_s).c_str(),
-        Num(f.settle_s).c_str(), Num(f.leg_speed).c_str(),
-        Num(f.leg_accel).c_str(), Num(f.retreat_speed).c_str(),
-        Num(f.retreat_accel).c_str(), Num(f.max_deviation, 4).c_str(),
-        Num(f.edge_resolution, 4).c_str(), f.shorten_tries, budgets.c_str(),
-        f.seed, Num(f.sample_s).c_str());
+        Num(f.joint_margin_deg, 1).c_str(), Num(f.to_full_speed_s).c_str(),
+        Num(f.jerk_rise_s).c_str(), Num(f.settle_s).c_str(), Num(f.leg_speed).c_str(),
+        Num(f.leg_accel).c_str(), Num(f.retreat_speed).c_str(), Num(f.retreat_accel).c_str(),
+        Num(f.max_deviation, 4).c_str(), Num(f.edge_resolution, 4).c_str(), f.shorten_tries,
+        budgets.c_str(), f.seed, Num(f.sample_s).c_str());
     for (const PhaseTime& p : plan.phases) {
-      const std::string bay =
-          plan.bays > 1 ? "bay " + std::to_string(p.bay) + " " : "";
-      std::printf("# phase %s%s: planned %s s, model %s s\n", bay.c_str(),
-                  p.name.c_str(), Num(p.planned_s).c_str(),
-                  Num(p.model_s).c_str());
+      const std::string bay = plan.bays > 1 ? "bay " + std::to_string(p.bay) + " " : "";
+      std::printf("# phase %s%s: planned %s s, model %s s\n", bay.c_str(), p.name.c_str(),
+                  Num(p.planned_s).c_str(), Num(p.model_s).c_str());
     }
-    std::printf("# bay: planned %s s, model %s s\n",
-                Num(plan.bay_planned_s).c_str(), Num(plan.bay_model_s).c_str());
+    std::printf("# bay: planned %s s, model %s s\n", Num(plan.bay_planned_s).c_str(),
+                Num(plan.bay_model_s).c_str());
     for (const ArmPlan& a : plan.arms) {
       const ArmSeconds s = SecondsOf(a);
-      std::printf("# arm %s: working %s s, moving %s s, waiting %s s\n",
-                  a.name.c_str(), Num(s.working).c_str(), Num(s.moving).c_str(),
-                  Num(s.waiting).c_str());
+      std::printf("# arm %s: working %s s, moving %s s, waiting %s s\n", a.name.c_str(),
+                  Num(s.working).c_str(), Num(s.moving).c_str(), Num(s.waiting).c_str());
     }
     for (const ArmPlan& a : plan.arms) {
       for (const Segment& g : a.segments) {
         if (g.kind != "wait") continue;
-        std::printf("# wait %s step %d: %s s from %s s, %s\n", a.name.c_str(),
-                    g.step, Num(g.t1 - g.t0).c_str(), Num(g.t0).c_str(),
-                    g.reason.c_str());
+        std::printf("# wait %s step %d: %s s from %s s, %s\n", a.name.c_str(), g.step,
+                    Num(g.t1 - g.t0).c_str(), Num(g.t0).c_str(), g.reason.c_str());
       }
     }
-    std::printf("# planning: %s s, %lld collision queries, %d of %d moves "
-                "found\n",
-                Num(r.seconds, 1).c_str(), static_cast<long long>(r.queries),
-                found, static_cast<int>(r.rows.size()));
+    std::printf(
+        "# planning: %s s, %lld collision queries, %d of %d moves "
+        "found\n",
+        Num(r.seconds, 1).c_str(), static_cast<long long>(r.queries), found,
+        static_cast<int>(r.rows.size()));
     std::vector<const MoveRow*> costly;
     for (const MoveRow& row : r.rows) costly.push_back(&row);
     std::stable_sort(costly.begin(), costly.end(),
-                     [](const MoveRow* x, const MoveRow* y) {
-                       return x->queries > y->queries;
-                     });
+                     [](const MoveRow* x, const MoveRow* y) { return x->queries > y->queries; });
     for (size_t i = 0; i < costly.size() && i < 5; ++i) {
       std::printf("# costly move %d: step %d %s from %s to %s, %lld queries\n",
-                  static_cast<int>(i + 1), costly[i]->step,
-                  costly[i]->arm.c_str(), costly[i]->from.c_str(),
-                  costly[i]->to.c_str(),
+                  static_cast<int>(i + 1), costly[i]->step, costly[i]->arm.c_str(),
+                  costly[i]->from.c_str(), costly[i]->to.c_str(),
                   static_cast<long long>(costly[i]->queries));
     }
     for (const std::string& fault : r.faults) {
@@ -743,8 +712,7 @@ int main(int argc, char** argv) {
   // not found (and any steps asked for by number).
   if (why_failed) {
     for (const MoveRow& row : r.rows) {
-      if (!row.found &&
-          std::find(why.begin(), why.end(), row.step) == why.end()) {
+      if (!row.found && std::find(why.begin(), why.end(), row.step) == why.end()) {
         why.push_back(row.step);
       }
     }

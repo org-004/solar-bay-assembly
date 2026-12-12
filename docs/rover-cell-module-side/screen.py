@@ -5,13 +5,15 @@ cycle_s is the plan summary's (the PLAN.txt beside PLAN.json, `plan_layout --sum
 there is one. Standard library only; plans nothing:
     python3 -I docs/rover-cell-module-side/screen.py PLAN.json [PLAN.json ...]
 """
+
 import json
 import os
 import re
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
-                                "rover-cell-v39-time"))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rover-cell-v39-time")
+)
 import planpath as pp  # noqa: E402
 
 
@@ -42,13 +44,26 @@ def main(argv):
         cols = []
         for o, c in wins:
             ms = sorted((t - o, m, a) for m, (t, a) in sets.items() if o <= t <= c)
-            cols.append("%.1f [%s]" % (c - o, ", ".join(
-                "%d: %.1f%s" % (m, t, "" if a == "module_arm_a" else " (%s)" % a) for t, m, a in ms)))
+            cols.append(
+                "%.1f [%s]"
+                % (
+                    c - o,
+                    ", ".join(
+                        "%d: %.1f%s" % (m, t, "" if a == "module_arm_a" else " (%s)" % a)
+                        for t, m, a in ms
+                    ),
+                )
+            )
         f = summary(path)
-        print("%s | one_bay %.2f | cycle_s %s | bay-0 stages: %s" % (
-            name, pp.bay_events(plan, 0)[0]["bay_out"]["t1"],
-            "%.2f" % f["cycle_s"] if "cycle_s" in f and plan.get("bays", 1) > 1 else "-",
-            " / ".join(cols)))
+        print(
+            "%s | one_bay %.2f | cycle_s %s | bay-0 stages: %s"
+            % (
+                name,
+                pp.bay_events(plan, 0)[0]["bay_out"]["t1"],
+                "%.2f" % f["cycle_s"] if "cycle_s" in f and plan.get("bays", 1) > 1 else "-",
+                " / ".join(cols),
+            )
+        )
     return 0
 
 

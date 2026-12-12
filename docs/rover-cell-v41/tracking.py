@@ -6,6 +6,7 @@
 For every step the record ran (arm_steps, takes, rails: max_joint_error_mrad, max_frame_error_mm),
 the worst per catalogue model of the layout's arms, with the step. Prints one line per model.
 """
+
 import json
 import sys
 

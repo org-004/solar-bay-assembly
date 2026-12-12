@@ -15,6 +15,8 @@
 // The model's path comes from the MODEL_PATH environment variable, which
 // BUILD.bazel sets for this test.
 
+#include "arm/suction.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -31,7 +33,6 @@
 
 #include "core/joint_move.h"
 #include "core/mj_handles.h"
-#include "arm/suction.h"
 
 namespace {
 
@@ -50,8 +51,8 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr double kDegree = kPi / 180.0;
 
 // The carriage's joints, in the order of a joint vector here.
-constexpr std::array<const char*, 5> kRigJoints = {"rig_x", "rig_y", "rig_z",
-                                                   "rig_yaw", "rig_pitch"};
+constexpr std::array<const char*, 5> kRigJoints = {"rig_x", "rig_y", "rig_z", "rig_yaw",
+                                                   "rig_pitch"};
 enum RigJoint { kX = 0, kY, kZ, kYaw, kPitch };
 
 // Module size, from the contract.
@@ -83,9 +84,7 @@ JointLimits Limits(double velocity, double acceleration, double jerk) {
 const JointLimits kGentle = Limits(0.5, 2.0, 20.0);
 const JointLimits kBrisk = Limits(1.5, 5.0, 60.0);
 
-double AngleBetween(const Quaterniond& a, const Quaterniond& b) {
-  return a.angularDistance(b);
-}
+double AngleBetween(const Quaterniond& a, const Quaterniond& b) { return a.angularDistance(b); }
 
 // The worst difference seen between a held module's pose and its pose at
 // the grip.
@@ -117,8 +116,7 @@ class SuctionTest : public ::testing::Test {
 
     for (int i = 0; i < 5; ++i) {
       const int joint = mj_name2id(model_.get(), mjOBJ_JOINT, kRigJoints[i]);
-      const int actuator =
-          mj_name2id(model_.get(), mjOBJ_ACTUATOR, kRigJoints[i]);
+      const int actuator = mj_name2id(model_.get(), mjOBJ_ACTUATOR, kRigJoints[i]);
       ASSERT_GE(joint, 0) << kRigJoints[i];
       ASSERT_GE(actuator, 0) << kRigJoints[i];
       qpos_address_[i] = model_->jnt_qposadr[joint];
@@ -148,16 +146,12 @@ class SuctionTest : public ::testing::Test {
     StepFor(1.0);
   }
 
-  Vector3d BodyPosition(int body) const {
-    return Vector3d(data_->xpos + 3 * body);
-  }
+  Vector3d BodyPosition(int body) const { return Vector3d(data_->xpos + 3 * body); }
   Quaterniond BodyRotation(int body) const {
     const mjtNum* q = data_->xquat + 4 * body;
     return Quaterniond(q[0], q[1], q[2], q[3]);
   }
-  Vector3d SitePosition(int site) const {
-    return Vector3d(data_->site_xpos + 3 * site);
-  }
+  Vector3d SitePosition(int site) const { return Vector3d(data_->site_xpos + 3 * site); }
   Vector3d ModuleVelocity(int body) const {
     const int joint = model_->body_jntadr[body];
     return Vector3d(data_->qvel + model_->jnt_dofadr[joint]);
@@ -165,15 +159,14 @@ class SuctionTest : public ::testing::Test {
 
   // Carriage joint angles that put tool_tip at `tip` with the tool's +Z
   // along `direction`, then turned further by the given yaw and pitch.
-  VectorXd Aim(const Vector3d& tip, const Vector3d& direction,
-               double extra_yaw = 0.0, double extra_pitch = 0.0) const {
+  VectorXd Aim(const Vector3d& tip, const Vector3d& direction, double extra_yaw = 0.0,
+               double extra_pitch = 0.0) const {
     const Vector3d d = direction.normalized();
     VectorXd q(5);
     q[kYaw] = std::atan2(d.y(), d.x()) + extra_yaw;
     q[kPitch] = std::asin(-d.z()) + extra_pitch;
     const Vector3d aimed(std::cos(q[kPitch]) * std::cos(q[kYaw]),
-                         std::cos(q[kPitch]) * std::sin(q[kYaw]),
-                         -std::sin(q[kPitch]));
+                         std::cos(q[kPitch]) * std::sin(q[kYaw]), -std::sin(q[kPitch]));
     q.head<3>() = tip - pivot_ - tip_reach_ * aimed;
     return q;
   }
@@ -186,9 +179,7 @@ class SuctionTest : public ::testing::Test {
     return BodyPosition(body) + along * r.col(0) + across * r.col(1) +
            (kHalfThickness + gap) * r.col(2);
   }
-  Vector3d IntoGlass(int body) const {
-    return -(BodyRotation(body) * Vector3d::UnitZ());
-  }
+  Vector3d IntoGlass(int body) const { return -(BodyRotation(body) * Vector3d::UnitZ()); }
 
   // Puts the carriage at `q` at once, at rest, with the servos holding it
   // there. For checks that need no motion.
@@ -226,8 +217,7 @@ class SuctionTest : public ::testing::Test {
 
   // Drives the carriage from where it is told to be to `goal` along an
   // S-curve joint move, then lets it settle for `settle` seconds.
-  void Move(const VectorXd& goal, const JointLimits& limits,
-            double settle = 0.3) {
+  void Move(const VectorXd& goal, const JointLimits& limits, double settle = 0.3) {
     std::optional<JointMove> move =
         JointMove::Plan(rig_target_, goal, limits, cell::ProfileShape::kSCurve);
     ASSERT_TRUE(move.has_value());
@@ -250,16 +240,14 @@ class SuctionTest : public ::testing::Test {
       return;
     }
     mj_kinematics(model_.get(), data_.get());
-    drift_.Add(*suction_->HeldPoseInTip(*data_),
-               *suction_->HeldPoseInTipAtGrip());
+    drift_.Add(*suction_->HeldPoseInTip(*data_), *suction_->HeldPoseInTipAtGrip());
     // Acceleration as the change of velocity over 10 steps, which smooths
     // out the solver's step-to-step jitter.
     if (++steps_since_velocity_ < 10 && last_velocity_) return;
     const Vector3d velocity = ModuleVelocity(*held);
     if (last_velocity_) {
-      peak_acceleration_ =
-          std::max(peak_acceleration_, (velocity - *last_velocity_).norm() /
-                                           (10 * model_->opt.timestep));
+      peak_acceleration_ = std::max(
+          peak_acceleration_, (velocity - *last_velocity_).norm() / (10 * model_->opt.timestep));
     }
     last_velocity_ = velocity;
     steps_since_velocity_ = 0;
@@ -268,8 +256,7 @@ class SuctionTest : public ::testing::Test {
   // Grips and checks that it was `body` that got gripped.
   void GripExpecting(int body) {
     GripFailure failure;
-    const std::optional<int> gripped =
-        suction_->Grip(model_.get(), data_.get(), &failure);
+    const std::optional<int> gripped = suction_->Grip(model_.get(), data_.get(), &failure);
     ASSERT_TRUE(gripped.has_value()) << failure.message;
     ASSERT_EQ(*gripped, body);
     drift_ = Drift();
@@ -288,8 +275,7 @@ class SuctionTest : public ::testing::Test {
     const Vector3d w(data_->qvel + dof + 3);
     const Vector3d inertia(model_->body_inertia + 3 * body);
     const double mass = model_->body_mass[body];
-    return 0.5 * mass * v.squaredNorm() +
-           0.5 * inertia.dot(w.cwiseProduct(w)) +
+    return 0.5 * mass * v.squaredNorm() + 0.5 * inertia.dot(w.cwiseProduct(w)) +
            mass * -model_->opt.gravity[2] * height;
   }
 
@@ -303,9 +289,8 @@ class SuctionTest : public ::testing::Test {
       for (double b = -kHalfWidth; b <= kHalfWidth; b += 0.01) {
         for (double c : {-kHalfThickness, kHalfThickness}) {
           const Vector3d p = centre + r * Vector3d(a, b, c);
-          const bool over_rail =
-              std::abs(p.x() - kRailNearX) <= kRailHalfWidth ||
-              std::abs(p.x() - kRailFarX) <= kRailHalfWidth;
+          const bool over_rail = std::abs(p.x() - kRailNearX) <= kRailHalfWidth ||
+                                 std::abs(p.x() - kRailFarX) <= kRailHalfWidth;
           if (over_rail) lowest = std::min(lowest, p.z());
         }
       }
@@ -366,10 +351,10 @@ class SuctionTest : public ::testing::Test {
     if (HasFatalFailure()) return;
 
     // Let go, and watch the module for a moment while the tool stays put.
-    std::printf("carry of body %d: worst drift %.6f mm, %.6f deg; "
-                "peak acceleration %.2f m/s^2\n",
-                held, drift_.position * 1e3, drift_.angle / kDegree,
-                peak_acceleration_);
+    std::printf(
+        "carry of body %d: worst drift %.6f mm, %.6f deg; "
+        "peak acceleration %.2f m/s^2\n",
+        held, drift_.position * 1e3, drift_.angle / kDegree, peak_acceleration_);
     EXPECT_LT(drift_.position, kHeldPositionTolerance);
     EXPECT_LT(drift_.angle, kHeldAngleTolerance);
     EXPECT_GT(peak_acceleration_, 3.0);
@@ -389,8 +374,7 @@ class SuctionTest : public ::testing::Test {
       if (HasFatalFailure()) return;
       gain = std::max(gain, Energy(held) - energy_at_release);
     }
-    std::printf("release of body %d: largest energy gain %.5f J\n", held,
-                gain);
+    std::printf("release of body %d: largest energy gain %.5f J\n", held, gain);
     EXPECT_LT(gain, 0.02) << "the module was thrown when let go";
 
     // Take the tool away and let the module settle.
@@ -400,16 +384,13 @@ class SuctionTest : public ::testing::Test {
 
     const Vector3d after = BodyPosition(held);
     const Vector3d up = BodyRotation(held) * Vector3d::UnitZ();
-    std::printf("release of body %d: moved %.3f mm sideways, %.3f mm down\n",
-                held, (after - before).head<2>().norm() * 1e3,
-                (before.z() - after.z()) * 1e3);
+    std::printf("release of body %d: moved %.3f mm sideways, %.3f mm down\n", held,
+                (after - before).head<2>().norm() * 1e3, (before.z() - after.z()) * 1e3);
     EXPECT_LT((after - before).head<2>().norm(), 0.002);
-    EXPECT_NEAR(LowestOverRails(held), kRailTop, 0.002)
-        << "not resting on the rails";
+    EXPECT_NEAR(LowestOverRails(held), kRailTop, 0.002) << "not resting on the rails";
     EXPECT_GT(up.z(), std::cos(1.0 * kDegree)) << "not flat, glass up";
     EXPECT_LT(ModuleVelocity(held).norm(), 0.002) << "still moving";
-    EXPECT_GT(SitePosition(tip_).z() - after.z(), 0.15)
-        << "the module came up with the tool";
+    EXPECT_GT(SitePosition(tip_).z() - after.z(), 0.15) << "the module came up with the tool";
   }
 
   cell::ModelPtr model_;
@@ -449,8 +430,7 @@ TEST_F(SuctionTest, GripFailsAwayFromTheGlass) {
   GripFailure failure;
   EXPECT_FALSE(suction_->Grip(model_.get(), data_.get(), &failure));
   EXPECT_EQ(failure.kind, GripFailure::Kind::kTooFar) << failure.message;
-  EXPECT_NE(failure.message.find("module_0"), std::string::npos)
-      << failure.message;
+  EXPECT_NE(failure.message.find("module_0"), std::string::npos) << failure.message;
   EXPECT_FALSE(suction_->holding().has_value());
   EXPECT_EQ(data_->eq_active[weld_], 0);
 
@@ -481,8 +461,7 @@ TEST_F(SuctionTest, GripFailsWhenTiltedBeyondTolerance) {
 
   // 2 degrees off is within tolerance.
   PlaceRig(Aim(tip, IntoGlass(module_[0]), 2.0 * kDegree, 0.0));
-  EXPECT_EQ(suction_->Grip(model_.get(), data_.get(), &failure), module_[0])
-      << failure.message;
+  EXPECT_EQ(suction_->Grip(model_.get(), data_.get(), &failure), module_[0]) << failure.message;
 }
 
 TEST_F(SuctionTest, GripFailsOffTheEdgeOfTheGlass) {
@@ -490,23 +469,18 @@ TEST_F(SuctionTest, GripFailsOffTheEdgeOfTheGlass) {
 
   // In the plane of the glass, 5 cm beyond the end of the long side, and
   // 5 cm beyond the top edge.
-  const std::pair<double, double> beyond[] = {{kHalfLength + 0.05, 0.0},
-                                              {0.0, kHalfWidth + 0.05}};
+  const std::pair<double, double> beyond[] = {{kHalfLength + 0.05, 0.0}, {0.0, kHalfWidth + 0.05}};
   for (const auto& [along, across] : beyond) {
-    PlaceRig(Aim(FacePoint(module_[0], along, across, 0.0),
-                 IntoGlass(module_[0])));
+    PlaceRig(Aim(FacePoint(module_[0], along, across, 0.0), IntoGlass(module_[0])));
     EXPECT_FALSE(suction_->Grip(model_.get(), data_.get(), &failure));
     EXPECT_EQ(failure.kind, GripFailure::Kind::kOffFace) << failure.message;
-    EXPECT_NE(failure.message.find("module_0"), std::string::npos)
-        << failure.message;
+    EXPECT_NE(failure.message.find("module_0"), std::string::npos) << failure.message;
   }
 
   // 2 cm inside the corner is still on the glass.
-  PlaceRig(Aim(
-      FacePoint(module_[0], kHalfLength - 0.02, kHalfWidth - 0.02, 0.0),
-      IntoGlass(module_[0])));
-  EXPECT_EQ(suction_->Grip(model_.get(), data_.get(), &failure), module_[0])
-      << failure.message;
+  PlaceRig(Aim(FacePoint(module_[0], kHalfLength - 0.02, kHalfWidth - 0.02, 0.0),
+               IntoGlass(module_[0])));
+  EXPECT_EQ(suction_->Grip(model_.get(), data_.get(), &failure), module_[0]) << failure.message;
 }
 
 TEST_F(SuctionTest, GripPicksTheModuleTheToolIsOn) {
@@ -514,8 +488,7 @@ TEST_F(SuctionTest, GripPicksTheModuleTheToolIsOn) {
 
   // module_0 stands right in front of module_1: the front one is taken.
   PlaceRig(Aim(FacePoint(module_[0], 0.0, 0.0, 0.003), IntoGlass(module_[0])));
-  EXPECT_EQ(suction_->Grip(model_.get(), data_.get(), &failure), module_[0])
-      << failure.message;
+  EXPECT_EQ(suction_->Grip(model_.get(), data_.get(), &failure), module_[0]) << failure.message;
   EXPECT_EQ(suction_->holding(), module_[0]);
   EXPECT_EQ(model_->eq_obj2id[weld_], module_[0]);
   EXPECT_EQ(data_->eq_active[weld_], 1);
@@ -531,8 +504,7 @@ TEST_F(SuctionTest, GripPicksTheModuleTheToolIsOn) {
 
   // module_2, off to the side.
   PlaceRig(Aim(FacePoint(module_[2], -0.3, 0.1, 0.0), IntoGlass(module_[2])));
-  EXPECT_EQ(suction_->Grip(model_.get(), data_.get(), &failure), module_[2])
-      << failure.message;
+  EXPECT_EQ(suction_->Grip(model_.get(), data_.get(), &failure), module_[2]) << failure.message;
   EXPECT_EQ(model_->eq_obj2id[weld_], module_[2]);
 }
 
@@ -562,10 +534,11 @@ TEST_F(SuctionTest, CarryKeepsTheGripPoseAndReleaseIsClean) {
   const Pose at_grip = *suction_->HeldPoseInTipAtGrip();
   const Vector3d module_z = at_grip.rotation * Vector3d::UnitZ();
   const double tilt = std::acos(std::clamp(-module_z.z(), -1.0, 1.0));
-  std::printf("misaligned grip: module centre at (%.2f, %.2f, %.2f) mm "
-              "in the tip frame, tilted %.3f deg\n",
-              at_grip.position.x() * 1e3, at_grip.position.y() * 1e3,
-              at_grip.position.z() * 1e3, tilt / kDegree);
+  std::printf(
+      "misaligned grip: module centre at (%.2f, %.2f, %.2f) mm "
+      "in the tip frame, tilted %.3f deg\n",
+      at_grip.position.x() * 1e3, at_grip.position.y() * 1e3, at_grip.position.z() * 1e3,
+      tilt / kDegree);
   EXPECT_NEAR(tilt, std::hypot(yaw, pitch), 0.1 * kDegree);
   EXPECT_GT(at_grip.position.head<2>().norm(), 0.003);
 
@@ -610,8 +583,7 @@ TEST_F(SuctionTest, LongHoldDoesNotCreep) {
 
   // Standing up. 1 s in, the sag is all there is; 60 s later, no more.
   auto difference = [&](const Pose& a, const Pose& b) {
-    return std::pair{(a.position - b.position).norm(),
-                     AngleBetween(a.rotation, b.rotation)};
+    return std::pair{(a.position - b.position).norm(), AngleBetween(a.rotation, b.rotation)};
   };
   mj_kinematics(model_.get(), data_.get());
   const Pose standing_start = *suction_->HeldPoseInTip(*data_);
@@ -619,10 +591,8 @@ TEST_F(SuctionTest, LongHoldDoesNotCreep) {
   ASSERT_FALSE(HasFatalFailure());
   mj_kinematics(model_.get(), data_.get());
   const Pose standing_end = *suction_->HeldPoseInTip(*data_);
-  const auto [standing_sag, standing_sag_angle] =
-      difference(standing_start, at_grip);
-  const auto [standing_creep, standing_creep_angle] =
-      difference(standing_end, standing_start);
+  const auto [standing_sag, standing_sag_angle] = difference(standing_start, at_grip);
+  const auto [standing_creep, standing_creep_angle] = difference(standing_end, standing_start);
 
   // Flat, hanging below the tool.
   q[kZ] = 0.35;
@@ -639,13 +609,13 @@ TEST_F(SuctionTest, LongHoldDoesNotCreep) {
   const auto [flat_sag, flat_sag_angle] = difference(flat_start, at_grip);
   const auto [flat_creep, flat_creep_angle] = difference(flat_end, flat_start);
 
-  std::printf("standing: sag %.6f mm %.6f deg, creep over 60 s %.6f mm "
-              "%.6f deg\n",
-              standing_sag * 1e3, standing_sag_angle / kDegree,
-              standing_creep * 1e3, standing_creep_angle / kDegree);
-  std::printf("flat: sag %.6f mm %.6f deg, creep over 30 s %.6f mm %.6f deg\n",
-              flat_sag * 1e3, flat_sag_angle / kDegree, flat_creep * 1e3,
-              flat_creep_angle / kDegree);
+  std::printf(
+      "standing: sag %.6f mm %.6f deg, creep over 60 s %.6f mm "
+      "%.6f deg\n",
+      standing_sag * 1e3, standing_sag_angle / kDegree, standing_creep * 1e3,
+      standing_creep_angle / kDegree);
+  std::printf("flat: sag %.6f mm %.6f deg, creep over 30 s %.6f mm %.6f deg\n", flat_sag * 1e3,
+              flat_sag_angle / kDegree, flat_creep * 1e3, flat_creep_angle / kDegree);
 
   EXPECT_LT(standing_sag, kHeldPositionTolerance);
   EXPECT_LT(standing_sag_angle, kHeldAngleTolerance);

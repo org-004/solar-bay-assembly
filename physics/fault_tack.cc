@@ -37,8 +37,9 @@ void AddTack(const FaultTables& tables, Fault f, std::vector<Fault>* out) {
   for (const auto& t : f.terms) {
     if (t.second != 0.0) terms.push_back(t);
   }
-  std::stable_sort(terms.begin(), terms.end(),
-                   [](const auto& a, const auto& b) { return std::abs(a.second) > std::abs(b.second); });
+  std::stable_sort(terms.begin(), terms.end(), [](const auto& a, const auto& b) {
+    return std::abs(a.second) > std::abs(b.second);
+  });
   f.terms = terms;
   f.cause = terms.empty() ? "" : terms.front().first;
   out->push_back(std::move(f));
@@ -128,12 +129,13 @@ std::vector<TackPlan> TackPlans(const Layout& layout, const Plan& plan, const Ch
 
 void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs, const Draws& draws,
                 const std::map<int, SetDown>& set_down, const std::set<int>& skip,
-                const std::map<int, TackHoleOutcome>& holes, double joint_capture_mm, FaultMargins* margins,
-                std::vector<Fault>* out, std::vector<TackFigure>* figures) {
+                const std::map<int, TackHoleOutcome>& holes, double joint_capture_mm,
+                FaultMargins* margins, std::vector<Fault>* out, std::vector<TackFigure>* figures) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
-  const double span = (type.layout.line && type.layout.line->rail_span_m > 0.0 ? type.layout.line->rail_span_m
-                                                                                : bay::kHolePairSpacing);
+  const double span =
+      (type.layout.line && type.layout.line->rail_span_m > 0.0 ? type.layout.line->rail_span_m
+                                                               : bay::kHolePairSpacing);
   std::map<int, const TackPlan*> plans;
   for (const TackPlan& p : type.tack_plans) plans[p.module] = &p;
   std::map<int, int> take_of;  // Module: its take's run.
@@ -157,7 +159,8 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
     in.module_length = bay::kModuleLength;
     in.module_width = bay::kModuleWidth;
     in.module_gap = bay::kModuleGap;
-    if (type.layout.line && type.layout.line->rail_mass_kg > 0.0) in.rail_mass = type.layout.line->rail_mass_kg;
+    if (type.layout.line && type.layout.line->rail_mass_kg > 0.0)
+      in.rail_mass = type.layout.line->rail_mass_kg;
     in.release = p.release;
     in.end = p.release;
     in.along_mm = sd.along_mm;
@@ -172,7 +175,8 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
       mu_tip = std::max(mu_tip, al);
     }
     in.mu_tip = mu_tip;
-    in.clamp_n = std::max(0.0, CaptureOr(tables, "tack_clamp", 0.0) + draws.Of("tack_clamp", bay, mm));
+    in.clamp_n =
+        std::max(0.0, CaptureOr(tables, "tack_clamp", 0.0) + draws.Of("tack_clamp", bay, mm));
     in.room_along_mm = CaptureOr(tables, "tack_room_along", in.room_along_mm);
     in.room_across_mm = CaptureOr(tables, "tack_room_across", in.room_across_mm);
     in.rivet_radius_mm = CaptureOr(tables, "rivet_body", 6.60) / 2.0;
@@ -199,7 +203,8 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
       b.impulse_ns = std::max(0.0, CaptureOr(tables, "tack_break_impulse", 2.5) +
                                        draws.Of("tack_break_impulse", bay, op));
       b.duration_s = std::max(1e-4, (CaptureOr(tables, "tack_break_time", 1.25) +
-                                     draws.Of("tack_break_time", bay, op)) * 1e-3);
+                                     draws.Of("tack_break_time", bay, op)) *
+                                        1e-3);
       in.breaks.push_back(b);
     };
     for (const TackPlan::Rivet& r : p.rivets) {
@@ -223,7 +228,8 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
         f.side_dir = std::numbers::pi * draws.Uniform("tack_capture_side", bay, op, 1);
       }
       // 443 R1: the 45 deg tip's upward force with it, (1 + mu) / (1 - mu).
-      const double mu = CaptureOr(tables, "mu_al_ss", 0.26) + draws.Of("mu_al_ss", bay, mm + "s" + std::to_string(r.hole / 2));
+      const double mu = CaptureOr(tables, "mu_al_ss", 0.26) +
+                        draws.Of("mu_al_ss", bay, mm + "s" + std::to_string(r.hole / 2));
       f.up_n = f.side_n * (1.0 + mu) / (1.0 - mu);
       in.finishes.push_back(f);
       in.end = std::max(in.end, f.set);
@@ -255,8 +261,8 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
       }
     }
     if (const char* dump = std::getenv("SBA_TACK_DUMP")) {  // For tack_stage_replay.
-      std::ofstream(dump, std::ios::app) << bay << '\t' << type.name << '\t' << m << '\t' << TackInputToJson(in)
-                                         << '\n';
+      std::ofstream(dump, std::ios::app)
+          << bay << '\t' << type.name << '\t' << m << '\t' << TackInputToJson(in) << '\n';
     }
     const TackStageResult res = RunTackStageOnce(in);
     if (!res.ok) {
@@ -280,7 +286,8 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
       }
       return *calm;
     };
-    const std::string where = type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m);
+    const std::string where =
+        type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m);
     for (const TackPlan::Rivet& r : p.rivets) {
       const int hole = 4 * m + r.hole;
       const TackHoleFigures& hf = res.holes[r.hole];
@@ -328,7 +335,8 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
       const auto h = holes.find(hole);
       const TackHoleOutcome o2 = h != holes.end() ? h->second : TackHoleOutcome{};
       if (tip != nullptr && o2.has_tip) {
-        const double miss = std::hypot(o2.tip_x - hf.entry_dx_mm, o2.tip_y - hf.entry_dy_mm) + o2.tracking;
+        const double miss =
+            std::hypot(o2.tip_x - hf.entry_dx_mm, o2.tip_y - hf.entry_dy_mm) + o2.tracking;
         NoteMargin(margins, "tack hole at the tip", miss, tip->value, tip->value - miss, "mm", at);
         if (miss > tip->value) {
           Fault g = f;
@@ -345,7 +353,8 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
         }
       }
       const double along = o2.along_mm + hf.moved_dy_mm;
-      NoteMargin(margins, "tack joint along", along, joint_capture_mm, joint_capture_mm - std::abs(along), "mm", at);
+      NoteMargin(margins, "tack joint along", along, joint_capture_mm,
+                 joint_capture_mm - std::abs(along), "mm", at);
       NoteMargin(margins, "tack float", hf.after_mm, float_mm, float_mm - hf.after_mm, "mm", at);
       if (std::abs(along) > joint_capture_mm && std::abs(o2.along_mm) <= joint_capture_mm) {
         Fault g = f;
@@ -362,7 +371,8 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
         g.value = hf.after_mm;
         g.limit = float_mm;
         g.unit = "mm, the hole's movement with the tip in it, against the float's travel";
-        g.terms = {{"physics: the tacked stage, the hole from the entry to the break", hf.after_mm}};
+        g.terms = {
+            {"physics: the tacked stage, the hole from the entry to the break", hf.after_mm}};
         AddTack(tables, g, out);
       }
     }

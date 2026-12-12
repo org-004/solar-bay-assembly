@@ -18,6 +18,7 @@ The four levers are then added by the makers of their own studies, in this order
 
 and each twin of 8 by rover_cell/bay_count/make_m8.py.
 """
+
 import copy
 import json
 import os
@@ -35,14 +36,18 @@ def main():
         raise SystemExit("%s carries no canopy" % BASE)
     del L["canopy"]
     L["name"] = NAME
-    L["title"] = ("Shaded docked line (task 476): line Q docked (v62) without its canopy or the arms' ceiling; "
-                  "the cell works in shade set up on site")
-    L["summary"] = ("Line Q docked (task 490, v62: line Q with SAXM cups, each opened pallet leaned back 15 deg "
-                    "on a dock against a plate) without task 430's canopy (masts, roof and skirts) and without "
-                    "the arms' 3.45 m ceiling it brought, as task 493 took them off v61: the cell is assumed to "
-                    "work in shade set up on site (the owner, 2026-12-10). Re-planned without the ceiling. "
-                    "Nothing else of v62 changes; the tack is the outer-rail tack. Made by "
-                    "docs/rover-cell-line-q-moves/make_base.py.")
+    L["title"] = (
+        "Shaded docked line (task 476): line Q docked (v62) without its canopy or the arms' ceiling; "
+        "the cell works in shade set up on site"
+    )
+    L["summary"] = (
+        "Line Q docked (task 490, v62: line Q with SAXM cups, each opened pallet leaned back 15 deg "
+        "on a dock against a plate) without task 430's canopy (masts, roof and skirts) and without "
+        "the arms' 3.45 m ceiling it brought, as task 493 took them off v61: the cell is assumed to "
+        "work in shade set up on site (the owner, 2026-12-10). Re-planned without the ceiling. "
+        "Nothing else of v62 changes; the tack is the outer-rail tack. Made by "
+        "docs/rover-cell-line-q-moves/make_base.py."
+    )
     path = os.path.join(ROOT, "rover_cell/layouts/%s.json" % NAME)
     with open(path, "w") as f:
         json.dump(L, f, indent=2)

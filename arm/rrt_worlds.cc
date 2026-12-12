@@ -15,21 +15,16 @@ Eigen::VectorXd Vec(std::initializer_list<double> values) {
   return v;
 }
 
-Box Box2(double x0, double y0, double x1, double y1) {
-  return {Vec({x0, y0}), Vec({x1, y1})};
-}
+Box Box2(double x0, double y0, double x1, double y1) { return {Vec({x0, y0}), Vec({x1, y1})}; }
 
 bool StrictlyInside(const Box& box, const Eigen::VectorXd& q, double margin) {
   return (q.array() > box.low.array() + margin).all() &&
          (q.array() < box.high.array() - margin).all();
 }
 
-void SetFree(ToyWorld& world,
-             std::function<bool(const Eigen::VectorXd&, double)> free_by) {
+void SetFree(ToyWorld& world, std::function<bool(const Eigen::VectorXd&, double)> free_by) {
   world.free_by = free_by;
-  world.is_free = [free_by](const Eigen::VectorXd& q) {
-    return free_by(q, 0.0);
-  };
+  world.is_free = [free_by](const Eigen::VectorXd& q) { return free_by(q, 0.0); };
 }
 
 double Hypot(double x, double y) { return std::sqrt(x * x + y * y); }
@@ -41,19 +36,16 @@ std::vector<Box> Wall(double gap) {
 
 }  // namespace
 
-ToyWorld MakeWorld2d(std::string name, std::vector<Circle> circles,
-                     std::vector<Box> boxes) {
+ToyWorld MakeWorld2d(std::string name, std::vector<Circle> circles, std::vector<Box> boxes) {
   ToyWorld world;
   world.name = std::move(name);
   world.lower = Vec({0.0, 0.0});
   world.upper = Vec({10.0, 10.0});
   world.circles = std::move(circles);
   world.boxes = std::move(boxes);
-  SetFree(world, [lower = world.lower, upper = world.upper,
-                  circles = world.circles,
+  SetFree(world, [lower = world.lower, upper = world.upper, circles = world.circles,
                   boxes = world.boxes](const Eigen::VectorXd& q, double m) {
-    if ((q.array() < lower.array()).any() || (q.array() > upper.array()).any())
-      return false;
+    if ((q.array() < lower.array()).any() || (q.array() > upper.array()).any()) return false;
     for (const Circle& c : circles) {
       const double r = c.radius - m;
       if (r > 0.0 && (q.head<2>() - c.centre).squaredNorm() < r * r) {
@@ -78,8 +70,7 @@ ToyWorld OpenWorld() {
 
 ToyWorld CircleWorld() {
   const double r = 2.0;
-  ToyWorld world =
-      MakeWorld2d("circle", {{Eigen::Vector2d(5.0, 5.0), r}}, {});
+  ToyWorld world = MakeWorld2d("circle", {{Eigen::Vector2d(5.0, 5.0), r}}, {});
   world.start = Vec({1.0, 1.0});
   world.goal = Vec({9.0, 9.0});
   // From a point at distance d from the centre, the tangent to the circle
@@ -151,24 +142,21 @@ ToyWorld ArmLikeWorld() {
   // Each region is a few inequalities. Shrinking it by m moves every one
   // of them inward by m: the region's own bounds tighten, and the post's
   // window, which is a hole in it, grows.
-  SetFree(world, [lower = world.lower,
-                  upper = world.upper](const Eigen::VectorXd& q, double m) {
-    if ((q.array() < lower.array()).any() || (q.array() > upper.array()).any())
-      return false;
+  SetFree(world, [lower = world.lower, upper = world.upper](const Eigen::VectorXd& q, double m) {
+    if ((q.array() < lower.array()).any() || (q.array() > upper.array()).any()) return false;
     const double j1 = q[0], j2 = q[1], j3 = q[2], j5 = q[4];
     // floor
     if (j2 + j3 < -3.0 - m) return false;
     // post, except through the window
     if (std::abs(j1) < 0.35 - m) {
-      const bool window = j2 > -1.9 - m && j2 < -1.5 + m && j3 > 0.2 - m &&
-                          j3 < 0.7 + m && std::abs(j5) < 0.6 + m;
+      const bool window =
+          j2 > -1.9 - m && j2 < -1.5 + m && j3 > 0.2 - m && j3 < 0.7 + m && std::abs(j5) < 0.6 + m;
       if (!window) return false;
     }
     // stack
     if (j1 > -2.2 + m && j1 < -0.35 - m && j2 > -0.9 + m) return false;
     // conveyor
-    if (j1 > 0.35 + m && j1 < 2.2 - m &&
-        (j2 + j3 > -0.5 + m || j5 > 1.5 + m)) {
+    if (j1 > 0.35 + m && j1 < 2.2 - m && (j2 + j3 > -0.5 + m || j5 > 1.5 + m)) {
       return false;
     }
     return true;
@@ -177,8 +165,7 @@ ToyWorld ArmLikeWorld() {
 }
 
 std::vector<ToyWorld> SolvableWorlds2d() {
-  return {OpenWorld(), CircleWorld(), GapWorld(), GoalInGapWorld(),
-          BugTrapWorld()};
+  return {OpenWorld(), CircleWorld(), GapWorld(), GoalInGapWorld(), BugTrapWorld()};
 }
 
 }  // namespace cell

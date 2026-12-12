@@ -43,14 +43,12 @@ constexpr std::array<VendorJoint, kJoints> kVendor = {{
 }};
 
 // KUKA's home with the tool facing down, as in the arm_home keyframe.
-constexpr std::array<double, kJoints> kHome = {0, -kHalfPi, kHalfPi,
-                                               0, kHalfPi,  0};
+constexpr std::array<double, kJoints> kHome = {0, -kHalfPi, kHalfPi, 0, kHalfPi, 0};
 
 // Stretched out toward +X with the tool facing down: as far out as the
 // joint ranges allow while keeping joint 2 clear of its limit (-5 degrees),
 // so that the motor, not the limit, carries the weight.
-constexpr std::array<double, kJoints> kFullReach = {0, -0.1, 0.1,
-                                                    0, kHalfPi, 0};
+constexpr std::array<double, kJoints> kFullReach = {0, -0.1, 0.1, 0, kHalfPi, 0};
 
 std::string JointName(int i) { return "arm_joint_" + std::to_string(i + 1); }
 std::string MotorName(int i) { return "arm_motor_" + std::to_string(i + 1); }
@@ -153,8 +151,7 @@ TEST_F(ArmTest, SixJointsAndSixMotorsWithTheAgreedNames) {
   EXPECT_GE(Id(mjOBJ_KEY, "arm_home"), 0);
 
   // The tool is bolted to the flange.
-  EXPECT_EQ(model_->body_parentid[Id(mjOBJ_BODY, "tool")],
-            Id(mjOBJ_BODY, "arm_flange"));
+  EXPECT_EQ(model_->body_parentid[Id(mjOBJ_BODY, "tool")], Id(mjOBJ_BODY, "arm_flange"));
 }
 
 TEST_F(ArmTest, JointRangesAndTorqueLimitsAreTheVendors) {
@@ -171,14 +168,11 @@ TEST_F(ArmTest, JointRangesAndTorqueLimitsAreTheVendors) {
     // A motor is only ever asked for an angle the joint can reach.
     EXPECT_TRUE(model_->actuator_ctrllimited[motor]) << MotorName(i);
     EXPECT_NEAR(model_->actuator_ctrlrange[2 * motor], kVendor[i].lower, 1e-7);
-    EXPECT_NEAR(model_->actuator_ctrlrange[2 * motor + 1], kVendor[i].upper,
-                1e-7);
+    EXPECT_NEAR(model_->actuator_ctrlrange[2 * motor + 1], kVendor[i].upper, 1e-7);
 
     EXPECT_TRUE(model_->actuator_forcelimited[motor]) << MotorName(i);
-    EXPECT_NEAR(model_->actuator_forcerange[2 * motor], -kVendor[i].effort,
-                1e-6);
-    EXPECT_NEAR(model_->actuator_forcerange[2 * motor + 1], kVendor[i].effort,
-                1e-6);
+    EXPECT_NEAR(model_->actuator_forcerange[2 * motor], -kVendor[i].effort, 1e-6);
+    EXPECT_NEAR(model_->actuator_forcerange[2 * motor + 1], kVendor[i].effort, 1e-6);
   }
 }
 
@@ -267,8 +261,7 @@ TEST_F(ArmTest, HoldsAThirtyKilogramModuleAtFullReach) {
   for (int k = 0; k < 3; ++k) {
     const double at = model_->site_pos[3 * tip + k] + (k == 2 ? 0.02 : 0.0);
     model_->body_ipos[3 * tool + k] =
-        (tool_kg * model_->body_ipos[3 * tool + k] + module_kg * at) /
-        (tool_kg + module_kg);
+        (tool_kg * model_->body_ipos[3 * tool + k] + module_kg * at) / (tool_kg + module_kg);
   }
   model_->body_mass[tool] = tool_kg + module_kg;
 
@@ -282,10 +275,9 @@ TEST_F(ArmTest, HoldsAThirtyKilogramModuleAtFullReach) {
   ExpectFinite();
   EXPECT_LT(LargestError(kFullReach), 1e-3);
   EXPECT_LT(LargestSpeed(), 1e-6);
-  const double sag =
-      std::hypot(data_->site_xpos[3 * tip + 0] - wanted[0],
-                 data_->site_xpos[3 * tip + 1] - wanted[1],
-                 data_->site_xpos[3 * tip + 2] - wanted[2]);
+  const double sag = std::hypot(data_->site_xpos[3 * tip + 0] - wanted[0],
+                                data_->site_xpos[3 * tip + 1] - wanted[1],
+                                data_->site_xpos[3 * tip + 2] - wanted[2]);
   EXPECT_LT(sag, 0.005);  // metres; measured about 1.5 mm
 }
 
@@ -293,9 +285,8 @@ TEST_F(ArmTest, MassIsPlausible) {
   // KUKA gives about 1070 kg for the KR 210 R2700-2. The tool is not
   // counted here.
   double arm_kg = 0.0;
-  for (const char* name : {"arm_base", "arm_link_1", "arm_link_2",
-                           "arm_link_3", "arm_link_4", "arm_link_5",
-                           "arm_link_6", "arm_flange"}) {
+  for (const char* name : {"arm_base", "arm_link_1", "arm_link_2", "arm_link_3", "arm_link_4",
+                           "arm_link_5", "arm_link_6", "arm_flange"}) {
     const int body = Id(mjOBJ_BODY, name);
     ASSERT_GE(body, 0) << name;
     arm_kg += model_->body_mass[body];
@@ -314,8 +305,7 @@ TEST_F(ArmTest, StateStaysFiniteFromTheDefaultStart) {
   }
   ExpectFinite();
   const int joint_2 = Id(mjOBJ_JOINT, JointName(1));
-  EXPECT_LT(data_->qpos[model_->jnt_qposadr[joint_2]],
-            kVendor[1].upper + 0.01);
+  EXPECT_LT(data_->qpos[model_->jnt_qposadr[joint_2]], kVendor[1].upper + 0.01);
   EXPECT_LT(LargestSpeed(), 1e-3);
 }
 

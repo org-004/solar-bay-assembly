@@ -68,44 +68,45 @@ struct StackHold {
 
 struct StackTake {
   int bay = 0;
-  std::string type;          // The bay's layout.
-  int module = -1;           // The bay's module this take is for.
-  double gust_10m = 0.0;     // The 3-s gust at 10 m on this take's run, m/s.
-  double azimuth = 0.0;      // Where it blows towards, in the pallet's frame, rad.
-  double stand_s = -1.0;     // The stand before it; below 0, StackOptions::stand_s.
+  std::string type;       // The bay's layout.
+  int module = -1;        // The bay's module this take is for.
+  double gust_10m = 0.0;  // The 3-s gust at 10 m on this take's run, m/s.
+  double azimuth = 0.0;   // Where it blows towards, in the pallet's frame, rad.
+  double stand_s = -1.0;  // The stand before it; below 0, StackOptions::stand_s.
 };
 
 struct StackOptions {
   int modules = 36;
-  double pitch = 0.03;       // Bottom edges apart along y with no lean.
-  double lean = 0.0;         // The stack's lean on the deck, rad (+: tops toward +y).
-  double tilt_x = 0.0;       // The deck's tilt about the pallet's x and y, rad.
+  double pitch = 0.03;  // Bottom edges apart along y with no lean.
+  double lean = 0.0;    // The stack's lean on the deck, rad (+: tops toward +y).
+  double tilt_x = 0.0;  // The deck's tilt about the pallet's x and y, rad.
   double tilt_y = 0.0;
-  double frame_friction = 0.3;   // Frame on frame.
-  double tray_friction = 0.4;    // Frame on the tray.
-  double curb_m = 0.05;      // Height of the tray's curbs.
+  double frame_friction = 0.3;                 // Frame on frame.
+  double tray_friction = 0.4;                  // Frame on the tray.
+  double curb_m = 0.05;                        // Height of the tray's curbs.
   double cp_windward = 0.8, cp_leeward = 0.5;  // On a face; leeward as suction.
   double height_factor = 0.757;  // The gust at the stack's height over the gust at 10 m.
   double air_density = 1.25;
-  double retreat_m = 0.4;    // Along (-normal + up) / sqrt 2 of the module.
+  double retreat_m = 0.4;  // Along (-normal + up) / sqrt 2 of the module.
   double retreat_s = 0.843;
-  double work_s = 2.0;       // The cups closing on the glass, before the grip.
-  double stand_s = 6.0;      // The stack under the gust before each take.
-  double settle_s = 1.0;     // The opened pallet settling before the first take.
+  double work_s = 2.0;    // The cups closing on the glass, before the grip.
+  double stand_s = 6.0;   // The stack under the gust before each take.
+  double settle_s = 1.0;  // The opened pallet settling before the first take.
   double timestep = 0.001;
-  double solref_s = 0.005;   // Contacts' time constant: stiff frames (MuJoCo's default 0.02 s).
-  double lean_deg = 3.0;     // Past this turn a module is moved beyond the take's reach.
-  double slide_m = 0.05;     // Past this in the deck's plane, the same.
-  double fall_deg = 30.0;    // Past this turn, or off the deck: fallen.
+  double solref_s = 0.005;  // Contacts' time constant: stiff frames (MuJoCo's default 0.02 s).
+  double lean_deg = 3.0;    // Past this turn a module is moved beyond the take's reach.
+  double slide_m = 0.05;    // Past this in the deck's plane, the same.
+  double fall_deg = 30.0;   // Past this turn, or off the deck: fallen.
   StackHold hold;
 };
 
 struct StackFault {
-  int take = -1;             // The take before which it was found (its index in the life).
-  int slot = -1;             // The module's place on the pallet (0 taken first).
-  int left = 0;              // Modules on the pallet at that take, the take's own included.
+  int take = -1;  // The take before which it was found (its index in the life).
+  int slot = -1;  // The module's place on the pallet (0 taken first).
+  int left = 0;   // Modules on the pallet at that take, the take's own included.
   bool fallen = false;
-  bool after_take = false;   // Found right after a take's retreat (the take's), else after a stand (the wind's).
+  bool after_take =
+      false;  // Found right after a take's retreat (the take's), else after a stand (the wind's).
   double turn_deg = 0.0, slide_mm = 0.0;
   double gust_10m = 0.0;
 };

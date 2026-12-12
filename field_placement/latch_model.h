@@ -37,14 +37,14 @@
 namespace cell::field_placement {
 
 struct LatchDesign {
-  double pin_d = 0.012, tip_d = 0.008;    // m
-  double chamfer = 0.7853981633974483;    // rad, the tip's cone from the pin's axis (45 deg)
-  double preload = 45, rate = 6500;       // N at the stop, N/m
-  double projection = 0.003;              // m into the bore from its surface, free
-  double hole_y = 0.050;                  // m, both holes from the face / the shoulder
+  double pin_d = 0.012, tip_d = 0.008;  // m
+  double chamfer = 0.7853981633974483;  // rad, the tip's cone from the pin's axis (45 deg)
+  double preload = 45, rate = 6500;     // N at the stop, N/m
+  double projection = 0.003;            // m into the bore from its surface, free
+  double hole_y = 0.050;                // m, both holes from the face / the shoulder
   double mu = 0.3, mu_guide = 0.3;
   double bearing_k = 2e7, bearing_c = 1e4;  // N/m, N s/m (ours)
-  double allowable = 11500;  // N, 112's allowable in bearing at 2 mm engagement
+  double allowable = 11500;                 // N, 112's allowable in bearing at 2 mm engagement
   // The chamfer's length along the pin.
   double ChamferLength() const;
   // The lateral load at which a hole's edge on the chamfer pushes the pin
@@ -60,8 +60,8 @@ class Latch {
   // (the shoulder site) in the world, dt since the last step. Returns the
   // force on the new bay (the opposite acts on the neck) in the world at
   // *point.
-  Vec3 Step(const Mat3& r_end, const Vec3& p_end, const Mat3& r_neck, const Vec3& p_neck,
-            double dt, Vec3* point);
+  Vec3 Step(const Mat3& r_end, const Vec3& p_end, const Mat3& r_neck, const Vec3& p_neck, double dt,
+            Vec3* point);
 
   double depression() const { return z_; }  // m from the stop
   bool in_hole() const { return in_hole_; }

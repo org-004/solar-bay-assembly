@@ -110,8 +110,8 @@ LineMotion::LineMotion(const Layout& layout, const PlanPlayer& player, const mjM
         // Engages at the end of the rail's set; lifts at the end of its bolt.
         const double sign = step->kind == "rail_set" ? -1.0 : 1.0;
         for (const Found& f : nearest(holds, y)) {
-          moving_[f.moving].ramps.push_back({seg.t1 - line.hold_down_s, seg.t1,
-                                             {0.0, 0.0, sign * line.hold_down_lift_m}});
+          moving_[f.moving].ramps.push_back(
+              {seg.t1 - line.hold_down_s, seg.t1, {0.0, 0.0, sign * line.hold_down_lift_m}});
         }
         if (step->kind == "rail_set") ++presses_;
       } else {
@@ -158,9 +158,8 @@ void LineMotion::Highlight(mjModel* model) const {
 }
 
 std::string LineMotion::Summary() const {
-  return "line motion: " + std::to_string(moving_.size()) + " items, " +
-         std::to_string(presses_) + " hold-down presses, " + std::to_string(rivet_sets_) +
-         " rivet sets";
+  return "line motion: " + std::to_string(moving_.size()) + " items, " + std::to_string(presses_) +
+         " hold-down presses, " + std::to_string(rivet_sets_) + " rivet sets";
 }
 
 }  // namespace cell::layout

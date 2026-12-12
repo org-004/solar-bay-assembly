@@ -42,12 +42,16 @@ bool RoundedPathIsFree(const std::vector<Config>& path, const ArmMotion& motion,
     t->PathAt(piece.start, &a, &d1, &d2);
     t->PathAt(piece.start + piece.length, &b, &d1, &d2);
     if (!piece.blend) {
-      if (!EdgeIsFree(a, b, is_free, f.edge_resolution, motion.weights, EdgeOrder::kBisection, queries)) return false;
+      if (!EdgeIsFree(a, b, is_free, f.edge_resolution, motion.weights, EdgeOrder::kBisection,
+                      queries))
+        return false;
       continue;
     }
     if (queries != nullptr) *queries += 2;
     if (!is_free(a) || !is_free(b)) return false;
-    if (!BlendIsFree(*t, piece.start, a, piece.start + piece.length, b, motion, f, is_free, queries)) return false;
+    if (!BlendIsFree(*t, piece.start, a, piece.start + piece.length, b, motion, f, is_free,
+                     queries))
+      return false;
   }
   return true;
 }
@@ -121,7 +125,8 @@ double RoundMove(std::vector<Config>* path, const ArmMotion& motion, const PlanF
   for (const Candidate& c : candidates) {
     const std::vector<Config> tried = c.out ? CornersOut(*path, c.rounding) : *path;
     if (c.out && !PolylineIsFree(tried, motion, f, is_free, queries)) continue;
-    if (!RoundedPathIsFree(tried, motion, RoundedFigures(f, c.rounding), is_free, queries)) continue;
+    if (!RoundedPathIsFree(tried, motion, RoundedFigures(f, c.rounding), is_free, queries))
+      continue;
     *path = tried;
     return c.rounding;
   }

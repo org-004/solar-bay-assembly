@@ -10,6 +10,7 @@ legs, < 0.3 m: ours, swept by the margin).
 
 Standard library only. Imported by canopy.py; run alone it prints each arm's extremes.
 """
+
 import json
 import math
 import os
@@ -18,15 +19,18 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 LAYOUT = "rover_cell_line_k"
 
-MODEL_FILE = {"kr210_r2700_2": "models/arm.xml", "kr20_r1810_2": "models/kr20_r1810_2.xml",
-              "kr10_r1100_2": "models/kr10_r1100_2.xml"}
+MODEL_FILE = {
+    "kr210_r2700_2": "models/arm.xml",
+    "kr20_r1810_2": "models/kr20_r1810_2.xml",
+    "kr10_r1100_2": "models/kr10_r1100_2.xml",
+}
 # Capsule radius about the line through the joint frames, m (ours: half the casting's width read
 # from the makers' dimension drawings by eye, rounded up: KR 210 upper arm ~0.6 m wide, KR 20
 # ~0.25, KR 10 ~0.16).
 LINK_RADIUS = {"kr210_r2700_2": 0.30, "kr20_r1810_2": 0.13, "kr10_r1100_2": 0.09}
-MODULE = (2.382, 1.134, 0.030)   # published, parts.md (nine makers' agreed size)
-GRIP_OUT = 0.300                 # flange to cup face, line K's module_gripper (ours, layout)
-RAIL = (0.850, 0.080)            # rail length, gripper out (layout: 850 mm rail, 0.12 m tool)
+MODULE = (2.382, 1.134, 0.030)  # published, parts.md (nine makers' agreed size)
+GRIP_OUT = 0.300  # flange to cup face, line K's module_gripper (ours, layout)
+RAIL = (0.850, 0.080)  # rail length, gripper out (layout: 850 mm rail, 0.12 m tool)
 
 
 def _mat_mul(a, b):
@@ -41,18 +45,22 @@ def _axis_angle(ax, ang):
     n = math.sqrt(sum(c * c for c in ax))
     x, y, z = (c / n for c in ax)
     c, s, t = math.cos(ang), math.sin(ang), 1 - math.cos(ang)
-    return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y],
-            [t * x * y + s * z, t * y * y + c, t * y * z - s * x],
-            [t * x * z - s * y, t * y * z + s * x, t * z * z + c]]
+    return [
+        [t * x * x + c, t * x * y - s * z, t * x * z + s * y],
+        [t * x * y + s * z, t * y * y + c, t * y * z - s * x],
+        [t * x * z - s * y, t * y * z + s * x, t * z * z + c],
+    ]
 
 
 def _quat(q):
     w, x, y, z = q
     n = math.sqrt(w * w + x * x + y * y + z * z)
     w, x, y, z = w / n, x / n, y / n, z / n
-    return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
-            [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
-            [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]]
+    return [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+        [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+        [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)],
+    ]
 
 
 def load_chain(model_key):
@@ -106,7 +114,9 @@ def held_points(flange, rot, what):
         for u in (-0.5, -0.25, 0, 0.25, 0.5):
             for v in (-0.5, 0, 0.5):
                 for w in (0, t):
-                    pts.append(tuple(c[i] + ex[i] * u * a + ey[i] * v * b + ez[i] * w for i in range(3)))
+                    pts.append(
+                        tuple(c[i] + ex[i] * u * a + ey[i] * v * b + ez[i] * w for i in range(3))
+                    )
     elif what == "rail":
         c = [flange[i] + ez[i] * RAIL[1] for i in range(3)]
         for u in (-0.5, 0, 0.5):
@@ -148,9 +158,14 @@ def sweep(layout=LAYOUT, steps_per_edge=12):
                         pts.append((p, 0.0, seg["held"]))
         stow = [math.radians(v) for v in arm["stow_joints_deg"]]
         frames, rot = fk(chain, arm["base_pos"], yaw, stow)
-        out[pa["name"]] = {"model": arm["model"], "rack": arm["rack"], "base": arm["base_pos"],
-                           "points": pts, "radius": r,
-                           "stow": [(p, r) for p in capsule_points(frames[1:])]}
+        out[pa["name"]] = {
+            "model": arm["model"],
+            "rack": arm["rack"],
+            "base": arm["base_pos"],
+            "points": pts,
+            "radius": r,
+            "stow": [(p, r) for p in capsule_points(frames[1:])],
+        }
     return out
 
 
@@ -161,5 +176,7 @@ if __name__ == "__main__":
         xs = [p[0] for p, _, _ in P]
         ys = [p[1] for p, _, _ in P]
         stow_top = max(p[2] + rr for p, rr in d["stow"])
-        print("%-13s top %.3f  x %.2f..%.2f  y %.2f..%.2f  stowed top %.3f" % (
-            name, top, min(xs), max(xs), min(ys), max(ys), stow_top))
+        print(
+            "%-13s top %.3f  x %.2f..%.2f  y %.2f..%.2f  stowed top %.3f"
+            % (name, top, min(xs), max(xs), min(ys), max(ys), stow_top)
+        )

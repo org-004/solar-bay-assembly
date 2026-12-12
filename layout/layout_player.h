@@ -47,20 +47,20 @@ std::optional<Trajectory> SegmentTrajectory(const Segment& segment, const ArmMot
 struct ArmAt {
   Config config{};
   std::string tool, held;
-  int segment = -1;        // Index into its segments.
-  std::string kind;        // The segment's kind.
+  int segment = -1;  // Index into its segments.
+  std::string kind;  // The segment's kind.
   int step = 0;
 };
 
 // The cell at an instant of a plan.
 struct WorldAt {
   double t = 0.0;
-  std::vector<ArmAt> arms;     // In the layout's order.
-  bool tube = false;           // A tube lies in the holder or is on its way.
+  std::vector<ArmAt> arms;  // In the layout's order.
+  bool tube = false;        // A tube lies in the holder or is on its way.
   // The offset of the tube (coming in) or of the bay (going out) from its
   // place in the holder; zero when it lies in the holder.
   Eigen::Vector3d way_offset = Eigen::Vector3d::Zero();
-  std::string event;           // A BayEvent's kind or "".
+  std::string event;  // A BayEvent's kind or "".
   // Staged work: the stage (0-based) and the offset of the tube and the bay
   // from the first stage's place, through a transfer on its way.
   int stage = 0;
@@ -73,8 +73,8 @@ struct WorldAt {
   // ended (the last once all are out). What follows is that bay's; the
   // pallet counts on over the bays.
   int bay = 0;
-  std::vector<int> rails;      // On the tube.
-  std::vector<int> modules;    // On their rails.
+  std::vector<int> rails;         // On the tube.
+  std::vector<int> modules;       // On their rails.
   std::vector<int> pallet_taken;  // module_take points already taken (held or set).
   int magazines_taken = 0;
 };
@@ -105,8 +105,7 @@ class PlanPlayer {
  public:
   // The report is the checker's for the layout (its steps and points, of
   // one bay); a plan of several bays is played with StepsOfBays.
-  PlanPlayer(const LayoutScene& scene, const CheckReport& report,
-             const Plan& plan);
+  PlanPlayer(const LayoutScene& scene, const CheckReport& report, const Plan& plan);
   // A plan of the bays of `run` (a mixed run), in `scene` (a scene of one
   // of its layouts: the arms are one cell's).
   PlanPlayer(const LayoutScene& scene, const BayRun& run, const Plan& plan);
@@ -166,10 +165,9 @@ struct Closest {
 // anything is measured: a run in physics (physics/physics_run.h) moves the
 // geoms of a part to where the physics has it there, so that what it
 // measures is measured as the verifier measures.
-std::vector<Closest> InstantDistances(
-    const LayoutScene& scene, const CheckReport& report,
-    const PlanPlayer& player, const WorldAt& w, mjData* d,
-    const std::function<void(mjData*)>& adjust = {});
+std::vector<Closest> InstantDistances(const LayoutScene& scene, const CheckReport& report,
+                                      const PlanPlayer& player, const WorldAt& w, mjData* d,
+                                      const std::function<void(mjData*)>& adjust = {});
 
 // InstantDistances at many instants of one plan (run 252): keeps the moving
 // sets and the obstacle lists from one call to the next while nothing they
@@ -194,13 +192,13 @@ class InstantMeasurer {
 };
 
 struct VerifyOptions {
-  bool edges = true;       // Every edge of every move, by R16's test.
-  bool schedule = true;    // R21 and R22 along the schedule.
+  bool edges = true;               // Every edge of every move, by R16's test.
+  bool schedule = true;            // R21 and R22 along the schedule.
   double tolerance_m = 1e-4;       // On distances, for another platform.
   double pose_tolerance_m = 5e-4;  // On a pose's working point.
   double pose_tolerance_deg = 0.2;
   double time_tolerance_s = 1e-3;
-  int keep = 20;           // How many least distances to keep.
+  int keep = 20;  // How many least distances to keep.
   // The schedule's samples are taken from from_s to to_s only (to_s < 0:
   // to the end), for a test that looks at one stretch of time.
   double from_s = 0.0, to_s = -1.0;
@@ -214,7 +212,7 @@ struct VerifyOptions {
 
 struct VerifyReport {
   bool ok = false;
-  std::vector<std::string> faults;      // Each says what, where and when.
+  std::vector<std::string> faults;  // Each says what, where and when.
   // Least distances over the whole schedule between things not near by
   // design, tightest first, one for each pair of things (when least); `keep` of them.
   std::vector<Closest> least;

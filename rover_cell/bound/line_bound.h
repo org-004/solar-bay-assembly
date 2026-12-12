@@ -41,11 +41,11 @@ namespace bound {
 // part from a stock before it sets it, and the floor of its moves.
 struct LineArm {
   std::string name;
-  std::string sets;    // "rail_set", "strap_bolt" or "module_set".
-  std::string takes;   // "rail_take", "module_take" or "" (none).
+  std::string sets;        // "rail_set", "strap_bolt" or "module_set".
+  std::string takes;       // "rail_take", "module_take" or "" (none).
   std::vector<int> parts;  // Rails (rail_set, strap_bolt) or modules.
   bool leg_time_optimal = false;
-  Motion motion;           // stock_bay_m is its least stock-to-place distance.
+  Motion motion;  // stock_bay_m is its least stock-to-place distance.
 };
 
 struct LineStop {
@@ -75,14 +75,14 @@ struct LinePiece {
 
 struct LineResult {
   double span_s = 0;
-  double bound_s = 0;       // span / bays: the floor on cycle_s.
-  double one_bay_s = 0;     // Bay 0 alone, tube_in to bay_out.
-  double interval_s = 0;    // Last bay_out end less the one before.
-  std::vector<double> stop_s;            // Bay 0: each stop's dwell (arrival to departure).
-  std::vector<LinePiece> chain;          // The binding chain, start to end.
-  std::map<std::string, double> by_category;  // Its seconds, by category.
-  std::map<std::string, double> visit_s;      // Per kind: approach + process + retreat.
-  std::map<std::string, double> round_trip_s; // Per arm: set's work end to next set's approach.
+  double bound_s = 0;                          // span / bays: the floor on cycle_s.
+  double one_bay_s = 0;                        // Bay 0 alone, tube_in to bay_out.
+  double interval_s = 0;                       // Last bay_out end less the one before.
+  std::vector<double> stop_s;                  // Bay 0: each stop's dwell (arrival to departure).
+  std::vector<LinePiece> chain;                // The binding chain, start to end.
+  std::map<std::string, double> by_category;   // Its seconds, by category.
+  std::map<std::string, double> visit_s;       // Per kind: approach + process + retreat.
+  std::map<std::string, double> round_trip_s;  // Per arm: set's work end to next set's approach.
 };
 
 bool IsLineFile(const std::string& json_text);

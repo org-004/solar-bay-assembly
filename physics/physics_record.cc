@@ -54,8 +54,7 @@ bool MotorsBelow(const PhysicsStep& step) {
 }
 }  // namespace
 
-bool StepCounts(const PhysicsRecord& record, const PhysicsTake& take,
-                const PhysicsStep& step) {
+bool StepCounts(const PhysicsRecord& record, const PhysicsTake& take, const PhysicsStep& step) {
   return step.least_clearance_m >= record.clearance_m && MotorsBelow(step) &&
          take.set_down.offset_mm <= record.gate_offset_mm &&
          std::abs(take.set_down.yaw_deg) <= record.gate_yaw_deg;
@@ -170,9 +169,8 @@ std::vector<int> CountedModules(const PhysicsRecord& record) {
   return modules;
 }
 
-std::optional<PhysicsRecord> JoinPhysicsRecords(
-    const std::vector<PhysicsRecord>& records, const std::string& command,
-    std::string* error) {
+std::optional<PhysicsRecord> JoinPhysicsRecords(const std::vector<PhysicsRecord>& records,
+                                                const std::string& command, std::string* error) {
   if (records.empty()) {
     *error = "no record to join";
     return std::nullopt;
@@ -197,8 +195,7 @@ std::optional<PhysicsRecord> JoinPhysicsRecords(
   for (const PhysicsRecord& r : records) {
     if (r.layout != joined.layout || r.layout_sha256 != joined.layout_sha256 ||
         r.plan_sha256 != joined.plan_sha256 || r.clearance_m != joined.clearance_m ||
-        r.gate_offset_mm != joined.gate_offset_mm ||
-        r.gate_yaw_deg != joined.gate_yaw_deg) {
+        r.gate_offset_mm != joined.gate_offset_mm || r.gate_yaw_deg != joined.gate_yaw_deg) {
       *error = "the records are of different layouts, plans or gates";
       return std::nullopt;
     }
@@ -208,10 +205,9 @@ std::optional<PhysicsRecord> JoinPhysicsRecords(
   auto first_step = [](const PhysicsTake& t) {
     return t.steps.empty() ? 0 : t.steps.front().number;
   };
-  std::stable_sort(joined.takes.begin(), joined.takes.end(),
-                   [&](const PhysicsTake& x, const PhysicsTake& y) {
-                     return first_step(x) < first_step(y);
-                   });
+  std::stable_sort(
+      joined.takes.begin(), joined.takes.end(),
+      [&](const PhysicsTake& x, const PhysicsTake& y) { return first_step(x) < first_step(y); });
   std::stable_sort(joined.rails.begin(), joined.rails.end(),
                    [](const PhysicsRailSet& x, const PhysicsRailSet& y) {
                      return x.step.number < y.step.number;
@@ -230,36 +226,36 @@ std::optional<PhysicsRecord> JoinPhysicsRecords(
 namespace {
 
 OJson StepToJson(const PhysicsStep& s) {
-    OJson e = OJson::object();
-    e["number"] = s.number;
-    e["what"] = s.what;
-    e["arm"] = s.arm;
-    e["start_s"] = Seconds(s.start_s);
-    e["end_s"] = Seconds(s.end_s);
-    e["planned_s"] = Seconds(s.planned_s);
-    e["max_joint_error_mrad"] = Fine(s.max_joint_error_mrad);
-    e["max_frame_error_mm"] = Fine(s.max_frame_error_mm);
-    e["max_frame_error_deg"] = Fine(s.max_frame_error_deg);
-    e["least_clearance_m"] = Seconds(s.least_clearance_m);
-    e["least_clearance_pair"] = s.least_clearance_pair;
-    e["least_clearance_t"] = Seconds(s.least_clearance_t);
-    e["plan_least_clearance_m"] = Seconds(s.plan_least_clearance_m);
-    if (s.torque_ratio) {
-      OJson torque = OJson::array();
-      for (const double v : *s.torque_ratio) torque.push_back(Fine(v));
-      e["torque_ratio"] = torque;
-    }
-    if (s.spans) {
-      OJson spans = OJson::array();
-      for (const auto& [a, b] : *s.spans) spans.push_back(OJson::array({Seconds(a), Seconds(b)}));
-      e["spans"] = spans;
-    }
-    if (s.seat_clearance_m) {
-      e["seat_clearance_m"] = Seconds(*s.seat_clearance_m);
-      e["seat_clearance_pair"] = s.seat_clearance_pair;
-    }
-    e["counted"] = s.counted;
-    return e;
+  OJson e = OJson::object();
+  e["number"] = s.number;
+  e["what"] = s.what;
+  e["arm"] = s.arm;
+  e["start_s"] = Seconds(s.start_s);
+  e["end_s"] = Seconds(s.end_s);
+  e["planned_s"] = Seconds(s.planned_s);
+  e["max_joint_error_mrad"] = Fine(s.max_joint_error_mrad);
+  e["max_frame_error_mm"] = Fine(s.max_frame_error_mm);
+  e["max_frame_error_deg"] = Fine(s.max_frame_error_deg);
+  e["least_clearance_m"] = Seconds(s.least_clearance_m);
+  e["least_clearance_pair"] = s.least_clearance_pair;
+  e["least_clearance_t"] = Seconds(s.least_clearance_t);
+  e["plan_least_clearance_m"] = Seconds(s.plan_least_clearance_m);
+  if (s.torque_ratio) {
+    OJson torque = OJson::array();
+    for (const double v : *s.torque_ratio) torque.push_back(Fine(v));
+    e["torque_ratio"] = torque;
+  }
+  if (s.spans) {
+    OJson spans = OJson::array();
+    for (const auto& [a, b] : *s.spans) spans.push_back(OJson::array({Seconds(a), Seconds(b)}));
+    e["spans"] = spans;
+  }
+  if (s.seat_clearance_m) {
+    e["seat_clearance_m"] = Seconds(*s.seat_clearance_m);
+    e["seat_clearance_pair"] = s.seat_clearance_pair;
+  }
+  e["counted"] = s.counted;
+  return e;
 }
 
 OJson StepsToJson(const std::vector<PhysicsStep>& steps) {
@@ -416,8 +412,7 @@ std::string PhysicsRecordToJson(const PhysicsRecord& record) {
   return j.dump(2) + "\n";
 }
 
-std::optional<PhysicsRecord> PhysicsRecordFromJson(const std::string& text,
-                                                   std::string* error) {
+std::optional<PhysicsRecord> PhysicsRecordFromJson(const std::string& text, std::string* error) {
   try {
     const nlohmann::json j = nlohmann::json::parse(text);
     PhysicsRecord r;
@@ -455,21 +450,18 @@ std::optional<PhysicsRecord> PhysicsRecordFromJson(const std::string& text,
   }
 }
 
-std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
-                                            const Plan& plan,
+std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record, const Plan& plan,
                                             const std::string& plan_sha256) {
   std::vector<std::string> faults;
   if (record.layout != plan.layout) {
-    faults.push_back("the record is of layout " + record.layout +
-                     ", the plan is of " + plan.layout);
+    faults.push_back("the record is of layout " + record.layout + ", the plan is of " +
+                     plan.layout);
   }
   if (record.plan_sha256 != plan_sha256) {
-    faults.push_back("plan_sha256 is " + record.plan_sha256 +
-                     ", the plan file's is " + plan_sha256);
+    faults.push_back("plan_sha256 is " + record.plan_sha256 + ", the plan file's is " +
+                     plan_sha256);
   }
-  auto differs = [](double a, double b) {
-    return std::abs(a - b) > kSecondsTolerance;
-  };
+  auto differs = [](double a, double b) { return std::abs(a - b) > kSecondsTolerance; };
   // One bay, counted once.
   if (record.takes.empty() && record.rails.empty() && record.arm_steps.empty()) {
     faults.push_back("the record holds no take");
@@ -478,8 +470,7 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
   std::set<int> bays;
   for (const PhysicsTake& take : record.takes) {
     if (take.steps.empty()) {
-      faults.push_back("the take of module " + std::to_string(take.module) +
-                       " holds no step");
+      faults.push_back("the take of module " + std::to_string(take.module) + " holds no step");
     }
     if (!modules.insert(take.module).second) {
       faults.push_back("module " + std::to_string(take.module) +
@@ -514,7 +505,8 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
   std::set<int> numbers;
   auto once = [&](const PhysicsStep& s) {
     if (!numbers.insert(s.number).second) {
-      faults.push_back("step " + std::to_string(s.number) + " is held twice: one bay counts each step once");
+      faults.push_back("step " + std::to_string(s.number) +
+                       " is held twice: one bay counts each step once");
     }
   };
   for (const PhysicsTake& take : record.takes) {
@@ -540,27 +532,22 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
       faults.push_back(name + " is not a step of the plan");
     } else {
       if (s.what != found->what) {
-        faults.push_back(name + " is \"" + s.what + "\", the plan's is \"" +
-                         found->what + "\"");
+        faults.push_back(name + " is \"" + s.what + "\", the plan's is \"" + found->what + "\"");
       }
       if (s.arm != found->arm) {
-        faults.push_back(name + " is of arm " + s.arm + ", the plan's is " +
-                         found->arm);
+        faults.push_back(name + " is of arm " + s.arm + ", the plan's is " + found->arm);
       }
       if (differs(s.start_s, found->start)) {
-        faults.push_back(name + " starts at " + std::to_string(s.start_s) +
-                         " s, the plan's at " + std::to_string(found->start) +
-                         " s");
+        faults.push_back(name + " starts at " + std::to_string(s.start_s) + " s, the plan's at " +
+                         std::to_string(found->start) + " s");
       }
       if (differs(s.end_s, found->end)) {
-        faults.push_back(name + " ends at " + std::to_string(s.end_s) +
-                         " s, the plan's at " + std::to_string(found->end) +
-                         " s");
+        faults.push_back(name + " ends at " + std::to_string(s.end_s) + " s, the plan's at " +
+                         std::to_string(found->end) + " s");
       }
       if (differs(s.planned_s, found->end - found->start)) {
-        faults.push_back(name + " has planned_s " +
-                         std::to_string(s.planned_s) + " s, the plan's is " +
-                         std::to_string(found->end - found->start) + " s");
+        faults.push_back(name + " has planned_s " + std::to_string(s.planned_s) +
+                         " s, the plan's is " + std::to_string(found->end - found->start) + " s");
       }
     }
     if (s.spans) {
@@ -581,8 +568,7 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
       }
     }
     if (s.counted != counts) {
-      faults.push_back(name + " is stored as " +
-                       (s.counted ? "counted" : "not counted") +
+      faults.push_back(name + " is stored as " + (s.counted ? "counted" : "not counted") +
                        ", the rule gives the other");
     }
   };

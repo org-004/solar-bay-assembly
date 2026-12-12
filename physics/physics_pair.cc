@@ -62,7 +62,8 @@ std::string GripAt(mjModel* m, mjData* d, int tool, int body, int weld,
     return Fmt("the frame is off the glass of %s (%.4f, %.4f m from its centre)",
                mj_id2name(m, mjOBJ_BODY, body), q.x(), q.y());
   }
-  if (angle > 0.0524) return Fmt("the tool is %.2f deg from square to the glass", angle * kRadToDeg);
+  if (angle > 0.0524)
+    return Fmt("the tool is %.2f deg from square to the glass", angle * kRadToDeg);
   const Eigen::Quaterniond rel(Eigen::Matrix3d(t.r.transpose() * f.r));
   mjtNum* e = m->eq_data + mjNEQDATA * weld;
   for (int i = 0; i < 3; ++i) {
@@ -143,7 +144,8 @@ std::string PhysicsRun::Impl::ModelPair(mjModel* m, std::set<int>* rails) {
   const mjModel& sm = scene->model();
   pair.scene_closed_body = sm.geom_bodyid[closed->second.back()];
   pair.scene_open_body = sm.geom_bodyid[open->second.back()];
-  if (pair.module >= static_cast<int>(H.module_geoms.size()) || H.module_geoms[pair.module].empty()) {
+  if (pair.module >= static_cast<int>(H.module_geoms.size()) ||
+      H.module_geoms[pair.module].empty()) {
     return Fmt("the checker's model has no module %d", pair.module);
   }
   pair.scene_set_geoms = H.module_geoms[pair.module];
@@ -268,7 +270,8 @@ void PhysicsRun::Impl::AppendBaseWrench(double t) {
   const Segment& s = plan->arms[arm].segments[at.arms[arm].segment];
   const std::string& name = layout->arms[arm].name;
   if (FILE* out = std::fopen(path, "a"); out != nullptr) {
-    if (!wrench_base_printed) std::fprintf(out, "B,%s,%.5f,%.5f,%.5f\n", name.c_str(), o[0], o[1], o[2]);
+    if (!wrench_base_printed)
+      std::fprintf(out, "B,%s,%.5f,%.5f,%.5f\n", name.c_str(), o[0], o[1], o[2]);
     std::fprintf(out, "W,%s,%d,%s,%s,%.4f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f\n", name.c_str(), s.step,
                  s.kind.c_str(), s.held.empty() ? "-" : s.held.c_str(), t, -f[0], -f[1], -f[2],
                  -mo[0], -mo[1], -mo[2]);
@@ -319,7 +322,8 @@ PhysicsResult PhysicsRun::Impl::FinishPair() {
   }
   // The settling's torque is the hold's, the pair's second set.
   PhysicsFigures& hold = steps[pair.set->number];
-  for (int j = 0; j < 7; ++j) hold.torque_ratio[j] = std::max(hold.torque_ratio[j], out.settle.torque_ratio[j]);
+  for (int j = 0; j < 7; ++j)
+    hold.torque_ratio[j] = std::max(hold.torque_ratio[j], out.settle.torque_ratio[j]);
   out.steps.clear();
   for (const auto& [n, f] : steps) out.steps.push_back(f);
   out.settle.step = pair.set->number;

@@ -10,6 +10,8 @@
 //   bazel test //arm:rrt_test
 //   bazel test --config=opt //arm:rrt_test --test_output=all   (the numbers)
 
+#include "arm/rrt.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -25,7 +27,6 @@
 #include <Eigen/Core>
 #include <gtest/gtest.h>
 
-#include "arm/rrt.h"
 #include "arm/rrt_worlds.h"
 
 namespace {
@@ -69,7 +70,7 @@ const double kCornerCut = 4.0 * kMargin;
 // be, by world. Over 100 seeds the worst seen were 1.000, 1.013, 1.038,
 // 1.031 and 1.088; the cup's mouth leaves the most to straighten.
 const std::map<std::string, double> kShortenFactor = {
-    {"open", 1.0 + 1e-9}, {"circle", 1.03},  {"gap", 1.06},
+    {"open", 1.0 + 1e-9},  {"circle", 1.03},   {"gap", 1.06},
     {"goal_in_gap", 1.06}, {"bug_trap", 1.15},
 };
 
@@ -82,11 +83,9 @@ int FirstNotFree(const ToyWorld& world, const JointPath& path) {
     if (i + 1 == path.size()) break;
     const VectorXd& a = path[i];
     const VectorXd& b = path[i + 1];
-    const int n = std::max(
-        1, static_cast<int>(std::ceil((b - a).lpNorm<1>() / kDense)));
+    const int n = std::max(1, static_cast<int>(std::ceil((b - a).lpNorm<1>() / kDense)));
     for (int k = 1; k < n; ++k) {
-      if (!world.free_by(a + (static_cast<double>(k) / n) * (b - a),
-                         kMargin)) {
+      if (!world.free_by(a + (static_cast<double>(k) / n) * (b - a), kMargin)) {
         return static_cast<int>(i);
       }
     }
@@ -102,11 +101,10 @@ double LargestGap(const JointPath& path) {
   return gap;
 }
 
-std::optional<JointPath> Plan(const ToyWorld& world,
-                              const RrtOptions& options = {},
+std::optional<JointPath> Plan(const ToyWorld& world, const RrtOptions& options = {},
                               RrtReport* report = nullptr) {
-  return PlanRrtConnect(world.start, world.goal, world.lower, world.upper,
-                        world.is_free, options, report);
+  return PlanRrtConnect(world.start, world.goal, world.lower, world.upper, world.is_free, options,
+                        report);
 }
 
 RrtOptions Seeded(std::uint32_t seed) {
@@ -146,8 +144,7 @@ TEST(PathTest, ResampleKeepsEveryCornerAndSpacesEachSegmentEvenly) {
     EXPECT_NEAR(((*resampled)[i] - (*resampled)[i - 1]).norm(), 0.25, 1e-12);
   }
   for (int i = 5; i < 12; ++i) {
-    EXPECT_NEAR(((*resampled)[i] - (*resampled)[i - 1]).norm(), 2.0 / 7.0,
-                1e-12);
+    EXPECT_NEAR(((*resampled)[i] - (*resampled)[i - 1]).norm(), 2.0 / 7.0, 1e-12);
   }
   EXPECT_DOUBLE_EQ(PathLength(*resampled), PathLength(path));
 }
@@ -169,34 +166,31 @@ TEST(PathTest, ResampleRefusesBadInput) {
 // A thin wall across the square at x = 7.95 to 8.15, and the edge from
 // (1, 5) to (9, 5) through it: 8 long, so 400 points at 0.02.
 TEST(EdgeTest, BisectionRejectsACollidingEdgeInFewerQueries) {
-  const ToyWorld world =
-      cell::MakeWorld2d("wall", {}, {{Vec({7.95, 0}), Vec({8.15, 10})}});
+  const ToyWorld world = cell::MakeWorld2d("wall", {}, {{Vec({7.95, 0}), Vec({8.15, 10})}});
   const VectorXd from = Vec({1, 5});
   const VectorXd to = Vec({9, 5});
 
   std::int64_t marching = 0;
   std::int64_t bisection = 0;
-  EXPECT_FALSE(EdgeIsFree(from, to, world.is_free, 0.02, {},
-                          EdgeOrder::kMarching, &marching));
-  EXPECT_FALSE(EdgeIsFree(from, to, world.is_free, 0.02, {},
-                          EdgeOrder::kBisection, &bisection));
+  EXPECT_FALSE(EdgeIsFree(from, to, world.is_free, 0.02, {}, EdgeOrder::kMarching, &marching));
+  EXPECT_FALSE(EdgeIsFree(from, to, world.is_free, 0.02, {}, EdgeOrder::kBisection, &bisection));
   // Marching walks 347 free points, x = 1.02 to 7.94, before the wall.
   EXPECT_EQ(marching, 348);
   // Bisection: the end (x = 9), the middle (5), the quarters (3, 7), and
   // the eighths (2, 4, 6, 8), the last of which is in the wall.
   EXPECT_EQ(bisection, 8);
-  std::printf("wall edge rejected after %lld queries marching, %lld by "
-              "bisection\n",
-              static_cast<long long>(marching),
-              static_cast<long long>(bisection));
+  std::printf(
+      "wall edge rejected after %lld queries marching, %lld by "
+      "bisection\n",
+      static_cast<long long>(marching), static_cast<long long>(bisection));
 
   // A free edge costs every point either way.
   marching = 0;
   bisection = 0;
-  EXPECT_TRUE(EdgeIsFree(Vec({1, 1}), Vec({1, 9}), world.is_free, 0.02, {},
-                         EdgeOrder::kMarching, &marching));
-  EXPECT_TRUE(EdgeIsFree(Vec({1, 1}), Vec({1, 9}), world.is_free, 0.02, {},
-                         EdgeOrder::kBisection, &bisection));
+  EXPECT_TRUE(EdgeIsFree(Vec({1, 1}), Vec({1, 9}), world.is_free, 0.02, {}, EdgeOrder::kMarching,
+                         &marching));
+  EXPECT_TRUE(EdgeIsFree(Vec({1, 1}), Vec({1, 9}), world.is_free, 0.02, {}, EdgeOrder::kBisection,
+                         &bisection));
   EXPECT_EQ(marching, 400);
   EXPECT_EQ(bisection, 400);
 }
@@ -221,10 +215,10 @@ TEST(EdgeTest, BothOrdersAgreeAndBisectionIsCheaperOnAverage) {
     const VectorXd b = free_point();
     std::int64_t marching = 0;
     std::int64_t bisection = 0;
-    const bool by_marching = EdgeIsFree(a, b, world.is_free, kResolution, {},
-                                        EdgeOrder::kMarching, &marching);
-    const bool by_bisection = EdgeIsFree(a, b, world.is_free, kResolution, {},
-                                         EdgeOrder::kBisection, &bisection);
+    const bool by_marching =
+        EdgeIsFree(a, b, world.is_free, kResolution, {}, EdgeOrder::kMarching, &marching);
+    const bool by_bisection =
+        EdgeIsFree(a, b, world.is_free, kResolution, {}, EdgeOrder::kBisection, &bisection);
     ASSERT_EQ(by_marching, by_bisection) << "trial " << trial;
     if (!by_marching) {
       ++colliding;
@@ -234,11 +228,11 @@ TEST(EdgeTest, BothOrdersAgreeAndBisectionIsCheaperOnAverage) {
   }
   ASSERT_GT(colliding, 100);
   const double marching_mean = static_cast<double>(marching_total) / colliding;
-  const double bisection_mean =
-      static_cast<double>(bisection_total) / colliding;
-  std::printf("%d colliding edges: mean %.1f queries marching, %.1f by "
-              "bisection\n",
-              colliding, marching_mean, bisection_mean);
+  const double bisection_mean = static_cast<double>(bisection_total) / colliding;
+  std::printf(
+      "%d colliding edges: mean %.1f queries marching, %.1f by "
+      "bisection\n",
+      colliding, marching_mean, bisection_mean);
   EXPECT_LT(bisection_mean, 0.25 * marching_mean);
 }
 
@@ -260,8 +254,8 @@ TEST(PlanTest, FindsFreePathsInEvery2dWorld) {
       cell::RrtTrees trees;
       const RrtOptions options = Seeded(seed);
       const std::optional<JointPath> path =
-          PlanRrtConnect(world.start, world.goal, world.lower, world.upper,
-                         world.is_free, options, &report, &trees);
+          PlanRrtConnect(world.start, world.goal, world.lower, world.upper, world.is_free, options,
+                         &report, &trees);
       ASSERT_TRUE(path.has_value()) << cell::ToString(report.status);
       EXPECT_EQ(report.status, RrtStatus::kFound);
       EXPECT_EQ(path->front(), world.start);
@@ -274,10 +268,8 @@ TEST(PlanTest, FindsFreePathsInEvery2dWorld) {
       EXPECT_GE(report.path_length, world.shortest - kCornerCut);
 
       // The trees handed back match the report.
-      EXPECT_EQ(static_cast<int>(trees.start_nodes.size()),
-                report.start_tree_size);
-      EXPECT_EQ(static_cast<int>(trees.goal_nodes.size()),
-                report.goal_tree_size);
+      EXPECT_EQ(static_cast<int>(trees.start_nodes.size()), report.start_tree_size);
+      EXPECT_EQ(static_cast<int>(trees.goal_nodes.size()), report.goal_tree_size);
       EXPECT_EQ(trees.start_nodes[0], world.start);
       EXPECT_EQ(trees.goal_nodes[0], world.goal);
       for (std::size_t i = 1; i < trees.start_parents.size(); ++i) {
@@ -308,8 +300,7 @@ TEST(PlanTest, NoObstaclesGivesTheStraightLine) {
     ASSERT_TRUE(raw.has_value());
     ShortenOptions shorten;
     shorten.seed = seed;
-    const std::optional<JointPath> shortened =
-        ShortenPath(*raw, world.is_free, shorten);
+    const std::optional<JointPath> shortened = ShortenPath(*raw, world.is_free, shorten);
     ASSERT_TRUE(shortened.has_value());
     ASSERT_EQ(shortened->size(), 2u);
     EXPECT_EQ(shortened->front(), world.start);
@@ -319,8 +310,8 @@ TEST(PlanTest, NoObstaclesGivesTheStraightLine) {
 
 TEST(PlanTest, StartEqualToGoalIsAPathOfTwo) {
   const ToyWorld world = cell::CircleWorld();
-  const std::optional<JointPath> path = PlanRrtConnect(
-      world.start, world.start, world.lower, world.upper, world.is_free);
+  const std::optional<JointPath> path =
+      PlanRrtConnect(world.start, world.start, world.lower, world.upper, world.is_free);
   ASSERT_TRUE(path.has_value());
   ASSERT_EQ(path->size(), 2u);
   EXPECT_EQ((*path)[0], world.start);
@@ -347,9 +338,8 @@ TEST(PlanTest, NarrowGapsAreThreaded) {
       EXPECT_EQ(FirstNotFree(world, *path), -1);
       iterations.push_back(report.iterations);
     }
-    std::printf("%s: median %d, worst %d iterations over 20 seeds\n",
-                world.name.c_str(), Median(iterations),
-                *std::max_element(iterations.begin(), iterations.end()));
+    std::printf("%s: median %d, worst %d iterations over 20 seeds\n", world.name.c_str(),
+                Median(iterations), *std::max_element(iterations.begin(), iterations.end()));
   }
 }
 
@@ -362,21 +352,20 @@ TEST(PlanTest, EnclosedGoalRunsOutOfIterationsPromptly) {
   RrtReport report;
   const auto began = std::chrono::steady_clock::now();
   EXPECT_FALSE(Plan(world, {}, &report).has_value());
-  const double seconds = std::chrono::duration<double>(
-                             std::chrono::steady_clock::now() - began)
-                             .count();
+  const double seconds =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
   EXPECT_EQ(report.status, RrtStatus::kIterationLimit);
   EXPECT_EQ(report.iterations, RrtOptions().max_iterations);
   EXPECT_GT(report.goal_tree_size, 1);  // it grew, inside its ring
   // About 3 ms optimized and some 50 ms unoptimized here, for about 39,000
   // queries; on the arm the queries would cost the time.
   EXPECT_LT(seconds, 2.0);
-  std::printf("enclosed goal: %s after %d iterations, %lld queries, %.1f ms; "
-              "trees of %d and %d\n",
-              cell::ToString(report.status), report.iterations,
-              static_cast<long long>(report.collision_queries),
-              1e3 * report.seconds, report.start_tree_size,
-              report.goal_tree_size);
+  std::printf(
+      "enclosed goal: %s after %d iterations, %lld queries, %.1f ms; "
+      "trees of %d and %d\n",
+      cell::ToString(report.status), report.iterations,
+      static_cast<long long>(report.collision_queries), 1e3 * report.seconds,
+      report.start_tree_size, report.goal_tree_size);
 }
 
 TEST(PlanTest, TimeLimitStopsAHopelessSearch) {
@@ -397,8 +386,7 @@ TEST(PlanTest, EachFailureHasItsOwnReason) {
   const VectorXd outside_box = Vec({-1, 5});
   RrtReport report;
   auto status = [&](const VectorXd& start, const VectorXd& goal) {
-    EXPECT_FALSE(PlanRrtConnect(start, goal, world.lower, world.upper,
-                                world.is_free, {}, &report)
+    EXPECT_FALSE(PlanRrtConnect(start, goal, world.lower, world.upper, world.is_free, {}, &report)
                      .has_value());
     return report.status;
   };
@@ -419,55 +407,42 @@ TEST(PlanTest, BadInputIsRefused) {
   const ToyWorld world = cell::CircleWorld();
   const double nan = std::numeric_limits<double>::quiet_NaN();
   RrtReport report;
-  auto refused = [&](const VectorXd& start, const VectorXd& lower,
-                     const VectorXd& upper, const RrtOptions& options,
-                     const cell::IsFree& is_free) {
-    const bool planned = PlanRrtConnect(start, world.goal, lower, upper,
-                                        is_free, options, &report)
-                             .has_value();
+  auto refused = [&](const VectorXd& start, const VectorXd& lower, const VectorXd& upper,
+                     const RrtOptions& options, const cell::IsFree& is_free) {
+    const bool planned =
+        PlanRrtConnect(start, world.goal, lower, upper, is_free, options, &report).has_value();
     return !planned && report.status == RrtStatus::kBadInput;
   };
   const RrtOptions good;
-  EXPECT_FALSE(
-      refused(world.start, world.lower, world.upper, good, world.is_free));
+  EXPECT_FALSE(refused(world.start, world.lower, world.upper, good, world.is_free));
 
-  EXPECT_TRUE(refused(Vec({1, 1, 1}), world.lower, world.upper, good,
-                      world.is_free));
-  EXPECT_TRUE(
-      refused(Vec({1, nan}), world.lower, world.upper, good, world.is_free));
+  EXPECT_TRUE(refused(Vec({1, 1, 1}), world.lower, world.upper, good, world.is_free));
+  EXPECT_TRUE(refused(Vec({1, nan}), world.lower, world.upper, good, world.is_free));
   EXPECT_TRUE(refused(world.start, world.upper, world.lower, good,
                       world.is_free));  // lower above upper
-  EXPECT_TRUE(
-      refused(world.start, Vec({0, 10}), world.upper, good, world.is_free));
+  EXPECT_TRUE(refused(world.start, Vec({0, 10}), world.upper, good, world.is_free));
   EXPECT_TRUE(refused(world.start, world.lower, world.upper, good, nullptr));
 
   RrtOptions options;
   options.step_size = 0.0;
-  EXPECT_TRUE(
-      refused(world.start, world.lower, world.upper, options, world.is_free));
+  EXPECT_TRUE(refused(world.start, world.lower, world.upper, options, world.is_free));
   options = good;
   options.edge_resolution = -0.01;
-  EXPECT_TRUE(
-      refused(world.start, world.lower, world.upper, options, world.is_free));
+  EXPECT_TRUE(refused(world.start, world.lower, world.upper, options, world.is_free));
   options = good;
   options.goal_bias = 1.5;
-  EXPECT_TRUE(
-      refused(world.start, world.lower, world.upper, options, world.is_free));
+  EXPECT_TRUE(refused(world.start, world.lower, world.upper, options, world.is_free));
   options = good;
   options.max_iterations = 0;
-  EXPECT_TRUE(
-      refused(world.start, world.lower, world.upper, options, world.is_free));
+  EXPECT_TRUE(refused(world.start, world.lower, world.upper, options, world.is_free));
   options = good;
   options.max_seconds = 0.0;
-  EXPECT_TRUE(
-      refused(world.start, world.lower, world.upper, options, world.is_free));
+  EXPECT_TRUE(refused(world.start, world.lower, world.upper, options, world.is_free));
   options = good;
   options.weights = Vec({1, 0});
-  EXPECT_TRUE(
-      refused(world.start, world.lower, world.upper, options, world.is_free));
+  EXPECT_TRUE(refused(world.start, world.lower, world.upper, options, world.is_free));
   options.weights = Vec({1, 1, 1});
-  EXPECT_TRUE(
-      refused(world.start, world.lower, world.upper, options, world.is_free));
+  EXPECT_TRUE(refused(world.start, world.lower, world.upper, options, world.is_free));
 }
 
 // ------------------------------------------------------- the 6-joint world
@@ -514,8 +489,7 @@ TEST(ArmLikeTest, EverySeedIsSolvedWithinTheQueryBudget) {
 
     queries.push_back(report.collision_queries);
     shorten_queries.push_back(shortened.collision_queries);
-    total_queries.push_back(report.collision_queries +
-                            shortened.collision_queries);
+    total_queries.push_back(report.collision_queries + shortened.collision_queries);
     iterations.push_back(report.iterations);
     nodes.push_back(report.start_tree_size + report.goal_tree_size);
     seconds.push_back(report.seconds + shortened.seconds);
@@ -537,15 +511,12 @@ TEST(ArmLikeTest, EverySeedIsSolvedWithinTheQueryBudget) {
       "  seconds (with this is_free) median %.5f worst %.5f\n"
       "  path length (rad) raw median %.2f, shortened median %.2f worst "
       "%.2f\n",
-      found, seeds, static_cast<long long>(Median(queries)),
-      static_cast<long long>(worst(queries)),
+      found, seeds, static_cast<long long>(Median(queries)), static_cast<long long>(worst(queries)),
       static_cast<long long>(Median(shorten_queries)),
-      static_cast<long long>(worst(shorten_queries)),
-      static_cast<long long>(Median(total_queries)),
-      static_cast<long long>(worst(total_queries)), Median(iterations),
-      worst(iterations), Median(nodes), worst(nodes), Median(seconds),
-      worst(seconds), Median(raw_length), Median(short_length),
-      worst(short_length));
+      static_cast<long long>(worst(shorten_queries)), static_cast<long long>(Median(total_queries)),
+      static_cast<long long>(worst(total_queries)), Median(iterations), worst(iterations),
+      Median(nodes), worst(nodes), Median(seconds), worst(seconds), Median(raw_length),
+      Median(short_length), worst(short_length));
   EXPECT_LE(Median(total_queries), 20000);
   EXPECT_LE(worst(total_queries), 60000);
 }
@@ -565,8 +536,7 @@ TEST(ArmLikeTest, WeightedMetricPlans) {
     RrtReport report;
     const std::optional<JointPath> path = Plan(world, options, &report);
     ASSERT_TRUE(path.has_value()) << cell::ToString(report.status);
-    EXPECT_NEAR(report.path_length, PathLength(*path, options.weights),
-                1e-9);
+    EXPECT_NEAR(report.path_length, PathLength(*path, options.weights), 1e-9);
     for (std::size_t i = 1; i < path->size(); ++i) {
       EXPECT_LE(cell::Distance((*path)[i - 1], (*path)[i], options.weights),
                 options.step_size + 1e-9);
@@ -590,8 +560,7 @@ TEST(ShortenTest, NeverCollidesNeverLengthensAndNearsTheShortest) {
       ShortenOptions shorten;
       shorten.seed = seed;
       ShortenReport report;
-      const std::optional<JointPath> shortened =
-          ShortenPath(*raw, world.is_free, shorten, &report);
+      const std::optional<JointPath> shortened = ShortenPath(*raw, world.is_free, shorten, &report);
       ASSERT_TRUE(shortened.has_value());
       EXPECT_EQ(shortened->front(), world.start);
       EXPECT_EQ(shortened->back(), world.goal);
@@ -600,16 +569,15 @@ TEST(ShortenTest, NeverCollidesNeverLengthensAndNearsTheShortest) {
       EXPECT_NEAR(report.length_after, PathLength(*shortened), 1e-12);
       EXPECT_LE(report.length_after, report.length_before);
       EXPECT_GE(report.length_after, world.shortest - kCornerCut);
-      EXPECT_LE(report.length_after,
-                kShortenFactor.at(world.name) * world.shortest);
+      EXPECT_LE(report.length_after, kShortenFactor.at(world.name) * world.shortest);
       ratios.push_back(report.length_after / world.shortest);
       queries.push_back(report.collision_queries);
     }
-    std::printf("%-12s shortened/shortest median %.4f worst %.4f; "
-                "shortening queries median %lld\n",
-                world.name.c_str(), Median(ratios),
-                *std::max_element(ratios.begin(), ratios.end()),
-                static_cast<long long>(Median(queries)));
+    std::printf(
+        "%-12s shortened/shortest median %.4f worst %.4f; "
+        "shortening queries median %lld\n",
+        world.name.c_str(), Median(ratios), *std::max_element(ratios.begin(), ratios.end()),
+        static_cast<long long>(Median(queries)));
   }
 }
 
@@ -619,12 +587,10 @@ TEST(ShortenTest, NeverCollidesNeverLengthensAndNearsTheShortest) {
 TEST(ShortenTest, ShortcutsThatWouldCollideAreRefused) {
   // A corridor shaped like a U: down the left, along the bottom, up the
   // right. The straight line across the top is blocked.
-  const ToyWorld world = cell::MakeWorld2d(
-      "u", {}, {{Vec({2, 2}), Vec({8, 10})}});
+  const ToyWorld world = cell::MakeWorld2d("u", {}, {{Vec({2, 2}), Vec({8, 10})}});
   const JointPath path = {Vec({1, 9}), Vec({1, 1}), Vec({9, 1}), Vec({9, 9})};
   ShortenReport report;
-  const std::optional<JointPath> shortened =
-      ShortenPath(path, world.is_free, {}, &report);
+  const std::optional<JointPath> shortened = ShortenPath(path, world.is_free, {}, &report);
   ASSERT_TRUE(shortened.has_value());
   EXPECT_EQ(FirstNotFree(world, *shortened), -1);
   // The corners can be cut toward the box's corners, but no more: the
@@ -656,12 +622,10 @@ TEST(ShortenTest, CollinearAndRepeatedPointsGoForFree) {
     ++calls;
     return true;
   };
-  const JointPath path = {Vec({0, 0}), Vec({1, 1}), Vec({1, 1}), Vec({2, 2}),
-                          Vec({3, 3})};
+  const JointPath path = {Vec({0, 0}), Vec({1, 1}), Vec({1, 1}), Vec({2, 2}), Vec({3, 3})};
   ShortenOptions options;
   options.max_iterations = 0;
-  const std::optional<JointPath> shortened =
-      ShortenPath(path, counting, options);
+  const std::optional<JointPath> shortened = ShortenPath(path, counting, options);
   ASSERT_TRUE(shortened.has_value());
   EXPECT_EQ(*shortened, (JointPath{Vec({0, 0}), Vec({3, 3})}));
   EXPECT_EQ(calls, 0);
@@ -676,15 +640,12 @@ TEST(DeterminismTest, SameSeedSamePathDifferentSeedsDifferentPaths) {
     for (std::uint32_t seed = 1; seed <= 10; ++seed) {
       RrtReport first_report;
       RrtReport second_report;
-      const std::optional<JointPath> first =
-          Plan(world, Seeded(seed), &first_report);
-      const std::optional<JointPath> second =
-          Plan(world, Seeded(seed), &second_report);
+      const std::optional<JointPath> first = Plan(world, Seeded(seed), &first_report);
+      const std::optional<JointPath> second = Plan(world, Seeded(seed), &second_report);
       ASSERT_TRUE(first.has_value());
       ASSERT_TRUE(second.has_value());
       EXPECT_EQ(*first, *second);
-      EXPECT_EQ(first_report.collision_queries,
-                second_report.collision_queries);
+      EXPECT_EQ(first_report.collision_queries, second_report.collision_queries);
 
       ShortenOptions shorten;
       shorten.seed = seed;
@@ -723,8 +684,8 @@ TEST(RrtBudgetsTest, OneRunGivesWhatOneRunPerBudgetGives) {
     for (int budget : budgets) {
       options.max_iterations = budget;
       RrtReport r;
-      want = PlanRrtConnect(world.start, world.goal, world.lower, world.upper,
-                            counted, options, &r);
+      want =
+          PlanRrtConnect(world.start, world.goal, world.lower, world.upper, counted, options, &r);
       expected.push_back(r);
       if (want || r.status != cell::RrtStatus::kIterationLimit) break;
     }
@@ -732,8 +693,7 @@ TEST(RrtBudgetsTest, OneRunGivesWhatOneRunPerBudgetGives) {
     calls = 0;
     std::vector<RrtReport> got;
     const std::optional<JointPath> path = cell::PlanRrtConnectBudgets(
-        world.start, world.goal, world.lower, world.upper, counted, options,
-        budgets, &got);
+        world.start, world.goal, world.lower, world.upper, counted, options, budgets, &got);
     one_run += calls;
     ASSERT_EQ(path.has_value(), want.has_value());
     if (path) EXPECT_TRUE(*path == *want);
@@ -765,9 +725,8 @@ TEST(RrtBudgetsTest, BudgetsThatDoNotIncreaseAreRunOneByOne) {
   const ToyWorld world = cell::ArmLikeWorld();
   RrtOptions options = Seeded(3);
   std::vector<RrtReport> got;
-  cell::PlanRrtConnectBudgets(world.start, world.goal, world.lower,
-                              world.upper, world.is_free, options, {5, 5, 2},
-                              &got);
+  cell::PlanRrtConnectBudgets(world.start, world.goal, world.lower, world.upper, world.is_free,
+                              options, {5, 5, 2}, &got);
   ASSERT_FALSE(got.empty());
   EXPECT_EQ(got.front().iterations, 5);
 }

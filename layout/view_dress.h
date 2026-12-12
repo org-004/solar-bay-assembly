@@ -80,8 +80,7 @@ bool ReadDressing(const std::string& path, Dressing* dressing, std::string* erro
 // Applies `dressing` to `scene`, just updated from (model, data): hides and
 // moves the model's geoms and adds the dressing's own. Geoms past the
 // scene's capacity are dropped with one line on stderr.
-void Dress(const Dressing& dressing, const mjModel& model, const mjData& data,
-           mjvScene* scene);
+void Dress(const Dressing& dressing, const mjModel& model, const mjData& data, mjvScene* scene);
 
 }  // namespace cell::layout
 

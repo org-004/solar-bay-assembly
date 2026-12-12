@@ -24,13 +24,14 @@ are cases, not claims: the plate's reading is what decides.
   python3 -I docs/rover-cell-skids/pad.py                       # the tables, markdown
   python3 -I docs/rover-cell-skids/pad.py --check docs/rover-cell-skids/README.md
 """
+
 import argparse
 import math
 import sys
 
 NU = 0.3
-BF, L_SKID, D = 0.1278, 6.058, 1.72   # skid.py: W14x26 flange, runner length, runners at +-0.86 m
-PLATE_R = 0.15                         # DIN 18134 / TP BF-StB B 8.3 plate, 300 mm
+BF, L_SKID, D = 0.1278, 6.058, 1.72  # skid.py: W14x26 flange, runner length, runners at +-0.86 m
+PLATE_R = 0.15  # DIN 18134 / TP BF-StB B 8.3 plate, 300 mm
 INF = math.inf
 
 
@@ -47,7 +48,9 @@ def corner(u, v, h, e, nu):
     else:
         n = h / b
         bb, c, d = math.sqrt(m * m + n * n), math.sqrt(m * m + n * n + 1), math.sqrt(1 + n * n)
-        i1 = (m * math.log((1 + a) * bb / (m * (1 + c))) + math.log((m + a) * d / (m + c))) / math.pi
+        i1 = (
+            m * math.log((1 + a) * bb / (m * (1 + c))) + math.log((m + a) * d / (m + c))
+        ) / math.pi
         i2 = n / (2 * math.pi) * math.atan(m / (n * c))
     return b * (1 - nu * nu) / e * (i1 + (1 - 2 * nu) / (1 - nu) * i2)
 
@@ -66,6 +69,7 @@ def at(x, y, rect, layers, nu):
 
     def g(u, v):
         return math.copysign(1, u) * math.copysign(1, v) * layered(u, v, layers, nu)
+
     return g(x2 - x, y2 - y) - g(x1 - x, y2 - y) - g(x2 - x, y1 - y) + g(x1 - x, y1 - y)
 
 
@@ -122,32 +126,44 @@ CASES = [  # (label, layers): bed thickness m and modulus MPa over the ground's 
 def tables():
     hom = [(INF, 1.0)]
     kp = k_plate(hom)
-    out = ["<!-- pad-386-uniform -->",
-           "| Uniform ground, per MPa of its modulus | k, MN/m³ per MPa | over the 300 mm plate's |",
-           "|---|---|---|",
-           "| 300 mm plate, DIN 18134's Ev = 1.5 r q / s | %.3f | 1 |" % (1 / (1.5 * PLATE_R)),
-           "| 300 mm plate, this sum (flexible, mean) | %.3f | %.3f |" % (kp, 1.0)]
-    for label, packs in [("runners shimmed their whole length (skid.py's strip), rocking", None)] + [
-            ("runners on %d shim packs of %.2f m, rocking" % p, p) for p in PACKS]:
+    out = [
+        "<!-- pad-386-uniform -->",
+        "| Uniform ground, per MPa of its modulus | k, MN/m³ per MPa | over the 300 mm plate's |",
+        "|---|---|---|",
+        "| 300 mm plate, DIN 18134's Ev = 1.5 r q / s | %.3f | 1 |" % (1 / (1.5 * PLATE_R)),
+        "| 300 mm plate, this sum (flexible, mean) | %.3f | %.3f |" % (kp, 1.0),
+    ]
+    for label, packs in [
+        ("runners shimmed their whole length (skid.py's strip), rocking", None)
+    ] + [("runners on %d shim packs of %.2f m, rocking" % p, p) for p in PACKS]:
         k = k_rock(hom, packs)
         out.append("| %s | %.3f | %.3f |" % (label, k, k / kp))
     lay = CASES[3][1]
     r = [k_rock(lay, PACKS[1], nu) / ev_read(lay, nu) for nu in (0.2, 0.3, 0.35)]
-    out += ["", "<!-- pad-386-nu -->",
-            "Poisson's ratio cancels on uniform ground; on %s, k on 7 packs of 0.30 m over Ev at 0.2 / 0.3 / 0.35: %.2f / %.2f / %.2f." % (
-                (CASES[3][0],) + tuple(r)), "",
-            "<!-- pad-386-layered -->",
-            "| Bed over ground (modulus MPa) | 300 mm plate reads Ev, MN/m² | k shimmed whole length | k on 7 packs of 0.15 m | k on 7 packs of 0.30 m | k / Ev on 7 x 0.15 m |",
-            "|---|---|---|---|---|---|"]
+    out += [
+        "",
+        "<!-- pad-386-nu -->",
+        "Poisson's ratio cancels on uniform ground; on %s, k on 7 packs of 0.30 m over Ev at 0.2 / 0.3 / 0.35: %.2f / %.2f / %.2f."
+        % ((CASES[3][0],) + tuple(r)),
+        "",
+        "<!-- pad-386-layered -->",
+        "| Bed over ground (modulus MPa) | 300 mm plate reads Ev, MN/m² | k shimmed whole length | k on 7 packs of 0.15 m | k on 7 packs of 0.30 m | k / Ev on 7 x 0.15 m |",
+        "|---|---|---|---|---|---|",
+    ]
     worst = [INF, INF]
     for label, lay in CASES:
         ev = ev_read(lay)
         ks = [k_rock(lay)] + [k_rock(lay, p) for p in PACKS]
         worst = [min(worst[0], ks[1] / ev), min(worst[1], ks[2] / ev)]
-        out.append("| %s | %.1f | %.0f | %.0f | %.0f | %.2f |" % ((label, ev) + tuple(ks) + (ks[1] / ev,)))
-    out += ["", "<!-- pad-386-bound -->",
-            "Least k / Ev over these beds, 7 packs a runner of 0.15 / 0.30 m: %.2f / %.2f; at the acceptance's Ev2 80 MN/m², k %.0f / %.0f MN/m³ (skid.py's design value: 100)." % (
-                worst[0], worst[1], worst[0] * 80, worst[1] * 80)]
+        out.append(
+            "| %s | %.1f | %.0f | %.0f | %.0f | %.2f |" % ((label, ev) + tuple(ks) + (ks[1] / ev,))
+        )
+    out += [
+        "",
+        "<!-- pad-386-bound -->",
+        "Least k / Ev over these beds, 7 packs a runner of 0.15 / 0.30 m: %.2f / %.2f; at the acceptance's Ev2 80 MN/m², k %.0f / %.0f MN/m³ (skid.py's design value: 100)."
+        % (worst[0], worst[1], worst[0] * 80, worst[1] * 80),
+    ]
     return "\n".join(out)
 
 
@@ -161,7 +177,10 @@ def main():
         missing = [blk for blk in text.split("\n\n") if blk.strip() not in readme]
         if missing:
             print(text)
-            sys.exit("README's pad tables differ from pad.py: %d of %d blocks" % (len(missing), len(text.split("\n\n"))))
+            sys.exit(
+                "README's pad tables differ from pad.py: %d of %d blocks"
+                % (len(missing), len(text.split("\n\n")))
+            )
         print("README pad tables: match")
         return
     print(text)

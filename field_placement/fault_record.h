@@ -58,7 +58,8 @@ std::string CacheLine(int site, const SiteSense& s);
 bool ParseCacheLine(const std::string& line, int* site, SiteSense* s);
 
 struct Fault {
-  std::string kind;    // not inserted, not seated, not fastened, controller stopped, force limit, stroke, clearance
+  std::string kind;    // not inserted, not seated, not fastened, controller stopped, force limit,
+                       // stroke, clearance
   std::string detail;  // the gate, or the limit with its peak
   std::string phase;   // P6, P7.2, entry, after release, ...
 };
@@ -75,7 +76,7 @@ struct RecordInput {
   unsigned seed = 1;
   int bays = 0, row_bays = 10;
   double dt_ms = 0.05;
-  std::string judged;        // task 501: what the joint's forces are judged on ("": each step's value)
+  std::string judged;  // task 501: what the joint's forces are judged on ("": each step's value)
   double contact_dt_ms = 0;  // task 501: the step from P6 on (0: dt_ms throughout)
   std::string table_path;
   std::vector<SpreadRow> rows;

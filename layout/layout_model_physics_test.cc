@@ -14,17 +14,19 @@
 #include <sstream>
 #include <string>
 #include <vector>
+
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 #include <nlohmann/json.hpp>
+
 #include "arm/arm_catalog.h"
 #include "bay/bay_hardware.h"
+#include "core/mj_handles.h"
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "layout/layout_rover.h"
-#include "core/mj_handles.h"
 
 namespace cell::layout {
 namespace {
@@ -140,8 +142,8 @@ TEST(Physics, AddsTheServosTheWeldsAndTheFreeModuleAndNothingElse) {
     for (int g = 0; g < m->ngeom; ++g) {
       const int body = m->geom_bodyid[g];
       const char* n = mj_id2name(m, mjOBJ_BODY, body);
-      out[std::string(n != nullptr ? n : "?") + "#" +
-          std::to_string(g - m->body_geomadr[body])] = g;
+      out[std::string(n != nullptr ? n : "?") + "#" + std::to_string(g - m->body_geomadr[body])] =
+          g;
     }
     return out;
   };
@@ -200,7 +202,8 @@ TEST(Physics, ATracksForceAndCarriageMassAreItsOwn) {
     *carriage = b.model->body_mass[c];  // The carriage's own geom only (its arm is a child).
     *beam = b.model->body_mass[w];
   };
-  const std::string before = BuildLayoutXml(*layout, physics, ModelPaths::FromEnvironment(), &error);
+  const std::string before =
+      BuildLayoutXml(*layout, physics, ModelPaths::FromEnvironment(), &error);
   double f0 = 0, c0 = 0, b0 = 0;
   figures(*layout, &f0, &c0, &b0);
   EXPECT_EQ(f0, kTrackForce);

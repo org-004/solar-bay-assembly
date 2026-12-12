@@ -7,6 +7,7 @@ after the pin; "work" counts a swage whose work segment (the process at the hole
 the module's last pin ends, which is what bay/bay_hardware.h forbids. Plans nothing:
     python3 -B docs/rover-cell-pin-geometry/screen.py PLAN.json [PLAN.json ...]
 """
+
 import json
 import os
 import re
@@ -37,7 +38,10 @@ def work_early(plan):
             if g["kind"] == "work" and g["step"] in swage_steps:
                 key, what, who = swage_steps[g["step"]]
                 if g["t0"] < pins.get(key, 0.0) - 1e-6:
-                    bad.append("bay %d %s (%s) works at %.1f s, last pin %.1f s" % (key[0], what, who, g["t0"], pins[key]))
+                    bad.append(
+                        "bay %d %s (%s) works at %.1f s, last pin %.1f s"
+                        % (key[0], what, who, g["t0"], pins[key])
+                    )
     return bad
 
 
@@ -48,12 +52,22 @@ def main(argv):
             print("%s | incomplete" % os.path.basename(path))
             continue
         bays = max(e.get("bay", 0) for e in plan["events"]) + 1
-        spans = ["/".join("%.1f" % (t1 - t0) for t0, t1 in stages.windows(plan["events"], b))
-                 for b in range(bays)]
+        spans = [
+            "/".join("%.1f" % (t1 - t0) for t0, t1 in stages.windows(plan["events"], b))
+            for b in range(bays)
+        ]
         steps = screen212.early_swages(plan)
         work = work_early(plan)
-        print("%s | bay_planned_s %.2f | stage spans by bay %s | early swages: steps %d, work %d"
-              % (os.path.basename(path), plan["bay_planned_s"], " ; ".join(spans), len(steps), len(work)))
+        print(
+            "%s | bay_planned_s %.2f | stage spans by bay %s | early swages: steps %d, work %d"
+            % (
+                os.path.basename(path),
+                plan["bay_planned_s"],
+                " ; ".join(spans),
+                len(steps),
+                len(work),
+            )
+        )
         for b in work[:6]:
             print("   ", b)
     return 0

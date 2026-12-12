@@ -76,7 +76,7 @@ def mujoco_lto_binary(name, tags = [], visibility = None, **kwargs):
         name = name + "_nolto",
         tags = tags,
         visibility = visibility,
-        **kwargs
+        **kwargs,
     )
     _lto_binary(
         name = name,

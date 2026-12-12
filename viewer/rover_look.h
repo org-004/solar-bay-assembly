@@ -56,8 +56,8 @@ struct Dims {
   double body_bottom = 0.0, body_top = 0.0;  // the chassis over the ground
   double track = 0.0, wheelbase = 0.0;       // between the wheels' centres
   double wheel_radius = 0.0, wheel_half_width = 0.0;
-  double steer_lock = 0.0;                   // each wheel either way
-  std::vector<double> mast_y;                // each mast's Y from the centre
+  double steer_lock = 0.0;     // each wheel either way
+  std::vector<double> mast_y;  // each mast's Y from the centre
 };
 
 // The wheel both scenes draw today (ours, a picture's): run 140's 6.50-10,

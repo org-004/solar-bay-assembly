@@ -5,6 +5,7 @@ worst clearance and approach rows, from a check_layout CSV (run 163). Standard l
     bazel run --config=agent //layout:check_layout -- rover_cell_r1 > docs/rover-cell-r1/check_r1.csv
     python3 -I docs/rover-cell-r1/r2_table.py docs/rover-cell-r1/check_r1.csv
 """
+
 import collections
 import csv
 import re
@@ -43,12 +44,17 @@ def main(path):
             clear[key] = [float(r[4]), r[1] + ": " + r[8][:70]]
         if r[0] == "approach" and r[5] == "m" and float(r[4]) < appr[key][0]:
             appr[key] = [float(r[4]), r[1] + ": " + r[8][:70]]
-    print("\narm | kind | points reached | worst joint margin deg (limit 5) | at | least clearance m (0.015) | least on approach/retreat m (0.015)")
+    print(
+        "\narm | kind | points reached | worst joint margin deg (limit 5) | at | least clearance m (0.015) | least on approach/retreat m (0.015)"
+    )
     for key in sorted(reach):
         n, ok, jm, at = reach[key]
         c = clear.get(key, [float("nan"), ""])
         a = appr.get(key, [float("nan"), ""])
-        print("%s | %s | %d/%d | %.2f | %s | %.4f | %.4f" % (key[0], key[1], ok, n, jm, at, c[0], a[0]))
+        print(
+            "%s | %s | %d/%d | %.2f | %s | %.4f | %.4f"
+            % (key[0], key[1], ok, n, jm, at, c[0], a[0])
+        )
     print("\ntightest rows of each check (figure - limit):")
     for chk in ("reach", "clearance", "approach", "ways", "rover", "transport", "gap"):
         best = None
@@ -65,7 +71,10 @@ def main(path):
                 best = (m, r)
         if best:
             r = best[1]
-            print("  %s: %s %s against %s (%s %s): %s" % (chk, r[4], r[5], r[6], r[1], r[2], r[8][:110]))
+            print(
+                "  %s: %s %s against %s (%s %s): %s"
+                % (chk, r[4], r[5], r[6], r[1], r[2], r[8][:110])
+            )
 
 
 if __name__ == "__main__":

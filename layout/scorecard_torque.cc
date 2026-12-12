@@ -34,8 +34,7 @@ bool ModelHasTorqueLimits(const std::string& key) {
 
 std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, const Plan& plan,
                                                          const ModelPaths& paths,
-                                                         std::string* error,
-                                                         bool smooth_legs,
+                                                         std::string* error, bool smooth_legs,
                                                          std::vector<SegmentTorque>* segments) {
   std::map<int, int> bay_of;
   for (const StepTime& s : plan.steps) bay_of[s.number] = s.bay;
@@ -85,9 +84,9 @@ std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, c
         for (int j = 0; j < 7; ++j) st.ratio[j] = std::max(st.ratio[j], d.ratio[j]);
         ++st.segments;
         if (segments != nullptr) {
-          segments->push_back({arm.name, s.kind, s.step, st.bay, s.t0,
-                               (s.kind == "approach" || s.kind == "retreat") && !s.path_speed.empty(),
-                               d.ratio});
+          segments->push_back(
+              {arm.name, s.kind, s.step, st.bay, s.t0,
+               (s.kind == "approach" || s.kind == "retreat") && !s.path_speed.empty(), d.ratio});
         }
       }
     }
@@ -203,8 +202,9 @@ Gate TorqueGate(const std::vector<ArmTorque>& arms) {
       const bool holds = std::max(a.leg_exact, a.leg_ratio) <= a.leg_limit;
       pass = pass && holds;
       char b[160];
-      std::snprintf(b, sizeof(b), "%s%s %s %.4f %s %.2f (step %d, bay %d, %d legs)", leg_text.empty() ? "" : ", ",
-                    a.arm.c_str(), a.leg_axis.c_str(), a.leg_ratio, holds ? "<=" : ">", a.leg_limit, a.leg_step, a.leg_bay, a.leg_segments);
+      std::snprintf(b, sizeof(b), "%s%s %s %.4f %s %.2f (step %d, bay %d, %d legs)",
+                    leg_text.empty() ? "" : ", ", a.arm.c_str(), a.leg_axis.c_str(), a.leg_ratio,
+                    holds ? "<=" : ">", a.leg_limit, a.leg_step, a.leg_bay, a.leg_segments);
       leg_text += b;
     }
     if (a.segments == 0) continue;
@@ -216,16 +216,17 @@ Gate TorqueGate(const std::vector<ArmTorque>& arms) {
     g.figure = worst->ratio;
     g.limit = worst->limit;
     std::snprintf(buf, sizeof(buf), "%.4f against its limit %.2f", worst->ratio, worst->limit);
-    g.basis = "worst |torque| over the motor's limit against the arm's limit, inverse dynamics "
-              "along every segment of the plan's bays: " + worst->arm + " " + worst->axis +
-              ", step " + std::to_string(worst->step) + " (bay " + std::to_string(worst->bay) +
-              ", " + worst->segment + "), " + buf;
+    g.basis =
+        "worst |torque| over the motor's limit against the arm's limit, inverse dynamics "
+        "along every segment of the plan's bays: " +
+        worst->arm + " " + worst->axis + ", step " + std::to_string(worst->step) + " (bay " +
+        std::to_string(worst->bay) + ", " + worst->segment + "), " + buf;
   } else {
     g.basis = "no arm with motor torque limits moves in the plan";
   }
-  g.basis += not_gated.empty() ? "; every arm gated"
-                               : "; not gated (no motor torque limits in their models): " +
-                                     not_gated;
+  g.basis += not_gated.empty()
+                 ? "; every arm gated"
+                 : "; not gated (no motor torque limits in their models): " + not_gated;
   g.basis += std::string("; ") + kTorqueLimitBasis;
   if (pair) g.basis += std::string("; ") + kTorqueLimitPairBasis;
   if (legs) g.basis += std::string("; ") + kLegToppLimitBasis + "; time-optimal legs: " + leg_text;
@@ -250,8 +251,8 @@ std::string TorqueText(const std::vector<ArmTorque>& arms) {
     std::snprintf(buf, sizeof(buf), "%.4f %s %.2f", a.ratio,
                   std::max(a.exact, a.ratio) <= a.limit ? "<=" : "> ", a.limit);
     out += std::string(buf) + " " + a.axis + ", step " + std::to_string(a.step) + " (bay " +
-           std::to_string(a.bay) + ", " + a.segment + "), over " +
-           std::to_string(a.segments) + " segments\n";
+           std::to_string(a.bay) + ", " + a.segment + "), over " + std::to_string(a.segments) +
+           " segments\n";
     if (a.leg_segments == 0) continue;
     std::snprintf(buf, sizeof(buf), "%.4f %s %.2f", a.leg_ratio,
                   std::max(a.leg_exact, a.leg_ratio) <= a.leg_limit ? "<=" : "> ", a.leg_limit);

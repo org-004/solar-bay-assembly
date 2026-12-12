@@ -17,9 +17,8 @@
 // POSES.xml, the same scene with its visual-only geometry (placement_visual.h:
 // the same bodies and joints, so the same qpos). Each frame sets the scene's
 // qpos from the row at its time and draws it (mj_kinematics only; nothing is
-// stepped here; mj_camlight places the lights). Frames are 1440 x 900, one every 1/F s of simulated time
-// (default 10 a second: played at F frames a second it is real time), top
-// row first.
+// stepped here; mj_camlight places the lights). Frames are 1440 x 900, one every 1/F s of simulated
+// time (default 10 a second: played at F frames a second it is real time), top row first.
 //
 // Burned in, lower left: the caption's line (--caption), the phase and the
 // simulated time from the hand-over and from the aisle. An inset in the upper
@@ -34,8 +33,6 @@
 // over it (overlapped, 162). The path's speed profile is ours: a trapezoid at
 // most 1.0 m/s (rover-speed.md's laden field speed) filling S seconds.
 // Exit 0, 1 on a failure, 2 on a wrong argument.
-#include <GLFW/glfw3.h>
-
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -45,6 +42,7 @@
 #include <string>
 #include <vector>
 
+#include <GLFW/glfw3.h>
 #include <mujoco/mujoco.h>
 
 namespace {
@@ -78,7 +76,8 @@ struct View {
 
 bool ParseView(const std::string& text, View* v) {
   double x[6];
-  if (std::sscanf(text.c_str(), "%lf,%lf,%lf,%lf,%lf,%lf", &x[0], &x[1], &x[2], &x[3], &x[4], &x[5]) != 6)
+  if (std::sscanf(text.c_str(), "%lf,%lf,%lf,%lf,%lf,%lf", &x[0], &x[1], &x[2], &x[3], &x[4],
+                  &x[5]) != 6)
     return false;
   *v = {{x[0], x[1], x[2]}, x[3], x[4], x[5]};
   return true;
@@ -94,7 +93,8 @@ void EntryPose(double s, double* x, double* y, double* heading) {
     *x = 0, *y = sigma, *heading = 0;
   } else if (sigma <= kHome + arc) {
     const double phi = (sigma - kHome) / kTurnRadius;
-    *x = kTurnRadius * (1.0 - std::cos(phi)), *y = kHome + kTurnRadius * std::sin(phi), *heading = -phi;
+    *x = kTurnRadius * (1.0 - std::cos(phi)), *y = kHome + kTurnRadius * std::sin(phi),
+    *heading = -phi;
   } else {
     const double beta = (kHome + 2.0 * arc - sigma) / kTurnRadius;
     *x = kAisleOffset - kTurnRadius + kTurnRadius * std::cos(beta);
@@ -129,9 +129,10 @@ bool Descends(const mjModel* m, int body, int ancestor) {
 
 int main(int argc, char** argv) {
   if (argc < 3) {
-    std::fprintf(stderr, "usage: placement_render POSES OUT.raw [--caption TEXT] [--entry S] [--fps F]\n"
-                         "    [--main X,Y,Z,DIST,AZ,EL] [--entry-view X,Y,Z,DIST,AZ,EL]\n"
-                         "    [--inset X,Y,Z,DIST,AZ,EL] [--last S]\n");
+    std::fprintf(stderr,
+                 "usage: placement_render POSES OUT.raw [--caption TEXT] [--entry S] [--fps F]\n"
+                 "    [--main X,Y,Z,DIST,AZ,EL] [--entry-view X,Y,Z,DIST,AZ,EL]\n"
+                 "    [--inset X,Y,Z,DIST,AZ,EL] [--last S]\n");
     return 2;
   }
   const std::string poses_path = argv[1], out_path = argv[2];
@@ -144,13 +145,20 @@ int main(int argc, char** argv) {
   for (int i = 3; i < argc; ++i) {
     const std::string a = argv[i];
     const bool more = i + 1 < argc;
-    if (a == "--caption" && more) caption = argv[++i];
-    else if (a == "--entry" && more) entry = std::atof(argv[++i]);
-    else if (a == "--fps" && more) fps = std::atof(argv[++i]);
-    else if (a == "--last" && more) last = std::atof(argv[++i]);
-    else if (a == "--main" && more && ParseView(argv[++i], &main_view)) continue;
-    else if (a == "--entry-view" && more && ParseView(argv[++i], &entry_view)) continue;
-    else if (a == "--inset" && more && ParseView(argv[++i], &inset_view)) inset_set = true;
+    if (a == "--caption" && more)
+      caption = argv[++i];
+    else if (a == "--entry" && more)
+      entry = std::atof(argv[++i]);
+    else if (a == "--fps" && more)
+      fps = std::atof(argv[++i]);
+    else if (a == "--last" && more)
+      last = std::atof(argv[++i]);
+    else if (a == "--main" && more && ParseView(argv[++i], &main_view))
+      continue;
+    else if (a == "--entry-view" && more && ParseView(argv[++i], &entry_view))
+      continue;
+    else if (a == "--inset" && more && ParseView(argv[++i], &inset_view))
+      inset_set = true;
     else {
       std::fprintf(stderr, "placement_render: bad argument %s\n", a.c_str());
       return 2;
@@ -182,8 +190,8 @@ int main(int argc, char** argv) {
       r.qpos.resize(m->nq);
       for (double& q : r.qpos) ss >> q;
       if (!ss) {
-        std::fprintf(stderr, "placement_render: %s: a row without %ld values of qpos\n", poses_path.c_str(),
-                     static_cast<long>(m->nq));
+        std::fprintf(stderr, "placement_render: %s: a row without %ld values of qpos\n",
+                     poses_path.c_str(), static_cast<long>(m->nq));
         return 1;
       }
       rows.push_back(r);
@@ -196,7 +204,8 @@ int main(int argc, char** argv) {
 
   // The joint's inset looks at the placed bay's shoulder unless told otherwise.
   const int b_drive = mj_name2id(m, mjOBJ_BODY, "drive"), b_bay = mj_name2id(m, mjOBJ_BODY, "bay");
-  const int b_carriage = mj_name2id(m, mjOBJ_BODY, "car_x"), s_shoulder = mj_name2id(m, mjOBJ_SITE, "shoulder");
+  const int b_carriage = mj_name2id(m, mjOBJ_BODY, "car_x"),
+            s_shoulder = mj_name2id(m, mjOBJ_SITE, "shoulder");
   if (b_drive < 0 || b_bay < 0 || b_carriage < 0 || s_shoulder < 0) {
     std::fprintf(stderr, "placement_render: the scene lacks drive, bay, car_x or shoulder\n");
     return 1;
@@ -205,7 +214,8 @@ int main(int argc, char** argv) {
   mj_kinematics(m, d);
   const double home[3] = {d->xpos[3 * b_drive], d->xpos[3 * b_drive + 1], d->xpos[3 * b_drive + 2]};
   if (!inset_set)
-    for (int k = 0; k < 3; ++k) inset_view.lookat[k] = d->site_xpos[3 * s_shoulder + k] + inset_view.lookat[k];
+    for (int k = 0; k < 3; ++k)
+      inset_view.lookat[k] = d->site_xpos[3 * s_shoulder + k] + inset_view.lookat[k];
   // Which bodies the entry carries (the rover and the bay) and lifts (the bay and the carriage).
   std::vector<int> carried(m->nbody, 0), lifted(m->nbody, 0);
   for (int b = 1; b < m->nbody; ++b) {
@@ -237,7 +247,8 @@ int main(int argc, char** argv) {
   mjr_makeContext(m, &context, mjFONTSCALE_200);
   mjr_setBuffer(mjFB_OFFSCREEN, &context);
   if (context.offWidth < kWidth || context.offHeight < kHeight) {
-    std::fprintf(stderr, "placement_render: offscreen buffer %dx%d\n", context.offWidth, context.offHeight);
+    std::fprintf(stderr, "placement_render: offscreen buffer %dx%d\n", context.offWidth,
+                 context.offHeight);
     return 1;
   }
   std::FILE* out = std::fopen(out_path.c_str(), "wb");
@@ -293,7 +304,8 @@ int main(int argc, char** argv) {
   size_t row = 0;
   for (int f = -entry_frames; f < sim_frames; ++f) {
     const double t = f / fps;  // from the hand-over
-    while (row + 1 < rows.size() && std::abs(rows[row + 1].t - t) <= std::abs(rows[row].t - t)) ++row;
+    while (row + 1 < rows.size() && std::abs(rows[row + 1].t - t) <= std::abs(rows[row].t - t))
+      ++row;
     const Row& r = t < 0 ? rows[0] : rows[row];
     mju_copy(d->qpos, r.qpos.data(), m->nq);
     mj_kinematics(m, d);
@@ -303,7 +315,8 @@ int main(int argc, char** argv) {
     View view = main_view;
     if (te >= 0) {  // eased from the entry's view to the main one
       const double u = te / entry, w = u * u * (3.0 - 2.0 * u);
-      for (int k = 0; k < 3; ++k) view.lookat[k] = entry_view.lookat[k] + w * (main_view.lookat[k] - entry_view.lookat[k]);
+      for (int k = 0; k < 3; ++k)
+        view.lookat[k] = entry_view.lookat[k] + w * (main_view.lookat[k] - entry_view.lookat[k]);
       view.distance = entry_view.distance + w * (main_view.distance - entry_view.distance);
       view.azimuth = entry_view.azimuth + w * (main_view.azimuth - entry_view.azimuth);
       view.elevation = entry_view.elevation + w * (main_view.elevation - entry_view.elevation);
@@ -311,22 +324,27 @@ int main(int argc, char** argv) {
     draw(view, full, te, true);
     mjr_rectangle(border, 1, 1, 1, 1);
     draw(inset_view, inset, te, false);
-    mjr_overlay(mjFONT_NORMAL, mjGRID_TOPLEFT, inset, "The joint, from the side", nullptr, &context);
+    mjr_overlay(mjFONT_NORMAL, mjGRID_TOPLEFT, inset, "The joint, from the side", nullptr,
+                &context);
 
     char what[200], when[200];
     if (t < 0) {
-      std::snprintf(what, sizeof(what), "Entry from the aisle: parallel park, replayed (%.2f s derived, not simulated)",
+      std::snprintf(what, sizeof(what),
+                    "Entry from the aisle: parallel park, replayed (%.2f s derived, not simulated)",
                     entry);
     } else if (t > seconds) {
-      std::snprintf(what, sizeof(what), "Placed and released: %.3f s from the hand-over, %.3f s from the aisle",
+      std::snprintf(what, sizeof(what),
+                    "Placed and released: %.3f s from the hand-over, %.3f s from the aisle",
                     seconds, seconds + entry);
     } else if (t >= release) {
       std::snprintf(what, sizeof(what), "%s (simulated)", kPhaseNames[9]);
     } else {
-      std::snprintf(what, sizeof(what), "%s (simulated, MuJoCo)", kPhaseNames[std::clamp(r.phase, 1, 9)]);
+      std::snprintf(what, sizeof(what), "%s (simulated, MuJoCo)",
+                    kPhaseNames[std::clamp(r.phase, 1, 9)]);
     }
-    std::snprintf(when, sizeof(when), "t = %+.2f s from the hand-over   %.2f s from the aisle   real time",
-                  t, t + entry);
+    std::snprintf(when, sizeof(when),
+                  "t = %+.2f s from the hand-over   %.2f s from the aisle   real time", t,
+                  t + entry);
     const std::string text = caption + "\n" + what + "\n" + when;
     mjr_overlay(mjFONT_NORMAL, mjGRID_BOTTOMLEFT, full, text.c_str(), nullptr, &context);
 
@@ -341,7 +359,8 @@ int main(int argc, char** argv) {
     }
   }
   std::fclose(out);
-  std::fprintf(stderr, "placement_render: %d frames %dx%d at %.0f fps (release %.3f s, placed %.3f s)\n",
+  std::fprintf(stderr,
+               "placement_render: %d frames %dx%d at %.0f fps (release %.3f s, placed %.3f s)\n",
                entry_frames + sim_frames, kWidth, kHeight, fps, release, seconds);
   mjr_freeContext(&context);
   mjv_freeScene(&scene);

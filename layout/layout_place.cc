@@ -55,9 +55,8 @@ void PlaceBody(const mjModel& m, mjData* d, int i) {
 // mj_local2GlobalQuat (engine_core_util.c), which mj_kinematics2 uses for
 // inertial frames, geoms and sites: the position and matrix by the public
 // mj_local2Global, which calls it, and the quaternion as it makes it.
-void PlaceFrame(mjData* d, mjtNum* xpos, mjtNum* xquat, mjtNum* xmat,
-                   const mjtNum* pos, const mjtNum* quat, int body,
-                   mjtByte sameframe) {
+void PlaceFrame(mjData* d, mjtNum* xpos, mjtNum* xquat, mjtNum* xmat, const mjtNum* pos,
+                const mjtNum* quat, int body, mjtByte sameframe) {
   mj_local2Global(d, xpos, xmat, pos, quat, body, sameframe);
   switch (sameframe) {
     case mjSAMEFRAME_NONE:
@@ -145,8 +144,7 @@ SiteCom::SiteCom(const mjModel& m, int site) {
     if (m.body_rootid[i] == root_) bodies_.push_back(i);
   }
   const int weld = m.body_weldid[body];
-  for (int i = m.body_dofadr[weld] + m.body_dofnum[weld] - 1; i >= 0;
-       i = m.dof_parentid[i]) {
+  for (int i = m.body_dofadr[weld] + m.body_dofnum[weld] - 1; i >= 0; i = m.dof_parentid[i]) {
     const int j = m.dof_jntid[i];
     if (m.jnt_type[j] != mjJNT_HINGE && m.jnt_type[j] != mjJNT_SLIDE) {
       whole_ = true;

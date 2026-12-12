@@ -15,8 +15,8 @@
 #include "layout/layout_canopy.h"
 #include "layout/layout_player.h"
 #include "layout/layout_report_file.h"
-#include "layout/layout_sha256.h"
 #include "layout/layout_scene.h"
+#include "layout/layout_sha256.h"
 
 namespace cell::layout {
 namespace {

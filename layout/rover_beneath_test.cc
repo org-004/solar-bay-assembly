@@ -99,12 +99,11 @@ TEST(Heading, ALaneThatLeavesOutTheHeadingFails) {
               (1.40 * std::cos(h) + 5.20 * std::sin(h) - 1.40) / 2.0, 1e-9);
 
   std::string error;
-  const std::optional<Layout> narrow =
-      Edited(kOne,
-             {{"\"width_m\": 1.841", "\"width_m\": 1.75"},
-              {"\"width_lo_m\": 1.816", "\"width_lo_m\": 1.725"},
-              {"\"width_hi_m\": 1.866", "\"width_hi_m\": 1.775"}},
-             &error);
+  const std::optional<Layout> narrow = Edited(kOne,
+                                              {{"\"width_m\": 1.841", "\"width_m\": 1.75"},
+                                               {"\"width_lo_m\": 1.816", "\"width_lo_m\": 1.725"},
+                                               {"\"width_hi_m\": 1.866", "\"width_hi_m\": 1.775"}},
+                                              &error);
   ASSERT_TRUE(narrow.has_value()) << error;
   const std::vector<CheckRow> r1 = RoverRows(*narrow, narrow->margins.clearance_m);
   ASSERT_NE(Find(r1, "lane"), nullptr);

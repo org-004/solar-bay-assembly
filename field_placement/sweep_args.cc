@@ -44,7 +44,8 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
       return -1;
     }
     model->bay = Leading(modules == 8 ? EightModuleBay() : NineModuleBay(), model->bay);
-  } else if (a == "--ground-ci") {  // task 414: the tyres given (--tyre-k first) on ground of this cone index, MPa
+  } else if (a == "--ground-ci") {  // task 414: the tyres given (--tyre-k first) on ground of this
+                                    // cone index, MPa
     model->tyre_stiffness = OnGround(model->tyre_stiffness, RealArg(v));
     model->tyre_zeta = TyreZetaFor(model->tyre_stiffness);
   } else if (a == "--shrouds") {  // task 486: on (the default) or off, for the whole process
@@ -63,7 +64,8 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     model->cross = RealArg(v) / 100;
   } else if (a == "--crest") {
     model->crest_deg = RealArg(v);
-  } else if (a == "--support") {  // task 305: row (the default) or plain (run 146's hinge at the plain end)
+  } else if (a == "--support") {  // task 305: row (the default) or plain (run 146's hinge at the
+                                  // plain end)
     if (v != "row" && v != "plain") {
       std::fprintf(stderr, "placement_sweep: --support row or plain\n");
       return -1;
@@ -71,14 +73,17 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     model->row_support = v == "row";
   } else if (a == "--joint-k") {  // task 305: the row's joint, N m/rad; 0 rigid
     model->joint_k = RealArg(v);
-  } else if (a == "--grips") {  // task 464: the envelope's grips, or mirrored (the 8 at hold_2/hold_6 from its plain end)
+  } else if (a == "--grips") {  // task 464: the envelope's grips, or mirrored (the 8 at
+                                // hold_2/hold_6 from its plain end)
     if (v != "envelope" && v != "mirrored") {
       std::fprintf(stderr, "placement_sweep: --grips envelope or mirrored\n");
       return -1;
     }
     if (model->bay.grips_mirrored != (v == "mirrored")) model->bay = Mirrored(model->bay);
-  } else if (a == "--joint" || a == "--onto" || a == "--drive-side" || a == "--heading" || a == "--row-end") {
-    // Task 418 (placement_model.h): the joint's convention, the placed end, the drive's side, the heading, the row's end.
+  } else if (a == "--joint" || a == "--onto" || a == "--drive-side" || a == "--heading" ||
+             a == "--row-end") {
+    // Task 418 (placement_model.h): the joint's convention, the placed end, the drive's side, the
+    // heading, the row's end.
     const bool ok = a == "--joint"        ? v == "neck" || v == "plain"
                     : a == "--onto"       ? v == "bay" || v == "drive"
                     : a == "--drive-side" ? v == "north" || v == "south"
@@ -88,7 +93,8 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
       std::fprintf(stderr, "placement_sweep: %s %s? (--help)\n", a.c_str(), v.c_str());
       return -1;
     }
-    if (a == "--joint") {  // task 464: each convention with its own grips (bay_figures.h); a later --grips overrides
+    if (a == "--joint") {  // task 464: each convention with its own grips (bay_figures.h); a later
+                           // --grips overrides
       model->bay.neck_leads = v == "neck";
       if (model->bay.grips_mirrored == model->bay.neck_leads) model->bay = Mirrored(model->bay);
     }
@@ -98,7 +104,8 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     if (a == "--row-end") model->row_end = v == "yes";
   } else if (a == "--tta-roll") {  // task 418: the drive adapter's roll pinned, deg
     model->tta_roll_deg = RealArg(v);
-  } else if (a == "--mouth") {  // task 464 (R5): onto the drive, stop from the sensed mouth or the nominal (418's)
+  } else if (a == "--mouth") {  // task 464 (R5): onto the drive, stop from the sensed mouth or the
+                                // nominal (418's)
     if (v != "sensed" && v != "nominal") {
       std::fprintf(stderr, "placement_sweep: --mouth sensed or nominal\n");
       return -1;

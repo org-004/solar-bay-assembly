@@ -2,7 +2,6 @@
 // physics/physics_run.h.
 
 #include "physics/physics_run.h"
-#include "physics/physics_run_impl.h"
 
 #include <algorithm>
 #include <cmath>
@@ -25,17 +24,18 @@
 #include <Eigen/Geometry>
 
 #include "arm/arm.h"
-#include "layout/layout_line.h"
 #include "arm/arm_follower.h"
+#include "arm/suction.h"
 #include "bay/bay_hardware.h"
+#include "core/mj_handles.h"
 #include "layout/layout_check.h"
 #include "layout/layout_leg_spline.h"
+#include "layout/layout_line.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_scene.h"
-#include "core/mj_handles.h"
 #include "physics/physics_arm.h"
 #include "physics/physics_frames.h"
-#include "arm/suction.h"
+#include "physics/physics_run_impl.h"
 
 namespace cell::layout {
 namespace run_internal {
@@ -119,7 +119,9 @@ std::string PhysicsRun::Impl::Disturb() {
   using run_internal::Turn;
   mjModel* m = model.get();
   mjData* d = data.get();
-  const auto zero = [](const std::array<double, 3>& v) { return v[0] == 0 && v[1] == 0 && v[2] == 0; };
+  const auto zero = [](const std::array<double, 3>& v) {
+    return v[0] == 0 && v[1] == 0 && v[2] == 0;
+  };
   // Every module on its pallet is held where it is, by a weld anchored at
   // its own origin (task 438). The model's pallet_hold has MuJoCo's default
   // anchor, the world's origin, metres away: through the weld's softness in
@@ -137,7 +139,8 @@ std::string PhysicsRun::Impl::Disturb() {
       if (body < 0 || weld < 0) continue;
       if (turned) {
         const int q = m->jnt_qposadr[m->body_jntadr[body]];
-        const Eigen::Quaterniond now(d->qpos[q + 3], d->qpos[q + 4], d->qpos[q + 5], d->qpos[q + 6]);
+        const Eigen::Quaterniond now(d->qpos[q + 3], d->qpos[q + 4], d->qpos[q + 5],
+                                     d->qpos[q + 6]);
         const Eigen::Quaterniond to(Eigen::Matrix3d(turn * now.toRotationMatrix() * lean));
         d->qpos[q + 3] = to.w();
         d->qpos[q + 4] = to.x();
@@ -203,9 +206,11 @@ void PhysicsRun::Impl::TurnHeldRail() {
   const Frame tool = BodyFrame(*d, tool_body);
   const Frame rail = BodyFrame(*d, rail_body);
   const Eigen::Matrix3d turn = Eigen::AngleAxisd(options.rail_round, axis).toRotationMatrix();
-  const Eigen::Vector3d rail_p_release = at_release.p + at_release.r * (tool.r.transpose() * (rail.p - tool.p));
+  const Eigen::Vector3d rail_p_release =
+      at_release.p + at_release.r * (tool.r.transpose() * (rail.p - tool.p));
   const Eigen::Matrix3d rail_r_release = at_release.r * tool.r.transpose() * rail.r;
-  const Eigen::Vector3d p1 = designed.p + turn * (rail_p_release - designed.p) + axis * options.rail_along_m;
+  const Eigen::Vector3d p1 =
+      designed.p + turn * (rail_p_release - designed.p) + axis * options.rail_along_m;
   const Eigen::Matrix3d r1 = turn * rail_r_release;
   rail_turned = true;
   turn_from.p = designed.p;
@@ -224,8 +229,8 @@ void PhysicsRun::Impl::TurnHeldRail() {
   run_internal::WeldWhereItIs(m, d, rail_body, tool_body, work_site, rail_weld);
 }
 
-void SeatFigures(const std::vector<Closest>& all, const std::string& arm, double relief, double touch_m,
-                 PhysicsFigures* f) {
+void SeatFigures(const std::vector<Closest>& all, const std::string& arm, double relief,
+                 double touch_m, PhysicsFigures* f) {
   for (const Closest& c : all) {
     if (!c.seat || (c.arm != arm && c.other_arm != arm)) continue;
     if (c.by_design && c.distance > -touch_m) continue;
@@ -262,7 +267,6 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
 
 }  // namespace run_internal
 
-
 std::mutex& LoadMutex() {
   static std::mutex mutex;
   return mutex;
@@ -287,12 +291,12 @@ void AppendSegmentTorque(const std::string& arm, const PhysicsFigures& f) {
   const std::lock_guard<std::mutex> lock(mutex);
   FILE* out = std::fopen(path, "a");
   if (out == nullptr) return;
-  std::fprintf(out, "{\"arm\": \"%s\", \"step\": %d, \"kind\": \"%s\", \"t0\": %.6f, \"ratio\": [", arm.c_str(), f.step, f.kind.c_str(), f.t0);
+  std::fprintf(out, "{\"arm\": \"%s\", \"step\": %d, \"kind\": \"%s\", \"t0\": %.6f, \"ratio\": [",
+               arm.c_str(), f.step, f.kind.c_str(), f.t0);
   for (int j = 0; j < 7; ++j) std::fprintf(out, "%s%.6f", j == 0 ? "" : ", ", f.torque_ratio[j]);
   std::fprintf(out, "]}\n");
   std::fclose(out);
 }
-
 
 bool PhysicsRun::Impl::StepOnce() {
   if (ended) return false;
@@ -330,7 +334,8 @@ bool PhysicsRun::Impl::StepOnce() {
     // The rail's take (run 204): the rail, at rest where it will be set,
     // is put at the gripper as the plan holds it and welded there, before
     // the tick after which the plan holds it.
-    PlaceAndWeld(model.get(), data.get(), rail_body, held_rail_body, tool_body, work_site, rail_weld);
+    PlaceAndWeld(model.get(), data.get(), rail_body, held_rail_body, tool_body, work_site,
+                 rail_weld);
     TurnHeldRail();
     gripped = true;
   }
@@ -345,8 +350,7 @@ bool PhysicsRun::Impl::StepOnce() {
     gripped = true;
     const std::optional<Pose> at = suction->HeldPoseInTipAtGrip();
     if (at) {
-      result.grip_offset_mm =
-          std::abs(at->position.z() - bay::kModuleThickness / 2.0) * 1e3;
+      result.grip_offset_mm = std::abs(at->position.z() - bay::kModuleThickness / 2.0) * 1e3;
     }
   }
   if (in_steps && gripped && !released && t >= release_t) {
@@ -404,7 +408,8 @@ bool PhysicsRun::Impl::StepOnce() {
   for (int j = 0; j < 6; ++j) {
     f.torque_ratio[j] = std::abs(data->actuator_force[follower_arm->motor[j]]) / torque_limit[j];
   }
-  if (track_motor >= 0) f.torque_ratio[6] = std::abs(data->actuator_force[track_motor]) / torque_limit[6];
+  if (track_motor >= 0)
+    f.torque_ratio[6] = std::abs(data->actuator_force[track_motor]) / torque_limit[6];
   if ((tick - hold_ticks) % sample_every == 0) {
     // mj_step leaves the frames of the state before its integration; the
     // figures are of the state after it.
@@ -438,10 +443,8 @@ PhysicsRun::PhysicsRun() : impl_(std::make_unique<Impl>()) {}
 PhysicsRun::~PhysicsRun() = default;
 
 std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan& plan,
-                                               const PhysicsWorld& world,
-                                               const ModelPaths& paths,
-                                               const PhysicsOptions& options,
-                                               std::string* error) {
+                                               const PhysicsWorld& world, const ModelPaths& paths,
+                                               const PhysicsOptions& options, std::string* error) {
   auto fail = [&](const std::string& what) {
     if (error != nullptr) *error = what;
     return nullptr;
@@ -524,8 +527,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
       if (s->number > first_transfer) continue;
       for (const ArmPlan& a : plan.arms) {
         for (const Segment& g : a.segments) {
-          if (g.step == s->number && g.kind == "move" && g.held == "module" &&
-              g.queries > most) {
+          if (g.step == s->number && g.kind == "move" && g.held == "module" && g.queries > most) {
             most = g.queries;
             take = t;
             set = s;
@@ -541,7 +543,8 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   // A pair gripper's run ends with the pair's second set (physics/physics_pair.cc).
   const BayStep* last = set;
   if (!r.rail_mode) {
-    if (const std::string bad = r.PlanPair(layout, *take, *set, &last); !bad.empty()) return fail(bad);
+    if (const std::string bad = r.PlanPair(layout, *take, *set, &last); !bad.empty())
+      return fail(bad);
   }
   if (!times.count(take->number) || !times.count(last->number)) {
     return fail("the plan has no times for the take and the set");
@@ -635,8 +638,8 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     state.track[name] = a.config[6];
   }
   state.physics_arm = take->arm;
-  state.carried_take = r.rail_mode ? layout.pallets.at(0).modules - state.pallet_modules
-                                   : take->index;
+  state.carried_take =
+      r.rail_mode ? layout.pallets.at(0).modules - state.pallet_modules : take->index;
   state.pair_take = r.pair.both ? r.pair.take->index : -1;
   {
     // MuJoCo's parser, one at a time (task 410 runs several in threads).
@@ -653,7 +656,8 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   m->opt.cone = mjCONE_ELLIPTIC;
   r.module_body = mj_name2id(m, mjOBJ_BODY, "carried_module");
   r.pallet_weld = mj_name2id(m, mjOBJ_EQUALITY, "pallet_hold");
-  if (r.module_body < 0 || r.pallet_weld < 0) return fail("the physics model has no carried module");
+  if (r.module_body < 0 || r.pallet_weld < 0)
+    return fail("the physics model has no carried module");
   r.carried_body = r.module_body;
   // What the carried part may touch: a module its two rails; a rail the
   // tube, the holder, the base and the rails already on the tube.
@@ -663,8 +667,8 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     r.rail_weld = mj_name2id(m, mjOBJ_EQUALITY, "rail_grip");
     if (r.rail_body < 0 || r.rail_weld < 0) return fail("the physics model has no carried rail");
     r.carried_body = r.rail_body;
-    for (const std::vector<int>* list : {&r.handles.tube_geoms, &r.handles.holder_geoms,
-                                         &r.handles.base_geoms}) {
+    for (const std::vector<int>* list :
+         {&r.handles.tube_geoms, &r.handles.holder_geoms, &r.handles.base_geoms}) {
       rails.insert(list->begin(), list->end());
     }
     for (const std::vector<int>& on : r.handles.rail_geoms) rails.insert(on.begin(), on.end());
@@ -700,15 +704,15 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
 
   // The arm, the follower, the suction.
   const std::string prefix = take->arm + "_";
-  r.follower_arm = FindArm(*m, ArmNames{prefix, prefix + "tool_mount",
-                                        prefix + "work_" + r.tool});
+  r.follower_arm = FindArm(*m, ArmNames{prefix, prefix + "tool_mount", prefix + "work_" + r.tool});
   if (!r.follower_arm) return fail("the physics model's arm has no motors where expected");
   r.track_motor = mj_name2id(m, mjOBJ_ACTUATOR, (prefix + "track_motor").c_str());
   // A line's arm stands on a fixed base (run 291): no track, its ratio and error 0.
   if (h.track_qpos >= 0 && r.track_motor < 0) return fail("no track motor");
   if (r.track_motor >= 0) {
-    r.track_lag = (-m->actuator_biasprm[mjNBIAS * r.track_motor + 2] + m->dof_damping[h.track_dof]) /
-                  m->actuator_gainprm[mjNGAIN * r.track_motor];
+    r.track_lag =
+        (-m->actuator_biasprm[mjNBIAS * r.track_motor + 2] + m->dof_damping[h.track_dof]) /
+        m->actuator_gainprm[mjNGAIN * r.track_motor];
   }
   r.work_site = r.follower_arm->tip_site;
   for (int j = 0; j < 6; ++j) r.torque_limit.push_back(r.follower_arm->torque_limit[j]);
@@ -817,7 +821,8 @@ PhysicsResult PhysicsRun::Finish() {
                                  : std::vector<PhysicsFigures>{take, set};
   // The settling's torque is the set's (run 204, as a rail set's was).
   for (int j = 0; j < 7; ++j) {
-    out.steps.back().torque_ratio[j] = std::max(out.steps.back().torque_ratio[j], out.settle.torque_ratio[j]);
+    out.steps.back().torque_ratio[j] =
+        std::max(out.steps.back().torque_ratio[j], out.settle.torque_ratio[j]);
   }
   out.settle.step = out.set_step;
   out.settle.t0 = out.settle.t1 = r.end;
@@ -908,7 +913,8 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
   // nearer of the two, as for a module (ModuleError), with the tab where
   // the bay's rail has it.
   Frame physics = BodyFrame(*data, rail_body);
-  const Eigen::Matrix3d twin = physics.r * Eigen::AngleAxisd(std::numbers::pi, Eigen::Vector3d::UnitZ());
+  const Eigen::Matrix3d twin =
+      physics.r * Eigen::AngleAxisd(std::numbers::pi, Eigen::Vector3d::UnitZ());
   if (Eigen::AngleAxisd(Eigen::Matrix3d(designed.r.transpose() * twin)).angle() <
       Eigen::AngleAxisd(Eigen::Matrix3d(designed.r.transpose() * physics.r)).angle()) {
     physics.r = twin;
@@ -921,8 +927,8 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
       tab = l.pose_a.translation() - bay::RailPose(out.rail).translation();
     }
   }
-  const Eigen::Vector3d dt = designed.r.transpose() * (physics.p + physics.r * tab -
-                                                       designed.p - designed.r * tab);
+  const Eigen::Vector3d dt =
+      designed.r.transpose() * (physics.p + physics.r * tab - designed.p - designed.r * tab);
   const Eigen::Matrix3d dr = designed.r.transpose() * physics.r;
   RailSetPose& pose = out.rail_pose;
   pose.across_mm = dt.x() * 1e3;
@@ -934,7 +940,8 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
   const std::set<int> tube(handles.tube_geoms.begin(), handles.tube_geoms.end());
   for (int c = 0; c < data->ncon; ++c) {
     const mjContact& k = data->contact[c];
-    const bool on = model->geom_bodyid[k.geom[0]] == rail_body || model->geom_bodyid[k.geom[1]] == rail_body;
+    const bool on =
+        model->geom_bodyid[k.geom[0]] == rail_body || model->geom_bodyid[k.geom[1]] == rail_body;
     if (on && (tube.count(k.geom[0]) || tube.count(k.geom[1]))) ++out.rail_tube_contacts;
   }
   const int dof = model->jnt_dofadr[model->body_jntadr[rail_body]];
@@ -955,9 +962,8 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
     set.torque_ratio[j] =
         round(std::max(out.steps.back().torque_ratio[j], out.settle.torque_ratio[j]), 1e-4);
   }
-  set.pose = {round(pose.across_mm, 1e-4), round(pose.along_mm, 1e-4),
-              round(pose.round_deg, 1e-4), round(pose.yaw_deg, 1e-4),
-              round(pose.height_mm, 1e-4)};
+  set.pose = {round(pose.across_mm, 1e-4), round(pose.along_mm, 1e-4), round(pose.round_deg, 1e-4),
+              round(pose.yaw_deg, 1e-4), round(pose.height_mm, 1e-4)};
   rec.rails = {set};
   rec.rails.front().step.counted = RailSetCounts(rec, rec.rails.front());
   for (PhysicsStep& s : rec.arm_steps) s.counted = ArmStepCounts(rec, s);
@@ -966,10 +972,9 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
   return out;
 }
 
-PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
-                         const PhysicsWorld& world, const ModelPaths& paths, const PhysicsOptions& options,
-                         const std::string& layout_sha256,
-                         const std::string& plan_sha256) {
+PhysicsResult RunPhysics(const Layout& layout, const Plan& plan, const PhysicsWorld& world,
+                         const ModelPaths& paths, const PhysicsOptions& options,
+                         const std::string& layout_sha256, const std::string& plan_sha256) {
   std::string error;
   std::unique_ptr<PhysicsRun> run = PhysicsRun::Create(layout, plan, world, paths, options, &error);
   if (!run) {

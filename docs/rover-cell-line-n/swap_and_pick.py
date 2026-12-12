@@ -18,14 +18,15 @@ is a segment of the plan. This reads a committed plan and shows, arm by arm:
 
   python3 -I docs/rover-cell-line-n/swap_and_pick.py PLAN.json [PLAN.json ...]
 """
+
 import json
 import sys
 
 import math
 
-SWAP_S = 0.92        # run 350: 1.5 x 180 / 435 + 0.3
-A6_DEG_S = 433.0     # the KR 10 R1100-2's A6 (arm/arm_catalog.h)
-SETTLE_S = 0.3       # every move's settle (the planner's time model)
+SWAP_S = 0.92  # run 350: 1.5 x 180 / 435 + 0.3
+A6_DEG_S = 433.0  # the KR 10 R1100-2's A6 (arm/arm_catalog.h)
+SETTLE_S = 0.3  # every move's settle (the planner's time model)
 
 
 A6_LIMIT_DEG = 350.0  # its range, +-350 deg
@@ -34,10 +35,11 @@ A6_LIMIT_DEG = 350.0  # its range, +-350 deg
 def half_turn_s(q0_deg, q1_deg):
     """The A6's time from q0 to q1 turned a half turn further, the shorter way that stays in the
     A6's range (the planner's law for one joint: 1.5 x travel / speed, and the settle)."""
-    travels = [abs(q1_deg + h - q0_deg) for h in (180.0, -180.0)
-               if abs(q1_deg + h) <= A6_LIMIT_DEG]
+    travels = [abs(q1_deg + h - q0_deg) for h in (180.0, -180.0) if abs(q1_deg + h) <= A6_LIMIT_DEG]
     return 1.5 * min(travels) / A6_DEG_S + SETTLE_S
-DWELL_S = 1.0        # ours: a nose into the presenter's nest, the rivet's mandrel drawn in
+
+
+DWELL_S = 1.0  # ours: a nose into the presenter's nest, the rivet's mandrel drawn in
 
 
 def arm_rows(plan):
@@ -50,8 +52,8 @@ def arm_rows(plan):
         legs = [s["t1"] - s["t0"] for s in segs if s["kind"] in ("approach", "retreat")]
         leg = max(legs)
         pick_s = 2 * longest_move + 2 * (2 * leg + DWELL_S) + SWAP_S
-        swaps = []      # tack-to-finish moves: rivet to rivet of one module
-        waits = []      # the arm's waits at its wait pose, merged
+        swaps = []  # tack-to-finish moves: rivet to rivet of one module
+        waits = []  # the arm's waits at its wait pose, merged
         cur = None
         for s in segs:
             if s["kind"] == "wait":
@@ -63,8 +65,11 @@ def arm_rows(plan):
             if cur is not None:
                 waits.append(cur)
                 cur = None
-            if s["kind"] == "move" and s.get("from", "").startswith("rivet ") \
-                    and s.get("to", "").startswith("rivet "):
+            if (
+                s["kind"] == "move"
+                and s.get("from", "").startswith("rivet ")
+                and s.get("to", "").startswith("rivet ")
+            ):
                 m_from = s["from"].split()[1].split("/")[0]
                 m_to = s["to"].split()[1].split("/")[0]
                 if m_from == m_to:
@@ -83,19 +88,27 @@ def main(argv):
         with open(path) as f:
             plan = json.load(f)
         print("%s (%d bays)" % (plan["layout"], plan.get("bays", 0)))
-        print("| arm | tack-to-finish moves | shortest, s | A6 swap 0.92 s: slack | waits | "
-              "shortest, s | presenter visit, s | slack |")
+        print(
+            "| arm | tack-to-finish moves | shortest, s | A6 swap 0.92 s: slack | waits | "
+            "shortest, s | presenter visit, s | slack |"
+        )
         print("|---|---|---|---|---|---|---|---|")
         for name, swaps, waits, pick in arm_rows(plan):
             s_min = min(m - h for m, h in swaps) + SWAP_S
             w_min = min(waits)
-            print("| %s | %d | %.3f | %+.3f | %d | %.2f | %.2f | %+.2f |" % (
-                name, len(swaps), s_min, s_min - SWAP_S, len(waits), w_min, pick, w_min - pick))
-            worst_swap = min(worst_swap, s_min - SWAP_S) if worst_swap is not None else s_min - SWAP_S
+            print(
+                "| %s | %d | %.3f | %+.3f | %d | %.2f | %.2f | %+.2f |"
+                % (name, len(swaps), s_min, s_min - SWAP_S, len(waits), w_min, pick, w_min - pick)
+            )
+            worst_swap = (
+                min(worst_swap, s_min - SWAP_S) if worst_swap is not None else s_min - SWAP_S
+            )
             worst_pick = min(worst_pick, w_min - pick) if worst_pick is not None else w_min - pick
     added = max(0.0, -worst_swap) if worst_swap is not None else 0.0
-    print("least slack: swap %+.3f s, presenter %+.2f s; seconds the two add to a tack-to-finish "
-          "move: %.3f" % (worst_swap, worst_pick, added))
+    print(
+        "least slack: swap %+.3f s, presenter %+.2f s; seconds the two add to a tack-to-finish "
+        "move: %.3f" % (worst_swap, worst_pick, added)
+    )
     return 0 if worst_swap >= 0 and worst_pick >= 0 else 1
 
 

@@ -21,7 +21,8 @@ struct RingDown {
   bool found = false;
   double hz = 0, zeta = 0, amplitude = 0;
 };
-RingDown FitRingDown(const std::vector<double>& t, const std::vector<double>& x, double lo_hz, double hi_hz);
+RingDown FitRingDown(const std::vector<double>& t, const std::vector<double>& x, double lo_hz,
+                     double hi_hz);
 
 // What the rover sensed at its last release on a site: its roll and pitch
 // modes unladen.

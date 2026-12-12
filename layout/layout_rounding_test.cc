@@ -2,6 +2,8 @@
 // seven joints, the first two a plane with a ball in it, a path of one
 // corner that turns round the ball.
 
+#include "layout/layout_rounding.h"
+
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -17,7 +19,6 @@
 #include "arm/rrt.h"
 #include "layout/layout.h"
 #include "layout/layout_plan_data.h"
-#include "layout/layout_rounding.h"
 
 namespace cell::layout {
 namespace {
@@ -37,7 +38,8 @@ Config At(double x, double y) { return Config{x, y, 0.0, 0.0, 0.0, 0.0, 0.0}; }
 
 // Free outside the ball of `radius` at (1.5, 0.25) of the first two joints.
 IsFree Ball(double radius) {
-  return [radius](const Eigen::VectorXd& q) { return std::hypot(q[0] - 1.5, q[1] - 0.25) >= radius; };
+  return
+      [radius](const Eigen::VectorXd& q) { return std::hypot(q[0] - 1.5, q[1] - 0.25) >= radius; };
 }
 
 // Up to the corner at (1.5, 0.6) and down again, a turn of 44 degrees: the
@@ -92,7 +94,8 @@ TEST(Rounding, AMoveTakesTheQuickestFreeRounding) {
   // No ball: a rounding that is quicker than the stop at the corner.
   {
     std::vector<Config> path = kCorner;
-    const double r = RoundMove(&path, m, f, 0.3, [](const Eigen::VectorXd&) { return true; }, nullptr);
+    const double r =
+        RoundMove(&path, m, f, 0.3, [](const Eigen::VectorXd&) { return true; }, nullptr);
     EXPECT_GT(r, 2.0 * f.max_deviation);
     EXPECT_LE(r, 0.3);
     EXPECT_LT(MoveDuration(path, m, RoundedFigures(f, r)), stopped);
@@ -128,7 +131,8 @@ TEST(Rounding, TheQuickestOfSeveralPathsIsJudgedRounded) {
   const PlanFigures f;
   const IsFree ball = Ball(0.2);
   // Over the ball, and under it the long way.
-  const std::vector<std::vector<Config>> given = {kCorner, {At(0.0, 0.0), At(1.5, -0.9), At(3.0, 0.0)}};
+  const std::vector<std::vector<Config>> given = {kCorner,
+                                                  {At(0.0, 0.0), At(1.5, -0.9), At(3.0, 0.0)}};
   // Without a rounding it is QuickestPath, and the paths are as given.
   std::vector<std::vector<Config>> paths = given;
   double rounding = -1.0;
@@ -161,8 +165,10 @@ TEST(Rounding, TheVerifierSaysWhatIsWrong) {
   EXPECT_EQ(RoundingFault(s, m, f, 0.0, ball, nullptr), "");  // No rounding: nothing to hold.
   s.rounding = 0.05;
   EXPECT_EQ(RoundingFault(s, m, f, 0.3, ball, nullptr), "");
-  EXPECT_NE(RoundingFault(s, m, f, 0.0, ball, nullptr).find("move_rounding allows up to"), std::string::npos);
-  EXPECT_NE(RoundingFault(s, m, f, 0.025, ball, nullptr).find("move_rounding allows up to"), std::string::npos);
+  EXPECT_NE(RoundingFault(s, m, f, 0.0, ball, nullptr).find("move_rounding allows up to"),
+            std::string::npos);
+  EXPECT_NE(RoundingFault(s, m, f, 0.025, ball, nullptr).find("move_rounding allows up to"),
+            std::string::npos);
   s.rounding = 0.3;
   EXPECT_NE(RoundingFault(s, m, f, 0.3, ball, nullptr).find("is not free"), std::string::npos);
 }
@@ -192,8 +198,9 @@ TEST(Rounding, TheLayoutsFieldIsReadAndBounded) {
     ASSERT_TRUE(l) << ok << ": " << error;
     EXPECT_EQ(l->move_rounding, ok);
   }
-  for (const nlohmann::json& bad : {nlohmann::json(0.0), nlohmann::json(0.002), nlohmann::json(-0.1),
-                                    nlohmann::json(kMaxMoveRounding + 0.01), nlohmann::json("0.3")}) {
+  for (const nlohmann::json& bad :
+       {nlohmann::json(0.0), nlohmann::json(0.002), nlohmann::json(-0.1),
+        nlohmann::json(kMaxMoveRounding + 0.01), nlohmann::json("0.3")}) {
     EXPECT_FALSE(WithRounding(bad, &error)) << bad;
     EXPECT_NE(error.find("move_rounding"), std::string::npos) << error;
   }

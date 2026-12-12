@@ -146,10 +146,9 @@
 //      "latch: not engaged". The harness then engages no roll lock.
 //      With or without the latch, P8 releases only at a step where the
 //      cradles' forces as sensed (unfiltered, sigma 5 N) are also under
-//      kReleaseSensed, kUnloaded less three sigma (run 119: the 5 ms low-pass let a 30 Hz ring at the end of
-//      the unloading release at 160 N in one draw of 200, against the
-//      harness's 150 N gate at that instant); else "release: cradles not
-//      unloaded" after kLatchWait.
+//      kReleaseSensed, kUnloaded less three sigma (run 119: the 5 ms low-pass let a 30 Hz ring at
+//      the end of the unloading release at 160 N in one draw of 200, against the harness's 150 N
+//      gate at that instant); else "release: cradles not unloaded" after kLatchWait.
 //   P9 release: the clamp opens (instant in the model).
 //
 // Ours (run 108): kInsertSet 600 N, the three speeds of P6, junction_speed, kEntryGap,
@@ -193,14 +192,15 @@ inline constexpr int kAxisModes[6] = {kModeOverhang | kModeAlong,
                                       kModeBay | kModeOverhang | kModeYaw,
                                       kModeBay | kModeOverhang | kModeAlong,
                                       kModeBay | kModeAcross};
-inline constexpr double kStandoff = 0.003;     // m, after P2 and P5 (ours; 30 mm to run 119)
-inline constexpr double kInsertForce = 1500;   // N, the insertion's force limit (ours, run 104)
-inline constexpr double kInsertSet = 600;      // N, P6's force set point (ours)
-inline constexpr double kClearOffset = 0.00025;  // m, P6 crosses the lead-in's end fast within it (ours)
-inline constexpr double kFarClear = 0.15;      // m, the far point over its seat before P2 (ours)
-inline constexpr double kEntryGap = 0.002;     // m, P6's approach stops this short of the tip (ours)
-inline constexpr double kSeatHold = 100;       // N, Y against the shoulder from P7 (ours)
-inline constexpr double kUnloaded = 150;       // N per cradle axis (ours)
+inline constexpr double kStandoff = 0.003;    // m, after P2 and P5 (ours; 30 mm to run 119)
+inline constexpr double kInsertForce = 1500;  // N, the insertion's force limit (ours, run 104)
+inline constexpr double kInsertSet = 600;     // N, P6's force set point (ours)
+inline constexpr double kClearOffset =
+    0.00025;                                // m, P6 crosses the lead-in's end fast within it (ours)
+inline constexpr double kFarClear = 0.15;   // m, the far point over its seat before P2 (ours)
+inline constexpr double kEntryGap = 0.002;  // m, P6's approach stops this short of the tip (ours)
+inline constexpr double kSeatHold = 100;    // N, Y against the shoulder from P7 (ours)
+inline constexpr double kUnloaded = 150;    // N per cradle axis (ours)
 inline constexpr double kSettleWindow = 0.20;  // s (ours; run 127, 0.30 to run 119)
 inline constexpr int kLatchFrames = 2;         // run 119 (ours)
 inline constexpr double kReleaseSensed = 135;  // N, run 119 (ours)
@@ -210,8 +210,8 @@ struct CameraFrame {
   double stamp = 0;  // s, when it was taken
   Vec3 neck;         // neck tip in the end-face frame
   Mat3 neck_rot = Identity();
-  Vec3 saddle;       // seat in the far point's frame
-  double pin = 0;    // run 119: the latch pin's distance from its stop (its knob), m
+  Vec3 saddle;          // seat in the far point's frame
+  double pin = 0;       // run 119: the latch pin's distance from its stop (its knob), m
   bool coarse = false;  // task 219: P1's snapshot (RunSettings::sensor), not a profiler's frame
 };
 
@@ -240,7 +240,9 @@ struct ShaperModes {
   double SlowestAcross() const { return across_lo_hz > 0 ? across_lo_hz : across_hz; }
   double SlowestAlong() const { return along_lo_hz > 0 ? along_lo_hz : along_hz; }
   double SlowestOverhang() const { return overhang_lo_hz > 0 ? overhang_lo_hz : overhang_hz; }
-  double SlowestSlide() const { return slide_lo_hz > 0 ? slide_lo_hz : slide_hz > 0 ? slide_hz : SlowestAlong(); }
+  double SlowestSlide() const {
+    return slide_lo_hz > 0 ? slide_lo_hz : slide_hz > 0 ? slide_hz : SlowestAlong();
+  }
 };
 
 struct ControlSettings {
@@ -259,7 +261,7 @@ struct ControlSettings {
   // m before the shoulder at pre_seat_speed, m/s (ours; run 108 3 mm, run 117 1 mm).
   double pre_seat_zone = 0.001, pre_seat_speed = 0.02;
   double junction_speed = 0.06;  // m/s over the lead-in's end (ours; run 108 to 119 6 mm/s)
-  bool pitch_to_y = true;  // run 117: P6 cancels the portal's pitch on Y too
+  bool pitch_to_y = true;        // run 117: P6 cancels the portal's pitch on Y too
   // Run 117: P2's and P5's moves shaped per axis for the modes it excites
   // (kAxisModes) instead of every axis for all four.
   bool per_axis_shaping = true;
@@ -271,7 +273,7 @@ struct ControlSettings {
   // Z7 and saved nothing), and the unloading admittance's scale (1: run
   // 108's; run 117 0.75, 0.5 took the axial joint force to 1,511 N).
   int lower_modes = kModeOverhang;
-  int approach_modes = kModeOverhang;  // P6's approach (run 108: bay and overhang)
+  int approach_modes = kModeOverhang;        // P6's approach (run 108: bay and overhang)
   double lower_overshoot = kLowerOvershoot;  // task 217: m below the sensed seat (rover_machine.h)
   double admittance_scale = 0.75;
   // P7's turn slows at lower_accel of the acceleration limits (ours; run 108
@@ -290,7 +292,7 @@ struct ControlSettings {
   // sees its pin within latch_seen of its stop in kLatchFrames frames in a
   // row, or fails after kLatchWait.
   bool latch = false;
-  double latch_seen = 0.0002;  // m (ours)
+  double latch_seen = 0.0002;     // m (ours)
   double carriage_height = 1.79;  // m, the carriage's axes over the ground (machine)
   ShaperModes shaper_modes;
   // Run 127: where P2 and P5 leave the end, short of the neck's tip (m; run
@@ -318,7 +320,7 @@ struct ControlSettings {
   // backs off whenever the load cell reads over kSeatHold.
   double seat_gap = 0, seat_band = 0.00005, gap_gain = 5.0;
   double seat_gap_max = 0.00025;  // m: from P7 the load cell's back-off stops at this rim gap
-  double seat_hold = kSeatHold;  // N, from P7 on (task 178: a setting)
+  double seat_hold = kSeatHold;   // N, from P7 on (task 178: a setting)
   // Task 178: P4 and P5 sense from the settle window's frames (AverageSettled)
   // instead of five fresh frames.
   bool window_average = false;
@@ -364,8 +366,9 @@ struct ControlSettings {
 // the stall's confirmation (steps counted toward 20).
 inline constexpr int kP6Parts = 15;
 inline constexpr const char* kP6PartNames[kP6Parts] = {
-    "approach", "accel", "v_free", "v_entry", "v_junction", "v_cruise", "v_preseat", "v_seat",
-    "brake_entry", "brake_preseat", "brake_seat", "brake_cam", "force_scaled", "touched", "stall_confirm"};
+    "approach",   "accel",     "v_free",       "v_entry",     "v_junction",
+    "v_cruise",   "v_preseat", "v_seat",       "brake_entry", "brake_preseat",
+    "brake_seat", "brake_cam", "force_scaled", "touched",     "stall_confirm"};
 
 class PlacementController {
  public:
@@ -391,7 +394,8 @@ class PlacementController {
     // reads gravity's share along the rover, which f_ref_ holds already: on
     // a 15 % grade 1.45 m/s^2, about 870 N of the held mass's weight counted
     // twice, past kInsertSet, so P6 backed away from the joint for ever).
-    return push_sign_ * (f_y_lp_ - f_ref_ - HeldAlongMass(settings_.bay) * (accel_lp_ - accel_ref_));
+    return push_sign_ *
+           (f_y_lp_ - f_ref_ - HeldAlongMass(settings_.bay) * (accel_lp_ - accel_ref_));
   }
   // Task 146: P9, the clamp's opening and the masts' drop clear of the tube
   // after the release instant (s).
@@ -410,7 +414,8 @@ class PlacementController {
   // When P2's command ended and when the first fine move did (or -1).
   double coarse_command_end() const { return coarse_end_; }
   double pitch_offset() const { return pitch_offset_; }  // task 388: P2's engage offset (rad)
-  // Task 388: the surge damper's bias (N) as `samples` of P1's would give it (p1_imu.h's SurgeBias).
+  // Task 388: the surge damper's bias (N) as `samples` of P1's would give it (p1_imu.h's
+  // SurgeBias).
   void PresetSurgeBias(double bias, int samples) { acc_bias_ = bias, bias_n_ = samples; }
 
  private:
@@ -431,7 +436,7 @@ class PlacementController {
 
   void Stabilise(const AxisReading& axes);
   double InsertSpeedCap(int* zone = nullptr) const;
-  double CruiseSpeed() const;  // run 127; task 146: cruise_speed
+  double CruiseSpeed() const;        // run 127; task 146: cruise_speed
   double CruiseSpeedRun127() const;  // run 127's, kept for its record
   void StartMotion(double t, const std::array<double, kAxes>& from,
                    const std::array<double, kAxes>& to, bool shaped, double accel_scale = 1.0,
@@ -478,7 +483,7 @@ class PlacementController {
   std::array<std::vector<std::array<double, 2>>, kModeMasks> shapers_;  // per kMode* mask
   double tol_settle_ = 0, tol_fine_ = 0;
   std::deque<CameraFrame> frames_;
-  CameraFrame coarse_;         // task 219: P1's snapshot
+  CameraFrame coarse_;  // task 219: P1's snapshot
   bool coarse_seen_ = false;
   int phase_ = 1;
   double phase_start_ = 0;
@@ -487,17 +492,19 @@ class PlacementController {
   bool moving_ = false;
   std::array<double, kAxes> hold_{};
   bool hold_set_ = false;
-  bool coarse_two_ = false;                // P2: the axis first, then the rest
-  double p2_scale_ = 1.0;                  // task 296: P2's acceleration scale (turn_limits.h)
+  bool coarse_two_ = false;  // P2: the axis first, then the rest
+  double p2_scale_ = 1.0;    // task 296: P2's acceleration scale (turn_limits.h)
   std::array<double, kAxes> coarse_to_{};
-  std::array<double, kAxes> comp_{};      // the inclinometer's correction
+  std::array<double, kAxes> comp_{};  // the inclinometer's correction
   // P6: distance along the axis, its speed, the profile's marks, Y's force.
   double cruise_ = 0.25;  // run 127: P6's speed along the neck, m/s
-  double ins_s_ = 0, ins_v_ = 0, ins_tip_ = 0, ins_end_ = 0, f_ref_ = 0, f_y_lp_ = 0, accel_ref_ = 0;
+  double ins_s_ = 0, ins_v_ = 0, ins_tip_ = 0, ins_end_ = 0, f_ref_ = 0, f_y_lp_ = 0,
+         accel_ref_ = 0;
   bool ins_checked_ = false, ins_clear_ = false;  // the end on the neck's axis at the tip
   double accel_lp_ = 0;
   double seat_offset_y_ = 0;
-  std::array<double, kPhases> floor_{};  // task 146: the drive's admittance offset from P7  // the Y axis's acceleration (encoder), low-passed
+  std::array<double, kPhases> floor_{};  // task 146: the drive's admittance offset from P7  // the
+                                         // Y axis's acceleration (encoder), low-passed
   int fine_moves_ = 0;
   double settle_from_ = 0;
   double coarse_end_ = -1;
@@ -528,7 +535,7 @@ class PlacementController {
   std::string failure_;
   std::array<double, kP6Parts> p6_parts_{};  // task 276
   double p6_last_t_ = -1;
-  std::FILE* p6_trace_ = nullptr;  // task 276: env P6_TRACE, a line a step in P6
+  std::FILE* p6_trace_ = nullptr;        // task 276: env P6_TRACE, a line a step in P6
   const char* p6_trace_path_ = nullptr;  // task 279: read once, at construction
 };
 

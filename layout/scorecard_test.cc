@@ -36,8 +36,7 @@ std::string Dir(const char* variable, const char* fallback) {
 
 std::string ReadFile(const std::string& path) {
   std::ifstream file(path, std::ios::binary);
-  return std::string((std::istreambuf_iterator<char>(file)),
-                     std::istreambuf_iterator<char>());
+  return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
 struct Inputs {
@@ -69,8 +68,7 @@ std::optional<Inputs> Read(const std::string& name) {
   in.layout_sha = Sha256OfFile(layout_path);
   in.plan_sha = Sha256OfFile(plan_path);
   in.rates_sha = Sha256OfFile(rates_path);
-  const std::string physics_path =
-      Dir("PHYSICS_DIR", "rover_cell/physics") + "/" + name + ".json";
+  const std::string physics_path = Dir("PHYSICS_DIR", "rover_cell/physics") + "/" + name + ".json";
   const std::string physics_text = ReadFile(physics_path);
   if (!physics_text.empty()) {
     in.physics = PhysicsRecordFromJson(physics_text, &error);
@@ -86,14 +84,13 @@ std::optional<Scorecard> ComputeUncached(const std::string& name) {
   std::string error;
   // A one-posture layout's checker report is the file its check_report rule
   // made once (layout/layout_report_file.h, run 039); the others' are computed.
-  const std::optional<CheckReport> report = CheckReportOf(
-      in->layout, in->layout_sha, ModelPaths::FromEnvironment(), ReportDir(), &error);
+  const std::optional<CheckReport> report =
+      CheckReportOf(in->layout, in->layout_sha, ModelPaths::FromEnvironment(), ReportDir(), &error);
   EXPECT_TRUE(report.has_value()) << name << ": " << error;
   if (!report) return std::nullopt;
   auto card = ComputeScorecardWithReport(
-      in->layout, in->plan, in->rates, ModelPaths::FromEnvironment(),
-      in->layout_sha, in->plan_sha, in->rates_sha,
-      in->physics ? &*in->physics : nullptr, *report, &error);
+      in->layout, in->plan, in->rates, ModelPaths::FromEnvironment(), in->layout_sha, in->plan_sha,
+      in->rates_sha, in->physics ? &*in->physics : nullptr, *report, &error);
   EXPECT_TRUE(card.has_value()) << name << ": " << error;
   if (card) {
     card->physics_sha256 = in->physics_sha;
@@ -132,8 +129,7 @@ TEST_P(CommittedFile, IsWhatTheProgramComputes) {
   const std::string& name = names[GetParam()];
   const std::optional<Scorecard> card = Compute(name);
   ASSERT_TRUE(card.has_value());
-  std::string committed =
-      ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + name + ".json");
+  std::string committed = ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + name + ".json");
   // rover_cell_v1's plan meets the lane's platforms since the rewrite made
   // them obstacles (plan_replay_staged_test, V1Plan, run 154): its card,
   // which a registered version keeps, is of the plan before.
@@ -155,12 +151,10 @@ TEST_P(CommittedFile, IsWhatTheProgramComputes) {
       << "rover_cell/scores/" << name
       << ".json is not what score_layout computes for rover_cell/layouts/" << name
       << ".json and rover_cell/plans/" << name << ".json as they are (layout sha256 now "
-      << card->layout_sha256 << ", recorded " << recorded->layout_sha256
-      << "; plan sha256 now " << card->plan_sha256 << ", recorded "
-      << recorded->plan_sha256 << "; rates sha256 now " << card->rates_sha256
-      << ", recorded " << recorded->rates_sha256
-      << "). Run: bazel run --config=opt //layout:score_layout -- " << name
-      << " --write";
+      << card->layout_sha256 << ", recorded " << recorded->layout_sha256 << "; plan sha256 now "
+      << card->plan_sha256 << ", recorded " << recorded->plan_sha256 << "; rates sha256 now "
+      << card->rates_sha256 << ", recorded " << recorded->rates_sha256
+      << "). Run: bazel run --config=opt //layout:score_layout -- " << name << " --write";
 }
 
 INSTANTIATE_TEST_SUITE_P(EveryPlan, CommittedFile,
@@ -248,13 +242,10 @@ TEST(Scorecard, OperationKindsOfSteps) {
   EXPECT_EQ(OperationKinds(Step("tube in")), Kinds({"tube_in"}));
   EXPECT_EQ(OperationKinds(Step("clamp")), Kinds({"clamp"}));
   EXPECT_EQ(OperationKinds(Step("take rail 3")), Kinds({"grip", "arm_move"}));
-  EXPECT_EQ(OperationKinds(Step("take a pin magazine")),
-            Kinds({"grip", "arm_move"}));
-  EXPECT_EQ(OperationKinds(Step("set module 4")),
-            Kinds({"set_down", "arm_move"}));
+  EXPECT_EQ(OperationKinds(Step("take a pin magazine")), Kinds({"grip", "arm_move"}));
+  EXPECT_EQ(OperationKinds(Step("set module 4")), Kinds({"set_down", "arm_move"}));
   EXPECT_EQ(OperationKinds(Step("pin 5/2")), Kinds({"pin_set", "arm_move"}));
-  EXPECT_EQ(OperationKinds(Step("tool change")),
-            Kinds({"tool_change", "arm_move"}));
+  EXPECT_EQ(OperationKinds(Step("tool change")), Kinds({"tool_change", "arm_move"}));
   EXPECT_EQ(OperationKinds(Step("back to wait")), Kinds({"arm_move"}));
   EXPECT_EQ(OperationKinds(Step("release")), Kinds({"unclamp"}));
   EXPECT_EQ(OperationKinds(Step("bay out")), Kinds({"bay_out"}));
@@ -340,8 +331,7 @@ TEST(Scorecard, TheChosenLayoutsCard) {
         name.erase(at, n.size());
       }
     }
-    for (const char* word :
-         {"module", "rail", "tube", "bolt", "pallet", "base"}) {
+    for (const char* word : {"module", "rail", "tube", "bolt", "pallet", "base"}) {
       EXPECT_EQ(p.component.find(word), std::string::npos) << p.component;
       EXPECT_EQ(name.find(word), std::string::npos) << p.name;
     }
@@ -408,8 +398,7 @@ TEST(Scorecard, JsonRoundTrips) {
 
 TEST(Scorecard, RatesAreChecked) {
   std::string error;
-  EXPECT_TRUE(LoadRates(Dir("SCORES_DIR", "rover_cell/scores") + "/rates.json", &error)
-                  .has_value())
+  EXPECT_TRUE(LoadRates(Dir("SCORES_DIR", "rover_cell/scores") + "/rates.json", &error).has_value())
       << error;
   EXPECT_FALSE(LoadRates("no/such/rates.json", &error).has_value());
 }

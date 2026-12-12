@@ -5,6 +5,8 @@
 // of 9; docs/rover-cell-transfer-rules/) verified with them, refused without
 // each, refused tampered, and walked by the critical chain.
 
+#include "layout/layout_ways.h"
+
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -26,7 +28,6 @@
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_report_file.h"
 #include "layout/layout_scene.h"
-#include "layout/layout_ways.h"
 
 namespace cell::layout {
 namespace {
@@ -53,7 +54,7 @@ struct Loaded {
   std::string error;
   Layout layout;  // rover_cell_v13 as committed.
   CheckReport report;
-  Plan plan;      // Of rover_cell_v13_r12.
+  Plan plan;  // Of rover_cell_v13_r12.
 };
 
 const Loaded& TheLoaded() {
@@ -76,8 +77,8 @@ const Loaded& TheLoaded() {
   return *loaded;
 }
 
-#define NEED_LOADED()                      \
-  const Loaded& c = TheLoaded();           \
+#define NEED_LOADED()            \
+  const Loaded& c = TheLoaded(); \
   if (!c.error.empty()) FAIL() << c.error;
 
 // rover_cell_v13 with the fields, named as the plan's layout.
@@ -90,8 +91,8 @@ Layout With(const Layout& base, bool rail, bool clear) {
 }
 
 VerifyReport Verify(const Loaded& c, const Layout& layout, const Plan& plan) {
-  return VerifyPlanWithReport(layout, ModelPaths::FromEnvironment(), plan,
-                              plan.layout_sha256, c.report);
+  return VerifyPlanWithReport(layout, ModelPaths::FromEnvironment(), plan, plan.layout_sha256,
+                              c.report);
 }
 
 std::string Faults(const VerifyReport& r) {

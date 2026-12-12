@@ -41,10 +41,10 @@
 
 #include "layout/layout.h"
 #include "layout/layout_check.h"
-#include "layout/layout_line.h"  // LineOnPallets, used with ModulesBeside by the planner.
+#include "layout/layout_hover.h"  // wait_at_approach, likewise.
+#include "layout/layout_line.h"   // LineOnPallets, used with ModulesBeside by the planner.
 #include "layout/layout_player.h"
 #include "layout/layout_scene.h"
-#include "layout/layout_hover.h"  // wait_at_approach, likewise.
 #include "layout/layout_seat.h"  // fasten_at_seat, for the planner and the verifier (both at their size caps).
 
 namespace cell::layout {
@@ -105,7 +105,8 @@ int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, co
 // layout/layout_line.h): the steps whose work must have ended before it lets
 // go, its rail's strap_bolt (rails_held) or its module's rivets (rivet_arms,
 // run 304; with line.rivets_held only those holes', run 319); else none.
-std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
+std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps,
+                           const BayStep& step);
 
 // A pair line's takes ahead (run 331, layout/layout_pair.h): with
 // takes_early, a module_take of a pair arm at stage k > 0 may start with
@@ -117,8 +118,7 @@ bool TakesAhead(const Layout& layout, const BayStep& step);
 
 // R1: whether `step` (one of a bay's `steps`) is the first rail_take of its
 // stage and the layout has first_rail_early.
-bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,
-                    const BayStep& step);
+bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
 // R2: whether an arm may still be on `step` while a way runs: a "back to
 // wait" step (kind to_wait) under ways_when_clear.
 bool BackThroughWay(const Layout& layout, const BayStep& step);
@@ -189,8 +189,8 @@ class ClearWays {
                const std::vector<ArmBack>& back, const PoseAtFn& pose);
 
  private:
-  bool Clear(int from, const Built& built, double T, double home,
-             const std::vector<ArmBack>& back, const PoseAtFn& pose);
+  bool Clear(int from, const Built& built, double T, double home, const std::vector<ArmBack>& back,
+             const PoseAtFn& pose);
   const Layout& layout_;
   const LayoutScene& scene_;
   const double apart_, step_, shift_;
@@ -220,10 +220,10 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
 // scene, bay_scenes[b]->front() (task 267: a mixed run's bays of the twin hold
 // the tube where its rover grips it, at other masts); where that is `scene`
 // itself, as in every plan of one layout, nothing changes.
-std::vector<std::string> WaysFaults(const LayoutScene& scene,
-                                    const std::vector<const std::vector<std::unique_ptr<LayoutScene>>*>& bay_scenes,
-                                    const BayRun& run, const Plan& plan, const VerifyOptions& options,
-                                    std::string* least);
+std::vector<std::string> WaysFaults(
+    const LayoutScene& scene,
+    const std::vector<const std::vector<std::unique_ptr<LayoutScene>>*>& bay_scenes,
+    const BayRun& run, const Plan& plan, const VerifyOptions& options, std::string* least);
 
 }  // namespace cell::layout
 

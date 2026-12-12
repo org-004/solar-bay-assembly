@@ -29,8 +29,7 @@ import subprocess
 import sys
 
 # Bazel's per-test summary lines, e.g. "//layout:foo_test   FAILED in 12.3s".
-RESULT = re.compile(
-    r"^(//\S+)\s+(FAILED TO BUILD|FAILED|TIMEOUT|NO STATUS|INCOMPLETE)\b")
+RESULT = re.compile(r"^(//\S+)\s+(FAILED TO BUILD|FAILED|TIMEOUT|NO STATUS|INCOMPLETE)\b")
 ERROR = re.compile(r"^ERROR: ")
 
 
@@ -50,15 +49,17 @@ def build_errors(lines, limit=5):
 
 
 def gh_json(path):
-    out = subprocess.run(["gh", "api", path], check=True, capture_output=True,
-                         text=True, timeout=120).stdout
+    out = subprocess.run(
+        ["gh", "api", path], check=True, capture_output=True, text=True, timeout=120
+    ).stdout
     return json.loads(out)
 
 
 def last_green(repo, workflow, head_sha):
     """The newest successful run of the workflow on main other than this commit's."""
-    runs = gh_json(f"repos/{repo}/actions/workflows/{workflow}/runs"
-                   "?branch=main&status=success&per_page=20")["workflow_runs"]
+    runs = gh_json(
+        f"repos/{repo}/actions/workflows/{workflow}/runs?branch=main&status=success&per_page=20"
+    )["workflow_runs"]
     for r in runs:
         if r["head_sha"] != head_sha:
             return r
@@ -107,7 +108,9 @@ def report(lines, env):
                     out.append(f"{head[:10]} is not after it (a newer commit went green first).")
                 else:
                     span = f"{base[:10]}..{head[:10]} ({len(commits)} commits)"
-                    out.append(f"Commits since it, newest first ({len(commits)}), {base[:10]}..{head[:10]}:")
+                    out.append(
+                        f"Commits since it, newest first ({len(commits)}), {base[:10]}..{head[:10]}:"
+                    )
                     out += [f"  {sha[:10]} {subject}" for sha, subject in commits]
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as e:
             out.append(f"The range since the last green run is unknown: {e}")

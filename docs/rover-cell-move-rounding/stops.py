@@ -6,6 +6,7 @@ with their seconds (settle included) and the roundings taken (Segment::rounding)
 
   python3 -I docs/rover-cell-move-rounding/stops.py PLAN.json [PLAN.json ...]
 """
+
 import json
 import os
 import sys
@@ -34,11 +35,22 @@ def main(argv):
             total += inside
             held_total += sum(stops(s) for s in held)
             roundings = Counter(s.get("rounding", 0) for s in cornered)
-            print("  %-13s %3d moves, %3d cornered, %3d stops inside" % (arm["name"], len(moves), len(cornered), inside)
-                  + ("; holding a part %2d moves, %.2f s each, %2d stops" % (
-                      len(held), sum(s["t1"] - s["t0"] for s in held) / len(held), sum(stops(s) for s in held))
-                     if held else "")
-                  + "; roundings " + ", ".join("%g: %d" % kv for kv in sorted(roundings.items())))
+            print(
+                "  %-13s %3d moves, %3d cornered, %3d stops inside"
+                % (arm["name"], len(moves), len(cornered), inside)
+                + (
+                    "; holding a part %2d moves, %.2f s each, %2d stops"
+                    % (
+                        len(held),
+                        sum(s["t1"] - s["t0"] for s in held) / len(held),
+                        sum(stops(s) for s in held),
+                    )
+                    if held
+                    else ""
+                )
+                + "; roundings "
+                + ", ".join("%g: %d" % kv for kv in sorted(roundings.items()))
+            )
         print("  stops inside moves: %d, holding a part %d" % (total, held_total))
     return 0
 

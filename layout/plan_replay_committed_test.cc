@@ -83,8 +83,7 @@ const Committed& TheCommitted() {
     c->plan_path = PlanDir() + "/" + c->layout.name + ".json";
     c->text = ReadFile(c->plan_path);
     if (c->text.empty()) {
-      c->error = "the chosen layout " + c->layout.name + " has no committed plan " +
-                 c->plan_path;
+      c->error = "the chosen layout " + c->layout.name + " has no committed plan " + c->plan_path;
       return c;
     }
     std::string error;
@@ -130,14 +129,13 @@ VerifyReport Verify(const Committed& c, const Plan& p, const VerifyOptions& o = 
   return VerifyPlanWithReport(c.layout, ModelPaths::FromEnvironment(), p, c.sha256, c.report, o);
 }
 
-#define NEED_COMMITTED(c)                                                       \
-  const Committed& c = TheCommitted();                                          \
+#define NEED_COMMITTED(c)              \
+  const Committed& c = TheCommitted(); \
   if (!c.error.empty()) FAIL() << c.error;
 
 TEST(Committed, PassesTheVerifier) {
   NEED_COMMITTED(c);
-  const VerifyReport r =
-      Verify(c, c.plan);
+  const VerifyReport r = Verify(c, c.plan);
   EXPECT_TRUE(r.ok) << r.faults.size() << " faults:\n" << Faults(r);
   EXPECT_TRUE(r.faults.empty());
   const double floor = c.plan.figures.clearance_m - VerifyOptions{}.tolerance_m;
@@ -146,10 +144,11 @@ TEST(Committed, PassesTheVerifier) {
   EXPECT_GT(r.queries, 0);
   EXPECT_FALSE(r.least.empty());
   EXPECT_EQ(r.joint_margins.size(), 5u);
-  std::printf("least clearance %.4f m, least arm to arm %.4f m, least joint margin %.2f deg, "
-              "%d waits %.1f s, %lld queries\n",
-              r.least_clearance_m, r.least_arm_to_arm_m, r.least_joint_margin_deg, r.waits,
-              r.wait_s, static_cast<long long>(r.queries));
+  std::printf(
+      "least clearance %.4f m, least arm to arm %.4f m, least joint margin %.2f deg, "
+      "%d waits %.1f s, %lld queries\n",
+      r.least_clearance_m, r.least_arm_to_arm_m, r.least_joint_margin_deg, r.waits, r.wait_s,
+      static_cast<long long>(r.queries));
 }
 
 // Clearance between the plan's own samples: the committed plan replayed at a
@@ -186,12 +185,12 @@ void HoldsItsClearanceBetweenItsSamples(const Committed& c, double from_s, doubl
     }
     if (any) ++below;
   };
-  const VerifyReport r =
-      Verify(c, c.plan, o);
-  std::printf("from %.3f to %.3f s at %g s: %ld samples, %ld below %.3f m; least %.6f m at step "
-              "%d, t %.3f: %s to %s\n",
-              from_s, to_s, kReferenceS, samples, below, clearance, least.distance, least.step,
-              least.t, least.a.c_str(), least.b.c_str());
+  const VerifyReport r = Verify(c, c.plan, o);
+  std::printf(
+      "from %.3f to %.3f s at %g s: %ld samples, %ld below %.3f m; least %.6f m at step "
+      "%d, t %.3f: %s to %s\n",
+      from_s, to_s, kReferenceS, samples, below, clearance, least.distance, least.step, least.t,
+      least.a.c_str(), least.b.c_str());
   const double span = to_s < 0.0 ? c.plan.bay_planned_s : to_s - from_s;
   EXPECT_GT(samples, static_cast<long>(span / kReferenceS) - 2);
   if (least_zone.distance < kSceneFar) {
@@ -232,8 +231,8 @@ TEST(Committed, HoldsItsClearanceBetweenItsSamples) {
 
 TEST(Committed, AnotherLayoutFileIsRefused) {
   NEED_COMMITTED(c);
-  const VerifyReport r = VerifyPlan(c.layout, ModelPaths::FromEnvironment(), c.plan,
-                                    std::string(64, '0'));
+  const VerifyReport r =
+      VerifyPlan(c.layout, ModelPaths::FromEnvironment(), c.plan, std::string(64, '0'));
   EXPECT_FALSE(r.ok);
   ASSERT_EQ(r.faults.size(), 1u);
   EXPECT_NE(r.faults[0].find("the plan was made for another version of the layout"),
@@ -362,7 +361,8 @@ TEST(Committed, BreakagesAreFound) {
       shift = sh;
       break;
     }
-    ASSERT_NE(bolt, nullptr) << "no strap bolt with a wait before it long enough to move it before its rail's set ends";
+    ASSERT_NE(bolt, nullptr)
+        << "no strap bolt with a wait before it long enough to move it before its rail's set ends";
     std::vector<Segment>& bs = p.arms[pa].segments;
     bs[first - 1].t1 -= shift;
     int last = first;
@@ -422,7 +422,6 @@ TEST(Committed, BreakagesAreFound) {
     EXPECT_TRUE(AnyFault(r, {"arm " + p.arms[pa].name, "wait with no reason"})) << Faults(r);
   }
 }
-
 
 const StepTime* StepOf(const Plan& p, int number) {
   for (const StepTime& t : p.steps) {
@@ -528,8 +527,8 @@ TEST(Committed, TamperingIsFound) {
     o.to_s = wait.t1;
     const VerifyReport r = Verify(c, p, o);
     const std::string name = p.arms[pa].name;
-    EXPECT_TRUE(AnyFault(r, {"(step " + std::to_string(wait.step) + ") arm " + name, " to ",
-                             "below"}))
+    EXPECT_TRUE(
+        AnyFault(r, {"(step " + std::to_string(wait.step) + ") arm " + name, " to ", "below"}))
         << Faults(r);
   }
   {
@@ -565,8 +564,7 @@ TEST(Committed, TamperingIsFound) {
     o.to_s = t + 0.2;
     const VerifyReport r = Verify(c, p, o);
     const StepTime* sa = StepOf(p, a);
-    EXPECT_TRUE(AnyFault(r, {"before step " + std::to_string(a) + " (" + sa->what +
-                             ") has ended"}))
+    EXPECT_TRUE(AnyFault(r, {"before step " + std::to_string(a) + " (" + sa->what + ") has ended"}))
         << Faults(r);
   }
 }
@@ -713,8 +711,8 @@ TEST(Bays, ATakeAtTheFirstBaysPalletPointIsFound) {
   }
   ASSERT_GT(copied, 0);
   const VerifyReport r = Verify(c, p, Quick(false));
-  EXPECT_TRUE(AnyFault(r, {"step " + std::to_string(take + n),
-                           "pose of module_take " + std::to_string(per_bay)}))
+  EXPECT_TRUE(AnyFault(
+      r, {"step " + std::to_string(take + n), "pose of module_take " + std::to_string(per_bay)}))
       << Faults(r);
 }
 

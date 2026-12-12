@@ -38,21 +38,21 @@ namespace cell::layout {
 // One end of one arm's track.
 struct TrackEnd {
   std::string arm;
-  std::string end;         // "lo" or "hi".
-  double limit = 0.0;      // The end's track value, m.
-  double slack = 0.0;      // Least distance of the track value to it, m; negative past it.
-  double value = 0.0;      // The track value where the slack is least, m.
-  int step = 0;            // The arm's step at that instant.
-  double t = 0.0;          // The first instant where it is least, s.
+  std::string end;     // "lo" or "hi".
+  double limit = 0.0;  // The end's track value, m.
+  double slack = 0.0;  // Least distance of the track value to it, m; negative past it.
+  double value = 0.0;  // The track value where the slack is least, m.
+  int step = 0;        // The arm's step at that instant.
+  double t = 0.0;      // The first instant where it is least, s.
 };
 
 // One pair of carriages on the same line.
 struct CarriageGap {
-  std::string a, b;        // The arms, in the layout's order.
-  double distance = 0.0;   // Least |position of a - position of b| along the line, m.
-  double contact = 0.0;    // The distance at which the carriage boxes touch, m.
+  std::string a, b;            // The arms, in the layout's order.
+  double distance = 0.0;       // Least |position of a - position of b| along the line, m.
+  double contact = 0.0;        // The distance at which the carriage boxes touch, m.
   int step_a = 0, step_b = 0;  // Each arm's step at that instant.
-  double t = 0.0;          // The first instant where it is least, s.
+  double t = 0.0;              // The first instant where it is least, s.
 };
 
 struct TrackMargins {
@@ -67,25 +67,24 @@ std::vector<std::pair<int, int>> ArmsOnOneLine(const Layout& layout);
 
 // The track ends and carriage gaps of the plan the player plays. The player
 // must be of `layout`'s scene. sample_s > 0.
-TrackMargins TrackMarginsOf(const Layout& layout, const PlanPlayer& player,
-                            double sample_s);
+TrackMargins TrackMarginsOf(const Layout& layout, const PlanPlayer& player, double sample_s);
 
 // The module arm's moves of one bay against its motors' limits.
 struct BayTorque {
   int bay = 0;
   int moves = 0;
   int over_one = 0;
-  int over_scale = 0;      // Over `scale` (TorqueByBay).
-  TorqueDemand worst;      // Of the bay's worst move.
+  int over_scale = 0;  // Over `scale` (TorqueByBay).
+  TorqueDemand worst;  // Of the bay's worst move.
   int worst_step = 0;
 };
 
 // One BayTorque for each of the plan's bays, from bay 0, for the moves of
 // arm `arm`; `scale` is the fraction counted in over_scale. Returns false
 // and sets *error when a segment cannot be evaluated.
-bool TorqueByBay(const Plan& plan, ArmDynamics* dynamics,
-                 const ArmMotion& motion, const std::string& arm, double scale,
-                 std::vector<BayTorque>* bays, std::string* error);
+bool TorqueByBay(const Plan& plan, ArmDynamics* dynamics, const ArmMotion& motion,
+                 const std::string& arm, double scale, std::vector<BayTorque>* bays,
+                 std::string* error);
 
 }  // namespace cell::layout
 

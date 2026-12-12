@@ -60,27 +60,40 @@ def main(argv):
 
     # The line's additions to the work rows' process seconds (layout/layout_line.h).
     hold = line.get("hold_down_s", 0.0)  # Absent under rails_held (run 303).
-    extra = {"rail_set": (hold, "+ line.hold_down_s %.3f" % hold),
-             "strap_bolt": (hold, "+ line.hold_down_s %.3f" % hold)}
+    extra = {
+        "rail_set": (hold, "+ line.hold_down_s %.3f" % hold),
+        "strap_bolt": (hold, "+ line.hold_down_s %.3f" % hold),
+    }
     pair = any("pair" in t for a in layout["arms"] for t in a.get("tools", []))  # Run 331.
     held = line.get("rivet_arms", False)  # Run 304: arms set the rivets; the module is held.
     if held and line.get("fasten_at_seat", False):
         rivet = min(w["process_s"] for w in layout["work"] if w["kind"] == "rivet")
-        over = max(0.0, rivet - min(w["process_s"] for w in layout["work"] if w["kind"] == "module_set"))
-        extra["module_set"] = (over, "+ %.3f, what one rivet's work %.3f lasts beyond the set's "
-                               "(line.rivet_arms with line.fasten_at_seat: the module arm holds "
-                               "the module until its rivets' work ends, each from the seat on)"
-                               % (over, rivet))
+        over = max(
+            0.0, rivet - min(w["process_s"] for w in layout["work"] if w["kind"] == "module_set")
+        )
+        extra["module_set"] = (
+            over,
+            "+ %.3f, what one rivet's work %.3f lasts beyond the set's "
+            "(line.rivet_arms with line.fasten_at_seat: the module arm holds "
+            "the module until its rivets' work ends, each from the seat on)" % (over, rivet),
+        )
     elif held:
         rivet = min(w["process_s"] for w in layout["work"] if w["kind"] == "rivet")
-        extra["module_set"] = (rivet, "+ one rivet's work %.3f (line.rivet_arms: the module "
-                               "arm holds the module until its rivets' work ends, each after "
-                               "the set's work)" % rivet)
+        extra["module_set"] = (
+            rivet,
+            "+ one rivet's work %.3f (line.rivet_arms: the module "
+            "arm holds the module until its rivets' work ends, each after "
+            "the set's work)" % rivet,
+        )
     else:
-        rivets = math.ceil(line["rivets_a_module"] / line["rivet_heads"]) * line["rivet_set_s"] + \
-            line["heads_clear_s"]
-        extra["module_set"] = (rivets, "+ ceil(rivets_a_module / rivet_heads) x rivet_set_s + "
-                               "heads_clear_s = %.3f" % rivets)
+        rivets = (
+            math.ceil(line["rivets_a_module"] / line["rivet_heads"]) * line["rivet_set_s"]
+            + line["heads_clear_s"]
+        )
+        extra["module_set"] = (
+            rivets,
+            "+ ceil(rivets_a_module / rivet_heads) x rivet_set_s + heads_clear_s = %.3f" % rivets,
+        )
     works = {}
     for a in plan["arms"]:
         steps = {s["number"]: s for s in plan["steps"]}
@@ -90,12 +103,22 @@ def main(argv):
                 what = " ".join(steps[g["step"]]["what"].split()[:2])
                 t1 = g["t1"]
                 # Under rivet_arms a module set's work and its hold (the wait after it).
-                if held and what == "set module" and i + 1 < len(segs) and \
-                        segs[i + 1]["kind"] == "wait" and segs[i + 1]["step"] == g["step"]:
+                if (
+                    held
+                    and what == "set module"
+                    and i + 1 < len(segs)
+                    and segs[i + 1]["kind"] == "wait"
+                    and segs[i + 1]["step"] == g["step"]
+                ):
                     t1 = segs[i + 1]["t1"]
                 works.setdefault(what, []).append(t1 - g["t0"])
-    word = {"rail_take": "take rail", "module_take": "take module", "rail_set": "set rail",
-            "module_set": "set module", "strap_bolt": "bolt rail"}
+    word = {
+        "rail_take": "take rail",
+        "module_take": "take module",
+        "rail_set": "set rail",
+        "module_set": "set module",
+        "strap_bolt": "bolt rail",
+    }
     kinds = {}
     for k in ("rail_take", "rail_set", "strap_bolt", "module_take", "module_set"):
         rows = [w for w in layout["work"] if w["kind"] == k]
@@ -104,16 +127,22 @@ def main(argv):
         process = round(base + add, 6)
         if k == "module_set" and pair:  # Run 331: one visit sets a stop's two modules.
             process = round((base + add) / 2.0, 6)
-            why += ", halved: a two-module gripper sets a stop's two modules in one visit (task 331)"
+            why += (
+                ", halved: a two-module gripper sets a stop's two modules in one visit (task 331)"
+            )
         planned = min(works.get(word[k], [math.inf]))
         if planned + 1e-6 < process:
             raise SystemExit("%s: the plan's least work %.6f is under %.6f" % (k, planned, process))
         ap = approaches[k]
         kinds[k] = {
-            "process_s": val(process, "layout: work[kind=%s].process_s %.3f %s (the plan's least "
-                             "work segment of a %s: %.3f)" % (k, base, why, word[k], planned)),
+            "process_s": val(
+                process,
+                "layout: work[kind=%s].process_s %.3f %s (the plan's least "
+                "work segment of a %s: %.3f)" % (k, base, why, word[k], planned),
+            ),
             "approach_m": val(ap["approach_m"], "layout: approaches[kind=%s].approach_m" % k),
-            "retreat_m": val(ap["retreat_m"], "layout: approaches[kind=%s].retreat_m" % k)}
+            "retreat_m": val(ap["retreat_m"], "layout: approaches[kind=%s].retreat_m" % k),
+        }
 
     def world(p, offset):
         return (tube["axis_x"] + p[0], tube["plain_end_y"] + offset + p[1], tube["axis_z"] + p[2])
@@ -123,9 +152,13 @@ def main(argv):
     for st in stages:
         rails = lt.rng(st["rails"]) if st["rails"] != "" else []
         modules = lt.rng(st["modules"]) if st["modules"] != "" else []
-        stops.append({"name": st["name"],
-                      "rails": val(rails, "layout: staging.stages[%s].rails" % st["name"]),
-                      "modules": val(modules, "layout: staging.stages[%s].modules" % st["name"])})
+        stops.append(
+            {
+                "name": st["name"],
+                "rails": val(rails, "layout: staging.stages[%s].rails" % st["name"]),
+                "modules": val(modules, "layout: staging.stages[%s].modules" % st["name"]),
+            }
+        )
 
     def set_points(kind, parts):
         out = []
@@ -148,17 +181,23 @@ def main(argv):
         sets = [w for w in rows if w["kind"] in ("rail_set", "strap_bolt", "module_set")]
         takes = [w for w in rows if w["kind"] in ("rail_take", "module_take")]
         if len(sets) != 1 or len(takes) > 1:
-            raise SystemExit("arm %s: one set kind and at most one take, found %s" %
-                             (arm["name"], [w["kind"] for w in rows]))
+            raise SystemExit(
+                "arm %s: one set kind and at most one take, found %s"
+                % (arm["name"], [w["kind"] for w in rows])
+            )
         kind, parts = sets[0]["kind"], lt.rng(sets[0]["points"])
         tool = next(t for t in arm["tools"] if t["name"] == arm["first_tool"])
         lv, sp = lt.levers(arm["model"], tool["length"]), lt.speeds(arm["model"])
         speed = sum(math.radians(s) * r for s, r in zip(sp, lv))
-        entry = {"name": arm["name"], "sets": kind,
-                 "parts": val(parts, "layout: work[arm=%s, kind=%s].points" % (arm["name"], kind)),
-                 "leg_time_optimal": val(arm.get("leg_time_optimal", 0), "layout: arms[%s]."
-                                         "leg_time_optimal (legs floored bang-bang when > 0)" %
-                                         arm["name"])}
+        entry = {
+            "name": arm["name"],
+            "sets": kind,
+            "parts": val(parts, "layout: work[arm=%s, kind=%s].points" % (arm["name"], kind)),
+            "leg_time_optimal": val(
+                arm.get("leg_time_optimal", 0),
+                "layout: arms[%s].leg_time_optimal (legs floored bang-bang when > 0)" % arm["name"],
+            ),
+        }
         least, why = 0.0, "the arm takes nothing"
         if takes:
             take = takes[0]["kind"]
@@ -176,45 +215,73 @@ def main(argv):
                     yaw = math.radians(p["yaw_deg"])
                     for j in range(p["modules"]):
                         ly = (j - (p["modules"] - 1) / 2.0) * p["pitch"]
-                        stock.append((p["pos"][0] - ly * math.sin(yaw), p["pos"][1] + ly * math.cos(yaw),
-                                      p["base_height"] + lt.MODULE_WIDTH / 2))
+                        stock.append(
+                            (
+                                p["pos"][0] - ly * math.sin(yaw),
+                                p["pos"][1] + ly * math.cos(yaw),
+                                p["base_height"] + lt.MODULE_WIDTH / 2,
+                            )
+                        )
                 where = "every place of its pallet (module centre, less half its thickness)"
                 slack = lt.MODULE_THICK / 2
-            legs = min(approaches[take]["retreat_m"] + approaches[kind]["approach_m"],
-                       approaches[kind]["retreat_m"] + approaches[take]["approach_m"])
+            legs = min(
+                approaches[take]["retreat_m"] + approaches[kind]["approach_m"],
+                approaches[kind]["retreat_m"] + approaches[take]["approach_m"],
+            )
             least = min(math.dist(a, b) for a in stock for b in set_points(kind, parts))
             least = max(0.0, least - slack - legs)
-            why = ("line_terms.py: least distance from %s to the arm's %s points at every stop, "
-                   "less %.3f m of legs" % (where, kind, legs))
+            why = (
+                "line_terms.py: least distance from %s to the arm's %s points at every stop, less %.3f m of legs"
+                % (
+                    where,
+                    kind,
+                    legs,
+                )
+            )
         entry["motion"] = {
-            "tool_speed_m_s": val(round(speed, 4), "layout_terms.py's rule: %s (%s), the sum of "
-                                  "datasheet joint speed x lever, levers %s m, speeds %s deg/s" %
-                                  (arm["name"], arm["model"], [round(x, 4) for x in lv], sp)),
+            "tool_speed_m_s": val(
+                round(speed, 4),
+                "layout_terms.py's rule: %s (%s), the sum of "
+                "datasheet joint speed x lever, levers %s m, speeds %s deg/s"
+                % (arm["name"], arm["model"], [round(x, 4) for x in lv], sp),
+            ),
             "to_full_speed_s": val(fig.get("to_full_speed_s", 0.3), "plan.figures.to_full_speed_s"),
-            "stock_bay_m": val(round(least, 4), why)}
+            "stock_bay_m": val(round(least, 4), why),
+        }
         arms.append(entry)
 
     out = {
         "name": name,
         "form": "line",
         "about": "The line's lower bound (rover_cell/bound/line_bound.h, bound.md 'A line of fixed "
-                 "stations', run 291), written by line_terms.py from %s and its plan." % name,
-        "reference_cycle_s": val(round(last_out / bays, 6), "plan: the last bay_out's end / %d "
-                                 "bays (cycle_s)" % bays),
-        "bay": {"bays": val(bays, "plan: bays"),
-                "modules": val(sum(len(s["modules"]["value"]) for s in stops),
-                               "layout: staging, the modules of every stop")},
-        "time_model": {k: val(fig[k], "plan.figures.%s" % k)
-                       for k in ("settle_s", "leg_speed", "leg_accel", "retreat_speed",
-                                 "retreat_accel")},
+        "stations', run 291), written by line_terms.py from %s and its plan." % name,
+        "reference_cycle_s": val(
+            round(last_out / bays, 6), "plan: the last bay_out's end / %d bays (cycle_s)" % bays
+        ),
+        "bay": {
+            "bays": val(bays, "plan: bays"),
+            "modules": val(
+                sum(len(s["modules"]["value"]) for s in stops),
+                "layout: staging, the modules of every stop",
+            ),
+        },
+        "time_model": {
+            k: val(fig[k], "plan.figures.%s" % k)
+            for k in ("settle_s", "leg_speed", "leg_accel", "retreat_speed", "retreat_accel")
+        },
         "exchange": {
             "tube_in_s": val(event("tube_in"), "plan: bay 0's tube_in event"),
-            "align_s": val(event("clamp"), "plan: bay 0's clamp event (the rover's align at the "
-                           "first stop)"),
-            "index_s": val(min(transfers), "plan: the least of the %d transfer events (the "
-                           "rover's drive over line.pitch_m x pitches_a_stop plus "
-                           "index_settle_s)" % len(transfers)),
-            "bay_out_s": val(event("bay_out"), "plan: bay 0's bay_out event")},
+            "align_s": val(
+                event("clamp"), "plan: bay 0's clamp event (the rover's align at the first stop)"
+            ),
+            "index_s": val(
+                min(transfers),
+                "plan: the least of the %d transfer events (the "
+                "rover's drive over line.pitch_m x pitches_a_stop plus "
+                "index_settle_s)" % len(transfers),
+            ),
+            "bay_out_s": val(event("bay_out"), "plan: bay 0's bay_out event"),
+        },
         "kinds": kinds,
         "arms": arms,
         "stops": stops,
