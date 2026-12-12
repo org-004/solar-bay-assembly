@@ -89,7 +89,8 @@ TEST(PhysicsRounding, APhysicsRunFollowsTheRoundedCarryNotItsCorner) {
   const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
   ASSERT_TRUE(plan.has_value()) << error;
   const ModelPaths paths = ModelPaths::FromEnvironment();
-  std::optional<CheckReport> report = CheckReportOf(*layout, Sha256OfFile(layout_path), paths, ReportDir(), &error);
+  std::optional<CheckReport> report =
+      CheckReportOf(*layout, Sha256OfFile(layout_path), paths, ReportDir(), &error);
   ASSERT_TRUE(report.has_value()) << error;
   ASSERT_TRUE(report->error.empty()) << report->error;
   PhysicsWorld world;
@@ -106,7 +107,8 @@ TEST(PhysicsRounding, APhysicsRunFollowsTheRoundedCarryNotItsCorner) {
   for (const StepTime& s : plan->steps) {
     if (s.bay != 0) continue;
     bay0_end = std::max(bay0_end, s.end);
-    if (s.what.rfind("take module ", 0) == 0) take_of_module.at(std::stoi(s.what.substr(12))) = takes++;
+    if (s.what.rfind("take module ", 0) == 0)
+      take_of_module.at(std::stoi(s.what.substr(12))) = takes++;
   }
   ASSERT_GT(takes, 0);
 
@@ -120,7 +122,8 @@ TEST(PhysicsRounding, APhysicsRunFollowsTheRoundedCarryNotItsCorner) {
     const ArmMotion motion = MotionOf(scene, arm, plan->figures);
     for (size_t g = 0; g < a.segments.size(); ++g) {
       const Segment& seg = a.segments[g];
-      if (seg.kind != "move" || seg.held != "module" || seg.rounding <= 0.0 || seg.t1 > bay0_end) continue;
+      if (seg.kind != "move" || seg.held != "module" || seg.rounding <= 0.0 || seg.t1 > bay0_end)
+        continue;
       if (seg.path.size() < 3) continue;
       ++rounded_carries;
       Segment plain = seg;
@@ -132,17 +135,21 @@ TEST(PhysicsRounding, APhysicsRunFollowsTheRoundedCarryNotItsCorner) {
       std::vector<double> near(corners, 1e9), near_plain(corners, 1e9);
       for (double t = seg.t0; t <= seg.t1; t += 1e-3) {
         const Config c = player.At(t).arms[arm].config;
-        for (size_t w = 0; w < corners; ++w) near[w] = std::min(near[w], Distance(c, seg.path[w + 1]));
+        for (size_t w = 0; w < corners; ++w)
+          near[w] = std::min(near[w], Distance(c, seg.path[w + 1]));
       }
       for (double t = 0.0; t <= unrounded->duration(); t += 0.5e-3) {
         Config c{};
         const Eigen::VectorXd q = unrounded->At(t).position;
         for (int j = 0; j < 6; ++j) c[j] = q[j];
-        for (size_t w = 0; w < corners; ++w) near_plain[w] = std::min(near_plain[w], Distance(c, seg.path[w + 1]));
+        for (size_t w = 0; w < corners; ++w)
+          near_plain[w] = std::min(near_plain[w], Distance(c, seg.path[w + 1]));
       }
       for (size_t w = 0; w < corners; ++w) {
         if (near[w] > best.rounded) {
-          best = Corner{static_cast<int>(k), arm, static_cast<int>(g), static_cast<int>(w + 1), near[w], near_plain[w], -1};
+          best = Corner{
+              static_cast<int>(k), arm, static_cast<int>(g), static_cast<int>(w + 1), near[w],
+              near_plain[w],       -1};
         }
       }
     }
@@ -154,18 +161,21 @@ TEST(PhysicsRounding, APhysicsRunFollowsTheRoundedCarryNotItsCorner) {
   EXPECT_LE(best.unrounded, plan->figures.max_deviation + 1e-6);
   // The carry's module: the set step's.
   for (const StepTime& s : plan->steps) {
-    if (s.bay == 0 && s.number == seg.step && s.what.rfind("set module ", 0) == 0) best.module = std::stoi(s.what.substr(11));
+    if (s.bay == 0 && s.number == seg.step && s.what.rfind("set module ", 0) == 0)
+      best.module = std::stoi(s.what.substr(11));
   }
   ASSERT_GE(best.module, 0) << "the carry is not a set's: step " << seg.step;
-  std::printf("%s's carry of module %d (step %d, %.3f to %.3f s, rounding %.4f): corner %d of %zu; "
-              "rounded path %.4f rad from it, unrounded %.5f\n",
-              a.name.c_str(), best.module, seg.step, seg.t0, seg.t1, seg.rounding, best.waypoint, seg.path.size(),
-              best.rounded, best.unrounded);
+  std::printf(
+      "%s's carry of module %d (step %d, %.3f to %.3f s, rounding %.4f): corner %d of %zu; "
+      "rounded path %.4f rad from it, unrounded %.5f\n",
+      a.name.c_str(), best.module, seg.step, seg.t0, seg.t1, seg.rounding, best.waypoint,
+      seg.path.size(), best.rounded, best.unrounded);
 
   PhysicsOptions options;
   options.take = take_of_module.at(best.module);
   ASSERT_GE(options.take, 0);
-  std::unique_ptr<PhysicsRun> run = PhysicsRun::Create(*layout, *plan, world, paths, options, &error);
+  std::unique_ptr<PhysicsRun> run =
+      PhysicsRun::Create(*layout, *plan, world, paths, options, &error);
   ASSERT_TRUE(run != nullptr) << error;
   const std::string prefix = a.name + "_";
   const std::optional<Arm> arm =
@@ -185,8 +195,9 @@ TEST(PhysicsRounding, APhysicsRunFollowsTheRoundedCarryNotItsCorner) {
   ASSERT_TRUE(r.ok) << r.error;
   ASSERT_EQ(r.arm, a.name);
   ASSERT_GT(ticks, 100);
-  std::printf("physics: %d ticks of the carry; nearest the corner %.4f rad; farthest from the rounded path %.4f\n",
-              ticks, near, stray);
+  std::printf(
+      "physics: %d ticks of the carry; nearest the corner %.4f rad; farthest from the rounded path %.4f\n",
+      ticks, near, stray);
   EXPECT_GE(near, 0.5 * best.rounded);
   EXPECT_LE(stray, 0.2 * best.rounded);
 }

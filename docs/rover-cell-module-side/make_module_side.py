@@ -43,6 +43,7 @@ library only:
     python3 -I docs/rover-cell-module-side/make_module_side.py --list
     python3 -I docs/rover-cell-module-side/make_module_side.py OUT_DIR r47 m2 pside ...
 """
+
 import copy
 import json
 import math
@@ -54,13 +55,13 @@ sys.path.insert(0, os.path.join(ROOT, "rover_cell", "bay_count"))
 import make_m8  # noqa: E402
 
 BASE = "rover_cell_v11"
-STAGE12, STAGE23 = 3.432, 2.288   # tube travel stage 1 -> 2 and 2 -> 3 (staging offsets)
-PSIDE_Y = -0.6                     # pside: the pallet's centre along Y (the sets' stops' middle)
-PSIDE_X = -4.45                    # pside: its centre across (at -3.96 and -4.03 the nearest module is
-                                   # 0.03-0.05 m out of module_arm_a's reach, at -4.30 its legs fail)
-BAYS = 3                           # m2: bays of points written (the planner starts again after)
-GAP = 0.07                         # m2: between two records of one stack (each record's deck reaches
-                                   # 0.02 m past its modules; the held module keeps 0.015 m + pad)
+STAGE12, STAGE23 = 3.432, 2.288  # tube travel stage 1 -> 2 and 2 -> 3 (staging offsets)
+PSIDE_Y = -0.6  # pside: the pallet's centre along Y (the sets' stops' middle)
+PSIDE_X = -4.45  # pside: its centre across (at -3.96 and -4.03 the nearest module is
+# 0.03-0.05 m out of module_arm_a's reach, at -4.30 its legs fail)
+BAYS = 3  # m2: bays of points written (the planner starts again after)
+GAP = 0.07  # m2: between two records of one stack (each record's deck reaches
+# 0.02 m past its modules; the held module keeps 0.015 m + pad)
 
 CHANGES = {
     "r4": "rail 4 set and bolted in stage 1",
@@ -87,6 +88,7 @@ def note(lay, text):
 
 
 # ---------------------------------------------------------------- before make_m8
+
 
 def rails_early(lay, which):
     """Moves rail 4 into stage 1 and, with r47, rail 7 into stage 2, at the stop that puts the
@@ -133,14 +135,18 @@ def module_arm_sets(lay):
     ma, a = arm(lay, "module_arm"), arm(lay, "module_arm_a")
     ma["stops"]["module_take"] = list(a["stops"]["module_take"])
     ma["stops"]["module_set"] = list(a["stops"]["module_set"])
-    ma["does"] += (" Run 221: it also takes the last module of a stage from a second pallet "
-                   "beyond platform b's -Y end and sets it, by the glass with its combined gripper.")
+    ma["does"] += (
+        " Run 221: it also takes the last module of a stage from a second pallet "
+        "beyond platform b's -Y end and sets it, by the glass with its combined gripper."
+    )
     pb = copy.deepcopy(next(p for p in lay["ports"] if p["name"] == "modules"))
     pb["name"] = "modules_b"
     pb["frame_pos"][0] = -pb["frame_pos"][0]
     pb["zone"]["pos"][0] = -pb["zone"]["pos"][0]
-    pb["unit"] = ("A pallet dock beyond platform b's -Y end (run 221), the mirror of the modules "
-                  "port: one maker's pallet of 36 modules for module_arm, exchanged when empty.")
+    pb["unit"] = (
+        "A pallet dock beyond platform b's -Y end (run 221), the mirror of the modules "
+        "port: one maker's pallet of 36 modules for module_arm, exchanged when empty."
+    )
     lay["ports"].append(pb)
 
 
@@ -148,13 +154,17 @@ def pallet_side(lay):
     p = lay["pallets"][0]
     p["pos"] = [PSIDE_X, PSIDE_Y, 0.0]
     p["yaw_deg"] = 90.0
-    p["how"] = ("Run 221: the maker's pallet of 36 modules on a dock beside platform a's -X side, "
-                "the stack along X, the glass of each toward the cell (+X); module_arm_a turns "
-                "to take the nearest one. " + p["how"])
+    p["how"] = (
+        "Run 221: the maker's pallet of 36 modules on a dock beside platform a's -X side, "
+        "the stack along X, the glass of each toward the cell (+X); module_arm_a turns "
+        "to take the nearest one. " + p["how"]
+    )
     take = next(x for x in lay["approaches"] if x["kind"] == "module_take")
     take["retreat_dir"] = [0.7071067811865476, 0.0, 0.7071067811865476]
-    take["note"] = ("Run 221: onto the glass along the tool's axis; the module is drawn out of the "
-                    "pack toward the cell (+X) and up at 45 degrees.")
+    take["note"] = (
+        "Run 221: onto the glass along the tool's axis; the module is drawn out of the "
+        "pack toward the cell (+X) and up at 45 degrees."
+    )
     a = arm(lay, "module_arm_a")
     a["stops"]["module_take"] = [PSIDE_Y]
     port = next(q for q in lay["ports"] if q["name"] == "modules")
@@ -162,17 +172,27 @@ def pallet_side(lay):
     port["frame_pos"] = [round(edge, 4), PSIDE_Y, 0.37]
     port["frame_yaw_deg"] = 180.0
     port["zone"] = {"size": [2.061, 2.6, 2.4], "pos": [round(edge - 1.0305, 4), PSIDE_Y, 1.2]}
-    port["unit"] = ("A pallet dock beside platform a's -X side (run 221): one maker's pallet of "
-                    "36 modules standing on their long edge, the stack along X, exchanged when empty.")
+    port["unit"] = (
+        "A pallet dock beside platform a's -X side (run 221): one maker's pallet of "
+        "36 modules standing on their long edge, the stack along X, exchanged when empty."
+    )
     note(lay, "Run 221: %s." % CHANGES["pside"])
 
 
-BEFORE = {"r4": lambda l: rails_early(l, "r4"), "r47": lambda l: rails_early(l, "r47"),
-          "o6": order6, "each": each, "rkm": rack_minus_y,
-          "m2": module_arm_sets, "m2s3": module_arm_sets, "pside": pallet_side}
+BEFORE = {
+    "r4": lambda l: rails_early(l, "r4"),
+    "r47": lambda l: rails_early(l, "r47"),
+    "o6": order6,
+    "each": each,
+    "rkm": rack_minus_y,
+    "m2": module_arm_sets,
+    "m2s3": module_arm_sets,
+    "pside": pallet_side,
+}
 
 
 # ---------------------------------------------------------------- after make_m8
+
 
 def stage_last(lay):
     """The last module set in each stage (the layout's staged order)."""
@@ -193,8 +213,10 @@ def split_takes(lay, b_modules):
     a_pal = lay["pallets"][0]
     b_pal = copy.deepcopy(a_pal)
     b_pal["pos"] = [-a_pal["pos"][0], a_pal["pos"][1], a_pal["pos"][2]]
-    b_pal["how"] = ("Run 221: module_arm's pallet beyond platform b's -Y end, the mirror of "
-                    "module_arm_a's. " + a_pal["how"])
+    b_pal["how"] = (
+        "Run 221: module_arm's pallet beyond platform b's -Y end, the mirror of module_arm_a's. "
+        + a_pal["how"]
+    )
     full = a_pal["modules"]
     yaw = math.radians(a_pal["yaw_deg"])
     pallets, runs, used = [], [], {"module_arm": 0, "module_arm_a": 0}
@@ -208,15 +230,23 @@ def split_takes(lay, b_modules):
         src = a_pal if owner[t] == "module_arm_a" else b_pal
         s = used[owner[t]]
         used[owner[t]] += k
-        off = ((s + (k - 1) / 2.0 - (full - 1) / 2.0) * src["pitch"]  # along the pallet's local Y
-               + nrec[owner[t]] * GAP)
+        off = (
+            (s + (k - 1) / 2.0 - (full - 1) / 2.0) * src["pitch"]  # along the pallet's local Y
+            + nrec[owner[t]] * GAP
+        )
         nrec[owner[t]] += 1
         p = copy.deepcopy(src)
-        p["pos"] = [round(src["pos"][0] - math.sin(yaw) * off, 6),
-                    round(src["pos"][1] + math.cos(yaw) * off, 6), src["pos"][2]]
+        p["pos"] = [
+            round(src["pos"][0] - math.sin(yaw) * off, 6),
+            round(src["pos"][1] + math.cos(yaw) * off, 6),
+            src["pos"][2],
+        ]
         p["modules"] = k
-        p["how"] = ("Points %d-%d: modules %d-%d of %s's stack of %d, drawn where they stand on "
-                    "the full pallet, each record GAP further along (run 221). " % (t, u, s, s + k - 1, owner[t], full)) + src["how"]
+        p["how"] = (
+            "Points %d-%d: modules %d-%d of %s's stack of %d, drawn where they stand on "
+            "the full pallet, each record GAP further along (run 221). "
+            % (t, u, s, s + k - 1, owner[t], full)
+        ) + src["how"]
         pallets.append(p)
         runs.append((owner[t], len(pallets) - 1, t, u))
         t = u + 1
@@ -225,11 +255,16 @@ def split_takes(lay, b_modules):
         who = {"modules": "module_arm_a", "modules_b": "module_arm"}.get(port["name"])
         if who:
             port["hands_over"] = ["pallet:%d" % i for (o, i, _, _) in runs if o == who]
-            port["per_bay"] = float(sum(1 for m in order if (m in b_modules) == (who == "module_arm")))
+            port["per_bay"] = float(
+                sum(1 for m in order if (m in b_modules) == (who == "module_arm"))
+            )
     rows = []
     for w in lay["work"]:
         if w["kind"] in ("module_take", "module_set"):
-            for who, tool in (("module_arm_a", "module_gripper"), ("module_arm", "combined_gripper")):
+            for who, tool in (
+                ("module_arm_a", "module_gripper"),
+                ("module_arm", "combined_gripper"),
+            ):
                 if w["kind"] == "module_take":
                     pts = [t for t in range(len(owner)) if owner[t] == who]
                 else:
@@ -252,6 +287,7 @@ def after(lay, changes):
 
 # ---------------------------------------------------------------- candidates
 
+
 def make(base, base_m8, spec):
     changes = spec.split("+")
     for c in changes:
@@ -262,7 +298,9 @@ def make(base, base_m8, spec):
         BEFORE[c](lay)
     tag = "_".join(changes)
     lay["name"] = BASE + "_ms_" + tag
-    lay["title"] = "rover_cell_v11 with the module side's change(s) %s (run 221)" % " + ".join(changes)
+    lay["title"] = "rover_cell_v11 with the module side's change(s) %s (run 221)" % " + ".join(
+        changes
+    )
     twin = make_m8.make_m8(lay)
     if "o6" not in changes:
         twin["order"] = copy.deepcopy(base_m8["order"])

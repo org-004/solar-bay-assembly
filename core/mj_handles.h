@@ -40,9 +40,7 @@ inline ModelPtr LoadModel(const std::string& path, std::string* error = nullptr)
 }
 
 // Allocates the state for a model, set to the model's initial configuration.
-inline DataPtr MakeData(const mjModel& model) {
-  return DataPtr(mj_makeData(&model));
-}
+inline DataPtr MakeData(const mjModel& model) { return DataPtr(mj_makeData(&model)); }
 
 }  // namespace cell
 

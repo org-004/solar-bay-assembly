@@ -14,8 +14,8 @@
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
-#include <optional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -56,8 +56,7 @@ double Sig6(double v) {
 
 std::string ReadFile(const std::string& path) {
   std::ifstream file(path, std::ios::binary);
-  return std::string((std::istreambuf_iterator<char>(file)),
-                     std::istreambuf_iterator<char>());
+  return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
 // A number as text: integers without decimals, others as the shortest text
@@ -111,8 +110,7 @@ Count MakeCount(const std::string& kind, int count) {
 }
 
 bool HasStand(const Tool& tool) {
-  return tool.wait_size[0] != 0.0 || tool.wait_size[1] != 0.0 ||
-         tool.wait_size[2] != 0.0;
+  return tool.wait_size[0] != 0.0 || tool.wait_size[1] != 0.0 || tool.wait_size[2] != 0.0;
 }
 
 bool IsLeftOut(const MassPart& part) { return part.component == "stocks inside"; }
@@ -127,9 +125,8 @@ int RowsFailed(const CheckReport& report) {
   return failed;
 }
 
-Measure MakeMeasure(const std::string& name, const std::string& rank,
-                    std::optional<double> value, const std::string& unit,
-                    const std::string& better, const std::string& known,
+Measure MakeMeasure(const std::string& name, const std::string& rank, std::optional<double> value,
+                    const std::string& unit, const std::string& better, const std::string& known,
                     const std::string& basis) {
   Measure m;
   m.name = name;
@@ -150,8 +147,7 @@ int Total(const std::vector<Count>& counts) {
 
 std::string Percent(double part, double whole) {
   char buffer[32];
-  std::snprintf(buffer, sizeof(buffer), "%.0f%%",
-                whole > 0.0 ? 100.0 * part / whole : 0.0);
+  std::snprintf(buffer, sizeof(buffer), "%.0f%%", whole > 0.0 ? 100.0 * part / whole : 0.0);
   return buffer;
 }
 
@@ -164,8 +160,7 @@ const Measure* FindMeasure(const Scorecard& card, const std::string& name) {
   return nullptr;
 }
 
-std::optional<std::vector<Rate>> LoadRates(const std::string& path,
-                                           std::string* error) {
+std::optional<std::vector<Rate>> LoadRates(const std::string& path, std::string* error) {
   const std::string text = ReadFile(path);
   if (text.empty()) {
     *error = "cannot read " + path;
@@ -188,8 +183,7 @@ std::optional<std::vector<Rate>> LoadRates(const std::string& path,
         return std::nullopt;
       }
       if (r.basis != "source" && r.basis != "ours") {
-        *error = path + ": the basis of " + r.kind +
-                 " is neither source nor ours";
+        *error = path + ": the basis of " + r.kind + " is neither source nor ours";
         return std::nullopt;
       }
       if (r.basis == "source" && r.source.empty()) {
@@ -233,8 +227,9 @@ std::vector<std::string> OperationKinds(const StepTime& step) {
   return {};
 }
 
-std::optional<std::vector<OperationCount>> CountOperations(
-    const Plan& plan, const std::vector<Rate>& rates, std::string* error) {
+std::optional<std::vector<OperationCount>> CountOperations(const Plan& plan,
+                                                           const std::vector<Rate>& rates,
+                                                           std::string* error) {
   std::vector<OperationCount> out;
   for (const Rate& r : rates) {
     OperationCount o;
@@ -246,8 +241,7 @@ std::optional<std::vector<OperationCount>> CountOperations(
   for (const StepTime& step : plan.steps) {
     if (step.bay != 0) continue;  // One bay's operations.
     const std::vector<std::string> kinds = OperationKinds(step);
-    const std::string where =
-        "step " + std::to_string(step.number) + " \"" + step.what + "\"";
+    const std::string where = "step " + std::to_string(step.number) + " \"" + step.what + "\"";
     if (kinds.empty()) {
       *error = where + " maps to no kind of operation";
       return std::nullopt;
@@ -283,14 +277,14 @@ std::vector<Count> PartCount(const Layout& layout) {
   }
   const int grips = static_cast<int>(layout.holder.grips.size());
   std::vector<Count> out = {MakeCount("arm", arms),
-          MakeCount("track", tracks),
-          MakeCount("tool", tools),
-          MakeCount("tool_stand", stands),
-          MakeCount("holder_stand", grips),
-          MakeCount("holder_grip", grips),
-          MakeCount("holder_end_unit", 1),
-          MakeCount("item", static_cast<int>(layout.items.size())),
-          MakeCount("pin_magazine", magazines)};
+                            MakeCount("track", tracks),
+                            MakeCount("tool", tools),
+                            MakeCount("tool_stand", stands),
+                            MakeCount("holder_stand", grips),
+                            MakeCount("holder_grip", grips),
+                            MakeCount("holder_end_unit", 1),
+                            MakeCount("item", static_cast<int>(layout.items.size())),
+                            MakeCount("pin_magazine", magazines)};
   return out;
 }
 
@@ -301,8 +295,7 @@ std::vector<Count> DrivenAxes(const Layout& layout) {
     tracks += a.track ? 1 : 0;
     tools += static_cast<int>(a.tools.size());
   }
-  return {MakeCount("arm_joint", joints), MakeCount("track", tracks),
-          MakeCount("tool", tools),
+  return {MakeCount("arm_joint", joints), MakeCount("track", tracks), MakeCount("tool", tools),
           MakeCount("holder_grip", static_cast<int>(layout.holder.grips.size())),
           MakeCount("holder_angle_pin", 1)};
 }
@@ -335,21 +328,18 @@ namespace {
 // physics_share: 0 without a record or with one that does not agree with the
 // committed plan, else the planned seconds that count over one_bay_s.
 Measure PhysicsShare(const std::string& name, const Plan& plan, double one_bay_s,
-                     const std::string& plan_sha256,
-                     const PhysicsRecord* physics) {
+                     const std::string& plan_sha256, const PhysicsRecord* physics) {
   if (physics == nullptr) {
     return MakeMeasure("physics_share", "P0", 0.0, "1", "higher", "counted",
                        "no committed, repeatable run in physics of this "
                        "layout's arms and parts");
   }
   const std::string file = "physics/" + name + ".json";
-  const std::vector<std::string> faults =
-      CheckPhysicsRecord(*physics, plan, plan_sha256);
+  const std::vector<std::string> faults = CheckPhysicsRecord(*physics, plan, plan_sha256);
   if (physics->plan_sha256 != plan_sha256 || !faults.empty()) {
-    return MakeMeasure(
-        "physics_share", "P0", 0.0, "1", "higher", "counted",
-        file + " does not agree with the committed plan: " +
-            (faults.empty() ? "plan_sha256 differs" : faults.front()));
+    return MakeMeasure("physics_share", "P0", 0.0, "1", "higher", "counted",
+                       file + " does not agree with the committed plan: " +
+                           (faults.empty() ? "plan_sha256 differs" : faults.front()));
   }
   std::string steps;
   for (const int n : CountedSteps(*physics)) {
@@ -396,37 +386,35 @@ Measure PhysicsShare(const std::string& name, const Plan& plan, double one_bay_s
   char seconds[64];
   std::snprintf(seconds, sizeof(seconds), "%.6f s of one bay's %.6f s counted",
                 CountedSeconds(*physics), one_bay_s);
-  return MakeMeasure(
-      "physics_share", "P0",
-      Round(CountedSeconds(*physics) / one_bay_s, 6), "1", "higher",
-      "measured",
-      file + ": " + (steps.empty() ? "no step" : "steps " + steps) +
-          " of " + modules + " carried out in physics, " + seconds);
+  return MakeMeasure("physics_share", "P0", Round(CountedSeconds(*physics) / one_bay_s, 6), "1",
+                     "higher", "measured",
+                     file + ": " + (steps.empty() ? "no step" : "steps " + steps) + " of " +
+                         modules + " carried out in physics, " + seconds);
 }
 
 }  // namespace
 
-std::optional<Scorecard> ComputeScorecard(
-    const Layout& layout, const Plan& plan, const std::vector<Rate>& rates,
-    const ModelPaths& paths, const std::string& layout_sha256,
-    const std::string& plan_sha256, const std::string& rates_sha256,
-    const PhysicsRecord* physics, std::string* error) {
+std::optional<Scorecard> ComputeScorecard(const Layout& layout, const Plan& plan,
+                                          const std::vector<Rate>& rates, const ModelPaths& paths,
+                                          const std::string& layout_sha256,
+                                          const std::string& plan_sha256,
+                                          const std::string& rates_sha256,
+                                          const PhysicsRecord* physics, std::string* error) {
   return ComputeScorecardWithReport(layout, plan, rates, paths, layout_sha256, plan_sha256,
                                     rates_sha256, physics, CheckLayout(layout, paths), error);
 }
 
 std::optional<Scorecard> ComputeScorecardWithReport(
-    const Layout& layout, const Plan& plan, const std::vector<Rate>& rates,
-    const ModelPaths& paths, const std::string& layout_sha256,
-    const std::string& plan_sha256, const std::string& rates_sha256,
-    const PhysicsRecord* physics, const CheckReport& report, std::string* error) {
+    const Layout& layout, const Plan& plan, const std::vector<Rate>& rates, const ModelPaths& paths,
+    const std::string& layout_sha256, const std::string& plan_sha256,
+    const std::string& rates_sha256, const PhysicsRecord* physics, const CheckReport& report,
+    std::string* error) {
   Scorecard card;
   card.layout = layout.name;
   card.layout_sha256 = layout_sha256;
   card.plan_sha256 = plan_sha256;
   card.rates_sha256 = rates_sha256;
-  const std::optional<std::vector<OperationCount>> ops =
-      CountOperations(plan, rates, error);
+  const std::optional<std::vector<OperationCount>> ops = CountOperations(plan, rates, error);
   if (!ops) return std::nullopt;
   card.operations = *ops;
   card.process = ComputeProcessSeconds(layout, plan, 0, error);
@@ -463,24 +451,20 @@ std::optional<Scorecard> ComputeScorecardWithReport(
                 "process times",
                 bays, bays - 1, bays);
   card.measures = {
-      MakeMeasure("cycle_s", "P0", Round(cycle.bays > 0 ? cycle.cycle_s : one_bay, 6), "s",
-                  "lower", "planned",
+      MakeMeasure("cycle_s", "P0", Round(cycle.bays > 0 ? cycle.cycle_s : one_bay, 6), "s", "lower",
+                  "planned",
                   bays > 1 ? std::string(how)
                            : "the committed plan's one bay, from tube in to bay out: "
                              "kinematic, on assumed speeds and process times"),
-      MakeMeasure("failures_per_bay", "P0", Sig6(failures), "1", "lower",
-                  "modelled",
+      MakeMeasure("failures_per_bay", "P0", Sig6(failures), "1", "lower", "modelled",
                   "count of operations by kind x rates of scores/rates.json; " +
-                      Percent(on_ours, failures) +
-                      " of it on rates of basis ours"),
+                      Percent(on_ours, failures) + " of it on rates of basis ours"),
       PhysicsShare(layout.name, plan, one_bay, plan_sha256, physics),
-      MakeMeasure("part_count", "P1", Total(card.part_count), "1", "lower",
-                  "counted", "pieces of equipment by the rule of "
-                             "layout/scorecard.md"),
-      MakeMeasure("arms", "P1", arms, "1", "lower", "counted",
-                  "arms of the layout"),
-      MakeMeasure("driven_axes", "P1", Total(card.driven_axes), "1", "lower",
-                  "counted",
+      MakeMeasure("part_count", "P1", Total(card.part_count), "1", "lower", "counted",
+                  "pieces of equipment by the rule of "
+                  "layout/scorecard.md"),
+      MakeMeasure("arms", "P1", arms, "1", "lower", "counted", "arms of the layout"),
+      MakeMeasure("driven_axes", "P1", Total(card.driven_axes), "1", "lower", "counted",
                   "arm joints, tracks, driven tools and grips by the rule of "
                   "layout/scorecard.md"),
       MakeMeasure("placement_mm", "P1", std::nullopt, "mm", "lower", "none",
@@ -501,11 +485,11 @@ std::optional<Scorecard> ComputeScorecardWithReport(
       {"one_bay_s", Round(one_bay, 6), "s", "planned",
        "bay 0 of the committed plan alone, from the start of its tube_in to the end of "
        "its bay_out"},
-      bays > 1 ? Figure{"interval_s", Round(cycle.interval_s, 6), "s", "planned",
-                        "from the end of bay " + std::to_string(bays - 2) +
-                            "'s bay_out to the end of bay " + std::to_string(bays - 1) + "'s"}
-               : Figure{"interval_s", std::nullopt, "s", "none",
-                        "the committed plan holds one bay"},
+      bays > 1
+          ? Figure{"interval_s", Round(cycle.interval_s, 6), "s", "planned",
+                   "from the end of bay " + std::to_string(bays - 2) +
+                       "'s bay_out to the end of bay " + std::to_string(bays - 1) + "'s"}
+          : Figure{"interval_s", std::nullopt, "s", "none", "the committed plan holds one bay"},
   };
 
   Gate rows;
@@ -515,8 +499,7 @@ std::optional<Scorecard> ComputeScorecardWithReport(
   rows.unit = "rows";
   rows.holds = "<=";
   rows.pass = rows.figure <= rows.limit;
-  rows.basis = "rows of check_layout that do not pass, of " +
-               std::to_string(report.rows.size());
+  rows.basis = "rows of check_layout that do not pass, of " + std::to_string(report.rows.size());
   Gate clearance;
   clearance.name = "least_clearance_m";
   clearance.limit = layout.margins.clearance_m;
@@ -526,13 +509,12 @@ std::optional<Scorecard> ComputeScorecardWithReport(
     // Held against the limit unrounded; rounded only for the output.
     clearance.pass = verify.least_clearance_m >= clearance.limit;
     clearance.figure = Round(verify.least_clearance_m, 4);
-    clearance.basis =
-        "least distance over the plan's schedule, from VerifyPlan";
+    clearance.basis = "least distance over the plan's schedule, from VerifyPlan";
   } else {
     clearance.pass = false;
-    clearance.basis = "the plan does not verify: " +
-                      (verify.faults.empty() ? std::string("no reason given")
-                                             : verify.faults.front());
+    clearance.basis =
+        "the plan does not verify: " +
+        (verify.faults.empty() ? std::string("no reason given") : verify.faults.front());
   }
   // C16 (layout/layout_parts.h, Margins): with work_clearance_m the gate
   // above is the pairs outside working zones, and a second gate holds the
@@ -543,8 +525,8 @@ std::optional<Scorecard> ComputeScorecardWithReport(
     if (least.empty()) return std::string("; no pair");
     const Closest& c = least.front();
     return "; " + c.a + " to " + c.b + " (arm " + c.arm +
-           (c.other_arm.empty() ? std::string() : ", against arm " + c.other_arm) +
-           "), step " + std::to_string(c.step) + " at " + Num(c.t) + " s";
+           (c.other_arm.empty() ? std::string() : ", against arm " + c.other_arm) + "), step " +
+           std::to_string(c.step) + " at " + Num(c.t) + " s";
   };
   Gate work;
   if (zones) {
@@ -559,9 +541,10 @@ std::optional<Scorecard> ComputeScorecardWithReport(
     if (verify.ok) {
       work.pass = verify.least_work_clearance_m >= work.limit;
       work.figure = Round(verify.least_work_clearance_m, 4);
-      work.basis = "least distance inside working zones (a tool and its part at a "
-                   "still workpiece) over the plan's schedule, from VerifyPlan" +
-                   where(verify.least_zone);
+      work.basis =
+          "least distance inside working zones (a tool and its part at a "
+          "still workpiece) over the plan's schedule, from VerifyPlan" +
+          where(verify.least_zone);
     } else {
       work.pass = false;
       work.basis = clearance.basis;
@@ -589,8 +572,8 @@ std::string ScorecardText(const Scorecard& card) {
   std::vector<std::vector<std::string>> table = {
       {"rank", "name", "value", "unit", "better", "known", "basis"}};
   for (const Measure& m : card.measures) {
-    table.push_back({m.rank, m.name, m.value ? Num(*m.value) : "none", m.unit,
-                     m.better, m.known, m.basis});
+    table.push_back(
+        {m.rank, m.name, m.value ? Num(*m.value) : "none", m.unit, m.better, m.known, m.basis});
   }
   out += Aligned(table) + "\n";
   if (!card.figures.empty()) {
@@ -625,11 +608,11 @@ std::string ScorecardText(const Scorecard& card) {
     table.push_back({p.component, p.name, Num(p.mass_kg), ""});
   }
   for (const MassLeftOut& p : card.mass_left_out) {
-    table.push_back({p.part.component, p.part.name, Num(p.part.mass_kg),
-                     "left out: " + p.why});
+    table.push_back({p.part.component, p.part.name, Num(p.part.mass_kg), "left out: " + p.why});
   }
-  out += "\n# mass_in_transit_kg by part" + std::string(card.cell_mass.empty() ? "" : " (robotics_in_transit_kg)") +
-         "\n" + Aligned(table) + CellMassText(card);
+  out += "\n# mass_in_transit_kg by part" +
+         std::string(card.cell_mass.empty() ? "" : " (robotics_in_transit_kg)") + "\n" +
+         Aligned(table) + CellMassText(card);
   table = {{"kind", "count", "rate", "basis", "expected"}};
   for (const OperationCount& o : card.operations) {
     table.push_back({o.kind, Num(o.count), Num(o.rate), o.basis, Num(o.expected)});
@@ -674,8 +657,7 @@ std::string ScorecardsTable(const std::vector<Scorecard>& cards) {
   return Aligned(table);
 }
 
-std::optional<std::vector<Version>> LoadVersions(const std::string& path,
-                                                 std::string* error) {
+std::optional<std::vector<Version>> LoadVersions(const std::string& path, std::string* error) {
   const std::string text = ReadFile(path);
   if (text.empty()) {
     *error = "cannot read " + path;
@@ -685,9 +667,8 @@ std::optional<std::vector<Version>> LoadVersions(const std::string& path,
     const nlohmann::json j = nlohmann::json::parse(text);
     std::vector<Version> versions;
     auto string_of = [](const nlohmann::json& e, const char* key) {
-      return e.contains(key) && e.at(key).is_string()
-                 ? e.at(key).get<std::string>()
-                 : std::string();
+      return e.contains(key) && e.at(key).is_string() ? e.at(key).get<std::string>()
+                                                      : std::string();
     };
     auto file_of = [&](const nlohmann::json& e, const char* key) {
       std::optional<VersionFile> f;
@@ -718,11 +699,9 @@ std::optional<std::vector<Version>> LoadVersions(const std::string& path,
   }
 }
 
-
 // ------------------------------------------------------- //layout:score_layout
 
 namespace {
-
 
 std::string Env(const char* name, const char* fallback) {
   const char* value = std::getenv(name);
@@ -753,9 +732,11 @@ bool WithMix(Scorecard* card) {
     return false;
   }
   card->mix = ComputeMix(*card, BayModules(*layout), &error);
-  if (!error.empty()) std::fprintf(stderr, "score_layout: the mix of %s: %s\n", card->layout.c_str(), error.c_str());
+  if (!error.empty())
+    std::fprintf(stderr, "score_layout: the mix of %s: %s\n", card->layout.c_str(), error.c_str());
   if (error.empty() && !ApplyCellMassFile(card, &error)) {
-    std::fprintf(stderr, "score_layout: the cell mass of %s: %s\n", card->layout.c_str(), error.c_str());
+    std::fprintf(stderr, "score_layout: the cell mass of %s: %s\n", card->layout.c_str(),
+                 error.c_str());
   }
   return error.empty();
 }
@@ -768,13 +749,12 @@ bool WithTorque(Scorecard* card) {
   const std::optional<Layout> layout =
       LoadLayout(Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + card->layout + ".json", &error);
   const std::optional<Plan> plan =
-      layout ? PlanFromJson(ReadFile(Env("PLAN_DIR", "rover_cell/plans") + "/" + card->layout +
-                                     ".json"),
-                            &error)
+      layout ? PlanFromJson(
+                   ReadFile(Env("PLAN_DIR", "rover_cell/plans") + "/" + card->layout + ".json"),
+                   &error)
              : std::nullopt;
   const std::optional<std::vector<ArmTorque>> torque =
-      plan ? ComputeArmTorque(*layout, *plan, ModelPaths::FromEnvironment(), &error)
-           : std::nullopt;
+      plan ? ComputeArmTorque(*layout, *plan, ModelPaths::FromEnvironment(), &error) : std::nullopt;
   if (!torque) {
     std::fprintf(stderr, "score_layout: the torque of %s: %s\n", card->layout.c_str(),
                  error.c_str());
@@ -812,41 +792,45 @@ std::optional<Scorecard> Get(const std::string& name, bool compute, bool refresh
   const std::string layout_sha = Sha256OfFile(layout_path);
   const std::string plan_sha = Sha256OfFile(plan_path);
   const std::string rates_sha = Sha256OfFile(rates_path);
-  const std::string physics_path =
-      Env("PHYSICS_DIR", "rover_cell/physics") + "/" + name + ".json";
-  const std::string physics_sha =
-      Exists(physics_path) ? Sha256OfFile(physics_path) : "";
+  const std::string physics_path = Env("PHYSICS_DIR", "rover_cell/physics") + "/" + name + ".json";
+  const std::string physics_sha = Exists(physics_path) ? Sha256OfFile(physics_path) : "";
   std::string error;
   if (!compute) {
     const std::string text = ReadFile(scores_dir + "/" + name + ".json");
     const std::optional<Scorecard> card =
         text.empty() ? std::nullopt : ScorecardFromJson(text, &error);
-    if (card && card->layout_sha256 == layout_sha &&
-        card->plan_sha256 == plan_sha && card->rates_sha256 == rates_sha &&
-        card->physics_sha256 == physics_sha) {
+    if (card && card->layout_sha256 == layout_sha && card->plan_sha256 == plan_sha &&
+        card->rates_sha256 == rates_sha && card->physics_sha256 == physics_sha) {
       // The mix reads the 8-module twin's plan and two bound files, and the
       // process seconds the layout and the plan, not the checker: a card whose
       // mix or process seconds are stale is printed with them made afresh.
       std::optional<Scorecard> fresh = card;
       if (!WithMix(&*fresh)) return std::nullopt;
       if (ScorecardToJson(*fresh) != ScorecardToJson(*card)) {
-        std::fprintf(stderr, "rover_cell/scores/%s.json: its mix or process seconds are stale; made afresh (write "
-                     "it with --refresh)\n", name.c_str());
+        std::fprintf(
+            stderr,
+            "rover_cell/scores/%s.json: its mix or process seconds are stale; made afresh (write "
+            "it with --refresh)\n",
+            name.c_str());
       }
       // The torque gate needs no checker but takes seconds: it is made afresh
       // only when the card has none (task 199) or with --refresh.
       if (refresh || !HasTorque(*fresh)) {
         if (!WithTorque(&*fresh)) return std::nullopt;
         if (!refresh) {
-          std::fprintf(stderr, "rover_cell/scores/%s.json has no motor torque gate; made afresh "
-                       "(write it with --refresh)\n", name.c_str());
+          std::fprintf(stderr,
+                       "rover_cell/scores/%s.json has no motor torque gate; made afresh "
+                       "(write it with --refresh)\n",
+                       name.c_str());
         }
       }
       return fresh;
     }
     if (refresh) {
-      std::fprintf(stderr, "rover_cell/scores/%s.json is missing or stale: --refresh writes only a "
-                   "fresh card; write it with --write\n", name.c_str());
+      std::fprintf(stderr,
+                   "rover_cell/scores/%s.json is missing or stale: --refresh writes only a "
+                   "fresh card; write it with --write\n",
+                   name.c_str());
       return std::nullopt;
     }
     std::fprintf(stderr,
@@ -854,14 +838,12 @@ std::optional<Scorecard> Get(const std::string& name, bool compute, bool refresh
                  "it with --write)\n",
                  name.c_str());
   }
-  const std::optional<Layout> layout =
-      LoadLayout(layout_path, &error);
+  const std::optional<Layout> layout = LoadLayout(layout_path, &error);
   if (!layout) {
     std::fprintf(stderr, "score_layout: %s\n", error.c_str());
     return std::nullopt;
   }
-  const std::optional<Plan> plan =
-      PlanFromJson(ReadFile(plan_path), &error);
+  const std::optional<Plan> plan = PlanFromJson(ReadFile(plan_path), &error);
   if (!plan) {
     std::fprintf(stderr, "score_layout: %s: %s\n", plan_path.c_str(), error.c_str());
     return std::nullopt;
@@ -875,14 +857,13 @@ std::optional<Scorecard> Get(const std::string& name, bool compute, bool refresh
   if (!physics_sha.empty()) {
     record = PhysicsRecordFromJson(ReadFile(physics_path), &error);
     if (!record) {
-      std::fprintf(stderr, "score_layout: %s: %s\n", physics_path.c_str(),
-                   error.c_str());
+      std::fprintf(stderr, "score_layout: %s: %s\n", physics_path.c_str(), error.c_str());
       return std::nullopt;
     }
   }
-  std::optional<Scorecard> card = ComputeScorecard(
-      *layout, *plan, *rates, ModelPaths::FromEnvironment(),
-      layout_sha, plan_sha, rates_sha, record ? &*record : nullptr, &error);
+  std::optional<Scorecard> card =
+      ComputeScorecard(*layout, *plan, *rates, ModelPaths::FromEnvironment(), layout_sha, plan_sha,
+                       rates_sha, record ? &*record : nullptr, &error);
   if (!card) {
     std::fprintf(stderr, "score_layout: %s: %s\n", name.c_str(), error.c_str());
   } else {
@@ -920,9 +901,8 @@ int Usage() {
 // every layout that has a plan.
 std::vector<std::string> AllNames(bool write) {
   std::vector<std::string> names;
-  for (const std::string& n :
-       ListLayouts(write ? Env("PLAN_DIR", "rover_cell/plans")
-                                       : Env("SCORES_DIR", "rover_cell/scores"))) {
+  for (const std::string& n : ListLayouts(write ? Env("PLAN_DIR", "rover_cell/plans")
+                                                : Env("SCORES_DIR", "rover_cell/scores"))) {
     if (n != "rates") names.push_back(n);
   }
   return names;
@@ -944,7 +924,6 @@ int All(bool write, bool refresh, std::string* out) {
 }
 
 }  // namespace
-
 
 int RunScoreLayout(const std::vector<std::string>& args, std::string* out) {
   std::string name;
@@ -974,15 +953,13 @@ int RunScoreLayout(const std::vector<std::string>& args, std::string* out) {
     return 2;
   }
   if (!Exists(Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json")) {
-    *out += name + ": no such layout (rover_cell/layouts/" + name +
-            ".json does not exist)\n";
+    *out += name + ": no such layout (rover_cell/layouts/" + name + ".json does not exist)\n";
     return 2;
   }
   const std::optional<Scorecard> card = Get(name, write, refresh);
   if (!card) return 2;
   if ((write || refresh) && !Write(*card)) return 2;
-  *out += json ? ScorecardToJson(*card)
-              : ScorecardText(*card);
+  *out += json ? ScorecardToJson(*card) : ScorecardText(*card);
   return card->pass ? 0 : 1;
 }
 

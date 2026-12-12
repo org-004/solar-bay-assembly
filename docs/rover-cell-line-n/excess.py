@@ -12,6 +12,7 @@ open" (frame 2 taking). The limit a class allows is 1.0 less its largest excess,
 
   python3 -I docs/rover-cell-line-n/excess.py NAME STEPS.jsonl [ARM]     (from the root)
 """
+
 import json
 import math
 import sys
@@ -61,14 +62,33 @@ def main(argv):
         hs = held.get(n, set())
         off = bool(hs & {"module", "module pair open"})
         cls = "off-axis" if off else ("pair" if "module pair" in hs else "nothing")
-        print("| %d | %s | %s | %.4f | %.4f j%d | %+.4f | j%d |" % (
-            n, what, ", ".join(sorted(h or "-" for h in hs)), max(i[:6]), max(p[:6]),
-            p[:6].index(max(p[:6])) + 1, p[ex] - i[ex], ex + 1))
+        print(
+            "| %d | %s | %s | %.4f | %.4f j%d | %+.4f | j%d |"
+            % (
+                n,
+                what,
+                ", ".join(sorted(h or "-" for h in hs)),
+                max(i[:6]),
+                max(p[:6]),
+                p[:6].index(max(p[:6])) + 1,
+                p[ex] - i[ex],
+                ex + 1,
+            )
+        )
         if cls not in worst or p[ex] - i[ex] > worst[cls][0]:
             worst[cls] = (p[ex] - i[ex], n, ex + 1, max(p[:6]) >= 1.0)
     for cls, (e, n, j, clip) in sorted(worst.items()):
-        print("%s: largest excess %+.4f (step %d, j%d)%s, limit it allows %.2f" % (
-            cls, e, n, j, " CLIPPED: a lower bound" if clip else "", math.floor((1.0 - e) * 100 + 1e-9) / 100))
+        print(
+            "%s: largest excess %+.4f (step %d, j%d)%s, limit it allows %.2f"
+            % (
+                cls,
+                e,
+                n,
+                j,
+                " CLIPPED: a lower bound" if clip else "",
+                math.floor((1.0 - e) * 100 + 1e-9) / 100,
+            )
+        )
     return 0
 
 

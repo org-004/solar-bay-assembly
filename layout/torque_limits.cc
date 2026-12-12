@@ -56,8 +56,8 @@ std::string TimingOverLimit(const ArmUse& arm) {
   if (!HasPairTorqueLimit(arm)) return "";
   const double off_axis = TorqueLimitOf(arm);
   const double limit = arm.off_axis_torque_limit > 0.0 ? TorqueLimitOf(arm, "") : off_axis;
-  const std::string head = "arm " + arm.name + " (" + arm.model + " with a two-module gripper, " +
-                           "physics-safe limit ";
+  const std::string head =
+      "arm " + arm.name + " (" + arm.model + " with a two-module gripper, " + "physics-safe limit ";
   char buf[32];
   std::snprintf(buf, sizeof(buf), "%.2f", limit);
   if (!(arm.move_torque_limit > 0.0)) {

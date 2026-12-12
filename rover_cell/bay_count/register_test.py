@@ -19,6 +19,7 @@ their plans, scores and physics records, and summaries of the seed-2 plans and m
      rule (task 493); the flip is then checked on the newest version with an 8-module twin and no canopy.
 Exit 0 when all hold.
 """
+
 import json
 import os
 import shutil
@@ -49,16 +50,23 @@ def dump(path, obj):
 
 
 def run(tool, root, *args):
-    p = subprocess.run([sys.executable, "-I", "-B", tool, *args, "--root", root],
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    p = subprocess.run(
+        [sys.executable, "-I", "-B", tool, *args, "--root", root],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
     return p.returncode, p.stdout + p.stderr
 
 
 def summary(path, layout, exit_code=0, cycle_s=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        f.write("layout: %s\nbays: 3\n" % layout + ("cycle_s: %.2f\n" % cycle_s if cycle_s else "")
-                + "complete: true\nexit: %d\n" % exit_code)
+        f.write(
+            "layout: %s\nbays: 3\n" % layout
+            + ("cycle_s: %.2f\n" % cycle_s if cycle_s else "")
+            + "complete: true\nexit: %d\n" % exit_code
+        )
 
 
 def has_canopy(name):
@@ -72,11 +80,15 @@ def scratch(name, other):
     shutil.copytree("rover_cell/physics_check", os.path.join(root, "rover_cell", "physics_check"))
     shutil.copytree("rover_cell/versions", os.path.join(root, "rover_cell", "versions"))
     os.makedirs(os.path.join(root, "layout"))
-    shutil.copy("layout/gate_rules.json", os.path.join(root, "layout"))   # the gates' rules (task 453)
+    shutil.copy(
+        "layout/gate_rules.json", os.path.join(root, "layout")
+    )  # the gates' rules (task 453)
     for n in (name, name + "_m8"):
         for d in ("layouts", "plans", "scores", "physics"):
             os.makedirs(os.path.join(root, "rover_cell", d), exist_ok=True)
-            shutil.copy(os.path.join("rover_cell", d, n + ".json"), os.path.join(root, "rover_cell", d))
+            shutil.copy(
+                os.path.join("rover_cell", d, n + ".json"), os.path.join(root, "rover_cell", d)
+            )
     src = os.path.join(root, "rover_cell", "versions")
     for n, status in ((name, "candidate"), (other, "chosen")):
         e = load(os.path.join(src, n + ".json"))
@@ -85,22 +97,33 @@ def scratch(name, other):
         dump(os.path.join(src, n + ".json"), e)
     for f in os.listdir(src):
         e = load(os.path.join(src, f))
-        if f.endswith(".json") and f != "directions.json" and f[:-5] not in (name, other) and e["status"] == "chosen":
+        if (
+            f.endswith(".json")
+            and f != "directions.json"
+            and f[:-5] not in (name, other)
+            and e["status"] == "chosen"
+        ):
             e["status"] = "superseded"
             dump(os.path.join(src, f), e)
     reg = load("rover_cell/versions.json")
-    by = {e["layout"]["path"]: load(os.path.join(src, os.path.basename(e["layout"]["path"])))
-          for e in reg["versions"]}
+    by = {
+        e["layout"]["path"]: load(os.path.join(src, os.path.basename(e["layout"]["path"])))
+        for e in reg["versions"]
+    }
     reg["versions"] = [dict(v, status=by[v["layout"]["path"]]["status"]) for v in reg["versions"]]
     for v in reg["versions"]:
         v.pop("m8", None)
     dump(os.path.join(root, "rover_cell", "versions.json"), reg)
-    cyc = [load(os.path.join(root, "rover_cell", "scores", n + ".json"))["mix"]["cycle_s_m%d" % k]
-           for n, k in ((name, 9), (name, 8))]
+    cyc = [
+        load(os.path.join(root, "rover_cell", "scores", n + ".json"))["mix"]["cycle_s_m%d" % k]
+        for n, k in ((name, 9), (name, 8))
+    ]
     for n, c in ((name, cyc[0]), (name + "_m8", cyc[1])):
         summary(os.path.join(root, "docs", "study", "seed2_%s.txt" % n), n, cycle_s=c)
     for order in ("999888", "888999"):
-        summary(os.path.join(root, "docs", "rover-cell-line-mixed", "%s_%s.txt" % (name, order)), name)
+        summary(
+            os.path.join(root, "docs", "rover-cell-line-mixed", "%s_%s.txt" % (name, order)), name
+        )
     return root
 
 
@@ -109,8 +132,9 @@ def main():
     rc = [v for v in versions["versions"] if v["direction"] == "rover-cell"]
     chosen = [v for v in rc if v["status"] == "chosen"][-1]
     name = os.path.splitext(os.path.basename(chosen["layout"]["path"]))[0]
-    other = os.path.splitext(os.path.basename([v for v in rc if v is not chosen and v.get("m8")][-1]
-                                              ["layout"]["path"]))[0]
+    other = os.path.splitext(
+        os.path.basename([v for v in rc if v is not chosen and v.get("m8")][-1]["layout"]["path"])
+    )[0]
     # The source file, not the derived registry: a rehash (task 464) reaches versions.json on main.
     committed_m8 = load(os.path.join("rover_cell", "versions", name + ".json")).get("m8")
     check(committed_m8 is not None, "the chosen version %s has no m8" % chosen["id"])
@@ -120,46 +144,94 @@ def main():
     copy_name = name + "_copy"
     for d in ("layouts", "plans", "scores"):
         src = os.path.join(root, "rover_cell", d, name + ".json")
-        data = open(src, "rb").read() + (b"\n" if d != "scores" else b"")   # not the registered bytes
+        data = open(src, "rb").read() + (
+            b"\n" if d != "scores" else b""
+        )  # not the registered bytes
         open(os.path.join(root, "rover_cell", d, copy_name + ".json"), "wb").write(data)
-    before = {f: open(os.path.join(root, "rover_cell", "versions", f), "rb").read()
-              for f in os.listdir(os.path.join(root, "rover_cell", "versions"))}
-    args = ("add", "--layout", copy_name, "--title", "t", "--changed", "c", "--why", "w", "--competed-with", name)
+    before = {
+        f: open(os.path.join(root, "rover_cell", "versions", f), "rb").read()
+        for f in os.listdir(os.path.join(root, "rover_cell", "versions"))
+    }
+    args = (
+        "add",
+        "--layout",
+        copy_name,
+        "--title",
+        "t",
+        "--changed",
+        "c",
+        "--why",
+        "w",
+        "--competed-with",
+        name,
+    )
     code, out = run(REGISTRY, root, *args)
     check(code == 0, "registry.py add refused a candidate: %s" % out)
     got = load(os.path.join(root, "rover_cell", "versions", copy_name + ".json"))
-    check(got.get("status") == "candidate" and "id" not in got and "recording" not in got,
-          "add wrote %r" % {k: got.get(k) for k in ("status", "id", "recording")})
-    after = {f: open(os.path.join(root, "rover_cell", "versions", f), "rb").read()
-             for f in os.listdir(os.path.join(root, "rover_cell", "versions"))}
-    check(set(after) - set(before) == {copy_name + ".json"} and all(after[f] == before[f] for f in before),
-          "add changed a file other than its own")
+    check(
+        got.get("status") == "candidate" and "id" not in got and "recording" not in got,
+        "add wrote %r" % {k: got.get(k) for k in ("status", "id", "recording")},
+    )
+    after = {
+        f: open(os.path.join(root, "rover_cell", "versions", f), "rb").read()
+        for f in os.listdir(os.path.join(root, "rover_cell", "versions"))
+    }
+    check(
+        set(after) - set(before) == {copy_name + ".json"}
+        and all(after[f] == before[f] for f in before),
+        "add changed a file other than its own",
+    )
     code, out = run(REGISTRY, root, *args)
     check(code == 2 and "registered" in out, "a second add was not refused: %d %s" % (code, out))
     with open(os.path.join(root, "rover_cell", "versions", copy_name + ".gif"), "wb") as f:
-        f.write(b"GIF89a")   # Its uncaptioned recording (add.sh); only its being there is read here.
+        f.write(b"GIF89a")  # Its uncaptioned recording (add.sh); only its being there is read here.
     reg = load(os.path.join(root, "rover_cell", "versions.json"))
     top = max(int(v["id"][1:]) for v in reg["versions"])
     # A branch's own candidates, registered and not yet numbered (task 490), are numbered beside it.
     given = {v["layout"]["path"] for v in reg["versions"]}
     vdir = os.path.join(root, "rover_cell", "versions")
-    pending = sum(1 for f in os.listdir(vdir) if f.endswith(".json") and f not in ("directions.json", copy_name + ".json")
-                  and load(os.path.join(vdir, f)).get("layout", {}).get("path") not in given)
+    pending = sum(
+        1
+        for f in os.listdir(vdir)
+        if f.endswith(".json")
+        and f not in ("directions.json", copy_name + ".json")
+        and load(os.path.join(vdir, f)).get("layout", {}).get("path") not in given
+    )
     code, out = run(REGISTRY, root, "list")
     line = [x for x in out.splitlines() if copy_name in x]
     print("1. list: %s" % (line[0] if line else out.strip()[:200]))
-    number = int(line[0][1:line[0].index("\t")]) if line and line[0].startswith("v") and "\t" in line[0] else -1
-    check(code == 0 and line and "\tcandidate" in line[0] and top + 1 <= number <= top + 1 + pending,
-          "the new candidate is not numbered v%02d..v%02d: %s" % (top + 1, top + 1 + pending, out[-300:]))
+    number = (
+        int(line[0][1 : line[0].index("\t")])
+        if line and line[0].startswith("v") and "\t" in line[0]
+        else -1
+    )
+    check(
+        code == 0 and line and "\tcandidate" in line[0] and top + 1 <= number <= top + 1 + pending,
+        "the new candidate is not numbered v%02d..v%02d: %s"
+        % (top + 1, top + 1 + pending, out[-300:]),
+    )
     reg2 = json.loads(json.dumps(reg))
-    reg2["versions"][-1]["layout"]["path"] = "rover_cell/layouts/elsewhere.json"   # a number given to another
+    reg2["versions"][-1]["layout"]["path"] = (
+        "rover_cell/layouts/elsewhere.json"  # a number given to another
+    )
     dump(os.path.join(root, "rover_cell", "versions.json"), reg2)
     code, out = run(REGISTRY, root, "list")
-    check(code == 2 and "never changes" in out, "a changed number was not refused: %d %s" % (code, out))
+    check(
+        code == 2 and "never changes" in out,
+        "a changed number was not refused: %d %s" % (code, out),
+    )
     shutil.rmtree(root)
 
     # 2. Refusals, each naming its gate.
-    cases = ("no twin", "twin gate", "twin moved", "clip", "mixed exit", "seed 2 mix", "not numbered")
+    cases = (
+        "no twin",
+        "twin gate",
+        "twin moved",
+        "clip",
+        "mixed exit",
+        "seed 2 mix",
+        "not numbered",
+    )
     for what in cases:
         root = scratch(name, other)
         r = os.path.join(root, "rover_cell")
@@ -187,43 +259,80 @@ def main():
             dump(p, rec)
             gate, want = "physics", "a clip"
         elif what == "mixed exit":
-            summary(os.path.join(root, "docs", "rover-cell-line-mixed", name + "_888999.txt"), name, exit_code=1)
+            summary(
+                os.path.join(root, "docs", "rover-cell-line-mixed", name + "_888999.txt"),
+                name,
+                exit_code=1,
+            )
             gate, want = "mixed runs", "exit 1"
         elif what == "seed 2 mix":
-            limit = json.load(open("layout/gate_rules.json"))["gates"]["s_per_module"]["limit"]   # task 453
-            summary(os.path.join(root, "docs", "study", "seed2_%s.txt" % name), name, cycle_s=limit * 17 - 100.0)
-            summary(os.path.join(root, "docs", "study", "seed2_%s_m8.txt" % name), name + "_m8", cycle_s=100.0)
+            limit = json.load(open("layout/gate_rules.json"))["gates"]["s_per_module"][
+                "limit"
+            ]  # task 453
+            summary(
+                os.path.join(root, "docs", "study", "seed2_%s.txt" % name),
+                name,
+                cycle_s=limit * 17 - 100.0,
+            )
+            summary(
+                os.path.join(root, "docs", "study", "seed2_%s_m8.txt" % name),
+                name + "_m8",
+                cycle_s=100.0,
+            )
             gate, want = "seed 2", "not under %.1f" % limit
         else:
             p = os.path.join(r, "versions.json")
             reg = load(p)
-            reg["versions"] = [v for v in reg["versions"] if not v["layout"]["path"].endswith("/%s.json" % name)]
+            reg["versions"] = [
+                v for v in reg["versions"] if not v["layout"]["path"].endswith("/%s.json" % name)
+            ]
             dump(p, reg)
             gate, want = "landed", "no number"
         code, out = run(PROMOTE, root, "flip", name)
         print("2. %s: exit %d: %s" % (what, code, out.strip().splitlines()[-1][:200]))
-        check(code == 1 and "fails %s" % gate in out.splitlines()[-1] and want in out,
-              "promote with %s was not refused for %s (%s): %d %s" % (what, gate, want, code, out))
-        check(load(os.path.join(r, "versions", name + ".json"))["status"] == "candidate",
-              "a refused promotion changed the candidate (%s)" % what)
+        check(
+            code == 1 and "fails %s" % gate in out.splitlines()[-1] and want in out,
+            "promote with %s was not refused for %s (%s): %d %s" % (what, gate, want, code, out),
+        )
+        check(
+            load(os.path.join(r, "versions", name + ".json"))["status"] == "candidate",
+            "a refused promotion changed the candidate (%s)" % what,
+        )
         shutil.rmtree(root)
 
     # 3a. Task 493: a layout with a canopy (the chosen one, and v61 line Q with SAXM cups), a candidate on a tree
     # where another version is chosen, is refused for that gate alone, naming the canopy and the owner's rule.
-    names = [n for n in dict.fromkeys((name, "rover_cell_line_q_saxm"))
-             if os.path.isfile(os.path.join("rover_cell", "versions", n + ".json")) and has_canopy(n)]
+    names = [
+        n
+        for n in dict.fromkeys((name, "rover_cell_line_q_saxm"))
+        if os.path.isfile(os.path.join("rover_cell", "versions", n + ".json")) and has_canopy(n)
+    ]
     for n in names:
         root = scratch(n, other if n == name else name)
         code, out = run(PROMOTE, root, "gates", n)
         last = out.strip().splitlines()[-1]
         print("3a. %s with its canopy: exit %d: %s" % (n, code, last[:200]))
-        check(code == 1 and last.endswith("fails no canopy") and "carr" in out and "a canopy" in out
-              and "the owner's rule" in out, "%s with a canopy was not refused for it alone: %s" % (n, out))
+        check(
+            code == 1
+            and last.endswith("fails no canopy")
+            and "carr" in out
+            and "a canopy" in out
+            and "the owner's rule" in out,
+            "%s with a canopy was not refused for it alone: %s" % (n, out),
+        )
         shutil.rmtree(root)
     if has_canopy(name):
         other = name
-        name = os.path.splitext(os.path.basename([v for v in rc if v.get("m8") and not has_canopy(
-            os.path.splitext(os.path.basename(v["layout"]["path"]))[0])][-1]["layout"]["path"]))[0]
+        name = os.path.splitext(
+            os.path.basename(
+                [
+                    v
+                    for v in rc
+                    if v.get("m8")
+                    and not has_canopy(os.path.splitext(os.path.basename(v["layout"]["path"]))[0])
+                ][-1]["layout"]["path"]
+            )
+        )[0]
         committed_m8 = load(os.path.join("rover_cell", "versions", name + ".json")).get("m8")
 
     # 3. The committed files: every gate passes; the flip changes two files.
@@ -233,7 +342,10 @@ def main():
         card = load(p)
         if any(g["name"] == "motor_torque_ratio" and not g["pass"] for g in card["gates"]):
             code, out = run(PROMOTE, root, "gates", name)
-            check(code == 1 and "motor_torque_ratio" in out, "a failing torque gate was not refused: %s" % out)
+            check(
+                code == 1 and "motor_torque_ratio" in out,
+                "a failing torque gate was not refused: %s" % out,
+            )
             for g in card["gates"]:
                 g["pass"] = True if g["name"] == "motor_torque_ratio" else g["pass"]
             card.get("mix", {}).get("torque_m8", {})["pass"] = True
@@ -247,8 +359,14 @@ def main():
     moved = sorted(f for f in after if after[f] != before.get(f))
     check(moved == sorted([name + ".json", other + ".json"]), "the flip changed %s" % moved)
     got, old = load(os.path.join(src, name + ".json")), load(os.path.join(src, other + ".json"))
-    check(got["status"] == "chosen" and old["status"] == "superseded", "statuses %s / %s" % (got["status"], old["status"]))
-    check(got.get("m8") == committed_m8, "the flip wrote m8 %r, the registry holds %r" % (got.get("m8"), committed_m8))
+    check(
+        got["status"] == "chosen" and old["status"] == "superseded",
+        "statuses %s / %s" % (got["status"], old["status"]),
+    )
+    check(
+        got.get("m8") == committed_m8,
+        "the flip wrote m8 %r, the registry holds %r" % (got.get("m8"), committed_m8),
+    )
     shutil.rmtree(root)
 
     print("%d fault(s)" % len(fails))

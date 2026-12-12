@@ -26,7 +26,8 @@ inline constexpr double kEngageMargin = 0.010;  // m, the far point's axis over 
 
 // The largest offset (rad) for a diametral clearance c over the overlap (m)
 // and the sensor's sigmas (m, rad); 0 when the budget eats the clearance.
-inline double EngageOffsetMax(double clearance, double overlap, double neck_sigma, double angle_sigma) {
+inline double EngageOffsetMax(double clearance, double overlap, double neck_sigma,
+                              double angle_sigma) {
   const double budget = 3.0 * (neck_sigma + angle_sigma * overlap);
   return std::atan(std::max(0.0, clearance - budget) / overlap);
 }
@@ -35,12 +36,16 @@ inline double EngageOffsetMax(double clearance, double overlap, double neck_sigm
 // [1], Z at [2], yaw at [3], pitch at [4]) given the seat in the far point's
 // frame (saddle_x, saddle_z), the far point and the end along the bay (far_y,
 // end_y): the move takes the far point across by far_x and up by far_z.
-inline double EngagePitchOffset(const std::array<double, 6>& hold, const std::array<double, 6>& aligned,
-                                double far_y, double end_y, double saddle_x, double saddle_z, double max_offset) {
+inline double EngagePitchOffset(const std::array<double, 6>& hold,
+                                const std::array<double, 6>& aligned, double far_y, double end_y,
+                                double saddle_x, double saddle_z, double max_offset) {
   if (max_offset <= 0) return 0;
-  auto far_x = [&](const std::array<double, 6>& q) { return q[1] - far_y * std::sin(q[3]) * std::cos(q[4]); };
+  auto far_x = [&](const std::array<double, 6>& q) {
+    return q[1] - far_y * std::sin(q[3]) * std::cos(q[4]);
+  };
   auto far_z = [&](const std::array<double, 6>& q) { return q[2] + far_y * std::sin(q[4]); };
-  const double x = saddle_x - (far_x(aligned) - far_x(hold)), h = far_z(aligned) - far_z(hold) - saddle_z;
+  const double x = saddle_x - (far_x(aligned) - far_x(hold)),
+               h = far_z(aligned) - far_z(hold) - saddle_z;
   return std::clamp((std::abs(x) + kEngageMargin - h) / (far_y - end_y), 0.0, max_offset);
 }
 

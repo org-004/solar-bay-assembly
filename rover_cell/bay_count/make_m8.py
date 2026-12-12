@@ -36,6 +36,7 @@ rails and modules that remain, the stage offsets and the rover's paths hold.
 
   python3 -I rover_cell/bay_count/make_m8.py rover_cell_v8 [--legacy]     (from the root)
 """
+
 import copy
 import json
 import os
@@ -76,7 +77,11 @@ def format_points(pts):
 def pin_arm_of(layout, module):
     """The arm whose locate points hold the module's first hole."""
     for w in layout["work"]:
-        if w["kind"] == PIN_KIND and w["points"] != "all" and 4 * module in parse_points(w["points"]):
+        if (
+            w["kind"] == PIN_KIND
+            and w["points"] != "all"
+            and 4 * module in parse_points(w["points"])
+        ):
             return w["arm"]
     raise ValueError("no %s row holds module %d's holes" % (PIN_KIND, module))
 
@@ -84,8 +89,11 @@ def pin_arm_of(layout, module):
 def hole_steps(layout, arm, mods):
     """The arm's locate, pin and swage steps on the holes of the modules mods."""
     holes = {4 * m + k for m in mods for k in range(4)}
-    return sum(len(holes & set(parse_points(w["points"]))) for w in layout["work"]
-               if w["arm"] == arm and w["kind"] in HOLE_KINDS and w["points"] != "all")
+    return sum(
+        len(holes & set(parse_points(w["points"])))
+        for w in layout["work"]
+        if w["arm"] == arm and w["kind"] in HOLE_KINDS and w["points"] != "all"
+    )
 
 
 def stage_order(layout, mods, order9):
@@ -197,20 +205,33 @@ def make_m8(src, legacy=False):
             out["bay_modules"] = N8
     L = out
     L["name"] = name + "_m8"
-    L["title"] = (("%s with a bay of 8 modules: the same cell, its rover gripping at hold_2/hold_6 "
-                   "(task 196; made by rover_cell/bay_count/make_m8.py)" % name) if legacy else
-                  ("%s with a bay of 8 modules: the same cell, its rover gripping at hold_3/hold_7 "
-                   "(tasks 196, 464; made by rover_cell/bay_count/make_m8.py)" % name))
+    L["title"] = (
+        (
+            "%s with a bay of 8 modules: the same cell, its rover gripping at hold_2/hold_6 "
+            "(task 196; made by rover_cell/bay_count/make_m8.py)" % name
+        )
+        if legacy
+        else (
+            "%s with a bay of 8 modules: the same cell, its rover gripping at hold_3/hold_7 "
+            "(tasks 196, 464; made by rover_cell/bay_count/make_m8.py)" % name
+        )
+    )
     L["summary"] = (
         "%s unchanged but for the bay's count: bay_modules 8, so 9 rails, 32 pins and a 9.472 m "
         "tube; the stage that held module 8 and rail 9 drops them; the pin arms' points lose holes "
         "32-35; the rail and module stops lose their last; the order of module sets is v7's rule "
         "(run 142) over what is left; %s. Stations, arms, tools, stocks, margins, process times, speeds and "
         "legs are %s's (rover_cell/bay_count/m8_test.py holds them equal). The 8-module half of "
-        "the program's mix (the owner, 2026-12-04)." % (
-            name, "the rover grips stretches 2 and 6 (masts 4.576 m apart as before, runs 176/181)" if legacy else
-            "the rover grips stretches 3 and 7 as at 9 modules (hold_2/hold_6 counted from the neck, which leads "
-            "into the row: task 464, interfaces/rover_envelope.json)", name))
+        "the program's mix (the owner, 2026-12-04)."
+        % (
+            name,
+            "the rover grips stretches 2 and 6 (masts 4.576 m apart as before, runs 176/181)"
+            if legacy
+            else "the rover grips stretches 3 and 7 as at 9 modules (hold_2/hold_6 counted from the neck, which leads "
+            "into the row: task 464, interfaces/rover_envelope.json)",
+            name,
+        )
+    )
 
     # Stages.
     changed = []
@@ -246,8 +267,10 @@ def make_m8(src, legacy=False):
             if len(stops) <= 1:
                 continue
             if kind not in per or len(stops) != per[kind]:
-                raise ValueError("%s: %s's %s stops (%d) are not one per part" %
-                                 (name, arm["name"], kind, len(stops)))
+                raise ValueError(
+                    "%s: %s's %s stops (%d) are not one per part"
+                    % (name, arm["name"], kind, len(stops))
+                )
             del stops[-1]
 
     # Order of module sets.
@@ -267,7 +290,8 @@ def make_m8(src, legacy=False):
             "that has more of the stage's locate, pin and swage steps, at 9 modules the one with two "
             "of the stage's modules, then the other pin arm's, then the first arm's second); with "
             "equal shares, %s's order of what is left. %s's note: %s"
-            % (name, name, name, src["order"].get("note", "")))
+            % (name, name, name, src["order"].get("note", ""))
+        )
 
     # A line's pallets (task 284): each module arm's pallet holds its takes,
     # bay after bay, in the order of module sets at 8 (as make_line.py does).
@@ -282,19 +306,24 @@ def make_m8(src, legacy=False):
         r["grips"] = [k - 1 for k in r["grips"]]
         r["angle_pin_hold"] = r["angle_pin_hold"] - 1
         g9 = src["rover"]["grips"]
-        pairs = [("stretches %d and %d" % tuple(g9), "stretches %d and %d" % tuple(r["grips"])),
-                 ("hold_%d/hold_%d" % tuple(g9), "hold_%d/hold_%d" % tuple(r["grips"])),
-                 ("stretch %d" % src["rover"]["angle_pin_hold"], "stretch %d" % r["angle_pin_hold"])]
+        pairs = [
+            ("stretches %d and %d" % tuple(g9), "stretches %d and %d" % tuple(r["grips"])),
+            ("hold_%d/hold_%d" % tuple(g9), "hold_%d/hold_%d" % tuple(r["grips"])),
+            ("stretch %d" % src["rover"]["angle_pin_hold"], "stretch %d" % r["angle_pin_hold"]),
+        ]
         r["does"] = replace_text(r["does"], pairs)
     sg = L["staging"]
     sg["why"] = replace_text(sg["why"], pairs) + (
         " Bay of 8 modules (task 196): the stages keep their offsets; the last stage holds what is "
-        "left of its rails and modules, and the tube's neck end lies 1.144 m nearer -Y.")
+        "left of its rails and modules, and the tube's neck end lies 1.144 m nearer -Y."
+    )
     for st in sg["stages"]:
         st["held_by"] = replace_text(st["held_by"], pairs)
         if st in changed:
-            st["note"] = st.get("note", "") + (" Bay of 8 modules: rails %s, modules %s; the neck end "
-                                               "1.144 m nearer -Y." % (st["rails"], st["modules"]))
+            st["note"] = st.get("note", "") + (
+                " Bay of 8 modules: rails %s, modules %s; the neck end "
+                "1.144 m nearer -Y." % (st["rails"], st["modules"])
+            )
     return L
 
 

@@ -42,6 +42,7 @@ allowed) over its unclipped steps where inverse dynamics is at most 1.0 (the
 range a passing plan is in) and over all of them, then each model's limit:
 1.0 less the largest excess of its arms, rounded down to 0.01.
 """
+
 import argparse
 import json
 import math
@@ -49,8 +50,14 @@ import math
 AXES = ["j1", "j2", "j3", "j4", "j5", "j6", "track"]
 CLIPPED = 0.999
 CHAIN_WAIT = 3.0  # s, physics/physics_arm.h, kChainWait
-MODEL = {"module_arm": "KR 210", "module_arm_a": "KR 210", "pin_arm_a": "KR 20",
-         "pin_arm_b": "KR 20", "pin_arm_c": "KR 20", "bolt_arm": "KR 10"}
+MODEL = {
+    "module_arm": "KR 210",
+    "module_arm_a": "KR 210",
+    "pin_arm_a": "KR 20",
+    "pin_arm_b": "KR 20",
+    "pin_arm_c": "KR 20",
+    "bolt_arm": "KR 10",
+}
 SMALL = ("pin_arm_a", "pin_arm_b", "pin_arm_c", "bolt_arm")
 
 
@@ -92,7 +99,9 @@ def main(record_path, steps_path, lifted, all_arms=False, plan_path=None):
         legs = topp_steps(plan_path)
         for group, keep in (("steps with a time-optimal leg", True), ("other steps", False)):
             print(f"== {group} ==")
-            run_main(record_path, steps_path, lifted, all_arms, lambda arm, n: ((arm, n) in legs) == keep)
+            run_main(
+                record_path, steps_path, lifted, all_arms, lambda arm, n: ((arm, n) in legs) == keep
+            )
         return
     run_main(record_path, steps_path, lifted, all_arms, lambda arm, n: True)
 
@@ -110,7 +119,9 @@ def run_main(record_path, steps_path, lifted, all_arms, chosen):
         prev = None
         for s in run:
             arm = s["arm"]
-            a = arms.setdefault(arm, {"steps": 0, "clipped": 0, "le1": None, "all": None, "peak": None})
+            a = arms.setdefault(
+                arm, {"steps": 0, "clipped": 0, "le1": None, "all": None, "peak": None}
+            )
             if (arm, s["number"]) not in ident or not chosen(arm, s["number"]):
                 prev = s
                 continue
@@ -140,16 +151,21 @@ def run_main(record_path, steps_path, lifted, all_arms, chosen):
             return "none"
         return f"{e[0]:+.4f} (step {e[1]} {e[2]}: {e[3]:.4f} - {e[4]:.4f})"
 
-    print("arm           model   steps clipped  largest excess, inverse dynamics <= 1.0   "
-          "largest excess, all")
+    print(
+        "arm           model   steps clipped  largest excess, inverse dynamics <= 1.0   largest excess, all"
+    )
     models = {}
     for arm in sorted(arms, key=lambda n: (MODEL.get(n, n), n)):
         a = arms[arm]
-        print(f"{arm:13s} {MODEL.get(arm, '?'):7s} {a['steps']:5d} {a['clipped']:7d}  "
-              f"{text(a['le1']):42s} {text(a['all'])}")
+        print(
+            f"{arm:13s} {MODEL.get(arm, '?'):7s} {a['steps']:5d} {a['clipped']:7d}  "
+            f"{text(a['le1']):42s} {text(a['all'])}"
+        )
         if a["peak"] is not None:
-            print(f"{'':13s} physics peak over the vendor's limit, unclipped: {a['peak'][0]:.4f} "
-                  f"(step {a['peak'][1]} {a['peak'][2]})")
+            print(
+                f"{'':13s} physics peak over the vendor's limit, unclipped: {a['peak'][0]:.4f} "
+                f"(step {a['peak'][1]} {a['peak'][2]})"
+            )
         if a["all"] is not None:
             m = MODEL.get(arm, arm)
             models[m] = max(models.get(m, -1.0), a["all"][0])

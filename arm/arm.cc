@@ -8,8 +8,7 @@ namespace {
 // KUKA's limits for the KR 210 R2700-2, joint 1 to joint 6. Velocity is from
 // the robot description (kuka_quantec_support, kr210_r2700_2), acceleration
 // from its joint_limits.yaml, at the commit pinned in MODULE.bazel.
-constexpr double kVelocity[Arm::kJoints] = {2.0384,  1.9451,  1.95477,
-                                            3.12414, 3.00197, 3.83972};
+constexpr double kVelocity[Arm::kJoints] = {2.0384, 1.9451, 1.95477, 3.12414, 3.00197, 3.83972};
 constexpr double kAcceleration[Arm::kJoints] = {1.98271, 1.26288, 2.56508,
                                                 7.03857, 1.76397, 1.87268};
 
@@ -45,9 +44,8 @@ std::optional<Arm> FindArm(const mjModel& model, const ArmNames& names) {
     // in proportion to the speed" looks like in MuJoCo's arrays.
     const mjtNum gain = model.actuator_gainprm[mjNGAIN * motor];
     const mjtNum* bias = &model.actuator_biasprm[mjNBIAS * motor];
-    if (model.actuator_trntype[motor] != mjTRN_JOINT ||
-        model.actuator_trnid[2 * motor] != joint || !(gain > 0.0) ||
-        bias[1] != -gain) {
+    if (model.actuator_trntype[motor] != mjTRN_JOINT || model.actuator_trnid[2 * motor] != joint ||
+        !(gain > 0.0) || bias[1] != -gain) {
       return std::nullopt;
     }
 
@@ -89,8 +87,7 @@ Eigen::Isometry3d TipPose(const Arm& arm, const mjData& data) {
   // MuJoCo stores a site's position as three numbers and its orientation as
   // a 3x3 matrix written out row by row.
   Eigen::Isometry3d pose = Eigen::Isometry3d::Identity();
-  pose.translation() =
-      Eigen::Map<const Eigen::Vector3d>(&data.site_xpos[3 * arm.tip_site]);
+  pose.translation() = Eigen::Map<const Eigen::Vector3d>(&data.site_xpos[3 * arm.tip_site]);
   pose.linear() = Eigen::Map<const Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(
       &data.site_xmat[9 * arm.tip_site]);
   return pose;

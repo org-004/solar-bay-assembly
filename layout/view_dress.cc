@@ -18,8 +18,7 @@ bool Fail(std::string* error, const std::string& what) {
 }
 
 template <size_t N, typename T>
-bool ReadArray(const json& j, const std::string& path, std::array<T, N>* out,
-               std::string* error) {
+bool ReadArray(const json& j, const std::string& path, std::array<T, N>* out, std::string* error) {
   if (!j.is_array() || j.size() != N) {
     return Fail(error, path + ": " + std::to_string(N) + " numbers");
   }
@@ -76,7 +75,8 @@ bool ReadDressing(const std::string& path, Dressing* dressing, std::string* erro
   text << in.rdbuf();
   const json j = json::parse(text.str(), nullptr, /*allow_exceptions=*/false);
   if (j.is_discarded()) return Fail(error, path + ": not JSON");
-  if (!KnownKeys(j, path, {"about", "hide_bodies", "hide_model", "moves", "geoms", "rovers"}, error)) {
+  if (!KnownKeys(j, path, {"about", "hide_bodies", "hide_model", "moves", "geoms", "rovers"},
+                 error)) {
     return false;
   }
   *dressing = Dressing();
@@ -124,24 +124,31 @@ bool ReadDressing(const std::string& path, Dressing* dressing, std::string* erro
   for (const json& r : j.value("rovers", json::array())) {
     const std::string at = path + ": rovers";
     DressRover rover;
-    if (!KnownKeys(r, at, {"pos", "width", "length", "body_bottom", "body_top", "track", "wheelbase",
-                           "steer_lock", "mast_y", "tube_axis", "tube_radius", "what"},
+    if (!KnownKeys(r, at,
+                   {"pos", "width", "length", "body_bottom", "body_top", "track", "wheelbase",
+                    "steer_lock", "mast_y", "tube_axis", "tube_radius", "what"},
                    error) ||
         !ReadArray<3>(r.value("pos", json()), at + " pos", &rover.pos, error)) {
       return false;
     }
     rover_look::Dims& d = rover.dims;
-    const std::pair<const char*, double*> kNumbers[] = {
-        {"width", &d.width},         {"length", &d.length},         {"body_bottom", &d.body_bottom},
-        {"body_top", &d.body_top},   {"track", &d.track},           {"wheelbase", &d.wheelbase},
-        {"steer_lock", &d.steer_lock}, {"tube_axis", &rover.tube_axis}, {"tube_radius", &rover.tube_radius}};
+    const std::pair<const char*, double*> kNumbers[] = {{"width", &d.width},
+                                                        {"length", &d.length},
+                                                        {"body_bottom", &d.body_bottom},
+                                                        {"body_top", &d.body_top},
+                                                        {"track", &d.track},
+                                                        {"wheelbase", &d.wheelbase},
+                                                        {"steer_lock", &d.steer_lock},
+                                                        {"tube_axis", &rover.tube_axis},
+                                                        {"tube_radius", &rover.tube_radius}};
     for (const auto& [name, out] : kNumbers) {
       if (!r.contains(name) || !r[name].is_number() || r[name].get<double>() <= 0.0) {
         return Fail(error, at + ": " + name + " a positive number");
       }
       *out = r[name].get<double>();
     }
-    if (!r.contains("mast_y") || !r["mast_y"].is_array()) return Fail(error, at + ": mast_y numbers");
+    if (!r.contains("mast_y") || !r["mast_y"].is_array())
+      return Fail(error, at + ": mast_y numbers");
     for (const json& y : r["mast_y"]) {
       if (!y.is_number()) return Fail(error, at + ": mast_y numbers");
       d.mast_y.push_back(y.get<double>());
@@ -153,8 +160,7 @@ bool ReadDressing(const std::string& path, Dressing* dressing, std::string* erro
   return true;
 }
 
-void Dress(const Dressing& dressing, const mjModel& model, const mjData& data,
-           mjvScene* scene) {
+void Dress(const Dressing& dressing, const mjModel& model, const mjData& data, mjvScene* scene) {
   std::set<int> hidden_bodies;
   for (const std::string& name : dressing.hide_bodies) {
     const int b = mj_name2id(&model, mjOBJ_BODY, name.c_str());

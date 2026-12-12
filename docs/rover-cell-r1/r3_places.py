@@ -11,6 +11,7 @@ Places: nominal; uncorrected still error (across +-0.10 m, heading +-1.0 deg, R1
 after the masts take the heading and across out (the tube within +-0.010 m, +-0.25 deg:
 SICK LiDAR-LOC's typical accuracy). Each place takes about 20-40 s.
 """
+
 import collections
 import csv
 import os
@@ -20,9 +21,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-PLACES = [("nominal", 0.0, 0.0)] + [
-    ("uncorrected", a, h) for a in (0.10, 0.0, -0.10) for h in (1.0, -1.0)] + [
-    ("after masts", a, h) for a in (0.010, -0.010) for h in (0.25, -0.25)]
+PLACES = (
+    [("nominal", 0.0, 0.0)]
+    + [("uncorrected", a, h) for a in (0.10, 0.0, -0.10) for h in (1.0, -1.0)]
+    + [("after masts", a, h) for a in (0.010, -0.010) for h in (0.25, -0.25)]
+)
 
 
 def kind_of(item):
@@ -32,15 +35,30 @@ def kind_of(item):
 
 def run(layout, dx, yaw):
     env = dict(os.environ, ROVER_PLACE="%g,0,%g" % (dx, yaw))
-    out = subprocess.run(["bazel", "run", "--config=agent", "//layout:check_layout", "--",
-                          layout, "--checks", "reach,clearance,approach"], cwd=ROOT,
-                         env=env, capture_output=True, text=True).stdout
+    out = subprocess.run(
+        [
+            "bazel",
+            "run",
+            "--config=agent",
+            "//layout:check_layout",
+            "--",
+            layout,
+            "--checks",
+            "reach,clearance,approach",
+        ],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    ).stdout
     return [r for r in csv.reader(l for l in out.splitlines() if not l.startswith("#"))][1:]
 
 
 def main(layout):
-    print("place | across m | heading deg | kind | least clearance m | least approach m | "
-          "least joint margin deg | failed rows")
+    print(
+        "place | across m | heading deg | kind | least clearance m | least approach m | "
+        "least joint margin deg | failed rows"
+    )
     for name, dx, yaw in PLACES:
         rows = run(layout, dx, yaw)
         if not rows:
@@ -64,7 +82,9 @@ def main(layout):
                 fails.append("%s %s: %s %s (%s)" % (r[0], r[1], r[4], r[5], r[8][:80]))
         for k in sorted(by):
             c, a, j, n = by[k]
-            print("%s | %+.3f | %+.2f | %s | %.4f | %.4f | %.2f | %d" % (name, dx, yaw, k, c, a, j, n))
+            print(
+                "%s | %+.3f | %+.2f | %s | %.4f | %.4f | %.2f | %d" % (name, dx, yaw, k, c, a, j, n)
+            )
         for f in fails:
             print("  fail at %+.3f, %+.2f: %s" % (dx, yaw, f))
 

@@ -4,6 +4,7 @@ its limit, the module arms' worst on their carries, set-down along and across, l
 
   python3 -I docs/rover-cell-line-p-round/physics_compare.py A.json B.json
 """
+
 import json
 import sys
 
@@ -31,7 +32,10 @@ def figures(path):
             j = s["torque_ratio"].index(ratio)
             out["arm"][s["arm"]] = (ratio, s["number"], "j%d %s" % (j + 1, s["what"]))
         if s["least_clearance_m"] < out["least"][0]:
-            out["least"] = (s["least_clearance_m"], "%s, step %d: %s" % (s["arm"], s["number"], s["least_clearance_pair"]))
+            out["least"] = (
+                s["least_clearance_m"],
+                "%s, step %d: %s" % (s["arm"], s["number"], s["least_clearance_pair"]),
+            )
     sd = [t["set_down"] for t in rec["takes"]]
     out["along"] = max(abs(x["along_mm"]) for x in sd)
     out["across"] = max(abs(x["across_mm"]) for x in sd)
@@ -44,13 +48,31 @@ def figures(path):
 def main(argv):
     a, b = figures(argv[1]), figures(argv[2])
     print("%-40s %-34s %-34s" % ("", argv[1].split("/")[-1], argv[2].split("/")[-1]))
-    print("%-40s %-34s %-34s" % ("steps run / clipped", "%d / %d" % (a["steps"], a["clips"]), "%d / %d" % (b["steps"], b["clips"])))
+    print(
+        "%-40s %-34s %-34s"
+        % (
+            "steps run / clipped",
+            "%d / %d" % (a["steps"], a["clips"]),
+            "%d / %d" % (b["steps"], b["clips"]),
+        )
+    )
     for arm in sorted(set(a["arm"]) | set(b["arm"])):
         fa, fb = a["arm"].get(arm, (0, 0, "")), b["arm"].get(arm, (0, 0, ""))
-        print("%-40s %-34s %-34s" % ("worst motor " + arm, "%.4f %s" % (fa[0], fa[2])[:34], "%.4f %s" % (fb[0], fb[2])[:34]))
-    for k, label in (("along", "set-down |along| max, mm"), ("along_mean", "set-down along mean, mm"),
-                     ("across", "set-down |across| max, mm"), ("yaw", "set-down |yaw| max, deg"),
-                     ("module_least", "least clearance, module steps, m")):
+        print(
+            "%-40s %-34s %-34s"
+            % (
+                "worst motor " + arm,
+                "%.4f %s" % (fa[0], fa[2])[:34],
+                "%.4f %s" % (fb[0], fb[2])[:34],
+            )
+        )
+    for k, label in (
+        ("along", "set-down |along| max, mm"),
+        ("along_mean", "set-down along mean, mm"),
+        ("across", "set-down |across| max, mm"),
+        ("yaw", "set-down |yaw| max, deg"),
+        ("module_least", "least clearance, module steps, m"),
+    ):
         print("%-40s %-34.4f %-34.4f" % (label, a[k], b[k]))
     print("%-40s %-34.4f %-34.4f" % ("least clearance, all steps, m", a["least"][0], b["least"][0]))
     print("  A: " + a["least"][1])

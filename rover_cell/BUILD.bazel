@@ -38,65 +38,83 @@ exports_files([
 
 filegroup(
     name = "layout_files",
+    srcs = glob(["layouts/*.json"]),
     visibility = [
         "//docs/transport:__pkg__",
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],
-    srcs = glob(["layouts/*.json"]),
 )
 
 filegroup(
     name = "plan_files",
+    srcs = glob(
+        [
+            "plans/*.json",
+            "plans/mixed/*.json",
+        ],
+        allow_empty = True,
+    ),
     visibility = [
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],
-    srcs = glob(["plans/*.json", "plans/mixed/*.json"], allow_empty = True),
 )
 
 filegroup(
     name = "score_files",
+    # mass/rows.csv: the whole cell's mass in transit (layout/cell_mass.h, task 329).
+    # layout/gate_rules.json: the limits of the gates a card holds the figure of (task 453).
+    srcs = glob(
+        ["scores/*.json"],
+        allow_empty = True,
+    ) + [
+        "mass/rows.csv",
+        "//layout:gate_rules.json",
+    ],
     visibility = [
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],
-    # mass/rows.csv: the whole cell's mass in transit (layout/cell_mass.h, task 329).
-    # layout/gate_rules.json: the limits of the gates a card holds the figure of (task 453).
-    srcs = glob(["scores/*.json"], allow_empty = True) + ["mass/rows.csv", "//layout:gate_rules.json"],
 )
 
 filegroup(
     name = "physics_files",
+    srcs = glob(
+        ["physics/*.json"],
+        allow_empty = True,
+    ),
     visibility = [
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],
-    srcs = glob(["physics/*.json"], allow_empty = True),
 )
 
 # The fault count's tables and records (physics/fault_count.h, task 410).
 filegroup(
     name = "fault_tables",
-    visibility = [
-        "//kpi:__pkg__",
-        "//physics:__pkg__",
-    ],
     srcs = [
         "faults/blind.csv",
         "faults/captures.csv",
         "faults/disturbances.csv",
         "faults/fault_kinds.csv",
     ],
-)
-
-filegroup(
-    name = "fault_records",
     visibility = [
         "//kpi:__pkg__",
         "//physics:__pkg__",
     ],
-    srcs = glob(["faults/*.json"], allow_empty = True),
+)
+
+filegroup(
+    name = "fault_records",
+    srcs = glob(
+        ["faults/*.json"],
+        allow_empty = True,
+    ),
+    visibility = [
+        "//kpi:__pkg__",
+        "//physics:__pkg__",
+    ],
 )
 
 # Task 452: the version files (rover_cell/versions/), whose statuses promote.sh flips; the transport record
@@ -155,12 +173,12 @@ py3_test(
         "bay_count/m8_test.py",
         "bay_count/make_m8.py",
         "physics_check/chosen_physics_test.py",
+        "versions.json",
         "//layout:gate_rules.json",
         "//tools:evolution/bay_types.py",
         "//tools:evolution/gates.py",
         "//tools:evolution/promote.py",
         "//tools:evolution/registry.py",
-        "versions.json",
     ] + glob([
         "layouts/*.json",
         "plans/*.json",
@@ -177,8 +195,12 @@ py3_test(
 py3_test(
     name = "chosen_physics_test",
     size = "small",
-    main = "physics_check/chosen_physics_test.py",
     data = [
         "versions.json",
-    ] + glob(["layouts/*.json", "plans/*.json", "physics/*.json"]),
+    ] + glob([
+        "layouts/*.json",
+        "plans/*.json",
+        "physics/*.json",
+    ]),
+    main = "physics_check/chosen_physics_test.py",
 )

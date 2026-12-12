@@ -69,7 +69,7 @@ struct ArmModel {
   std::string source;
   std::string root_body;                   // The body that is attached to the layout.
   std::array<std::string, 6> joint_names;  // In the model file, base first.
-  std::string flange;       // A body or site at the flange, z pointing out.
+  std::string flange;                      // A body or site at the flange, z pointing out.
   bool flange_is_site = false;
 };
 
@@ -93,12 +93,13 @@ inline const std::vector<ArmModel>& ArmCatalog() {
        .joint_lo_deg = {-185.0, -140.0, -120.0, -350.0, -125.0, -350.0},
        .joint_hi_deg = {185.0, -5.0, 168.0, 350.0, 125.0, 350.0},
        .joint_speed_deg_s = {120.0, 115.0, 112.0, 179.0, 172.0, 220.0},
-       .datasheet = "KR 210 R2700-2 data sheet (0000-325-858 V11.1, 26.05.2022), KUKA Deutschland GmbH (copy at teswel.ru), https://teswel.ru/upload/iblock/25d/hi001104md7ig2a0ea13s3ke45u9ovd4.pdf, read 2026-11-24",
+       .datasheet =
+           "KR 210 R2700-2 data sheet (0000-325-858 V11.1, 26.05.2022), KUKA Deutschland GmbH (copy at teswel.ru), https://teswel.ru/upload/iblock/25d/hi001104md7ig2a0ea13s3ke45u9ovd4.pdf, read 2026-11-24",
        .licence = "Apache-2.0 (kroshu/kuka_robot_descriptions)",
        .source = "kuka",
        .root_body = "arm_base",
-       .joint_names = {"arm_joint_1", "arm_joint_2", "arm_joint_3",
-                       "arm_joint_4", "arm_joint_5", "arm_joint_6"},
+       .joint_names = {"arm_joint_1", "arm_joint_2", "arm_joint_3", "arm_joint_4", "arm_joint_5",
+                       "arm_joint_6"},
        .flange = "arm_flange",
        .flange_is_site = false},
       {.key = "kr10_r1100_2",
@@ -106,21 +107,20 @@ inline const std::vector<ArmModel>& ArmCatalog() {
        .payload_kg = 5.0,
        .payload_centre_axial_m = 0.260,
        .payload_centre_lateral_m = 0.180,
-       .payload_conditions =
-           "The payload diagram's 5 kg curve, the rated payload, read by eye "
-           "to about 10 mm: flat at Lxy 180 mm out to Lz 260 mm, then down to "
-           "Lz 310 mm at Lxy 0. The Lxy axis is printed with ticks every "
-           "25 mm up to 150 and the top label reads 200 where the ticks put "
-           "175 mm; the curve is read from the ticks, so it is 180 mm, and "
-           "200 mm if the label is right. \"The KR 10 R1100-2 is designed for "
-           "a rated payload of 5 kg in order to optimize the dynamic "
-           "performance of the robot. With reduced load center distances, "
-           "higher loads up to the maximum payload may be used.\" The "
-           "maximum payload is 11.1 kg; the curves for 6 to 10.5 kg have their "
-           "flat parts at Lxy 160 down to 96 mm and end on the axis at Lz 245 "
-           "down to 75 mm. \"The specific "
-           "load case must be verified using KUKA.Load.\" The diagram does "
-           "not print what Lz is measured from; the flange is ours.",
+       .payload_conditions = "The payload diagram's 5 kg curve, the rated payload, read by eye "
+                             "to about 10 mm: flat at Lxy 180 mm out to Lz 260 mm, then down to "
+                             "Lz 310 mm at Lxy 0. The Lxy axis is printed with ticks every "
+                             "25 mm up to 150 and the top label reads 200 where the ticks put "
+                             "175 mm; the curve is read from the ticks, so it is 180 mm, and "
+                             "200 mm if the label is right. \"The KR 10 R1100-2 is designed for "
+                             "a rated payload of 5 kg in order to optimize the dynamic "
+                             "performance of the robot. With reduced load center distances, "
+                             "higher loads up to the maximum payload may be used.\" The "
+                             "maximum payload is 11.1 kg; the curves for 6 to 10.5 kg have their "
+                             "flat parts at Lxy 160 down to 96 mm and end on the axis at Lz 245 "
+                             "down to 75 mm. \"The specific "
+                             "load case must be verified using KUKA.Load.\" The diagram does "
+                             "not print what Lz is measured from; the flange is ours.",
        // The data sheet's payload diagram (page 1, \"Payload diagram\"),
        // rendered at 600 dpi and read by pixel against its axis ticks (task
        // 332, docs/rover-cell-rivet-arm/): to about 3 mm. Each curve: kg, Lxy
@@ -137,12 +137,13 @@ inline const std::vector<ArmModel>& ArmCatalog() {
        .joint_lo_deg = {-170.0, -190.0, -120.0, -185.0, -120.0, -350.0},
        .joint_hi_deg = {170.0, 45.0, 156.0, 185.0, 120.0, 350.0},
        .joint_speed_deg_s = {300.0, 225.0, 330.0, 360.0, 360.0, 433.0},
-       .datasheet = "KR 10 R1100-2 data sheet (0000-290-003 V17.1, 03.12.2019), KUKA Deutschland GmbH (copy at hci.rwth-aachen.de), https://hci.rwth-aachen.de/files/200311-KUKA-KR-10-R1100-2-Industrial-Robot-Specs-0000290003_EN.pdf, read 2026-11-26; the data sheet has no speeds: those are the axis data of the KR AGILUS-2 as a reseller prints them (https://www.eurobots.net/kuka-agilus-kr10-r1100-2-krc4-krc5-en.html, read 2026-11-26), and agree with the vendor's URDF velocity limits",
+       .datasheet =
+           "KR 10 R1100-2 data sheet (0000-290-003 V17.1, 03.12.2019), KUKA Deutschland GmbH (copy at hci.rwth-aachen.de), https://hci.rwth-aachen.de/files/200311-KUKA-KR-10-R1100-2-Industrial-Robot-Specs-0000290003_EN.pdf, read 2026-11-26; the data sheet has no speeds: those are the axis data of the KR AGILUS-2 as a reseller prints them (https://www.eurobots.net/kuka-agilus-kr10-r1100-2-krc4-krc5-en.html, read 2026-11-26), and agree with the vendor's URDF velocity limits",
        .licence = "Apache-2.0 (kroshu/kuka_robot_descriptions)",
        .source = "kuka_kr10_r1100_2",
        .root_body = "arm_base",
-       .joint_names = {"arm_joint_1", "arm_joint_2", "arm_joint_3",
-                       "arm_joint_4", "arm_joint_5", "arm_joint_6"},
+       .joint_names = {"arm_joint_1", "arm_joint_2", "arm_joint_3", "arm_joint_4", "arm_joint_5",
+                       "arm_joint_6"},
        .flange = "arm_flange",
        .flange_is_site = false},
       {.key = "kr20_r1810_2",
@@ -150,28 +151,28 @@ inline const std::vector<ArmModel>& ArmCatalog() {
        .payload_kg = 20.0,
        .payload_centre_axial_m = 0.155,
        .payload_centre_lateral_m = 0.120,
-       .payload_conditions =
-           "The payload diagram's 20 kg curve, the rated payload, read by eye "
-           "to about 10 mm: flat at Lxy 120 mm out to Lz 155 mm, then down to "
-           "Lz 175 mm at Lxy 0. \"The KR 20 R1810-2 is designed for a rated "
-           "payload of 20 kg in order to optimize the dynamic performance of "
-           "the robot. With reduced load center distances, higher loads up to "
-           "the maximum payload may be used.\" The maximum payload is 23.9 kg; "
-           "the 22 kg curve is at Lxy 110 mm and ends on the axis at Lz 85 mm. "
-           "\"The specific load case "
-           "must be verified using KUKA.Load.\" The diagram does not print "
-           "what Lz is measured from; the flange is ours.",
+       .payload_conditions = "The payload diagram's 20 kg curve, the rated payload, read by eye "
+                             "to about 10 mm: flat at Lxy 120 mm out to Lz 155 mm, then down to "
+                             "Lz 175 mm at Lxy 0. \"The KR 20 R1810-2 is designed for a rated "
+                             "payload of 20 kg in order to optimize the dynamic performance of "
+                             "the robot. With reduced load center distances, higher loads up to "
+                             "the maximum payload may be used.\" The maximum payload is 23.9 kg; "
+                             "the 22 kg curve is at Lxy 110 mm and ends on the axis at Lz 85 mm. "
+                             "\"The specific load case "
+                             "must be verified using KUKA.Load.\" The diagram does not print "
+                             "what Lz is measured from; the flange is ours.",
        .reach_m = 1.813,
        .mass_kg = 255.0,
        .joint_lo_deg = {-185.0, -185.0, -138.0, -350.0, -130.0, -350.0},
        .joint_hi_deg = {185.0, 65.0, 175.0, 350.0, 130.0, 350.0},
        .joint_speed_deg_s = {200.0, 175.0, 190.0, 430.0, 430.0, 630.0},
-       .datasheet = "KR 20 R1810-2 data sheet (0000-321-012 V13.1, 10.04.2020), KUKA Deutschland GmbH (copy at quicktimeonline.com), https://www.quicktimeonline.com/assets/images/pdf/KUKA/KR%2020%20R1810-2.pdf, read 2026-11-26",
+       .datasheet =
+           "KR 20 R1810-2 data sheet (0000-321-012 V13.1, 10.04.2020), KUKA Deutschland GmbH (copy at quicktimeonline.com), https://www.quicktimeonline.com/assets/images/pdf/KUKA/KR%2020%20R1810-2.pdf, read 2026-11-26",
        .licence = "Apache-2.0 (kroshu/kuka_robot_descriptions)",
        .source = "kuka_kr20_r1810_2",
        .root_body = "arm_base",
-       .joint_names = {"arm_joint_1", "arm_joint_2", "arm_joint_3",
-                       "arm_joint_4", "arm_joint_5", "arm_joint_6"},
+       .joint_names = {"arm_joint_1", "arm_joint_2", "arm_joint_3", "arm_joint_4", "arm_joint_5",
+                       "arm_joint_6"},
        .flange = "arm_flange",
        .flange_is_site = false},
       {.key = "ur10e",
@@ -179,21 +180,20 @@ inline const std::vector<ArmModel>& ArmCatalog() {
        .payload_kg = 12.5,
        .payload_centre_axial_m = 0.0,
        .payload_centre_lateral_m = 0.0,
-       .payload_conditions =
-           "The technical specification states the payload without a load "
-           "centre; any mounting orientation.",
+       .payload_conditions = "The technical specification states the payload without a load "
+                             "centre; any mounting orientation.",
        .reach_m = 1.300,
        .mass_kg = 33.3,
        .joint_lo_deg = {-360.0, -360.0, -360.0, -360.0, -360.0, -360.0},
        .joint_hi_deg = {360.0, 360.0, 360.0, 360.0, 360.0, 360.0},
        .joint_speed_deg_s = {120.0, 120.0, 180.0, 180.0, 180.0, 180.0},
-       .datasheet = "UR10e Technical specification (updated November 2026), Universal Robots A/S, https://www.universal-robots.com/manuals/latest/en/datasheets/ur10e/, read 2026-11-24",
+       .datasheet =
+           "UR10e Technical specification (updated November 2026), Universal Robots A/S, https://www.universal-robots.com/manuals/latest/en/datasheets/ur10e/, read 2026-11-24",
        .licence = "BSD-3-Clause (google-deepmind/mujoco_menagerie)",
        .source = "menagerie_ur10e",
        .root_body = "base",
-       .joint_names = {"shoulder_pan_joint", "shoulder_lift_joint",
-                       "elbow_joint", "wrist_1_joint", "wrist_2_joint",
-                       "wrist_3_joint"},
+       .joint_names = {"shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint",
+                       "wrist_2_joint", "wrist_3_joint"},
        .flange = "attachment_site",
        .flange_is_site = true},
   };
@@ -202,13 +202,12 @@ inline const std::vector<ArmModel>& ArmCatalog() {
 
 // The lightest of the arm's payload curves that holds kg with its centre of
 // mass axial_m along the flange's axis and lateral_m across it, or nullptr.
-inline const PayloadCurve* CurveHolding(const ArmModel& arm, double kg,
-                                        double axial_m, double lateral_m) {
+inline const PayloadCurve* CurveHolding(const ArmModel& arm, double kg, double axial_m,
+                                        double lateral_m) {
   const PayloadCurve* best = nullptr;
   for (const PayloadCurve& c : arm.payload_curves) {
     if (kg > c.kg + 1e-12 || lateral_m > c.lxy_m + 1e-12) continue;
-    const double lz =
-        c.lz_axis_m + (c.lz_flat_m - c.lz_axis_m) * lateral_m / c.lxy_m;
+    const double lz = c.lz_axis_m + (c.lz_flat_m - c.lz_axis_m) * lateral_m / c.lxy_m;
     if (axial_m > lz + 1e-12) continue;
     if (best == nullptr || c.kg < best->kg) best = &c;
   }

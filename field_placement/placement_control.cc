@@ -1,21 +1,22 @@
 // The placement controller; see placement_control.h.
 #include "field_placement/placement_control.h"
 
-#include "field_placement/engage_offset.h"
-#include "field_placement/joint_model.h"
-#include "field_placement/rover_machine.h"
-#include "field_placement/turn_limits.h"
-
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <string>
 
+#include "field_placement/engage_offset.h"
+#include "field_placement/joint_model.h"
+#include "field_placement/rover_machine.h"
+#include "field_placement/turn_limits.h"
+
 namespace cell::field_placement {
 namespace {
 
 constexpr double kPi = 3.14159265358979323846, kDeg = kPi / 180.0;
-// Task 181: the end face and the far point in the bay's frame (the masts' midpoint): -L/2 and L/2 - 0.5 m, 9 modules.
+// Task 181: the end face and the far point in the bay's frame (the masts' midpoint): -L/2 and L/2 -
+// 0.5 m, 9 modules.
 double EndY(const BayFigures& bay) { return -bay.SpanCentre(); }
 double FarY(const BayFigures& bay) { return bay.length / 2.0 + bay.CgOffset() - kSaddleBeforeEnd; }
 // The near overhang's static slope at its end, q L^3 / 6 EI (design, ours).
@@ -30,14 +31,16 @@ constexpr double kStep = 0.0005;
 constexpr double kCreepSpeed = 0.02;
 constexpr double kCreepLength = 0.005;  // the slide stops this short (ours)
 constexpr double kCreepMax = 0.012, kPhaseTimeout = 10.0;
-constexpr double kTouchForce = 150;      // N, the shoulder's touch (ours, run 117)
-constexpr double kTouchZone = 0.0015;    // m, the touch counts within this of the shoulder (ours)
+constexpr double kTouchForce = 150;    // N, the shoulder's touch (ours, run 117)
+constexpr double kTouchZone = 0.0015;  // m, the touch counts within this of the shoulder (ours)
 // Task 146: P7's admittance on the drive, N s/m (a time constant of about
 // 0.1 s on the 467 kN/m of the tyres and masts in series) and its speed cap.
 constexpr double kSeatAdmittance = 4.7e4;
 constexpr double kSeatAdmitSpeed = 0.005;
 
-struct Sample { double q, v, a; };
+struct Sample {
+  double q, v, a;
+};
 
 // Rest to rest in `duration`: accelerating for t1, at a constant speed, then
 // slowing for t2 (t1 + t2 = duration: the bang-bang; task 146 added the
@@ -93,12 +96,19 @@ std::vector<std::array<double, 2>> ShaperImpulses(int modes, const ShaperModes& 
     parts.push_back(zv(hz, zeta));
     if (lo_hz > 0) parts.push_back(zv(lo_hz, lo_zeta));
   };
-  if (modes & kModeBay) parts.push_back(zv(at.bay_hz, at.bay_zeta));  // the bay, clamped at hold_3/hold_7
-  if (modes & kModeOverhang) add(at.overhang_hz, at.overhang_zeta, at.overhang_lo_hz, at.overhang_zeta);  // the overhangs opposite
-  if (modes & kModeAcross) add(at.across_hz, at.tyre_zeta, at.across_lo_hz, at.lo_zeta);  // the rover's roll and sway
-  if (modes & kModeAlong) add(at.along_hz, at.tyre_zeta, at.along_lo_hz, at.lo_zeta);     // its pitch and surge
-  if (modes & kModeYaw) add(at.yaw_hz, at.tyre_zeta, at.yaw_lo_hz, at.lo_zeta);           // the bay's yaw on the masts
-  if (modes & kModeBounce) add(at.bounce_hz, at.tyre_zeta, at.bounce_lo_hz, at.lo_zeta);  // its bounce
+  if (modes & kModeBay)
+    parts.push_back(zv(at.bay_hz, at.bay_zeta));  // the bay, clamped at hold_3/hold_7
+  if (modes & kModeOverhang)
+    add(at.overhang_hz, at.overhang_zeta, at.overhang_lo_hz,
+        at.overhang_zeta);  // the overhangs opposite
+  if (modes & kModeAcross)
+    add(at.across_hz, at.tyre_zeta, at.across_lo_hz, at.lo_zeta);  // the rover's roll and sway
+  if (modes & kModeAlong)
+    add(at.along_hz, at.tyre_zeta, at.along_lo_hz, at.lo_zeta);  // its pitch and surge
+  if (modes & kModeYaw)
+    add(at.yaw_hz, at.tyre_zeta, at.yaw_lo_hz, at.lo_zeta);  // the bay's yaw on the masts
+  if (modes & kModeBounce)
+    add(at.bounce_hz, at.tyre_zeta, at.bounce_lo_hz, at.lo_zeta);  // its bounce
   std::vector<std::array<double, 2>> out = {{0.0, 1.0}};
   for (const auto& part : parts) {
     std::vector<std::array<double, 2>> next;
@@ -117,8 +127,9 @@ std::vector<std::array<double, 2>> ShaperImpulses(bool portal) {
 double PlacementController::ReleaseSeconds(double mast_speed, double mast_accel) {
   // The clamp opens, then both masts drop kReleaseDrop rest to rest.
   const double ramp = mast_speed / mast_accel;
-  const double drop = kReleaseDrop >= mast_speed * ramp ? ramp + kReleaseDrop / mast_speed
-                                                         : 2.0 * std::sqrt(kReleaseDrop / mast_accel);
+  const double drop = kReleaseDrop >= mast_speed * ramp
+                          ? ramp + kReleaseDrop / mast_speed
+                          : 2.0 * std::sqrt(kReleaseDrop / mast_accel);
   return kGripOpen + drop;
 }
 
@@ -212,7 +223,8 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
       }
     }
   }
-  // R7 (task 146): the same move at the actuators' full limits, unshaped: its share of the phase's floor.
+  // R7 (task 146): the same move at the actuators' full limits, unshaped: its share of the phase's
+  // floor.
   {
     double full = 0;
     for (size_t j = 0; j < strokes.size(); ++j) {
@@ -242,15 +254,17 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
   // per_axis_shaping, else all of the motion's (run 108). An axis that does
   // not move adds no time. Task 178: the ends of the axes that move the end
   // across (X, yaw, roll) and of the others, for P3's two windows.
-  const int all = bay_modes >= 0 ? bay_modes
-                                 : kModeBay | kModeOverhang | (motion_.portal ? kModeAcross | kModeAlong : 0);
+  const int all = bay_modes >= 0
+                      ? bay_modes
+                      : kModeBay | kModeOverhang | (motion_.portal ? kModeAcross | kModeAlong : 0);
   double tail = 0;
   motion_.across_end = motion_.other_end = t;
   for (int a = 0; a < kAxes; ++a) {
     int modes = shaped ? all : 0;
     if (shaped && motion_.portal && settings_.per_axis_shaping) modes = settings_.axis_modes[a];
     const double reach = a >= 3 ? 5.3 : 1.0;  // m per rad at the bay's ends
-    if (settings_.quiet_share > 0) modes = Audible(modes, std::abs(to[a] - from[a]) * reach, motion_.axes[a]);
+    if (settings_.quiet_share > 0)
+      modes = Audible(modes, std::abs(to[a] - from[a]) * reach, motion_.axes[a]);
     motion_.modes[a] = modes;
     if (std::abs(to[a] - from[a]) * reach > 1e-5) {
       const double own = shapers_[modes % kModeMasks].back()[0];
@@ -297,7 +311,8 @@ void PlacementController::Reference(double t, std::array<double, kAxes>* q,
     const auto& impulses = shapers_[motion_.modes[i] % kModeMasks];
     (*q)[i] = (*v)[i] = (*a)[i] = 0;
     for (const auto& imp : impulses) {
-      const Sample s = Trapezoid(m.q0, m.q1, m.duration, t - motion_.start - imp[0], m.t_accel, m.t_decel);
+      const Sample s =
+          Trapezoid(m.q0, m.q1, m.duration, t - motion_.start - imp[0], m.t_accel, m.t_decel);
       (*q)[i] += imp[1] * s.q;
       (*v)[i] += imp[1] * s.v;
       (*a)[i] += imp[1] * s.a;
@@ -314,19 +329,26 @@ std::array<double, kAxes> PlacementController::PoseToAxes(
   return {p.y, p.x, p.z, e[0], e[1], e[2]};
 }
 
-std::array<double, kAxes> PlacementController::AlignTarget(
-    const CameraFrame& sense, const std::array<double, kAxes>& q, double standoff) const {
+std::array<double, kAxes> PlacementController::AlignTarget(const CameraFrame& sense,
+                                                           const std::array<double, kAxes>& q,
+                                                           double standoff) const {
   const auto ang = AnglesOf(sense.neck_rot);
   const Mat3 turn = Rz(ang[0]) * Rx(ang[1] + pitch_offset_) * Ry(ang[2]);  // task 305: pitched up
-  const Vec3 axis{sense.neck_rot[0][1], sense.neck_rot[1][1], sense.neck_rot[2][1]}, up{turn[0][1], turn[1][1], turn[2][1]};
-  const Vec3 end{0, EndY(settings_.bay), 0};  // task 305: offset, the end's axis crosses the neck's mid-overlap
-  const Vec3 end_target = end + sense.neck + (pitch_offset_ > 0 ? (standoff + kNeckLength / 2) * up - kNeckLength / 2 * axis : standoff * axis);
+  const Vec3 axis{sense.neck_rot[0][1], sense.neck_rot[1][1], sense.neck_rot[2][1]},
+      up{turn[0][1], turn[1][1], turn[2][1]};
+  const Vec3 end{0, EndY(settings_.bay),
+                 0};  // task 305: offset, the end's axis crosses the neck's mid-overlap
+  const Vec3 end_target =
+      end + sense.neck +
+      (pitch_offset_ > 0 ? (standoff + kNeckLength / 2) * up - kNeckLength / 2 * axis
+                         : standoff * axis);
   return PoseToAxes(turn, end_target - turn * end, q);
 }
 
 bool PlacementController::NeedsFine(const CameraFrame& sense) const {
   const auto ang = AnglesOf(sense.neck_rot);
-  return std::abs(sense.neck.x) > tol_fine_ || std::abs(sense.neck.z + kNeckLength / 2 * std::sin(pitch_offset_)) > tol_fine_ ||
+  return std::abs(sense.neck.x) > tol_fine_ ||
+         std::abs(sense.neck.z + kNeckLength / 2 * std::sin(pitch_offset_)) > tol_fine_ ||
          std::abs(ang[0]) > 0.2 * kDeg || std::abs(ang[1] + pitch_offset_) > 0.2 * kDeg ||
          std::abs(ang[2]) > 0.15 * kDeg;
 }
@@ -416,7 +438,8 @@ bool PlacementController::Sense(double fresh_since, CameraFrame* sense, bool* of
 bool PlacementController::SettledSplit() const {
   if (frames_.empty()) return false;
   const double back = frames_.back().stamp;
-  if (back - motion_.across_end < settings_.settle_window || back - motion_.other_end < settings_.settle_window_z)
+  if (back - motion_.across_end < settings_.settle_window ||
+      back - motion_.other_end < settings_.settle_window_z)
     return false;
   double lo[2] = {1e9, 1e9}, hi[2] = {-1e9, -1e9};
   for (const CameraFrame& f : frames_) {
@@ -432,7 +455,8 @@ bool PlacementController::SettledSplit() const {
   return hi[0] - lo[0] <= 2 * tol_settle_ && hi[1] - lo[1] <= 2 * tol_settle_;
 }
 
-bool PlacementController::FitAcross(double since, double window, double* centre, double* amp, double* rms) const {
+bool PlacementController::FitAcross(double since, double window, double* centre, double* amp,
+                                    double* rms) const {
   if (frames_.empty()) return false;
   const double from = std::max(since, frames_.back().stamp - window);
   const double w = 2 * kPi * settings_.shaper_modes.across_hz;
@@ -450,7 +474,8 @@ bool PlacementController::FitAcross(double since, double window, double* centre,
   if (n < 10) return false;
   // Cramer's rule, 3 x 3.
   auto det = [](const double (&a)[3][3]) {
-    return a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) +
+    return a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) -
+           a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) +
            a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]);
   };
   const double d = det(m);
@@ -465,7 +490,8 @@ bool PlacementController::FitAcross(double since, double window, double* centre,
   double sum = 0;
   for (const CameraFrame& f : frames_) {
     if (f.stamp < from) continue;
-    const double e = p[0] + p[1] * std::cos(w * (f.stamp - from)) + p[2] * std::sin(w * (f.stamp - from)) - f.neck.x;
+    const double e = p[0] + p[1] * std::cos(w * (f.stamp - from)) +
+                     p[2] * std::sin(w * (f.stamp - from)) - f.neck.x;
     sum += e * e;
   }
   *centre = p[0];
@@ -480,7 +506,9 @@ bool PlacementController::FitSettled(double since) const {
       frames_.back().stamp - since < window)
     return false;
   double centre = 0, amp = 0, rms = 0;
-  if (!FitAcross(since, window, &centre, &amp, &rms) || amp > settings_.fit_amp * tol_settle_ || rms > settings_.fit_rms) return false;
+  if (!FitAcross(since, window, &centre, &amp, &rms) || amp > settings_.fit_amp * tol_settle_ ||
+      rms > settings_.fit_rms)
+    return false;
   double lo = 1e9, hi = -1e9;
   for (const CameraFrame& f : frames_)
     if (f.stamp >= frames_.back().stamp - window) {
@@ -626,7 +654,8 @@ double PlacementController::InsertSpeedCap(int* zone) const {
   return cap;
 }
 
-std::array<double, kAxes> PlacementController::Step(double t, const std::vector<CameraFrame>& frames,
+std::array<double, kAxes> PlacementController::Step(double t,
+                                                    const std::vector<CameraFrame>& frames,
                                                     const AxisReading& axes) {
   for (const CameraFrame& f : frames) {
     if (f.coarse) {
@@ -637,7 +666,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
     }
   }
   if (release_) sense_.Add(t - release_t_, axes.rover_roll, axes.rover_pitch);  // task 185
-  while (static_cast<long>(frames_.size()) > std::lround(4.0 / settings_.frame_period)) frames_.pop_front();
+  while (static_cast<long>(frames_.size()) > std::lround(4.0 / settings_.frame_period))
+    frames_.pop_front();
   if (!hold_set_) {
     hold_.fill(0.0);  // the arrival's command
     hold_set_ = true;
@@ -665,8 +695,9 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           if (settings_.coarse_capture) sense = coarse_;
           Enter(2, t);
           coarse_to_ = AlignTarget(sense, hold_, settings_.standoff);
-          pitch_offset_ = EngagePitchOffset(hold_, coarse_to_, FarY(settings_.bay), EndY(settings_.bay), sense.saddle.x,
-                                            sense.saddle.z, settings_.engage_offset_max);  // task 305 (engage_offset.h)
+          pitch_offset_ = EngagePitchOffset(
+              hold_, coarse_to_, FarY(settings_.bay), EndY(settings_.bay), sense.saddle.x,
+              sense.saddle.z, settings_.engage_offset_max);  // task 305 (engage_offset.h)
           if (pitch_offset_ > 0) coarse_to_ = AlignTarget(sense, hold_, settings_.standoff);
           // Two moves when the end arrives close to the neck's tip (the axis
           // first) or the far point low over its saddle (up first).
@@ -681,8 +712,9 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           }
           // Up off a saddle's arm at a quarter of the acceleration limit; task 296: else within the
           // heavier cradle's sensed load (turn_limits.h), the second move's too.
-          p2_scale_ = PitchAccelScale(coarse_to_[2] - hold_[2], coarse_to_[4] - hold_[4], HoldHalfSpan(),
-                                      settings_.mast_accel, force_lp_[2], force_lp_[4]);
+          p2_scale_ =
+              PitchAccelScale(coarse_to_[2] - hold_[2], coarse_to_[4] - hold_[4], HoldHalfSpan(),
+                              settings_.mast_accel, force_lp_[2], force_lp_[4]);
           StartMotion(t, hold_, to, settings_.shaped, raise > 0 ? 0.25 : p2_scale_);
         }
         break;
@@ -717,11 +749,13 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
       case 5:
         if (sub_ == 1 && t >= motion_.end && !settings_.verify_fine) {
           sub_ = 3;  // task 253: P6 from the fine move's end (verify_fine false; off)
-        } else if (sub_ == 1 && t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) {
+        } else if (sub_ == 1 && t >= motion_.end &&
+                   (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) {
           sub_ = 2;
           settle_from_ = t;
           fit_used_ = false;
-        } else if (sub_ == 1 && t >= motion_.end && !settings_.grouped_moves && FitSettled(motion_.end)) {
+        } else if (sub_ == 1 && t >= motion_.end && !settings_.grouped_moves &&
+                   FitSettled(motion_.end)) {
           sub_ = 2;  // task 185
           settle_from_ = t;
           fit_used_ = true;
@@ -738,7 +772,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           // P6: one force-controlled slide along the end's axis.
           CameraFrame last;
           Average(0.0, 5, &last);
-          insert_dir_ = Vec3{0, std::cos(EndSlope(settings_.bay)), std::sin(EndSlope(settings_.bay))};
+          insert_dir_ =
+              Vec3{0, std::cos(EndSlope(settings_.bay)), std::sin(EndSlope(settings_.bay))};
           ins_tip_ = -last.neck.y;
           ins_end_ = -last.neck.y + kNeckLength;
           ins_v_ = 0;
@@ -750,7 +785,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
             floor_[5] = 2.0 * std::sqrt(std::max(0.0, ins_end_) / a);
           }
           creep_from_ = hold_;
-          f_ref_ = f_y_lp_;  // at rest
+          f_ref_ = f_y_lp_;        // at rest
           accel_ref_ = accel_lp_;  // task 254: gravity's share along the rover
           Enter(6, t);
           sub_ = 0;
@@ -793,8 +828,9 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         // from 0.3 to 1.0 of the set point, and backwards above it.
         if (!ins_checked_ && ins_s_ >= ins_tip_ - 0.001 && !frames_.empty()) {
           ins_checked_ = true;
-          ins_clear_ = std::max(std::abs(frames_.back().neck.x), std::abs(frames_.back().neck.z + kNeckLength / 2 * std::sin(pitch_offset_))) <
-                       kClearOffset;
+          ins_clear_ = std::max(std::abs(frames_.back().neck.x),
+                                std::abs(frames_.back().neck.z +
+                                         kNeckLength / 2 * std::sin(pitch_offset_))) < kClearOffset;
         }
         // Run 117: from the shoulder's first touch the force loop runs at
         // run 108's seat speed (task 146: at seat_speed, 2 mm/s on the rover).
@@ -812,15 +848,17 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           // braking at slide_decel to seat_speed at seat_gap.
           const double lead = settings_.latency + settings_.frame_period / 2;
           const double ahead = std::max(0.0, cam_gap - ins_v_ * lead - settings_.seat_gap);
-          cam_cap = std::sqrt(settings_.seat_speed * settings_.seat_speed + 2 * settings_.slide_decel * ahead);
+          cam_cap = std::sqrt(settings_.seat_speed * settings_.seat_speed +
+                              2 * settings_.slide_decel * ahead);
           cap = std::min(cap, cam_cap);
         }
         const double scale = std::clamp((kInsertSet - force) / (0.7 * kInsertSet), -1.0, 1.0);
         // Task 146 (slide_period > 0): accelerating to the cruise takes one
         // period of the rover's along mode too.
-        const double accel = settings_.slide_period > 0
-                                 ? std::max(0.05, (cruise_ - settings_.entry_speed) / settings_.slide_period)
-                                 : settings_.slide_accel;
+        const double accel =
+            settings_.slide_period > 0
+                ? std::max(0.05, (cruise_ - settings_.entry_speed) / settings_.slide_period)
+                : settings_.slide_accel;
         const double v_ramp = ins_v_ + accel * kStep;
         ins_v_ = std::min(v_ramp, cap * scale);
         ins_s_ += ins_v_ * kStep;
@@ -835,29 +873,42 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         feed[2] = ins_v_ * dir.z;
         const bool stalled = force >= 0.5 * kInsertSet && std::abs(axes.v[0]) < 0.003;
         unloaded_steps_ = stalled ? unloaded_steps_ + 1 : 0;
-        const bool seated_cam = settings_.seat_gap > 0 && cam_gap < settings_.seat_gap + settings_.seat_band;
+        const bool seated_cam =
+            settings_.seat_gap > 0 && cam_gap < settings_.seat_gap + settings_.seat_band;
         if (seated_cam) unloaded_steps_ = 20;
         {  // task 276: what bounded this step's command
           int part = 0;
-          if (unloaded_steps_ > 0) part = 14;
-          else if (touched_) part = 13;
-          else if (v_ramp <= cap * scale) part = 1;
-          else if (scale < 1.0) part = 12;
-          else if (cam_cap <= zone_cap) part = 11;
-          else if (zone >= 10) part = zone == 14 ? 9 : zone == 15 ? 10 : 8;
-          else part = 2 + std::max(0, zone);
+          if (unloaded_steps_ > 0)
+            part = 14;
+          else if (touched_)
+            part = 13;
+          else if (v_ramp <= cap * scale)
+            part = 1;
+          else if (scale < 1.0)
+            part = 12;
+          else if (cam_cap <= zone_cap)
+            part = 11;
+          else if (zone >= 10)
+            part = zone == 14 ? 9 : zone == 15 ? 10 : 8;
+          else
+            part = 2 + std::max(0, zone);
           p6_parts_[part] += p6_dt;
           if (p6_trace_ == nullptr && p6_trace_path_ != nullptr) {
-            const std::string path = std::string(p6_trace_path_) + "_" + std::to_string(settings_.bay.modules);
+            const std::string path =
+                std::string(p6_trace_path_) + "_" + std::to_string(settings_.bay.modules);
             p6_trace_ = std::fopen(path.c_str(), "w");
             if (p6_trace_ != nullptr)
-              std::fprintf(p6_trace_, "t part s v zone_cap cam_cap scale force cam_gap q0 v0 unl tip end touched pitch along_acc surge_e\n");
+              std::fprintf(
+                  p6_trace_,
+                  "t part s v zone_cap cam_cap scale force cam_gap q0 v0 unl tip end touched pitch along_acc surge_e\n");
           }
           if (p6_trace_ != nullptr)
-            std::fprintf(p6_trace_, "%.4f %d %.6f %.5f %.5f %.5f %.3f %.1f %.6f %.6f %.5f %d %.5f %.5f %d %.7f %.4f %.6f\n", t, part,
-                         ins_s_, ins_v_, zone_cap, std::min(cam_cap, 9.0), scale, force, std::min(cam_gap, 9.0),
-                         axes.q[0], axes.v[0], unloaded_steps_, ins_tip_, ins_end_, touched_ ? 1 : 0, axes.rover_pitch,
-                         axes.along_accel, surge_e_);
+            std::fprintf(
+                p6_trace_,
+                "%.4f %d %.6f %.5f %.5f %.5f %.3f %.1f %.6f %.6f %.5f %d %.5f %.5f %d %.7f %.4f %.6f\n",
+                t, part, ins_s_, ins_v_, zone_cap, std::min(cam_cap, 9.0), scale, force,
+                std::min(cam_gap, 9.0), axes.q[0], axes.v[0], unloaded_steps_, ins_tip_, ins_end_,
+                touched_ ? 1 : 0, axes.rover_pitch, axes.along_accel, surge_e_);
         }
         if (unloaded_steps_ >= 20 && !seated_cam && !frames_.empty() &&
             frames_.back().neck.y < kNeckLength - 0.003) {
@@ -888,13 +939,13 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           const double pitch = std::atan2(sense.saddle.z - settings_.lower_overshoot, reach);
           const double yaw = -std::atan2(sense.saddle.x, reach);
           const Mat3 turn = Rz(yaw) * Rx(pitch);
-          const Vec3 end{0, EndY(settings_.bay), EdgePivot(pitch, kTubeRadius)};  // task 285 (turn_limits.h)
+          const Vec3 end{0, EndY(settings_.bay),
+                         EdgePivot(pitch, kTubeRadius)};  // task 285 (turn_limits.h)
           // Task 146: Y (the drive) takes its share of the turn about the end (the centre comes
           // L/2 (1 - cos) toward it); the seat's admittance acts on top (Step's end).
           auto to = PoseToAxes(turn, end - turn * end, hold_);
           StartMotion(t, hold_, to, settings_.lower_modes != 0, 1.0, true,
-                      settings_.lower_accel / settings_.mast_accel,
-                      settings_.lower_modes);
+                      settings_.lower_accel / settings_.mast_accel, settings_.lower_modes);
           sub_ = 1;
         } else if (sub_ == 1 && t >= motion_.end) {
           moving_ = false;
@@ -929,10 +980,13 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
     if (t >= motion_.end) moving_ = false;
   }
   if (phase_ == 6) {
-    for (int i = 0; i < 3; ++i) ctrl[i] += ServoOf(i, settings_.bay).kv * feed[i] / ServoOf(i, settings_.bay).kp;
+    for (int i = 0; i < 3; ++i)
+      ctrl[i] += ServoOf(i, settings_.bay).kv * feed[i] / ServoOf(i, settings_.bay).kp;
   }
   if ((phase_ == 7 && sub_ == 2) || phase_ == 8) {
-    for (int i = 1; i <= 4; ++i) ctrl[i] = hold_[i] + ServoOf(i, settings_.bay).kv * admit_v_[i] / ServoOf(i, settings_.bay).kp;
+    for (int i = 1; i <= 4; ++i)
+      ctrl[i] =
+          hold_[i] + ServoOf(i, settings_.bay).kv * admit_v_[i] / ServoOf(i, settings_.bay).kp;
   }
   if (!release_) {
     for (int i = 0; i < kAxes; ++i) ctrl[i] += comp_[i];
@@ -943,17 +997,21 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
   // plus an offset that an admittance on P6's force estimate (the masts'
   // load cell) moves slowly, so that the seat's force tends to kSeatHold.
   if (phase_ >= 7 && !release_) {
-    double v = std::clamp((settings_.seat_hold - insert_force()) / kSeatAdmittance, -kSeatAdmitSpeed, kSeatAdmitSpeed);
+    double v = std::clamp((settings_.seat_hold - insert_force()) / kSeatAdmittance,
+                          -kSeatAdmitSpeed, kSeatAdmitSpeed);
     double gap = 0;
     if (settings_.seat_gap > 0 && RimGap(FramesIn(0.030), &gap)) {  // task 219: 30 ms of frames
       // Task 178: hold the camera's gap at seat_gap; back off on the load
       // cell over kSeatHold.
-      v = std::min(std::clamp(settings_.gap_gain * (gap - settings_.seat_gap), -kSeatAdmitSpeed, kSeatAdmitSpeed),
-                   std::max(-kSeatAdmitSpeed, (settings_.seat_hold - insert_force()) / kSeatAdmittance));
+      v = std::min(
+          std::clamp(settings_.gap_gain * (gap - settings_.seat_gap), -kSeatAdmitSpeed,
+                     kSeatAdmitSpeed),
+          std::max(-kSeatAdmitSpeed, (settings_.seat_hold - insert_force()) / kSeatAdmittance));
       // Never open the joint past seat_gap_max on the load cell (with
       // seat_hold 0 its reading, which the saddle's friction also loads, opened
       // it 1.2 mm in 23 draws of 200).
-      v = std::max(v, std::min(kSeatAdmitSpeed, settings_.gap_gain * (gap - settings_.seat_gap_max)));
+      v = std::max(v,
+                   std::min(kSeatAdmitSpeed, settings_.gap_gain * (gap - settings_.seat_gap_max)));
     }
     seat_offset_y_ += push_sign_ * v * kStep;
     ctrl[0] += seat_offset_y_;

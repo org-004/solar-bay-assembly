@@ -12,6 +12,7 @@ checkout (git ls-files in the checkout that the exceptions file, its data,
 really lies in), so it is tagged external and local: never cached, never
 sandboxed.
 """
+
 import os
 import subprocess
 import sys
@@ -26,8 +27,13 @@ def workspace():
     here = os.path.dirname(os.path.abspath(__file__))
     data = os.path.join(os.path.dirname(here), EXCEPTIONS)
     real = os.path.realpath(data if os.path.exists(data) else __file__)
-    return subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=os.path.dirname(real),
-                          check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+    return subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        cwd=os.path.dirname(real),
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
+    ).stdout.strip()
 
 
 def read_exceptions(root):
@@ -63,14 +69,18 @@ def check(root, files, caps):
         if path in caps:
             cap = caps[path]
             if n > cap:
-                problems.append("%s: %d lines, above its cap %d (and the limit %d); shorten it"
-                                % (path, n, cap, limit))
+                problems.append(
+                    "%s: %d lines, above its cap %d (and the limit %d); shorten it"
+                    % (path, n, cap, limit)
+                )
             elif n < cap:
-                problems.append("%s: %d lines, below its cap %d: lower or remove its line"
-                                % (path, n, cap))
+                problems.append(
+                    "%s: %d lines, below its cap %d: lower or remove its line" % (path, n, cap)
+                )
         elif n > limit:
-            problems.append("%s: %d lines, above the limit %d; shorten or split it"
-                            % (path, n, limit))
+            problems.append(
+                "%s: %d lines, above the limit %d; shorten or split it" % (path, n, limit)
+            )
     for path in sorted(set(caps) - set(f for f in files if os.path.isfile(os.path.join(root, f)))):
         problems.append("%s: listed but gone: remove its line" % path)
     return problems, should
@@ -78,15 +88,18 @@ def check(root, files, caps):
 
 def main():
     root = workspace()
-    files = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True,
-                           stdout=subprocess.PIPE, text=True).stdout.split("\0")
+    files = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=root, check=True, stdout=subprocess.PIPE, text=True
+    ).stdout.split("\0")
     files = [f for f in files if f]
     problems, should = check(root, files, read_exceptions(root))
     for p in problems:
         print(p)
     if problems:
-        print("\n%s should hold (a file that grew keeps its cap; a new one is not added):"
-              % EXCEPTIONS)
+        print(
+            "\n%s should hold (a file that grew keeps its cap; a new one is not added):"
+            % EXCEPTIONS
+        )
         print("\n".join(should))
         return 1
     print("file_size_test: %d files ok" % len(files))

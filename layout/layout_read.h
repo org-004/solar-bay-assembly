@@ -61,14 +61,12 @@ const nlohmann::json& Array(const nlohmann::json& j, const std::string& path);
 
 // Refuses two items of `items` with one name.
 template <typename T>
-void Unique(const std::vector<T>& items, const std::string& path,
-            const char* what) {
+void Unique(const std::vector<T>& items, const std::string& path, const char* what) {
   std::set<std::string> seen;
   for (size_t i = 0; i < items.size(); ++i) {
     if (!seen.insert(items[i].name).second) {
       throw LayoutError(At(path, i) + ".name",
-                        std::string(what) + " \"" + items[i].name +
-                            "\" is used twice");
+                        std::string(what) + " \"" + items[i].name + "\" is used twice");
     }
   }
 }
@@ -90,13 +88,11 @@ Canopy ReadCanopy(const nlohmann::json& j, const std::string& path);
 // Reads a "points" string: "all", or numbers and ranges such as
 // "0-11,14,20-23", both ends included, each number in 0 .. count - 1.
 // Spaces around the numbers are allowed.
-std::vector<int> ParsePoints(const std::string& text, int count,
-                             const std::string& path);
+std::vector<int> ParsePoints(const std::string& text, int count, const std::string& path);
 
 // The text of a hands_over entry names something of the layout: a pallet
 // place by index, a stock, an item, or one of the two ways.
-void CheckHandsOver(const Layout& l, const std::string& h,
-                    const std::string& path);
+void CheckHandsOver(const Layout& l, const std::string& h, const std::string& path);
 
 }  // namespace cell::layout
 

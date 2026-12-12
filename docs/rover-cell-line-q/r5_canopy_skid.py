@@ -26,6 +26,7 @@ and did not rerun skid.py (task 344) nor task 423's wind check. This reruns both
 
   python3 -I docs/rover-cell-line-q/r5_canopy_skid.py
 """
+
 import csv
 import importlib.util
 import json
@@ -39,7 +40,7 @@ NAME = "rover_cell_line_q"
 MASTS = {"a": [(-3.23, -0.40), (-3.23, 2.85)], "b": [(3.23, -2.85), (3.23, 2.85)]}  # task 430
 MAST_KG = (596.9 + 150.0) / 2.0  # rows.csv: two masts, and their base frames, a platform
 BAND = 0.65  # task 430: the stowed band along the platform's outer edge
-CHORD_A = math.pi * (0.050 ** 2 - 0.042 ** 2) / 4.0  # ours: 50 x 4 mm 6061-T6 tube
+CHORD_A = math.pi * (0.050**2 - 0.042**2) / 4.0  # ours: 50 x 4 mm 6061-T6 tube
 SPINE_H = 0.25  # canopy.py: 0.25 m box truss
 GUSTS = (12.0, 20.0, 30.0)  # the site's stop (411), 423's strike rule, C1's rated gust
 
@@ -72,7 +73,9 @@ def skids(skid, masses):
     def with_canopy(lay, rack):
         items = base_items(lay, rack)
         for i, (x, y) in enumerate(MASTS[rack]):
-            items.append({"name": "mast %d" % i, "x": abs(x) - skid.CENTRE_X, "y": y, "kg": MAST_KG})
+            items.append(
+                {"name": "mast %d" % i, "x": abs(x) - skid.CENTRE_X, "y": y, "kg": MAST_KG}
+            )
         rest = masses[rack]["canopy"] - 2 * MAST_KG
         x_band = skid.W_SKID / 2.0 - BAND / 2.0
         for i in range(8):
@@ -87,8 +90,19 @@ def skids(skid, masses):
     for k in "ab":
         for tag, d in (("spread (skid.py)", plain[k]), ("at its places", placed[k])):
             sh, stress, case, defl = d["runner"]
-            out.append((k, tag, sh["name"], stress / 1e6, skid.ALLOW / 1e6, case, defl * 1000.0,
-                        skid.L_SKID / skid.DEFL * 1000.0, d["total"] + d["peds"]))
+            out.append(
+                (
+                    k,
+                    tag,
+                    sh["name"],
+                    stress / 1e6,
+                    skid.ALLOW / 1e6,
+                    case,
+                    defl * 1000.0,
+                    skid.L_SKID / skid.DEFL * 1000.0,
+                    d["total"] + d["peds"],
+                )
+            )
     return out
 
 
@@ -118,7 +132,7 @@ def wind(canopy, masses):
             e_mast = abs(-d["x"] / 2 - canopy.ECC * d["x"] - (-canopy.SPINE_X - 0.08))
             h = d["roof_z"] + d["frame"]
             m_mast = w["uplift"] * e_mast * share + w["F_side"] * h / 2.0
-            w200 = (0.20 ** 4 - 0.184 ** 4) / (6 * 0.20)
+            w200 = (0.20**4 - 0.184**4) / (6 * 0.20)
             sigma = m_mast / w200 / 1000.0 * 1.5
             sigma_423 = w["sigma"] * 1.5
             # overturning with line Q's platform (rows: skid, arms, items, canopy)
@@ -133,12 +147,27 @@ def wind(canopy, masses):
             cant423 = max(masts423[0] - y0, y1 - masts423[1])
             dead = (masses[k]["canopy"] - 2 * MAST_KG - 140.0) / (y1 - y0) * 9.81 / 1000.0  # kN/m
             up = w["q"] * abs(canopy.CF_UPLIFT) * d["x"]  # kN/m
-            m_up = max(0.0, up - dead) * cant ** 2 / 2.0 * 1.5
-            m_dead = dead * cant ** 2 / 2.0 * 1.35
+            m_up = max(0.0, up - dead) * cant**2 / 2.0 * 1.5
+            m_dead = dead * cant**2 / 2.0 * 1.35
             ws = 2.0 * CHORD_A * SPINE_H
             spine = max(m_up, m_dead) / ws / 1000.0
-            out.append((g, k, share_423, share, sigma_423, sigma, canopy.MAST_ALLOW, ratio, cant423, cant,
-                        spine, canopy.ARM_ALLOW, w["sig_arm"] * 1.5))
+            out.append(
+                (
+                    g,
+                    k,
+                    share_423,
+                    share,
+                    sigma_423,
+                    sigma,
+                    canopy.MAST_ALLOW,
+                    ratio,
+                    cant423,
+                    cant,
+                    spine,
+                    canopy.ARM_ALLOW,
+                    w["sig_arm"] * 1.5,
+                )
+            )
     return out
 
 
@@ -151,17 +180,26 @@ def main():
     for k in "ab":
         print("| %s | %.1f / %.1f |" % (k, masses[k]["all"], masses[k]["canopy"]))
     print()
-    print("| Skid | canopy load | runner | worst stress MPa (x1.5) of allowable | case | deflection mm of L/300 | skid + pedestals kg |")
+    print(
+        "| Skid | canopy load | runner | worst stress MPa (x1.5) of allowable | case | deflection mm of L/300 | skid + pedestals kg |"
+    )
     print("|---|---|---|---|---|---|---|")
     for k, tag, sh, s, allow, case, defl, lim, kg in skids(skid, masses):
-        print("| %s | %s | %s | %.0f of %.0f | %s | %.1f of %.1f | %.1f |" % (k, tag, sh, s, allow, case, defl, lim, kg))
+        print(
+            "| %s | %s | %s | %.0f of %.0f | %s | %.1f of %.1f | %.1f |"
+            % (k, tag, sh, s, allow, case, defl, lim, kg)
+        )
     print()
-    print("| Gust m/s | Platform | mast's uplift share, 423 / moved | mast stress MPa x1.5, 423 / moved (allow) |"
-          " overturning x1.5 / restoring | spine cantilever m, 423 / moved | spine MPa (allow) | longest arm MPa x1.5 |")
+    print(
+        "| Gust m/s | Platform | mast's uplift share, 423 / moved | mast stress MPa x1.5, 423 / moved (allow) |"
+        " overturning x1.5 / restoring | spine cantilever m, 423 / moved | spine MPa (allow) | longest arm MPa x1.5 |"
+    )
     print("|---|---|---|---|---|---|---|---|")
     for g, k, sh0, sh1, s0, s1, sa, ratio, c0, c1, sp, spa, arm in wind(canopy, masses):
-        print("| %.0f | %s | %.2f / %.2f | %.0f / %.0f (%.0f) | %.2f | %.2f / %.2f | %.0f (%.0f) | %.0f |"
-              % (g, k, sh0, sh1, s0, s1, sa, ratio, c0, c1, sp, spa, arm))
+        print(
+            "| %.0f | %s | %.2f / %.2f | %.0f / %.0f (%.0f) | %.2f | %.2f / %.2f | %.0f (%.0f) | %.0f |"
+            % (g, k, sh0, sh1, s0, s1, sa, ratio, c0, c1, sp, spa, arm)
+        )
 
 
 if __name__ == "__main__":

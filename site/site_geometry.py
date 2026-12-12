@@ -16,8 +16,10 @@ turning sweeps both lanes of the road).
 
 from site_inputs import value
 
-CELL_HALF = 10.0       # the cell's rover lane from its entry to its exit, half (ours, two 20 ft platforms)
-CELL_WIDTH = 7.2       # its pad across the corridor (ours)
+CELL_HALF = (
+    10.0  # the cell's rover lane from its entry to its exit, half (ours, two 20 ft platforms)
+)
+CELL_WIDTH = 7.2  # its pad across the corridor (ours)
 
 
 def role_widths(ws, n):
@@ -48,8 +50,11 @@ class Site:
         # Each corridor's own width, south to north (task 479's study, the reference's since task 482), or one width
         # for every corridor (corridor_width_m, the second sites'). cw: that one width, None when they differ.
         cws = lay.get("corridor_widths_m")
-        self.cws = (role_widths([float(w) for w in value(cws)], self.bands + 1) if cws
-                    else [value(lay, "corridor_width_m")] * (self.bands + 1))
+        self.cws = (
+            role_widths([float(w) for w in value(cws)], self.bands + 1)
+            if cws
+            else [value(lay, "corridor_width_m")] * (self.bands + 1)
+        )
         self.cw = self.cws[0] if len(set(self.cws)) == 1 else None
         self.rw = value(lay, "road_width_m")
         self.overlap = value(lay, "joint_overlap_m")
@@ -69,7 +74,9 @@ class Site:
         self.block_width = self.rows_per_block * self.pitch
         self.width = self.cols * self.block_width + (self.cols + 1) * self.rw
         if len(self.cws) != self.bands + 1:
-            raise ValueError("corridor_widths_m: %d widths for %d corridors" % (len(self.cws), self.bands + 1))
+            raise ValueError(
+                "corridor_widths_m: %d widths for %d corridors" % (len(self.cws), self.bands + 1)
+            )
         self.height = self.bands * self.row_length + sum(self.cws)
         # Lanes 3 m in from each corridor's edges (none in a corridor under 6 m: no route uses one).
         self.lane_offs = [w / 2 - 3.0 if w >= 6.0 else None for w in self.cws]
@@ -82,8 +89,10 @@ class Site:
         self.serve = [int(j) for j in value(bc)] if bc and len(value(bc)) == self.bands else None
         for b, j in enumerate(self.serve or []):
             if j not in (b, b + 1) or self.lane_offs[j] is None:
-                raise ValueError("band_corridors: band %d from corridor %d (%g m): not one of its ends with lanes"
-                                 % (b, j, self.cws[j]))
+                raise ValueError(
+                    "band_corridors: band %d from corridor %d (%g m): not one of its ends with lanes"
+                    % (b, j, self.cws[j])
+                )
 
     # --- coordinates -------------------------------------------------------------
     def road_x(self, k):
@@ -96,7 +105,7 @@ class Site:
         return j * self.row_length + sum(self.cws[:j]) + self.cws[j] / 2
 
     def band_y0(self, b):
-        return b * self.row_length + sum(self.cws[:b + 1])
+        return b * self.row_length + sum(self.cws[: b + 1])
 
     def row_x(self, c, i):
         return self.block_x0(c) + self.pitch * (i + 0.5)
@@ -115,8 +124,12 @@ class Site:
 
     def rows(self):
         """Every row: (c, b, i)."""
-        return [(c, b, i) for b in range(self.bands) for c in range(self.cols)
-                for i in range(self.rows_per_block)]
+        return [
+            (c, b, i)
+            for b in range(self.bands)
+            for c in range(self.cols)
+            for i in range(self.rows_per_block)
+        ]
 
     def modules(self):
         return len(self.rows()) * sum(self.row_bays)
@@ -133,10 +146,17 @@ class Site:
         if j1 == j2:
             return abs(x1 - x2)
         k = self.best_road(x1, x2)
-        return abs(x1 - self.road_x(k)) + abs(self.corridor_y(j1) - self.corridor_y(j2)) + abs(self.road_x(k) - x2)
+        return (
+            abs(x1 - self.road_x(k))
+            + abs(self.corridor_y(j1) - self.corridor_y(j2))
+            + abs(self.road_x(k) - x2)
+        )
 
     def best_road(self, x1, x2):
-        return min(range(self.cols + 1), key=lambda k: (abs(x1 - self.road_x(k)) + abs(self.road_x(k) - x2), k))
+        return min(
+            range(self.cols + 1),
+            key=lambda k: (abs(x1 - self.road_x(k)) + abs(self.road_x(k) - x2), k),
+        )
 
     def corridor_path(self, x1, j1, x2, j2):
         """Points from corridor j1 at x1 to corridor j2 at x2 on the lanes (the first and last on lanes)."""
@@ -189,7 +209,7 @@ class Site:
         (x1, y1), (x2, y2) = p, q
         if abs(y1 - y2) < 1e-9:
             for j in range(self.bands + 1):
-                if self.lane_offs[j] is None:              # no lanes (task 482)
+                if self.lane_offs[j] is None:  # no lanes (task 482)
                     continue
                 for d in "EW":
                     if abs(y1 - self.lane_y(j, d)) < 1e-6:
@@ -204,7 +224,7 @@ class Site:
             if a is not None:
                 return a, y1, y2
             j = min(range(self.bands + 1), key=lambda j: abs(self.corridor_y(j) - (y1 + y2) / 2))
-            return ("K", j), x1, x1   # across corridor j: kept apart from others across it by x
+            return ("K", j), x1, x1  # across corridor j: kept apart from others across it by x
         return None
 
     def aisle_at(self, x, ylo, yhi):
@@ -230,16 +250,18 @@ class Site:
         """The lanes a straight piece of route crosses: [(way, s, fraction along p->q)]."""
         (x1, y1), (x2, y2) = p, q
         out = []
-        if abs(x1 - x2) < 1e-9 and abs(y1 - y2) > 1e-9:      # north-south piece: corridor lanes
+        if abs(x1 - x2) < 1e-9 and abs(y1 - y2) > 1e-9:  # north-south piece: corridor lanes
             lo, hi = min(y1, y2), max(y1, y2)
             for j in range(self.bands + 1):
-                if self.lane_offs[j] is None:              # a corridor with no lanes (task 482): nothing to cross
+                if (
+                    self.lane_offs[j] is None
+                ):  # a corridor with no lanes (task 482): nothing to cross
                     continue
                 for d in "EW":
                     y = self.lane_y(j, d)
                     if lo + 1e-6 < y < hi - 1e-6:
                         out.append((("C", j, d), x1, (y - y1) / (y2 - y1)))
-        elif abs(y1 - y2) < 1e-9 and abs(x1 - x2) > 1e-9:    # east-west piece: road lanes
+        elif abs(y1 - y2) < 1e-9 and abs(x1 - x2) > 1e-9:  # east-west piece: road lanes
             lo, hi = min(x1, x2), max(x1, x2)
             for k in range(self.cols + 1):
                 for d in "NS":
@@ -252,21 +274,32 @@ class Site:
         """The geometry as the record writes it (site/README.md, "Record")."""
         return {
             "frame": "x east, y north, m; origin the south-west corner of the tracks",
-            "width_m": round(self.width, 3), "height_m": round(self.height, 3),
-            "pitch_m": self.pitch, "row_length_m": round(self.row_length, 3),
+            "width_m": round(self.width, 3),
+            "height_m": round(self.height, 3),
+            "pitch_m": self.pitch,
+            "row_length_m": round(self.row_length, 3),
             "module_m": [self.module_length, self.module_width],
             "row_bays": self.row_bays,
             "bay_offsets_m": [round(o, 3) for o in self.bay_offsets],
             "bay_length_m": {str(m): L for m, L in sorted(self.bay_length.items())},
-            "blocks": {"columns": self.cols, "bands": self.bands, "rows_each": self.rows_per_block,
-                       "x0": [round(self.block_x0(c), 3) for c in range(self.cols)],
-                       "y0": [round(self.band_y0(b), 3) for b in range(self.bands)]},
+            "blocks": {
+                "columns": self.cols,
+                "bands": self.bands,
+                "rows_each": self.rows_per_block,
+                "x0": [round(self.block_x0(c), 3) for c in range(self.cols)],
+                "y0": [round(self.band_y0(b), 3) for b in range(self.bands)],
+            },
             "corridors_y": [round(self.corridor_y(j), 3) for j in range(self.bands + 1)],
             # Task 482: one width (the second sites') as before; widths that differ (the reference's) as a list, each
             # corridor's lanes' offset from its centre beside them (null: a corridor with no lanes).
-            **({"corridor_width_m": self.cw, "lane_offset_m": self.lane_off} if self.cw is not None
-               else {"corridor_widths_m": self.cws, "lane_offsets_m": self.lane_offs}),
-            **({"band_corridors": self.serve} if self.serve is not None else {}),   # task 491: each band's corridor
+            **(
+                {"corridor_width_m": self.cw, "lane_offset_m": self.lane_off}
+                if self.cw is not None
+                else {"corridor_widths_m": self.cws, "lane_offsets_m": self.lane_offs}
+            ),
+            **(
+                {"band_corridors": self.serve} if self.serve is not None else {}
+            ),  # task 491: each band's corridor
             "roads_x": [round(self.road_x(k), 3) for k in range(self.cols + 1)],
             "road_width_m": self.rw,
             "cell_pad_m": [2 * CELL_HALF, CELL_WIDTH],

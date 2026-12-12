@@ -42,37 +42,66 @@ lost = site_weather.lost(ROOT)
 year = lost["proposed"]["Year"]
 win = site_weather.windows(ROOT)
 ref = win["reference"]
-check(abs(h["value"] - ref["hours"]) < 1e-9, "hours_a_day %.2f = A4's reference row %.2f" % (h["value"], ref["hours"]))
-check(abs(h["value"] - ref["open_h"] * (1 - year / h["window_h"])) < 0.01,
-      "hours_a_day %.2f = %.3f h a calendar day less A2's Year %.2f of %g h at the proposed limits" % (
-          h["value"], ref["open_h"], year, h["window_h"]))
+check(
+    abs(h["value"] - ref["hours"]) < 1e-9,
+    "hours_a_day %.2f = A4's reference row %.2f" % (h["value"], ref["hours"]),
+)
+check(
+    abs(h["value"] - ref["open_h"] * (1 - year / h["window_h"])) < 0.01,
+    "hours_a_day %.2f = %.3f h a calendar day less A2's Year %.2f of %g h at the proposed limits"
+    % (h["value"], ref["open_h"], year, h["window_h"]),
+)
 for name, w in h["windows"].items():
     week = sum(s[1] - s[0] for s in w["days"] if s)
-    check(name in win and abs(win[name]["week_h"] - week) < 1e-9 and win[name]["holidays_off"] == w["holidays_off"],
-          "A4 has window %s at %g h a week, holidays off %s" % (name, week, w["holidays_off"]))
+    check(
+        name in win
+        and abs(win[name]["week_h"] - week) < 1e-9
+        and win[name]["holidays_off"] == w["holidays_off"],
+        "A4 has window %s at %g h a week, holidays off %s" % (name, week, w["holidays_off"]),
+    )
 rw = h["windows"]["reference"]
-check(h["window_h"] == max(s[1] - s[0] for s in rw["days"] if s), "window_h %g is the reference window's day" % h["window_h"])
-check(ops["work_starts_h"]["value"] == rw["work_starts_h"] == min(s[0] for s in rw["days"] if s),
-      "work_starts_h %g is the reference window's start" % ops["work_starts_h"]["value"])
-check(ops["move_in_stop"]["value"] == rw["move_in_stop"], "move_in_stop %g is the reference window's" % ops["move_in_stop"]["value"])
+check(
+    h["window_h"] == max(s[1] - s[0] for s in rw["days"] if s),
+    "window_h %g is the reference window's day" % h["window_h"],
+)
+check(
+    ops["work_starts_h"]["value"] == rw["work_starts_h"] == min(s[0] for s in rw["days"] if s),
+    "work_starts_h %g is the reference window's start" % ops["work_starts_h"]["value"],
+)
+check(
+    ops["move_in_stop"]["value"] == rw["move_in_stop"],
+    "move_in_stop %g is the reference window's" % ops["move_in_stop"]["value"],
+)
 check(h["basis"] == "derived", "hours_a_day's basis is derived (%s)" % h["basis"])
 check("site/weather/tables.md" in h["source"], "hours_a_day names the table as its source")
 for m in site_weather.MONTHS + ("Year",):
     s, p, l = (lost[k][m] for k in site_weather.SETS)
     check(s > p > l > 0, "%s: stricter %.2f > proposed %.2f > looser %.2f > 0" % (m, s, p, l))
 text = open(os.path.join(ROOT, "site", "weather", "tables.md")).read()
-a3 = {r.split("|")[1].strip(): float(r.split("|")[2]) for r in text[text.index("## A3 "):].splitlines()
-      if r.startswith("| ") and r.split("|")[1].strip() in site_weather.MONTHS}
+a3 = {
+    r.split("|")[1].strip(): float(r.split("|")[2])
+    for r in text[text.index("## A3 ") :].splitlines()
+    if r.startswith("| ") and r.split("|")[1].strip() in site_weather.MONTHS
+}
 days = site_weather.calendar_days(ROOT, 1090.0)
 for m in site_weather.MONTHS:
-    check(abs(a3[m] - days[m]) < 1.5, "%s start: %.1f days by start_month.csv, %.1f by A3" % (m, days[m], a3[m]))
+    check(
+        abs(a3[m] - days[m]) < 1.5,
+        "%s start: %.1f days by start_month.csv, %.1f by A3" % (m, days[m], a3[m]),
+    )
 # task 408: the post-rain mud days are table A5's reference rows (mid the value, low and high its range)
 md = site_weather.mud(ROOT)["reference"]
 m = ops["mud_days"]
-check(abs(m["value"] - md["mid"]) < 1e-9 and abs(m["low"] - md["low"]) < 1e-9 and abs(m["high"] - md["high"]) < 1e-9,
-      "mud_days %.4f (%.4f-%.4f) = A5's reference rows mid %.4f, low %.4f, high %.4f" % (
-          m["value"], m["low"], m["high"], md["mid"], md["low"], md["high"]))
+check(
+    abs(m["value"] - md["mid"]) < 1e-9
+    and abs(m["low"] - md["low"]) < 1e-9
+    and abs(m["high"] - md["high"]) < 1e-9,
+    "mud_days %.4f (%.4f-%.4f) = A5's reference rows mid %.4f, low %.4f, high %.4f"
+    % (m["value"], m["low"], m["high"], md["mid"], md["low"], md["high"]),
+)
 check(0 < md["low"] < md["mid"] < md["high"] < 0.6, "A5: low < mid < high")
-check(m["basis"] == "derived" and "table A5" in m["source"], "mud_days is derived and names table A5")
+check(
+    m["basis"] == "derived" and "table A5" in m["source"], "mud_days is derived and names table A5"
+)
 print("weather_test: %s" % ("FAILED: " + "; ".join(failed) if failed else "ok"))
 sys.exit(1 if failed else 0)

@@ -1,6 +1,8 @@
 // The planner's pieces on small cases (layout/layout_plan.h). No test plans a
 // whole bay: that is //layout:plan_layout's work.
 
+#include "layout/layout_plan.h"
+
 #include <cmath>
 #include <cstdlib>
 #include <memory>
@@ -13,7 +15,6 @@
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
-#include "layout/layout_plan.h"
 #include "layout/layout_scene.h"
 
 namespace cell::layout {
@@ -66,8 +67,8 @@ const Part& FirstRails() {
 TEST(MoveWorld, FreeAtWaitAndNotInTheDeck) {
   const Layout layout = Load();
   std::string error;
-  std::unique_ptr<LayoutScene> scene = LayoutScene::Load(
-      layout, ModelPaths::FromEnvironment(), 5.0, &error);
+  std::unique_ptr<LayoutScene> scene =
+      LayoutScene::Load(layout, ModelPaths::FromEnvironment(), 5.0, &error);
   ASSERT_NE(scene, nullptr) << error;
   const int arm = scene->ArmIndex("module_arm");
   ASSERT_GE(arm, 0);
@@ -77,8 +78,7 @@ TEST(MoveWorld, FreeAtWaitAndNotInTheDeck) {
   const MoveWorld world(*scene, arm, tool, "", built, 0.015);
   DataPtr d = scene->MakeData();
   const Config wait = WaitOf(*scene, arm);
-  EXPECT_TRUE(world.Free(d.get(), wait))
-      << scene->PairText(world.Least(d.get(), wait, kSceneFar));
+  EXPECT_TRUE(world.Free(d.get(), wait)) << scene->PairText(world.Least(d.get(), wait, kSceneFar));
   // Drive the arm down until its flange is below the top of the deck it
   // stands on (a 20 ft platform's, 0.37 m). Its base stands 1.2 m high, so
   // the shoulder goes below level too.
@@ -105,14 +105,13 @@ TEST(PlanLayout, FirstRailsFoundAndTheSameOnAnyThreads) {
   const Part& p = FirstRails();
   ASSERT_FALSE(p.one.rows.empty());
   for (const MoveRow& row : p.one.rows) {
-    EXPECT_TRUE(row.found) << "step " << row.step << " " << row.from << " to "
-                           << row.to << ": " << row.note;
+    EXPECT_TRUE(row.found) << "step " << row.step << " " << row.from << " to " << row.to << ": "
+                           << row.note;
   }
   // A part is never complete, but nothing else is wrong with it.
   EXPECT_FALSE(p.one.plan.complete);
   ASSERT_EQ(p.one.faults.size(), 1u);
-  EXPECT_NE(p.one.faults[0].find("never complete"), std::string::npos)
-      << p.one.faults[0];
+  EXPECT_NE(p.one.faults[0].find("never complete"), std::string::npos) << p.one.faults[0];
   EXPECT_EQ(PlanToJson(p.one.plan), PlanToJson(p.three.plan));
   ASSERT_EQ(p.one.rows.size(), p.three.rows.size());
   for (size_t i = 0; i < p.one.rows.size(); ++i) {
@@ -126,8 +125,7 @@ TEST(PlanLayout, MovesHaveTheirSeedsBoundsAndEnds) {
   const Layout layout = Load();
   std::string error;
   std::unique_ptr<LayoutScene> scene = LayoutScene::Load(
-      layout, ModelPaths::FromEnvironment(), p.one.plan.figures.joint_margin_deg,
-      &error);
+      layout, ModelPaths::FromEnvironment(), p.one.plan.figures.joint_margin_deg, &error);
   ASSERT_NE(scene, nullptr) << error;
   std::vector<std::uint32_t> seeds;
   int moves = 0;

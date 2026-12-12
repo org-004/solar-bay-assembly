@@ -45,9 +45,11 @@ void PrintFull(const bound::Params& p, const bound::Result& r) {
   for (const auto& [group, on] : p.leg_time_optimal) topp += on ? " " + group : "";
   if (!topp.empty()) std::printf("legs floored bang-bang (leg_time_optimal):%s\n", topp.c_str());
   std::printf("work floor a bay, per kind (s):");
-  for (const std::string& k : bound::KindNames()) std::printf(" %s %.3f", k.c_str(), r.work_s.at(k));
-  std::printf("\nexchange share (first_in %.3f + last_out %.3f + %d x between %.3f) / %d = %.3f s\n",
-              p.first_in_s, p.last_out_s, p.bays - 1, p.between_s, p.bays, r.exchange_s);
+  for (const std::string& k : bound::KindNames())
+    std::printf(" %s %.3f", k.c_str(), r.work_s.at(k));
+  std::printf(
+      "\nexchange share (first_in %.3f + last_out %.3f + %d x between %.3f) / %d = %.3f s\n",
+      p.first_in_s, p.last_out_s, p.bays - 1, p.between_s, p.bays, r.exchange_s);
   std::printf("%-20s %10s %10s  %s\n", "term", "window_s", "cycle_s", "made of");
   for (const bound::Term& t : r.terms) {
     if (t.window) {
@@ -59,10 +61,11 @@ void PrintFull(const bound::Params& p, const bound::Result& r) {
   }
   for (const bound::StageResult& s : r.stages) {
     const bound::Term& b = s.binding;
-    std::printf("stage %-3s window %8.3f  %-18s head %.3f (%s) + work %.3f + moves %.3f"
-                " + tail %.3f (%s)\n",
-                s.name.c_str(), s.window_s, b.name.c_str(), b.head_s, b.head_by.c_str(), b.work_s,
-                b.moves_s, b.tail_s, b.tail_by.c_str());
+    std::printf(
+        "stage %-3s window %8.3f  %-18s head %.3f (%s) + work %.3f + moves %.3f"
+        " + tail %.3f (%s)\n",
+        s.name.c_str(), s.window_s, b.name.c_str(), b.head_s, b.head_by.c_str(), b.work_s,
+        b.moves_s, b.tail_s, b.tail_by.c_str());
   }
   if (!r.stages.empty()) {
     // The stage term split as run 107 split the plan: the rover (exchange
@@ -317,8 +320,9 @@ int main(int argc, char** argv) {
     std::stable_sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
       return std::fabs(a.change_s) > std::fabs(b.change_s);
     });
-    std::printf("\n# sensitivity: one parameter at a time, from bound_s %.3f\n%-28s %10s %10s  %s\n",
-                base.bound_s, "parameter", "bound_s", "change_s", "binding");
+    std::printf(
+        "\n# sensitivity: one parameter at a time, from bound_s %.3f\n%-28s %10s %10s  %s\n",
+        base.bound_s, "parameter", "bound_s", "change_s", "binding");
     for (const Row& r : rows) {
       std::printf("%-28s %10.3f %10.3f  %s\n", r.name.c_str(), r.bound_s, r.change_s,
                   r.binding.c_str());

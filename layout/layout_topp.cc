@@ -163,7 +163,8 @@ bool ToppSmoothPart(const ToppPart& p, const Rows& limit, const Axes& speed, dou
       if (worst <= 1.0 + 1e-3 && fast <= 1.0 + 1e-6) continue;
       // Held lower over the stretch the average reaches (rise at this speed, each side).
       clean = false;
-      const double f = 0.97 * std::min(worst > 1.0 ? 1.0 / worst : 1.0, fast > 1.0 ? 1.0 / fast : 1.0);
+      const double f =
+          0.97 * std::min(worst > 1.0 ? 1.0 / worst : 1.0, fast > 1.0 ? 1.0 / fast : 1.0);
       const double held = (w[k] * f) * (w[k] * f), reach = w[k] * rise;
       for (size_t m = 0; m < n; ++m) {
         if (std::abs(p.s[m] - p.s[k]) <= reach) cap[m] = std::min(cap[m], held);
@@ -179,7 +180,8 @@ std::vector<double> ToppSmoothed(const std::vector<double>& s, const std::vector
   const size_t n = s.size();
   std::vector<double> v(n, 0.0), t(n, 0.0);
   for (size_t k = 0; k < n; ++k) v[k] = std::sqrt(std::max(0.0, x[k]));
-  for (size_t k = 0; k + 1 < n; ++k) t[k + 1] = t[k] + 2.0 * (s[k + 1] - s[k]) / std::max(v[k] + v[k + 1], 1e-300);
+  for (size_t k = 0; k + 1 < n; ++k)
+    t[k + 1] = t[k] + 2.0 * (s[k + 1] - s[k]) / std::max(v[k] + v[k + 1], 1e-300);
   if (!(rise > 0.0) || n < 3) return v;
   // s(t) of the profile: speed v[k] at t[k], acceleration constant between.
   size_t at = 0;
@@ -274,9 +276,8 @@ bool ToppSolve(const ToppPart& p, const Rows& limit, const Axes& speed, std::vec
 }
 
 bool ToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, const std::string& tool,
-              const std::string& held, const ArmMotion& motion, const PlanFigures& f,
-              double limit, std::vector<double>* path_speed, double* duration,
-              std::string* error) {
+              const std::string& held, const ArmMotion& motion, const PlanFigures& f, double limit,
+              std::vector<double>* path_speed, double* duration, std::string* error) {
   const std::optional<Trajectory> base = MoveTrajectory(path, motion, f);
   if (!base) {
     if (error != nullptr) *error = "a move that cannot be timed";
@@ -313,8 +314,10 @@ bool ToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, const std:
       for (size_t m = 0; m < smooth.size(); ++m) {
         const size_t k = starts[p] + m;
         double v = std::floor(smooth[m] * 1e6) / 1e6;  // As the plan file writes it.
-        if (rest[k]) v = 0.0;
-        else if (v < 1e-6) v = 1e-6;
+        if (rest[k])
+          v = 0.0;
+        else if (v < 1e-6)
+          v = 1e-6;
         sd[k] = v;
       }
     }

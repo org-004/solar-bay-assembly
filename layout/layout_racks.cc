@@ -20,8 +20,7 @@ using Json = nlohmann::json;
   throw std::runtime_error(field + ": " + what);
 }
 
-void Known(const Json& j, const std::string& path,
-           const std::vector<std::string>& keys) {
+void Known(const Json& j, const std::string& path, const std::vector<std::string>& keys) {
   if (!j.is_object()) Fail(path, "expected an object");
   for (const auto& [key, value] : j.items()) {
     if (std::find(keys.begin(), keys.end(), key) == keys.end()) {
@@ -53,13 +52,11 @@ std::string Index(const std::string& path, size_t i) {
 }
 
 TwoFlatRacksState ReadTwoRacks(const Json& j, const std::string& path) {
-  Known(j, path,
-        {"end_frames", "gap_m", "gap_lo_m", "gap_hi_m", "misalign_m", "note"});
+  Known(j, path, {"end_frames", "gap_m", "gap_lo_m", "gap_hi_m", "misalign_m", "note"});
   TwoFlatRacksState t;
   t.end_frames = Str(j.at("end_frames"), path + ".end_frames");
   if (t.end_frames != "taken_off" && t.end_frames != "dropped") {
-    Fail(path + ".end_frames", "is \"taken_off\" or \"dropped\", not \"" +
-                                   t.end_frames + "\"");
+    Fail(path + ".end_frames", "is \"taken_off\" or \"dropped\", not \"" + t.end_frames + "\"");
   }
   t.gap_m = Num(j.at("gap_m"), path + ".gap_m");
   t.gap_lo_m = Num(j.at("gap_lo_m"), path + ".gap_lo_m");
@@ -67,8 +64,9 @@ TwoFlatRacksState ReadTwoRacks(const Json& j, const std::string& path) {
   t.misalign_m = Num(j.at("misalign_m"), path + ".misalign_m");
   t.note = Str(j.at("note"), path + ".note");
   if (!(0.0 <= t.gap_lo_m && t.gap_lo_m <= t.gap_m && t.gap_m <= t.gap_hi_m)) {
-    Fail(path, "the gap is not within its tolerance: 0 <= gap_lo_m <= gap_m "
-               "<= gap_hi_m");
+    Fail(path,
+         "the gap is not within its tolerance: 0 <= gap_lo_m <= gap_m "
+         "<= gap_hi_m");
   }
   if (t.misalign_m < 0.0) Fail(path + ".misalign_m", "is negative");
   return t;
@@ -94,8 +92,8 @@ Staging ReadStaging(const Json& j, const std::string& path, const Layout& l) {
     Json required = o;
     if (required.is_object()) required.erase("holes");  // Optional (run 131).
     Known(required, p,
-          {"name", "tube_offset_m", "rails", "modules", "grips",
-           "angle_pin_hold", "angle_pin_by", "held_by", "note"});
+          {"name", "tube_offset_m", "rails", "modules", "grips", "angle_pin_hold", "angle_pin_by",
+           "held_by", "note"});
     Stage st;
     st.name = Str(o.at("name"), p + ".name");
     if (!names.insert(st.name).second) {
@@ -125,16 +123,15 @@ Staging ReadStaging(const Json& j, const std::string& path, const Layout& l) {
     st.angle_pin_by = Str(o.at("angle_pin_by"), p + ".angle_pin_by");
     if (st.angle_pin_by != "holder") {
       const std::string prefix = "item:";
-      const std::string name = st.angle_pin_by.rfind(prefix, 0) == 0
-                                   ? st.angle_pin_by.substr(prefix.size())
-                                   : "";
-      const bool found = std::any_of(
-          l.items.begin(), l.items.end(),
-          [&](const Item& it) { return !name.empty() && it.name == name; });
+      const std::string name =
+          st.angle_pin_by.rfind(prefix, 0) == 0 ? st.angle_pin_by.substr(prefix.size()) : "";
+      const bool found = std::any_of(l.items.begin(), l.items.end(), [&](const Item& it) {
+        return !name.empty() && it.name == name;
+      });
       if (!found) {
         Fail(p + ".angle_pin_by",
-             "is \"holder\" or \"item:<name>\" of an item of the layout, not \"" +
-                 st.angle_pin_by + "\"");
+             "is \"holder\" or \"item:<name>\" of an item of the layout, not \"" + st.angle_pin_by +
+                 "\"");
       }
     }
     st.held_by = Str(o.at("held_by"), p + ".held_by");
@@ -144,8 +141,7 @@ Staging ReadStaging(const Json& j, const std::string& path, const Layout& l) {
       if (text.empty()) return;
       for (int n : ParsePointList(text, count, field)) {
         if ((*own)[n] >= 0) {
-          Fail(field, std::string(what) + " " + std::to_string(n) +
-                          " is in two stages");
+          Fail(field, std::string(what) + " " + std::to_string(n) + " is in two stages");
         }
         (*own)[n] = static_cast<int>(i);
       }
@@ -167,8 +163,7 @@ Staging ReadStaging(const Json& j, const std::string& path, const Layout& l) {
       }
       hole_stage[n] = static_cast<int>(i);
       if (module_stage[n] > static_cast<int>(i)) {
-        Fail(field, "the holes of module " + std::to_string(n) +
-                        " come before the module (stage " +
+        Fail(field, "the holes of module " + std::to_string(n) + " come before the module (stage " +
                         s.stages[module_stage[n]].name + ")");
       }
     }
@@ -189,9 +184,8 @@ Staging ReadStaging(const Json& j, const std::string& path, const Layout& l) {
     for (int r : {n, n + 1}) {
       if (r < rails && rail_stage[r] > module_stage[n]) {
         Fail(Index(sp, module_stage[n]) + ".modules",
-             "module " + std::to_string(n) + " is set before its rail " +
-                 std::to_string(r) + " (stage " +
-                 s.stages[rail_stage[r]].name + ")");
+             "module " + std::to_string(n) + " is set before its rail " + std::to_string(r) +
+                 " (stage " + s.stages[rail_stage[r]].name + ")");
       }
     }
   }
@@ -215,8 +209,7 @@ void ReadRacksAndStages(const Json& top, Layout* layout) {
   Layout& l = *layout;
   const bool two = l.base == "two_flat_racks";
   if (two) l.two_flat_racks = ReadTwoRacks(top.at("two_flat_racks"), "two_flat_racks");
-  const std::string other =
-      "only a layout on two_flat_racks says which rack a thing stands on";
+  const std::string other = "only a layout on two_flat_racks says which rack a thing stands on";
   for (size_t i = 0; i < l.arms.size(); ++i) {
     CheckRack(l.arms[i].rack, two, Index("arms", i) + ".rack", other);
   }
@@ -306,7 +299,8 @@ Layout MovedRackB(const Layout& layout, double dx, double dy) {
     }
   }
   for (Pallet& p : l.pallets) {  // Task 490: a dock stowed on rack b.
-    if (p.dock && p.dock->rack == "b") for (Box& b : p.dock->stowed) move(&b.pos);
+    if (p.dock && p.dock->rack == "b")
+      for (Box& b : p.dock->stowed) move(&b.pos);
   }
   return l;
 }

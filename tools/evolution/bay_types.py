@@ -23,6 +23,7 @@ naming every reason, when
 and otherwise returns the version's "m8" entry: {"layout": {path, sha256},
 "plan": {path, sha256}, "scores": path}. Python 3 standard library only.
 """
+
 import hashlib
 import importlib.util
 import json
@@ -71,7 +72,9 @@ def check(root, name):
         raise ValueError(
             "a chosen rover-cell version carries both types of bay (8 and 9 modules), and %s has "
             "no 8-module type: %s missing. Make it with python3 -I rover_cell/bay_count/make_m8.py "
-            "%s, plan three bays, score it, then score %s again" % (name, ", ".join(missing), name, name))
+            "%s, plan three bays, score it, then score %s again"
+            % (name, ", ".join(missing), name, name)
+        )
     faults = []
     l9, l8 = _load(os.path.join(root, f9["layouts"])), _load(os.path.join(root, f8["layouts"]))
     if l9.get("bay_modules", 9) != 9:
@@ -81,33 +84,50 @@ def check(root, name):
     cards = {}
     for n, f in ((name, f9), (n8, f8)):
         card = cards[n] = _load(os.path.join(root, f["scores"]))
-        if (card.get("layout_sha256") != _sha(os.path.join(root, f["layouts"]))
-                or card.get("plan_sha256") != _sha(os.path.join(root, f["plans"]))):
-            faults.append("%s is not the scorecard of %s and its plan as they are: bazel run "
-                          "//layout:score_layout -- %s --write" % (f["scores"], n, n))
+        if card.get("layout_sha256") != _sha(os.path.join(root, f["layouts"])) or card.get(
+            "plan_sha256"
+        ) != _sha(os.path.join(root, f["plans"])):
+            faults.append(
+                "%s is not the scorecard of %s and its plan as they are: bazel run "
+                "//layout:score_layout -- %s --write" % (f["scores"], n, n)
+            )
         bad = gate_rules.failing(card, gate_rules.rules(root))
         if bad or not card.get("gates"):
             faults.append("%s fails a gate: %s" % (n, ", ".join(bad) or "no gates"))
         if TORQUE_GATE not in [g.get("name") for g in card.get("gates", [])]:
-            faults.append("%s has no %s gate: bazel run //layout:score_layout -- %s --refresh"
-                          % (n, TORQUE_GATE, n))
+            faults.append(
+                "%s has no %s gate: bazel run //layout:score_layout -- %s --refresh"
+                % (n, TORQUE_GATE, n)
+            )
     m8 = _m8_test(root)
     # A twin made before task 464 keeps its grips one hold nearer the plain end (legacy).
     if l8 not in (m8.make_m8.make_m8(l9), m8.make_m8.make_m8(l9, legacy=True)):
         faults.append("%s is not make_m8.py's output for %s: not one cell" % (n8, name))
     faults.extend("%s and %s are not one cell: %s" % (name, n8, x) for x in m8.faults(l9, l8))
     mix = cards[name].get("mix") or {}
-    if (mix.get("layout_m8") != n8 or mix.get("layout_m8_sha256") != _sha(os.path.join(root, f8["layouts"]))
-            or mix.get("plan_m8_sha256") != _sha(os.path.join(root, f8["plans"]))):
-        faults.append("%s does not state the mix with %s as it is: bazel run //layout:score_layout -- %s "
-                      "--write" % (f9["scores"], n8, name))
+    if (
+        mix.get("layout_m8") != n8
+        or mix.get("layout_m8_sha256") != _sha(os.path.join(root, f8["layouts"]))
+        or mix.get("plan_m8_sha256") != _sha(os.path.join(root, f8["plans"]))
+    ):
+        faults.append(
+            "%s does not state the mix with %s as it is: bazel run //layout:score_layout -- %s "
+            "--write" % (f9["scores"], n8, name)
+        )
     run = "rover_cell/plans/mixed/%s_mix.json" % name  # The mixed run of the changeover (run 206).
-    if ("plan_mix_sha256" in mix and os.path.isfile(os.path.join(root, run))
-            and mix["plan_mix_sha256"] != _sha(os.path.join(root, run))):
-        faults.append("%s does not state the changeover of %s as it is: bazel run "
-                      "//layout:score_layout -- %s --write" % (f9["scores"], run, name))
+    if (
+        "plan_mix_sha256" in mix
+        and os.path.isfile(os.path.join(root, run))
+        and mix["plan_mix_sha256"] != _sha(os.path.join(root, run))
+    ):
+        faults.append(
+            "%s does not state the changeover of %s as it is: bazel run "
+            "//layout:score_layout -- %s --write" % (f9["scores"], run, name)
+        )
     if faults:
         raise ValueError("; ".join(faults))
-    return {"layout": {"path": f8["layouts"], "sha256": _sha(os.path.join(root, f8["layouts"]))},
-            "plan": {"path": f8["plans"], "sha256": _sha(os.path.join(root, f8["plans"]))},
-            "scores": f8["scores"]}
+    return {
+        "layout": {"path": f8["layouts"], "sha256": _sha(os.path.join(root, f8["layouts"]))},
+        "plan": {"path": f8["plans"], "sha256": _sha(os.path.join(root, f8["plans"]))},
+        "scores": f8["scores"],
+    }

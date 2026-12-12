@@ -3,6 +3,8 @@
 // fastener at its work point and the part that comes down onto it, and the
 // marks that pair's obstacles carry in line K's scene.
 
+#include "layout/layout_seat.h"
+
 #include <cstdlib>
 #include <map>
 #include <memory>
@@ -18,7 +20,6 @@
 #include "layout/layout_model.h"
 #include "layout/layout_plan_data.h"
 #include "layout/layout_scene.h"
-#include "layout/layout_seat.h"
 
 namespace cell::layout {
 namespace {
@@ -26,8 +27,8 @@ namespace {
 Layout Named(const std::string& name) {
   const char* dir = std::getenv("LAYOUT_DIR");
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json", &error);
+  const std::optional<Layout> layout = LoadLayout(
+      std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json", &error);
   EXPECT_TRUE(layout.has_value()) << error;
   return layout.value_or(Layout{});
 }
@@ -61,7 +62,8 @@ TEST(Seat, OnlyWithTheFieldAndOnlyTheFastenings) {
     EXPECT_FALSE(SeatFastening(k, kind)) << kind;
     EXPECT_TRUE(SeatFastening(seat, kind)) << kind;
   }
-  for (const char* kind : {"rail_take", "rail_set", "module_take", "module_set", "to_wait", "locate"}) {
+  for (const char* kind :
+       {"rail_take", "rail_set", "module_take", "module_set", "to_wait", "locate"}) {
     EXPECT_FALSE(SeatFastening(seat, kind)) << kind;
   }
 }
@@ -80,11 +82,11 @@ TEST(Seat, AFasteningFastensItsOwnPart) {
 
 TEST(Seat, AWaitBeforeItsWorkStandsBetweenTheApproachAndTheWorkOfOneStep) {
   std::vector<Segment> segs = {Seg("move", 7, 0.0), Seg("approach", 7, 1.0), Seg("wait", 7, 1.0),
-                               Seg("work", 7, 1.0), Seg("retreat", 7, 1.0), Seg("wait", 9, 1.0)};
+                               Seg("work", 7, 1.0), Seg("retreat", 7, 1.0),  Seg("wait", 9, 1.0)};
   EXPECT_TRUE(WaitBeforeItsWork(segs, 2));
   EXPECT_FALSE(WaitBeforeItsWork(segs, 1));  // Not a wait.
   EXPECT_FALSE(WaitBeforeItsWork(segs, 5));  // After a retreat.
-  segs[3].step = 8;  // The work of another step.
+  segs[3].step = 8;                          // The work of another step.
   EXPECT_FALSE(WaitBeforeItsWork(segs, 2));
   segs[3].step = 7;
   segs[2].path[0][0] = 1.5;  // Off the pose the approach ended at.
@@ -104,8 +106,10 @@ TEST(Seat, ThePairLastsWhileThePartComesDownOntoTheFastener) {
   };
   for (const char* at : {"approach", "work", "retreat"}) {
     for (const char* down : {"approach", "work"}) {
-      EXPECT_EQ(SeatPair(seat, arm(rivet, at, ""), arm(set, down, "module")), 1) << at << " " << down;
-      EXPECT_EQ(SeatPair(seat, arm(set, down, "module"), arm(rivet, at, "")), 2) << at << " " << down;
+      EXPECT_EQ(SeatPair(seat, arm(rivet, at, ""), arm(set, down, "module")), 1)
+          << at << " " << down;
+      EXPECT_EQ(SeatPair(seat, arm(set, down, "module"), arm(rivet, at, "")), 2)
+          << at << " " << down;
     }
   }
   // The fastener on its way there, the part in a free-air move or already let go: no pair.
@@ -120,14 +124,16 @@ TEST(Seat, ThePairLastsWhileThePartComesDownOntoTheFastener) {
   SeatArm next = arm(set, "work", "module");
   next.bay = 400;
   EXPECT_EQ(SeatPair(seat, arm(rivet, "work", ""), next), 0);
-  EXPECT_EQ(SeatPair(Named("rover_cell_line_k"), arm(rivet, "work", ""), arm(set, "work", "module")), 0);
+  EXPECT_EQ(
+      SeatPair(Named("rover_cell_line_k"), arm(rivet, "work", ""), arm(set, "work", "module")), 0);
 }
 
 TEST(Seat, AnArmOfAScheduleRow) {
   const std::vector<BayStep> steps = {Step(41, "module_set", 2), Step(42, "rivet", 10)};
   const std::map<int, int> index = {{41, 0}, {42, 1}};
-  const std::vector<Segment> segs = {Seg("move", 42, 0.0), Seg("approach", 42, 1.0), Seg("wait", 42, 1.0),
-                                     Seg("work", 42, 1.0), Seg("retreat", 42, 1.0), Seg("wait", 41, 2.0)};
+  const std::vector<Segment> segs = {Seg("move", 42, 0.0),    Seg("approach", 42, 1.0),
+                                     Seg("wait", 42, 1.0),    Seg("work", 42, 1.0),
+                                     Seg("retreat", 42, 1.0), Seg("wait", 41, 2.0)};
   EXPECT_EQ(SeatArmOf(segs, 0, false, steps, index).kind, "move");
   EXPECT_EQ(SeatArmOf(segs, 1, false, steps, index).kind, "approach");
   // Waiting, or standing for good, where the approach ended: at the work pose.
@@ -138,7 +144,8 @@ TEST(Seat, AnArmOfAScheduleRow) {
   EXPECT_EQ(SeatArmOf(segs, 5, false, steps, index).kind, "");
   EXPECT_EQ(SeatArmOf(segs, 4, true, steps, index).kind, "");
   EXPECT_EQ(SeatArmOf(segs, -1, false, steps, index).step, nullptr);
-  const std::vector<Segment> held = {Seg("approach", 41, 0.0, "module"), Seg("work", 41, 0.0, "module")};
+  const std::vector<Segment> held = {Seg("approach", 41, 0.0, "module"),
+                                     Seg("work", 41, 0.0, "module")};
   EXPECT_EQ(SeatArmOf(held, 1, false, steps, index).held, "module");
 }
 
@@ -157,7 +164,8 @@ TEST(Seat, TheObstaclesCarryThePartsOwnPairs) {
   ASSERT_GE(setter, 0);
   ASSERT_GE(fastener, 0);
   const std::vector<MovingGeom> holding = scene->Moving(setter, "module_gripper", "module");
-  const std::vector<Obstacle> part = SeatObstacles(*scene, setter, "module_gripper", "module", true);
+  const std::vector<Obstacle> part =
+      SeatObstacles(*scene, setter, "module_gripper", "module", true);
   ASSERT_EQ(part.size(), holding.size());
   int held = 0;
   for (size_t i = 0; i < part.size(); ++i) {

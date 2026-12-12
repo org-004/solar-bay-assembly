@@ -64,14 +64,17 @@ void WindAndCups(const Draws& draws, int bay, const std::string& op, const Tool*
                         : static_cast<int>(std::lround(CaptureOr(tables, "cups_long", 0.0)));
   const int across = own ? gripper->cups_across
                          : static_cast<int>(std::lround(CaptureOr(tables, "cups_short", 0.0)));
-  const double pitch_long = own ? gripper->cup_pitch_along_m : CaptureOr(tables, "cup_pitch_long", 0.0);
-  const double pitch_short = own ? gripper->cup_pitch_across_m : CaptureOr(tables, "cup_pitch_short", 0.0);
+  const double pitch_long =
+      own ? gripper->cup_pitch_along_m : CaptureOr(tables, "cup_pitch_long", 0.0);
+  const double pitch_short =
+      own ? gripper->cup_pitch_across_m : CaptureOr(tables, "cup_pitch_short", 0.0);
   o->cup_force_n = own ? gripper->cup_force_n : CaptureOr(tables, "cup_force", 0.0);
   o->grip_window_s = CaptureOr(tables, "grip_window", o->grip_window_s);
   o->grip_support = static_cast<int>(std::lround(CaptureOr(tables, "grip_support", 1.0)));
   for (int i = 0; i < along; ++i) {
     for (int j = 0; j < across; ++j) {
-      o->cups.push_back({(i - 0.5 * (along - 1)) * pitch_long, (j - 0.5 * (across - 1)) * pitch_short});
+      o->cups.push_back(
+          {(i - 0.5 * (along - 1)) * pitch_long, (j - 0.5 * (across - 1)) * pitch_short});
     }
   }
 }

@@ -28,7 +28,6 @@
 #include <string>
 #include <vector>
 
-
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_scene.h"
@@ -39,7 +38,7 @@ struct SweepSpec {
   std::string item;                // The row's item.
   std::vector<MovingGeom> moving;  // Groups as LayoutScene::WayMoving's.
   std::vector<Obstacle> obstacles;
-  std::vector<Vec3> path;          // Offsets from the place; empty: at rest.
+  std::vector<Vec3> path;  // Offsets from the place; empty: at rest.
   // The tube slides in the holder's geoms near it at either end (counted
   // only below zero all along); else they are left out while the offset is
   // straight up (lifting out of a saddle).

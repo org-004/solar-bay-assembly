@@ -61,11 +61,11 @@ bool WaitBeforeItsApproach(const std::vector<Segment>& segs, int g) {
   while (before >= 0 && segs[before].kind == "wait") --before;
   int after = g + 1;
   while (after < n && segs[after].kind == "wait") ++after;
-  return before >= 0 && after < n && segs[before].kind == "move" && segs[after].kind == "approach" &&
-         segs[before].step == segs[after].step && !segs[after].held.empty() &&
-         segs[before].held == segs[after].held && segs[g].held == segs[after].held &&
-         !segs[before].path.empty() && !segs[after].path.empty() &&
-         SameConfig(segs[before].path.back(), segs[g].path.front()) &&
+  return before >= 0 && after < n && segs[before].kind == "move" &&
+         segs[after].kind == "approach" && segs[before].step == segs[after].step &&
+         !segs[after].held.empty() && segs[before].held == segs[after].held &&
+         segs[g].held == segs[after].held && !segs[before].path.empty() &&
+         !segs[after].path.empty() && SameConfig(segs[before].path.back(), segs[g].path.front()) &&
          SameConfig(segs[after].path.front(), segs[g].path.back());
 }
 

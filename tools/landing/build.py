@@ -53,16 +53,25 @@ import drawing  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "evolution"))
 import gates as gate_rules  # noqa: E402  (task 453: a gate's limit and verdict from layout/gate_rules.json)
+
 REPO = "https://github.com/org-004/solar-bay-assembly"
 ORG = "https://github.com/org-004"
 DASHBOARD = "https://org-004.github.io/org/"
 PLACEMENT_RECORD = "field_placement/recording.json"
-ICONS = ("favicon.svg", "favicon.png", "apple-touch-icon.png")   # the browser tab's sun, beside this file
+ICONS = (
+    "favicon.svg",
+    "favicon.png",
+    "apple-touch-icon.png",
+)  # the browser tab's sun, beside this file
 FILMS = "docs/landing/films.json"  # the page's videos and what each shows (tools/video/landing_films.sh)
 # Another maker's clip, shown as an illustration beside the project's own concept (drawing.rivet_clip):
 # the published application it is drawn after (number, where it is read, publication date). Not
 # ours, not simulated: the page says so beside it and cites this.
-CLIP_PATENT = ("US 2026/0085708 A1", "https://patents.google.com/patent/US20260085708A1/en", "2026-03-26")
+CLIP_PATENT = (
+    "US 2026/0085708 A1",
+    "https://patents.google.com/patent/US20260085708A1/en",
+    "2026-03-26",
+)
 # One joint's parts in US dollars, the high end of an estimate, boxed on each of the three schematics.
 # None is a quote and none is computed from the tree: the README says where each comes from.
 JOINT_PRICE = {"guide": "0.60", "clip": "0.88", "lockbolt": "0.34"}
@@ -70,9 +79,21 @@ JOINT_PRICE = {"guide": "0.60", "clip": "0.88", "lockbolt": "0.34"}
 # The gates of a chosen version shown on the page: scorecard name -> (words, unit shown, scale, places)
 GATES = (
     ("check_rows_failed", "Checks of the layout that fail", "", 1, 0),
-    ("least_clearance_m", "Least clearance of anything in motion, away from its work", "mm", 1000, 1),
+    (
+        "least_clearance_m",
+        "Least clearance of anything in motion, away from its work",
+        "mm",
+        1000,
+        1,
+    ),
     ("least_work_clearance_m", "Least clearance of a tool at its work", "mm", 1000, 1),
-    ("motor_torque_ratio", "Largest motor torque against its motor's limit, any joint of any arm", "", 1, 2),
+    (
+        "motor_torque_ratio",
+        "Largest motor torque against its motor's limit, any joint of any arm",
+        "",
+        1,
+        2,
+    ),
     ("transit_load_a_kg", "Load on the first platform in transit", "kg", 1, 0),
     ("transit_load_b_kg", "Load on the second platform in transit", "kg", 1, 0),
 )
@@ -84,22 +105,62 @@ EXTRA_ROOTS = ("site", "rover_cell", "field_placement", "docs")
 # the module. The line is written here for a reader in a hurry and holds no digit; the file's
 # full reason is one link away.
 SHOWN = (
-    ("operations", "hours_a_day", "Working hours a day, before mud", "h",
-     "Daytime only, every day of the week, less public holidays and ten years of local weather."),
-    ("operations", "mud_days", "Share of those hours lost to mud", "%",
-     "An hour is lost when the recorded soil moisture is above what the laden rover needs to drive."),
-    ("operations", "cell_reset_min", "Minutes to clear a stop of the cell", "min",
-     "An attendant at the cell tries first; the harder stops go to a technician based there."),
-    ("operations", "yard_kits", "Deliveries of parts the cell's yard holds", "",
-     "Room for the next load while one is being used."),
-    ("operations", "ramp_start_rate", "Share of the full rate on a site's first day", "%",
-     "A new site starts slower, as a published piling crew did."),
-    ("operations", "ramp_days", "Working days to reach the full rate", "",
-     "The rate rises steadily from the first day."),
-    ("operations", "fleet", "Rovers in the reference system", "",
-     "The fleet the reference system is sized at."),
-    ("module", "rating_w", "Module rating", "W",
-     "A mid bin of the published range for a module of this size."),
+    (
+        "operations",
+        "hours_a_day",
+        "Working hours a day, before mud",
+        "h",
+        "Daytime only, every day of the week, less public holidays and ten years of local weather.",
+    ),
+    (
+        "operations",
+        "mud_days",
+        "Share of those hours lost to mud",
+        "%",
+        "An hour is lost when the recorded soil moisture is above what the laden rover needs to drive.",
+    ),
+    (
+        "operations",
+        "cell_reset_min",
+        "Minutes to clear a stop of the cell",
+        "min",
+        "An attendant at the cell tries first; the harder stops go to a technician based there.",
+    ),
+    (
+        "operations",
+        "yard_kits",
+        "Deliveries of parts the cell's yard holds",
+        "",
+        "Room for the next load while one is being used.",
+    ),
+    (
+        "operations",
+        "ramp_start_rate",
+        "Share of the full rate on a site's first day",
+        "%",
+        "A new site starts slower, as a published piling crew did.",
+    ),
+    (
+        "operations",
+        "ramp_days",
+        "Working days to reach the full rate",
+        "",
+        "The rate rises steadily from the first day.",
+    ),
+    (
+        "operations",
+        "fleet",
+        "Rovers in the reference system",
+        "",
+        "The fleet the reference system is sized at.",
+    ),
+    (
+        "module",
+        "rating_w",
+        "Module rating",
+        "W",
+        "A mid bin of the published range for a module of this size.",
+    ),
 )
 
 
@@ -108,6 +169,7 @@ class Error(Exception):
 
 
 # ---------------------------------------------------------------- formatting
+
 
 def grouped(x, nd):
     return "{:,.{}f}".format(x, nd)
@@ -137,6 +199,7 @@ class Figures:
 
 # ---------------------------------------------------------------- the tree
 
+
 def load(tree, rel):
     try:
         with open(os.path.join(tree, rel), encoding="utf-8") as f:
@@ -149,10 +212,18 @@ def commit_of(tree, given):
     if given:
         return given, None
     try:
-        h = subprocess.run(["git", "-C", tree, "rev-parse", "--short=7", "HEAD"], check=True,
-                           capture_output=True, text=True).stdout.strip()
-        day = subprocess.run(["git", "-C", tree, "log", "-1", "--format=%cs"], check=True,
-                             capture_output=True, text=True).stdout.strip()
+        h = subprocess.run(
+            ["git", "-C", tree, "rev-parse", "--short=7", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        day = subprocess.run(
+            ["git", "-C", tree, "log", "-1", "--format=%cs"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
         return h, day
     except (OSError, subprocess.CalledProcessError):
         sha = os.environ.get("GITHUB_SHA", "")
@@ -166,11 +237,14 @@ def site_run(tree, workdir):
     sys.path.insert(0, os.path.join(tree, "site"))
     import site_inputs
     import site_run as run
+
     inp = site_inputs.read(tree)
     record = os.path.join(workdir, "record.jsonl.gz")
     r = run.run_case(inp, record=record)
     if r["modules"] != r["site_modules"]:
-        raise Error("the site model placed %d modules of the site's %d" % (r["modules"], r["site_modules"]))
+        raise Error(
+            "the site model placed %d modules of the site's %d" % (r["modules"], r["site_modules"])
+        )
     with gzip.open(record, "rt", encoding="utf-8") as f:
         picture, facts = drawing.plan(f)
     return inp, r, picture, facts
@@ -179,6 +253,7 @@ def site_run(tree, workdir):
 def registry(tree):
     sys.path.insert(0, os.path.join(tree, "tools", "evolution"))
     import pages
+
     return pages, pages.Registry(tree)
 
 
@@ -196,7 +271,9 @@ def extras(tree):
     """Pictures a later task adds by committing a landing.json beside its recording (README)."""
     out = []
     for root in EXTRA_ROOTS:
-        for path in sorted(glob.glob(os.path.join(tree, root, "**", "landing.json"), recursive=True)):
+        for path in sorted(
+            glob.glob(os.path.join(tree, root, "**", "landing.json"), recursive=True)
+        ):
             d = load(tree, os.path.relpath(path, tree))
             for k in ("picture", "title", "caption"):
                 if not isinstance(d.get(k), str) or not d[k]:
@@ -209,67 +286,132 @@ def extras(tree):
 
 # ---------------------------------------------------------------- sections
 
+
 def headline(F, r, inp, mix, cm, site_mw):
     ops = inp["site"]["operations"]
     cards = []
 
     def card(fig, label, sub, how="Simulation"):
-        cards.append('<div class="card"><div class="big">%s</div><div class="label">%s</div>'
-                     '<div class="sub">%s</div>%s</div>' % (fig, label, sub, F.tag(how)))
+        cards.append(
+            '<div class="card"><div class="big">%s</div><div class="label">%s</div>'
+            '<div class="sub">%s</div>%s</div>' % (fig, label, sub, F.tag(how))
+        )
 
-    people = sum(max(1, math.ceil(s - 1e-9)) for s in (r["shuttle_share"], r["loader_share"], r["yard_share"]))
-    mw = F.put("site_mw", round(site_mw, 1), grouped(site_mw, 1), "site model: the reference site's size")
-    card(F.put("modules_per_day", round(r["modules_per_day"], 1), grouped(r["modules_per_day"], 0),
-               "site model: reference case"),
-         "modules placed a day",
-         "by one reference system (the cell and %s rovers) over the whole build of the reference site, "
-         "%s working hours a day, faults%s included" % (
-             F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
-             F.put("hours_a_day", r["hours_a_day"], "%g" % r["hours_a_day"], "site model: reference case"),
-             " and the cell's moves" if r["moves"] else ""))
-    card(F.put("mw_per_day", round(r["mw_per_day"], 3), grouped(r["mw_per_day"], 2), "site model"),
-         "MWdc a day", "the same days, in the modules' rated power")
-    card(F.put("days_site", round(r["days"], 1), grouped(r["days"], 1), "site model"),
-         "days for the reference site",
-         "a site of %s MWdc: %s modules, built bay by bay" % (
-             mw, F.put("site_modules", r["site_modules"], grouped(r["site_modules"], 0), "site model")))
-    card(F.put("days_1gw", round(r["days_1gw"], 1), grouped(r["days_1gw"], 0), "site model"),
-         "days for a gigawatt", "by one reference system; %s reference systems for a gigawatt in %s days" % (
-             F.put("systems_1gw_90d", r["systems_1gw_90d"], "%d" % r["systems_1gw_90d"], "site model"),
-             F.put("days_target", 90, "90", "site model: systems_1gw_90d")))
+    people = sum(
+        max(1, math.ceil(s - 1e-9))
+        for s in (r["shuttle_share"], r["loader_share"], r["yard_share"])
+    )
+    mw = F.put(
+        "site_mw", round(site_mw, 1), grouped(site_mw, 1), "site model: the reference site's size"
+    )
+    card(
+        F.put(
+            "modules_per_day",
+            round(r["modules_per_day"], 1),
+            grouped(r["modules_per_day"], 0),
+            "site model: reference case",
+        ),
+        "modules placed a day",
+        "by one reference system (the cell and %s rovers) over the whole build of the reference site, "
+        "%s working hours a day, faults%s included"
+        % (
+            F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
+            F.put(
+                "hours_a_day",
+                r["hours_a_day"],
+                "%g" % r["hours_a_day"],
+                "site model: reference case",
+            ),
+            " and the cell's moves" if r["moves"] else "",
+        ),
+    )
+    card(
+        F.put("mw_per_day", round(r["mw_per_day"], 3), grouped(r["mw_per_day"], 2), "site model"),
+        "MWdc a day",
+        "the same days, in the modules' rated power",
+    )
+    card(
+        F.put("days_site", round(r["days"], 1), grouped(r["days"], 1), "site model"),
+        "days for the reference site",
+        "a site of %s MWdc: %s modules, built bay by bay"
+        % (
+            mw,
+            F.put("site_modules", r["site_modules"], grouped(r["site_modules"], 0), "site model"),
+        ),
+    )
+    card(
+        F.put("days_1gw", round(r["days_1gw"], 1), grouped(r["days_1gw"], 0), "site model"),
+        "days for a gigawatt",
+        "by one reference system; %s reference systems for a gigawatt in %s days"
+        % (
+            F.put(
+                "systems_1gw_90d", r["systems_1gw_90d"], "%d" % r["systems_1gw_90d"], "site model"
+            ),
+            F.put("days_target", 90, "90", "site model: systems_1gw_90d"),
+        ),
+    )
     s = mix["s_per_module"]["value"]
-    card(F.put("s_per_module", round(s, 2), grouped(s, 2) + " s", "chosen version's scorecard: mix"),
-         "a module, in the cell",
-         "the cell's planned seconds a module over equal numbers of bays of eight and nine modules",
-         "Simulation, planned motion")
+    card(
+        F.put("s_per_module", round(s, 2), grouped(s, 2) + " s", "chosen version's scorecard: mix"),
+        "a module, in the cell",
+        "the cell's planned seconds a module over equal numbers of bays of eight and nine modules",
+        "Simulation, planned motion",
+    )
     kg = cm["mass_in_transit_kg"]["value"]
-    card(F.put("mass_in_transit_kg", kg, grouped(kg, 1) + " kg", "chosen version's scorecard"),
-         "the whole cell in transit",
-         "both skids and everything on them, counted part by part; the robots alone %s" %
-         F.put("robotics_in_transit_kg", cm["robotics_in_transit_kg"]["value"],
-               grouped(cm["robotics_in_transit_kg"]["value"], 1) + " kg", "chosen version's scorecard"),
-         "Model, counted")
-    if "crew" in inp["site"]:   # task 347: the whole crew by trade and its output per person
+    card(
+        F.put("mass_in_transit_kg", kg, grouped(kg, 1) + " kg", "chosen version's scorecard"),
+        "the whole cell in transit",
+        "both skids and everything on them, counted part by part; the robots alone %s"
+        % F.put(
+            "robotics_in_transit_kg",
+            cm["robotics_in_transit_kg"]["value"],
+            grouped(cm["robotics_in_transit_kg"]["value"], 1) + " kg",
+            "chosen version's scorecard",
+        ),
+        "Model, counted",
+    )
+    if "crew" in inp["site"]:  # task 347: the whole crew by trade and its output per person
         import site_crew
+
         c = site_crew.crew(inp, r)
         # A summary: who the people are in one sentence. The trades, the move crew and the site's
         # own modules a person-hour are the site model's to list (site/README.md, "The crew").
-        card(F.put("crew", c["shift"]["site"], "%d" % c["shift"]["site"], "site model: people a shift"),
-             "people a shift on site",
-             "our assumption: %s run the system, at %s modules a person-hour, and %s set each row's first "
-             "bay by hand" % (
-                 F.put("crew_system", c["shift"]["system"], "%d" % c["shift"]["system"],
-                       "site model: people a shift, the system's"),
-                 F.put("mph_system", round(c["mph"]["system"], 1), grouped(c["mph"]["system"], 1),
-                       "site model: modules a person-hour, the system's"),
-                 F.put("crew_others", c["shift"]["others"], "%d" % c["shift"]["others"],
-                       "site model: people a shift, others'")),
-             "Simulation, crew assumed")
+        card(
+            F.put(
+                "crew", c["shift"]["site"], "%d" % c["shift"]["site"], "site model: people a shift"
+            ),
+            "people a shift on site",
+            "our assumption: %s run the system, at %s modules a person-hour, and %s set each row's first "
+            "bay by hand"
+            % (
+                F.put(
+                    "crew_system",
+                    c["shift"]["system"],
+                    "%d" % c["shift"]["system"],
+                    "site model: people a shift, the system's",
+                ),
+                F.put(
+                    "mph_system",
+                    round(c["mph"]["system"], 1),
+                    grouped(c["mph"]["system"], 1),
+                    "site model: modules a person-hour, the system's",
+                ),
+                F.put(
+                    "crew_others",
+                    c["shift"]["others"],
+                    "%d" % c["shift"]["others"],
+                    "site model: people a shift, others'",
+                ),
+            ),
+            "Simulation, crew assumed",
+        )
     else:
-        card(F.put("crew", people, "%d" % people, "site model: people a shift feeding the cell"),
-             "people a shift feeding the cell",
-             "a shuttle driver, a telehandler at the laydown and a yard hand at the cell: our assumption",
-             "Simulation, crew assumed")
+        card(
+            F.put("crew", people, "%d" % people, "site model: people a shift feeding the cell"),
+            "people a shift feeding the cell",
+            "a shuttle driver, a telehandler at the laydown and a yard hand at the cell: our assumption",
+            "Simulation, crew assumed",
+        )
     return "\n".join(cards)
 
 
@@ -293,33 +435,62 @@ def chart(F, pages, reg):
 
     def Y(val):
         return mt + ph * (1 - val / top)
-    S = ['<svg class="chart" viewBox="0 0 %d %d" role="img" aria-labelledby="chart-title">' % (W, H),
-         '<title id="chart-title">Seconds a module, each version of the cell</title>']
+
+    S = [
+        '<svg class="chart" viewBox="0 0 %d %d" role="img" aria-labelledby="chart-title">' % (W, H),
+        '<title id="chart-title">Seconds a module, each version of the cell</title>',
+    ]
     for k in range(5):
         val = top * k / 4
-        S.append('<line class="grid" x1="%d" y1="%.1f" x2="%d" y2="%.1f"/>' % (ml, Y(val), W - mr, Y(val)))
-        S.append('<text x="%d" y="%.1f" text-anchor="end">%g</text>' % (ml - 6, Y(val) + 4, round(val, 3)))
+        S.append(
+            '<line class="grid" x1="%d" y1="%.1f" x2="%d" y2="%.1f"/>'
+            % (ml, Y(val), W - mr, Y(val))
+        )
+        S.append(
+            '<text x="%d" y="%.1f" text-anchor="end">%g</text>'
+            % (ml - 6, Y(val) + 4, round(val, 3))
+        )
     step = max(1, int(math.ceil(len(pts) / 5.0)))
     for i, (vid, _) in enumerate(pts):
         if i % step == 0 or i == len(pts) - 1:
-            S.append('<text x="%.1f" y="%d" text-anchor="middle">%s</text>' % (X(i), H - mb + 18, esc(vid)))
-    S.append('<polyline class="line" points="%s"/>' % " ".join(
-        "%.1f,%.1f" % (X(i), Y(val)) for i, (_, val) in enumerate(pts)))
+            S.append(
+                '<text x="%.1f" y="%d" text-anchor="middle">%s</text>'
+                % (X(i), H - mb + 18, esc(vid))
+            )
+    S.append(
+        '<polyline class="line" points="%s"/>'
+        % " ".join("%.1f,%.1f" % (X(i), Y(val)) for i, (_, val) in enumerate(pts))
+    )
     for i, (vid, val) in enumerate(pts):
-        S.append('<circle class="pt%s" cx="%.1f" cy="%.1f" r="3.5"><title>%s: %.2f s</title></circle>' % (
-            " end" if i == len(pts) - 1 else "", X(i), Y(val), esc(vid), val))
+        S.append(
+            '<circle class="pt%s" cx="%.1f" cy="%.1f" r="3.5"><title>%s: %.2f s</title></circle>'
+            % (" end" if i == len(pts) - 1 else "", X(i), Y(val), esc(vid), val)
+        )
     for i in (0, len(pts) - 1):
-        S.append('<text class="val" x="%.1f" y="%.1f" text-anchor="%s">%.2f s</text>' % (
-            X(i) + (8 if i == 0 else -2), Y(pts[i][1]) - 12, "start" if i == 0 else "end", pts[i][1]))
+        S.append(
+            '<text class="val" x="%.1f" y="%.1f" text-anchor="%s">%.2f s</text>'
+            % (
+                X(i) + (8 if i == 0 else -2),
+                Y(pts[i][1]) - 12,
+                "start" if i == 0 else "end",
+                pts[i][1],
+            )
+        )
     S.append("</svg>")
     first, last = pts[0], pts[-1]
-    words = ("From %s to %s the cell's planned seconds a module went from %s to %s over %s versions. "
-             "Each point is a version's committed plan; where a version did worse, it is shown as it is." % (
-                 F.put("chart_first_version", first[0], first[0], "versions.json"),
-                 F.put("chart_last_version", last[0], last[0], "versions.json"),
-                 F.put("chart_first_s", round(first[1], 2), grouped(first[1], 2) + " s", "versions.json"),
-                 F.put("chart_last_s", round(last[1], 2), grouped(last[1], 2) + " s", "versions.json"),
-                 F.put("chart_versions", len(pts), "%d" % len(pts), "versions.json")))
+    words = (
+        "From %s to %s the cell's planned seconds a module went from %s to %s over %s versions. "
+        "Each point is a version's committed plan; where a version did worse, it is shown as it is."
+        % (
+            F.put("chart_first_version", first[0], first[0], "versions.json"),
+            F.put("chart_last_version", last[0], last[0], "versions.json"),
+            F.put(
+                "chart_first_s", round(first[1], 2), grouped(first[1], 2) + " s", "versions.json"
+            ),
+            F.put("chart_last_s", round(last[1], 2), grouped(last[1], 2) + " s", "versions.json"),
+            F.put("chart_versions", len(pts), "%d" % len(pts), "versions.json"),
+        )
+    )
     return "\n".join(S), words
 
 
@@ -331,12 +502,19 @@ def assumptions(F, inp):
         if unit == "%":
             text = "%g %%" % round(100 * val, 2)
         else:
-            text = ("%g" % val if isinstance(val, (int, float)) else str(val)) + (" " + unit if unit else "")
-        rows.append('<li><div class="what"><strong>%s</strong><span>%s</span></div>'
-                    '<div class="val">%s<span class="basis">%s</span></div></li>' % (
-                        esc(label), esc(why),
-                        F.put("assumed." + key, val, text, "reference_site.json %s.%s" % (section, key)),
-                        esc(it.get("basis", ""))))
+            text = ("%g" % val if isinstance(val, (int, float)) else str(val)) + (
+                " " + unit if unit else ""
+            )
+        rows.append(
+            '<li><div class="what"><strong>%s</strong><span>%s</span></div>'
+            '<div class="val">%s<span class="basis">%s</span></div></li>'
+            % (
+                esc(label),
+                esc(why),
+                F.put("assumed." + key, val, text, "reference_site.json %s.%s" % (section, key)),
+                esc(it.get("basis", "")),
+            )
+        )
     return "\n".join(rows)
 
 
@@ -346,42 +524,82 @@ def not_shown(F, r, cm, card9):
     proc = card9.get("process") or {}
     models = "Every figure on this page comes from the project's models."
     if cm.get("physics_share"):
-        models += (" %s of the cell's planned seconds for a bay are also run in a physics simulation; "
-                   "the rest is planned motion only." % F.put(
-                       "physics_share", round(cm["physics_share"]["value"], 3),
-                       grouped(100 * cm["physics_share"]["value"], 0) + " %", "chosen version's scorecard"))
+        models += (
+            " %s of the cell's planned seconds for a bay are also run in a physics simulation; "
+            "the rest is planned motion only."
+            % F.put(
+                "physics_share",
+                round(cm["physics_share"]["value"], 3),
+                grouped(100 * cm["physics_share"]["value"], 0) + " %",
+                "chosen version's scorecard",
+            )
+        )
     items = [
         ("No hardware has been built.", models),
-        ("The joint is calculated, not tested.",
-         "The rivet's pull-out through the module frame's flange is the first test to make, and the rail "
-         "and rivet are not yet approved by any tracker or module maker."),
+        (
+            "The joint is calculated, not tested.",
+            "The rivet's pull-out through the module frame's flange is the first test to make, and the rail "
+            "and rivet are not yet approved by any tracker or module maker.",
+        ),
     ]
     assumed = []
     if proc.get("all_s"):
-        all_s = F.put("process_all_s", proc["all_s"], grouped(proc["all_s"], 0) + " s",
-                      "chosen version's scorecard: process")
+        all_s = F.put(
+            "process_all_s",
+            proc["all_s"],
+            grouped(proc["all_s"], 0) + " s",
+            "chosen version's scorecard: process",
+        )
         if proc["all_assumed_s"] == proc["all_s"]:
-            assumed.append("All %s of the tools' work in a bay of nine modules is assumed, none of it "
-                           "measured on a tool." % all_s)
+            assumed.append(
+                "All %s of the tools' work in a bay of nine modules is assumed, none of it measured on a tool."
+                % all_s
+            )
         else:
-            assumed.append("%s of the tools' %s of work in a bay of nine modules is assumed, not measured "
-                           "on a tool." % (
-                               F.put("process_assumed_s", proc["all_assumed_s"],
-                                     grouped(proc["all_assumed_s"], 0) + " s",
-                                     "chosen version's scorecard: process"), all_s))
+            assumed.append(
+                "%s of the tools' %s of work in a bay of nine modules is assumed, not measured "
+                "on a tool."
+                % (
+                    F.put(
+                        "process_assumed_s",
+                        proc["all_assumed_s"],
+                        grouped(proc["all_assumed_s"], 0) + " s",
+                        "chosen version's scorecard: process",
+                    ),
+                    all_s,
+                )
+            )
     if cm.get("failures_per_bay"):
-        assumed.append("The cell's faults, %s a bay, come from assumed rates, not from a machine." % F.put(
-            "failures_per_bay", cm["failures_per_bay"]["value"], "%.3g" % cm["failures_per_bay"]["value"],
-            "chosen version's scorecard"))
+        assumed.append(
+            "The cell's faults, %s a bay, come from assumed rates, not from a machine."
+            % F.put(
+                "failures_per_bay",
+                cm["failures_per_bay"]["value"],
+                "%.3g" % cm["failures_per_bay"]["value"],
+                "chosen version's scorecard",
+            )
+        )
     if assumed:
         items.append(("Working times and faults are assumed.", " ".join(assumed)))
-    items.append(("People set each row's first bay.",
-                  "The rover in the model cannot set it, with no placed bay to join: %s of the modules, "
-                  "left out of the modules a day." %
-                  F.put("row_end_share", round(r["row_end_share"], 4), grouped(100 * r["row_end_share"], 1) + " %",
-                        "site model")))
-    items.append(("Cost is not reported.",
-                  "This page gives no price for the cell, the rovers or a built site."))
+    items.append(
+        (
+            "People set each row's first bay.",
+            "The rover in the model cannot set it, with no placed bay to join: %s of the modules, "
+            "left out of the modules a day."
+            % F.put(
+                "row_end_share",
+                round(r["row_end_share"], 4),
+                grouped(100 * r["row_end_share"], 1) + " %",
+                "site model",
+            ),
+        )
+    )
+    items.append(
+        (
+            "Cost is not reported.",
+            "This page gives no price for the cell, the rovers or a built site.",
+        )
+    )
     return "\n".join("<li><strong>%s</strong> %s</li>" % i for i in items)
 
 
@@ -389,8 +607,15 @@ def moving(src, alt, poster=None, whole=False):
     """A recording on the page: a video that plays by itself, silent and looping, or a picture.
     whole: the video is shown uncropped, at its own shape (its edges carry words)."""
     if src.endswith(".mp4"):
-        return '<video%s src="%s"%s autoplay muted loop playsinline preload="metadata" aria-label="%s"></video>' % (
-            ' class="whole"' if whole else "", esc(src), ' poster="%s"' % esc(poster) if poster else "", esc(alt))
+        return (
+            '<video%s src="%s"%s autoplay muted loop playsinline preload="metadata" aria-label="%s"></video>'
+            % (
+                ' class="whole"' if whole else "",
+                esc(src),
+                ' poster="%s"' % esc(poster) if poster else "",
+                esc(alt),
+            )
+        )
     return '<img src="%s" alt="%s" loading="lazy">' % (esc(src), esc(alt))
 
 
@@ -408,10 +633,16 @@ def step(title, words, tag, src=None, alt="", crop="", poster=None, whole=False)
     plate = ""
     if src:
         crop = "" if src.endswith(".mp4") else crop
-        plate = '<figure class="plate%s">%s</figure>' % ((" " + crop) if crop else "",
-                                                         moving(src, alt, poster, whole))
-    return ('<li class="step">%s<div class="words"><h3>%s</h3><p>%s</p>%s</div></li>'
-            % (plate, title, words, tag))
+        plate = '<figure class="plate%s">%s</figure>' % (
+            (" " + crop) if crop else "",
+            moving(src, alt, poster, whole),
+        )
+    return '<li class="step">%s<div class="words"><h3>%s</h3><p>%s</p>%s</div></li>' % (
+        plate,
+        title,
+        words,
+        tag,
+    )
 
 
 def clip_cite():
@@ -420,7 +651,12 @@ def clip_cite():
     number, link, day = CLIP_PATENT
     d = datetime.date.fromisoformat(day)
     return '<a class="cite" href="%s">%s</a>, published <time datetime="%s">%d %s</time>' % (
-        esc(link), esc(number), esc(day), d.day, d.strftime("%B %Y"))
+        esc(link),
+        esc(number),
+        esc(day),
+        d.day,
+        d.strftime("%B %Y"),
+    )
 
 
 def gates(F, card, tree):
@@ -436,14 +672,31 @@ def gates(F, card, tree):
 
         def shown(x):
             return grouped(x * scale, places) + ((" " + unit) if unit else "")
-        rows.append('<tr><th scope="row">%s</th><td class="num">%s</td><td class="num">%s %s</td></tr>' % (
-            esc(words), F.put("gate." + name, g["figure"], shown(g["figure"]), "chosen version's scorecard: gates"),
-            "at most" if g["holds"] == "<=" else "at least",
-            F.put("limit." + name, g["limit"], shown(g["limit"]), "chosen version's scorecard: gates")))
+
+        rows.append(
+            '<tr><th scope="row">%s</th><td class="num">%s</td><td class="num">%s %s</td></tr>'
+            % (
+                esc(words),
+                F.put(
+                    "gate." + name,
+                    g["figure"],
+                    shown(g["figure"]),
+                    "chosen version's scorecard: gates",
+                ),
+                "at most" if g["holds"] == "<=" else "at least",
+                F.put(
+                    "limit." + name,
+                    g["limit"],
+                    shown(g["limit"]),
+                    "chosen version's scorecard: gates",
+                ),
+            )
+        )
     return "\n".join(rows)
 
 
 # ---------------------------------------------------------------- the page
+
 
 def build(tree, out, commit_given=None):
     tree = os.path.abspath(tree)
@@ -491,7 +744,10 @@ def build(tree, out, commit_given=None):
         f = film[key]
         fv = [x for x in reg.versions if x["id"] == f.get("version")]
         if not fv:
-            raise Error("docs/landing/films.json: the %s film is of %s, not a registered version" % (key, f.get("version")))
+            raise Error(
+                "docs/landing/films.json: the %s film is of %s, not a registered version"
+                % (key, f.get("version"))
+            )
         return f, fv[0]
 
     def named(key, fv):
@@ -509,83 +765,182 @@ def build(tree, out, commit_given=None):
     place_film = (copy(pf["video"]), copy(pf["poster"]))
     place_of = ""
     if pf["recorded_at"] != place["recorded_at"]:
-        place_of = (" The recording is of the simulation at commit %s: %s; with the drive in, %s. The figures above "
-                    "are those of commit %s." % (
-                        F.put("placement_film_at", pf["recorded_at"], pf["recorded_at"],
-                              "docs/landing/films.json: the commit recorded"),
-                        F.put("placement_film_s", pf["seconds_without_entry"],
-                              grouped(pf["seconds_without_entry"], 3) + " s", "docs/landing/films.json"),
-                        F.put("placement_film_with_entry_s", pf["seconds_with_entry"],
-                              grouped(pf["seconds_with_entry"], 3) + " s", "docs/landing/films.json"),
-                        F.put("placement_at", place["recorded_at"], place["recorded_at"],
-                              "field_placement/recording.json: the commit recorded")))
+        place_of = (
+            " The recording is of the simulation at commit %s: %s; with the drive in, %s. The figures above "
+            "are those of commit %s."
+            % (
+                F.put(
+                    "placement_film_at",
+                    pf["recorded_at"],
+                    pf["recorded_at"],
+                    "docs/landing/films.json: the commit recorded",
+                ),
+                F.put(
+                    "placement_film_s",
+                    pf["seconds_without_entry"],
+                    grouped(pf["seconds_without_entry"], 3) + " s",
+                    "docs/landing/films.json",
+                ),
+                F.put(
+                    "placement_film_with_entry_s",
+                    pf["seconds_with_entry"],
+                    grouped(pf["seconds_with_entry"], 3) + " s",
+                    "docs/landing/films.json",
+                ),
+                F.put(
+                    "placement_at",
+                    place["recorded_at"],
+                    place["recorded_at"],
+                    "field_placement/recording.json: the commit recorded",
+                ),
+            )
+        )
     joint = of_version("module")
     joint_film = (copy(joint[0]["video"]), copy(joint[0]["poster"]))
     joint_film_words = "%s The committed plan of version %s, played back at realtime." % (
-        esc(joint[0]["caption"]), named("joint_film_version", joint[1]))
+        esc(joint[0]["caption"]),
+        named("joint_film_version", joint[1]),
+    )
     how = []
     cyc9 = cell_cm["cycle_s"]["value"]
-    how.append(step(
-        "The cell assembles a bay",
-        "Two skids stand either side of a lane. A rover drives into the lane with an empty torque tube; "
-        "arms on the skids set its rails and modules and fasten them, and the rover drives out with the "
-        "finished bay. The recording is the committed plan of version %s played back: a bay of nine "
-        "modules every %s, by %s arms.%s" % (
-            named("cell_film_version", cell_v),
-            F.put(stands_in + "cycle_s", round(cyc9, 2), grouped(cyc9, 2) + " s",
-                  "the recorded version's scorecard"),
-            F.put(stands_in + "arms", int(cell_cm["arms"]["value"]), "%d" % cell_cm["arms"]["value"],
-                  "the recorded version's scorecard"),
-            "" if not stands_in else " The figures on this page are those of version %s." %
-            F.put("version", v["id"], v["id"], "site model: the cell's version")),
-        F.tag("Simulation, planned motion"), cell_film[0],
-        "The cell assembling a bay of nine modules, the committed plan played back", "untitled", cell_film[1]))
-    how.append(step(
-        "A rover sets it on its piles",
-        "The rover carries the bay beneath its modules along the aisle between rows, parks under its "
-        "place and lowers the bay's tube onto the piles, joining it to the bay before. Simulated in "
-        "physics from the hand-over to the release: %s; with the drive in under the row, replayed, %s a "
-        "bay.%s" % (
-            F.put("placement_s", place["seconds_without_entry"], grouped(place["seconds_without_entry"], 3) + " s",
-                  "field_placement/recording.json"),
-            F.put("placement_with_entry_s", place["seconds_with_entry"],
-                  grouped(place["seconds_with_entry"], 3) + " s", "field_placement/recording.json"), place_of),
-        F.tag("Simulation, physics"), place_film[0],
-        "The rover setting a finished bay on its piles, in a physics simulation", "", place_film[1]))
+    how.append(
+        step(
+            "The cell assembles a bay",
+            "Two skids stand either side of a lane. A rover drives into the lane with an empty torque tube; "
+            "arms on the skids set its rails and modules and fasten them, and the rover drives out with the "
+            "finished bay. The recording is the committed plan of version %s played back: a bay of nine "
+            "modules every %s, by %s arms.%s"
+            % (
+                named("cell_film_version", cell_v),
+                F.put(
+                    stands_in + "cycle_s",
+                    round(cyc9, 2),
+                    grouped(cyc9, 2) + " s",
+                    "the recorded version's scorecard",
+                ),
+                F.put(
+                    stands_in + "arms",
+                    int(cell_cm["arms"]["value"]),
+                    "%d" % cell_cm["arms"]["value"],
+                    "the recorded version's scorecard",
+                ),
+                ""
+                if not stands_in
+                else " The figures on this page are those of version %s."
+                % F.put("version", v["id"], v["id"], "site model: the cell's version"),
+            ),
+            F.tag("Simulation, planned motion"),
+            cell_film[0],
+            "The cell assembling a bay of nine modules, the committed plan played back",
+            "untitled",
+            cell_film[1],
+        )
+    )
+    how.append(
+        step(
+            "A rover sets it on its piles",
+            "The rover carries the bay beneath its modules along the aisle between rows, parks under its "
+            "place and lowers the bay's tube onto the piles, joining it to the bay before. Simulated in "
+            "physics from the hand-over to the release: %s; with the drive in under the row, replayed, %s a "
+            "bay.%s"
+            % (
+                F.put(
+                    "placement_s",
+                    place["seconds_without_entry"],
+                    grouped(place["seconds_without_entry"], 3) + " s",
+                    "field_placement/recording.json",
+                ),
+                F.put(
+                    "placement_with_entry_s",
+                    place["seconds_with_entry"],
+                    grouped(place["seconds_with_entry"], 3) + " s",
+                    "field_placement/recording.json",
+                ),
+                place_of,
+            ),
+            F.tag("Simulation, physics"),
+            place_film[0],
+            "The rover setting a finished bay on its piles, in a physics simulation",
+            "",
+            place_film[1],
+        )
+    )
     for d in extras(tree):
-        how.append(step(esc(d["title"]), '<span class="quoted" data-src="%s">%s</span>' % (
-            esc(d["file"]), esc(d["caption"])), F.tag(d.get("kind", "Simulation")), copy(d["picture"]), d["title"]))
+        how.append(
+            step(
+                esc(d["title"]),
+                '<span class="quoted" data-src="%s">%s</span>'
+                % (esc(d["file"]), esc(d["caption"])),
+                F.tag(d.get("kind", "Simulation")),
+                copy(d["picture"]),
+                d["title"],
+            )
+        )
     # The site's film in the page's palette carries its run's figures in its frames: when they are
     # not the page's, the page names the run it is of and the figures burned into it.
     sf = film["site"]
     site_film = (copy(sf["video"]), copy(sf["poster"]))
     site_of = ""
-    if (sf["version"] != v["id"] or sf["modules_per_day"] != round(r["modules_per_day"], 1)
-            or sf["days"] != round(r["days"], 1)):
-        site_of = (" The recording is of the run at commit %s, with version %s: %s modules a day, %s days for the "
-                   "site. The figures on this page are those of version %s." % (
-                       F.put("site_film_at", sf["recorded_at"], sf["recorded_at"],
-                             "docs/landing/films.json: the commit recorded"),
-                       F.put("site_film_version", sf["version"], sf["version"],
-                             "docs/landing/films.json: the version recorded"),
-                       F.put("site_film_modules_per_day", sf["modules_per_day"], grouped(sf["modules_per_day"], 1),
-                             "docs/landing/films.json: the figure in the film"),
-                       F.put("site_film_days", sf["days"], grouped(sf["days"], 1),
-                             "docs/landing/films.json: the figure in the film"),
-                       F.put("version", v["id"], v["id"], "site model: the cell's version")))
-    how.append(step(
-        "The cell moves on",
-        "The cell stands on a pad in a corridor of the site and the rovers drive the bays out to their "
-        "rows, %s at a time. When the rows near it are built, the cell is stowed and moved to its next "
-        "station%s. Parts come to the cell on a shuttle from the laydown. "
-        "The drawing at the top of this page is this simulation, half way through.%s" % (
-            F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
-            (": %s moves on the reference site" if r["moves"] else
-             "; the reference site is built from a single station, with %s moves") %
-            F.put("moves", r["moves"], "%d" % r["moves"], "site model"), site_of),
-        F.tag(), site_film[0],
-        "The reference site filling with bays from above, the site model's record played back",
-        poster=site_film[1], whole=True))
+    if (
+        sf["version"] != v["id"]
+        or sf["modules_per_day"] != round(r["modules_per_day"], 1)
+        or sf["days"] != round(r["days"], 1)
+    ):
+        site_of = (
+            " The recording is of the run at commit %s, with version %s: %s modules a day, %s days for the "
+            "site. The figures on this page are those of version %s."
+            % (
+                F.put(
+                    "site_film_at",
+                    sf["recorded_at"],
+                    sf["recorded_at"],
+                    "docs/landing/films.json: the commit recorded",
+                ),
+                F.put(
+                    "site_film_version",
+                    sf["version"],
+                    sf["version"],
+                    "docs/landing/films.json: the version recorded",
+                ),
+                F.put(
+                    "site_film_modules_per_day",
+                    sf["modules_per_day"],
+                    grouped(sf["modules_per_day"], 1),
+                    "docs/landing/films.json: the figure in the film",
+                ),
+                F.put(
+                    "site_film_days",
+                    sf["days"],
+                    grouped(sf["days"], 1),
+                    "docs/landing/films.json: the figure in the film",
+                ),
+                F.put("version", v["id"], v["id"], "site model: the cell's version"),
+            )
+        )
+    how.append(
+        step(
+            "The cell moves on",
+            "The cell stands on a pad in a corridor of the site and the rovers drive the bays out to their "
+            "rows, %s at a time. When the rows near it are built, the cell is stowed and moved to its next "
+            "station%s. Parts come to the cell on a shuttle from the laydown. "
+            "The drawing at the top of this page is this simulation, half way through.%s"
+            % (
+                F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
+                (
+                    ": %s moves on the reference site"
+                    if r["moves"]
+                    else "; the reference site is built from a single station, with %s moves"
+                )
+                % F.put("moves", r["moves"], "%d" % r["moves"], "site model"),
+                site_of,
+            ),
+            F.tag(),
+            site_film[0],
+            "The reference site filling with bays from above, the site model's record played back",
+            poster=site_film[1],
+            whole=True,
+        )
+    )
 
     os.makedirs(os.path.join(out, "fonts"), exist_ok=True)
     for name in sorted(os.listdir(os.path.join(HERE, "fonts"))):
@@ -600,16 +955,29 @@ def build(tree, out, commit_given=None):
     fill = {
         "style": style,
         "commit": '<code class="commit">%s</code>' % esc(commit),
-        "built_on": (' on <time>%s</time>' % esc(day)) if day else "",
+        "built_on": (" on <time>%s</time>" % esc(day)) if day else "",
         "hero": picture,
-        "hero_bays_set": F.put("hero_bays_set", facts["bays_set"], grouped(facts["bays_set"], 0),
-                               "site model's record: bays set when the drawing is taken"),
-        "site_bays": F.put("site_bays", facts["bays"], grouped(facts["bays"], 0), "site model: the site's bays"),
-        "lead_modules": F.put("modules_per_day", round(r["modules_per_day"], 1),
-                              grouped(r["modules_per_day"], 0), "site model: reference case"),
+        "hero_bays_set": F.put(
+            "hero_bays_set",
+            facts["bays_set"],
+            grouped(facts["bays_set"], 0),
+            "site model's record: bays set when the drawing is taken",
+        ),
+        "site_bays": F.put(
+            "site_bays", facts["bays"], grouped(facts["bays"], 0), "site model: the site's bays"
+        ),
+        "lead_modules": F.put(
+            "modules_per_day",
+            round(r["modules_per_day"], 1),
+            grouped(r["modules_per_day"], 0),
+            "site model: reference case",
+        ),
         "hero_tag": F.tag(),
-        "joint_film": moving(joint_film[0], "Modules set on their rails and riveted from below, the "
-                             "committed plan played back", joint_film[1]),
+        "joint_film": moving(
+            joint_film[0],
+            "Modules set on their rails and riveted from below, the committed plan played back",
+            joint_film[1],
+        ),
         "joint_film_words": joint_film_words,
         "joint_film_tag": F.tag("Simulation, planned motion"),
         "rivet_guide": drawing.rivet_guide(JOINT_PRICE["guide"]),
@@ -622,7 +990,12 @@ def build(tree, out, commit_given=None):
         "gates": gates(F, card9, tree),
         "gates_tag": F.tag("Simulation, checked"),
         "site_name": esc(site_name),
-        "site_mw": F.put("site_mw", round(r["site_mw"], 1), grouped(r["site_mw"], 1), "site model: the reference site's size"),
+        "site_mw": F.put(
+            "site_mw",
+            round(r["site_mw"], 1),
+            grouped(r["site_mw"], 1),
+            "site model: the reference site's size",
+        ),
         "headline": headline(F, r, inp, mix, cm, r["site_mw"]),
         "how": "\n".join(how),
         "chart": chart_svg,
@@ -645,6 +1018,7 @@ def build(tree, out, commit_given=None):
         if m.group(1) not in fill:
             raise Error("page.html names {{%s}}, which build.py does not fill" % m.group(1))
         return fill[m.group(1)]
+
     page = re.sub(r"\{\{(\w+)\}\}", sub, page)
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
@@ -657,8 +1031,15 @@ def build(tree, out, commit_given=None):
         shutil.copyfile(os.path.join(HERE, name), os.path.join(out, name))
         media.append(name)
     with open(os.path.join(out, "figures.json"), "w", encoding="utf-8") as f:
-        json.dump({"commit": commit, "built_from": "tools/landing/build.py",
-                   "figures": sorted(F.items.values(), key=lambda x: x["key"])}, f, indent=1)
+        json.dump(
+            {
+                "commit": commit,
+                "built_from": "tools/landing/build.py",
+                "figures": sorted(F.items.values(), key=lambda x: x["key"]),
+            },
+            f,
+            indent=1,
+        )
         f.write("\n")
     return ["index.html", "style.css", style, "figures.json"] + media
 
@@ -666,7 +1047,9 @@ def build(tree, out, commit_given=None):
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--out", required=True, help="the directory to write the site to")
-    ap.add_argument("--tree", default=os.path.dirname(os.path.dirname(HERE)), help="the checkout to read")
+    ap.add_argument(
+        "--tree", default=os.path.dirname(os.path.dirname(HERE)), help="the checkout to read"
+    )
     ap.add_argument("--commit", help="the commit to name when TREE is not a git checkout")
     a = ap.parse_args(argv)
     try:

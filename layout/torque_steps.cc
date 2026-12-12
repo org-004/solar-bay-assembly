@@ -60,15 +60,13 @@ int main(int argc, char** argv) {
     return 2;
   }
   std::string error;
-  const std::optional<cell::layout::Layout> layout =
-      cell::layout::LoadLayout(Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json",
-                               &error);
+  const std::optional<cell::layout::Layout> layout = cell::layout::LoadLayout(
+      Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json", &error);
   if (!layout) {
     std::fprintf(stderr, "torque_steps: %s\n", error.c_str());
     return 1;
   }
-  std::ifstream in(Dir("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json",
-                   std::ios::binary);
+  std::ifstream in(Dir("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json", std::ios::binary);
   std::stringstream text;
   text << in.rdbuf();
   const std::optional<cell::layout::Plan> plan = cell::layout::PlanFromJson(text.str(), &error);
@@ -86,9 +84,10 @@ int main(int argc, char** argv) {
   }
   for (const cell::layout::SegmentTorque& s : segments) {
     if (!by_segment || (bay >= 0 && s.bay != bay)) continue;
-    std::printf("{\"arm\": \"%s\", \"step\": %d, \"bay\": %d, \"kind\": \"%s\", \"t0\": %.6f, "
-                "\"topp_leg\": %s, \"ratio\": [", s.arm.c_str(), s.step, s.bay, s.kind.c_str(), s.t0,
-                s.topp_leg ? "true" : "false");
+    std::printf(
+        "{\"arm\": \"%s\", \"step\": %d, \"bay\": %d, \"kind\": \"%s\", \"t0\": %.6f, "
+        "\"topp_leg\": %s, \"ratio\": [",
+        s.arm.c_str(), s.step, s.bay, s.kind.c_str(), s.t0, s.topp_leg ? "true" : "false");
     for (int j = 0; j < 7; ++j) std::printf("%s%.6f", j == 0 ? "" : ", ", s.ratio[j]);
     std::printf("]}\n");
   }

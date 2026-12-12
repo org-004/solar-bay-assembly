@@ -7,8 +7,8 @@
 #include <array>
 #include <cmath>
 #include <map>
-#include <mutex>
 #include <memory>
+#include <mutex>
 #include <numbers>
 #include <optional>
 #include <set>
@@ -88,7 +88,8 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
     into->seat_clearance_m = f.seat_clearance_m;
     into->seat_pair = f.seat_pair;
   }
-  for (int j = 0; j < 7; ++j) into->torque_ratio[j] = std::max(into->torque_ratio[j], f.torque_ratio[j]);
+  for (int j = 0; j < 7; ++j)
+    into->torque_ratio[j] = std::max(into->torque_ratio[j], f.torque_ratio[j]);
 }
 
 const BayStep* StepOf(const CheckReport& report, int number) {
@@ -263,9 +264,10 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
   const int track_motor = mj_name2id(m, mjOBJ_ACTUATOR, (prefix + "track_motor").c_str());
   if (h.track_qpos >= 0 && track_motor < 0) return fail("no track motor");
   const double track_lag =
-      track_motor < 0 ? 0.0
-                      : (-m->actuator_biasprm[mjNBIAS * track_motor + 2] + m->dof_damping[h.track_dof]) /
-                            m->actuator_gainprm[mjNGAIN * track_motor];
+      track_motor < 0
+          ? 0.0
+          : (-m->actuator_biasprm[mjNBIAS * track_motor + 2] + m->dof_damping[h.track_dof]) /
+                m->actuator_gainprm[mjNGAIN * track_motor];
   std::array<double, 7> limit{};
   for (int j = 0; j < 6; ++j) limit[j] = follower_arm->torque_limit[j];
   limit[6] = track_motor < 0 ? 1.0 : m->actuator_forcerange[2 * track_motor + 1];
@@ -334,7 +336,8 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
       if (d < best) {
         best = d;
         if (pair != nullptr) {
-          *pair = c.a + " to " + c.b + (c.by_design ? " (near by design, but into each other)" : "") +
+          *pair = c.a + " to " + c.b +
+                  (c.by_design ? " (near by design, but into each other)" : "") +
                   (c.zone ? " (in a working zone, with its relief)" : "");
         }
       }
@@ -361,7 +364,8 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
         return js;
       };
       std::string refused;
-      if (!follower.Follow(path, *data, &refused)) return fail("the follower refused the plan: " + refused);
+      if (!follower.Follow(path, *data, &refused))
+        return fail("the follower refused the plan: " + refused);
     }
     // The other arms where the plan has them, at rest; the magazine.
     for (int i = 0; i < static_cast<int>(handles.arms.size()); ++i) {
@@ -400,7 +404,8 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
     follower.Update(*m, data.get());
     mj_step(m, data.get());
     for (int i = 0; i < m->nv; ++i) {
-      if (!std::isfinite(data->qacc[i])) return fail("the physics diverged at plan time " + std::to_string(t));
+      if (!std::isfinite(data->qacc[i]))
+        return fail("the physics diverged at plan time " + std::to_string(t));
     }
     if (tick + 1 <= hold_ticks) continue;
     const double now = plan_at(tick + 1);
@@ -411,7 +416,8 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
     for (int j = 0; j < 6; ++j) {
       f.torque_ratio[j] = std::abs(data->actuator_force[follower_arm->motor[j]]) / limit[j];
     }
-    if (track_motor >= 0) f.torque_ratio[6] = std::abs(data->actuator_force[track_motor]) / limit[6];
+    if (track_motor >= 0)
+      f.torque_ratio[6] = std::abs(data->actuator_force[track_motor]) / limit[6];
     if ((tick + 1 - hold_ticks) % sample_every == 0) {
       mj_kinematics(m, data.get());
       WorldAt pw = player.At(now);

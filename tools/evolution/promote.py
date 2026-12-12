@@ -27,6 +27,7 @@ The gates of a chosen rover-cell version (task 409, rover_cell/README.md), each 
                 still load, score and replay; they cannot be chosen again.
 A version of another direction: landed, and every gate of its scorecard passing. Standard library only.
 """
+
 import argparse
 import glob
 import importlib.util
@@ -74,25 +75,43 @@ def gates(root, name):
     out = []
     src = os.path.join(root, registry.source_path(name))
     if not os.path.isfile(src):
-        return [("landed", "%s does not exist: %s is not registered (tools/evolution/add.sh)"
-                 % (registry.source_path(name), name))]
+        return [
+            (
+                "landed",
+                "%s does not exist: %s is not registered (tools/evolution/add.sh)"
+                % (registry.source_path(name), name),
+            )
+        ]
     entry = registry.load(src)
     numbered = {}
     if os.path.isfile(os.path.join(root, registry.OUT)):
-        numbered = {registry.layout_name(v): v for v in registry.load(os.path.join(root, registry.OUT))["versions"]
-                    if v.get("layout")}
+        numbered = {
+            registry.layout_name(v): v
+            for v in registry.load(os.path.join(root, registry.OUT))["versions"]
+            if v.get("layout")
+        }
     v = numbered.get(name)
     if entry.get("status") != "candidate":
         out.append(("landed", "%s is %s, not a candidate" % (name, entry.get("status"))))
     elif v is None or v.get("status") != "candidate":
-        out.append(("landed", "%s has no number in %s yet: promote a candidate after it lands on main and the "
-                    "publish job numbers it" % (name, registry.OUT)))
+        out.append(
+            (
+                "landed",
+                "%s has no number in %s yet: promote a candidate after it lands on main and the "
+                "publish job numbers it" % (name, registry.OUT),
+            )
+        )
     else:
         out.append(("landed", None))
     if entry.get("direction") != "rover-cell":
         card = registry.load(os.path.join(root, entry["scores"]))
         bad = gate_rules.failing(card, gate_rules.rules(root))
-        out.append(("scorecard", "fails a gate: %s" % ", ".join(bad) if bad or not card.get("gates") else None))
+        out.append(
+            (
+                "scorecard",
+                "fails a gate: %s" % ", ".join(bad) if bad or not card.get("gates") else None,
+            )
+        )
         return out
     names = (name, bay_types.twin(name))
     try:
@@ -118,12 +137,17 @@ def gates(root, name):
     for n in names:
         found = sorted(glob.glob(os.path.join(root, "docs", "*", "seed2_%s.txt" % n)))
         if not found:
-            seed2.append("no docs/<study>/seed2_%s.txt (plan_layout -- %s --seed 2 --summary)" % (n, n))
+            seed2.append(
+                "no docs/<study>/seed2_%s.txt (plan_layout -- %s --seed 2 --summary)" % (n, n)
+            )
             continue
         k = summary(found[0])
         rel = os.path.relpath(found[0], root)
         if k.get("layout") != n or k.get("exit") != "0" or k.get("complete") != "true":
-            seed2.append("%s: layout %s, exit %s, complete %s" % (rel, k.get("layout"), k.get("exit"), k.get("complete")))
+            seed2.append(
+                "%s: layout %s, exit %s, complete %s"
+                % (rel, k.get("layout"), k.get("exit"), k.get("complete"))
+            )
         elif "cycle_s" not in k:
             seed2.append("%s holds no cycle_s" % rel)
         else:
@@ -150,7 +174,9 @@ def gates(root, name):
         rec = os.path.join(root, "rover_cell", "physics", n + ".json")
         lay, plan = (os.path.join(root, "rover_cell", d, n + ".json") for d in ("layouts", "plans"))
         if not os.path.isfile(rec):
-            phys.append("no rover_cell/physics/%s.json (run_physics -- %s --bay 0 --write)" % (n, n))
+            phys.append(
+                "no rover_cell/physics/%s.json (run_physics -- %s --bay 0 --write)" % (n, n)
+            )
         elif not (os.path.isfile(lay) and os.path.isfile(plan)):
             phys.append("%s has no layout or plan" % n)
         else:
@@ -160,8 +186,10 @@ def gates(root, name):
     return out
 
 
-SHADE_RULE = ("the owner's rule (2026-12-10): the cell is assumed to work in shade set up on site, which is not "
-              "part of the product; no canopy, mast or shade structure on the platforms and no ceiling on the arms")
+SHADE_RULE = (
+    "the owner's rule (2026-12-10): the cell is assumed to work in shade set up on site, which is not "
+    "part of the product; no canopy, mast or shade structure on the platforms and no ceiling on the arms"
+)
 
 
 def canopy_gate(root, names):
@@ -173,7 +201,11 @@ def canopy_gate(root, names):
             carry.append(n)
     if not carry:
         return None
-    return "%s carr%s a canopy: %s" % (" and ".join(carry), "ies" if len(carry) == 1 else "y", SHADE_RULE)
+    return "%s carr%s a canopy: %s" % (
+        " and ".join(carry),
+        "ies" if len(carry) == 1 else "y",
+        SHADE_RULE,
+    )
 
 
 def flip(root, name):
@@ -182,7 +214,11 @@ def flip(root, name):
     entry = registry.load(os.path.join(root, src))
     changed = []
     for rel, e in registry.sources(root):
-        if rel != src and e.get("status") == "chosen" and e.get("direction") == entry.get("direction"):
+        if (
+            rel != src
+            and e.get("status") == "chosen"
+            and e.get("direction") == entry.get("direction")
+        ):
             e["status"] = "superseded"
             registry.write_text(os.path.join(root, rel), registry.dumps(e))
             changed.append(rel)
@@ -208,7 +244,10 @@ def main(argv):
     for g, why in result:
         print("promote: %-10s %s" % (g, "FAILS: " + why if why else "passes"), file=sys.stderr)
     if failed:
-        print("promote: refused: %s fails %s" % (name, ", ".join(g for g, _ in failed)), file=sys.stderr)
+        print(
+            "promote: refused: %s fails %s" % (name, ", ".join(g for g, _ in failed)),
+            file=sys.stderr,
+        )
         return 1
     if a.command == "flip":
         for rel in flip(root, name):

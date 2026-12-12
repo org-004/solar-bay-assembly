@@ -15,13 +15,15 @@ moving and the worst tool offset against its hole during an insertion, against t
     > $ROOT/docs/rover-cell-rivet-crosstalk/data/wrench_rover_cell_line_m.csv.gz      # and _m8
   python3 -I docs/rover-cell-line-m/crosstalk_m.py
 """
+
 import importlib.util
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location(
-    "crosstalk", os.path.join(HERE, "..", "rover-cell-rivet-crosstalk", "crosstalk.py"))
+    "crosstalk", os.path.join(HERE, "..", "rover-cell-rivet-crosstalk", "crosstalk.py")
+)
 X = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(X)
 
@@ -32,9 +34,11 @@ SLOT_MM = 0.20
 
 
 def table():
-    out = ["| Plan | Rivet arm | insertions | overlapping the KR 210 moving | worst offset mm at 50 / 100 / 200 MN/m³ | "
-           "against the float ±4 mm | against the slot ±0.20 mm (no float) |",
-           "|---|---|---|---|---|---|---|"]
+    out = [
+        "| Plan | Rivet arm | insertions | overlapping the KR 210 moving | worst offset mm at 50 / 100 / 200 MN/m³ | "
+        "against the float ±4 mm | against the slot ±0.20 mm (no float) |",
+        "|---|---|---|---|---|---|---|",
+    ]
     worst_all = 0.0
     for name in (M, M + "_m8"):
         studies = {pad: X.study(name, pad * 1e6) for pad in (50, 100, 200)}
@@ -43,15 +47,34 @@ def table():
             recs = {pad: [r for r in s["ins"] if r["arm"] == arm] for pad, s in studies.items()}
             n = len(recs[100])
             over = sum(1 for r in recs[100] if r["over"] > 0 or r["moving"])
-            worst = {pad: max((r["err"] for r in rs), default=0.0) * 1e3 for pad, rs in recs.items()}
+            worst = {
+                pad: max((r["err"] for r in rs), default=0.0) * 1e3 for pad, rs in recs.items()
+            }
             worst_all = max(worst_all, worst[50])
-            out.append("| %s | %s | %d | %d | %.2f / %.2f / %.2f | %s (%.1f %% of it) | %s |" % (
-                name, arm, n, over, worst[50], worst[100], worst[200],
-                "inside" if worst[50] <= FLOAT_MM else "OUTSIDE", 100.0 * worst[50] / FLOAT_MM,
-                "inside" if worst[50] <= SLOT_MM else "outside at 50" if worst[100] <= SLOT_MM else "outside"))
+            out.append(
+                "| %s | %s | %d | %d | %.2f / %.2f / %.2f | %s (%.1f %% of it) | %s |"
+                % (
+                    name,
+                    arm,
+                    n,
+                    over,
+                    worst[50],
+                    worst[100],
+                    worst[200],
+                    "inside" if worst[50] <= FLOAT_MM else "OUTSIDE",
+                    100.0 * worst[50] / FLOAT_MM,
+                    "inside"
+                    if worst[50] <= SLOT_MM
+                    else "outside at 50"
+                    if worst[100] <= SLOT_MM
+                    else "outside",
+                )
+            )
     out.append("")
-    out.append("Worst offset during an insertion, any rivet arm, either plan, 50 MN/m³: %.2f mm against the "
-               "float's ±%.1f mm." % (worst_all, FLOAT_MM))
+    out.append(
+        "Worst offset during an insertion, any rivet arm, either plan, 50 MN/m³: %.2f mm against the "
+        "float's ±%.1f mm." % (worst_all, FLOAT_MM)
+    )
     return "\n".join(out)
 
 

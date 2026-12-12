@@ -49,8 +49,7 @@ std::string Env(const char* name, const char* fallback) {
 }
 
 int Usage() {
-  std::fprintf(stderr,
-               "usage: torque_moves <name> [--bay N] [--limit L] [--plan PATH]\n");
+  std::fprintf(stderr, "usage: torque_moves <name> [--bay N] [--limit L] [--plan PATH]\n");
   return 2;
 }
 
@@ -117,16 +116,17 @@ int main(int argc, char** argv) {
   }
   std::map<int, int> bay_of;
   for (const StepTime& s : plan->steps) bay_of[s.number] = s.bay;
-  std::printf("layout %s, plan %s, bay %d; peak |force| over limit: j1 j2 j3 j4 j5 j6 track, "
-              "worst\n",
-              name.c_str(), plan_path.c_str(), bay);
+  std::printf(
+      "layout %s, plan %s, bay %d; peak |force| over limit: j1 j2 j3 j4 j5 j6 track, "
+      "worst\n",
+      name.c_str(), plan_path.c_str(), bay);
   int faults = 0;
   for (const ArmUse& arm : layout->arms) {
     if (!arm.track) continue;
     std::unique_ptr<ArmDynamics> dynamics = ArmDynamics::Create(*layout, paths, arm.name, &error);
     if (!dynamics) {
-      std::printf("\n%s (%s): skipped, no torque model: %s\n", arm.name.c_str(),
-                  arm.model.c_str(), error.c_str());
+      std::printf("\n%s (%s): skipped, no torque model: %s\n", arm.name.c_str(), arm.model.c_str(),
+                  error.c_str());
       continue;
     }
     const ArmMotion motion = MotionOf(*scene, scene->ArmIndex(arm.name), plan->figures);
@@ -185,9 +185,10 @@ int main(int argc, char** argv) {
         if (limit > 0.0) {
           double scale = 0.0;
           TorqueDemand l;
-          if (dynamics->LargestScale(s.path, s.tool, s.held, full, plan->figures, limit, &scale,
-                                     &l, &error)) {
-            const double ls = MoveDuration(s.path, ScaledMotion(full, scale), RoundedFigures(plan->figures, s.rounding));
+          if (dynamics->LargestScale(s.path, s.tool, s.held, full, plan->figures, limit, &scale, &l,
+                                     &error)) {
+            const double ls = MoveDuration(s.path, ScaledMotion(full, scale),
+                                           RoundedFigures(plan->figures, s.rounding));
             limit_s += ls;
             char buf[64];
             std::snprintf(buf, sizeof(buf), " %5.2f %7.3f", scale, ls);
@@ -197,9 +198,8 @@ int main(int argc, char** argv) {
           }
         }
         std::printf("%5d %-8s %-28s %-7s %5.2f %8.3f |%s |%8.3f%s |%s\n", s.step, "move",
-                    label.substr(0, 28).c_str(), s.held.c_str(),
-                    s.speed_scale * arm.speed_scale, s.planned_s, Ratios(d).c_str(), fs,
-                    Ratios(f).c_str(), at.c_str());
+                    label.substr(0, 28).c_str(), s.held.c_str(), s.speed_scale * arm.speed_scale,
+                    s.planned_s, Ratios(d).c_str(), fs, Ratios(f).c_str(), at.c_str());
       }
     }
     std::printf("\neach step's peak over its segments (plan timing)\n");

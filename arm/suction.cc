@@ -16,8 +16,7 @@ using Eigen::Vector3d;
 // MuJoCo keeps a body's orientation as a quaternion (w, x, y, z) and a
 // site's as a 3x3 matrix stored row by row.
 Vector3d BodyPosition(const mjData& data, int body) {
-  return Vector3d(data.xpos[3 * body], data.xpos[3 * body + 1],
-                  data.xpos[3 * body + 2]);
+  return Vector3d(data.xpos[3 * body], data.xpos[3 * body + 1], data.xpos[3 * body + 2]);
 }
 
 Quaterniond BodyRotation(const mjData& data, int body) {
@@ -31,8 +30,7 @@ Vector3d SitePosition(const mjData& data, int site) {
 }
 
 Matrix3d SiteRotation(const mjData& data, int site) {
-  return Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>>(
-      data.site_xmat + 9 * site);
+  return Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>>(data.site_xmat + 9 * site);
 }
 
 std::string Format(const char* format, double a, double b) {
@@ -45,27 +43,24 @@ bool PositiveAndFinite(double x) { return std::isfinite(x) && x > 0.0; }
 
 // How tool_tip stands relative to one module's glass.
 struct FaceCheck {
-  double gap = 0.0;     // along the module's +z from the glass; < 0 is behind
-  double outside = 0.0; // how far outside the outline, in the glass's plane
-  double reach = 0.0;   // straight-line distance to the nearest point of glass
-  double angle = 0.0;   // between tool +Z and the module's -z
+  double gap = 0.0;                          // along the module's +z from the glass; < 0 is behind
+  double outside = 0.0;                      // how far outside the outline, in the glass's plane
+  double reach = 0.0;                        // straight-line distance to the nearest point of glass
+  double angle = 0.0;                        // between tool +Z and the module's -z
   std::optional<GripFailure::Kind> failure;  // nothing: this module qualifies
 };
 
 }  // namespace
 
-std::optional<Suction> Suction::Create(const mjModel& model,
-                                       const SuctionOptions& options,
+std::optional<Suction> Suction::Create(const mjModel& model, const SuctionOptions& options,
                                        std::string* error) {
   auto fail = [&](const std::string& message) -> std::optional<Suction> {
     if (error != nullptr) *error = message;
     return std::nullopt;
   };
 
-  if (!options.module_size.allFinite() ||
-      (options.module_size.array() <= 0.0).any() ||
-      !PositiveAndFinite(options.max_distance) ||
-      !PositiveAndFinite(options.max_angle) ||
+  if (!options.module_size.allFinite() || (options.module_size.array() <= 0.0).any() ||
+      !PositiveAndFinite(options.max_distance) || !PositiveAndFinite(options.max_angle) ||
       !std::isfinite(options.edge_margin) || options.edge_margin < 0.0) {
     return fail("module size and tolerances must be positive and finite");
   }
@@ -81,19 +76,17 @@ std::optional<Suction> Suction::Create(const mjModel& model,
     return fail("no equality constraint named " + options.weld +
                 " (include models/suction.xml in the scene)");
   }
-  if (model.eq_type[weld] != mjEQ_WELD ||
-      model.eq_objtype[weld] != mjOBJ_BODY ||
+  if (model.eq_type[weld] != mjEQ_WELD || model.eq_objtype[weld] != mjOBJ_BODY ||
       model.eq_obj1id[weld] != tool) {
-    return fail(options.weld + " must be a weld between bodies with body1=\"" +
-                options.tool_body + "\"");
+    return fail(options.weld + " must be a weld between bodies with body1=\"" + options.tool_body +
+                "\"");
   }
 
   std::vector<int> modules;
   const std::string_view prefix = options.module_prefix;
   for (int body = 0; body < model.nbody; ++body) {
     const char* name = mj_id2name(&model, mjOBJ_BODY, body);
-    if (name != nullptr && body != tool &&
-        std::string_view(name).starts_with(prefix)) {
+    if (name != nullptr && body != tool && std::string_view(name).starts_with(prefix)) {
       modules.push_back(body);
     }
   }
@@ -104,18 +97,15 @@ std::optional<Suction> Suction::Create(const mjModel& model,
   return Suction(options, tool, tip, weld, std::move(modules));
 }
 
-std::optional<int> Suction::Grip(mjModel* model, mjData* data,
-                                 GripFailure* failure) {
-  auto fail = [&](GripFailure::Kind kind,
-                  const std::string& message) -> std::optional<int> {
+std::optional<int> Suction::Grip(mjModel* model, mjData* data, GripFailure* failure) {
+  auto fail = [&](GripFailure::Kind kind, const std::string& message) -> std::optional<int> {
     if (failure != nullptr) *failure = GripFailure{kind, message};
     return std::nullopt;
   };
 
   if (held_) {
     return fail(GripFailure::Kind::kAlreadyHolding,
-                std::string("already holding ") +
-                    mj_id2name(model, mjOBJ_BODY, *held_));
+                std::string("already holding ") + mj_id2name(model, mjOBJ_BODY, *held_));
   }
 
   // mj_step leaves the positions as they were before its last integration;
@@ -136,8 +126,7 @@ std::optional<int> Suction::Grip(mjModel* model, mjData* data,
   FaceCheck nearest_check;
   for (int body : modules_) {
     const Quaterniond rotation = BodyRotation(*data, body);
-    const Vector3d local =
-        rotation.conjugate() * (tip - BodyPosition(*data, body));
+    const Vector3d local = rotation.conjugate() * (tip - BodyPosition(*data, body));
 
     FaceCheck check;
     check.gap = local.z() - half.z();
@@ -151,15 +140,13 @@ std::optional<int> Suction::Grip(mjModel* model, mjData* data,
     const double margin = options_.edge_margin;
     if (std::abs(check.gap) > options_.max_distance) {
       check.failure = GripFailure::Kind::kTooFar;
-    } else if (std::abs(local.x()) > half.x() - margin ||
-               std::abs(local.y()) > half.y() - margin) {
+    } else if (std::abs(local.x()) > half.x() - margin || std::abs(local.y()) > half.y() - margin) {
       check.failure = GripFailure::Kind::kOffFace;
     } else if (check.angle > options_.max_angle) {
       check.failure = GripFailure::Kind::kTooTilted;
     }
 
-    if (!check.failure &&
-        (best < 0 || std::abs(check.gap) < std::abs(best_check.gap))) {
+    if (!check.failure && (best < 0 || std::abs(check.gap) < std::abs(best_check.gap))) {
       best = body;
       best_check = check;
     }
@@ -177,8 +164,7 @@ std::optional<int> Suction::Grip(mjModel* model, mjData* data,
                     "tool_tip is " +
                         Format("%.4f m from the plane of the glass of the "
                                "nearest module, more than %.4f m: ",
-                               std::abs(nearest_check.gap),
-                               options_.max_distance) +
+                               std::abs(nearest_check.gap), options_.max_distance) +
                         name);
       case GripFailure::Kind::kOffFace:
         return fail(GripFailure::Kind::kOffFace,
@@ -213,12 +199,9 @@ std::optional<int> Suction::Grip(mjModel* model, mjData* data,
   const Vector3d module_position = BodyPosition(*data, best);
   const Quaterniond module_rotation = BodyRotation(*data, best);
 
-  const Vector3d anchor_in_module =
-      module_rotation.conjugate() * (tip - module_position);
-  const Vector3d anchor_in_tool =
-      tool_rotation.conjugate() * (tip - tool_position);
-  const Quaterniond relative =
-      (tool_rotation.conjugate() * module_rotation).normalized();
+  const Vector3d anchor_in_module = module_rotation.conjugate() * (tip - module_position);
+  const Vector3d anchor_in_tool = tool_rotation.conjugate() * (tip - tool_position);
+  const Quaterniond relative = (tool_rotation.conjugate() * module_rotation).normalized();
 
   mjtNum* weld = model->eq_data + mjNEQDATA * weld_;
   for (int i = 0; i < 3; ++i) {
@@ -236,8 +219,7 @@ std::optional<int> Suction::Grip(mjModel* model, mjData* data,
   held_ = best;
   const Quaterniond tip_quaternion(tip_rotation);
   held_at_grip_.position = tip_rotation.transpose() * (module_position - tip);
-  held_at_grip_.rotation =
-      (tip_quaternion.conjugate() * module_rotation).normalized();
+  held_at_grip_.rotation = (tip_quaternion.conjugate() * module_rotation).normalized();
   return best;
 }
 
@@ -253,9 +235,7 @@ std::optional<Pose> Suction::HeldPoseInTip(const mjData& data) const {
   const Matrix3d tip_rotation = SiteRotation(data, tip_);
   Pose pose;
   pose.position = tip_rotation.transpose() * (BodyPosition(data, *held_) - tip);
-  pose.rotation = (Quaterniond(tip_rotation).conjugate() *
-                   BodyRotation(data, *held_))
-                      .normalized();
+  pose.rotation = (Quaterniond(tip_rotation).conjugate() * BodyRotation(data, *held_)).normalized();
   return pose;
 }
 

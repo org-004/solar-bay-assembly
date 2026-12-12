@@ -42,10 +42,10 @@
 
 namespace cell::field_placement {
 
-inline constexpr double kModulePitch = 1.144;      // m, module 1.134 + gap 0.010
-inline constexpr double kFirstRail = 0.160;        // m, the first rail from the plain end
-inline constexpr double kTubeKgPerMetre = 8.968;   // 124 x 3.0
-inline constexpr double kNeckKg = 8.523 * 0.100;   // the swaged neck
+inline constexpr double kModulePitch = 1.144;     // m, module 1.134 + gap 0.010
+inline constexpr double kFirstRail = 0.160;       // m, the first rail from the plain end
+inline constexpr double kTubeKgPerMetre = 8.968;  // 124 x 3.0
+inline constexpr double kNeckKg = 8.523 * 0.100;  // the swaged neck
 inline constexpr double kRailKg = 2.35;
 inline constexpr double kModuleKg = 32.4;
 
@@ -58,10 +58,10 @@ struct BayFigures {
   // end (Mirrored()): the 8 at hold_2/hold_6 from its plain end, the
   // envelope's until task 464, which --joint plain keeps. Not the cell's bay.
   bool grips_mirrored = false;
-  double mass = 0;                  // kg
-  double ei = 4.18e5;               // N m^2, 124 x 3.0 (run 099)
-  double cg_height = 0.103;         // m over the axis (run 100)
-  double roll_inertia_per_m = 13.0; // kg m^2 / m about the axis (modules 2.382 wide, ours)
+  double mass = 0;                   // kg
+  double ei = 4.18e5;                // N m^2, 124 x 3.0 (run 099)
+  double cg_height = 0.103;          // m over the axis (run 100)
+  double roll_inertia_per_m = 13.0;  // kg m^2 / m about the axis (modules 2.382 wide, ours)
   // The CoG from the masts' midpoint as the envelope gives it (run 194: minus
   // the bay's masts_midpoint_y, read from its cradles), for a bay made from
   // the envelope's entry; empty for one made from holds alone.
@@ -89,7 +89,9 @@ struct BayFigures {
   double NearOverhang() const { return SpanCentre() - HoldHalfSpan(); }
   double FarOverhang() const { return length / 2.0 + CgOffset() - HoldHalfSpan(); }
   // The bay's turning inertia about the masts' midpoint (pitch and yaw).
-  double TurnInertia() const { return mass * length * length / 12.0 + mass * CgOffset() * CgOffset(); }
+  double TurnInertia() const {
+    return mass * length * length / 12.0 + mass * CgOffset() * CgOffset();
+  }
   // The share of the bay's weight on the near and the far mast (statics).
   double NearShare() const { return 0.5 - CgOffset() / (2.0 * HoldHalfSpan()); }
   double FarShare() const { return 1.0 - NearShare(); }
@@ -103,13 +105,13 @@ struct BayFigures {
   void Check() const {
     const double spacing = HoldY(far_hold) - HoldY(near_hold);
     if (std::abs(spacing - 2.0 * HoldHalfSpan()) > 0.001)
-      throw std::runtime_error("bay: hold_" + std::to_string(near_hold) + "/hold_" + std::to_string(far_hold) +
-                               " not the masts' spacing apart");
+      throw std::runtime_error("bay: hold_" + std::to_string(near_hold) + "/hold_" +
+                               std::to_string(far_hold) + " not the masts' spacing apart");
     const double mid = (HoldY(near_hold) + HoldY(far_hold)) / 2.0;
     if (envelope_cg_offset && std::abs(*envelope_cg_offset - (length / 2.0 - mid)) > 0.001)
-      throw std::runtime_error("bay: the envelope's cradles are not at hold_" + std::to_string(near_hold) +
-                               "/hold_" + std::to_string(far_hold) + " of a bay of " + std::to_string(modules) +
-                               " modules");
+      throw std::runtime_error("bay: the envelope's cradles are not at hold_" +
+                               std::to_string(near_hold) + "/hold_" + std::to_string(far_hold) +
+                               " of a bay of " + std::to_string(modules) + " modules");
   }
 };
 
@@ -124,7 +126,10 @@ inline BayFigures MakeBay(int modules, int near_hold, int far_hold) {
   const double tube = kFirstRail + modules * kModulePitch + 0.060;
   // To the millimetre and the 0.1 kg (10.616 m and 410.3 kg for nine).
   b.length = std::round((tube + 0.100) * 1e3) / 1e3;
-  b.mass = std::round((kTubeKgPerMetre * tube + kNeckKg + (modules + 1) * kRailKg + modules * kModuleKg) * 10) / 10;
+  b.mass =
+      std::round(
+          (kTubeKgPerMetre * tube + kNeckKg + (modules + 1) * kRailKg + modules * kModuleKg) * 10) /
+      10;
   return b;
 }
 // Task 464: the bay gripped at the same holds counted from its other end

@@ -24,8 +24,10 @@
 int main(int argc, char** argv) {
   using namespace cell::layout;
   if (argc < 2) {
-    std::fprintf(stderr, "usage: tack_stage_replay FILE [--clamp N] [--wind-scale K] [--only BAY:MODULE] [--trace] "
-                         "[--gate MM] [--pull-out N]\n");
+    std::fprintf(
+        stderr,
+        "usage: tack_stage_replay FILE [--clamp N] [--wind-scale K] [--only BAY:MODULE] [--trace] "
+        "[--gate MM] [--pull-out N]\n");
     return 2;
   }
   double clamp = -1.0, wind_scale = 1.0, gate = 0.67, pull_out = 1000.0, gust = -1.0;
@@ -33,14 +35,22 @@ int main(int argc, char** argv) {
   bool trace = false;
   for (int i = 2; i < argc; ++i) {
     const std::string a = argv[i];
-    if (a == "--clamp" && i + 1 < argc) clamp = std::atof(argv[++i]);
-    else if (a == "--wind-scale" && i + 1 < argc) wind_scale = std::atof(argv[++i]);
-    else if (a == "--only" && i + 1 < argc) only = argv[++i];
-    else if (a == "--gust" && i + 1 < argc) gust = std::atof(argv[++i]);
-    else if (a == "--gate" && i + 1 < argc) gate = std::atof(argv[++i]);
-    else if (a == "--pull-out" && i + 1 < argc) pull_out = std::atof(argv[++i]);
-    else if (a == "--trace") trace = true;
-    else return 2;
+    if (a == "--clamp" && i + 1 < argc)
+      clamp = std::atof(argv[++i]);
+    else if (a == "--wind-scale" && i + 1 < argc)
+      wind_scale = std::atof(argv[++i]);
+    else if (a == "--only" && i + 1 < argc)
+      only = argv[++i];
+    else if (a == "--gust" && i + 1 < argc)
+      gust = std::atof(argv[++i]);
+    else if (a == "--gate" && i + 1 < argc)
+      gate = std::atof(argv[++i]);
+    else if (a == "--pull-out" && i + 1 < argc)
+      pull_out = std::atof(argv[++i]);
+    else if (a == "--trace")
+      trace = true;
+    else
+      return 2;
   }
   std::ifstream file(argv[1]);
   std::string line;
@@ -76,8 +86,9 @@ int main(int argc, char** argv) {
     ++modules;
     lifted += lift > gate;
     pulled += pull > pull_out;
-    std::printf("%s %s %s lift %.4f pull %.1f slip %.4f rail %.5f wind %.2f\n", bay.c_str(), layout.c_str(),
-                module.c_str(), lift, pull, r.slip_mm, r.rail_lift_mm, in.wind.wind_mps);
+    std::printf("%s %s %s lift %.4f pull %.1f slip %.4f rail %.5f wind %.2f\n", bay.c_str(),
+                layout.c_str(), module.c_str(), lift, pull, r.slip_mm, r.rail_lift_mm,
+                in.wind.wind_mps);
   }
   std::printf("modules %d lifted %d pulled %d\n", modules, lifted, pulled);
   return 0;

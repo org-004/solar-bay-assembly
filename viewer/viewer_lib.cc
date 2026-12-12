@@ -43,10 +43,10 @@ struct Viewer {
   const ViewerHooks* hooks = nullptr;
   const ViewerOptions* options_in = nullptr;
 
-  mjvCamera camera;   // where the view is looking from
-  mjvOption options;  // what gets drawn
-  mjvScene scene;     // the list of shapes to draw this frame
-  mjrContext context; // MuJoCo's OpenGL resources
+  mjvCamera camera;    // where the view is looking from
+  mjvOption options;   // what gets drawn
+  mjvScene scene;      // the list of shapes to draw this frame
+  mjrContext context;  // MuJoCo's OpenGL resources
 
   // -1 is the free camera, the mouse-driven one. 0 and up are the model's
   // fixed cameras, in the order the model lists them.
@@ -105,14 +105,12 @@ void ApplyCamera(Viewer& viewer) {
 
 std::string CameraName(const Viewer& viewer) {
   if (viewer.camera_index < 0) return "free";
-  const char* name =
-      mj_id2name(viewer.model, mjOBJ_CAMERA, viewer.camera_index);
+  const char* name = mj_id2name(viewer.model, mjOBJ_CAMERA, viewer.camera_index);
   if (name != nullptr && name[0] != '\0') return name;
   return "camera " + std::to_string(viewer.camera_index);
 }
 
-void OnKey(GLFWwindow* window, int key, int /*scancode*/, int action,
-           int /*mods*/) {
+void OnKey(GLFWwindow* window, int key, int /*scancode*/, int action, int /*mods*/) {
   if (action == GLFW_RELEASE) return;
   Viewer* viewer = ViewerOf(window);
 
@@ -131,25 +129,20 @@ void OnKey(GLFWwindow* window, int key, int /*scancode*/, int action,
     viewer->paused = !viewer->paused;
   } else if (key == GLFW_KEY_RIGHT_BRACKET) {
     // Free, then each fixed camera, then free again.
-    viewer->camera_index =
-        viewer->camera_index + 1 < ncam ? viewer->camera_index + 1 : -1;
+    viewer->camera_index = viewer->camera_index + 1 < ncam ? viewer->camera_index + 1 : -1;
     ApplyCamera(*viewer);
   } else if (key == GLFW_KEY_LEFT_BRACKET) {
-    viewer->camera_index =
-        viewer->camera_index >= 0 ? viewer->camera_index - 1 : ncam - 1;
+    viewer->camera_index = viewer->camera_index >= 0 ? viewer->camera_index - 1 : ncam - 1;
     ApplyCamera(*viewer);
   } else if (key == GLFW_KEY_ESCAPE) {
     glfwSetWindowShouldClose(window, GLFW_TRUE);
   }
 }
 
-void OnMouseButton(GLFWwindow* window, int /*button*/, int /*action*/,
-                   int /*mods*/) {
+void OnMouseButton(GLFWwindow* window, int /*button*/, int /*action*/, int /*mods*/) {
   Viewer* viewer = ViewerOf(window);
-  viewer->left_down =
-      glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
-  viewer->right_down =
-      glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
+  viewer->left_down = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+  viewer->right_down = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
   glfwGetCursorPos(window, &viewer->last_x, &viewer->last_y);
 }
 
@@ -168,10 +161,8 @@ void OnMouseMove(GLFWwindow* window, double x, double y) {
   glfwGetWindowSize(window, &width, &height);
   if (height == 0) return;
 
-  const mjtMouse action =
-      viewer->left_down ? mjMOUSE_ROTATE_V : mjMOUSE_MOVE_V;
-  mjv_moveCamera(viewer->model, action, dx / height, dy / height,
-                 &viewer->camera);
+  const mjtMouse action = viewer->left_down ? mjMOUSE_ROTATE_V : mjMOUSE_MOVE_V;
+  mjv_moveCamera(viewer->model, action, dx / height, dy / height, &viewer->camera);
 }
 
 void OnScroll(GLFWwindow* window, double /*dx*/, double dy) {
@@ -194,11 +185,11 @@ std::string StatusText(const Viewer& viewer, double speed) {
   }
   char line[200];
   if (viewer.paused) {
-    std::snprintf(line, sizeof(line), "t %.2f s   paused   camera %s",
-                  viewer.data->time, CameraName(viewer).c_str());
+    std::snprintf(line, sizeof(line), "t %.2f s   paused   camera %s", viewer.data->time,
+                  CameraName(viewer).c_str());
   } else {
-    std::snprintf(line, sizeof(line), "t %.2f s   %.2fx real time   camera %s",
-                  viewer.data->time, speed, CameraName(viewer).c_str());
+    std::snprintf(line, sizeof(line), "t %.2f s   %.2fx real time   camera %s", viewer.data->time,
+                  speed, CameraName(viewer).c_str());
   }
   return text + line;
 }
@@ -211,21 +202,19 @@ bool ParseNumber(const char* text, double* out) {
 
 }  // namespace
 
-bool ParseViewerArgs(int argc, char** argv, int first, ViewerOptions* options,
-                     ViewerRun* run, std::string* error) {
+bool ParseViewerArgs(int argc, char** argv, int first, ViewerOptions* options, ViewerRun* run,
+                     std::string* error) {
   for (int i = first; i < argc; ++i) {
     const std::string name = argv[i];
     if (name == "--no-overlay") {
       options->viewer_line = false;
       continue;
     }
-    const bool known =
-        name == "--lookat" || name == "--distance" || name == "--azimuth" ||
-        name == "--elevation" || name == "--speed" || name == "--overlay" ||
-        name == "--overlay-at" || name == "--caption" ||
-        name == "--font-scale" || name == "--size" || name == "--record" ||
-        name == "--fps" || name == "--quit-at" || name == "--key" ||
-        name == "--groups";
+    const bool known = name == "--lookat" || name == "--distance" || name == "--azimuth" ||
+                       name == "--elevation" || name == "--speed" || name == "--overlay" ||
+                       name == "--overlay-at" || name == "--caption" || name == "--font-scale" ||
+                       name == "--size" || name == "--record" || name == "--fps" ||
+                       name == "--quit-at" || name == "--key" || name == "--groups";
     if (!known) {
       *error = "unknown option " + name;
       return false;
@@ -244,8 +233,7 @@ bool ParseViewerArgs(int argc, char** argv, int first, ViewerOptions* options,
         return false;
       }
       options->lookat = at;
-    } else if (name == "--distance" || name == "--azimuth" ||
-               name == "--elevation") {
+    } else if (name == "--distance" || name == "--azimuth" || name == "--elevation") {
       if (!ParseNumber(arg, &value)) {
         *error = bad;
         return false;
@@ -281,8 +269,7 @@ bool ParseViewerArgs(int argc, char** argv, int first, ViewerOptions* options,
       options->caption = arg;
     } else if (name == "--font-scale") {
       options->font_scale = std::atoi(arg);
-      if (options->font_scale < 50 || options->font_scale > 300 ||
-          options->font_scale % 50 != 0) {
+      if (options->font_scale < 50 || options->font_scale > 300 || options->font_scale % 50 != 0) {
         *error = bad;
         return false;
       }
@@ -308,8 +295,7 @@ bool ParseViewerArgs(int argc, char** argv, int first, ViewerOptions* options,
       while (true) {
         char* end = nullptr;
         const long g = std::strtol(p, &end, 10);
-        if (end == p || g < 0 || g >= mjNGROUP ||
-            (*end != ',' && *end != '\0')) {
+        if (end == p || g < 0 || g >= mjNGROUP || (*end != ',' && *end != '\0')) {
           *error = bad;
           return false;
         }
@@ -317,8 +303,7 @@ bool ParseViewerArgs(int argc, char** argv, int first, ViewerOptions* options,
         if (*end == '\0') break;
         p = end + 1;
       }
-      options->extra_groups.insert(options->extra_groups.end(), groups.begin(),
-                                   groups.end());
+      options->extra_groups.insert(options->extra_groups.end(), groups.begin(), groups.end());
     }
   }
   return true;
@@ -332,8 +317,7 @@ const char* ViewerArgsUsage() {
          "    [--record PATH] [--fps F] [--quit-at T]\n";
 }
 
-bool ResolveKeyframe(const mjModel* model, const std::string& key, int* index,
-                     std::string* error) {
+bool ResolveKeyframe(const mjModel* model, const std::string& key, int* index, std::string* error) {
   *index = -1;
   if (key.empty()) {
     *index = model->nkey > 0 ? 0 : -1;
@@ -346,23 +330,20 @@ bool ResolveKeyframe(const mjModel* model, const std::string& key, int* index,
   }
   char* end = nullptr;
   const long number = std::strtol(key.c_str(), &end, 10);
-  if (end != key.c_str() && *end == '\0' && number >= 0 &&
-      number < model->nkey) {
+  if (end != key.c_str() && *end == '\0' && number >= 0 && number < model->nkey) {
     *index = static_cast<int>(number);
     return true;
   }
-  *error = "no keyframe " + key + " in the model (it has " +
-           std::to_string(model->nkey) + ")";
+  *error = "no keyframe " + key + " in the model (it has " + std::to_string(model->nkey) + ")";
   return false;
 }
 
-int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks,
-              const char* title) {
+int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks, const char* title) {
   return RunViewer(model, data, hooks, title, ViewerOptions{});
 }
 
-int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks,
-              const char* title, const ViewerOptions& options) {
+int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks, const char* title,
+              const ViewerOptions& options) {
   std::FILE* record = nullptr;
   if (!options.record_path.empty()) {
     record = std::fopen(options.record_path.c_str(), "wb");
@@ -375,8 +356,7 @@ int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks,
     std::fprintf(stderr, "could not start GLFW; is there a display?\n");
     return 1;
   }
-  GLFWwindow* window =
-      glfwCreateWindow(options.width, options.height, title, nullptr, nullptr);
+  GLFWwindow* window = glfwCreateWindow(options.width, options.height, title, nullptr, nullptr);
   if (window == nullptr) {
     std::fprintf(stderr, "could not open a window\n");
     glfwTerminate();
@@ -456,8 +436,7 @@ int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks,
       // The physics timestep is much shorter than a frame, so this steps
       // many times per frame: enough to keep up with the wall clock, unless
       // stepping takes longer than the budget.
-      backlog = std::min(backlog + options.speed * wall_dt,
-                         options.speed * kMaxBacklog);
+      backlog = std::min(backlog + options.speed * wall_dt, options.speed * kMaxBacklog);
       const double give_up = now + kStepBudget;
       while (backlog > 0) {
         const double advanced = StepOnce(viewer);
@@ -492,19 +471,18 @@ int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks,
     mjrRect viewport = {0, 0, 0, 0};
     glfwGetFramebufferSize(window, &viewport.width, &viewport.height);
 
-    mjv_updateScene(model, data, &viewer.options, nullptr, &viewer.camera,
-                    mjCAT_ALL, &viewer.scene);
+    mjv_updateScene(model, data, &viewer.options, nullptr, &viewer.camera, mjCAT_ALL,
+                    &viewer.scene);
     if (viewer.hooks->decorate) viewer.hooks->decorate(&viewer.scene);
     mjr_render(viewport, &viewer.scene, &viewer.context);
     const std::string status = StatusText(viewer, speed);
     if (!status.empty()) {
-      mjr_overlay(mjFONT_NORMAL,
-                  options.text_at_bottom ? mjGRID_BOTTOMLEFT : mjGRID_TOPLEFT,
+      mjr_overlay(mjFONT_NORMAL, options.text_at_bottom ? mjGRID_BOTTOMLEFT : mjGRID_TOPLEFT,
                   viewport, status.c_str(), nullptr, &viewer.context);
     }
     if (!options.caption.empty()) {
-      mjr_overlay(mjFONT_NORMAL, mjGRID_TOPRIGHT, viewport,
-                  options.caption.c_str(), nullptr, &viewer.context);
+      mjr_overlay(mjFONT_NORMAL, mjGRID_TOPRIGHT, viewport, options.caption.c_str(), nullptr,
+                  &viewer.context);
     }
 
     if (record != nullptr) {
@@ -512,8 +490,8 @@ int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks,
         record_width = viewport.width;
         record_height = viewport.height;
         pixels.resize(3 * static_cast<size_t>(record_width) * record_height);
-        std::fprintf(stderr, "recording %dx%d at %g frames a second\n",
-                     record_width, record_height, options.record_fps);
+        std::fprintf(stderr, "recording %dx%d at %g frames a second\n", record_width, record_height,
+                     options.record_fps);
       }
       if (viewport.width != record_width || viewport.height != record_height) {
         std::fprintf(stderr, "the window changed size while recording\n");

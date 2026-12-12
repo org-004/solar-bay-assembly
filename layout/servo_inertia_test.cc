@@ -110,8 +110,8 @@ TEST(ServoInertia, InverseDynamicsCountTheServo) {
   std::array<double, 7> expected{};
   for (int j = 0; j < 7; ++j) {
     const int dof = j < 6 ? handle.dof[j] : handle.track_dof;
-    const std::string motor = j < 6 ? arm.name + "_arm_motor_" + std::to_string(j + 1)
-                                    : arm.name + "_track_motor";
+    const std::string motor =
+        j < 6 ? arm.name + "_arm_motor_" + std::to_string(j + 1) : arm.name + "_track_motor";
     const int act = mj_name2id(model.get(), mjOBJ_ACTUATOR, motor.c_str());
     ASSERT_GE(act, 0) << motor;
     expected[j] =

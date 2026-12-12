@@ -41,22 +41,35 @@ int main(int argc, char** argv) {
   std::string error;
   const std::optional<Layout> layout =
       LoadLayout(Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json", &error);
-  if (!layout) { std::fprintf(stderr, "track_time: %s\n", error.c_str()); return 1; }
+  if (!layout) {
+    std::fprintf(stderr, "track_time: %s\n", error.c_str());
+    return 1;
+  }
   std::ifstream in(plan_path, std::ios::binary);
   std::stringstream text;
   text << in.rdbuf();
   const std::optional<Plan> plan = PlanFromJson(text.str(), &error);
-  if (!plan) { std::fprintf(stderr, "track_time: %s\n", error.c_str()); return 1; }
+  if (!plan) {
+    std::fprintf(stderr, "track_time: %s\n", error.c_str());
+    return 1;
+  }
   const ModelPaths paths = ModelPaths::FromEnvironment();
   const std::unique_ptr<LayoutScene> scene =
       LayoutScene::Load(*layout, paths, plan->figures.joint_margin_deg, &error);
-  if (!scene) { std::fprintf(stderr, "track_time: %s\n", error.c_str()); return 1; }
+  if (!scene) {
+    std::fprintf(stderr, "track_time: %s\n", error.c_str());
+    return 1;
+  }
   int faults = 0;
   std::printf("# arm step t0 t1 planned_s replayed_s noaccel_s free_s\n");
   for (const ArmUse& arm : layout->arms) {
     if (!arm.track || !(arm.move_time_optimal > 0.0)) continue;
     std::unique_ptr<ArmDynamics> dyn = ArmDynamics::Create(*layout, paths, arm.name, &error);
-    if (!dyn) { std::fprintf(stderr, "%s: %s\n", arm.name.c_str(), error.c_str()); ++faults; continue; }
+    if (!dyn) {
+      std::fprintf(stderr, "%s: %s\n", arm.name.c_str(), error.c_str());
+      ++faults;
+      continue;
+    }
     const ArmMotion motion = MotionOf(*scene, scene->ArmIndex(arm.name), plan->figures);
     ArmMotion noacc = motion;
     noacc.limits.acceleration[6] = 1e6;
@@ -70,20 +83,27 @@ int main(int argc, char** argv) {
         std::vector<double> ps;
         double t_re = -1, t_na = -1, t_fr = -1;
         std::string why;
-        if (!ToppTime(*dyn, s.path, s.tool, s.held, motion, RoundedFigures(plan->figures, s.rounding), arm.move_time_optimal,
-                      &ps, &t_re, &why)) { std::fprintf(stderr, "%s %d: %s\n", arm.name.c_str(), s.step, why.c_str()); ++faults; }
+        if (!ToppTime(*dyn, s.path, s.tool, s.held, motion,
+                      RoundedFigures(plan->figures, s.rounding), arm.move_time_optimal, &ps, &t_re,
+                      &why)) {
+          std::fprintf(stderr, "%s %d: %s\n", arm.name.c_str(), s.step, why.c_str());
+          ++faults;
+        }
         // A lifted timing that fails (one move of 791 on v42: "rest is not controllable") is
         // counted as the plan's own time: that move's track term is 0, said on stderr.
-        if (!ToppTime(*dyn, s.path, s.tool, s.held, noacc, RoundedFigures(plan->figures, s.rounding), arm.move_time_optimal,
-                      &ps, &t_na, &why)) {
-          std::fprintf(stderr, "%s %d, track lifted: %s; its track term counted 0\n", arm.name.c_str(), s.step, why.c_str());
+        if (!ToppTime(*dyn, s.path, s.tool, s.held, noacc,
+                      RoundedFigures(plan->figures, s.rounding), arm.move_time_optimal, &ps, &t_na,
+                      &why)) {
+          std::fprintf(stderr, "%s %d, track lifted: %s; its track term counted 0\n",
+                       arm.name.c_str(), s.step, why.c_str());
           t_na = s.planned_s;
         }
         // The track's servo force lifted too (an analysis tool: the object is not const).
         const_cast<std::array<double, 7>&>(dyn->limits())[6] = 1e9;
-        if (!ToppTime(*dyn, s.path, s.tool, s.held, free, RoundedFigures(plan->figures, s.rounding), arm.move_time_optimal,
-                      &ps, &t_fr, &why)) {
-          std::fprintf(stderr, "%s %d, every track limit lifted: %s; its track term counted 0\n", arm.name.c_str(), s.step, why.c_str());
+        if (!ToppTime(*dyn, s.path, s.tool, s.held, free, RoundedFigures(plan->figures, s.rounding),
+                      arm.move_time_optimal, &ps, &t_fr, &why)) {
+          std::fprintf(stderr, "%s %d, every track limit lifted: %s; its track term counted 0\n",
+                       arm.name.c_str(), s.step, why.c_str());
           t_fr = s.planned_s;
         }
         const_cast<std::array<double, 7>&>(dyn->limits())[6] = track_force;

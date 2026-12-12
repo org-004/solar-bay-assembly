@@ -3,12 +3,12 @@
 // BuildLayoutXml writes the model of a layout in a given state: the
 // layout's base (body "two_flat_racks_frame", both 20 ft
 // racks of bay/flat_rack.h drawn into the model itself, rack "b" at its place
-// moved by two_flat_racks.b_shift, with no part file), the bay as far as it is built (bay/bay_model.h, placed where
-// the layout's "tube" says), the holder's boxes, every arm from its public
-// description with its track, its tools and what it holds as simple shapes
-// (a rail an arm holds has its strap hanging open, the rails
-// on the tube have theirs closed), every pallet place with the modules still on it, the
-// stocks, the other items and the ports' sites. LoadLayoutModel compiles it. The viewer
+// moved by two_flat_racks.b_shift, with no part file), the bay as far as it is built
+// (bay/bay_model.h, placed where the layout's "tube" says), the holder's boxes, every arm from its
+// public description with its track, its tools and what it holds as simple shapes (a rail an arm
+// holds has its strap hanging open, the rails on the tube have theirs closed), every pallet place
+// with the modules still on it, the stocks, the other items and the ports' sites. LoadLayoutModel
+// compiles it. The viewer
 // (//layout:viewer_layout), the test of the model and the layout checker all use
 // this one builder, so what is checked is what is looked at.
 //
@@ -80,9 +80,8 @@
 //
 // The model needs files beside the layout: models/common.xml,
 // the KUKA arms' model files with
-// their meshes as each names them, and MuJoCo Menagerie's ur10e.xml with its assets. ModelPaths says where they
-// are; FromEnvironment reads MODELS_DIR and UR10E_XML, which the Bazel
-// targets set.
+// their meshes as each names them, and MuJoCo Menagerie's ur10e.xml with its assets. ModelPaths
+// says where they are; FromEnvironment reads MODELS_DIR and UR10E_XML, which the Bazel targets set.
 
 #ifndef LAYOUT_LAYOUT_MODEL_H_
 #define LAYOUT_LAYOUT_MODEL_H_
@@ -96,8 +95,8 @@
 #include <mujoco/mujoco.h>
 
 #include "bay/bay_hardware.h"
-#include "layout/layout.h"
 #include "core/mj_handles.h"
+#include "layout/layout.h"
 
 namespace cell::layout {
 
@@ -110,10 +109,10 @@ struct ModelPaths {
 struct LayoutState {
   bool stowed = false;
   bool everything = false;
-  bool tube = true;                         // A tube lies in the holder.
-  int rails = 0;                            // Rails 0 .. rails-1 are on the tube.
-  int modules = 0;                          // Modules 0 .. modules-1 are on.
-  int pallet_modules = 36;                  // Modules left on the first pallet.
+  bool tube = true;         // A tube lies in the holder.
+  int rails = 0;            // Rails 0 .. rails-1 are on the tube.
+  int modules = 0;          // Modules 0 .. modules-1 are on.
+  int pallet_modules = 36;  // Modules left on the first pallet.
   // For each arm by name; an arm that is not listed has its first tool,
   // holds nothing and stands at its wait pose.
   std::map<std::string, std::string> tool;  // "" for a bare flange.
@@ -156,9 +155,9 @@ struct LayoutState {
 // most 1.5 m/s^2, the layout's figure) need for the whole moving mass,
 // 2 x 1950 x 1.5 = 5.85 kN, rounded up: a rack-and-pinion drive of that
 // size is ordinary for a gantry of this class.
-inline constexpr double kTrackKp = 7.7e6;     // N/m
-inline constexpr double kTrackKv = 2.45e5;    // N s/m
-inline constexpr double kTrackForce = 6000.0; // N
+inline constexpr double kTrackKp = 7.7e6;      // N/m
+inline constexpr double kTrackKv = 2.45e5;     // N s/m
+inline constexpr double kTrackForce = 6000.0;  // N
 
 // A track's force limit, N: its optional force_n (task 255; a maker's drive
 // force), else kTrackForce. Its carriage's mass, kg: its optional
@@ -169,24 +168,24 @@ inline double CarriageKg(const Track& t) {
 }
 
 // The model's text, or an empty string with *error set.
-std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
-                           const ModelPaths& paths, std::string* error);
+std::string BuildLayoutXml(const Layout& layout, const LayoutState& state, const ModelPaths& paths,
+                           std::string* error);
 
 // The compiled model, or nullptr with *error set. Its keyframe 0 ("state")
 // holds the state's arm poses and track values: start with
 // mj_resetDataKeyframe(model, data, 0). qpos0 is the model files' zero pose
 // and stays so, because MuJoCo places a joint at qpos - qpos0.
-ModelPtr LoadLayoutModel(const Layout& layout, const LayoutState& state,
-                         const ModelPaths& paths, std::string* error);
+ModelPtr LoadLayoutModel(const Layout& layout, const LayoutState& state, const ModelPaths& paths,
+                         std::string* error);
 
 // Where to find one arm in a model made here.
 struct ArmHandle {
   std::string name;
-  std::array<int, 6> qpos{};   // Addresses in qpos of its six joints.
-  std::array<int, 6> dof{};    // Addresses in qvel.
-  int track_qpos = -1;         // Of its track's slide, or -1.
+  std::array<int, 6> qpos{};  // Addresses in qpos of its six joints.
+  std::array<int, 6> dof{};   // Addresses in qvel.
+  int track_qpos = -1;        // Of its track's slide, or -1.
   int track_dof = -1;
-  int flange_site = -1;        // At the flange, z pointing out.
+  int flange_site = -1;  // At the flange, z pointing out.
   // For each tool by name: a site at its working point, with the tool's
   // frame; the geoms of the tool on the flange; the geoms of its box where
   // it waits.
@@ -207,13 +206,13 @@ struct ArmHandle {
 // state has none of the thing.
 struct LayoutHandles {
   std::vector<ArmHandle> arms;  // In the layout's order.
-  std::string base_body;         // "two_flat_racks_frame".
-  std::vector<int> base_geoms;   // Both platforms' members.
+  std::string base_body;        // "two_flat_racks_frame".
+  std::vector<int> base_geoms;  // Both platforms' members.
   std::vector<int> holder_geoms;
   std::vector<int> tube_geoms;
-  std::vector<std::vector<int>> rail_geoms;           // [rail], strap included.
-  std::vector<std::vector<int>> module_geoms;         // [module]
-  std::vector<int> pallet_base_geoms;  // The decks of all pallets, in order.
+  std::vector<std::vector<int>> rail_geoms;    // [rail], strap included.
+  std::vector<std::vector<int>> module_geoms;  // [module]
+  std::vector<int> pallet_base_geoms;          // The decks of all pallets, in order.
   // [p]: pallet p's dock (task 490, layout/pallet_dock.h): its leaned top and
   // plate, or, stowed, its stowed boxes; empty without one.
   std::vector<std::vector<int>> pallet_dock_geoms;
@@ -237,9 +236,9 @@ struct LayoutHandles {
   // to a fastening point, its z along the way the tool travels, and measures
   // from the cylinder. Each cylinder lies behind the point, from z = -length
   // to z = -0.001. Present only in the `everything` state.
-  int probe_mocap = -1;          // Index into mocap_pos, or -1.
-  int probe_bolt_geom = -1;      // kStrapBoltFreeRadius, kStrapBoltFreeLength.
-  int probe_pin_geom = -1;       // kPinFreeRadius, kPinToolLength.
+  int probe_mocap = -1;              // Index into mocap_pos, or -1.
+  int probe_bolt_geom = -1;          // kStrapBoltFreeRadius, kStrapBoltFreeLength.
+  int probe_pin_geom = -1;           // kPinFreeRadius, kPinToolLength.
   int probe_locate_below_geom = -1;  // kLocateFreeRadiusBelow, kLocateFreeLengthBelow.
   // Radius kLocateFreeRadiusAbove, from z = +0.004 to
   // z = +0.004 + kLocateFreeHeightAbove: above the flange's top when the

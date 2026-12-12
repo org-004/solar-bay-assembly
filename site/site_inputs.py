@@ -49,8 +49,11 @@ def _load(tree, rel):
 
 
 def chosen_version(tree):
-    vs = [v for v in _load(tree, VERSIONS).get("versions", [])
-          if v.get("direction") == DIRECTION and v.get("status") == "chosen"]
+    vs = [
+        v
+        for v in _load(tree, VERSIONS).get("versions", [])
+        if v.get("direction") == DIRECTION and v.get("status") == "chosen"
+    ]
     if not vs:
         raise InputError("%s: no chosen version of direction %s" % (VERSIONS, DIRECTION))
     return vs[-1]
@@ -70,8 +73,9 @@ def cell(tree):
     for modules, key in CELL_TYPES.items():
         entry = v if key is None else v.get(key)
         if not isinstance(entry, dict) or not isinstance(entry.get("scores"), str):
-            raise InputError("%s: version %s has no scores for the bay of %d" % (
-                VERSIONS, v.get("id"), modules))
+            raise InputError(
+                "%s: version %s has no scores for the bay of %d" % (VERSIONS, v.get("id"), modules)
+            )
         card = _load(tree, entry["scores"])
         where = entry["scores"]
         out[modules] = {
@@ -97,13 +101,20 @@ def placing(tree):
         if not m:
             continue
         modules = int(m.group(1))
-        placed = re.search(r"^seconds per bay placed with the entry[^\n]*?median ([0-9.]+)", part, re.M)
+        placed = re.search(
+            r"^seconds per bay placed with the entry[^\n]*?median ([0-9.]+)", part, re.M
+        )
         entry = re.search(r"^entry driven \(all draws\): seconds median ([0-9.]+)", part, re.M)
         ok = re.search(r"^counted \d+ of \d+: success ([0-9.]+) %", part, re.M)
         if not (placed and entry and ok):
-            raise InputError("%s: bay %d lacks the placed, entry or success line" % (SWEEP, modules))
-        out[modules] = {"placed_s": float(placed.group(1)), "entry_s": float(entry.group(1)),
-                        "success": float(ok.group(1)) / 100.0}
+            raise InputError(
+                "%s: bay %d lacks the placed, entry or success line" % (SWEEP, modules)
+            )
+        out[modules] = {
+            "placed_s": float(placed.group(1)),
+            "entry_s": float(entry.group(1)),
+            "success": float(ok.group(1)) / 100.0,
+        }
     for modules in CELL_TYPES:
         if modules not in out:
             raise InputError("%s: no sweep of the bay of %d" % (SWEEP, modules))
@@ -133,6 +144,7 @@ def cell_hardware(tree):
     """{q, rate_h, parts}: the cell's hardware downtime a working hour (sum of count x MTTR / MTBF
     over its parts in series), its failures a working hour, and the parts (site/cell_parts.csv)."""
     import csv
+
     path = os.path.join(tree, PARTS)
     try:
         with open(path, encoding="utf-8", newline="") as f:
@@ -145,8 +157,13 @@ def cell_hardware(tree):
             n, mtbf, mttr = int(r["qty"]), float(r["mtbf_h"]), float(r["mttr_h"])
         except (KeyError, TypeError, ValueError):
             raise InputError("%s: row '%s' lacks qty, mtbf_h or mttr_h" % (PARTS, r.get("part")))
-        if r.get("mtbf_basis") not in ("source", "ours") or (r["mtbf_basis"] == "source" and not r.get("mtbf_source")):
-            raise InputError("%s: row '%s' has no basis (source with its source, or ours)" % (PARTS, r.get("part")))
+        if r.get("mtbf_basis") not in ("source", "ours") or (
+            r["mtbf_basis"] == "source" and not r.get("mtbf_source")
+        ):
+            raise InputError(
+                "%s: row '%s' has no basis (source with its source, or ours)"
+                % (PARTS, r.get("part"))
+            )
         q += n * mttr / mtbf
         rate += n / mtbf
     if not rows:
@@ -181,12 +198,15 @@ def use_window(data, name):
     'hours' worked a day) as its hours: hours_a_day, window_h, work_starts_h and move_in_stop set from it, and
     the case named. The data are copied, not changed."""
     import copy
+
     data = copy.deepcopy(data)
     ops = data["operations"]
     wins = ops["hours_a_day"].get("windows", {})
     if name not in wins or "hours" not in wins[name]:
-        raise InputError("site file: no working window '%s' with its hours (windows: %s)" % (
-            name, ", ".join(sorted(wins))))
+        raise InputError(
+            "site file: no working window '%s' with its hours (windows: %s)"
+            % (name, ", ".join(sorted(wins)))
+        )
     w = wins[name]
     ops["hours_a_day"]["value"] = value(w, "hours")
     ops["hours_a_day"]["window_h"] = max(s[1] - s[0] for s in w["days"] if s)
@@ -199,16 +219,22 @@ def use_window(data, name):
 def commit_of(tree, files):
     """The tree's commit (7 characters), "+changes" when a file the model reads or its own code
     differs from it; "unknown" outside a git checkout (as under Bazel)."""
+
     def git(*args):
-        return subprocess.run(["git", "-C", tree] + list(args), capture_output=True, text=True, check=False)
+        return subprocess.run(
+            ["git", "-C", tree] + list(args), capture_output=True, text=True, check=False
+        )
+
     try:
         top = git("rev-parse", "--show-toplevel")
-    except OSError:   # no git
+    except OSError:  # no git
         return "unknown"
     if top.returncode != 0 or os.path.realpath(top.stdout.strip()) != os.path.realpath(tree):
         return "unknown"
     head = git("rev-parse", "--short=7", "HEAD").stdout.strip() or "unknown"
-    changed = git("status", "--porcelain", "--untracked-files=no", "--", *files, "site/*.py").stdout.strip()
+    changed = git(
+        "status", "--porcelain", "--untracked-files=no", "--", *files, "site/*.py"
+    ).stdout.strip()
     return head + ("+changes" if changed else "")
 
 
@@ -222,8 +248,15 @@ def read(tree, site_file=None, window=None):
         window = data["operations"]["hours_a_day"].get("default_window")
     if window is not None:
         data = use_window(data, window)
-    out = {"tree": os.path.abspath(tree), "version": vid, "cell": c, "placing": placing(tree),
-           "rover": rover(tree), "site": data, "hardware": cell_hardware(tree),
-           "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP, ENVELOPE, rel, PARTS]}
+    out = {
+        "tree": os.path.abspath(tree),
+        "version": vid,
+        "cell": c,
+        "placing": placing(tree),
+        "rover": rover(tree),
+        "site": data,
+        "hardware": cell_hardware(tree),
+        "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP, ENVELOPE, rel, PARTS],
+    }
     out["commit"] = commit_of(tree, out["files"])
     return out

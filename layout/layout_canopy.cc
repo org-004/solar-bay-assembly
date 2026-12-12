@@ -7,12 +7,9 @@
 
 namespace cell::layout {
 
-namespace {
+namespace {}  // namespace
 
-}  // namespace
-
-CanopyMargins CanopyMarginsOf(const LayoutScene& scene, const PlanPlayer& player,
-                              double sample_s) {
+CanopyMargins CanopyMarginsOf(const LayoutScene& scene, const PlanPlayer& player, double sample_s) {
   CanopyMargins out;
   const Layout& layout = scene.layout();
   if (!layout.canopy) return out;
@@ -68,14 +65,15 @@ std::string CanopyFault(const Layout& layout, const CanopyMargins& m, double tol
   const double c = layout.margins.clearance_m;
   char text[512];
   if (m.least_m < c - tolerance_m) {
-    std::snprintf(text, sizeof(text), "%.4f m to the canopy at t %.2f s (%s), under %.3f", m.least_m,
-                  m.least_t, m.least_pair.c_str(), c);
+    std::snprintf(text, sizeof(text), "%.4f m to the canopy at t %.2f s (%s), under %.3f",
+                  m.least_m, m.least_t, m.least_pair.c_str(), c);
     return text;
   }
   if (m.highest_m > m.roof_underside_m - c + tolerance_m) {
-    std::snprintf(text, sizeof(text),
-                  "highest arm point %.4f m at t %.2f s (%s), over the roof's underside %.3f less %.3f",
-                  m.highest_m, m.highest_t, m.highest_geom.c_str(), m.roof_underside_m, c);
+    std::snprintf(
+        text, sizeof(text),
+        "highest arm point %.4f m at t %.2f s (%s), over the roof's underside %.3f less %.3f",
+        m.highest_m, m.highest_t, m.highest_geom.c_str(), m.roof_underside_m, c);
     return text;
   }
   return "";

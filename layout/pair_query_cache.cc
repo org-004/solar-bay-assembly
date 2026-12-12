@@ -23,8 +23,7 @@ bool Same(const std::vector<Obstacle>& a, const std::vector<Obstacle>& b) {
   if (a.size() != b.size()) return false;
   for (size_t i = 0; i < a.size(); ++i) {
     if (a[i].geom != b[i].geom || a[i].skip != b[i].skip || a[i].near != b[i].near ||
-        a[i].zone != b[i].zone ||
-        std::memcmp(&a[i].relief, &b[i].relief, sizeof(double)) != 0) {
+        a[i].zone != b[i].zone || std::memcmp(&a[i].relief, &b[i].relief, sizeof(double)) != 0) {
       return false;
     }
   }
@@ -66,9 +65,8 @@ PairQuery& PairQueryCache::Get(int slot, const mjData* d, int arm,
   // Bitwise, so that a signed zero or a NaN is not taken for its twin.
   const bool same_fixed =
       e.fixed.size() == fixed.size() &&
-      std::equal(fixed.begin(), fixed.end(), e.fixed.begin(), [](mjtNum a, mjtNum b) {
-        return std::memcmp(&a, &b, sizeof(mjtNum)) == 0;
-      });
+      std::equal(fixed.begin(), fixed.end(), e.fixed.begin(),
+                 [](mjtNum a, mjtNum b) { return std::memcmp(&a, &b, sizeof(mjtNum)) == 0; });
   if (e.query && e.d == d && e.arm == arm && same_fixed && Same(e.moving, moving) &&
       Same(e.obstacles, obstacles)) {
     return *e.query;

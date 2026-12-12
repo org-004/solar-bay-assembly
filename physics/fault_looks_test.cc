@@ -34,13 +34,13 @@ BayStep Step(int number, const std::string& kind, int index) {
 // A bay of two modules on three rails, in two stops.
 CheckReport TwoModules() {
   CheckReport r;
-  r.steps = {Step(2, "clamp", -1),     Step(3, "rail_set", 0),     Step(4, "strap_bolt", 0),
-             Step(5, "rail_set", 1),   Step(6, "strap_bolt", 1),   Step(7, "rail_set", 2),
-             Step(8, "strap_bolt", 2), Step(10, "transfer", -1),   Step(11, "module_take", 0),
-             Step(12, "module_set", 0), Step(13, "rivet", 0),      Step(14, "rivet", 1),
-             Step(15, "rivet", 2),     Step(16, "rivet", 3),       Step(17, "module_take", 1),
-             Step(18, "module_set", 1), Step(19, "rivet", 4),      Step(20, "rivet", 5),
-             Step(21, "rivet", 6),     Step(22, "rivet", 7)};
+  r.steps = {Step(2, "clamp", -1),      Step(3, "rail_set", 0),   Step(4, "strap_bolt", 0),
+             Step(5, "rail_set", 1),    Step(6, "strap_bolt", 1), Step(7, "rail_set", 2),
+             Step(8, "strap_bolt", 2),  Step(10, "transfer", -1), Step(11, "module_take", 0),
+             Step(12, "module_set", 0), Step(13, "rivet", 0),     Step(14, "rivet", 1),
+             Step(15, "rivet", 2),      Step(16, "rivet", 3),     Step(17, "module_take", 1),
+             Step(18, "module_set", 1), Step(19, "rivet", 4),     Step(20, "rivet", 5),
+             Step(21, "rivet", 6),      Step(22, "rivet", 7)};
   // A take's index is its place on the pallet; its words name its module.
   r.steps[8].what = "take module 0";
   r.steps[14].what = "take module 1";
@@ -95,7 +95,8 @@ TEST(FaultLooks, ALookMissedPastItsRetriesIsANamedLineStoppingFault) {
   const Draws draws(t, 1, {}, false);
   const int retries = static_cast<int>(t.Capture("look_retries")->value);
   // Every try of a rivet look misses; no other look does.
-  const std::vector<Fault> base = {Base(0, 12, "module_gate", "recovered"), Base(0, 15, "rivet_nose_miss", "line_stops"),
+  const std::vector<Fault> base = {Base(0, 12, "module_gate", "recovered"),
+                                   Base(0, 15, "rivet_nose_miss", "line_stops"),
                                    Base(1, 21, "rivet_nose_miss", "line_stops")};
   const BayLooks looks = LooksOfBay(t, TwoModules(), "two", 2, 0, draws, base, Rates(1.0, "rivet"));
   ASSERT_EQ(looks.faults.size(), 2u);  // The first rivet of each module; the module then stops.
@@ -127,7 +128,8 @@ TEST(FaultLooks, ATakesLookServesTheModuleItsWordsName) {
   const Draws draws(t, 1, {}, false);
   // Module 1 slipped at its set (step 18): its take's look (step 17) is made, its rivets' are not.
   const std::vector<Fault> slip = {Base(1, 18, "grip_slip", "line_stops")};
-  const BayLooks looks = LooksOfBay(t, TwoModules(), "two", 2, 0, draws, slip, Rates(1.0, "pallet"));
+  const BayLooks looks =
+      LooksOfBay(t, TwoModules(), "two", 2, 0, draws, slip, Rates(1.0, "pallet"));
   ASSERT_EQ(looks.faults.size(), 2u);
   EXPECT_EQ(looks.faults[0].module, 0);
   EXPECT_EQ(looks.faults[1].module, 1);
@@ -179,7 +181,8 @@ TEST(FaultLooks, ARetriedLookIsRecoveredAndEveryFirstTryUnderTheRateIsAFault) {
 
 TEST(FaultLooks, TheTablesRatesAreThePlanningValue) {
   const FaultTables t = Tables();
-  for (const LookKind& k : LookKinds()) EXPECT_DOUBLE_EQ(t.Row(k.miss_row)->spread, 0.01) << k.miss_row;
+  for (const LookKind& k : LookKinds())
+    EXPECT_DOUBLE_EQ(t.Row(k.miss_row)->spread, 0.01) << k.miss_row;
   // --zero: no look misses.
   const Draws zero(t, 1, {}, true);
   EXPECT_TRUE(LooksOfBay(t, TwoModules(), "two", 2, 0, zero, {}, {}).faults.empty());

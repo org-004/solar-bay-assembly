@@ -53,7 +53,8 @@ class ImuTrack {
     const Vec3 w{rate[0] * dt, rate[1] * dt, rate[2] * dt};
     const double a = std::sqrt(w.x * w.x + w.y * w.y + w.z * w.z);
     const Mat3 k{{{0, -w.z, w.y}, {w.z, 0, -w.x}, {-w.y, w.x, 0}}};
-    const double s = a > 1e-12 ? std::sin(a) / a : 1.0, c = a > 1e-12 ? (1 - std::cos(a)) / (a * a) : 0.5;
+    const double s = a > 1e-12 ? std::sin(a) / a : 1.0,
+                 c = a > 1e-12 ? (1 - std::cos(a)) / (a * a) : 0.5;
     const Mat3 k2 = k * k;
     Mat3 e = Identity();
     for (int i = 0; i < 3; ++i)
@@ -111,7 +112,8 @@ struct SettleCapture {
 };
 class SettleCaptures {
  public:
-  SettleCaptures(bool on, double motion_end, double capture) : on_(on), from_(motion_end), capture_(capture) {}
+  SettleCaptures(bool on, double motion_end, double capture)
+      : on_(on), from_(motion_end), capture_(capture) {}
   bool on() const { return on_; }
   // Every physics step of the entry: a capture's view at its middle.
   void Step(double time, const double* neck, const double* quat, const double* seat) {
@@ -143,8 +145,8 @@ class SettleCaptures {
 // and the grip's shift by `along` it (m, along the grip's y: where the grip
 // was at the capture from where it is moved to); `end_y`, `far_y` the end
 // face's and the far point's reach along the bay.
-inline void MoveSnapshot(const Mat3& r, double along, double end_y, double far_y, Vec3* neck, Mat3* neck_rot,
-                         Vec3* saddle) {
+inline void MoveSnapshot(const Mat3& r, double along, double end_y, double far_y, Vec3* neck,
+                         Mat3* neck_rot, Vec3* saddle) {
   const Mat3 back = Transpose(r);
   const Vec3 e{0, end_y, 0}, f{0, far_y, 0}, s{0, along, 0};
   *neck = back * (e + *neck) - e + s;
@@ -162,13 +164,16 @@ inline void MoveSnapshot(const Mat3& r, double along, double end_y, double far_y
 // took, or those the settle gave, P1's own then added to them.
 class SurgeBias {
  public:
-  SurgeBias(double window, double sigma, std::uint32_t seed) : window_(window), sigma_(sigma), rng_(seed) {}
+  SurgeBias(double window, double sigma, std::uint32_t seed)
+      : window_(window), sigma_(sigma), rng_(seed) {}
   // Every control step of the entry: `wheel_mass` the drive's wheels' (kg).
-  void Step(double t, double drive_force, double drive_v, double along_force, double wheel_mass, double dt) {
+  void Step(double t, double drive_force, double drive_v, double along_force, double wheel_mass,
+            double dt) {
     const double a_w = set_ ? (drive_v - v_prev_) / dt : 0.0;
     v_prev_ = drive_v;
     set_ = true;
-    body_.push_back({t, drive_force + sigma_ * unit_(rng_) - wheel_mass * a_w - (along_force + sigma_ * unit_(rng_))});
+    body_.push_back({t, drive_force + sigma_ * unit_(rng_) - wheel_mass * a_w -
+                            (along_force + sigma_ * unit_(rng_))});
     while (body_.front().first < t - window_) body_.pop_front();
   }
   double Mean() const {

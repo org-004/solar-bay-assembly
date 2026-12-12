@@ -7,12 +7,15 @@ pin after the owner's swages, so a split that lends a pin can plan, verify and s
 this flags it. It plans nothing; python3 only:
     python3 -B docs/rover-cell-holes/screen.py PLAN.json [PLAN.json ...]
 """
+
 import json
 import os
 import re
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "time"))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "time")
+)
 import stages  # noqa: E402
 
 
@@ -31,8 +34,10 @@ def early_swages(plan):
     for key, lst in swages.items():
         for start, what, arm in lst:
             if start < pins.get(key, 0.0) - 1e-6:
-                bad.append("bay %d %s (%s) at %.1f s, last pin of module %d ends %.1f s"
-                           % (key[0], what, arm, start, key[1], pins[key]))
+                bad.append(
+                    "bay %d %s (%s) at %.1f s, last pin of module %d ends %.1f s"
+                    % (key[0], what, arm, start, key[1], pins[key])
+                )
     return bad
 
 
@@ -40,11 +45,15 @@ def main(argv):
     for path in argv[1:]:
         plan = json.load(open(path))
         bays = max(e.get("bay", 0) for e in plan["events"]) + 1
-        spans = ["/".join("%.1f" % (t1 - t0) for t0, t1 in stages.windows(plan["events"], b))
-                 for b in range(bays)]
+        spans = [
+            "/".join("%.1f" % (t1 - t0) for t0, t1 in stages.windows(plan["events"], b))
+            for b in range(bays)
+        ]
         bad = early_swages(plan)
-        print("%s | bay_planned_s %.2f | stage spans by bay %s | swages before the last pin: %d"
-              % (os.path.basename(path), plan["bay_planned_s"], " ; ".join(spans), len(bad)))
+        print(
+            "%s | bay_planned_s %.2f | stage spans by bay %s | swages before the last pin: %d"
+            % (os.path.basename(path), plan["bay_planned_s"], " ; ".join(spans), len(bad))
+        )
         for b in bad[:6]:
             print("   ", b)
     return 0

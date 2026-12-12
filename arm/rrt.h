@@ -153,11 +153,9 @@ enum class EdgeOrder {
 // arm/rrt_test.cc).
 //
 // Returns false for a resolution that is not positive and finite.
-bool EdgeIsFree(const Eigen::VectorXd& from, const Eigen::VectorXd& to,
-                const IsFree& is_free, double resolution,
-                const Eigen::VectorXd& weights = {},
-                EdgeOrder order = EdgeOrder::kBisection,
-                std::int64_t* queries = nullptr);
+bool EdgeIsFree(const Eigen::VectorXd& from, const Eigen::VectorXd& to, const IsFree& is_free,
+                double resolution, const Eigen::VectorXd& weights = {},
+                EdgeOrder order = EdgeOrder::kBisection, std::int64_t* queries = nullptr);
 
 // ---------------------------------------------------------------- planner
 
@@ -257,11 +255,11 @@ struct RrtOptions {
 // Why planning ended.
 enum class RrtStatus {
   kFound,
-  kBadInput,         // Lengths differ, a value is not finite, lower is not
-                     // below upper for some joint, or an option is out of
-                     // range (step_size and edge_resolution must be positive,
-                     // goal_bias in [0, 1], max_iterations at least 1,
-                     // max_seconds positive, weights positive).
+  kBadInput,          // Lengths differ, a value is not finite, lower is not
+                      // below upper for some joint, or an option is out of
+                      // range (step_size and edge_resolution must be positive,
+                      // goal_bias in [0, 1], max_iterations at least 1,
+                      // max_seconds positive, weights positive).
   kStartOutOfBounds,  // Start outside [lower, upper].
   kGoalOutOfBounds,
   kStartInCollision,
@@ -308,11 +306,10 @@ struct RrtTrees {
 //
 // Deterministic: the same input, options and is_free give the same path,
 // unless max_seconds runs out.
-std::optional<JointPath> PlanRrtConnect(
-    const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
-    const Eigen::VectorXd& lower, const Eigen::VectorXd& upper,
-    const IsFree& is_free, const RrtOptions& options = {},
-    RrtReport* report = nullptr, RrtTrees* trees = nullptr);
+std::optional<JointPath> PlanRrtConnect(const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
+                                        const Eigen::VectorXd& lower, const Eigen::VectorXd& upper,
+                                        const IsFree& is_free, const RrtOptions& options = {},
+                                        RrtReport* report = nullptr, RrtTrees* trees = nullptr);
 
 // PlanRrtConnect at each of `budgets` (iteration limits) in turn, as a
 // caller that tries the next budget when one runs out would: *reports gets
@@ -328,9 +325,8 @@ std::optional<JointPath> PlanRrtConnect(
 // budgets that do not increase, it makes one run per budget. The time limit
 // counts from the start of the one run.
 std::optional<JointPath> PlanRrtConnectBudgets(
-    const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
-    const Eigen::VectorXd& lower, const Eigen::VectorXd& upper,
-    const IsFree& is_free, const RrtOptions& options,
+    const Eigen::VectorXd& start, const Eigen::VectorXd& goal, const Eigen::VectorXd& lower,
+    const Eigen::VectorXd& upper, const IsFree& is_free, const RrtOptions& options,
     const std::vector<int>& budgets, std::vector<RrtReport>* reports);
 
 // ------------------------------------------------------------- shortening
@@ -382,8 +378,8 @@ struct ShortenOptions {
 struct ShortenReport {
   double length_before = 0.0;
   double length_after = 0.0;
-  int iterations = 0;          // Shortcuts tried.
-  int shortcuts = 0;           // Shortcuts taken.
+  int iterations = 0;  // Shortcuts tried.
+  int shortcuts = 0;   // Shortcuts taken.
   std::int64_t collision_queries = 0;
   double seconds = 0.0;
 };
@@ -406,8 +402,7 @@ struct ShortenReport {
 // Returns nothing if the path is empty, its configurations or the weights
 // differ in length, or an option is out of range. A path of one or two
 // configurations comes back as it was.
-std::optional<JointPath> ShortenPath(const JointPath& path,
-                                     const IsFree& is_free,
+std::optional<JointPath> ShortenPath(const JointPath& path, const IsFree& is_free,
                                      const ShortenOptions& options = {},
                                      ShortenReport* report = nullptr);
 

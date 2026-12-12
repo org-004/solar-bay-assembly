@@ -33,10 +33,8 @@ constexpr double kAbove = 0.05;  // m
     return box;
   }
   const mjtNum* a = m.geom_aabb + 6 * g;
-  Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> r(
-      d.geom_xmat + 9 * g);
-  const Vec p(d.geom_xpos[3 * g], d.geom_xpos[3 * g + 1],
-              d.geom_xpos[3 * g + 2]);
+  Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> r(d.geom_xmat + 9 * g);
+  const Vec p(d.geom_xpos[3 * g], d.geom_xpos[3 * g + 1], d.geom_xpos[3 * g + 2]);
   box.c = p + r * Vec(a[0], a[1], a[2]);
   box.h = r.cwiseAbs() * Vec(a[3], a[4], a[5]);
   return box;
@@ -53,10 +51,8 @@ double Relief(const MovingGeom& g, const Obstacle& o) {
 }
 
 // Measure's first half: the pairs, nearest box first.
-Nearest MeasurePairs(const mjModel& m, mjData* d,
-                     const std::vector<MovingGeom>& moving,
-                     const std::vector<Obstacle>& obstacles,
-                     std::vector<Pair>& pairs, double far) {
+Nearest MeasurePairs(const mjModel& m, mjData* d, const std::vector<MovingGeom>& moving,
+                     const std::vector<Obstacle>& obstacles, std::vector<Pair>& pairs, double far) {
   auto after = [](const Pair& a, const Pair& b) {
     if (a.gap != b.gap) return a.gap > b.gap;
     if (a.i != b.i) return a.i > b.i;
@@ -72,8 +68,7 @@ Nearest MeasurePairs(const mjModel& m, mjData* d,
     const int g = moving[p.i].geom;
     const int h = obstacles[p.j].geom;
     const double relief = Relief(moving[p.i], obstacles[p.j]);
-    const double dist =
-        mj_geomDistance(&m, d, g, h, best.distance - relief, nullptr) + relief;
+    const double dist = mj_geomDistance(&m, d, g, h, best.distance - relief, nullptr) + relief;
     if (dist < best.distance) {
       best.distance = dist;
       best.moving = g;
@@ -85,10 +80,9 @@ Nearest MeasurePairs(const mjModel& m, mjData* d,
 }
 
 // Measure's second half: pairs near by design, only going into each other.
-Nearest MeasureNear(const mjModel& m, mjData* d,
-                    const std::vector<MovingGeom>& moving,
-                    const std::vector<Obstacle>& obstacles,
-                    const std::vector<Pair>& near, Nearest best) {
+Nearest MeasureNear(const mjModel& m, mjData* d, const std::vector<MovingGeom>& moving,
+                    const std::vector<Obstacle>& obstacles, const std::vector<Pair>& near,
+                    Nearest best) {
   for (const Pair& p : near) {
     const int g = moving[p.i].geom;
     const int h = obstacles[p.j].geom;
@@ -154,8 +148,7 @@ LeastQuery::LeastQuery(std::vector<MovingGeom> moving, std::vector<Obstacle> obs
   run_plane_.assign(runs, false);
 }
 
-void LeastQuery::MakeBoxes(const mjModel& m, const mjData& d,
-                           const std::vector<char>* by_hand) {
+void LeastQuery::MakeBoxes(const mjModel& m, const mjData& d, const std::vector<char>* by_hand) {
   constexpr double kInf = std::numeric_limits<double>::infinity();
   lo_.setConstant(kInf);
   hi_.setConstant(-kInf);
@@ -286,8 +279,10 @@ Nearest LeastQueries::Least(int slot, const LayoutScene& scene, mjData* d,
     by_hand_.assign(m.ngeom, 0);
     for (int g : h.tube_geoms) by_hand_[g] = 1;
     for (int g : h.holder_geoms) by_hand_[g] = 1;
-    for (const auto& r : h.rail_geoms) for (int g : r) by_hand_[g] = 1;
-    for (const auto& r : h.module_geoms) for (int g : r) by_hand_[g] = 1;
+    for (const auto& r : h.rail_geoms)
+      for (int g : r) by_hand_[g] = 1;
+    for (const auto& r : h.module_geoms)
+      for (int g : r) by_hand_[g] = 1;
   }
   auto it = q_.find(slot);
   if (it == q_.end()) it = q_.emplace(slot, LeastQuery(moving, obstacles)).first;

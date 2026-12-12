@@ -16,11 +16,14 @@ With a plan named, the groups are its arms: every pin_arm* one group, each other
 arm a group of its own.
 Standard library only; run from the repository's root.
 """
+
 import json
 import sys
 
-PLAN = ("rover_cell/plans/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_"
-        "clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json")
+PLAN = (
+    "rover_cell/plans/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_"
+    "clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json"
+)
 GROUPS = {"pin_arms": ["pin_arm_a", "pin_arm_b", "pin_arm_c"], "module_arm": ["module_arm"]}
 TOUCH = ("set rail", "bolt rail", "set module", "locate", "pin ", "swage")
 
@@ -49,11 +52,19 @@ def main():
     end = ev[(bays - 1, "bay_out")]["t1"]
     print("cycle_s %.3f" % (end / bays))
     ex = [ev[(b + 1, "clamp")]["t1"] - ev[(b, "release")]["t0"] for b in range(bays - 1)]
-    print("first_in %.3f, between %s, last_out %.3f, exchange share %.3f" % (
-        windows[0][0], " ".join("%.3f" % x for x in ex), end - windows[-1][1],
-        (windows[0][0] + sum(ex) + end - windows[-1][1]) / bays))
-    print("windows %s, mean %.3f" % (" ".join("%.3f" % (b - a) for a, b in windows),
-                                     sum(b - a for a, b in windows) / bays))
+    print(
+        "first_in %.3f, between %s, last_out %.3f, exchange share %.3f"
+        % (
+            windows[0][0],
+            " ".join("%.3f" % x for x in ex),
+            end - windows[-1][1],
+            (windows[0][0] + sum(ex) + end - windows[-1][1]) / bays,
+        )
+    )
+    print(
+        "windows %s, mean %.3f"
+        % (" ".join("%.3f" % (b - a) for a, b in windows), sum(b - a for a, b in windows) / bays)
+    )
     arms = {a["name"]: a for a in plan["arms"]}
     groups = GROUPS
     if len(sys.argv) > 1:
@@ -69,13 +80,20 @@ def main():
                         continue
                     c = category(what.get(seg["step"], "?"), seg["kind"])
                     if c == "move":
-                        s = min(t, settle) if seg["t1"] <= b else max(0.0, t - (seg["t1"] - seg["t0"] - settle))
+                        s = (
+                            min(t, settle)
+                            if seg["t1"] <= b
+                            else max(0.0, t - (seg["t1"] - seg["t0"] - settle))
+                        )
                         total["settle"] = total.get("settle", 0.0) + s
                         total["move beyond settle"] = total.get("move beyond settle", 0.0) + t - s
                     else:
                         total[c] = total.get(c, 0.0) + t
         n = len(names) * bays
-        print("\n%s: seconds a window, per arm (mean of %d arms x %d bays)" % (group, len(names), bays))
+        print(
+            "\n%s: seconds a window, per arm (mean of %d arms x %d bays)"
+            % (group, len(names), bays)
+        )
         for c, t in sorted(total.items(), key=lambda kv: -kv[1]):
             print("  %-28s %8.3f" % (c, t / n))
         print("  %-28s %8.3f" % ("sum", sum(total.values()) / n))

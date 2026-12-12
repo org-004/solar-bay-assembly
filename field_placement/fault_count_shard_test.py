@@ -21,7 +21,18 @@ import tempfile
 import threading
 
 COUNT = os.path.join("field_placement", "fault_count")
-FLAGS = ["--bays", "20", "--case", "row_end_north", "--type", "8", "--dt", "0.1", "--contact-dt", "0"]
+FLAGS = [
+    "--bays",
+    "20",
+    "--case",
+    "row_end_north",
+    "--type",
+    "8",
+    "--dt",
+    "0.1",
+    "--contact-dt",
+    "0",
+]
 
 
 def run(args):
@@ -36,10 +47,19 @@ def main():
     merged = os.path.join(tmp, "merged.txt")
     shards = [os.path.join(tmp, "shard%d.cache" % k) for k in range(2)]
     jobs = [threading.Thread(target=run, args=(["--threads", "2", "--record", whole],))]
-    jobs += [threading.Thread(target=run, args=(["--threads", "1", "--shard", "%d:%d" % (k, k + 1),
-                                                  "--cache", shards[k]],)) for k in range(2)]
+    jobs += [
+        threading.Thread(
+            target=run,
+            args=(["--threads", "1", "--shard", "%d:%d" % (k, k + 1), "--cache", shards[k]],),
+        )
+        for k in range(2)
+    ]
     raw_whole, raw_merged = os.path.join(tmp, "raw_whole.txt"), os.path.join(tmp, "raw_merged.txt")
-    jobs.append(threading.Thread(target=run, args=(["--judge", "raw", "--threads", "1", "--record", raw_whole],)))
+    jobs.append(
+        threading.Thread(
+            target=run, args=(["--judge", "raw", "--threads", "1", "--record", raw_whole],)
+        )
+    )
     for j in jobs:
         j.start()
     for j in jobs:
@@ -49,24 +69,36 @@ def main():
             sys.exit("no shard written: " + s)
     run(["--merge", shards[0], "--merge", shards[1], "--record", merged])
     a, b = open(whole, "rb").read(), open(merged, "rb").read()
-    bays = {tuple(l.split()[1:4]) for l in a.decode().splitlines() if re.match(r"bay \d+ \d+ \d ", l)}
+    bays = {
+        tuple(l.split()[1:4]) for l in a.decode().splitlines() if re.match(r"bay \d+ \d+ \d ", l)
+    }
     if {b[0] for b in bays} != {"0", "1"}:
         sys.exit("expected bays of sites 0 and 1, got %s" % sorted(bays))
     if a != b:
-        sys.exit("the merged record differs from the one run's:\n%s\n----\n%s" % (a.decode(), b.decode()))
+        sys.exit(
+            "the merged record differs from the one run's:\n%s\n----\n%s" % (a.decode(), b.decode())
+        )
     if b"judged on its mean over 22.9 ms" not in a:
         sys.exit("the default record is not judged on the masts' frame:\n" + a.decode()[:600])
     run(["--judge", "raw", "--merge", shards[0], "--merge", shards[1], "--record", raw_merged])
     ra, rb = open(raw_whole, "rb").read(), open(raw_merged, "rb").read()
     if ra != rb:
-        sys.exit("the shards judged again on raw peaks differ from a raw run:\n%s\n----\n%s" % (ra.decode(), rb.decode()))
+        sys.exit(
+            "the shards judged again on raw peaks differ from a raw run:\n%s\n----\n%s"
+            % (ra.decode(), rb.decode())
+        )
     # A merge that lacks a shard places nothing and fails.
-    p = subprocess.run([COUNT] + FLAGS + ["--merge", shards[0], "--record", os.path.join(tmp, "part.txt")],
-                       capture_output=True, text=True)
+    p = subprocess.run(
+        [COUNT] + FLAGS + ["--merge", shards[0], "--record", os.path.join(tmp, "part.txt")],
+        capture_output=True,
+        text=True,
+    )
     if p.returncode == 0:
         sys.exit("a merge of one shard of two wrote a record")
-    print("fault_count_shard_test: %d bays, one run and two shards merged give the same %d bytes; judged again on raw "
-          "peaks, the same %d bytes as a raw run" % (len(bays), len(a), len(ra)))
+    print(
+        "fault_count_shard_test: %d bays, one run and two shards merged give the same %d bytes; judged again on raw "
+        "peaks, the same %d bytes as a raw run" % (len(bays), len(a), len(ra))
+    )
 
 
 if __name__ == "__main__":

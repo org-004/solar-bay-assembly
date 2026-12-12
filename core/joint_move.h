@@ -44,10 +44,8 @@ class JointMove {
   // Shortest synchronized rest-to-rest move from `start` to `goal`. Returns
   // nothing if the vectors differ in length, or hold a value that is not
   // finite, or a limit is not positive.
-  static std::optional<JointMove> Plan(const Eigen::VectorXd& start,
-                                       const Eigen::VectorXd& goal,
-                                       const JointLimits& limits,
-                                       ProfileShape shape);
+  static std::optional<JointMove> Plan(const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
+                                       const JointLimits& limits, ProfileShape shape);
 
   // How long the move takes. Zero if start and goal are the same.
   double duration() const { return fraction_.duration(); }
@@ -57,8 +55,7 @@ class JointMove {
   JointSample At(double t) const;
 
  private:
-  JointMove(const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
-            const Profile& fraction)
+  JointMove(const Eigen::VectorXd& start, const Eigen::VectorXd& goal, const Profile& fraction)
       : start_(start), goal_(goal), delta_(goal - start), fraction_(fraction) {}
 
   Eigen::VectorXd start_;

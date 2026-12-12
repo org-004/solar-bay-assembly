@@ -60,8 +60,10 @@ def slot_poses(path):
     for an, d in raw["arms"].items():
         for k, v in d.items():
             s, h, kind = k.split("/")
-            out.setdefault(an, {})[(int(s), int(h), kind)] = (v["qa"] + [v["track"]],
-                                                              v["qr"] + [v["track"]])
+            out.setdefault(an, {})[(int(s), int(h), kind)] = (
+                v["qa"] + [v["track"]],
+                v["qr"] + [v["track"]],
+            )
     return out
 
 
@@ -71,8 +73,11 @@ class Model:
         self.plan, self.layout = plan, layout
         self.slots, app, ret, leg, wait = fc.gather(plan, layout)
         self.names = list(pp.PIN_ARMS) + ([D] if n_arms == 4 else [])
-        self.arms = {a["name"]: pf.Arm(a, plan["figures"]) for a in layout["arms"]
-                     if a["name"] in pp.PIN_ARMS}
+        self.arms = {
+            a["name"]: pf.Arm(a, plan["figures"])
+            for a in layout["arms"]
+            if a["name"] in pp.PIN_ARMS
+        }
         self.leg, self.wait = dict(leg), dict(wait)
         if n_arms == 4:
             self.arms[D] = self.arms["pin_arm_c"]
@@ -107,17 +112,25 @@ class Model:
                             continue
                         best = None
                         for s2 in sorted(range(-1, nslot + 1), key=lambda x: (abs(x - s), x)):
-                            ms = [m2 for m2, x in self.slots.items() if x == s2
-                                  and (an, m2, h, kind) in self.at
-                                  and self.at[(an, m2, h, kind)][3] == 0]
+                            ms = [
+                                m2
+                                for m2, x in self.slots.items()
+                                if x == s2
+                                and (an, m2, h, kind) in self.at
+                                and self.at[(an, m2, h, kind)][3] == 0
+                            ]
                             if ms:
                                 best = (s2, ms[0])
                                 break
                         if best is None:
                             raise SystemExit("%s has no pose at hole %d anywhere" % (an, h))
                         qa, qr, src, _ = self.at[(an, best[1], h, kind)]
-                        self.at[(an, m, h, kind)] = (qa, qr, "index %+d (%s at slot %d)"
-                                                     % (s - best[0], src, best[0]), s - best[0])
+                        self.at[(an, m, h, kind)] = (
+                            qa,
+                            qr,
+                            "index %+d (%s at slot %d)" % (s - best[0], src, best[0]),
+                            s - best[0],
+                        )
 
     def able(self, m, h, kind):
         return [an for an in self.names if (an, m, h, kind) in self.at]
@@ -125,6 +138,7 @@ class Model:
 
 def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
     from ortools.sat.python import cp_model
+
     ops = fc.ops_of(modules)
     able = {i: M.able(m, h, kind) for i, (_, m, h, kind, _) in enumerate(ops)}
     for i in able:
@@ -154,8 +168,9 @@ def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
             md.Add(start[idx[(m, h, "swage")]] >= end[last])
     work = md.NewIntVar(0, horizon, "work")
     # Indexes: one per distinct offset used, one more back when any is used.
-    offs = sorted({M.at[(an, op[1], op[2], op[3])][3] for i, op in enumerate(ops)
-                   for an in able[i]} - {0})
+    offs = sorted(
+        {M.at[(an, op[1], op[2], op[3])][3] for i, op in enumerate(ops) for an in able[i]} - {0}
+    )
     use = {k: md.NewBoolVar("use%d" % k) for k in offs}
     anyu = md.NewBoolVar("any")
     for i, op in enumerate(ops):
@@ -200,8 +215,11 @@ def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
         for i in nodes:
             pre = md.NewIntVar(-horizon, horizon, "")
             md.Add(pre == start[i] - tin[i])
-            ivs.append(md.NewOptionalIntervalVar(pre, tin[i] + int(round(ops[i][4] * MS)), end[i],
-                                                 pres[(i, an)], ""))
+            ivs.append(
+                md.NewOptionalIntervalVar(
+                    pre, tin[i] + int(round(ops[i][4] * MS)), end[i], pres[(i, an)], ""
+                )
+            )
             md.Add(work >= end[i] + tout[i]).OnlyEnforceIf(pres[(i, an)])
             md.Add(start[i] >= tin[i]).OnlyEnforceIf(pres[(i, an)])
         md.AddNoOverlap(ivs)
@@ -213,7 +231,9 @@ def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
             md.Add(start[i] >= int(round((A.move(w, qa[i]) + lin[i]) * MS))).OnlyEnforceIf(lit)
             lit = md.NewBoolVar("")
             arcs.append((i + 1, 0, lit))
-            md.Add(work >= end[i] + int(round((lout[i] + A.move(qr[i], w)) * MS))).OnlyEnforceIf(lit)
+            md.Add(work >= end[i] + int(round((lout[i] + A.move(qr[i], w)) * MS))).OnlyEnforceIf(
+                lit
+            )
             arcs.append((i + 1, i + 1, pres[(i, an)].Not()))
             for j in nodes:
                 if j == i:
@@ -240,11 +260,18 @@ def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
     sched = []
     for i, op in enumerate(ops):
         an = [a for a in able[i] if sol.Value(pres[(i, a)])][0]
-        sched.append((sol.Value(start[i]) / MS, sol.Value(end[i]) / MS, an, op[0],
-                      M.at[(an,) + op[1:4]][2]))
+        sched.append(
+            (sol.Value(start[i]) / MS, sol.Value(end[i]) / MS, an, op[0], M.at[(an,) + op[1:4]][2])
+        )
     used = [k for k in offs if sol.Value(use[k])]
-    return (sol.Value(span) / MS, max(0.0, sol.BestObjectiveBound() / MS),
-            st == cp_model.OPTIMAL, sorted(sched), sol.Value(n_idx), used)
+    return (
+        sol.Value(span) / MS,
+        max(0.0, sol.BestObjectiveBound() / MS),
+        st == cp_model.OPTIMAL,
+        sorted(sched),
+        sol.Value(n_idx),
+        used,
+    )
 
 
 def process_bound(M, modules):
@@ -282,14 +309,26 @@ def main(argv):
         if mm and s.get("bay", 0) == bay:
             sets[int(mm.group(1))] = s["end"]
     log = lambda text: print(text, file=sys.stderr, flush=True)
-    what = {"checker": "R1: reach as the checker allows from each arm's present base",
-            "any": "R2: any arm at any hole (the rover indexes the tube)"}[reach]
-    print("# %s, bay %d: the pin side's floor per stage (s); %s; %d pin arms%s; %s; %s\n"
-          % (plan["layout"], bay, what, n_arms, " (pin_arm_d = pin_arm_c's twin, unplaced)"
-             if n_arms == 4 else "", "index %.1f s" % index_s if reach == "any" else "no index",
-             "every pin-arm move 0 s" if no_moves else "moves as 242"))
-    print("Every arm locates, pins and swages (242's R1 tools). Solver: CP-SAT, 1 worker, "
-          "deterministic limit %.0f.\n" % limit)
+    what = {
+        "checker": "R1: reach as the checker allows from each arm's present base",
+        "any": "R2: any arm at any hole (the rover indexes the tube)",
+    }[reach]
+    print(
+        "# %s, bay %d: the pin side's floor per stage (s); %s; %d pin arms%s; %s; %s\n"
+        % (
+            plan["layout"],
+            bay,
+            what,
+            n_arms,
+            " (pin_arm_d = pin_arm_c's twin, unplaced)" if n_arms == 4 else "",
+            "index %.1f s" % index_s if reach == "any" else "no index",
+            "every pin-arm move 0 s" if no_moves else "moves as 242",
+        )
+    )
+    print(
+        "Every arm locates, pins and swages (242's R1 tools). Solver: CP-SAT, 1 worker, "
+        "deterministic limit %.0f.\n" % limit
+    )
     rows = []
     for k, ms in enumerate(mods):
         if not ms:
@@ -300,13 +339,23 @@ def main(argv):
         for label, r in (("free", {}), ("as set", rel)):
             log("stage %d: %s" % (k + 1, label))
             res[label] = solve(M, ms, r, index_s, limit)
-            log("  %.3f >= %.3f %s idx %d" % (res[label][0], res[label][1],
-                                             "proven" if res[label][2] else "open", res[label][4]))
+            log(
+                "  %.3f >= %.3f %s idx %d"
+                % (
+                    res[label][0],
+                    res[label][1],
+                    "proven" if res[label][2] else "open",
+                    res[label][4],
+                )
+            )
         rows.append((k + 1, ms, rel, res, process_bound(M, ms)))
 
     def fig(r):
-        return ("%.2f (proven)" % r[0] if r[2] or r[1] >= r[0] - 1e-6
-                else "%.2f, bound %.2f, gap %.2f" % (r[0], r[1], r[0] - r[1]))
+        return (
+            "%.2f (proven)" % r[0]
+            if r[2] or r[1] >= r[0] - 1e-6
+            else "%.2f, bound %.2f, gap %.2f" % (r[0], r[1], r[0] - r[1])
+        )
 
     def busiest(r):
         load = {}
@@ -316,21 +365,36 @@ def main(argv):
         last = max(r[3], key=lambda x: x[1])
         return "%s %.0f s process; last step %s %s" % (an, load[an], last[2], last[3])
 
-    print("| stage | modules (slot) | module sets end | free | as set | indexes free; as set "
-          "(offsets) | busiest arm, last step (free) | process: most one arm must do | "
-          "process: total / arms |")
+    print(
+        "| stage | modules (slot) | module sets end | free | as set | indexes free; as set "
+        "(offsets) | busiest arm, last step (free) | process: most one arm must do | "
+        "process: total / arms |"
+    )
     print("|---|---|---|---:|---:|---|---|---:|---:|")
     for k, ms, rel, res, pb in rows:
-        print("| %d | %s | %s | %s | %s | %d; %d (%s; %s) | %s | %.2f (%s) | %.2f |"
-              % (k, ", ".join("%d (%d)" % (m, M.slots[m]) for m in ms),
-                 ", ".join("%d: %.2f" % kv for kv in sorted(rel.items())), fig(res["free"]),
-                 fig(res["as set"]), res["free"][4], res["as set"][4],
-                 ",".join("%+d" % x for x in res["free"][5]) or "-",
-                 ",".join("%+d" % x for x in res["as set"][5]) or "-",
-                 busiest(res["free"]), pb[0], pb[1], pb[2]))
+        print(
+            "| %d | %s | %s | %s | %s | %d; %d (%s; %s) | %s | %.2f (%s) | %.2f |"
+            % (
+                k,
+                ", ".join("%d (%d)" % (m, M.slots[m]) for m in ms),
+                ", ".join("%d: %.2f" % kv for kv in sorted(rel.items())),
+                fig(res["free"]),
+                fig(res["as set"]),
+                res["free"][4],
+                res["as set"][4],
+                ",".join("%+d" % x for x in res["free"][5]) or "-",
+                ",".join("%+d" % x for x in res["as set"][5]) or "-",
+                busiest(res["free"]),
+                pb[0],
+                pb[1],
+                pb[2],
+            )
+        )
     for label in ("free", "as set"):
-        print("\nSum %s: %.2f (bound %.2f)" % (label, sum(r[3][label][0] for r in rows),
-                                               sum(r[3][label][1] for r in rows)))
+        print(
+            "\nSum %s: %.2f (bound %.2f)"
+            % (label, sum(r[3][label][0] for r in rows), sum(r[3][label][1] for r in rows))
+        )
     print("\nSum process bound: %.2f" % sum(max(r[4][0], r[4][2]) for r in rows))
     print("\n## Reach used (arm: holes by slot/hole and where its pose comes from)\n")
     for an in M.names:
@@ -338,16 +402,25 @@ def main(argv):
         for (a, m, h, kind), v in M.at.items():
             if a == an and kind == "lp":
                 by.setdefault(v[2], set()).add("%d/%d" % (M.slots[m], h))
-        print("- %s: %s" % (an, "; ".join("%s: %s" % (src, " ".join(sorted(s)))
-                                          for src, s in sorted(by.items()))))
+        print(
+            "- %s: %s"
+            % (
+                an,
+                "; ".join("%s: %s" % (src, " ".join(sorted(s))) for src, s in sorted(by.items())),
+            )
+        )
     for k, ms, rel, res, pb in rows:
         for label in ("free", "as set"):
             r = res[label]
-            print("\n## Stage %d, %s: %.2f s%s\n" % (k, label, r[0], "" if not r[4] else
-                                                     " (%d indexes)" % r[4]))
+            print(
+                "\n## Stage %d, %s: %.2f s%s\n"
+                % (k, label, r[0], "" if not r[4] else " (%d indexes)" % r[4])
+            )
             for t0, t1, an, op, src in r[3]:
-                print("- %7.2f - %7.2f %s %s%s" % (t0, t1, an, op,
-                                                   "" if src == "plan" else " [%s]" % src))
+                print(
+                    "- %7.2f - %7.2f %s %s%s"
+                    % (t0, t1, an, op, "" if src == "plan" else " [%s]" % src)
+                )
     return 0
 
 

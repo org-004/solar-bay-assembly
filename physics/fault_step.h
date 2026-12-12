@@ -21,9 +21,9 @@ namespace cell::layout {
 void StepFaults(const FaultTables& tables, int bay, const std::string& type, int number,
                 const std::string& what, const std::string& arm, double clearance_m,
                 double clearance_limit_m, double ratio,
-                const std::vector<std::pair<std::string, double>>& draws,
-                std::vector<Fault>* out, FaultMargins* margins = nullptr,
-                std::optional<double> seat_m = std::nullopt, double seat_limit_m = 0.0);
+                const std::vector<std::pair<std::string, double>>& draws, std::vector<Fault>* out,
+                FaultMargins* margins = nullptr, std::optional<double> seat_m = std::nullopt,
+                double seat_limit_m = 0.0);
 
 }  // namespace cell::layout
 

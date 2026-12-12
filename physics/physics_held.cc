@@ -97,9 +97,10 @@ void PhysicsRun::Impl::HeldLoads(bool sample) {
     std::fprintf(out,
                  "H,%s,%d,%s,%.4f,%d,%.5f,%.5f,%.5f,%.4f,%.4f,%.4f,%.2f,%.2f,%.2f,%.2f,"
                  "%.2f,%.2f,%.2f,%.2f,%.2f,%.4f\n",
-                 name.c_str(), step, kind.c_str(), t, contact ? 1 : 0, v_c.x(), v_c.y(), v_c.z(), a_c.x(),
-                 a_c.y(), a_c.z(), shear, f.z(), peel, mo.z(), p.shear, p.pull > -1e299 ? p.pull : 0.0,
-                 p.press < 1e299 ? p.press : 0.0, p.peel, p.twist, p.accel);
+                 name.c_str(), step, kind.c_str(), t, contact ? 1 : 0, v_c.x(), v_c.y(), v_c.z(),
+                 a_c.x(), a_c.y(), a_c.z(), shear, f.z(), peel, mo.z(), p.shear,
+                 p.pull > -1e299 ? p.pull : 0.0, p.press < 1e299 ? p.press : 0.0, p.peel, p.twist,
+                 p.accel);
     std::fclose(out);
   }
   p = HeldPeak{};

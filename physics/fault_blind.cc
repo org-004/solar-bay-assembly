@@ -29,9 +29,9 @@ std::string Fmt(const char* format, ...) {
 // camera-to-tool drift, what it sees of the part and the move after it).
 const std::set<std::string>& LookRows() {
   static const std::set<std::string> rows = {
-      "kr210_trueness", "kr210_fit",     "rivet_hand_eye", "rivet_arm_error", "rivet_trueness",
-      "rivet_fit",      "rivet_slot_edges", "rivet_thermal", "nut_hand_eye",  "nut_arm_error",
-      "nut_trueness",   "nut_fit",       "nut_thermal",    "rail_hand_eye",   "rail_trueness",
+      "kr210_trueness", "kr210_fit",        "rivet_hand_eye", "rivet_arm_error", "rivet_trueness",
+      "rivet_fit",      "rivet_slot_edges", "rivet_thermal",  "nut_hand_eye",    "nut_arm_error",
+      "nut_trueness",   "nut_fit",          "nut_thermal",    "rail_hand_eye",   "rail_trueness",
       "rail_fit",       "rail_thermal"};
   return rows;
 }
@@ -69,7 +69,8 @@ bool ParseSkipLooks(const std::string& text, std::set<std::string>* out) {
   size_t start = 0;
   while (start <= text.size()) {
     const size_t comma = text.find(',', start);
-    const std::string k = text.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+    const std::string k =
+        text.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
     if (k != "rivet" && k != "nut") return false;
     out->insert(k);
     if (comma == std::string::npos) break;
@@ -93,31 +94,37 @@ bool AddBlindRows(const std::string& dir, FaultTables* tables, std::string* erro
 
 bool IsLookRow(const std::string& id) { return LookRows().count(id) > 0; }
 
-BlindTerms RivetBlindTerms(const Draws& draws, int bay, const std::map<std::string, std::string>& rinst,
-                           const BlindHole& h, int axis) {
+BlindTerms RivetBlindTerms(const Draws& draws, int bay,
+                           const std::map<std::string, std::string>& rinst, const BlindHole& h,
+                           int axis) {
   BlindTerms t;
   const bool along = axis == 1;
-  t.emplace_back(along ? "physics: module set-down along" : "physics: module set-down across", h.set_mm[axis]);
+  t.emplace_back(along ? "physics: module set-down along" : "physics: module set-down across",
+                 h.set_mm[axis]);
   if (h.set[axis] != nullptr) Keep(*h.set[axis], false, &t);
-  t.emplace_back("physics: module set-down yaw x hole", along ? h.xh_mm * h.yaw_rad : -h.yh_mm * h.yaw_rad);
+  t.emplace_back("physics: module set-down yaw x hole",
+                 along ? h.xh_mm * h.yaw_rad : -h.yh_mm * h.yaw_rad);
   if (along) {
     if (h.rows != nullptr) Keep(*h.rows, false, &t, h.row_share);
     if (h.edge != nullptr) Keep(*h.edge, false, &t);
   } else {
     for (const auto& x : draws.Terms("outcome:rivet_blind_across", bay, rinst, 0)) t.push_back(x);
-    t.emplace_back("passage across: half the hole's offset from its slot", -0.5 * h.hole_to_slot_mm);
+    t.emplace_back("passage across: half the hole's offset from its slot",
+                   -0.5 * h.hole_to_slot_mm);
   }
   Keep(draws.Terms("outcome:rivet_xy", bay, rinst, axis), false, &t);
   for (const auto& x : draws.Terms("outcome:rivet_blind", bay, rinst, axis)) t.push_back(x);
   return t;
 }
 
-BlindTerms NutBlindTerms(const Draws& draws, int bay, const std::map<std::string, std::string>& inst,
+BlindTerms NutBlindTerms(const Draws& draws, int bay,
+                         const std::map<std::string, std::string>& inst,
                          const BlindTerms& rail_y_terms, int axis) {
   BlindTerms t;
   for (const auto& [id, v] : rail_y_terms) {
     const std::string row = Id(id);
-    if (row == "rail_slot" || row.rfind("tube_", 0) == 0) continue;  // The rail arm's aim: the hole as L1 saw it.
+    if (row == "rail_slot" || row.rfind("tube_", 0) == 0)
+      continue;  // The rail arm's aim: the hole as L1 saw it.
     if (axis == 1 && id.rfind("physics:", 0) == 0) t.emplace_back(id, v);
     if (id.rfind("physics:", 0) != 0 && IsLookRow(row) == (axis == 0)) t.emplace_back(id, v);
   }
@@ -172,16 +179,18 @@ std::string BlindStackText(const FaultTables& tables, const std::set<std::string
         {"nut_blind_thermal"}},
        "physics' rail against its hold, along"},
   };
-  std::string s = "\nthe stacks without their looks (task 499, physics/fault_blind.h): each row's spread (3 sigma, "
-                  "or a uniform's half-width) times its share, its sigma on each axis\n";
+  std::string s =
+      "\nthe stacks without their looks (task 499, physics/fault_blind.h): each row's spread (3 sigma, "
+      "or a uniform's half-width) times its share, its sigma on each axis\n";
   for (const Stack& k : stacks) {
     if (!skip.count(k.kind)) continue;
     const CaptureRow* room = tables.Capture(k.room);
     double var[2] = {0.0, 0.0};
     std::string worst;
     double worst_sigma = 0.0, worst_var = 0.0;
-    s += Fmt("  %s look skipped: the %s against %s %.2f mm\n", k.kind.c_str(), k.kind == "rivet" ? "tip" : "socket",
-             k.room.c_str(), room != nullptr ? room->value : 0.0);
+    s += Fmt("  %s look skipped: the %s against %s %.2f mm\n", k.kind.c_str(),
+             k.kind == "rivet" ? "tip" : "socket", k.room.c_str(),
+             room != nullptr ? room->value : 0.0);
     s += Fmt("    %-26s %-9s %-8s %7s %6s %8s %8s\n", "row", "basis", "dist", "spread", "share",
              ("sd " + k.axis0).c_str(), "sd along");
     for (const StackRow& r : k.rows) {
@@ -198,16 +207,18 @@ std::string BlindStackText(const FaultTables& tables, const std::set<std::string
         worst_var = sd * sd * ((r.across ? 1 : 0) + (r.along ? 1 : 0));
         worst = r.id;
       }
-      s += Fmt("    %-26s %-9s %-8s %7.3f %6.2f %8s %8s\n", r.id.c_str(), row->basis.c_str(), row->distribution.c_str(),
-               row->spread, r.factor, r.across ? Fmt("%.3f", sd).c_str() : "-", r.along ? Fmt("%.3f", sd).c_str() : "-");
+      s += Fmt("    %-26s %-9s %-8s %7.3f %6.2f %8s %8s\n", r.id.c_str(), row->basis.c_str(),
+               row->distribution.c_str(), row->spread, r.factor,
+               r.across ? Fmt("%.3f", sd).c_str() : "-", r.along ? Fmt("%.3f", sd).c_str() : "-");
     }
     const double r99 = std::sqrt(std::log(100.0) * (var[0] + var[1]));
-    s += Fmt("    the table's rows: sd %s %.3f, along %.3f mm; 99 %% of tips within %.3f mm (Rayleigh on the mean "
-             "variance) against %.2f: margin %.3f mm\n",
-             k.axis0.c_str(), std::sqrt(var[0]), std::sqrt(var[1]), r99, room != nullptr ? room->value : 0.0,
-             (room != nullptr ? room->value : 0.0) - r99);
-    s += Fmt("    tightest term: %s, sd %.3f mm, %.0f %% of the stack's variance\n", worst.c_str(), worst_sigma,
-             100.0 * worst_var / std::max(1e-12, var[0] + var[1]));
+    s += Fmt(
+        "    the table's rows: sd %s %.3f, along %.3f mm; 99 %% of tips within %.3f mm (Rayleigh on the mean "
+        "variance) against %.2f: margin %.3f mm\n",
+        k.axis0.c_str(), std::sqrt(var[0]), std::sqrt(var[1]), r99,
+        room != nullptr ? room->value : 0.0, (room != nullptr ? room->value : 0.0) - r99);
+    s += Fmt("    tightest term: %s, sd %.3f mm, %.0f %% of the stack's variance\n", worst.c_str(),
+             worst_sigma, 100.0 * worst_var / std::max(1e-12, var[0] + var[1]));
     s += "    and from the count itself: " + k.physics + "\n";
   }
   return s;

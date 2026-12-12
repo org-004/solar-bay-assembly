@@ -2,13 +2,14 @@
 // complete, and drawn the same way every time. No physics.
 
 #include "physics/fault_table.h"
-#include "physics/fault_count.h"
 
 #include <algorithm>
 #include <cmath>
 #include <set>
 
 #include <gtest/gtest.h>
+
+#include "physics/fault_count.h"
 
 namespace cell::layout {
 namespace {
@@ -25,11 +26,11 @@ TEST(FaultTable, TheTableHoldsTheRowsTheTaskNames) {
   // R2: module hole rows and outline, the pallet's stance, each platform's
   // tilt and settlement, the rover's stop along and across, the tube's
   // holes, each arm's repeatability and calibration, a named sensor's noise.
-  for (const char* id : {"module_hole_rows", "module_outline", "pallet_tilt", "pallet_place",
-                         "module_lie", "platform_tilt", "platform_settlement", "rover_stop_along",
-                         "rover_stop_across", "tube_hole_along", "kr210_repeatability",
-                         "rail_repeatability", "rivet_repeatability", "rail_hand_eye",
-                         "rivet_hand_eye", "kr210_fit", "rail_fit", "rivet_fit"}) {
+  for (const char* id :
+       {"module_hole_rows", "module_outline", "pallet_tilt", "pallet_place", "module_lie",
+        "platform_tilt", "platform_settlement", "rover_stop_along", "rover_stop_across",
+        "tube_hole_along", "kr210_repeatability", "rail_repeatability", "rivet_repeatability",
+        "rail_hand_eye", "rivet_hand_eye", "kr210_fit", "rail_fit", "rivet_fit"}) {
     EXPECT_NE(t.Row(id), nullptr) << id;
   }
   int sensor = 0;
@@ -45,8 +46,9 @@ TEST(FaultTable, TheTableHoldsTheRowsTheTaskNames) {
   EXPECT_NE(t.Capture("joint_along_7.1x13.5"), nullptr);
   EXPECT_NE(t.Capture("rivet_tip"), nullptr);
   // Every fault kind of R3 is counted or left out with what it would take.
-  for (const char* kind : {"grip_failed", "grip_slip", "motor_clip", "collision", "clearance_c16", "seat_clearance",
-                           "module_gate", "joint_closed", "rivet_nose_miss", "rail_tab_unseated"}) {
+  for (const char* kind :
+       {"grip_failed", "grip_slip", "motor_clip", "collision", "clearance_c16", "seat_clearance",
+        "module_gate", "joint_closed", "rivet_nose_miss", "rail_tab_unseated"}) {
     EXPECT_NE(t.Kind(kind), nullptr) << kind;
   }
 }
@@ -81,14 +83,16 @@ TEST(FaultTable, ZeroAndScaleTouchOnlyWhatTheySay) {
   const Draws plain(t, 1, {}, false);
   const Draws zero(t, 1, {}, true);
   const Draws twice(t, 1, {{"rail_fit", 2.0}}, false);
-  const std::map<std::string, std::string> inst = {{"operation", "rail3"}, {"arm_bay", "rail_arm_0"}};
+  const std::map<std::string, std::string> inst = {{"operation", "rail3"},
+                                                   {"arm_bay", "rail_arm_0"}};
   for (const auto& [id, v] : zero.Terms("outcome:rail_xy", 0, inst, 1)) EXPECT_EQ(v, 0.0) << id;
   const auto a = plain.Terms("outcome:rail_xy", 0, inst, 1);
   const auto b = twice.Terms("outcome:rail_xy", 0, inst, 1);
   ASSERT_EQ(a.size(), b.size());
   ASSERT_GE(a.size(), 5u);
   for (size_t i = 0; i < a.size(); ++i) {
-    EXPECT_EQ(b[i].second, a[i].first == "rail_fit" ? 2.0 * a[i].second : a[i].second) << a[i].first;
+    EXPECT_EQ(b[i].second, a[i].first == "rail_fit" ? 2.0 * a[i].second : a[i].second)
+        << a[i].first;
   }
 }
 
@@ -96,11 +100,13 @@ TEST(FaultTable, ZeroAndScaleTouchOnlyWhatTheySay) {
 // row fixed for a case.
 TEST(FaultTable, GustWetGlassAndFixedRows) {
   const FaultTables t = Tables();
-  for (const char* id : {"wind_gust", "wind_direction", "glass_wet", "cup_friction_wet", "tube_bow"}) {
+  for (const char* id :
+       {"wind_gust", "wind_direction", "glass_wet", "cup_friction_wet", "tube_bow"}) {
     ASSERT_NE(t.Row(id), nullptr) << id;
   }
-  for (const char* id : {"cup_force", "cups_long", "cups_short", "cup_friction_dry", "cup_friction_wet",
-                         "wind_height_factor", "wind_cn_broadside", "tube_bow_length"}) {
+  for (const char* id :
+       {"cup_force", "cups_long", "cups_short", "cup_friction_dry", "cup_friction_wet",
+        "wind_height_factor", "wind_cn_broadside", "tube_bow_length"}) {
     EXPECT_NE(t.Capture(id), nullptr) << id;
   }
   EXPECT_EQ(t.Row("wind_gust")->distribution, "weibull");

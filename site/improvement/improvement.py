@@ -32,6 +32,7 @@ The rules it applies (also written into README.md):
   then, mass in transit under the seconds gate from the owner's change, counted for robotics only
   until task 329 and for the whole cell from then. A change of definition is a break, never a step.
 """
+
 import argparse
 import csv
 import datetime
@@ -43,8 +44,14 @@ import subprocess
 import sys
 from xml.sax.saxutils import escape as xml_escape
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                                "tools", "evolution"))
+sys.path.insert(
+    0,
+    os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "tools",
+        "evolution",
+    ),
+)
 import gates as gate_rules  # noqa: E402  (task 453)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,26 +60,50 @@ OUT_MD = "site/improvement/README.md"
 OUT_SVG = "site/improvement/improvement.svg"
 COMMAND = "python3 site/improvement/improvement.py"
 PROGRAM = "rover-cell"
-REGISTRIES = ("rover_cell/versions.json", "versions/versions.json")  # after and before the move of 12-04
-INPUTS = ("rover_cell/versions.json", "rover_cell/scores", "site/ledger/runs.csv", "site/ledger/turns.csv")
+REGISTRIES = (
+    "rover_cell/versions.json",
+    "versions/versions.json",
+)  # after and before the move of 12-04
+INPUTS = (
+    "rover_cell/versions.json",
+    "rover_cell/scores",
+    "site/ledger/runs.csv",
+    "site/ledger/turns.csv",
+)
 LEDGER = ("site/ledger/runs.csv", "site/ledger/turns.csv")
 REPO = "org-004/solar-bay-assembly"
 URL = "https://github.com/org-004/solar-bay-assembly/commit/"
 # The changes of the measure's definition: the commit that made each, and what it changed. Their
 # dates are the commits' own, except where the message states the day the owner changed it.
 BREAKS = [
-    {"commit": "9968ce4", "era": "mix",
-     "what": "seconds a module over the mix of 8 and 9 module bays (task 197); before it, the cycle "
-             "of one bay type over three bays, divided by its modules"},
-    {"commit": "f9056df", "era": "mass", "day_from": r"P0 measure since (\d{4}-\d{2}-\d{2})",
-     "what": "P0 becomes the mass in transit, under a gate on seconds a module (the owner); the hour "
-             "is not in the tree, so the break is drawn at the start of the day"},
-    {"commit": "f9056df", "era": "whole",
-     "what": "mass counted for the whole cell from its rows (task 329); before it, robotics only"},
+    {
+        "commit": "9968ce4",
+        "era": "mix",
+        "what": "seconds a module over the mix of 8 and 9 module bays (task 197); before it, the cycle "
+        "of one bay type over three bays, divided by its modules",
+    },
+    {
+        "commit": "f9056df",
+        "era": "mass",
+        "day_from": r"P0 measure since (\d{4}-\d{2}-\d{2})",
+        "what": "P0 becomes the mass in transit, under a gate on seconds a module (the owner); the hour "
+        "is not in the tree, so the break is drawn at the start of the day",
+    },
+    {
+        "commit": "f9056df",
+        "era": "whole",
+        "what": "mass counted for the whole cell from its rows (task 329); before it, robotics only",
+    },
 ]
 # Episode of a new bay type (the 8-module bay beside the 9): the paths its work changed.
-BAY_TYPE_PATHS = ("*_m8.json", "rover_cell/bay_count", "bay_count", "tools/evolution/bay_types.py",
-                  "layout/scorecard_mix.cc", "layout/scorecard_mix.h")
+BAY_TYPE_PATHS = (
+    "*_m8.json",
+    "rover_cell/bay_count",
+    "bay_count",
+    "tools/evolution/bay_types.py",
+    "layout/scorecard_mix.cc",
+    "layout/scorecard_mix.h",
+)
 
 
 class Error(Exception):
@@ -92,10 +123,12 @@ def inputs_key():
 
 # ---------------------------------------------------------------- git and files
 
+
 def git(*args):
     try:
-        return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True,
-                              check=True).stdout
+        return subprocess.run(
+            ["git", "-C", ROOT] + list(args), capture_output=True, text=True, check=True
+        ).stdout
     except (OSError, subprocess.CalledProcessError) as e:
         raise Error("git %s failed: %s" % (" ".join(args), getattr(e, "stderr", e)))
 
@@ -103,8 +136,12 @@ def git(*args):
 def at(commit, path):
     """A file at a commit, or None where it did not exist."""
     try:
-        return subprocess.run(["git", "-C", ROOT, "show", "%s:%s" % (commit, path)], capture_output=True,
-                              text=True, check=True).stdout
+        return subprocess.run(
+            ["git", "-C", ROOT, "show", "%s:%s" % (commit, path)],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
     except subprocess.CalledProcessError:
         return None
 
@@ -115,7 +152,9 @@ def json_at(commit, path):
 
 
 def when(text):
-    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone(datetime.timezone.utc)
+    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone(
+        datetime.timezone.utc
+    )
 
 
 def commit_info(rev):
@@ -135,9 +174,13 @@ def registry_at(commit):
 
 # ---------------------------------------------------------------- the measure
 
+
 def named(card, name):
-    for block in (card.get("measures") or [], card.get("figures") or [],
-                  (card.get("mix") or {}).get("measures") or []):
+    for block in (
+        card.get("measures") or [],
+        card.get("figures") or [],
+        (card.get("mix") or {}).get("measures") or [],
+    ):
         for m in block:
             if m.get("name") == name and m.get("value") is not None:
                 return m["value"]
@@ -146,8 +189,12 @@ def named(card, name):
 
 def figures_of(card, layout, rules=None):
     """Seconds a module (mix, or one bay type), mass in transit (whole cell or robotics) and gates."""
-    f = {"s_mix": named(card, "s_per_module"), "cycle_s": named(card, "cycle_s"),
-         "bay_modules": (layout or {}).get("bay_modules", 9), "whole": "cell_mass" in card}
+    f = {
+        "s_mix": named(card, "s_per_module"),
+        "cycle_s": named(card, "cycle_s"),
+        "bay_modules": (layout or {}).get("bay_modules", 9),
+        "whole": "cell_mass" in card,
+    }
     f["s_one"] = None if f["cycle_s"] is None else f["cycle_s"] / f["bay_modules"]
     mass = named(card, "mass_in_transit_kg")
     f["mass_whole"] = mass if f["whole"] else None
@@ -188,6 +235,7 @@ def card_at(commit, version_id, entry=None):
 
 # ---------------------------------------------------------------- the ledger
 
+
 def read_ledger():
     runs = []
     with open(os.path.join(ROOT, LEDGER[0]), newline="", encoding="utf-8") as f:
@@ -202,7 +250,9 @@ def read_ledger():
     turns = []
     with open(os.path.join(ROOT, LEDGER[1]), newline="", encoding="utf-8") as f:
         for t in csv.DictReader(f):
-            turns.append({"program": t["program"], "day": t["day_utc"], "cost": float(t["cost_usd"])})
+            turns.append(
+                {"program": t["program"], "day": t["day_utc"], "cost": float(t["cost_usd"])}
+            )
     return runs, turns
 
 
@@ -211,13 +261,17 @@ def joins(run, info):
     for repo, branch, head in run["delivered"]:
         if repo == REPO and len(head) >= 7 and info["hash"].startswith(head):
             return True
-        if repo == REPO and branch.startswith("org/") and re.search(r"Branch: %s\b" % re.escape(branch),
-                                                                       info["body"]):
+        if (
+            repo == REPO
+            and branch.startswith("org/")
+            and re.search(r"Branch: %s\b" % re.escape(branch), info["body"])
+        ):
             return True
     return bool(re.search(r"\((?:task|run)s? (?:[0-9, and]*\b)?%d\b" % run["num"], info["subject"]))
 
 
 # ---------------------------------------------------------------- the steps
+
 
 def era_of(t, breaks):
     era = "one"
@@ -232,7 +286,9 @@ def registering_commit(v):
     task 452: the commit that landed its file), else the first commit holding its id in the registry."""
     if re.fullmatch(r"[0-9a-f]{7,40}", v.get("commit") or ""):
         return v["commit"]
-    out = git("log", "--reverse", "--format=%H", "-S", '"id": "%s"' % v["id"], "--", *REGISTRIES).split()
+    out = git(
+        "log", "--reverse", "--format=%H", "-S", '"id": "%s"' % v["id"], "--", *REGISTRIES
+    ).split()
     if not out:
         raise Error("no commit adds %s to the registry" % v["id"])
     return out[0]
@@ -247,8 +303,14 @@ def steps_of(breaks):
         if v["direction"] != PROGRAM:
             continue
         adds[v["id"]] = commit_info(registering_commit(v))
-    chosen = [v for v in head["versions"] if v["direction"] == PROGRAM and v["status"] in ("chosen", "superseded")]
-    candidates = [v for v in head["versions"] if v["direction"] == PROGRAM and v["status"] == "candidate"]
+    chosen = [
+        v
+        for v in head["versions"]
+        if v["direction"] == PROGRAM and v["status"] in ("chosen", "superseded")
+    ]
+    candidates = [
+        v for v in head["versions"] if v["direction"] == PROGRAM and v["status"] == "candidate"
+    ]
     steps = []
     for i, v in enumerate(chosen):
         info = adds[v["id"]]
@@ -259,15 +321,20 @@ def steps_of(breaks):
         # Re-scorings while it was chosen: commits that changed its card's figure of the era.
         end = adds[chosen[i + 1]["id"]]["hash"] if i + 1 < len(chosen) else "HEAD"
         paths = sorted({v["scores"]} | {p for p in [card_path_at(info["hash"], v["id"])] if p})
-        revs = git("log", "--reverse", "--format=%H", "%s..%s" % (info["hash"], end), "--", *paths).split()
+        revs = git(
+            "log", "--reverse", "--format=%H", "%s..%s" % (info["hash"], end), "--", *paths
+        ).split()
         last = f
         for rev in revs:
             g = card_at(rev, v["id"], v)
             if g is None:
                 continue
             ci = commit_info(rev)
-            if measure_key(era_of(ci["time"], breaks), g) != measure_key(era_of(ci["time"], breaks), last) \
-                    or g["whole"] != last["whole"]:
+            if (
+                measure_key(era_of(ci["time"], breaks), g)
+                != measure_key(era_of(ci["time"], breaks), last)
+                or g["whole"] != last["whole"]
+            ):
                 steps.append({"version": v, "kind": "re-scored", "commit": ci, "fig": g})
                 last = g
     steps.sort(key=lambda s: s["commit"]["time"])
@@ -294,10 +361,13 @@ def measure_key(era, f):
 
 def seconds_of(s):
     f = s["fig"]
-    return (f["s_mix"], "mix") if f["s_mix"] is not None and s["era"] != "one" else (f["s_one"], "one")
+    return (
+        (f["s_mix"], "mix") if f["s_mix"] is not None and s["era"] != "one" else (f["s_one"], "one")
+    )
 
 
 # ---------------------------------------------------------------- dollars
+
 
 def attribute(steps, candidates, adds, runs, turns, horizon):
     """Each step's period, its runs by what they led to, the manager's share, hours."""
@@ -359,6 +429,7 @@ def attribute(steps, candidates, adds, runs, turns, horizon):
 
 # ---------------------------------------------------------------- formatting
 
+
 def usd(x):
     return "$%s" % "{:,.2f}".format(x)
 
@@ -374,19 +445,26 @@ def day(t):
 def runs_cell(rs):
     if not rs:
         return "none"
-    return ", ".join("%d %s (%s)" % (r["num"], usd(r["cost"]), r["outcome"]) for r in sorted(rs, key=lambda r: r["run_id"]))
+    return ", ".join(
+        "%d %s (%s)" % (r["num"], usd(r["cost"]), r["outcome"])
+        for r in sorted(rs, key=lambda r: r["run_id"])
+    )
 
 
 def table(head, rows):
-    return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + \
-           ["| " + " | ".join(str(c).replace("|", "/") for c in row) + " |" for row in rows]
+    return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + [
+        "| " + " | ".join(str(c).replace("|", "/") for c in row) + " |" for row in rows
+    ]
 
 
 def secs_text(s):
     v, kind = seconds_of(s)
     if v is None:
         return "none"
-    return "%.2f s (%s)" % (v, "mix" if kind == "mix" else "%d-module bay" % s["fig"]["bay_modules"])
+    return "%.2f s (%s)" % (
+        v,
+        "mix" if kind == "mix" else "%d-module bay" % s["fig"]["bay_modules"],
+    )
 
 
 def mass_text(s):
@@ -397,20 +475,31 @@ def mass_text(s):
     if f["mass_whole"] is not None:
         parts.append("**%s kg** whole cell" % "{:,.1f}".format(f["mass_whole"]))
     if f["mass_robotics"] is not None:
-        parts.append("%s kg robotics%s" % ("{:,.1f}".format(f["mass_robotics"]),
-                                           "" if f["whole"] else " only"))
+        parts.append(
+            "%s kg robotics%s"
+            % ("{:,.1f}".format(f["mass_robotics"]), "" if f["whole"] else " only")
+        )
     return "; ".join(parts) or "none"
 
 
 def gate_text(s):
     g = s["fig"]["gate_s"]
     if s["era"] in ("one", "mix"):
-        return "all pass" if s["fig"]["gates_pass"] else ("fails a gate" if s["fig"]["gates_pass"] is False else "none")
+        return (
+            "all pass"
+            if s["fig"]["gates_pass"]
+            else ("fails a gate" if s["fig"]["gates_pass"] is False else "none")
+        )
     v, _ = seconds_of(s)
     limit = g["limit"] if g else None
     if limit is None:
         return "all pass" if s["fig"]["gates_pass"] else "fails a gate"
-    return ("%.2f %s %.1f s: %s" % (v, "<" if v < limit else ">=", limit, "pass" if v < limit else "**fails**"))
+    return "%.2f %s %.1f s: %s" % (
+        v,
+        "<" if v < limit else ">=",
+        limit,
+        "pass" if v < limit else "**fails**",
+    )
 
 
 def label(s):
@@ -418,6 +507,7 @@ def label(s):
 
 
 # ---------------------------------------------------------------- the step sizes
+
 
 def moves(steps):
     """Each step's move against the step before, in seconds a module (same definition: one bay
@@ -452,71 +542,159 @@ def moved_text(k, s, m):
 
 # ---------------------------------------------------------------- the page
 
+
 def provenance(src):
-    return ("**Planned and simulated, not measured.** Every figure of the cell is a planner's or "
-            "scorecard's figure from a simulation; every dollar is inference spend from org's ledger. "
-            "Written by `%s` from the tree at commit [`%s`](%s%s) (the newest commit among the steps and "
-            "candidates shown) and the ledger export of commit [`%s`](%s%s) (runs ended to %s UTC). "
-            "No number is typed by hand; `%s --check` fails when this page or the figure differs from "
-            "what the tree gives." % (COMMAND, src["tree"], URL, src["tree"], src["ledger"], URL, src["ledger"],
-                                      day(src["horizon"]), COMMAND))
+    return (
+        "**Planned and simulated, not measured.** Every figure of the cell is a planner's or "
+        "scorecard's figure from a simulation; every dollar is inference spend from org's ledger. "
+        "Written by `%s` from the tree at commit [`%s`](%s%s) (the newest commit among the steps and "
+        "candidates shown) and the ledger export of commit [`%s`](%s%s) (runs ended to %s UTC). "
+        "No number is typed by hand; `%s --check` fails when this page or the figure differs from "
+        "what the tree gives."
+        % (
+            COMMAND,
+            src["tree"],
+            URL,
+            src["tree"],
+            src["ledger"],
+            URL,
+            src["ledger"],
+            day(src["horizon"]),
+            COMMAND,
+        )
+    )
 
 
 def page(steps, periods, breaks, runs, turns, led, src, candidates):
     mv = moves(steps)
-    L = ["# How the design improves by itself: the rover cell, each step with what it cost", "",
-         provenance(src), "", "![The rover cell's measure by step, and the dollars of each period](improvement.svg)", "",
-         "A **step** is a chosen version, or a later re-scoring of the chosen version's card that moved its "
-         "figure. The dollars of a step's row are those spent since the step before: the runs that led to "
-         "it, runs that led to a candidate never chosen, runs of the program that led to no version (dead "
-         "ends, research, tooling), and the program's manager turns.", ""]
+    L = [
+        "# How the design improves by itself: the rover cell, each step with what it cost",
+        "",
+        provenance(src),
+        "",
+        "![The rover cell's measure by step, and the dollars of each period](improvement.svg)",
+        "",
+        "A **step** is a chosen version, or a later re-scoring of the chosen version's card that moved its "
+        "figure. The dollars of a step's row are those spent since the step before: the runs that led to "
+        "it, runs that led to a candidate never chosen, runs of the program that led to no version (dead "
+        "ends, research, tooling), and the program's manager turns.",
+        "",
+    ]
     rows = []
     for k, s in enumerate(steps):
         p = periods[k]
         moved = moved_text(k, s, mv[k])
-        rows.append([str(k + 1), day(s["commit"]["time"]), "[%s](%s%s) %s" % (label(s), URL, s["commit"]["short"], s["commit"]["short"]),
-                     s["version"]["title"] if s["kind"] == "chosen" else s["commit"]["subject"],
-                     secs_text(s), mass_text(s), gate_text(s), moved, runs_cell(p["to_step"]),
-                     usd(p["d_step"]), usd(p["d_cand"]), usd(p["d_none"]), usd(p["manager"]), usd(p["total"]),
-                     "%.1f h / %.1f h" % (p["wall_h"], p["eng_h"]), usd(p["cum"])])
+        rows.append(
+            [
+                str(k + 1),
+                day(s["commit"]["time"]),
+                "[%s](%s%s) %s" % (label(s), URL, s["commit"]["short"], s["commit"]["short"]),
+                s["version"]["title"] if s["kind"] == "chosen" else s["commit"]["subject"],
+                secs_text(s),
+                mass_text(s),
+                gate_text(s),
+                moved,
+                runs_cell(p["to_step"]),
+                usd(p["d_step"]),
+                usd(p["d_cand"]),
+                usd(p["d_none"]),
+                usd(p["manager"]),
+                usd(p["total"]),
+                "%.1f h / %.1f h" % (p["wall_h"], p["eng_h"]),
+                usd(p["cum"]),
+            ]
+        )
     p = periods[-1]
-    rows.append(["", "to %s" % day(p["hi"]), "since the newest step", "no new step yet", "", "", "", "",
-                 "", usd(0), usd(p["d_cand"]), usd(p["d_none"]), usd(p["manager"]), usd(p["total"]),
-                 "%.1f h / %.1f h" % (p["wall_h"], p["eng_h"]), usd(p["cum"])])
+    rows.append(
+        [
+            "",
+            "to %s" % day(p["hi"]),
+            "since the newest step",
+            "no new step yet",
+            "",
+            "",
+            "",
+            "",
+            "",
+            usd(0),
+            usd(p["d_cand"]),
+            usd(p["d_none"]),
+            usd(p["manager"]),
+            usd(p["total"]),
+            "%.1f h / %.1f h" % (p["wall_h"], p["eng_h"]),
+            usd(p["cum"]),
+        ]
+    )
     L += ["## Each step", ""]
-    L += table(["#", "Commit time (UTC)", "Step", "What changed", "Seconds a module", "Mass in transit",
-                "Gates (of the card then)", "Moved", "Runs that led to it (run, $, outcome)", "$ led to it",
-                "$ to candidates", "$ to no version", "$ manager", "$ period", "Hours: wall / engineer",
-                "$ cumulative"], rows) + [""]
-    L += ["## Where the measure's definition changed", "",
-          "Each is drawn as a break in the figure: the figures on either side are not compared and no step "
-          "is counted across it.", ""]
+    L += table(
+        [
+            "#",
+            "Commit time (UTC)",
+            "Step",
+            "What changed",
+            "Seconds a module",
+            "Mass in transit",
+            "Gates (of the card then)",
+            "Moved",
+            "Runs that led to it (run, $, outcome)",
+            "$ led to it",
+            "$ to candidates",
+            "$ to no version",
+            "$ manager",
+            "$ period",
+            "Hours: wall / engineer",
+            "$ cumulative",
+        ],
+        rows,
+    ) + [""]
+    L += [
+        "## Where the measure's definition changed",
+        "",
+        "Each is drawn as a break in the figure: the figures on either side are not compared and no step "
+        "is counted across it.",
+        "",
+    ]
     for i, b in enumerate(breaks):
-        L.append("%d. %s, commit [`%s`](%s%s): %s." % (i + 1, day(b["time"]), b["commit"], URL, b["commit"], b["what"]))
+        L.append(
+            "%d. %s, commit [`%s`](%s%s): %s."
+            % (i + 1, day(b["time"]), b["commit"], URL, b["commit"], b["what"])
+        )
     L += [""]
     L += ["## What led to no version, period by period", ""]
     rows = []
     for k, p in enumerate(periods):
         name = label(steps[k]) if k < len(steps) else "after %s" % label(steps[-1])
         rows.append([name, usd(p["d_none"]), runs_cell(p["none"]), runs_cell(p["candidate"])])
-    L += table(["Period up to", "$ to no version", "Runs that led to no version", "Runs that led to a candidate"], rows) + [""]
+    L += table(
+        [
+            "Period up to",
+            "$ to no version",
+            "Runs that led to no version",
+            "Runs that led to a candidate",
+        ],
+        rows,
+    ) + [""]
     L += totals(steps, periods, runs, turns, mv)
     L += bay_type(runs, steps)
     L += placement(runs, turns)
-    L += ["## How it is read", "",
-          "- Steps: chosen and superseded versions of `rover_cell/versions.json` at HEAD; each one's first "
-          "commit holding its id is its time. Its figures are its scorecard as git holds it at that commit; "
-          "later commits that changed the figure of the era on its card while it was chosen are re-scorings.",
-          "- Seconds a module before task 197 are the card's `cycle_s` (three bays back to back) over the "
-          "modules of the layout's bay (`bay_modules`, 9 when the layout does not say).",
-          "- A run led to a step when it delivered that commit, delivered the branch its message names, or "
-          "the commit subject names its task or run number; all runs of that number count (a failed first "
-          "run included). Runs joined to a candidate's commit led to a candidate. Other runs of the "
-          "program are counted in the period they ended in.",
-          "- Manager turns of the program are summed by UTC day in the export; each day is split over the "
-          "periods it spans by hours, the last day ending at the newest run's end.",
-          "- Runs before programs (empty program in the export) and other programs' runs are not in the "
-          "rover cell's dollars; they are totalled below the table.", ""]
+    L += [
+        "## How it is read",
+        "",
+        "- Steps: chosen and superseded versions of `rover_cell/versions.json` at HEAD; each one's first "
+        "commit holding its id is its time. Its figures are its scorecard as git holds it at that commit; "
+        "later commits that changed the figure of the era on its card while it was chosen are re-scorings.",
+        "- Seconds a module before task 197 are the card's `cycle_s` (three bays back to back) over the "
+        "modules of the layout's bay (`bay_modules`, 9 when the layout does not say).",
+        "- A run led to a step when it delivered that commit, delivered the branch its message names, or "
+        "the commit subject names its task or run number; all runs of that number count (a failed first "
+        "run included). Runs joined to a candidate's commit led to a candidate. Other runs of the "
+        "program are counted in the period they ended in.",
+        "- Manager turns of the program are summed by UTC day in the export; each day is split over the "
+        "periods it spans by hours, the last day ending at the newest run's end.",
+        "- Runs before programs (empty program in the export) and other programs' runs are not in the "
+        "rover cell's dollars; they are totalled below the table.",
+        "",
+    ]
     return "\n".join(L)
 
 
@@ -532,50 +710,125 @@ def totals(steps, periods, runs, turns, mv):
     newest = steps[-1]
     last_chosen = [s for s in steps if s["kind"] == "chosen"][-1]
     L = ["## Totals", ""]
-    rows = [["Rover-cell runs and manager turns, all periods", usd(in_steps)],
-            ["of which runs", "%s (%d runs of the program%s)" % (usd(d_runs), len(prog),
-                                                                  ", and %s of other programs' runs that led to a step" % usd(other) if other else "")],
-            ["of which manager turns", usd(d_mgr)],
-            ["Runs that led to no version", "%s, **%.1f %%** of all the rover cell's dollars" % (usd(d_none), 100 * d_none / in_steps)],
-            ["Runs that led to a candidate never chosen", "%s, %.1f %%" % (usd(d_cand), 100 * d_cand / in_steps)],
-            ["From the first chosen version (%s, %s) to the newest step (%s, %s)" % (
-                steps[0]["version"]["id"], day(steps[0]["commit"]["time"]), label(newest), day(newest["commit"]["time"])),
-             usd(first_to_newest)],
-            ["From the first chosen version to the newest chosen version (%s, %s)" % (
-                last_chosen["version"]["id"], day(last_chosen["commit"]["time"])),
-             usd(periods[steps.index(last_chosen)]["cum"] - periods[0]["cum"])],
-            ["Up to the first chosen version", usd(periods[0]["cum"])]]
+    rows = [
+        ["Rover-cell runs and manager turns, all periods", usd(in_steps)],
+        [
+            "of which runs",
+            "%s (%d runs of the program%s)"
+            % (
+                usd(d_runs),
+                len(prog),
+                ", and %s of other programs' runs that led to a step" % usd(other) if other else "",
+            ),
+        ],
+        ["of which manager turns", usd(d_mgr)],
+        [
+            "Runs that led to no version",
+            "%s, **%.1f %%** of all the rover cell's dollars"
+            % (usd(d_none), 100 * d_none / in_steps),
+        ],
+        [
+            "Runs that led to a candidate never chosen",
+            "%s, %.1f %%" % (usd(d_cand), 100 * d_cand / in_steps),
+        ],
+        [
+            "From the first chosen version (%s, %s) to the newest step (%s, %s)"
+            % (
+                steps[0]["version"]["id"],
+                day(steps[0]["commit"]["time"]),
+                label(newest),
+                day(newest["commit"]["time"]),
+            ),
+            usd(first_to_newest),
+        ],
+        [
+            "From the first chosen version to the newest chosen version (%s, %s)"
+            % (last_chosen["version"]["id"], day(last_chosen["commit"]["time"])),
+            usd(periods[steps.index(last_chosen)]["cum"] - periods[0]["cum"]),
+        ],
+        ["Up to the first chosen version", usd(periods[0]["cum"])],
+    ]
     for key, unit in (("s", "s a module"), ("kg", "kg in transit")):
         ks = [k for k, m in enumerate(mv) if m[key] is not None]
         if ks:
             k = min(ks, key=lambda k: mv[k][key])
-            rows.append(["Largest single step in %s" % unit,
-                         "%s (%s): %s%s, for %s spent since the step before (%s of it on the runs that led to it)" % (
-                             label(steps[k]), day(steps[k]["commit"]["time"]),
-                             ("%+.2f s" % mv[k][key]) if key == "s" else "{:+,.1f} kg".format(mv[k][key]),
-                             "" if key == "s" else ", " + mv[k]["rule"], usd(periods[k]["total"]),
-                             usd(periods[k]["d_step"]))])
-    worse = ["%s (%s)" % (label(steps[k]), "; ".join(
-        x for x in (("%+.2f s" % m["s"]) if (m["s"] or 0) > 0 else "",
-                    "{:+,.1f} kg".format(m["kg"]) if (m["kg"] or 0) > 0 else "") if x))
-        for k, m in enumerate(mv) if (m["s"] or 0) > 0 or (m["kg"] or 0) > 0]
-    flat = [label(steps[k]) for k, m in enumerate(mv) if k and m["s"] == 0 and (
-        m["kg"] == 0 or (m["kg"] is None and steps[k]["era"] in ("one", "mix")))]
+            rows.append(
+                [
+                    "Largest single step in %s" % unit,
+                    "%s (%s): %s%s, for %s spent since the step before (%s of it on the runs that led to it)"
+                    % (
+                        label(steps[k]),
+                        day(steps[k]["commit"]["time"]),
+                        ("%+.2f s" % mv[k][key])
+                        if key == "s"
+                        else "{:+,.1f} kg".format(mv[k][key]),
+                        "" if key == "s" else ", " + mv[k]["rule"],
+                        usd(periods[k]["total"]),
+                        usd(periods[k]["d_step"]),
+                    ),
+                ]
+            )
+    worse = [
+        "%s (%s)"
+        % (
+            label(steps[k]),
+            "; ".join(
+                x
+                for x in (
+                    ("%+.2f s" % m["s"]) if (m["s"] or 0) > 0 else "",
+                    "{:+,.1f} kg".format(m["kg"]) if (m["kg"] or 0) > 0 else "",
+                )
+                if x
+            ),
+        )
+        for k, m in enumerate(mv)
+        if (m["s"] or 0) > 0 or (m["kg"] or 0) > 0
+    ]
+    flat = [
+        label(steps[k])
+        for k, m in enumerate(mv)
+        if k
+        and m["s"] == 0
+        and (m["kg"] == 0 or (m["kg"] is None and steps[k]["era"] in ("one", "mix")))
+    ]
     rows.append(["Steps that made a figure worse", ", ".join(worse) or "none"])
     rows.append(["Steps that moved no figure", ", ".join(flat) or "none"])
     L += table(["What", "Dollars"], rows) + [""]
     before = [r for r in runs if not r["program"]]
-    rows = [["before programs (empty program)", str(len(before)), usd(sum(r["cost"] for r in before)),
-             usd(sum(t["cost"] for t in turns if not t["program"])),
-             "%s to %s" % (min(r["start"] for r in before).strftime("%Y-%m-%d"), max(r["end"] for r in before).strftime("%Y-%m-%d"))]]
+    rows = [
+        [
+            "before programs (empty program)",
+            str(len(before)),
+            usd(sum(r["cost"] for r in before)),
+            usd(sum(t["cost"] for t in turns if not t["program"])),
+            "%s to %s"
+            % (
+                min(r["start"] for r in before).strftime("%Y-%m-%d"),
+                max(r["end"] for r in before).strftime("%Y-%m-%d"),
+            ),
+        ]
+    ]
     for prog_id in sorted({r["program"] for r in runs if r["program"]}):
         rs = [r for r in runs if r["program"] == prog_id]
-        rows.append([prog_id, str(len(rs)), usd(sum(r["cost"] for r in rs)),
-                     usd(sum(t["cost"] for t in turns if t["program"] == prog_id)),
-                     "%s to %s" % (min(r["start"] for r in rs).strftime("%Y-%m-%d"), max(r["end"] for r in rs).strftime("%Y-%m-%d"))])
-    L += ["Every program in the export, for scale. Runs before programs predate the split into programs "
-          "(some delivered to `org-004/solar-panel-pick-place`, the project's earlier repository); they are "
-          "shown here as before programs and not attributed to the rover cell.", ""]
+        rows.append(
+            [
+                prog_id,
+                str(len(rs)),
+                usd(sum(r["cost"] for r in rs)),
+                usd(sum(t["cost"] for t in turns if t["program"] == prog_id)),
+                "%s to %s"
+                % (
+                    min(r["start"] for r in rs).strftime("%Y-%m-%d"),
+                    max(r["end"] for r in rs).strftime("%Y-%m-%d"),
+                ),
+            ]
+        )
+    L += [
+        "Every program in the export, for scale. Runs before programs predate the split into programs "
+        "(some delivered to `org-004/solar-panel-pick-place`, the project's earlier repository); they are "
+        "shown here as before programs and not attributed to the rover cell.",
+        "",
+    ]
     L += table(["Program", "Runs", "$ runs", "$ manager turns", "Runs from / to"], rows) + [""]
     return L
 
@@ -585,41 +838,70 @@ def bay_type(runs, steps):
     with the mix of both types, and their dollars and hours."""
     start = next((s for s in steps if s["fig"]["s_mix"] is not None), None)
     if start is None:
-        return ["## A new bay type", "", "No chosen card states both bay types; the record has no such episode.", ""]
-    revs = git("log", "--reverse", "--format=%H", start["commit"]["hash"], "--", *BAY_TYPE_PATHS).split()
+        return [
+            "## A new bay type",
+            "",
+            "No chosen card states both bay types; the record has no such episode.",
+            "",
+        ]
+    revs = git(
+        "log", "--reverse", "--format=%H", start["commit"]["hash"], "--", *BAY_TYPE_PATHS
+    ).split()
     infos = [commit_info(r) for r in revs]
     rs = [r for r in runs if any(joins(r, i) for i in infos)]
     rs.sort(key=lambda r: r["start"])
     L = ["## What a new bay type cost: the 8-module bay beside the 9", ""]
     if not rs:
-        return L + ["No run joins a commit that changed the bay-type paths; the record does not measure it.", ""]
+        return L + [
+            "No run joins a commit that changed the bay-type paths; the record does not measure it.",
+            "",
+        ]
     wall = (start["commit"]["time"] - rs[0]["start"]).total_seconds() / 3600
-    L += ["From the first run that changed a bay's module count to the first chosen card scoring both types "
-          "(%s, %s, %.2f s a module over the mix, every gate %s): **%s** over %d runs, %.1f engineer-hours, "
-          "%.1f hours of wall clock. Runs: %s. Counted: runs whose commits on `main` changed %s. Not counted: "
-          "manager turns (the export sums them by day, not by task) and later work on the changeover between "
-          "types. The record holds this one episode; a new tracker would be measured the same way if its "
-          "work's paths were named." % (
-              label(start), day(start["commit"]["time"]), start["fig"]["s_mix"],
-              "passing" if start["fig"]["gates_pass"] else "not passing",
-              usd(sum(r["cost"] for r in rs)), len(rs), sum(r["hrs"] for r in rs), wall, runs_cell(rs),
-              ", ".join(BAY_TYPE_PATHS)), ""]
+    L += [
+        "From the first run that changed a bay's module count to the first chosen card scoring both types "
+        "(%s, %s, %.2f s a module over the mix, every gate %s): **%s** over %d runs, %.1f engineer-hours, "
+        "%.1f hours of wall clock. Runs: %s. Counted: runs whose commits on `main` changed %s. Not counted: "
+        "manager turns (the export sums them by day, not by task) and later work on the changeover between "
+        "types. The record holds this one episode; a new tracker would be measured the same way if its "
+        "work's paths were named."
+        % (
+            label(start),
+            day(start["commit"]["time"]),
+            start["fig"]["s_mix"],
+            "passing" if start["fig"]["gates_pass"] else "not passing",
+            usd(sum(r["cost"] for r in rs)),
+            len(rs),
+            sum(r["hrs"] for r in rs),
+            wall,
+            runs_cell(rs),
+            ", ".join(BAY_TYPE_PATHS),
+        ),
+        "",
+    ]
     return L
 
 
 def placement(runs, turns):
     rs = [r for r in runs if r["program"] == "field-placement"]
-    return ["## Field placement", "",
-            "Not drawn: field placement keeps no dated record of versions. `field_placement/recording.json` "
-            "holds one baseline and `field_placement/records/` the current sweeps; each earlier figure is only "
-            "in a commit message. What would make it drawable: a registry like `rover_cell/versions.json` with, "
-            "per chosen controller or machine, its id, commit, date and the measure (`placed_s` over the mix, "
-            "`placed_ok`) as the sweep wrote it. Its spend so far: %s over %d runs and %s of manager turns." % (
-                usd(sum(r["cost"] for r in rs)), len(rs),
-                usd(sum(t["cost"] for t in turns if t["program"] == "field-placement"))), ""]
+    return [
+        "## Field placement",
+        "",
+        "Not drawn: field placement keeps no dated record of versions. `field_placement/recording.json` "
+        "holds one baseline and `field_placement/records/` the current sweeps; each earlier figure is only "
+        "in a commit message. What would make it drawable: a registry like `rover_cell/versions.json` with, "
+        "per chosen controller or machine, its id, commit, date and the measure (`placed_s` over the mix, "
+        "`placed_ok`) as the sweep wrote it. Its spend so far: %s over %d runs and %s of manager turns."
+        % (
+            usd(sum(r["cost"] for r in rs)),
+            len(rs),
+            usd(sum(t["cost"] for t in turns if t["program"] == "field-placement")),
+        ),
+        "",
+    ]
 
 
 # ---------------------------------------------------------------- the figure
+
 
 def svg(steps, periods, breaks, src):
     n = len(steps) + 1
@@ -627,29 +909,43 @@ def svg(steps, periods, breaks, src):
     pw = W - ml - mr
     col = pw / n
     X = lambda k: ml + col * (k + 0.5)
-    top1, h1 = 92, 200   # seconds a module
+    top1, h1 = 92, 200  # seconds a module
     top2, h2 = top1 + h1 + 56, 150  # mass in transit
     top3, h3 = top2 + h2 + 64, 170  # dollars
     H = top3 + h3 + 170
-    S = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
-         'font-family="DejaVu Sans, Arial, sans-serif" font-size="10">' % (W, H, W, H),
-         '<title>The rover cell\'s measure by chosen version, and the inference dollars of each step</title>',
-         '<rect width="%d" height="%d" fill="#ffffff"/>' % (W, H),
-         '<text x="%d" y="22" font-size="15" font-weight="bold" fill="#222">How the rover cell\'s design improved by '
-         'itself: each step and the inference dollars it took</text>' % ml,
-         '<text x="%d" y="40" font-size="11" fill="#a33">Planned and simulated, not measured. Drawn by %s from the tree at %s '
-         'and the ledger export of %s (runs to %s UTC).</text>' % (ml, xml_escape(COMMAND), src["tree"], src["ledger"], day(src["horizon"])),
-         '<text x="%d" y="56" font-size="10" fill="#555">A step is a chosen version or a re-scoring of the chosen card. '
-         'Dashed red lines are changes of the measure\'s definition, not steps.</text>' % ml]
+    S = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
+        'font-family="DejaVu Sans, Arial, sans-serif" font-size="10">' % (W, H, W, H),
+        "<title>The rover cell's measure by chosen version, and the inference dollars of each step</title>",
+        '<rect width="%d" height="%d" fill="#ffffff"/>' % (W, H),
+        '<text x="%d" y="22" font-size="15" font-weight="bold" fill="#222">How the rover cell\'s design improved by '
+        "itself: each step and the inference dollars it took</text>" % ml,
+        '<text x="%d" y="40" font-size="11" fill="#a33">Planned and simulated, not measured. Drawn by %s from the tree at %s '
+        "and the ledger export of %s (runs to %s UTC).</text>"
+        % (ml, xml_escape(COMMAND), src["tree"], src["ledger"], day(src["horizon"])),
+        '<text x="%d" y="56" font-size="10" fill="#555">A step is a chosen version or a re-scoring of the chosen card. '
+        "Dashed red lines are changes of the measure's definition, not steps.</text>" % ml,
+    ]
 
     def axis(top, h, lo, hi, ticks, unit, title, fmt):
-        out = ['<text x="%d" y="%d" font-size="12" font-weight="bold" fill="#222">%s</text>' % (ml, top - 10, xml_escape(title))]
+        out = [
+            '<text x="%d" y="%d" font-size="12" font-weight="bold" fill="#222">%s</text>'
+            % (ml, top - 10, xml_escape(title))
+        ]
         for i in range(ticks + 1):
             val = lo + (hi - lo) * i / ticks
             y = top + h * (1 - i / ticks)
-            out.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="#e3e6ea"/>' % (ml, y, W - mr, y))
-            out.append('<text x="%d" y="%.1f" text-anchor="end" fill="#444">%s</text>' % (ml - 5, y + 3, fmt(val)))
-        out.append('<text transform="translate(14 %.1f) rotate(-90)" text-anchor="middle" fill="#444">%s</text>' % (top + h / 2, unit))
+            out.append(
+                '<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="#e3e6ea"/>' % (ml, y, W - mr, y)
+            )
+            out.append(
+                '<text x="%d" y="%.1f" text-anchor="end" fill="#444">%s</text>'
+                % (ml - 5, y + 3, fmt(val))
+            )
+        out.append(
+            '<text transform="translate(14 %.1f) rotate(-90)" text-anchor="middle" fill="#444">%s</text>'
+            % (top + h / 2, unit)
+        )
         return out
 
     def scale(top, h, lo, hi):
@@ -659,92 +955,199 @@ def svg(steps, periods, breaks, src):
     secs = [(k, seconds_of(s)) for k, s in enumerate(steps)]
     smax = nice(max(v for _, (v, _) in secs if v is not None))
     Y1 = scale(top1, h1, 0, smax)
-    S += axis(top1, h1, 0, smax, 5, "s a module", "Seconds a module (lower is better): P0 until the owner's change, "
-              "then a gate", lambda v: "%g" % round(v, 3))
+    S += axis(
+        top1,
+        h1,
+        0,
+        smax,
+        5,
+        "s a module",
+        "Seconds a module (lower is better): P0 until the owner's change, then a gate",
+        lambda v: "%g" % round(v, 3),
+    )
     g = next((s["fig"]["gate_s"] for s in steps if s["fig"]["gate_s"]), None)
     kg0 = next((k for k, s in enumerate(steps) if s["era"] in ("mass", "whole")), None)
     if g and kg0 is not None:
         y = Y1(g["limit"])
-        S.append('<line x1="%.1f" y1="%.1f" x2="%d" y2="%.1f" stroke="#a33" stroke-dasharray="2,2"/>' % (X(kg0) - col / 2, y, W - mr, y))
-        S.append('<text x="%.1f" y="%.1f" fill="#a33">gate: under %g s a module, from the owner\'s change</text>' % (
-            X(kg0) - col / 2 + 4, y + 13, g["limit"]))
+        S.append(
+            '<line x1="%.1f" y1="%.1f" x2="%d" y2="%.1f" stroke="#a33" stroke-dasharray="2,2"/>'
+            % (X(kg0) - col / 2, y, W - mr, y)
+        )
+        S.append(
+            '<text x="%.1f" y="%.1f" fill="#a33">gate: under %g s a module, from the owner\'s change</text>'
+            % (X(kg0) - col / 2 + 4, y + 13, g["limit"])
+        )
     for kind, colour, dash in (("one", "#7a8ea6", "4,3"), ("mix", "#1f5fa8", "")):
         pts = [(k, v) for k, (v, kd) in secs if v is not None and kd == kind]
         for seg in runs_of(pts, steps, kind):
             if len(seg) > 1:
-                S.append('<polyline fill="none" stroke="%s" stroke-width="1.6" %s points="%s"/>' % (
-                    colour, 'stroke-dasharray="%s"' % dash if dash else "", " ".join("%.1f,%.1f" % (X(k), Y1(v)) for k, v in seg)))
+                S.append(
+                    '<polyline fill="none" stroke="%s" stroke-width="1.6" %s points="%s"/>'
+                    % (
+                        colour,
+                        'stroke-dasharray="%s"' % dash if dash else "",
+                        " ".join("%.1f,%.1f" % (X(k), Y1(v)) for k, v in seg),
+                    )
+                )
         for k, v in pts:
             gate_era = steps[k]["era"] in ("mass", "whole")
             fill = "#ffffff" if kind == "one" or gate_era else colour
-            S.append('<circle cx="%.1f" cy="%.1f" r="3.5" fill="%s" stroke="%s" stroke-width="1.5"/>' % (X(k), Y1(v), fill, colour))
-            S.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="9" fill="#222">%.1f</text>' % (X(k), Y1(v) - 7, v))
+            S.append(
+                '<circle cx="%.1f" cy="%.1f" r="3.5" fill="%s" stroke="%s" stroke-width="1.5"/>'
+                % (X(k), Y1(v), fill, colour)
+            )
+            S.append(
+                '<text x="%.1f" y="%.1f" text-anchor="middle" font-size="9" fill="#222">%.1f</text>'
+                % (X(k), Y1(v) - 7, v)
+            )
     # Panel 2: mass in transit, from the owner's change on.
     mass = [(k, s) for k, s in enumerate(steps) if s["era"] in ("mass", "whole")]
-    vals = [v for _, s in mass for v in (s["fig"]["mass_whole"], s["fig"]["mass_robotics"]) if v is not None]
+    vals = [
+        v
+        for _, s in mass
+        for v in (s["fig"]["mass_whole"], s["fig"]["mass_robotics"])
+        if v is not None
+    ]
     mmax = nice(max(vals)) if vals else 1
     Y2 = scale(top2, h2, 0, mmax)
-    S += axis(top2, h2, 0, mmax, 4, "kg", "Mass in transit: P0 from the owner's change of 2026-12-08; a gate since 2026-12-09 (10,700 kg a platform)", lambda v: "{:,.0f}".format(v))
-    for key, colour, name in (("mass_robotics", "#7a8ea6", "robotics only (the count before task 329)"),
-                              ("mass_whole", "#1f5fa8", "whole cell (task 329 on)")):
+    S += axis(
+        top2,
+        h2,
+        0,
+        mmax,
+        4,
+        "kg",
+        "Mass in transit: P0 from the owner's change of 2026-12-08; a gate since 2026-12-09 (10,700 kg a platform)",
+        lambda v: "{:,.0f}".format(v),
+    )
+    for key, colour, name in (
+        ("mass_robotics", "#7a8ea6", "robotics only (the count before task 329)"),
+        ("mass_whole", "#1f5fa8", "whole cell (task 329 on)"),
+    ):
         pts = [(k, s["fig"][key]) for k, s in mass if s["fig"][key] is not None]
         if len(pts) > 1:
-            S.append('<polyline fill="none" stroke="%s" stroke-width="1.6" points="%s"/>' % (
-                colour, " ".join("%.1f,%.1f" % (X(k), Y2(v)) for k, v in pts)))
+            S.append(
+                '<polyline fill="none" stroke="%s" stroke-width="1.6" points="%s"/>'
+                % (colour, " ".join("%.1f,%.1f" % (X(k), Y2(v)) for k, v in pts))
+            )
         for k, v in pts:
-            S.append('<circle cx="%.1f" cy="%.1f" r="3.5" fill="%s" stroke="%s"/>' % (X(k), Y2(v), colour, colour))
-            S.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="9" fill="#222">%s</text>' % (
-                X(k), Y2(v) - 7, "{:,.0f}".format(v)))
+            S.append(
+                '<circle cx="%.1f" cy="%.1f" r="3.5" fill="%s" stroke="%s"/>'
+                % (X(k), Y2(v), colour, colour)
+            )
+            S.append(
+                '<text x="%.1f" y="%.1f" text-anchor="middle" font-size="9" fill="#222">%s</text>'
+                % (X(k), Y2(v) - 7, "{:,.0f}".format(v))
+            )
         if pts:
             row = 0 if key == "mass_whole" else 1
-            S.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="%s" stroke-width="1.6"/>' % (
-                ml + 10, top2 + 14 + 14 * row, ml + 30, top2 + 14 + 14 * row, colour))
-            S.append('<text x="%d" y="%.1f" fill="#444">%s</text>' % (ml + 36, top2 + 18 + 14 * row, name))
+            S.append(
+                '<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="%s" stroke-width="1.6"/>'
+                % (ml + 10, top2 + 14 + 14 * row, ml + 30, top2 + 14 + 14 * row, colour)
+            )
+            S.append(
+                '<text x="%d" y="%.1f" fill="#444">%s</text>'
+                % (ml + 36, top2 + 18 + 14 * row, name)
+            )
     if not mass:
-        S.append('<text x="%d" y="%d" fill="#444">No step since the owner\'s change.</text>' % (ml + 10, top2 + h2 / 2))
+        S.append(
+            '<text x="%d" y="%d" fill="#444">No step since the owner\'s change.</text>'
+            % (ml + 10, top2 + h2 / 2)
+        )
     # Panel 3: dollars of each period, stacked; cumulative written above.
     dmax = nice(max(p["total"] for p in periods))
     Y3 = scale(top3, h3, 0, dmax)
-    S += axis(top3, h3, 0, dmax, 4, "US$ (inference)", "Inference dollars since the step before (bars) and in all "
-              "(above each bar), rover-cell runs and manager turns", lambda v: "%g" % v)
-    parts = (("d_step", "#1f5fa8", "runs that led to the step"), ("d_cand", "#8fb3dc", "runs that led to a candidate"),
-             ("d_none", "#e08a2c", "runs that led to no version"), ("manager", "#b0b0b0", "manager turns"))
+    S += axis(
+        top3,
+        h3,
+        0,
+        dmax,
+        4,
+        "US$ (inference)",
+        "Inference dollars since the step before (bars) and in all (above each bar), rover-cell runs and manager turns",
+        lambda v: "%g" % v,
+    )
+    parts = (
+        ("d_step", "#1f5fa8", "runs that led to the step"),
+        ("d_cand", "#8fb3dc", "runs that led to a candidate"),
+        ("d_none", "#e08a2c", "runs that led to no version"),
+        ("manager", "#b0b0b0", "manager turns"),
+    )
     bw = col * 0.62
     for k, p in enumerate(periods):
         base = 0.0
         for key, colour, _ in parts:
             if p[key] > 0:
-                S.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s"/>' % (
-                    X(k) - bw / 2, Y3(base + p[key]), bw, Y3(base) - Y3(base + p[key]), colour))
+                S.append(
+                    '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s"/>'
+                    % (X(k) - bw / 2, Y3(base + p[key]), bw, Y3(base) - Y3(base + p[key]), colour)
+                )
             base += p[key]
-        S.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="8.5" fill="#222">%s</text>' % (X(k), Y3(base) - 4, usd0(p["cum"])))
+        S.append(
+            '<text x="%.1f" y="%.1f" text-anchor="middle" font-size="8.5" fill="#222">%s</text>'
+            % (X(k), Y3(base) - 4, usd0(p["cum"]))
+        )
     # Column labels under the dollars, and the breaks over all panels.
     for k in range(n):
         name = label(steps[k]).replace(" re-scored", "*") if k < len(steps) else "since"
-        when_ = steps[k]["commit"]["time"].strftime("%m-%d %H:%M") if k < len(steps) else "to " + periods[-1]["hi"].strftime("%m-%d")
+        when_ = (
+            steps[k]["commit"]["time"].strftime("%m-%d %H:%M")
+            if k < len(steps)
+            else "to " + periods[-1]["hi"].strftime("%m-%d")
+        )
         y = top3 + h3 + 14
-        S.append('<text x="%.1f" y="%d" text-anchor="middle" font-size="9.5" fill="#222">%s</text>' % (X(k), y, xml_escape(name)))
-        S.append('<text transform="translate(%.1f %d) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">%s</text>' % (X(k) + 3, y + 10, when_))
+        S.append(
+            '<text x="%.1f" y="%d" text-anchor="middle" font-size="9.5" fill="#222">%s</text>'
+            % (X(k), y, xml_escape(name))
+        )
+        S.append(
+            '<text transform="translate(%.1f %d) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">%s</text>'
+            % (X(k) + 3, y + 10, when_)
+        )
     for i, b in enumerate(breaks):
         k = next((k for k, s in enumerate(steps) if s["commit"]["time"] >= b["time"]), len(steps))
         x = ml + col * k + (4 if i == 2 else 0)
-        S.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c0392b" stroke-dasharray="5,3" stroke-width="1.2"/>' % (x, top1 - 4, x, top3 + h3))
-        S.append('<text x="%.1f" y="%d" font-size="10" font-weight="bold" fill="#c0392b" text-anchor="middle">%d</text>' % (x, top1 - 8, i + 1))
+        S.append(
+            '<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c0392b" stroke-dasharray="5,3" stroke-width="1.2"/>'
+            % (x, top1 - 4, x, top3 + h3)
+        )
+        S.append(
+            '<text x="%.1f" y="%d" font-size="10" font-weight="bold" fill="#c0392b" text-anchor="middle">%d</text>'
+            % (x, top1 - 8, i + 1)
+        )
     ly = top3 + h3 + 92
     for i, b in enumerate(breaks):
-        S.append('<text x="%d" y="%d" font-size="9.5" fill="#c0392b">%d. %s (%s): %s</text>' % (
-            ml, ly + 13 * i, i + 1, b["time"].strftime("%Y-%m-%d %H:%M"), b["commit"], xml_escape(b["what"])))
+        S.append(
+            '<text x="%d" y="%d" font-size="9.5" fill="#c0392b">%d. %s (%s): %s</text>'
+            % (
+                ml,
+                ly + 13 * i,
+                i + 1,
+                b["time"].strftime("%Y-%m-%d %H:%M"),
+                b["commit"],
+                xml_escape(b["what"]),
+            )
+        )
     ly += 13 * len(breaks) + 6
     x = ml
     for key, colour, name in parts:
         S.append('<rect x="%d" y="%d" width="10" height="10" fill="%s"/>' % (x, ly - 9, colour))
         S.append('<text x="%d" y="%d" fill="#444">%s</text>' % (x + 14, ly, name))
         x += 14 + 6 * len(name) + 20
-    S.append('<circle cx="%d" cy="%d" r="3.5" fill="#fff" stroke="#7a8ea6" stroke-width="1.5"/>' % (x + 4, ly - 4))
+    S.append(
+        '<circle cx="%d" cy="%d" r="3.5" fill="#fff" stroke="#7a8ea6" stroke-width="1.5"/>'
+        % (x + 4, ly - 4)
+    )
     S.append('<text x="%d" y="%d" fill="#444">one bay type (before 1)</text>' % (x + 12, ly))
     x += 150
-    S.append('<circle cx="%d" cy="%d" r="3.5" fill="#fff" stroke="#1f5fa8" stroke-width="1.5"/>' % (x + 4, ly - 4))
-    S.append('<text x="%d" y="%d" fill="#444">mix, a gate only (after 2); * re-scored</text>' % (x + 12, ly))
+    S.append(
+        '<circle cx="%d" cy="%d" r="3.5" fill="#fff" stroke="#1f5fa8" stroke-width="1.5"/>'
+        % (x + 4, ly - 4)
+    )
+    S.append(
+        '<text x="%d" y="%d" fill="#444">mix, a gate only (after 2); * re-scored</text>'
+        % (x + 12, ly)
+    )
     S.append("</svg>")
     return "\n".join(S) + "\n"
 
@@ -764,6 +1167,7 @@ def runs_of(pts, steps, kind):
 
 def nice(x):
     import math
+
     mag = 10 ** math.floor(math.log10(x))
     for m in (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10):
         if x * 1.08 <= m * mag:
@@ -773,9 +1177,12 @@ def nice(x):
 
 # ---------------------------------------------------------------- main
 
+
 def everything():
     if git("rev-parse", "--is-shallow-repository").strip() == "true":
-        raise Error("a shallow clone: the steps are read from git's history (git fetch --unshallow)")
+        raise Error(
+            "a shallow clone: the steps are read from git's history (git fetch --unshallow)"
+        )
     runs, turns = read_ledger()
     horizon = max(r["end"] for r in runs)
     breaks = []
@@ -792,18 +1199,25 @@ def everything():
     steps, candidates, adds = steps_of(breaks)
     periods, led = attribute(steps, candidates, adds, runs, turns, horizon)
     shown = [s["commit"] for s in steps] + [adds[c["id"]] for c in candidates]
-    src = {"tree": max(shown, key=lambda i: i["time"])["short"],
-           "ledger": git("log", "-1", "--abbrev=7", "--format=%h", "--", *LEDGER).strip(), "horizon": horizon}
+    src = {
+        "tree": max(shown, key=lambda i: i["time"])["short"],
+        "ledger": git("log", "-1", "--abbrev=7", "--format=%h", "--", *LEDGER).strip(),
+        "horizon": horizon,
+    }
     if git("status", "--porcelain", "--", *LEDGER).strip():
         src["ledger"] += "+uncommitted"
-    return {OUT_MD: page(steps, periods, breaks, runs, turns, led, src, candidates) ,
-            OUT_SVG: svg(steps, periods, breaks, src)}
+    return {
+        OUT_MD: page(steps, periods, breaks, runs, turns, led, src, candidates),
+        OUT_SVG: svg(steps, periods, breaks, src),
+    }
 
 
 def main(argv):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--check", action="store_true", help="exit 1 when a committed output differs")
-    p.add_argument("--inputs", action="store_true", help="print the fingerprint of the commits the page reads")
+    p.add_argument(
+        "--inputs", action="store_true", help="print the fingerprint of the commits the page reads"
+    )
     args = p.parse_args(argv)
     try:
         files = everything()
@@ -829,7 +1243,11 @@ def main(argv):
                 f.write(text)
             print("wrote %s" % rel)
     if bad:
-        print("improvement.py: %s differ from what the tree gives; run %s" % (", ".join(bad), COMMAND), file=sys.stderr)
+        print(
+            "improvement.py: %s differ from what the tree gives; run %s"
+            % (", ".join(bad), COMMAND),
+            file=sys.stderr,
+        )
         return 1
     return 0
 

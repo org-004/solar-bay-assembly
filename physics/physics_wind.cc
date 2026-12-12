@@ -109,7 +109,8 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
     *most = -1e18;
     for (int i = 0; i < n; ++i) {
       const auto& c = options.cups[i];
-      const double fi = a[2] / n + (syy > 0.0 ? a[3] * c[1] / syy : 0.0) - (sxx > 0.0 ? a[4] * c[0] / sxx : 0.0);
+      const double fi =
+          a[2] / n + (syy > 0.0 ? a[3] * c[1] / syy : 0.0) - (sxx > 0.0 ? a[4] * c[0] / sxx : 0.0);
       *most = std::max(*most, fi);
       capacity[i] = std::max(0.0, options.cup_force_n - fi);
     }
@@ -126,7 +127,8 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
     *most = -1e18;
     for (int i = 0; i < n; ++i) {
       const auto& c = options.cups[i];
-      *most = std::max(*most, a[2] / n + (syy > 0.0 ? a[3] * c[1] / syy : 0.0) - (sxx > 0.0 ? a[4] * c[0] / sxx : 0.0));
+      *most = std::max(*most, a[2] / n + (syy > 0.0 ? a[3] * c[1] / syy : 0.0) -
+                                  (sxx > 0.0 ? a[4] * c[0] / sxx : 0.0));
     }
   };
   const char* trace = std::getenv("SBA_GRIP_TRACE");
@@ -154,9 +156,11 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
     mj_mulJacTVec(m, d, qfrc.data(), efc.data());
     const int dof = m->jnt_dofadr[m->body_jntadr[g.body]];
     const Frame f = BodyFrame(*d, g.body);
-    const Eigen::Vector3d force = f.r.transpose() * Eigen::Vector3d(qfrc[dof], qfrc[dof + 1], qfrc[dof + 2]);
+    const Eigen::Vector3d force =
+        f.r.transpose() * Eigen::Vector3d(qfrc[dof], qfrc[dof + 1], qfrc[dof + 2]);
     const Eigen::Vector3d torque_o(qfrc[dof + 3], qfrc[dof + 4], qfrc[dof + 5]);
-    const Eigen::Vector3d anchor = Eigen::Map<const Eigen::Vector3d>(m->eq_data + mjNEQDATA * g.weld);
+    const Eigen::Vector3d anchor =
+        Eigen::Map<const Eigen::Vector3d>(m->eq_data + mjNEQDATA * g.weld);
     Eigen::Matrix<double, 6, 1> load;
     load << force, torque_o - anchor.cross(force);
     g.recent.push_back(load);
@@ -184,11 +188,12 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
       double most_now = 0.0;
       const double now = needed(load, supported, &most_now);
       for (int i = 0; i < n; ++i) plain[i] = options.cup_force_n;
-      const double sum = GripFrictionSum(options.cups, plain, a[0], a[1], a[5]) * n * options.cup_force_n /
-                         std::max(1e-9, n * options.cup_force_n - pull);
+      const double sum = GripFrictionSum(options.cups, plain, a[0], a[1], a[5]) * n *
+                         options.cup_force_n / std::max(1e-9, n * options.cup_force_n - pull);
       if (FILE* o = std::fopen(trace, "a")) {
-        std::fprintf(o, "%d %d %.4f %d %s %.1f %.1f %.1f %.1f %.1f %.1f %.4f %.4f %.4f %.4f\n", result.module, g.body,
-                     t, seg.step, seg.kind.c_str(), a[0], a[1], a[2], a[3], a[4], a[5], friction, peel, sum, now);
+        std::fprintf(o, "%d %d %.4f %d %s %.1f %.1f %.1f %.1f %.1f %.1f %.4f %.4f %.4f %.4f\n",
+                     result.module, g.body, t, seg.step, seg.kind.c_str(), a[0], a[1], a[2], a[3],
+                     a[4], a[5], friction, peel, sum, now);
         std::fclose(o);
       }
     }

@@ -140,8 +140,7 @@ using NextTubeStartFn = std::function<double(const BayEvent& bay_out)>;
 // A line's rovers back to back (layout/layout_line.h) give each bay's arm
 // shift in `shifts` (PlanBays, LineShift): then the arm's row of bay b
 // starts where its row of bay b-1 ends, waits of bay b before it dropped.
-Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
-              const NextTubeStartFn& next_start,
+Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay, const NextTubeStartFn& next_start,
               const std::vector<double>* shifts = nullptr);
 
 // A line's rovers back to back: bay b's tube_in starts when bay b-1 has
@@ -182,9 +181,9 @@ CycleFigures CycleFiguresOf(const Plan& plan);
 // span_s: from bay 0's tube_in to the end of bay `upto`'s bay_out (the
 // whole plan when upto < 0), over its modules.
 struct Changeover {
-  std::vector<int> modules;        // Each bay's count.
-  std::vector<double> interval_s;  // Each bay's.
-  std::map<int, double> steady_s;  // By count.
+  std::vector<int> modules;                            // Each bay's count.
+  std::vector<double> interval_s;                      // Each bay's.
+  std::map<int, double> steady_s;                      // By count.
   std::map<std::pair<int, int>, double> changeover_s;  // By (from, to).
   double span_s = 0.0;
   int span_modules = 0;
@@ -234,9 +233,8 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
                                      const CheckReport& report, double tolerance_s,
                                      double tolerance_m);
 // The same for the bays of a run (a mixed run's, run 206).
-std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
-                                     const BayRun& run, double tolerance_s,
-                                     double tolerance_m);
+std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan, const BayRun& run,
+                                     double tolerance_s, double tolerance_m);
 
 }  // namespace cell::layout
 

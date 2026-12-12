@@ -6,6 +6,7 @@ docs/rover-cell-move-rounding/stops.py); holding: the moves made holding a part.
 
   python3 -I docs/rover-cell-line-p-round/stops_by_type.py PLAN.json [PLAN.json ...]
 """
+
 import json
 import os
 import sys
@@ -34,8 +35,11 @@ def main(argv):
                 if s["held"]:
                     h[kind] += stops(s)
         cells = ["%6d (%2d held)" % (n[t], h[t]) for t in types]
-        print("%-34s %8.2f " % (os.path.basename(path)[:-5], plan["bay_planned_s"]) + " ".join(cells)
-              + " %6d (%2d held)" % (sum(n.values()), sum(h.values())))
+        print(
+            "%-34s %8.2f " % (os.path.basename(path)[:-5], plan["bay_planned_s"])
+            + " ".join(cells)
+            + " %6d (%2d held)" % (sum(n.values()), sum(h.values()))
+        )
     return 0
 
 

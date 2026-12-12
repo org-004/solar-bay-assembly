@@ -14,9 +14,9 @@
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 #include <mujoco/mujoco.h>
+#include <nlohmann/json.hpp>
 
 #include "core/mj_handles.h"
-#include <nlohmann/json.hpp>
 
 namespace cell::layout {
 namespace {
@@ -62,35 +62,39 @@ std::string Xml(const TackStageInput& in) {
   for (int side = 0; side < 2; ++side) {
     const double y = (side == 0 ? -1.0 : 1.0) * in.rail_y;
     x << "<body name=\"rail" << side << "\" pos=\"0 " << F(y) << " 0\">\n"
-      << " <joint name=\"rail" << side << "\" type=\"slide\" axis=\"0 0 1\" limited=\"true\" range=\"0 0.05\""
+      << " <joint name=\"rail" << side
+      << "\" type=\"slide\" axis=\"0 0 1\" limited=\"true\" range=\"0 0.05\""
       << " solreflimit=\"" << F(2.0 * ts) << " 1\"/>\n"
       << " <geom name=\"rail" << side << "\" type=\"box\" size=\"" << F(in.rail_length / 2.0)
       << " 0.05 0.0125\" pos=\"0 0 -0.0125\" mass=\"" << F(in.rail_mass) << "\"/>\n";
     for (int h = side * 2; h < side * 2 + 2; ++h) {
-      x << " <geom name=\"rivet" << h << "\" type=\"capsule\" size=\"" << F(in.rivet_radius_mm * 1e-3)
-        << " 0.004\" pos=\"0 0 " << F(kAway) << "\" mass=\"0\"/>\n"
-        << " <geom name=\"bulb" << h << "\" type=\"box\" size=\"" << F(kBulbHalf) << " " << F(kBulbHalf) << " "
-        << F(kBulbHalfZ) << "\" pos=\"0 0 " << F(kAway) << "\" mass=\"0\"/>\n";
+      x << " <geom name=\"rivet" << h << "\" type=\"capsule\" size=\""
+        << F(in.rivet_radius_mm * 1e-3) << " 0.004\" pos=\"0 0 " << F(kAway) << "\" mass=\"0\"/>\n"
+        << " <geom name=\"bulb" << h << "\" type=\"box\" size=\"" << F(kBulbHalf) << " "
+        << F(kBulbHalf) << " " << F(kBulbHalfZ) << "\" pos=\"0 0 " << F(kAway)
+        << "\" mass=\"0\"/>\n";
     }
     x << "</body>\n";
   }
   const double c = std::cos(in.yaw_deg * kDeg / 2.0), s = std::sin(in.yaw_deg * kDeg / 2.0);
   x << "<body name=\"module\" pos=\"" << F(in.across_mm * 1e-3) << " " << F(in.along_mm * 1e-3)
     << " 0\" quat=\"" << F(c) << " 0 0 " << F(s) << "\">\n <freejoint/>\n"
-    << " <inertial pos=\"0 0 " << F(kFrameZ) << "\" mass=\"" << F(in.module_mass) << "\" diaginertia=\""
+    << " <inertial pos=\"0 0 " << F(kFrameZ) << "\" mass=\"" << F(in.module_mass)
+    << "\" diaginertia=\""
     << F(in.module_mass / 12.0 * (in.module_width * in.module_width + 0.0009)) << " "
     << F(in.module_mass / 12.0 * (in.module_length * in.module_length + 0.0009)) << " "
-    << F(in.module_mass / 12.0 * (in.module_length * in.module_length + in.module_width * in.module_width))
+    << F(in.module_mass / 12.0 *
+         (in.module_length * in.module_length + in.module_width * in.module_width))
     << "\"/>\n"
-    << " <geom name=\"frame\" type=\"box\" size=\"" << F(hl) << " " << F(hw) << " " << F(kFrameHalfZ)
-    << "\" pos=\"0 0 " << F(kFrameZ) << "\" mass=\"0\"/>\n";
+    << " <geom name=\"frame\" type=\"box\" size=\"" << F(hl) << " " << F(hw) << " "
+    << F(kFrameHalfZ) << "\" pos=\"0 0 " << F(kFrameZ) << "\" mass=\"0\"/>\n";
   const double ax = in.room_across_mm * 1e-3 + in.rivet_radius_mm * 1e-3;
   const double ay = in.room_along_mm * 1e-3 + in.rivet_radius_mm * 1e-3;
   for (int h = 0; h < 4; ++h) {
     const double hx = in.holes[h][0], hy = in.holes[h][1];
-    x << " <geom name=\"clip" << h << "\" type=\"box\" size=\"" << F(kClipHalfX) << " " << F(kClipHalfY) << " "
-      << F(kClipThick / 2.0) << "\" pos=\"" << F(hx) << " " << F(hy) << " " << F(kClipThick / 2.0)
-      << "\" mass=\"0\"/>\n";
+    x << " <geom name=\"clip" << h << "\" type=\"box\" size=\"" << F(kClipHalfX) << " "
+      << F(kClipHalfY) << " " << F(kClipThick / 2.0) << "\" pos=\"" << F(hx) << " " << F(hy) << " "
+      << F(kClipThick / 2.0) << "\" mass=\"0\"/>\n";
     // The slot round the rivet: walls across (at +-ay along y) and along (at +-ax).
     for (int k = 0; k < 4; ++k) {
       const bool along_wall = k < 2;  // Walls that stop movement along the tube.
@@ -99,15 +103,16 @@ std::string Xml(const TackStageInput& in) {
       const double py = along_wall ? hy + sign * (ay + kWall) : hy;
       const double sx = along_wall ? ax + 2.0 * kWall : kWall;
       const double sy = along_wall ? kWall : ay + 2.0 * kWall;
-      x << " <geom name=\"wall" << h << "_" << k << "\" type=\"box\" size=\"" << F(sx) << " " << F(sy) << " "
-        << F(kWallHalfZ) << "\" pos=\"" << F(px) << " " << F(py) << " " << F(kWallHalfZ) << "\" mass=\"0\"/>\n";
+      x << " <geom name=\"wall" << h << "_" << k << "\" type=\"box\" size=\"" << F(sx) << " "
+        << F(sy) << " " << F(kWallHalfZ) << "\" pos=\"" << F(px) << " " << F(py) << " "
+        << F(kWallHalfZ) << "\" mass=\"0\"/>\n";
     }
   }
   x << "</body>\n";
   for (size_t k = 0; k < in.neighbours.size(); ++k) {
     x << "<body name=\"nb" << k << "\" mocap=\"true\" pos=\"0 0 1\">\n"
-      << " <geom name=\"nb" << k << "\" type=\"box\" size=\"" << F(hl) << " " << F(hw) << " " << F(kFrameHalfZ)
-      << "\"/>\n</body>\n";
+      << " <geom name=\"nb" << k << "\" type=\"box\" size=\"" << F(hl) << " " << F(hw) << " "
+      << F(kFrameHalfZ) << "\"/>\n</body>\n";
   }
   x << "</worldbody>\n<contact>\n";
   const std::string sol = " solref=\"" + F(5.0 * ts) + " 1\" solimp=\"0.95 0.99 0.0005\"";
@@ -115,16 +120,18 @@ std::string Xml(const TackStageInput& in) {
     const int side = h / 2;
     const std::string mu = F(in.mu[side]);
     const std::string fr = " friction=\"" + mu + " " + mu + " 0.005 0.0001 0.0001\"";
-    x << "<pair geom1=\"clip" << h << "\" geom2=\"rail" << side << "\" condim=\"3\"" << fr << sol << "/>\n"
-      << "<pair geom1=\"bulb" << h << "\" geom2=\"clip" << h << "\" condim=\"3\"" << fr << sol << "/>\n";
+    x << "<pair geom1=\"clip" << h << "\" geom2=\"rail" << side << "\" condim=\"3\"" << fr << sol
+      << "/>\n"
+      << "<pair geom1=\"bulb" << h << "\" geom2=\"clip" << h << "\" condim=\"3\"" << fr << sol
+      << "/>\n";
     for (int k = 0; k < 4; ++k) {
-      x << "<pair geom1=\"rivet" << h << "\" geom2=\"wall" << h << "_" << k << "\" condim=\"3\"" << fr << sol
-        << "/>\n";
+      x << "<pair geom1=\"rivet" << h << "\" geom2=\"wall" << h << "_" << k << "\" condim=\"3\""
+        << fr << sol << "/>\n";
     }
   }
   for (size_t k = 0; k < in.neighbours.size(); ++k) {
-    x << "<pair geom1=\"frame\" geom2=\"nb" << k << "\" condim=\"3\" friction=\"" << F(kFrameFriction) << " "
-      << F(kFrameFriction) << " 0.005 0.0001 0.0001\"" << sol << "/>\n";
+    x << "<pair geom1=\"frame\" geom2=\"nb" << k << "\" condim=\"3\" friction=\""
+      << F(kFrameFriction) << " " << F(kFrameFriction) << " 0.005 0.0001 0.0001\"" << sol << "/>\n";
   }
   x << "</contact>\n</mujoco>\n";
   return x.str();
@@ -287,7 +294,8 @@ TackStageResult RunTackStage(const TackStageInput& in) {
       } else if (t >= nb.down_t0 && nb.down_t1 > nb.down_t0) {
         z = nb.approach_m * (1.0 - (t - nb.down_t0) / (nb.down_t1 - nb.down_t0));
       }
-      const double y = (nb.side == 0 ? -1.0 : 1.0) * (in.module_width + in.module_gap) + nb.along_mm * 1e-3;
+      const double y =
+          (nb.side == 0 ? -1.0 : 1.0) * (in.module_width + in.module_gap) + nb.along_mm * 1e-3;
       double* mp = d->mocap_pos + 3 * nb_mocap[n];
       mp[0] = nb.across_mm * 1e-3;
       mp[1] = y;
@@ -311,7 +319,8 @@ TackStageResult RunTackStage(const TackStageInput& in) {
     for (const auto& f : in.finishes) {
       if (t < f.entry || t >= f.set) continue;
       const Eigen::Vector3d at = hole_world(f.hole);
-      const Eigen::Vector3d fc(f.side_n * std::cos(f.side_dir), f.side_n * std::sin(f.side_dir), f.up_n);
+      const Eigen::Vector3d fc(f.side_n * std::cos(f.side_dir), f.side_n * std::sin(f.side_dir),
+                               f.up_n);
       force += fc;
       torque += (at - com).cross(fc);
     }
@@ -354,9 +363,11 @@ TackStageResult RunTackStage(const TackStageInput& in) {
     }
     if (k % per_sample != 0) continue;
     if (in.trace) {
-      std::fprintf(stderr, "t %.4f rail %.5f %.5f", t, d->qpos[rail_qpos[0]] * 1e3, d->qpos[rail_qpos[1]] * 1e3);
+      std::fprintf(stderr, "t %.4f rail %.5f %.5f", t, d->qpos[rail_qpos[0]] * 1e3,
+                   d->qpos[rail_qpos[1]] * 1e3);
       for (int h = 0; h < 4; ++h) {
-        std::fprintf(stderr, " | clip%d %.4f", h, (d->geom_xpos[3 * clip[h] + 2] - kClipThick / 2.0) * 1e3);
+        std::fprintf(stderr, " | clip%d %.4f", h,
+                     (d->geom_xpos[3 * clip[h] + 2] - kClipThick / 2.0) * 1e3);
       }
       std::fprintf(stderr, " | xy0 %.2f %.2f xy3 %.2f %.2f", d->geom_xpos[3 * clip[0]] * 1e3,
                    d->geom_xpos[3 * clip[0] + 1] * 1e3, d->geom_xpos[3 * clip[3]] * 1e3,
@@ -381,15 +392,17 @@ TackStageResult RunTackStage(const TackStageInput& in) {
         if (wall_pair) bearing[h] += std::hypot(fn, std::hypot(f6[1], f6[2]));
       }
       for (const int g : nb_geom) {
-        if ((con.geom[0] == frame && con.geom[1] == g) || (con.geom[1] == frame && con.geom[0] == g)) {
+        if ((con.geom[0] == frame && con.geom[1] == g) ||
+            (con.geom[1] == frame && con.geom[0] == g)) {
           nb_force += fn;
         }
       }
     }
     out.neighbour_n = std::max(out.neighbour_n, nb_force);
     if (in.trace) {
-      std::fprintf(stderr, "  normal %.1f %.1f %.1f %.1f pull %.1f %.1f %.1f %.1f nb %.1f\n", normal[0], normal[1],
-                   normal[2], normal[3], pull[0], pull[1], pull[2], pull[3], nb_force);
+      std::fprintf(stderr, "  normal %.1f %.1f %.1f %.1f pull %.1f %.1f %.1f %.1f nb %.1f\n",
+                   normal[0], normal[1], normal[2], normal[3], pull[0], pull[1], pull[2], pull[3],
+                   nb_force);
     }
     // The support's bilinear share at each corner (task 443 R3): what a
     // twist-soft module asks of each.
@@ -440,7 +453,8 @@ TackStageResult RunTackStage(const TackStageInput& in) {
       const double clip_bottom = d->geom_xpos[3 * clip[h] + 2] - kClipThick / 2.0;
       const double rigid = std::max(0.0, clip_bottom - d->xpos[3 * rail_body[side] + 2]) * 1e3;
       const double share = share_sum[h] / std::max<size_t>(1, share_window[h].size());
-      const double twist = in.twist_n_per_mm > 0.0 ? std::max(0.0, -share) / in.twist_n_per_mm : 0.0;
+      const double twist =
+          in.twist_n_per_mm > 0.0 ? std::max(0.0, -share) / in.twist_n_per_mm : 0.0;
       if (rigid + twist > hf.lift_mm) {
         hf.lift_mm = rigid + twist;
         hf.lift_rigid_mm = rigid;
@@ -452,7 +466,8 @@ TackStageResult RunTackStage(const TackStageInput& in) {
     }
     const auto [p2, r2] = module_frame();
     out.slip_mm = std::max(out.slip_mm, (p2 - start).head<2>().norm() * 1e3);
-    out.yaw_deg = std::max(out.yaw_deg, std::abs(std::atan2(r2(1, 0), r2(0, 0)) / kDeg - in.yaw_deg));
+    out.yaw_deg =
+        std::max(out.yaw_deg, std::abs(std::atan2(r2(1, 0), r2(0, 0)) / kDeg - in.yaw_deg));
     if (!std::isfinite(p2.x()) || !std::isfinite(p2.z())) {
       out.error = "the tacked stage diverged";
       return out;
@@ -474,17 +489,28 @@ std::string TackInputToJson(const TackStageInput& in) {
   for (const auto& f : in.finishes) {
     j["finishes"].push_back({f.hole, f.look, f.entry, f.set, f.side_n, f.side_dir, f.up_n});
   }
-  for (const auto& b : in.breaks) j["breaks"].push_back({b.side, b.hole, b.t, b.impulse_ns, b.duration_s});
+  for (const auto& b : in.breaks)
+    j["breaks"].push_back({b.side, b.hole, b.t, b.impulse_ns, b.duration_s});
   for (const auto& n : in.neighbours) {
-    j["neighbours"].push_back({n.side, n.down_t0, n.down_t1, n.approach_m, n.along_mm, n.across_mm, n.yaw_deg});
+    j["neighbours"].push_back(
+        {n.side, n.down_t0, n.down_t1, n.approach_m, n.along_mm, n.across_mm, n.yaw_deg});
   }
   j["set_down"] = {in.along_mm, in.across_mm, in.yaw_deg};
   j["mu"] = in.mu;
-  j["values"] = {in.mu_tip, in.clamp_n, in.room_along_mm, in.room_across_mm, in.rivet_radius_mm,
-                 in.strap_preload_n, in.strap_stiffness_n_per_mm, in.twist_n_per_mm, in.timestep,
-                 in.sample_s, in.pull_window_s};
-  j["wind"] = {in.wind.wind_mps, in.wind.wind_azimuth, in.wind.wind_flat_sign, in.wind.wind_cn,
-               in.wind.wind_cn_down, in.wind.wind_cn_up, in.wind.wind_cp_chord, in.wind.air_density};
+  j["values"] = {in.mu_tip,
+                 in.clamp_n,
+                 in.room_along_mm,
+                 in.room_across_mm,
+                 in.rivet_radius_mm,
+                 in.strap_preload_n,
+                 in.strap_stiffness_n_per_mm,
+                 in.twist_n_per_mm,
+                 in.timestep,
+                 in.sample_s,
+                 in.pull_window_s};
+  j["wind"] = {in.wind.wind_mps,      in.wind.wind_azimuth, in.wind.wind_flat_sign,
+               in.wind.wind_cn,       in.wind.wind_cn_down, in.wind.wind_cn_up,
+               in.wind.wind_cp_chord, in.wind.air_density};
   return j.dump();
 }
 
@@ -505,13 +531,15 @@ bool TackInputFromJson(const std::string& line, TackStageInput* in, std::string*
     t.release = j.at("release");
     t.end = j.at("end");
     if (j.contains("finishes")) {
-      for (const auto& f : j.at("finishes")) t.finishes.push_back({f[0], f[1], f[2], f[3], f[4], f[5], f[6]});
+      for (const auto& f : j.at("finishes"))
+        t.finishes.push_back({f[0], f[1], f[2], f[3], f[4], f[5], f[6]});
     }
     if (j.contains("breaks")) {
       for (const auto& b : j.at("breaks")) t.breaks.push_back({b[0], b[1], b[2], b[3], b[4]});
     }
     if (j.contains("neighbours")) {
-      for (const auto& n : j.at("neighbours")) t.neighbours.push_back({n[0], n[1], n[2], n[3], n[4], n[5], n[6]});
+      for (const auto& n : j.at("neighbours"))
+        t.neighbours.push_back({n[0], n[1], n[2], n[3], n[4], n[5], n[6]});
     }
     t.along_mm = j.at("set_down")[0];
     t.across_mm = j.at("set_down")[1];

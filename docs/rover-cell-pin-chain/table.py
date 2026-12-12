@@ -9,6 +9,7 @@ and the solver's lower bound differ: Δ uses the lower bounds (as 247's table) a
 Δ is beside it. The expectation applies 244's realized share of an as-set bound per stage
 (stage 3: 70 %, stages 1-2: 0 %) to both types.
 """
+
 import os
 import re
 
@@ -23,7 +24,10 @@ ROWS = [
     ("V3: no order inside a module (ceiling)", "v3"),
 ]
 R6 = [
-    ("247's R3: V0 + a fourth KR 20 (unplaced), any reach, index 0 s", os.path.join(REACH, "floor_%s_r3_idx0.md")),
+    (
+        "247's R3: V0 + a fourth KR 20 (unplaced), any reach, index 0 s",
+        os.path.join(REACH, "floor_%s_r3_idx0.md"),
+    ),
     ("V1 + the same fourth KR 20, any reach, index 0 s", os.path.join(HERE, "floor_%s_v1_r3.md")),
 ]
 
@@ -53,8 +57,14 @@ def parse(path):
             continue
         m = re.match(r"- +([\d.]+) - +([\d.]+) (\S+) (lp|swage) (\d+)/(\d+)", line)
         if m and cur:
-            sched[cur].append((float(m.group(1)), float(m.group(2)), m.group(3),
-                               "%s %s/%s" % (m.group(4), m.group(5), m.group(6))))
+            sched[cur].append(
+                (
+                    float(m.group(1)),
+                    float(m.group(2)),
+                    m.group(3),
+                    "%s %s/%s" % (m.group(4), m.group(5), m.group(6)),
+                )
+            )
     return out, sched
 
 
@@ -69,10 +79,14 @@ def fmt(best, bound):
 def table(rows, base_path, title):
     base = {t: parse(base_path % t)[0] for t, _ in TYPES}
     for label in ("free", "as set"):
-        print("\n%s, %s (bay 0, Σ of the three stages, s; a bound, a floor change, not a plan):\n"
-              % (title, label))
-        print("| variant | floor at 9 (bound) | Δ9 | floor at 8 (bound) | Δ8 | s a module on the mix "
-              "(Δ9 + Δ8) / 17 | Δ by best span | expected at 244's share (s a module) |")
+        print(
+            "\n%s, %s (bay 0, Σ of the three stages, s; a bound, a floor change, not a plan):\n"
+            % (title, label)
+        )
+        print(
+            "| variant | floor at 9 (bound) | Δ9 | floor at 8 (bound) | Δ8 | s a module on the mix "
+            "(Δ9 + Δ8) / 17 | Δ by best span | expected at 244's share (s a module) |"
+        )
         print("|---|---:|---:|---:|---:|---:|---:|---:|")
         for name, path in rows:
             d, db, ex, cells = {}, {}, {}, []
@@ -84,17 +98,26 @@ def table(rows, base_path, title):
                 ex[t] = sum(SHARE[k] * (st[k][label][1] - b0[k][label][1]) for k in st)
                 cells += [fmt(sums(st, label, 0), sums(st, label, 1)), "%+.2f" % d[t]]
             mix = lambda x: (x["v13"] + x["v13_m8"]) / 17.0
-            print("| %s | %s | **%+.2f** | %+.2f | %s |" % (
-                name, " | ".join(cells), mix(d), mix(db),
-                "%+.2f" % mix(ex) if label == "as set" else "-"))
+            print(
+                "| %s | %s | **%+.2f** | %+.2f | %s |"
+                % (
+                    name,
+                    " | ".join(cells),
+                    mix(d),
+                    mix(db),
+                    "%+.2f" % mix(ex) if label == "as set" else "-",
+                )
+            )
 
 
 def per_stage(rows):
     print("\nPer stage (best span; `/b` the solver's bound where not proven):\n")
     print("| type, stage | " + " | ".join("%s free | %s as set" % (p, p) for _, p in rows) + " |")
     print("|---|" + "---:|" * (2 * len(rows)))
-    data = {p: {t: parse(os.path.join(HERE, "floor_%s_%s.md" % (t, p)))[0] for t, _ in TYPES}
-            for _, p in rows}
+    data = {
+        p: {t: parse(os.path.join(HERE, "floor_%s_%s.md" % (t, p)))[0] for t, _ in TYPES}
+        for _, p in rows
+    }
     for t, n in TYPES:
         for k in (1, 2, 3):
             out = []
@@ -106,10 +129,14 @@ def per_stage(rows):
 
 
 def binding(rows):
-    print("\nWhat binds: the arm and step that end each stage (busiest arm, s of process); as set "
-          "also the last module set and the span after it:\n")
-    print("| variant | type, stage | free: last step (busiest) | as set: last step (busiest) | "
-          "as set: last set (s) → span after it |")
+    print(
+        "\nWhat binds: the arm and step that end each stage (busiest arm, s of process); as set "
+        "also the last module set and the span after it:\n"
+    )
+    print(
+        "| variant | type, stage | free: last step (busiest) | as set: last step (busiest) | "
+        "as set: last set (s) → span after it |"
+    )
     print("|---|---|---|---|---|")
     for name, path in rows:
         for t, n in TYPES:
@@ -137,8 +164,10 @@ def main():
     binding(rows)
     c16 = [(name, os.path.join(HERE, "floor_%%s_%s_c16.md" % p)) for name, p in ROWS]
     if all(os.path.exists(f % t) and os.path.getsize(f % t) for _, f in c16 for t, _ in TYPES):
-        print("\n### R5: every variant re-solved with the pairs under C16's 50 mm kept apart "
-              "(exclude_50mm.json), against V0 so re-solved")
+        print(
+            "\n### R5: every variant re-solved with the pairs under C16's 50 mm kept apart "
+            "(exclude_50mm.json), against V0 so re-solved"
+        )
         table(c16, c16[0][1], "C16")
         per_stage([(n, p + "_c16") for n, p in ROWS])
         binding(c16)

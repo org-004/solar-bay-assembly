@@ -126,9 +126,12 @@ std::vector<double> JointSignals::Values() const {
 std::vector<std::string> JointSignals::Names() {
   std::vector<std::string> n;
   for (const char* s : {"axial", "drive"}) {
-    for (const char* q : {"raw", "over_s", "longest_s", "over_Ns"}) n.push_back(std::string(s) + "_" + q);
-    for (double w : kSignalWindows) n.push_back(std::string(s) + "_avg" + std::to_string(std::lround(w * 1e3)) + "ms");
-    for (double c : kSignalCorners) n.push_back(std::string(s) + "_lp" + std::to_string(std::lround(c)) + "Hz");
+    for (const char* q : {"raw", "over_s", "longest_s", "over_Ns"})
+      n.push_back(std::string(s) + "_" + q);
+    for (double w : kSignalWindows)
+      n.push_back(std::string(s) + "_avg" + std::to_string(std::lround(w * 1e3)) + "ms");
+    for (double c : kSignalCorners)
+      n.push_back(std::string(s) + "_lp" + std::to_string(std::lround(c)) + "Hz");
     n.push_back(std::string(s) + "_cfc60");
     n.push_back(std::string(s) + "_cfc60_longest_s");
   }

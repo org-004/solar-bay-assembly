@@ -78,8 +78,7 @@ std::string Num(double v) {
   return s;
 }
 
-void PrintTable(const std::vector<std::vector<std::string>>& rows,
-                bool pretty) {
+void PrintTable(const std::vector<std::vector<std::string>>& rows, bool pretty) {
   std::vector<size_t> width;
   if (pretty) {
     for (const auto& r : rows) {
@@ -112,32 +111,30 @@ int List() {
   bool listed = false;
   for (const std::string& name : names) {
     std::string error;
-    const auto layout =
-        cell::layout::LoadLayout(dir + "/" + name + ".json", &error);
+    const auto layout = cell::layout::LoadLayout(dir + "/" + name + ".json", &error);
     if (!layout) {
       std::printf("%s\t?\t(does not load: %s)\n", name.c_str(), error.c_str());
       continue;
     }
     const bool is_chosen = chosen && *chosen == name;
     listed = listed || is_chosen;
-    std::printf("%s\t%s\t%s\t%s\n", name.c_str(), is_chosen ? "chosen" : "-",
-                layout->title.c_str(), layout->base.c_str());
+    std::printf("%s\t%s\t%s\t%s\n", name.c_str(), is_chosen ? "chosen" : "-", layout->title.c_str(),
+                layout->base.c_str());
   }
   if (!chosen) {
     std::fprintf(stderr, "no layout is chosen: %s\n", why.c_str());
     return 1;
   }
   if (!listed) {
-    std::fprintf(stderr, "the chosen layout %s is not a layout that loads in %s\n",
-                 chosen->c_str(), dir.c_str());
+    std::fprintf(stderr, "the chosen layout %s is not a layout that loads in %s\n", chosen->c_str(),
+                 dir.c_str());
     return 1;
   }
   return 0;
 }
 
 // "a,b,c" as its parts; false if a part is empty or not a kind of check.
-bool ParseChecks(const std::string& text, std::vector<std::string>* kinds,
-                 std::string* bad) {
+bool ParseChecks(const std::string& text, std::vector<std::string>* kinds, std::string* bad) {
   const std::vector<std::string>& known = cell::layout::CheckKinds();
   size_t start = 0;
   while (true) {
@@ -154,13 +151,13 @@ bool ParseChecks(const std::string& text, std::vector<std::string>* kinds,
 }
 
 void PrintMargins(const CheckReport& report) {
-  std::printf("# margins: clearance %.3f m, joint margin %.1f deg\n",
-              report.clearance_m, report.joint_margin_deg);
+  std::printf("# margins: clearance %.3f m, joint margin %.1f deg\n", report.clearance_m,
+              report.joint_margin_deg);
   for (const auto& p : report.postures) {
-    std::printf("# posture %s: largest change %.2f s between %s and %s; %d "
-                "changes above 2.0 s\n",
-                p.arm.c_str(), p.largest_s, p.from.c_str(), p.to.c_str(),
-                p.above_2s);
+    std::printf(
+        "# posture %s: largest change %.2f s between %s and %s; %d "
+        "changes above 2.0 s\n",
+        p.arm.c_str(), p.largest_s, p.from.c_str(), p.to.c_str(), p.above_2s);
   }
 }
 
@@ -169,8 +166,7 @@ void PrintStages(const cell::layout::Layout& layout, const CheckReport& report) 
   for (const cell::layout::Stage& st : layout.staging->stages) {
     std::string grips;
     for (const cell::layout::Grip& g : st.grips) {
-      grips += (grips.empty() ? "" : ", ") + std::string("bay_hold_") +
-               std::to_string(g.hold);
+      grips += (grips.empty() ? "" : ", ") + std::string("bay_hold_") + std::to_string(g.hold);
     }
     std::string time = "no time";
     for (const CheckRow& r : report.rows) {
@@ -180,11 +176,12 @@ void PrintStages(const cell::layout::Layout& layout, const CheckReport& report) 
         time = buffer;
       }
     }
-    std::printf("# stage %s: tube moved %+.3f m along Y; rails %s; modules "
-                "%s; grips %s; %s\n",
-                st.name.c_str(), st.tube_offset_m, st.rails.c_str(),
-                st.modules.empty() ? "none" : st.modules.c_str(),
-                grips.empty() ? "none" : grips.c_str(), time.c_str());
+    std::printf(
+        "# stage %s: tube moved %+.3f m along Y; rails %s; modules "
+        "%s; grips %s; %s\n",
+        st.name.c_str(), st.tube_offset_m, st.rails.c_str(),
+        st.modules.empty() ? "none" : st.modules.c_str(), grips.empty() ? "none" : grips.c_str(),
+        time.c_str());
   }
 }
 
@@ -209,9 +206,10 @@ int main(int argc, char** argv) {
         for (const std::string& k : cell::layout::CheckKinds()) {
           kinds += (kinds.empty() ? "" : ",") + k;
         }
-        std::fprintf(stderr, "%s--checks takes kinds of check separated by "
-                     "commas, of %s%s\n", kUsage, kinds.c_str(),
-                     i + 1 >= argc ? "" : ("; not \"" + bad + "\"").c_str());
+        std::fprintf(stderr,
+                     "%s--checks takes kinds of check separated by "
+                     "commas, of %s%s\n",
+                     kUsage, kinds.c_str(), i + 1 >= argc ? "" : ("; not \"" + bad + "\"").c_str());
         return 2;
       }
       ++i;
@@ -260,20 +258,17 @@ int main(int argc, char** argv) {
   bool known = false;
   for (const std::string& n : cell::layout::ListLayouts(dir)) known |= n == name;
   if (!known) {
-    std::fprintf(stderr, "no layout %s in %s (--list names them)\n",
-                 name.c_str(), dir.c_str());
+    std::fprintf(stderr, "no layout %s in %s (--list names them)\n", name.c_str(), dir.c_str());
     return 2;
   }
   std::string error;
-  const auto layout =
-      cell::layout::LoadLayout(dir + "/" + name + ".json", &error);
+  const auto layout = cell::layout::LoadLayout(dir + "/" + name + ".json", &error);
   if (!layout) {
-    std::fprintf(stderr, "layout %s does not load: %s\n", name.c_str(),
-                 error.c_str());
+    std::fprintf(stderr, "layout %s does not load: %s\n", name.c_str(), error.c_str());
     return 2;
   }
-  const CheckReport report = cell::layout::CheckLayout(
-      *layout, cell::layout::ModelPaths::FromEnvironment(), options);
+  const CheckReport report =
+      cell::layout::CheckLayout(*layout, cell::layout::ModelPaths::FromEnvironment(), options);
   if (!report.error.empty()) {
     std::fprintf(stderr, "model: %s\n", report.error.c_str());
   }
@@ -294,8 +289,7 @@ int main(int argc, char** argv) {
     for (const auto& s : report.steps) {
       char t[32];
       std::snprintf(t, sizeof(t), "%.2f", s.time_s);
-      rows.push_back({std::to_string(s.number), s.what, s.arm, s.tool, s.part,
-                      s.from, s.to, t});
+      rows.push_back({std::to_string(s.number), s.what, s.arm, s.tool, s.part, s.from, s.to, t});
     }
     PrintTable(rows, pretty);
     std::printf("# bay time %.1f s\n", report.bay_time_s);
@@ -315,10 +309,10 @@ int main(int argc, char** argv) {
       k.passed += r.pass ? 1 : 0;
       // The worst figure: the least margin over its limit, by the sense of
       // the check (a time is a figure: the largest).
-      const bool upper = r.check == "load" || r.check == "time" ||
-                         (r.check == "hold" &&
-                          (r.item == "angle" || r.item.rfind("grip ", 0) == 0)) ||
-                         (r.check == "transport" && r.item == "mass");
+      const bool upper =
+          r.check == "load" || r.check == "time" ||
+          (r.check == "hold" && (r.item == "angle" || r.item.rfind("grip ", 0) == 0)) ||
+          (r.check == "transport" && r.item == "mass");
       const double slack = upper ? r.limit - r.figure : r.figure - r.limit;
       const double score = r.check == "time" ? -r.figure : slack;
       if (!k.any || score < k.worst) {
@@ -327,25 +321,22 @@ int main(int argc, char** argv) {
         k.worst_item = r.item + " " + Num(r.figure) + " " + r.unit;
       }
     }
-    std::vector<std::vector<std::string>> rows = {
-        {"check", "rows", "passed", "failed", "worst"}};
+    std::vector<std::vector<std::string>> rows = {{"check", "rows", "passed", "failed", "worst"}};
     for (const std::string& c : order) {
       const Kind& k = kinds[c];
       rows.push_back({c, std::to_string(k.rows), std::to_string(k.passed),
                       std::to_string(k.rows - k.passed), k.worst_item});
     }
     PrintTable(rows, pretty);
-    std::printf("# bay time %.1f s; %s\n", report.bay_time_s,
-                report.pass ? "pass" : "fail");
+    std::printf("# bay time %.1f s; %s\n", report.bay_time_s, report.pass ? "pass" : "fail");
     PrintMargins(report);
     PrintStages(*layout, report);
   } else {
     std::vector<std::vector<std::string>> rows = {
-        {"check", "item", "arm", "tool", "figure", "unit", "limit", "result",
-         "detail"}};
+        {"check", "item", "arm", "tool", "figure", "unit", "limit", "result", "detail"}};
     for (const CheckRow& r : report.rows) {
-      rows.push_back({r.check, r.item, r.arm, r.tool, Num(r.figure), r.unit,
-                      Num(r.limit), r.pass ? "pass" : "fail", r.detail});
+      rows.push_back({r.check, r.item, r.arm, r.tool, Num(r.figure), r.unit, Num(r.limit),
+                      r.pass ? "pass" : "fail", r.detail});
     }
     PrintTable(rows, pretty);
     std::printf("# bay time %.1f s\n", report.bay_time_s);

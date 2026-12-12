@@ -47,40 +47,40 @@ namespace cell::layout {
 
 // One link of the critical path, oldest first.
 struct PathLink {
-  std::string resource;      // An arm's name, or "rover".
-  std::string kind;          // move, approach, work, retreat; tube_in, clamp, transfer, bay_out.
-  int step = 0;              // The plan step it belongs to.
-  double t0 = 0.0, t1 = 0.0; // The part on the path (t1 cut for a pass link).
-  bool pass = false;         // Reached through a "for X to pass" wait.
+  std::string resource;       // An arm's name, or "rover".
+  std::string kind;           // move, approach, work, retreat; tube_in, clamp, transfer, bay_out.
+  int step = 0;               // The plan step it belongs to.
+  double t0 = 0.0, t1 = 0.0;  // The part on the path (t1 cut for a pass link).
+  bool pass = false;          // Reached through a "for X to pass" wait.
 };
 
 // The seconds of one kind of process in the bay.
 struct ProcessKind {
-  std::string kind;          // A kind of work, tool_change or clamp.
-  std::string basis;         // The row's word; "mixed" when its rows differ.
+  std::string kind;   // A kind of work, tool_change or clamp.
+  std::string basis;  // The row's word; "mixed" when its rows differ.
   bool backed = false;
   double all_s = 0.0, critical_s = 0.0;
 };
 
 struct ProcessSeconds {
   int bay = 0;
-  double span_s = 0.0;       // The path's seconds: tube_in's start to the next's.
+  double span_s = 0.0;  // The path's seconds: tube_in's start to the next's.
   int pass_links = 0;
   double all_s = 0.0, all_assumed_s = 0.0, all_backed_s = 0.0;
   double critical_s = 0.0, critical_assumed_s = 0.0, critical_backed_s = 0.0;
-  std::vector<ProcessKind> kinds;  // WorkKinds() order, then tool_change, clamp; only those present.
+  std::vector<ProcessKind>
+      kinds;  // WorkKinds() order, then tool_change, clamp; only those present.
 };
 
 // The critical path of bay `bay` by the rule above. Nothing, and *error set,
 // when the plan has no tube_in of that bay or the walk finds nothing to take.
-std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay,
-                                                  std::string* error);
+std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std::string* error);
 
 // The process seconds of bay `bay` of the plan, all and on the critical path,
 // each split by class and kind; seconds rounded to 6 decimals. Nothing, and
 // *error set, when the walk fails or a work segment's step maps to no kind.
-std::optional<ProcessSeconds> ComputeProcessSeconds(const Layout& layout, const Plan& plan,
-                                                    int bay, std::string* error);
+std::optional<ProcessSeconds> ComputeProcessSeconds(const Layout& layout, const Plan& plan, int bay,
+                                                    std::string* error);
 
 // Lines for score_layout: the totals and one line a kind.
 std::string ProcessText(const ProcessSeconds& p, const std::string& title);

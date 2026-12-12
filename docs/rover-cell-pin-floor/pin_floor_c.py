@@ -77,9 +77,12 @@ def able_of(plan, layout, modules):
     slots, app, ret, _, _ = gather(plan, layout)
     able = {}
     for _, m, h, kind, _ in ops_of(modules):
-        able[(m, h, kind)] = [an for an in pp.PIN_ARMS
-                              if pf.pose(app, slots, an, m, h, kind)[0] is not None
-                              and pf.pose(ret, slots, an, m, h, kind)[0] is not None]
+        able[(m, h, kind)] = [
+            an
+            for an in pp.PIN_ARMS
+            if pf.pose(app, slots, an, m, h, kind)[0] is not None
+            and pf.pose(ret, slots, an, m, h, kind)[0] is not None
+        ]
     return able
 
 
@@ -88,14 +91,18 @@ def solve(plan, layout, arms, modules, release, allow=None, limit=60.0, cap=None
     one fixed arm, and a deterministic search. Returns None when no span below cap exists, else
     (span found, bound, proven, schedule)."""
     from ortools.sat.python import cp_model
+
     slots, app, ret, leg, wait = gather(plan, layout)
     ops = ops_of(modules)
     able = {}
     for i, (_, m, h, kind, _) in enumerate(ops):
-        able[i] = [an for an in pp.PIN_ARMS
-                   if pf.pose(app, slots, an, m, h, kind)[0] is not None
-                   and pf.pose(ret, slots, an, m, h, kind)[0] is not None
-                   and (allow is None or an in allow[(m, h, kind)])]
+        able[i] = [
+            an
+            for an in pp.PIN_ARMS
+            if pf.pose(app, slots, an, m, h, kind)[0] is not None
+            and pf.pose(ret, slots, an, m, h, kind)[0] is not None
+            and (allow is None or an in allow[(m, h, kind)])
+        ]
         if not able[i]:
             raise SystemExit("no arm for %s" % (ops[i][0],))
     md = cp_model.CpModel()
@@ -142,16 +149,20 @@ def solve(plan, layout, arms, modules, release, allow=None, limit=60.0, cap=None
                     best = 0.0
                     break
                 q2 = pf.pose(ret, slots, an, m2, h2, kind2)[0]
-                best = min(best, leg[(an, kind2, "retreat")] + A.move(q2, qa)
-                           + leg[(an, kind, "approach")])
+                best = min(
+                    best, leg[(an, kind2, "retreat")] + A.move(q2, qa) + leg[(an, kind, "approach")]
+                )
             tin[i] = int(round(best * MS))
             tout[i] = int(round((leg[(an, kind, "retreat")] + A.move(qr, w)) * MS))
         ivs = []
         for i in nodes:
             pre = md.NewIntVar(-horizon, horizon, "")
             md.Add(pre == start[i] - tin[i])
-            ivs.append(md.NewOptionalIntervalVar(pre, tin[i] + int(round(ops[i][4] * MS)), end[i],
-                                                 pres[(i, an)], ""))
+            ivs.append(
+                md.NewOptionalIntervalVar(
+                    pre, tin[i] + int(round(ops[i][4] * MS)), end[i], pres[(i, an)], ""
+                )
+            )
             md.Add(span >= end[i] + tout[i]).OnlyEnforceIf(pres[(i, an)])
             md.Add(start[i] >= tin[i]).OnlyEnforceIf(pres[(i, an)])
         md.AddNoOverlap(ivs)
@@ -201,8 +212,12 @@ def solve(plan, layout, arms, modules, release, allow=None, limit=60.0, cap=None
     for i, op in enumerate(ops):
         an = [a for a in able[i] if sol.Value(pres[(i, a)])][0]
         sched.append((sol.Value(start[i]) / MS, sol.Value(end[i]) / MS, an, op[0]))
-    return (sol.Value(span) / MS, sol.BestObjectiveBound() / MS, st == cp_model.OPTIMAL,
-            sorted(sched))
+    return (
+        sol.Value(span) / MS,
+        sol.BestObjectiveBound() / MS,
+        st == cp_model.OPTIMAL,
+        sorted(sched),
+    )
 
 
 def floor_stage(plan, layout, arms, modules, release, limit, log):
@@ -217,10 +232,13 @@ def floor_stage(plan, layout, arms, modules, release, limit, log):
     if not split:  # 234's tool set: 234's own proof (Held-Karp bounds, an assignment a solve)
         log("  whole stage %.3f >= %.3f; 234's enumeration" % (best, r[1]))
         b, fl, sc, n, _ = pf.floor_stage(plan, layout, arms, modules, release, workers=2)
-        return (b, fl, sc, solves + n) if b < best - 1e-6 else (best, max(fl, r[1]), sched,
-                                                                  solves + n)
-    log("  whole stage %.3f >= %.3f; %d branches on pin_arm_c's locate-pins"
-        % (best, r[1], 2 ** len(split)))
+        return (
+            (b, fl, sc, solves + n) if b < best - 1e-6 else (best, max(fl, r[1]), sched, solves + n)
+        )
+    log(
+        "  whole stage %.3f >= %.3f; %d branches on pin_arm_c's locate-pins"
+        % (best, r[1], 2 ** len(split))
+    )
     floors = []
     for choice in itertools.product((True, False), repeat=len(split)):
         allow = {o: set(an) for o, an in able.items()}
@@ -234,8 +252,10 @@ def floor_stage(plan, layout, arms, modules, release, limit, log):
         if b[3]:
             best, sched = b[0], b[3]
         floors.append(b[0] if b[2] else b[1])
-        log("  branch %s: %s %.3f >= %.3f" % ("".join("c" if c else "-" for c in choice),
-                                               "best" if b[3] else "open", b[0], b[1]))
+        log(
+            "  branch %s: %s %.3f >= %.3f"
+            % ("".join("c" if c else "-" for c in choice), "best" if b[3] else "open", b[0], b[1])
+        )
     return best, min(min(floors), best), sched, solves
 
 
@@ -262,8 +282,9 @@ def main(argv):
     plan = pp.load(argv[1])
     layout = pp.load(argv[2])
     bay = int(argv[argv.index("--bay") + 1]) if "--bay" in argv else 0
-    arms = {a["name"]: pf.Arm(a, plan["figures"]) for a in layout["arms"]
-            if a["name"] in pp.PIN_ARMS}
+    arms = {
+        a["name"]: pf.Arm(a, plan["figures"]) for a in layout["arms"] if a["name"] in pp.PIN_ARMS
+    }
     mods = pf.stage_modules(layout, plan)
     slots, app, ret, leg, wait = gather(plan, layout)
     windows = pp.stage_windows(plan, bay)
@@ -273,13 +294,16 @@ def main(argv):
         if m and s.get("bay", 0) == bay:
             sets[int(m.group(1))] = s["end"]
     log = lambda text: print(text, file=sys.stderr, flush=True)
-    tools = ("pin_arm_c locates, pins and swages (R1)" if c_pins
-             else "pin_arm_c swages only (234)")
+    tools = "pin_arm_c locates, pins and swages (R1)" if c_pins else "pin_arm_c swages only (234)"
     moves = "every pin-arm move 0 s (R2)" if no_moves else "moves as 234"
-    print("# %s, bay %d: the pin side's floor per stage (s); %s; %s\n"
-          % (plan["layout"], bay, tools, moves))
-    print("Legs (the plan's, least%s): " % ("; pin_arm_c lp = its swage legs" if c_pins else "")
-          + ", ".join("%s %s %s %.3f" % (k[0], k[1], k[2], v) for k, v in sorted(leg.items())))
+    print(
+        "# %s, bay %d: the pin side's floor per stage (s); %s; %s\n"
+        % (plan["layout"], bay, tools, moves)
+    )
+    print(
+        "Legs (the plan's, least%s): " % ("; pin_arm_c lp = its swage legs" if c_pins else "")
+        + ", ".join("%s %s %s %.3f" % (k[0], k[1], k[2], v) for k, v in sorted(leg.items()))
+    )
     print("\nSolver: CP-SAT, 2 workers, interleaved, deterministic limit %.0f per solve.\n" % limit)
     rows, details = [], []
     for k, ms in enumerate(mods):
@@ -302,27 +326,54 @@ def main(argv):
                 elif src != "own":
                     borrowed.append("%d/%d from module %s" % (m, h, src.split()[-1]))
         rows.append((k + 1, ms, rel, free, asset, pb, borrowed, nopose))
-        log("stage %d: free %.3f (floor %.3f), as set %.3f (floor %.3f)" % (
-            k + 1, free[0], free[1], asset[0], asset[1]))
+        log(
+            "stage %d: free %.3f (floor %.3f), as set %.3f (floor %.3f)"
+            % (k + 1, free[0], free[1], asset[0], asset[1])
+        )
         details.append((k + 1, free, asset))
 
     def fig(r):
-        return ("%.2f (proven)" % r[0] if r[1] >= r[0] - 1e-6
-                else "%.2f, floor %.2f, gap %.2f" % (r[0], r[1], r[0] - r[1]))
-    print("| stage | modules (slot) | module sets end (plan, from the stage's opening) | free | "
-          "as set | process: most one arm must do | process: total / 3 | solves (free; as set) "
-          "| pin_arm_c's poses from another stage | holes pin_arm_c has no pose at |")
+        return (
+            "%.2f (proven)" % r[0]
+            if r[1] >= r[0] - 1e-6
+            else "%.2f, floor %.2f, gap %.2f" % (r[0], r[1], r[0] - r[1])
+        )
+
+    print(
+        "| stage | modules (slot) | module sets end (plan, from the stage's opening) | free | "
+        "as set | process: most one arm must do | process: total / 3 | solves (free; as set) "
+        "| pin_arm_c's poses from another stage | holes pin_arm_c has no pose at |"
+    )
     print("|---|---|---|---:|---:|---:|---:|---|---|---|")
     for k, ms, rel, free, asset, pb, borrowed, nopose in rows:
-        print("| %d | %s | %s | %s | %s | %.2f (%s) | %.2f | %d; %d | %s | %s |"
-              % (k, ", ".join("%d (%d)" % (m, slots[m]) for m in ms),
-                 ", ".join("%d: %.2f" % kv for kv in sorted(rel.items())), fig(free), fig(asset),
-                 pb[0], pb[1], pb[2], free[3], asset[3], "; ".join(borrowed) or "-",
-                 ", ".join(nopose) or "-"))
-    print("\nSum over the stages: free %.2f (floor %.2f), as set %.2f (floor %.2f); process bound "
-          "%.2f s (each stage's larger figure)." % (
-              sum(r[3][0] for r in rows), sum(r[3][1] for r in rows), sum(r[4][0] for r in rows),
-              sum(r[4][1] for r in rows), sum(max(r[5][0], r[5][2]) for r in rows)))
+        print(
+            "| %d | %s | %s | %s | %s | %.2f (%s) | %.2f | %d; %d | %s | %s |"
+            % (
+                k,
+                ", ".join("%d (%d)" % (m, slots[m]) for m in ms),
+                ", ".join("%d: %.2f" % kv for kv in sorted(rel.items())),
+                fig(free),
+                fig(asset),
+                pb[0],
+                pb[1],
+                pb[2],
+                free[3],
+                asset[3],
+                "; ".join(borrowed) or "-",
+                ", ".join(nopose) or "-",
+            )
+        )
+    print(
+        "\nSum over the stages: free %.2f (floor %.2f), as set %.2f (floor %.2f); process bound "
+        "%.2f s (each stage's larger figure)."
+        % (
+            sum(r[3][0] for r in rows),
+            sum(r[3][1] for r in rows),
+            sum(r[4][0] for r in rows),
+            sum(r[4][1] for r in rows),
+            sum(max(r[5][0], r[5][2]) for r in rows),
+        )
+    )
     for k, free, asset in details:
         for label, r in (("free", free), ("as set", asset)):
             print("\n## Stage %d, %s: %.2f s\n" % (k, label, r[0]))

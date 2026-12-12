@@ -30,8 +30,8 @@ struct ShroudC16 {
   double use = 0;         // % of the limit used: 100 * limit / least (least 0: 1,000)
   double least_mm = 1e9;  // the clearance then
   double limit_mm = 50;
-  std::string what;       // part to obstacle
-  int stage = -1;         // 10 * phase + step, -2 the entry
+  std::string what;  // part to obstacle
+  int stage = -1;    // 10 * phase + step, -2 the entry
 };
 struct ShroudReport {
   bool on = false;

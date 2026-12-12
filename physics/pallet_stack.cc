@@ -73,43 +73,47 @@ Eigen::Vector3d Gravity(const StackOptions& o) {
 std::string PalletStackXml(const StackOptions& o) {
   const double l = bay::kModuleLength, w = bay::kModuleWidth, t = bay::kModuleThickness;
   const double front = DeckFront(o), back = StackBack(o);
-  const double deck_y = 0.5 * (front + back + 0.05), deck_half_y = 0.5 * (back + 0.05 - front) + 0.02;
+  const double deck_y = 0.5 * (front + back + 0.05),
+               deck_half_y = 0.5 * (back + 0.05 - front) + 0.02;
   const Eigen::Vector3d g = Gravity(o);
   std::string x = "<mujoco model=\"pallet_stack\">\n";
-  x += "  <option timestep=\"" + Num(o.timestep) + "\" gravity=\"" + Num(g.x()) + " " + Num(g.y()) + " " +
-       Num(g.z()) + "\" cone=\"elliptic\" impratio=\"10\" integrator=\"implicitfast\"/>\n";
+  x += "  <option timestep=\"" + Num(o.timestep) + "\" gravity=\"" + Num(g.x()) + " " + Num(g.y()) +
+       " " + Num(g.z()) + "\" cone=\"elliptic\" impratio=\"10\" integrator=\"implicitfast\"/>\n";
   x += "  <size memory=\"64M\"/>\n";
   x += "  <default><geom solref=\"" + Num(o.solref_s) + " 1\"/></default>\n";
   x += "  <worldbody>\n";
   // The deck (its top at z 0) and its tray: a curb at the back and each end.
   const std::string tray = "priority=\"1\" friction=\"" + Num(o.tray_friction) + " 0.005 0.0001\"";
-  x += "    <geom name=\"deck\" type=\"box\" " + tray + " pos=\"0 " + Num(deck_y) + " -0.05\" size=\"" +
-       Num(0.5 * l + 0.03) + " " + Num(deck_half_y) + " 0.05\"/>\n";
+  x += "    <geom name=\"deck\" type=\"box\" " + tray + " pos=\"0 " + Num(deck_y) +
+       " -0.05\" size=\"" + Num(0.5 * l + 0.03) + " " + Num(deck_half_y) + " 0.05\"/>\n";
   const double cz = 0.5 * o.curb_m;
-  x += "    <geom name=\"curb_back\" type=\"box\" " + tray + " pos=\"0 " + Num(back + 0.06) + " " + Num(cz) +
-       "\" size=\"" + Num(0.5 * l + 0.03) + " 0.01 " + Num(cz) + "\"/>\n";
+  x += "    <geom name=\"curb_back\" type=\"box\" " + tray + " pos=\"0 " + Num(back + 0.06) + " " +
+       Num(cz) + "\" size=\"" + Num(0.5 * l + 0.03) + " 0.01 " + Num(cz) + "\"/>\n";
   for (const int s : {-1, 1}) {
-    x += "    <geom name=\"curb_" + std::string(s < 0 ? "lo" : "hi") + "\" type=\"box\" " + tray + " pos=\"" +
-         Num(s * (0.5 * l + 0.015)) + " " + Num(deck_y) + " " + Num(cz) + "\" size=\"0.01 " +
-         Num(deck_half_y) + " " + Num(cz) + "\"/>\n";
+    x += "    <geom name=\"curb_" + std::string(s < 0 ? "lo" : "hi") + "\" type=\"box\" " + tray +
+         " pos=\"" + Num(s * (0.5 * l + 0.015)) + " " + Num(deck_y) + " " + Num(cz) +
+         "\" size=\"0.01 " + Num(deck_half_y) + " " + Num(cz) + "\"/>\n";
   }
   if (o.hold.backstop) {
     // A plate parallel to the modules, just behind the last one's back.
     const double h = o.hold.backstop_m;
-    const Eigen::Vector3d c(0.0, back + 0.011 + 0.5 * h * std::sin(o.lean), 0.5 * h * std::cos(o.lean));
-    x += "    <geom name=\"backstop\" type=\"box\" " + tray + " pos=\"" + Num(c.x()) + " " + Num(c.y()) + " " +
-         Num(c.z()) + "\" euler=\"" + Num(-o.lean / kDeg) + " 0 0\" size=\"" + Num(0.5 * l) + " 0.01 " +
-         Num(0.5 * h) + "\"/>\n";
+    const Eigen::Vector3d c(0.0, back + 0.011 + 0.5 * h * std::sin(o.lean),
+                            0.5 * h * std::cos(o.lean));
+    x += "    <geom name=\"backstop\" type=\"box\" " + tray + " pos=\"" + Num(c.x()) + " " +
+         Num(c.y()) + " " + Num(c.z()) + "\" euler=\"" + Num(-o.lean / kDeg) + " 0 0\" size=\"" +
+         Num(0.5 * l) + " 0.01 " + Num(0.5 * h) + "\"/>\n";
   }
   x += "    <geom name=\"ground\" type=\"plane\" pos=\"0 0 -0.752\" size=\"20 20 0.1\"/>\n";
   const std::vector<Place> places = Places(o);
   for (int j = 0; j < o.modules; ++j) {
     const Place& p = places[j];
-    x += "    <body name=\"m" + std::to_string(j) + "\" pos=\"" + Num(p.centre.x()) + " " + Num(p.centre.y()) + " " +
-         Num(p.centre.z()) + "\" quat=\"" + Num(p.quat.w()) + " " + Num(p.quat.x()) + " " + Num(p.quat.y()) + " " +
-         Num(p.quat.z()) + "\">\n      <freejoint/>\n";
-    x += "      <geom type=\"box\" size=\"" + Num(0.5 * l) + " " + Num(0.5 * t) + " " + Num(0.5 * w) + "\" mass=\"" +
-         Num(bay::kModuleMass) + "\" friction=\"" + Num(o.frame_friction) + " 0.005 0.0001\"/>\n    </body>\n";
+    x += "    <body name=\"m" + std::to_string(j) + "\" pos=\"" + Num(p.centre.x()) + " " +
+         Num(p.centre.y()) + " " + Num(p.centre.z()) + "\" quat=\"" + Num(p.quat.w()) + " " +
+         Num(p.quat.x()) + " " + Num(p.quat.y()) + " " + Num(p.quat.z()) +
+         "\">\n      <freejoint/>\n";
+    x += "      <geom type=\"box\" size=\"" + Num(0.5 * l) + " " + Num(0.5 * t) + " " +
+         Num(0.5 * w) + "\" mass=\"" + Num(bay::kModuleMass) + "\" friction=\"" +
+         Num(o.frame_friction) + " 0.005 0.0001\"/>\n    </body>\n";
   }
   x += "  </worldbody>\n</mujoco>\n";
   return x;
@@ -225,8 +229,10 @@ StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& 
       const bool windward = k == 0 ? c > 0.0 : c < 0.0;
       double cp = windward ? o.cp_windward : o.cp_leeward;
       if (c < 0.0) cp *= o.hold.screen;  // From behind the stack.
-      // A backstop covers the last module's back: the plate, not the module, takes that face's pressure.
-      if (k == 1 && o.hold.backstop) cp *= std::max(0.0, 1.0 - o.hold.backstop_m / bay::kModuleWidth);
+      // A backstop covers the last module's back: the plate, not the module, takes that face's
+      // pressure.
+      if (k == 1 && o.hold.backstop)
+        cp *= std::max(0.0, 1.0 - o.hold.backstop_m / bay::kModuleWidth);
       force[k] = q * area * cp * c * nrm;
     }
     for (int k = 0; k < 2; ++k) {
@@ -239,7 +245,8 @@ StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& 
       pose(j, &p, &rot);
       const Eigen::Vector3d ax = rot.col(0);
       const double e = wind.dot(ax);
-      const Eigen::Vector3d f = q * end_area * (o.cp_windward + o.cp_leeward) * o.hold.screen * e * ax;
+      const Eigen::Vector3d f =
+          q * end_area * (o.cp_windward + o.cp_leeward) * o.hold.screen * e * ax;
       for (int i = 0; i < 3; ++i) d->xfrc_applied[6 * body[j] + i] += f[i];
     }
   };
@@ -288,7 +295,8 @@ StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& 
   };
   // Measures every module left against its place; counts each once.
   const double deck_lo = DeckFront(o) - 0.02, deck_hi = StackBack(o) + 0.08;
-  auto check = [&](int take, bool after_take, double gust, double* worst_turn, double* worst_slide) {
+  auto check = [&](int take, bool after_take, double gust, double* worst_turn,
+                   double* worst_slide) {
     bool any = false;
     int left = 0;
     for (int j = 0; j < n; ++j) left += gone[j] ? 0 : 1;
@@ -351,7 +359,8 @@ StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& 
       Eigen::Vector3d p1;
       Eigen::Matrix3d r1;
       pose(next, &p1, &r1);
-      take_turn = Eigen::AngleAxisd(places[next].quat.toRotationMatrix().transpose() * r1).angle() / kDeg;
+      take_turn =
+          Eigen::AngleAxisd(places[next].quat.toRotationMatrix().transpose() * r1).angle() / kDeg;
     }
     check(i, true, tk.gust_10m, &turn, &slide);
     if (std::getenv("SBA_STACK_TRACE") != nullptr) {

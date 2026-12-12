@@ -60,15 +60,14 @@ struct Load {
 // The clamp's pull on a rail at `pos`, `rot` (its frame in the tube's, the
 // tube's axis on Y through the origin), bolt force `f`, the bolt's offset in
 // its hole `offset` (m), band friction `mu`.
-inline Load PinLoads(const Eigen::Vector3d& pos, const Eigen::Matrix3d& rot,
-                     double f, double offset, double mu) {
+inline Load PinLoads(const Eigen::Vector3d& pos, const Eigen::Matrix3d& rot, double f,
+                     double offset, double mu) {
   Load out;
   const double r = kBandRadius;
   std::array<double, 2> beta{}, leg{};
   for (int i = 0; i < 2; ++i) {
     const double s = i == 0 ? -1.0 : 1.0;
-    const Eigen::Vector3d p =
-        pos + rot * Eigen::Vector3d(s * kBandRadius, offset, kPinZ);
+    const Eigen::Vector3d p = pos + rot * Eigen::Vector3d(s * kBandRadius, offset, kPinZ);
     out.point[i] = p;
     const double d = std::max(std::hypot(p.x(), p.z()), r * (1.0 + 1e-9));
     const double alpha = std::atan2(p.z(), p.x());
@@ -83,8 +82,7 @@ inline Load PinLoads(const Eigen::Vector3d& pos, const Eigen::Matrix3d& rot,
   out.wrap[0] = total - out.wrap[1];
   for (int i = 0; i < 2; ++i) {
     out.tension[i] = f * std::exp(-mu * out.wrap[i]);
-    const Eigen::Vector3d q(r * std::cos(beta[i]), out.point[i].y(),
-                            r * std::sin(beta[i]));
+    const Eigen::Vector3d q(r * std::cos(beta[i]), out.point[i].y(), r * std::sin(beta[i]));
     out.force[i] = out.tension[i] * (q - out.point[i]).normalized();
   }
   return out;

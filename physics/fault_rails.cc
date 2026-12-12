@@ -49,19 +49,22 @@ RailHole HoleOf(const Draws& draws, int bay, int rail) {
 }
 
 RailOutcome RailFaults(const BayType& type, int bay, const Draws& draws,
-                       const std::map<int, RailSetPose>& poses, const std::map<int, std::string>& arms,
-                       std::vector<Fault>* out, FaultMargins* margins) {
+                       const std::map<int, RailSetPose>& poses,
+                       const std::map<int, std::string>& arms, std::vector<Fault>* out,
+                       FaultMargins* margins) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
   const RailHoldRule& rule = type.hold;
-  const double play_x = rule.PlayAcrossMm(), play_y = rule.PlayAlongMm(), play_round = rule.PlayRoundDeg();
+  const double play_x = rule.PlayAcrossMm(), play_y = rule.PlayAlongMm(),
+               play_round = rule.PlayRoundDeg();
   const double play_yaw = RailPlay().yaw_deg;
   const double radius = bay::kTubeRadius * 1e3;
   const double lever = (bay::kRailTopHeight - bay::kTubeRadius) * 1e3;  // Tab to top.
   RailOutcome o;
   for (const auto& [k, pose] : poses) {
     const std::string arm = arms.count(k) ? arms.at(k) : "";
-    const std::map<std::string, std::string> inst = {{"operation", Rail(k)}, {"arm_bay", arm}, {"rail", Rail(k)}};
+    const std::map<std::string, std::string> inst = {
+        {"operation", Rail(k)}, {"arm_bay", arm}, {"rail", Rail(k)}};
     const Terms look_x = draws.Terms("outcome:rail_xy", bay, inst, 0);
     const Terms look_y = draws.Terms("outcome:rail_xy", bay, inst, 1);
     const Terms slot = draws.Terms("outcome:rail_slot", bay, inst, 1);
@@ -86,19 +89,23 @@ RailOutcome RailFaults(const BayType& type, int bay, const Draws& draws,
     for (const auto& t : slot) yt.emplace_back(t.first + of, t.second);
     const double held_top = (radius + lever) * hold.round_rad;
     Terms& tt = o.top_terms[k];
-    tt.emplace_back("physics: rail " + std::to_string(k) + " across at its top", o.top_mm[k] - Sum(look_x) - held_top);
+    tt.emplace_back("physics: rail " + std::to_string(k) + " across at its top",
+                    o.top_mm[k] - Sum(look_x) - held_top);
     Append(&tt, Share(hole.round, held_top, of), 1.0);
     for (const auto& t : look_x) tt.emplace_back(t.first + of, t.second);
     Terms& rt = o.round_terms[k];
-    rt.emplace_back("physics: rail " + std::to_string(k) + " round", pose.round_deg - hold.round_rad / kDeg);
+    rt.emplace_back("physics: rail " + std::to_string(k) + " round",
+                    pose.round_deg - hold.round_rad / kDeg);
     Append(&rt, Share(hole.round, hold.round_rad / kDeg, of), 1.0);
 
-    const std::string where = type.name + " bay " + std::to_string(bay) + " rail " + std::to_string(k);
+    const std::string where =
+        type.name + " bay " + std::to_string(bay) + " rail " + std::to_string(k);
     NoteMargin(margins, "rail tab along", tab_y, play_y, play_y - std::abs(tab_y), "mm", where);
     NoteMargin(margins, "rail tab across", tab_x, play_x, play_x - std::abs(tab_x), "mm", where);
     NoteMargin(margins, "rail round against its hole", round_off_hole, play_round,
                play_round - std::abs(round_off_hole), "deg", where);
-    NoteMargin(margins, "rail yaw", pose.yaw_deg, play_yaw, play_yaw - std::abs(pose.yaw_deg), "deg", where);
+    NoteMargin(margins, "rail yaw", pose.yaw_deg, play_yaw, play_yaw - std::abs(pose.yaw_deg),
+               "deg", where);
     Fault f;
     f.bay = bay;
     f.type = type.name;
@@ -127,7 +134,8 @@ RailOutcome RailFaults(const BayType& type, int bay, const Draws& draws,
       f.value = round ? round_off_hole : pose.yaw_deg;
       f.limit = round ? play_round : play_yaw;
       f.unit = round ? "deg round the tube against its hole" : "deg of yaw";
-      f.terms.emplace_back(round ? "physics: rail round" : "physics: rail yaw", round ? pose.round_deg : pose.yaw_deg);
+      f.terms.emplace_back(round ? "physics: rail round" : "physics: rail yaw",
+                           round ? pose.round_deg : pose.yaw_deg);
       if (round) Append(&f.terms, Share(hole.round, hole.round_mm / radius / kDeg, ""), -1.0);
     } else {
       continue;
@@ -148,9 +156,11 @@ void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const Ra
   for (const auto& [m, sd] : set_down) {
     if (skip.count(m) || !rails.top_mm.count(m) || !rails.top_mm.count(m + 1)) continue;
     const std::string arm = module_arm.count(m) ? module_arm.at(m) : "";
-    const std::string where = type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m);
-    const std::map<std::string, std::string> inst = {
-        {"operation", "set" + std::to_string(m)}, {"arm_bay", arm}, {"module", "m" + std::to_string(m)}};
+    const std::string where =
+        type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m);
+    const std::map<std::string, std::string> inst = {{"operation", "set" + std::to_string(m)},
+                                                     {"arm_bay", arm},
+                                                     {"module", "m" + std::to_string(m)}};
     const Terms look_x = draws.Terms("outcome:set_xy", bay, inst, 0);
     const Terms look_yaw = draws.Terms("outcome:set_yaw", bay, inst, 0);
     // Fitted across to its two rails' tops as the set's look sees them: each
@@ -163,7 +173,8 @@ void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const Ra
       const int k = m + side, other = m + 1 - side;
       const double yh = bay::HolePlace(side * 2).y() * 1e3;
       const double e = x - yh * yaw + 0.5 * (rails.top_mm.at(other) - rails.top_mm.at(k));
-      NoteMargin(margins, "pins across", e, pins, pins - std::abs(e), "mm", where + " side " + std::to_string(side));
+      NoteMargin(margins, "pins across", e, pins, pins - std::abs(e), "mm",
+                 where + " side " + std::to_string(side));
       if (std::abs(e) <= pins) continue;
       Fault f;
       f.bay = bay;

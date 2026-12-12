@@ -88,9 +88,9 @@ namespace cell::layout {
 
 // One link of a chain.
 struct ChainLink {
-  std::string what;        // The step's (or "release", "bay_out", ...).
-  std::string arm;         // "" for an event.
-  int step = 0;            // Its number in the plan.
+  std::string what;  // The step's (or "release", "bay_out", ...).
+  std::string arm;   // "" for an event.
+  int step = 0;      // Its number in the plan.
   bool event = false;
   double start = 0.0;      // When the block (or event) starts.
   double end = 0.0;        // When its successor in the chain may start.
@@ -102,10 +102,10 @@ struct ChainLink {
   // before it, if any: "way", "hold", "way+hold" or "" (none).
   std::string cause;
   std::string wait_cause;
-  double wait_s = 0.0;     // start - the end of the link before it.
+  double wait_s = 0.0;               // start - the end of the link before it.
   double way_s = 0.0, hold_s = 0.0;  // Its parts; way_s + hold_s = wait_s.
-  std::string by;          // way: the arm (or "the tube") in its way.
-  std::string text;        // The reason in words.
+  std::string by;                    // way: the arm (or "the tube") in its way.
+  std::string text;                  // The reason in words.
   // The split of [start, end].
   double motion_s = 0.0, work_s = 0.0, slowed_s = 0.0, inner_wait_s = 0.0;
 };
@@ -119,8 +119,8 @@ struct ChainArm {
 
 struct CriticalChain {
   int bay = 0;
-  double from_s = 0.0;     // The root's end (0 for bay 0).
-  double to_s = 0.0;       // The release's end.
+  double from_s = 0.0;           // The root's end (0 for bay 0).
+  double to_s = 0.0;             // The release's end.
   std::vector<ChainLink> links;  // From the root's successor to the release.
   std::vector<ChainArm> arms;    // In order of first appearance.
   // The other arms' ends: for each arm but the last block's, the end of its

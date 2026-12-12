@@ -60,7 +60,11 @@ def fails_text(lines):
     w = within(lines)
     over = (w[1] - w[0] - len(out)) if w else 0
     if over > 0:
-        peaks = ["%s %s / %s d%s" % (n, p, lim, dr) for n, p, lim, u, dr in margins(lines, True) if float(p) > float(lim)]
+        peaks = [
+            "%s %s / %s d%s" % (n, p, lim, dr)
+            for n, p, lim, u, dr in margins(lines, True)
+            if float(p) > float(lim)
+        ]
         out.append("%d over a limit (peak %s)" % (over, "; ".join(peaks)))
     return ", ".join(out) if out else "-"
 
@@ -120,8 +124,18 @@ def grab(sec, pattern, default="?"):
     return default
 
 
-SWEEPS = [("9", "300"), ("8", "300"), ("9", "150"), ("8", "150"), ("9", "200"), ("8", "200"),
-          ("9", "400"), ("8", "400"), ("9", "500"), ("8", "500")]
+SWEEPS = [
+    ("9", "300"),
+    ("8", "300"),
+    ("9", "150"),
+    ("8", "150"),
+    ("9", "200"),
+    ("8", "200"),
+    ("9", "400"),
+    ("8", "400"),
+    ("9", "500"),
+    ("8", "500"),
+]
 
 
 def sweep_sec(d, bay, k, fmt="%s_%s.txt", mix="mix_300.txt"):
@@ -137,15 +151,21 @@ P1IMU = os.path.join(HERE, "..", "..", "p1-imu", "sweeps")
 
 
 def sweeps_table(rebased=False):
-    print("| sweep | c (mm) | within | median s | joint tilt med/max deg | net axial max N | latch engaged | latch window least mm | C16 piles / placed mm | three tightest (% used, draw) | failures |")
+    print(
+        "| sweep | c (mm) | within | median s | joint tilt med/max deg | net axial max N | latch engaged | latch window least mm | C16 piles / placed mm | three tightest (% used, draw) | failures |"
+    )
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     for bay, k in SWEEPS:
         if rebased:  # main after task 388 (P1 from the entry's settle): 388's after-* at c = 1.0
-            runs = (("1.0", P1IMU, "after-%s-%s.txt", "after-mix.txt"),
-                    ("1.2", os.path.join(HERE, "sweeps_rebased"), "%s_%s.txt", "mix_300.txt"))
+            runs = (
+                ("1.0", P1IMU, "after-%s-%s.txt", "after-mix.txt"),
+                ("1.2", os.path.join(HERE, "sweeps_rebased"), "%s_%s.txt", "mix_300.txt"),
+            )
         else:
-            runs = (("1.0", os.path.join(E330, "sweeps"), "%s_%s.txt", "mix_300.txt"),
-                    ("1.2", os.path.join(HERE, "sweeps"), "%s_%s.txt", "mix_300.txt"))
+            runs = (
+                ("1.0", os.path.join(E330, "sweeps"), "%s_%s.txt", "mix_300.txt"),
+                ("1.2", os.path.join(HERE, "sweeps"), "%s_%s.txt", "mix_300.txt"),
+            )
         for c, d, fmt, mix in runs:
             try:
                 s = sweep_sec(d, bay, k, fmt, mix)
@@ -159,15 +179,42 @@ def sweeps_table(rebased=False):
             tilt = grab(s, r"^joint \(counted\): tilt median ([0-9.]+) max ([0-9.]+)")
             ax = grab(s, r"^net axial joint force, arrival.*?max (\d+) N")[0]
             lat = grab(s, r"^latch: engaged at release \(truth\) (\d+) of (\d+)")
-            win = grab(s, r"^latch: window less offset at release median [0-9.]+ least ([0-9.]+)")[0]
-            c16 = grab(s, r"C16 \(>= 50 mm\) least to the piles ([0-9.]+) mm.*placed bay ([0-9.]+) mm")
-            top = "; ".join("%s %s/%s %s%% d%s" % (n, p, lim, u, dr) for n, p, lim, u, dr in margins(s)[:3])
-            print("| %s @ %s | %s | %d/%d | %s | %s / %s | %s | %s/%s | %s | %s / %s | %s | %s |" % (
-                bay, k, c, w[0], w[1], med, tilt[0], tilt[1], ax, lat[0], lat[1], win, c16[0], c16[1], top,
-                fails_text(s)))
+            win = grab(s, r"^latch: window less offset at release median [0-9.]+ least ([0-9.]+)")[
+                0
+            ]
+            c16 = grab(
+                s, r"C16 \(>= 50 mm\) least to the piles ([0-9.]+) mm.*placed bay ([0-9.]+) mm"
+            )
+            top = "; ".join(
+                "%s %s/%s %s%% d%s" % (n, p, lim, u, dr) for n, p, lim, u, dr in margins(s)[:3]
+            )
+            print(
+                "| %s @ %s | %s | %d/%d | %s | %s / %s | %s | %s/%s | %s | %s / %s | %s | %s |"
+                % (
+                    bay,
+                    k,
+                    c,
+                    w[0],
+                    w[1],
+                    med,
+                    tilt[0],
+                    tilt[1],
+                    ax,
+                    lat[0],
+                    lat[1],
+                    win,
+                    c16[0],
+                    c16[1],
+                    top,
+                    fails_text(s),
+                )
+            )
 
 
-R3_POINTS = {"8": ["1", "2", "-0.25", "-0.5", "-0.75"], "9": ["0.75", "1.5", "-0.25", "-0.5", "-0.75"]}
+R3_POINTS = {
+    "8": ["1", "2", "-0.25", "-0.5", "-0.75"],
+    "9": ["0.75", "1.5", "-0.25", "-0.5", "-0.75"],
+}
 
 
 def r3_file(c, bay, top, crest):
@@ -185,7 +232,9 @@ def r3_file(c, bay, top, crest):
 
 
 def r3_table(limits):
-    print("| bay | c (mm) | pile top m | crest/dip deg | within | failures (draw, cause, phase) | file |")
+    print(
+        "| bay | c (mm) | pile top m | crest/dip deg | within | failures (draw, cause, phase) | file |"
+    )
     print("|---|---|---|---|---|---|---|")
     totals = {}
     for bay in ("9", "8"):
@@ -203,21 +252,41 @@ def r3_table(limits):
                     w = within(lines)
                     n_ok += w[0]
                     n += w[1]
-                    print("| %s | %s | %s | %s | %d/%d | %s | %s |" % (bay, c, top, crest, w[0], w[1], fails_text(lines),
-                                                                os.path.relpath(p, HERE)))
+                    print(
+                        "| %s | %s | %s | %s | %d/%d | %s | %s |"
+                        % (
+                            bay,
+                            c,
+                            top,
+                            crest,
+                            w[0],
+                            w[1],
+                            fails_text(lines),
+                            os.path.relpath(p, HERE),
+                        )
+                    )
             totals[(bay, c)] = (n_ok, n)
     print()
     print("| bay | c (mm) | dips to (deg) | within | success |")
     print("|---|---|---|---|---|")
     for (bay, c), (k, n) in totals.items():
-        print("| %s | %s | %.2f | %d/%d | %.1f %% |" % (bay, c, limits[(bay, c)], k, n, 100.0 * k / n if n else 0))
+        print(
+            "| %s | %s | %.2f | %d/%d | %.1f %% |"
+            % (bay, c, limits[(bay, c)], k, n, 100.0 * k / n if n else 0)
+        )
 
 
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     # R3's dips run at 0.25 deg steps up to each bay's dip limit at that c (README).
     limits = {("8", "1.0"): 0.65, ("8", "1.2"): 0.75, ("9", "1.0"): 0.70, ("9", "1.2"): 0.70}
-    for name, fn in (("r1", r1_table), ("lim9", lim9_table), ("sweeps", sweeps_table), ("rebased", lambda: sweeps_table(True)), ("r3", lambda: r3_table(limits))):
+    for name, fn in (
+        ("r1", r1_table),
+        ("lim9", lim9_table),
+        ("sweeps", sweeps_table),
+        ("rebased", lambda: sweeps_table(True)),
+        ("r3", lambda: r3_table(limits)),
+    ):
         if which in ("all", name):
             print("## %s\n" % name)
             fn()

@@ -16,6 +16,7 @@ turns.csv: the manager's turns summed by program and UTC day, in dollars.
 
 Standard library only. Nothing but ids, titles, times, dollars and public commits is written.
 """
+
 import csv
 import datetime
 import json
@@ -53,20 +54,24 @@ def runs(ledger):
         hours = (status["finished_at"] - started) / 3600 if started else None
         commits = ";".join(
             "%s@%s@%s" % (a.get("repo", ""), a.get("branch", ""), a.get("head", ""))
-            for a in result.get("artifacts") or [] if isinstance(a, dict) and a.get("head"))
-        rows.append({
-            "run_id": run_id,
-            "spec_id": run.get("spec_id") or status.get("spec_id") or "",
-            "program": run.get("program") or "",
-            "title": (run.get("title") or status.get("title") or "").replace("\n", " "),
-            "outcome": result.get("status") or status.get("state") or "",
-            "dispatched_utc": utc(started),
-            "ended_utc": utc(status["finished_at"]),
-            "hours": "" if hours is None else "%.2f" % hours,
-            "cost_usd": "" if cost is None else "%.2f" % cost,
-            "forecast_usd": "" if est is None else "%.2f" % est,
-            "commits": commits,
-        })
+            for a in result.get("artifacts") or []
+            if isinstance(a, dict) and a.get("head")
+        )
+        rows.append(
+            {
+                "run_id": run_id,
+                "spec_id": run.get("spec_id") or status.get("spec_id") or "",
+                "program": run.get("program") or "",
+                "title": (run.get("title") or status.get("title") or "").replace("\n", " "),
+                "outcome": result.get("status") or status.get("state") or "",
+                "dispatched_utc": utc(started),
+                "ended_utc": utc(status["finished_at"]),
+                "hours": "" if hours is None else "%.2f" % hours,
+                "cost_usd": "" if cost is None else "%.2f" % cost,
+                "forecast_usd": "" if est is None else "%.2f" % est,
+                "commits": commits,
+            }
+        )
     return rows
 
 
@@ -82,7 +87,9 @@ def turns(ledger):
                 continue
             key = (e.get("program") or "", utc(e.get("at"))[:10])
             sums[key] = sums.get(key, 0.0) + e["cost_usd"]
-    return [{"program": p, "day_utc": d, "cost_usd": "%.2f" % c} for (p, d), c in sorted(sums.items())]
+    return [
+        {"program": p, "day_utc": d, "cost_usd": "%.2f" % c} for (p, d), c in sorted(sums.items())
+    ]
 
 
 def write(path, rows, fields):
@@ -100,9 +107,15 @@ def main():
     write(os.path.join(out, "runs.csv"), r, list(r[0].keys()) if r else ["run_id"])
     t = turns(ledger)
     write(os.path.join(out, "turns.csv"), t, ["program", "day_utc", "cost_usd"])
-    print("export: %d runs, $%.2f; %d turn-days, $%.2f" % (
-        len(r), sum(float(x["cost_usd"] or 0) for x in r),
-        len(t), sum(float(x["cost_usd"]) for x in t)))
+    print(
+        "export: %d runs, $%.2f; %d turn-days, $%.2f"
+        % (
+            len(r),
+            sum(float(x["cost_usd"] or 0) for x in r),
+            len(t),
+            sum(float(x["cost_usd"]) for x in t),
+        )
+    )
 
 
 if __name__ == "__main__":

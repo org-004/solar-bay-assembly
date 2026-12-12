@@ -2,7 +2,6 @@
 // layout/layout.h). layout/layout.cc reads the top level and calls these.
 
 #include "layout/layout_read.h"
-#include "layout/pallet_dock.h"
 
 #include <algorithm>
 #include <array>
@@ -17,35 +16,31 @@
 
 #include "arm/arm_catalog.h"
 #include "layout/layout.h"
+#include "layout/pallet_dock.h"
 
 namespace cell::layout {
 
 using Json = nlohmann::json;
 
-
 std::string TypeName(const Json& j) { return j.type_name(); }
 
 // Checks that `j` is an object with exactly the fields `keys`, in any order.
-void Fields(const Json& j, const std::string& path,
-            std::initializer_list<const char*> keys,
+void Fields(const Json& j, const std::string& path, std::initializer_list<const char*> keys,
             std::initializer_list<const char*> optional) {
   if (!j.is_object()) {
-    throw LayoutError(path.empty() ? "(top)" : path,
-                      "expected an object, found " + TypeName(j));
+    throw LayoutError(path.empty() ? "(top)" : path, "expected an object, found " + TypeName(j));
   }
   std::set<std::string> known;
   for (const char* k : keys) known.insert(k);
   for (const char* k : optional) known.insert(k);
   for (const auto& [key, value] : j.items()) {
     if (known.count(key) == 0) {
-      throw LayoutError(path.empty() ? key : path + "." + key,
-                        "unknown field");
+      throw LayoutError(path.empty() ? key : path + "." + key, "unknown field");
     }
   }
   for (const char* k : keys) {
     if (!j.contains(k)) {
-      throw LayoutError(path.empty() ? std::string(k) : path + "." + k,
-                        "missing field");
+      throw LayoutError(path.empty() ? std::string(k) : path + "." + k, "missing field");
     }
   }
 }
@@ -54,9 +49,7 @@ std::string Sub(const std::string& path, const char* key) {
   return path.empty() ? std::string(key) : path + "." + key;
 }
 
-std::string At(const std::string& path, size_t i) {
-  return path + "[" + std::to_string(i) + "]";
-}
+std::string At(const std::string& path, size_t i) { return path + "[" + std::to_string(i) + "]"; }
 
 double Number(const Json& j, const std::string& path) {
   if (!j.is_number()) {
@@ -69,8 +62,7 @@ int BayModulesOf(const Json& top) {
   if (!top.is_object() || !top.contains("bay_modules")) return bay::kModuleCount;
   const int n = Integer(top.at("bay_modules"), "bay_modules");
   if (!bay::ModuleCountAllowed(n)) {
-    throw LayoutError("bay_modules", "is " + std::to_string(n) +
-                                         ", not a module count from " +
+    throw LayoutError("bay_modules", "is " + std::to_string(n) + ", not a module count from " +
                                          std::to_string(bay::kMinModuleCount) + " to " +
                                          std::to_string(bay::kMaxModuleCount));
   }
@@ -114,8 +106,8 @@ template <size_t N>
 std::array<double, N> Numbers(const Json& j, const std::string& path) {
   Array(j, path);
   if (j.size() != N) {
-    throw LayoutError(path, "expected " + std::to_string(N) +
-                                " numbers, found " + std::to_string(j.size()));
+    throw LayoutError(
+        path, "expected " + std::to_string(N) + " numbers, found " + std::to_string(j.size()));
   }
   std::array<double, N> out{};
   for (size_t i = 0; i < N; ++i) out[i] = Number(j[i], At(path, i));
@@ -175,8 +167,7 @@ Vec3 UnitDirection(const Json& j, const std::string& path) {
   const Vec3 d = Numbers<3>(j, path);
   const double norm = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
   if (std::abs(norm - 1.0) > 1e-6) {
-    throw LayoutError(path, "is not of unit length (its length is " +
-                                std::to_string(norm) + ")");
+    throw LayoutError(path, "is not of unit length (its length is " + std::to_string(norm) + ")");
   }
   return d;
 }
@@ -197,15 +188,15 @@ double Positive(const Json& j, const std::string& path) {
 
 Tool ReadTool(const Json& j, const std::string& path) {
   Fields(j, path,
-         {"name", "does", "mass_kg", "length", "boxes", "waits_at",
-          "wait_size", "basis", "source"},
+         {"name", "does", "mass_kg", "length", "boxes", "waits_at", "wait_size", "basis", "source"},
          {"pair", "cups"});
   Tool t;
   if (j.contains("cups")) {  // Task 484: the gripper's own cups.
     const Json& cj = j.at("cups");
     const std::string cp = Sub(path, "cups");
-    Fields(cj, cp, {"part", "along", "across", "pitch_along_m", "pitch_across_m", "force_n", "mass_kg",
-                    "basis", "source"});
+    Fields(cj, cp,
+           {"part", "along", "across", "pitch_along_m", "pitch_across_m", "force_n", "mass_kg",
+            "basis", "source"});
     t.cup_part = String(cj.at("part"), Sub(cp, "part"));
     const double along = Positive(cj.at("along"), Sub(cp, "along"));
     const double across = Positive(cj.at("across"), Sub(cp, "across"));
@@ -245,14 +236,13 @@ Tool ReadTool(const Json& j, const std::string& path) {
 }
 
 Track ReadTrack(const Json& j, const std::string& path) {
-  Fields(j, path,
-         {"direction", "lo", "hi", "speed", "accel", "mass_kg", "beam",
-          "carriage", "basis", "source"},
-         {"shares_beam_with", "carriage_kg", "force_n", "overtravel_m"});
+  Fields(
+      j, path,
+      {"direction", "lo", "hi", "speed", "accel", "mass_kg", "beam", "carriage", "basis", "source"},
+      {"shares_beam_with", "carriage_kg", "force_n", "overtravel_m"});
   Track t;
   t.direction = Numbers<3>(FIELD(j, path, "direction"));
-  const double norm2 = t.direction[0] * t.direction[0] +
-                       t.direction[1] * t.direction[1] +
+  const double norm2 = t.direction[0] * t.direction[0] + t.direction[1] * t.direction[1] +
                        t.direction[2] * t.direction[2];
   if (norm2 < 1e-12) {
     throw LayoutError(Sub(path, "direction"), "the direction is zero");
@@ -292,26 +282,21 @@ Track ReadTrack(const Json& j, const std::string& path) {
 }  // namespace
 
 Margins ReadMargins(const Json& j, const std::string& path) {
-  Fields(j, path, {"clearance_m", "joint_margin_deg", "reason", "basis"},
-         {"work_clearance_m"});
+  Fields(j, path, {"clearance_m", "joint_margin_deg", "reason", "basis"}, {"work_clearance_m"});
   Margins m;
   m.clearance_m = Number(FIELD(j, path, "clearance_m"));
   if (!(m.clearance_m >= 0.010)) {
-    throw LayoutError(Sub(path, "clearance_m"),
-                      "is below the floor of 0.010 m");
+    throw LayoutError(Sub(path, "clearance_m"), "is below the floor of 0.010 m");
   }
   if (j.contains("work_clearance_m")) {
     m.work_clearance_m = Number(FIELD(j, path, "work_clearance_m"));
-    if (!(m.work_clearance_m >= 0.010) ||
-        !(m.work_clearance_m <= m.clearance_m)) {
-      throw LayoutError(Sub(path, "work_clearance_m"),
-                        "is outside 0.010 m .. clearance_m");
+    if (!(m.work_clearance_m >= 0.010) || !(m.work_clearance_m <= m.clearance_m)) {
+      throw LayoutError(Sub(path, "work_clearance_m"), "is outside 0.010 m .. clearance_m");
     }
   }
   m.joint_margin_deg = Number(FIELD(j, path, "joint_margin_deg"));
   if (!(m.joint_margin_deg >= 5.0)) {
-    throw LayoutError(Sub(path, "joint_margin_deg"),
-                      "is below the floor of 5.0 degrees");
+    throw LayoutError(Sub(path, "joint_margin_deg"), "is below the floor of 5.0 degrees");
   }
   m.reason = String(FIELD(j, path, "reason"));
   m.basis = String(FIELD(j, path, "basis"));
@@ -320,8 +305,8 @@ Margins ReadMargins(const Json& j, const std::string& path) {
 
 Port ReadPort(const Json& j, const std::string& path) {
   Fields(j, path,
-         {"name", "crosses", "unit", "frame_pos", "frame_yaw_deg", "zone",
-          "hands_over", "shares_zone_with", "presents", "per_bay", "basis"});
+         {"name", "crosses", "unit", "frame_pos", "frame_yaw_deg", "zone", "hands_over",
+          "shares_zone_with", "presents", "per_bay", "basis"});
   Port p;
   p.name = String(FIELD(j, path, "name"));
   p.crosses = String(FIELD(j, path, "crosses"));
@@ -329,7 +314,8 @@ Port ReadPort(const Json& j, const std::string& path) {
       p.crosses != "rails" && p.crosses != "pin_magazines") {
     throw LayoutError(Sub(path, "crosses"),
                       "is \"tubes\", \"bays\", \"modules\", \"rails\" or "
-                      "\"pin_magazines\", not \"" + p.crosses + "\"");
+                      "\"pin_magazines\", not \"" +
+                          p.crosses + "\"");
   }
   p.unit = String(FIELD(j, path, "unit"));
   p.frame_pos = Numbers<3>(FIELD(j, path, "frame_pos"));
@@ -345,8 +331,8 @@ Port ReadPort(const Json& j, const std::string& path) {
 
 Approach ReadApproach(const Json& j, const std::string& path) {
   Fields(j, path,
-         {"kind", "approach_frame", "approach_dir", "approach_m",
-          "retreat_frame", "retreat_dir", "retreat_m", "note", "basis"});
+         {"kind", "approach_frame", "approach_dir", "approach_m", "retreat_frame", "retreat_dir",
+          "retreat_m", "note", "basis"});
   Approach a;
   a.kind = String(FIELD(j, path, "kind"));
   if (!IsWorkKind(a.kind)) {
@@ -367,8 +353,7 @@ Approach ReadApproach(const Json& j, const std::string& path) {
 // Reads a "points" string: "all", or numbers and ranges such as
 // "0-11,14,20-23", both ends included, each number in 0 .. count - 1.
 // Spaces around the numbers are allowed.
-std::vector<int> ParsePoints(const std::string& text, int count,
-                             const std::string& path) {
+std::vector<int> ParsePoints(const std::string& text, int count, const std::string& path) {
   std::vector<int> out;
   auto trim = [](const std::string& s) {
     const size_t a = s.find_first_not_of(" \t");
@@ -382,24 +367,23 @@ std::vector<int> ParsePoints(const std::string& text, int count,
   }
   auto number = [&](const std::string& s) {
     const std::string t = trim(s);
-    if (t.empty() || t.size() > 6 ||
-        t.find_first_not_of("0123456789") != std::string::npos) {
+    if (t.empty() || t.size() > 6 || t.find_first_not_of("0123456789") != std::string::npos) {
       throw LayoutError(path, "\"" + text +
                                   "\" is not \"all\" or numbers and ranges "
                                   "such as \"0-11,14\"");
     }
     const int n = std::stoi(t);
     if (n >= count) {
-      throw LayoutError(path, "the point " + std::to_string(n) +
-                                  " is outside 0.." + std::to_string(count - 1));
+      throw LayoutError(
+          path, "the point " + std::to_string(n) + " is outside 0.." + std::to_string(count - 1));
     }
     return n;
   };
   size_t start = 0;
   while (true) {
     const size_t comma = text.find(',', start);
-    const std::string part = text.substr(
-        start, comma == std::string::npos ? std::string::npos : comma - start);
+    const std::string part =
+        text.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
     const size_t dash = part.find('-');
     if (dash == std::string::npos) {
       out.push_back(number(part));
@@ -432,9 +416,8 @@ TubePlace ReadTube(const Json& j, const std::string& path) {
 
 Holder ReadHolder(const Json& j, const std::string& path) {
   Fields(j, path,
-         {"does", "grips", "angle_pin_hold", "resists_nm", "holds_within_deg",
-          "clamp_s", "release_s", "mass_kg", "boxes", "travels_inside",
-          "basis", "source"},
+         {"does", "grips", "angle_pin_hold", "resists_nm", "holds_within_deg", "clamp_s",
+          "release_s", "mass_kg", "boxes", "travels_inside", "basis", "source"},
          {"rack"});
   Holder h;
   h.does = String(FIELD(j, path, "does"));
@@ -465,9 +448,9 @@ Holder ReadHolder(const Json& j, const std::string& path) {
 
 ArmUse ReadArm(const Json& j, const std::string& path) {
   Fields(j, path,
-         {"name", "model", "does", "base_pos", "base_rpy_deg", "tools",
-          "first_tool", "stops", "wait_joints_deg", "wait_track",
-          "stow_joints_deg", "stow_track", "stow_tool", "tool_change_s"},
+         {"name", "model", "does", "base_pos", "base_rpy_deg", "tools", "first_tool", "stops",
+          "wait_joints_deg", "wait_track", "stow_joints_deg", "stow_track", "stow_tool",
+          "tool_change_s"},
          {"track", "rack", "one_posture_per_module", "wrist_turn_deg", "speed_scale",
           "move_torque_limit", "move_time_optimal", "move_servo_inertia", "leg_time_optimal",
           "off_axis_torque_limit"});
@@ -475,8 +458,7 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
   a.name = String(FIELD(j, path, "name"));
   a.model = String(FIELD(j, path, "model"));
   if (FindArmModel(a.model) == nullptr) {
-    throw LayoutError(Sub(path, "model"),
-                      "no arm \"" + a.model + "\" in arm/arm_catalog.h");
+    throw LayoutError(Sub(path, "model"), "no arm \"" + a.model + "\" in arm/arm_catalog.h");
   }
   a.does = String(FIELD(j, path, "does"));
   a.base_pos = Numbers<3>(FIELD(j, path, "base_pos"));
@@ -493,8 +475,7 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
   Unique(a.tools, tools_path, "tool");
   a.first_tool = String(FIELD(j, path, "first_tool"));
   if (!a.first_tool.empty() && FindTool(a, a.first_tool) == nullptr) {
-    throw LayoutError(Sub(path, "first_tool"),
-                      "the arm has no tool \"" + a.first_tool + "\"");
+    throw LayoutError(Sub(path, "first_tool"), "the arm has no tool \"" + a.first_tool + "\"");
   }
   const std::string stops_path = Sub(path, "stops");
   const Json& stops = j.at("stops");
@@ -516,8 +497,7 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
   a.stow_track = Number(FIELD(j, path, "stow_track"));
   a.stow_tool = String(FIELD(j, path, "stow_tool"));
   if (!a.stow_tool.empty() && FindTool(a, a.stow_tool) == nullptr) {
-    throw LayoutError(Sub(path, "stow_tool"),
-                      "the arm has no tool \"" + a.stow_tool + "\"");
+    throw LayoutError(Sub(path, "stow_tool"), "the arm has no tool \"" + a.stow_tool + "\"");
   }
   a.tool_change_s = Number(FIELD(j, path, "tool_change_s"));
   if (j.contains("rack")) a.rack = String(FIELD(j, path, "rack"));
@@ -584,8 +564,8 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
 
 Pallet ReadPallet(const Json& j, const std::string& path) {
   Fields(j, path,
-         {"pos", "yaw_deg", "modules", "stands", "how", "base_height", "pitch",
-          "outside", "basis", "source"},
+         {"pos", "yaw_deg", "modules", "stands", "how", "base_height", "pitch", "outside", "basis",
+          "source"},
          {"points", "frame", "dock"});
   Pallet p;
   if (j.contains("dock")) p.dock = ReadPalletDock(j.at("dock"), Sub(path, "dock"));  // Task 490.
@@ -594,8 +574,8 @@ Pallet ReadPallet(const Json& j, const std::string& path) {
     if (p.frame != 1 && p.frame != 2) throw LayoutError(Sub(path, "frame"), "is 1 or 2");
   }
   if (j.contains("points")) {  // Checked against the other pallets by LoadLayout.
-    p.points = ParsePoints(String(j.at("points"), Sub(path, "points")), 1 << 20,
-                           Sub(path, "points"));
+    p.points =
+        ParsePoints(String(j.at("points"), Sub(path, "points")), 1 << 20, Sub(path, "points"));
     std::sort(p.points.begin(), p.points.end());
   }
   p.pos = Numbers<3>(FIELD(j, path, "pos"));
@@ -618,10 +598,12 @@ Pallet ReadPallet(const Json& j, const std::string& path) {
 
 // A pallet's dock (task 490, layout/pallet_dock.h).
 PalletDock ReadPalletDock(const nlohmann::json& j, const std::string& path) {
-  Fields(j, path, {"lean_deg", "plate_m", "mass_kg", "rack", "stowed", "how", "basis", "source"}, {});
+  Fields(j, path, {"lean_deg", "plate_m", "mass_kg", "rack", "stowed", "how", "basis", "source"},
+         {});
   PalletDock d;
   d.lean_deg = Number(j.at("lean_deg"), Sub(path, "lean_deg"));
-  if (!(d.lean_deg > 0.0 && d.lean_deg <= 30.0)) throw LayoutError(Sub(path, "lean_deg"), "is in (0, 30]");
+  if (!(d.lean_deg > 0.0 && d.lean_deg <= 30.0))
+    throw LayoutError(Sub(path, "lean_deg"), "is in (0, 30]");
   d.plate_m = Number(j.at("plate_m"), Sub(path, "plate_m"));
   if (d.plate_m < 0.0 || d.plate_m > 2.0) throw LayoutError(Sub(path, "plate_m"), "is in [0, 2]");
   d.mass_kg = Number(j.at("mass_kg"), Sub(path, "mass_kg"));
@@ -637,8 +619,8 @@ PalletDock ReadPalletDock(const nlohmann::json& j, const std::string& path) {
 
 Stock ReadStock(const Json& j, const std::string& path) {
   Fields(j, path,
-         {"name", "part", "how", "pick_pos", "pick_axis", "holds", "mass_kg",
-          "boxes", "outside", "basis", "source"},
+         {"name", "part", "how", "pick_pos", "pick_axis", "holds", "mass_kg", "boxes", "outside",
+          "basis", "source"},
          {"rack", "pick_offsets", "pick_x"});
   Stock s;
   s.name = String(FIELD(j, path, "name"));
@@ -656,7 +638,8 @@ Stock ReadStock(const Json& j, const std::string& path) {
   if (j.contains("pick_offsets")) {
     const std::string op = Sub(path, "pick_offsets");
     const Json& offs = Array(j.at("pick_offsets"), op);
-    for (size_t i = 0; i < offs.size(); ++i) s.pick_offsets.push_back(Numbers<3>(offs[i], At(op, i)));
+    for (size_t i = 0; i < offs.size(); ++i)
+      s.pick_offsets.push_back(Numbers<3>(offs[i], At(op, i)));
   }
   if (j.contains("pick_x")) {
     const Vec3 x = Numbers<3>(FIELD(j, path, "pick_x"));
@@ -688,8 +671,7 @@ Way ReadWay(const Json& j, const std::string& path) {
 }
 
 Work ReadWork(const Json& j, const std::string& path) {
-  Fields(j, path,
-         {"kind", "arm", "tool", "points", "process_s", "note", "basis"});
+  Fields(j, path, {"kind", "arm", "tool", "points", "process_s", "note", "basis"});
   Work w;
   w.kind = String(FIELD(j, path, "kind"));
   if (!IsWorkKind(w.kind)) {
@@ -713,9 +695,7 @@ Work ReadWork(const Json& j, const std::string& path) {
 }
 
 Item ReadItem(const Json& j, const std::string& path) {
-  Fields(j, path,
-         {"name", "does", "travels_inside", "mass_kg", "boxes", "basis",
-          "source"},
+  Fields(j, path, {"name", "does", "travels_inside", "mass_kg", "boxes", "basis", "source"},
          {"rack"});
   Item it;
   it.name = String(FIELD(j, path, "name"));
@@ -761,8 +741,7 @@ Canopy ReadCanopy(const Json& j, const std::string& path) {
 
 // The text of a hands_over entry names something of the layout: a pallet
 // place by index, a stock, an item, or one of the two ways.
-void CheckHandsOver(const Layout& l, const std::string& h,
-                    const std::string& path) {
+void CheckHandsOver(const Layout& l, const std::string& h, const std::string& path) {
   const size_t colon = h.find(':');
   const std::string what = colon == std::string::npos ? h : h.substr(0, colon);
   const std::string name = colon == std::string::npos ? "" : h.substr(colon + 1);

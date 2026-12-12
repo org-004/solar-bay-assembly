@@ -18,7 +18,7 @@ struct GateRule {
   std::string name;
   std::string holds;  // "<=", "<" or ">=": the figure holds the limit.
   double limit = 0.0;
-  std::string rule;   // Whose rule and since when, for a reader.
+  std::string rule;  // Whose rule and since when, for a reader.
 };
 
 // The rule of the gate named `name`, or nullptr when its limit is not a rule

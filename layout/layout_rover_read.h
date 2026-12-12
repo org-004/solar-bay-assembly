@@ -31,8 +31,7 @@ namespace cell::layout {
 // Reads the top-level object `top` of a layout on "rover_lane"; `read` reads
 // a layout on the other bases (layout/layout.cc's ReadLayout). Throws
 // LayoutError (layout/layout_read.h) or std::runtime_error naming the field.
-Layout ReadRoverLaneLayout(const nlohmann::json& top,
-                           Layout (*read)(const nlohmann::json&));
+Layout ReadRoverLaneLayout(const nlohmann::json& top, Layout (*read)(const nlohmann::json&));
 
 }  // namespace cell::layout
 

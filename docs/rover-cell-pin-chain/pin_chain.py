@@ -38,10 +38,8 @@ CHAIN = "V0"
 EXCLUDE = []  # (arm, kind, m, h, arm, kind, m, h): --exclude, R5
 TEXT = {
     "V0": "V0: the serial chain, lp h0, h2, h3, h1 in turn, swages after lp h1 (247)",
-    "V1": "V1: lp h0 then h2 in series, then h3 and h1 in any order and at once; swages after "
-          "all four lp",
-    "V2": "V2: lp h0 then h2 in series, then h3 and h1 in any order and at once; each swage "
-          "after its own lp",
+    "V1": "V1: lp h0 then h2 in series, then h3 and h1 in any order and at once; swages after all four lp",
+    "V2": "V2: lp h0 then h2 in series, then h3 and h1 in any order and at once; each swage after its own lp",
     "V3": "V3: no order inside a module; each swage after its own lp (a ceiling)",
 }
 
@@ -76,6 +74,7 @@ def chain(md, start, end, idx, m, rel, variant):
 
 def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
     from ortools.sat.python import cp_model
+
     ops = fc.ops_of(modules)
     able = {i: M.able(m, h, kind) for i, (_, m, h, kind, _) in enumerate(ops)}
     for i in able:
@@ -106,8 +105,9 @@ def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
         md.Add(end[j] <= start[i]).OnlyEnforceIf([pres[(i, an)], pres[(j, bn)], before.Not()])
     work = md.NewIntVar(0, horizon, "work")
     # Indexes: one per distinct offset used, one more back when any is used.
-    offs = sorted({M.at[(an, op[1], op[2], op[3])][3] for i, op in enumerate(ops)
-                   for an in able[i]} - {0})
+    offs = sorted(
+        {M.at[(an, op[1], op[2], op[3])][3] for i, op in enumerate(ops) for an in able[i]} - {0}
+    )
     use = {k: md.NewBoolVar("use%d" % k) for k in offs}
     anyu = md.NewBoolVar("any")
     for i, op in enumerate(ops):
@@ -152,8 +152,11 @@ def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
         for i in nodes:
             pre = md.NewIntVar(-horizon, horizon, "")
             md.Add(pre == start[i] - tin[i])
-            ivs.append(md.NewOptionalIntervalVar(pre, tin[i] + int(round(ops[i][4] * MS)), end[i],
-                                                 pres[(i, an)], ""))
+            ivs.append(
+                md.NewOptionalIntervalVar(
+                    pre, tin[i] + int(round(ops[i][4] * MS)), end[i], pres[(i, an)], ""
+                )
+            )
             md.Add(work >= end[i] + tout[i]).OnlyEnforceIf(pres[(i, an)])
             md.Add(start[i] >= tin[i]).OnlyEnforceIf(pres[(i, an)])
         md.AddNoOverlap(ivs)
@@ -165,7 +168,9 @@ def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
             md.Add(start[i] >= int(round((A.move(w, qa[i]) + lin[i]) * MS))).OnlyEnforceIf(lit)
             lit = md.NewBoolVar("")
             arcs.append((i + 1, 0, lit))
-            md.Add(work >= end[i] + int(round((lout[i] + A.move(qr[i], w)) * MS))).OnlyEnforceIf(lit)
+            md.Add(work >= end[i] + int(round((lout[i] + A.move(qr[i], w)) * MS))).OnlyEnforceIf(
+                lit
+            )
             arcs.append((i + 1, i + 1, pres[(i, an)].Not()))
             for j in nodes:
                 if j == i:
@@ -192,11 +197,18 @@ def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
     sched = []
     for i, op in enumerate(ops):
         an = [a for a in able[i] if sol.Value(pres[(i, a)])][0]
-        sched.append((sol.Value(start[i]) / MS, sol.Value(end[i]) / MS, an, op[0],
-                      M.at[(an,) + op[1:4]][2]))
+        sched.append(
+            (sol.Value(start[i]) / MS, sol.Value(end[i]) / MS, an, op[0], M.at[(an,) + op[1:4]][2])
+        )
     used = [k for k in offs if sol.Value(use[k])]
-    return (sol.Value(span) / MS, max(0.0, sol.BestObjectiveBound() / MS),
-            st == cp_model.OPTIMAL, sorted(sched), sol.Value(n_idx), used)
+    return (
+        sol.Value(span) / MS,
+        max(0.0, sol.BestObjectiveBound() / MS),
+        st == cp_model.OPTIMAL,
+        sorted(sched),
+        sol.Value(n_idx),
+        used,
+    )
 
 
 def main(argv):
@@ -208,16 +220,18 @@ def main(argv):
     CHAIN = argv[i + 1]
     if CHAIN not in TEXT:
         raise SystemExit("--chain V0|V1|V2|V3")
-    argv = argv[:i] + argv[i + 2:]
+    argv = argv[:i] + argv[i + 2 :]
     note = ""
     if "--exclude" in argv:
         i = argv.index("--exclude")
         ex = json.load(open(argv[i + 1]))
         EXCLUDE.extend(tuple(e[:8]) for e in ex["pairs"])
-        note = (" R5: %d pairs of steps of one module by two arms whose least distance at the "
-                "checker's work poses is under %.3f m may not overlap in time (%s)."
-                % (len(EXCLUDE), ex["limit_m"], os.path.basename(argv[i + 1])))
-        argv = argv[:i] + argv[i + 2:]
+        note = (
+            " R5: %d pairs of steps of one module by two arms whose least distance at the "
+            "checker's work poses is under %.3f m may not overlap in time (%s)."
+            % (len(EXCLUDE), ex["limit_m"], os.path.basename(argv[i + 1]))
+        )
+        argv = argv[:i] + argv[i + 2 :]
     print("Chain (task 251): %s.%s\n" % (TEXT[CHAIN], note))
     pr.solve = solve
     return pr.main(argv)

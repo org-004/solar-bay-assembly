@@ -19,6 +19,7 @@ import math
 class Usage:
     """sep: a clearance of its own (centre to centre) instead of the half lengths and the gap: a bay
     held still across the end of an aisle is kept from crossings of the corridor by widths, not lengths."""
+
     __slots__ = ("way", "s0", "s1", "t0", "t1", "half", "owner", "sep")
 
     def __init__(self, way, s0, s1, t0, t1, half, owner, sep=None):
@@ -99,8 +100,10 @@ def usages(site, way_pts, half, owner, cross_pad=3.0):
         if kind == "dwell":
             if last is not None:
                 out.append(Usage(last[0], last[2], last[2], ta, tb, half, owner))
-            elif moves:                 # standing at the start: the first way, where it starts
-                out.append(Usage(moves[0][3][0], moves[0][3][1], moves[0][3][1], ta, tb, half, owner))
+            elif moves:  # standing at the start: the first way, where it starts
+                out.append(
+                    Usage(moves[0][3][0], moves[0][3][1], moves[0][3][1], ta, tb, half, owner)
+                )
             continue
         if hit is None:
             last = None
@@ -203,7 +206,7 @@ class Traffic:
         vu, vo = u.speed(), o.speed()
         clear = o.t1 - u.t0 + sep / max(abs(vu), abs(vo), 0.1) + 0.01
         if vu != 0 and abs(vu - vo) < 1e-6 * max(1.0, abs(vu)):
-            c = fa                                   # constant gap, both at one speed
+            c = fa  # constant gap, both at one speed
             behind = c * vu < 0
             follow = ((sep - abs(c)) if behind else (sep + abs(c))) / abs(vu) + 0.01
             return min(follow, clear) if follow > 0 else clear
@@ -221,4 +224,6 @@ class Traffic:
                 return t, pts, us
             t += d
             self.delays += 1
-        raise RuntimeError("site_traffic: no free plan after %d delays from t=%.1f" % (max_iter, t_earliest))
+        raise RuntimeError(
+            "site_traffic: no free plan after %d delays from t=%.1f" % (max_iter, t_earliest)
+        )

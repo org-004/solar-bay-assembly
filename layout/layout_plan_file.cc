@@ -1,8 +1,6 @@
 // The plan as a file (layout/layout_plan.h): PlanToJson, PlanFromJson and the
 // SHA-256 of a layout's file that a plan names.
 
-#include "layout/layout_plan_data.h"
-
 #include <cstdarg>
 #include <cstdint>
 #include <cstdio>
@@ -12,6 +10,8 @@
 #include <vector>
 
 #include <nlohmann/json.hpp>
+
+#include "layout/layout_plan_data.h"
 
 namespace cell::layout {
 
@@ -66,22 +66,18 @@ std::string Lines(const std::vector<std::string>& lines) {
 }
 
 std::string SegmentText(const Segment& g) {
-  std::string s = "{\"kind\":" + Q(g.kind) + ",\"step\":" + std::to_string(g.step) +
-                  ",\"t0\":" + F6(g.t0) + ",\"t1\":" + F6(g.t1) +
-                  ",\"tool\":" + Q(g.tool) + ",\"held\":" + Q(g.held) +
-                  ",\"from\":" + Q(g.from) + ",\"to\":" + Q(g.to) +
-                  ",\"found\":" + B(g.found) +
-                  ",\"budget\":" + std::to_string(g.budget) +
-                  ",\"queries\":" + std::to_string(g.queries) +
-                  ",\"planned_s\":" + F6(g.planned_s) +
-                  (g.speed_scale != 1.0 ? ",\"speed_scale\":" + F6(g.speed_scale) : std::string()) +
-                  (g.rounding != 0.0 ? ",\"rounding\":" + F6(g.rounding) : std::string()) +
-                  ",\"model_s\":" + F6(g.model_s) +
-                  ",\"seed\":" + std::to_string(g.seed) +
-                  ",\"built\":{\"rails\":" + Ints(g.built.rails) +
-                  ",\"modules\":" + Ints(g.built.modules) +
-                  ",\"on_pallets\":" + std::to_string(g.built.on_pallets) + "}" +
-                  ",\"reason\":" + Q(g.reason) + ",\"path\":[";
+  std::string s =
+      "{\"kind\":" + Q(g.kind) + ",\"step\":" + std::to_string(g.step) + ",\"t0\":" + F6(g.t0) +
+      ",\"t1\":" + F6(g.t1) + ",\"tool\":" + Q(g.tool) + ",\"held\":" + Q(g.held) +
+      ",\"from\":" + Q(g.from) + ",\"to\":" + Q(g.to) + ",\"found\":" + B(g.found) +
+      ",\"budget\":" + std::to_string(g.budget) + ",\"queries\":" + std::to_string(g.queries) +
+      ",\"planned_s\":" + F6(g.planned_s) +
+      (g.speed_scale != 1.0 ? ",\"speed_scale\":" + F6(g.speed_scale) : std::string()) +
+      (g.rounding != 0.0 ? ",\"rounding\":" + F6(g.rounding) : std::string()) +
+      ",\"model_s\":" + F6(g.model_s) + ",\"seed\":" + std::to_string(g.seed) +
+      ",\"built\":{\"rails\":" + Ints(g.built.rails) + ",\"modules\":" + Ints(g.built.modules) +
+      ",\"on_pallets\":" + std::to_string(g.built.on_pallets) + "}" + ",\"reason\":" + Q(g.reason) +
+      ",\"path\":[";
   for (size_t i = 0; i < g.path.size(); ++i) {
     if (i > 0) s += ",";
     s += ConfigText(g.path[i]);
@@ -106,22 +102,16 @@ std::string RetreatText(const PlanFigures& f) {
 std::string FiguresText(const PlanFigures& f) {
   return "{\"clearance_m\":" + Fig(f.clearance_m) +
          ",\"joint_margin_deg\":" + Fig(f.joint_margin_deg) +
-         ",\"plan_pad_m\":" + Fig(f.plan_pad_m) +
-         ",\"to_full_speed_s\":" + Fig(f.to_full_speed_s) +
-         ",\"jerk_rise_s\":" + Fig(f.jerk_rise_s) +
-         ",\"settle_s\":" + Fig(f.settle_s) +
-         ",\"leg_speed\":" + Fig(f.leg_speed) +
-         ",\"leg_accel\":" + Fig(f.leg_accel) +
-         RetreatText(f) +
-         ",\"max_deviation\":" + Fig(f.max_deviation) +
+         ",\"plan_pad_m\":" + Fig(f.plan_pad_m) + ",\"to_full_speed_s\":" + Fig(f.to_full_speed_s) +
+         ",\"jerk_rise_s\":" + Fig(f.jerk_rise_s) + ",\"settle_s\":" + Fig(f.settle_s) +
+         ",\"leg_speed\":" + Fig(f.leg_speed) + ",\"leg_accel\":" + Fig(f.leg_accel) +
+         RetreatText(f) + ",\"max_deviation\":" + Fig(f.max_deviation) +
          ",\"edge_resolution\":" + Fig(f.edge_resolution) +
          ",\"shorten_tries\":" + std::to_string(f.shorten_tries) +
          // Only when not 1: a plan of a layout without path_tries is
          // written as before it was a figure.
-         (f.path_tries == 1 ? std::string()
-                            : ",\"path_tries\":" + std::to_string(f.path_tries)) +
-         ",\"budgets\":" + Ints(f.budgets) +
-         ",\"seed\":" + std::to_string(f.seed) +
+         (f.path_tries == 1 ? std::string() : ",\"path_tries\":" + std::to_string(f.path_tries)) +
+         ",\"budgets\":" + Ints(f.budgets) + ",\"seed\":" + std::to_string(f.seed) +
          ",\"sample_s\":" + Fig(f.sample_s) + "}";
 }
 
@@ -164,7 +154,8 @@ Segment SegmentFrom(const json& j) {
   if (j.contains("rounding")) {  // A move's own (layout/layout_rounding.h); 0 when absent.
     g.rounding = Get<double>(j, "rounding");
     if (!(g.rounding > 0.0 && g.rounding <= kMaxMoveRounding)) {
-      throw std::runtime_error("a segment's rounding is not in (0, " + std::to_string(kMaxMoveRounding) + "]");
+      throw std::runtime_error("a segment's rounding is not in (0, " +
+                               std::to_string(kMaxMoveRounding) + "]");
     }
   }
   g.model_s = Get<double>(j, "model_s");
@@ -204,20 +195,19 @@ std::string PlanToJson(const Plan& plan) {
   std::vector<std::string> lines;
   for (const BayEvent& e : plan.events) {
     // A transfer's stages (staged work only, so other plans read as before).
-    const std::string stages =
-        e.kind == "transfer" ? ",\"from_stage\":" + std::to_string(e.from_stage) +
-                                   ",\"to_stage\":" + std::to_string(e.to_stage)
-                             : std::string();
+    const std::string stages = e.kind == "transfer"
+                                   ? ",\"from_stage\":" + std::to_string(e.from_stage) +
+                                         ",\"to_stage\":" + std::to_string(e.to_stage)
+                                   : std::string();
     lines.push_back("{\"kind\":" + Q(e.kind) + ",\"step\":" + std::to_string(e.step) +
-                    ",\"t0\":" + F6(e.t0) + ",\"t1\":" + F6(e.t1) + bay(e.bay) + stages +
-                    "}");
+                    ",\"t0\":" + F6(e.t0) + ",\"t1\":" + F6(e.t1) + bay(e.bay) + stages + "}");
   }
   s += "\"events\": " + Lines(lines) + ",\n";
   lines.clear();
   for (const StepTime& t : plan.steps) {
-    lines.push_back("{\"number\":" + std::to_string(t.number) + ",\"what\":" +
-                    Q(t.what) + ",\"arm\":" + Q(t.arm) + ",\"start\":" +
-                    F6(t.start) + ",\"end\":" + F6(t.end) + bay(t.bay) + "}");
+    lines.push_back("{\"number\":" + std::to_string(t.number) + ",\"what\":" + Q(t.what) +
+                    ",\"arm\":" + Q(t.arm) + ",\"start\":" + F6(t.start) + ",\"end\":" + F6(t.end) +
+                    bay(t.bay) + "}");
   }
   s += "\"steps\": " + Lines(lines) + ",\n";
   lines.clear();
@@ -230,8 +220,7 @@ std::string PlanToJson(const Plan& plan) {
   for (const ArmPlan& a : plan.arms) {
     std::vector<std::string> segments;
     for (const Segment& g : a.segments) segments.push_back(SegmentText(g));
-    lines.push_back("{\"name\":" + Q(a.name) + ",\"segments\":" + Lines(segments) +
-                    "}");
+    lines.push_back("{\"name\":" + Q(a.name) + ",\"segments\":" + Lines(segments) + "}");
   }
   s += "\"arms\": " + Lines(lines) + "\n}\n";
   return s;

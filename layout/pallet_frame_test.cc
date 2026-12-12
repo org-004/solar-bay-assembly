@@ -86,10 +86,14 @@ TEST(PalletFrame, OnlyATakeFromAPalletHasAPalletFrame) {
 }
 
 TEST(PalletFrame, TheReaderTakesThePalletFrame) {
-  nlohmann::json j = {{"kind", "module_take"},     {"approach_frame", "tool"},
-                      {"approach_dir", {0, 0, -1}}, {"approach_m", 0.15},
-                      {"retreat_frame", "pallet"},  {"retreat_dir", {0.0, -kR, kR}},
-                      {"retreat_m", 0.4},           {"note", "test"},
+  nlohmann::json j = {{"kind", "module_take"},
+                      {"approach_frame", "tool"},
+                      {"approach_dir", {0, 0, -1}},
+                      {"approach_m", 0.15},
+                      {"retreat_frame", "pallet"},
+                      {"retreat_dir", {0.0, -kR, kR}},
+                      {"retreat_m", 0.4},
+                      {"note", "test"},
                       {"basis", "ours"}};
   EXPECT_EQ(ReadApproach(j, "approaches[0]").retreat_frame, "pallet");
   j["retreat_frame"] = "stack";

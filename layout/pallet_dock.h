@@ -27,9 +27,9 @@
 
 namespace cell::layout {
 
-inline constexpr double kDockTopM = 0.04;       // The tilting top's thickness.
-inline constexpr double kDockPlateM = 0.04;     // The plate's thickness.
-inline constexpr double kDockPlateGapM = 0.005;  // From the last module's back to the plate.
+inline constexpr double kDockTopM = 0.04;         // The tilting top's thickness.
+inline constexpr double kDockPlateM = 0.04;       // The plate's thickness.
+inline constexpr double kDockPlateGapM = 0.005;   // From the last module's back to the plate.
 inline constexpr double kDockDeckMarginM = 0.02;  // As the model's deck (layout_model.cc).
 
 // Reads a pallet's "dock": lean_deg in (0, 30], plate_m in [0, 2], mass_kg,

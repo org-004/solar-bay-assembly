@@ -6,6 +6,8 @@
 // Trajectory and the plan file, the field's reading, and v41's committed
 // moves of module_arm_a timed again under its torque limit.
 
+#include "layout/layout_topp.h"
+
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -22,7 +24,6 @@
 #include "layout/layout_plan.h"
 #include "layout/layout_player.h"
 #include "layout/layout_scene.h"
-#include "layout/layout_topp.h"
 #include "layout/layout_torque.h"
 
 namespace cell::layout {
@@ -75,7 +76,7 @@ TEST(Topp, AConstantInertiaIsBangBang) {
     ASSERT_TRUE(ToppSolve(p, limit, {speed, 1, 1, 1, 1, 1, 1}, &x, &error)) << error;
     const double acc = force / m;
     const double want = speed * speed / acc >= length ? 2.0 * std::sqrt(length / acc)
-                                                     : length / speed + speed / acc;
+                                                      : length / speed + speed / acc;
     EXPECT_NEAR(TimeOf(p.s, x), want, 1e-3 * want) << speed;
     EXPECT_EQ(x.front(), 0.0);
     EXPECT_EQ(x.back(), 0.0);

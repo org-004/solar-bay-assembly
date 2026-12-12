@@ -59,8 +59,7 @@ const Small& SmallScene() {
   static const Small* small = [] {
     auto* s = new Small;
     std::string error;
-    std::optional<Layout> l =
-        LoadLayout(LayoutDir() + "/rover_cell_v1.json", &error);
+    std::optional<Layout> l = LoadLayout(LayoutDir() + "/rover_cell_v1.json", &error);
     if (!l) {
       std::fprintf(stderr, "%s\n", error.c_str());
       return s;
@@ -155,8 +154,7 @@ TEST(Motion, LegDurationAndTheLegsLaw) {
   // Short in joints: the working point's speed and acceleration set it.
   const double length = 0.10;
   EXPECT_NEAR(LegDuration({a, b, c}, length, m, f),
-              std::max(1.5 * length / f.leg_speed, std::sqrt(6.0 * length / f.leg_accel)),
-              1e-12);
+              std::max(1.5 * length / f.leg_speed, std::sqrt(6.0 * length / f.leg_accel)), 1e-12);
   EXPECT_EQ(LegDuration({a, b}, 0.0, m, f), 0.0);
   // A joint that turns far over the first piece sets it.
   Config far = a;
@@ -259,14 +257,12 @@ TEST(Json, Sha256OfAFile) {
     std::ofstream out(path, std::ios::binary);
     out << "abc";
   }
-  EXPECT_EQ(Sha256OfFile(path),
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  EXPECT_EQ(Sha256OfFile(path), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
   {
     std::ofstream out(path, std::ios::binary);
     out << "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";
   }
-  EXPECT_EQ(Sha256OfFile(path),
-            "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
+  EXPECT_EQ(Sha256OfFile(path), "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
   EXPECT_EQ(Sha256OfFile(path + ".none"), "");
 }
 
@@ -396,7 +392,8 @@ TEST(Player, TwoArmsAndTheBay) {
   DataPtr data = scene.MakeData();
   player.SetPoses(w, data.get());
   EXPECT_NEAR(data->qpos[scene.arm(1).h->qpos[0]], to[0], 1e-9);
-  const std::vector<Closest> near = InstantDistances(scene, report, player, player.At(7.0), data.get());
+  const std::vector<Closest> near =
+      InstantDistances(scene, report, player, player.At(7.0), data.get());
   const int n = scene.ArmCount();
   EXPECT_EQ(static_cast<int>(near.size()), n + n * (n - 1) / 2);
   for (const Closest& c : near) {
@@ -502,8 +499,8 @@ TEST(Superseded, RoverCellV3PassesTheVerifierWithoutTheSchedule) {
   ASSERT_TRUE(o.layout.approach_legs.has_value());
   EXPECT_EQ(o.plan.figures.leg_speed, o.layout.approach_legs->speed);
   EXPECT_EQ(o.plan.figures.leg_accel, o.layout.approach_legs->accel);
-  const VerifyReport r =
-      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  const VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan,
+                                              o.sha256, o.report, Quick(false));
   EXPECT_TRUE(r.ok) << Faults(r);
   EXPECT_NEAR(o.plan.bay_planned_s, 556.80, 0.005);
   EXPECT_LT(o.plan.bay_planned_s, 646.92);
@@ -530,8 +527,8 @@ TEST(Rover, ThreeBaysOfRoverCellV5PassTheVerifier) {
   const std::optional<std::string> chosen = ChosenLayout(VersionsPath(), &error);
   ASSERT_TRUE(chosen.has_value()) << error;
   if (*chosen == "rover_cell_v5") return;
-  const VerifyReport r =
-      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, VerifyOptions{});
+  const VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan,
+                                              o.sha256, o.report, VerifyOptions{});
   EXPECT_TRUE(r.ok) << Faults(r);
 }
 
@@ -546,8 +543,8 @@ TEST(Rover, ThreeBaysOfRoverCellV2PassTheVerifier) {
   EXPECT_EQ(o.plan.bays, 3);
   ASSERT_TRUE(o.layout.sample_s.has_value());
   EXPECT_EQ(o.plan.figures.sample_s, *o.layout.sample_s);
-  const VerifyReport r =
-      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, VerifyOptions{});
+  const VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan,
+                                              o.sha256, o.report, VerifyOptions{});
   EXPECT_TRUE(r.ok) << Faults(r);
   EXPECT_NEAR(o.plan.bay_planned_s, 646.92, 0.005);
   EXPECT_LT(o.plan.bay_planned_s, 666.31);
@@ -556,8 +553,8 @@ TEST(Rover, ThreeBaysOfRoverCellV2PassTheVerifier) {
 TEST(Ordered, PassesTheVerifierWithoutTheSchedule) {
   const OrderedPlan& o = TheOrdered();
   ASSERT_TRUE(o.error.empty()) << o.error;
-  const VerifyReport r =
-      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  const VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan,
+                                              o.sha256, o.report, Quick(false));
   EXPECT_TRUE(r.ok) << Faults(r);
   EXPECT_NEAR(o.plan.bay_planned_s, 666.31, 0.005);
 }
@@ -571,7 +568,8 @@ TEST(Ordered, ATakeBeforeItsRailsBoltsIsFound) {
   // (which this order makes module 8's) "take module 0".
   Layout l = o.layout;
   l.order.modules = {8, 1, 4, 2, 5, 7, 6, 3, 0};
-  const VerifyReport r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  const VerifyReport r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256,
+                                              o.report, Quick(false));
   EXPECT_TRUE(AnyFault(r, {"take module 0", "rail 9's strap bolt is driven"})) << Faults(r);
 }
 
@@ -580,7 +578,8 @@ TEST(Ordered, TheFirstTakeBeforeTheLastBoltIsFoundWhenAllBoltsComeFirst) {
   ASSERT_TRUE(o.error.empty()) << o.error;
   Layout l = o.layout;
   l.order.modules_start = "after_all_bolts";
-  const VerifyReport r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  const VerifyReport r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256,
+                                              o.report, Quick(false));
   // In staged work the rule holds stage by stage: "the stage's last strap bolt".
   EXPECT_TRUE(AnyFault(r, {"take module 0", "last strap bolt is driven"})) << Faults(r);
 }
@@ -620,14 +619,15 @@ TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
   ASSERT_TRUE(o.error.empty()) << o.error;
   Layout l = o.layout;
   l.order.modules_start = "take_ahead";
-  VerifyReport r =
-      VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  VerifyReport r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256,
+                                        o.report, Quick(false));
   EXPECT_TRUE(r.ok) << Faults(r);
   CheckReport swapped = o.report;
   for (BayStep& s : swapped.steps) {
     if (s.kind == "strap_bolt" && (s.index == 1 || s.index == 9)) s.index = 10 - s.index;
   }
-  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, swapped, Quick(false));
+  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, swapped,
+                           Quick(false));
   EXPECT_TRUE(AnyFault(r, {"(set module 0)", "before rail 1's strap bolt is driven"})) << Faults(r);
   EXPECT_FALSE(AnyFault(r, {"(take module", "strap bolt is driven"})) << Faults(r);
 }
@@ -642,13 +642,14 @@ TEST(SetsAfterRails, TheChosenPlanPassesOnlyUnderRailSets) {
   const OrderedPlan o = NamedPlan("rover_cell_v17_legs");
   ASSERT_TRUE(o.error.empty()) << o.error;
   ASSERT_EQ(RailStepBefore(o.layout), "rail_set");
-  VerifyReport r =
-      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256,
+                                        o.report, Quick(false));
   EXPECT_FALSE(AnyFault(r, {"(set module", "before rail"})) << Faults(r);
   Layout l = o.layout;
   l.order.module_set_after = "rail_bolts";
   EXPECT_EQ(RailStepBefore(l), "strap_bolt");
-  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report,
+                           Quick(false));
   EXPECT_TRUE(AnyFault(r, {"(set module", "strap bolt is driven"})) << Faults(r);
   EXPECT_FALSE(AnyFault(r, {"(set module", "is set"})) << Faults(r);
 }
@@ -665,13 +666,14 @@ TEST(LegsTimeOptimal, TheChosenPlanPassesOnlyWithTheField) {
     for (const Segment& s : a.segments) legs += s.kind != "move" && !s.path_speed.empty();
   }
   EXPECT_GT(legs, 300);
-  VerifyReport r =
-      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256,
+                                        o.report, Quick(false));
   EXPECT_FALSE(AnyFault(r, {"path speeds"})) << Faults(r);
   EXPECT_TRUE(r.ok) << Faults(r);
   Layout l = o.layout;
   for (ArmUse& a : l.arms) a.leg_time_optimal = 0.0;
-  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report,
+                           Quick(false));
   EXPECT_TRUE(AnyFault(r, {"path speeds without leg_time_optimal"})) << Faults(r);
 }
 
@@ -723,12 +725,13 @@ TEST(TakeAhead, EarlyTakesPassAndEachSetWaitsForItsRailsBolts) {
   EXPECT_EQ(sets, 27);
   EXPECT_GE(early, 9);  // Three bays of three stages.
   EXPECT_GE(held_for_bolt, 9);
-  VerifyReport r =
-      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256,
+                                        o.report, Quick(false));
   EXPECT_TRUE(r.ok) << Faults(r);
   Layout l = o.layout;
   l.order.modules_start = "after_their_rails";
-  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report,
+                           Quick(false));
   EXPECT_TRUE(AnyFault(r, {"(take module ", "strap bolt is driven"})) << Faults(r);
 }
 
@@ -763,11 +766,13 @@ TEST(Ordered, AWaitWhereARetreatEnded) {
   w.path = {ps[g - 1].path.back()};
   w.reason = "for nothing (a test)";
   ps.insert(ps.begin() + static_cast<long>(g), w);
-  VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, o.report, Quick(false));
+  VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), p, o.sha256,
+                                        o.report, Quick(false));
   EXPECT_FALSE(AnyFault(r, {"its wait", "stands neither"})) << Faults(r);
   // The same wait elsewhere: half way along the move after it.
   ps[g].path[0] = ps[g + 1].path[ps[g + 1].path.size() / 2];
-  r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, o.report, Quick(false));
+  r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, o.report,
+                           Quick(false));
   EXPECT_TRUE(AnyFault(r, {"its wait", "stands neither"})) << Faults(r);
 }
 
@@ -804,8 +809,8 @@ TEST(Ordered, AWaitAtItsWorkPose) {
   w.reason = "for nothing (a test)";
   Plan between = p;
   between.arms[arm].segments.insert(between.arms[arm].segments.begin() + static_cast<long>(g), w);
-  VerifyReport r =
-      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), between, o.sha256, o.report, Quick(false));
+  VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), between, o.sha256,
+                                        o.report, Quick(false));
   EXPECT_FALSE(AnyFault(r, {"its wait", "stands neither"})) << Faults(r);
   // The same wait outside that span: after the second work step, at its
   // pose, just before the retreat.
@@ -813,7 +818,8 @@ TEST(Ordered, AWaitAtItsWorkPose) {
   w.t0 = w.t1 = ps[g + 1].t0;
   w.path = {ps[g].path.back()};
   ps.insert(ps.begin() + static_cast<long>(g + 1), w);
-  r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, o.report, Quick(false));
+  r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, o.report,
+                           Quick(false));
   EXPECT_TRUE(AnyFault(r, {"its wait", "stands neither"})) << Faults(r);
 }
 

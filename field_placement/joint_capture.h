@@ -23,8 +23,8 @@ inline constexpr double kInsertForceLimit = 1500;  // N, the Y axis's limit (our
 
 struct Insertion {
   bool inserted = false;
-  double face_gap = 0;        // m, end face to shoulder at the end
-  double penetration = 0;     // m, deepest contact of the run
+  double face_gap = 0;          // m, end face to shoulder at the end
+  double penetration = 0;       // m, deepest contact of the run
   double peak_axial_force = 0;  // N
 };
 
@@ -32,9 +32,9 @@ struct Insertion {
 Insertion InsertAtOffset(double clearance, double lead_in, double offset);
 
 struct Capture {
-  double capture_plus = 0;   // m, the largest offset along +X that inserts
-  double capture_minus = 0;  // m, the same along -X (as a positive figure)
-  double penetration = 0;    // m, deepest contact over all runs that inserted
+  double capture_plus = 0;     // m, the largest offset along +X that inserts
+  double capture_minus = 0;    // m, the same along -X (as a positive figure)
+  double penetration = 0;      // m, deepest contact over all runs that inserted
   double penetration_all = 0;  // m, the same over every run, jammed ones included
   int runs = 0;
 };

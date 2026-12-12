@@ -3,6 +3,7 @@
 Pictures only: nothing here is a checked box, a mass or a contact.
 Frames: X across, Y along the rover, Z up. Metres.
 """
+
 import math
 
 import numpy as np
@@ -27,16 +28,36 @@ def quat(R):
     t = np.trace(R)
     if t > 0:
         s = math.sqrt(t + 1.0) * 2
-        w, x, y, z = 0.25 * s, (R[2, 1] - R[1, 2]) / s, (R[0, 2] - R[2, 0]) / s, (R[1, 0] - R[0, 1]) / s
+        w, x, y, z = (
+            0.25 * s,
+            (R[2, 1] - R[1, 2]) / s,
+            (R[0, 2] - R[2, 0]) / s,
+            (R[1, 0] - R[0, 1]) / s,
+        )
     elif R[0, 0] > R[1, 1] and R[0, 0] > R[2, 2]:
         s = math.sqrt(1.0 + R[0, 0] - R[1, 1] - R[2, 2]) * 2
-        w, x, y, z = (R[2, 1] - R[1, 2]) / s, 0.25 * s, (R[0, 1] + R[1, 0]) / s, (R[0, 2] + R[2, 0]) / s
+        w, x, y, z = (
+            (R[2, 1] - R[1, 2]) / s,
+            0.25 * s,
+            (R[0, 1] + R[1, 0]) / s,
+            (R[0, 2] + R[2, 0]) / s,
+        )
     elif R[1, 1] > R[2, 2]:
         s = math.sqrt(1.0 + R[1, 1] - R[0, 0] - R[2, 2]) * 2
-        w, x, y, z = (R[0, 2] - R[2, 0]) / s, (R[0, 1] + R[1, 0]) / s, 0.25 * s, (R[1, 2] + R[2, 1]) / s
+        w, x, y, z = (
+            (R[0, 2] - R[2, 0]) / s,
+            (R[0, 1] + R[1, 0]) / s,
+            0.25 * s,
+            (R[1, 2] + R[2, 1]) / s,
+        )
     else:
         s = math.sqrt(1.0 + R[2, 2] - R[0, 0] - R[1, 1]) * 2
-        w, x, y, z = (R[1, 0] - R[0, 1]) / s, (R[0, 2] + R[2, 0]) / s, (R[1, 2] + R[2, 1]) / s, 0.25 * s
+        w, x, y, z = (
+            (R[1, 0] - R[0, 1]) / s,
+            (R[0, 2] + R[2, 0]) / s,
+            (R[1, 2] + R[2, 1]) / s,
+            0.25 * s,
+        )
     return w, x, y, z
 
 
@@ -77,25 +98,36 @@ class Scene:
         self.geoms.append('<body pos="%s">' % f(pos))
 
     def end(self):
-        self.geoms.append('</body>')
+        self.geoms.append("</body>")
 
     def box(self, fr, half, pos=(0, 0, 0), mat="body", R=None):
         g = fr.at(pos, R)
-        self._g('<geom type="box" size="%s" pos="%s" quat="%s" material="%s"/>' % (f(half), f(g.t), f(quat(g.R)), mat))
+        self._g(
+            '<geom type="box" size="%s" pos="%s" quat="%s" material="%s"/>'
+            % (f(half), f(g.t), f(quat(g.R)), mat)
+        )
 
     def ell(self, fr, half, pos=(0, 0, 0), mat="body", R=None):
         g = fr.at(pos, R)
-        self._g('<geom type="ellipsoid" size="%s" pos="%s" quat="%s" material="%s"/>'
-                % (f(half), f(g.t), f(quat(g.R)), mat))
+        self._g(
+            '<geom type="ellipsoid" size="%s" pos="%s" quat="%s" material="%s"/>'
+            % (f(half), f(g.t), f(quat(g.R)), mat)
+        )
 
     def sph(self, fr, r, pos, mat):
         self._g('<geom type="sphere" size="%.5g" pos="%s" material="%s"/>' % (r, f(fr.p(pos)), mat))
 
     def cyl(self, fr, r, p0, p1, mat="body"):
-        self._g('<geom type="cylinder" size="%.5g" fromto="%s %s" material="%s"/>' % (r, f(fr.p(p0)), f(fr.p(p1)), mat))
+        self._g(
+            '<geom type="cylinder" size="%.5g" fromto="%s %s" material="%s"/>'
+            % (r, f(fr.p(p0)), f(fr.p(p1)), mat)
+        )
 
     def cap(self, fr, r, p0, p1, mat="body"):
-        self._g('<geom type="capsule" size="%.5g" fromto="%s %s" material="%s"/>' % (r, f(fr.p(p0)), f(fr.p(p1)), mat))
+        self._g(
+            '<geom type="capsule" size="%.5g" fromto="%s %s" material="%s"/>'
+            % (r, f(fr.p(p0)), f(fr.p(p1)), mat)
+        )
 
     def tube(self, fr, r, pts, mat):
         for a, b in zip(pts[:-1], pts[1:]):
@@ -107,7 +139,10 @@ class Scene:
         name = "m%d" % self.k
         v = np.array(verts, float)
         self.meshes.append('<mesh name="%s" vertex="%s"/>' % (name, f(v.reshape(-1))))
-        self._g('<geom type="mesh" mesh="%s" pos="%s" quat="%s" material="%s"/>' % (name, f(fr.t), f(quat(fr.R)), mat))
+        self._g(
+            '<geom type="mesh" mesh="%s" pos="%s" quat="%s" material="%s"/>'
+            % (name, f(fr.t), f(quat(fr.R)), mat)
+        )
 
     def lathe(self, fr, key, loop, mat, n=72):
         """A solid of revolution about X: loop is a closed polygon of (x, r), counter-clockwise seen with x right, r up."""
@@ -118,40 +153,59 @@ class Scene:
             name = "m%d" % self.k
             M = len(loop)
             v, faces = [], []
-            for (x, r) in loop:
+            for x, r in loop:
                 for k in range(n):
                     a = 2 * math.pi * k / n
                     v.append((x, r * math.cos(a), r * math.sin(a)))
-            area = sum(loop[j][0] * loop[(j + 1) % M][1] - loop[(j + 1) % M][0] * loop[j][1] for j in range(M))
+            area = sum(
+                loop[j][0] * loop[(j + 1) % M][1] - loop[(j + 1) % M][0] * loop[j][1]
+                for j in range(M)
+            )
             for j in range(M):
                 j2 = (j + 1) % M
                 for k in range(n):
                     k2 = (k + 1) % n
                     a_, b_, c_, d_ = j * n + k, j2 * n + k, j2 * n + k2, j * n + k2
-                    quad = [(a_, c_, b_), (a_, d_, c_)] if area < 0 else [(a_, b_, c_), (a_, c_, d_)]   # normals outward
+                    quad = (
+                        [(a_, c_, b_), (a_, d_, c_)] if area < 0 else [(a_, b_, c_), (a_, c_, d_)]
+                    )  # normals outward
                     faces += quad
-            self.meshes.append('<mesh name="%s" vertex="%s" face="%s"/>'
-                               % (name, f(np.array(v).reshape(-1)), " ".join("%d %d %d" % t for t in faces)))
+            self.meshes.append(
+                '<mesh name="%s" vertex="%s" face="%s"/>'
+                % (name, f(np.array(v).reshape(-1)), " ".join("%d %d %d" % t for t in faces))
+            )
             self.lathes[key] = name
-        self._g('<geom type="mesh" mesh="%s" pos="%s" quat="%s" material="%s"/>'
-                % (self.lathes[key], f(fr.t), f(quat(fr.R)), mat))
+        self._g(
+            '<geom type="mesh" mesh="%s" pos="%s" quat="%s" material="%s"/>'
+            % (self.lathes[key], f(fr.t), f(quat(fr.R)), mat)
+        )
 
     def prism(self, fr, sections, mat="body"):
         """Hull of polygons: sections = [(y, [(x, z), ...]), ...]."""
         v = [(x, y, z) for y, poly in sections for x, z in poly]
         self.hull(fr, v, mat)
 
-    def xml(self, w=3200, h=1800, fovy=26, sun=(0.5, 0.55, -1.0), ground=(0.62, 0.54, 0.43), extent=9.0):
+    def xml(
+        self, w=3200, h=1800, fovy=26, sun=(0.5, 0.55, -1.0), ground=(0.62, 0.54, 0.43), extent=9.0
+    ):
         a = []
-        a.append('<texture type="skybox" builtin="gradient" rgb1="0.78 0.86 0.95" rgb2="0.38 0.58 0.86" '
-                 'width="512" height="3072"/>')
-        a.append('<texture name="soil" type="2d" builtin="flat" rgb1="%s" mark="random" markrgb="%s" random="0.04" '
-                 'width="1024" height="1024"/>' % (f(ground), f([c * 0.86 for c in ground])))
-        a.append('<material name="ground" texture="soil" texrepeat="22 22" texuniform="true" specular="0.02" '
-                 'shininess="0.02"/>')
+        a.append(
+            '<texture type="skybox" builtin="gradient" rgb1="0.78 0.86 0.95" rgb2="0.38 0.58 0.86" '
+            'width="512" height="3072"/>'
+        )
+        a.append(
+            '<texture name="soil" type="2d" builtin="flat" rgb1="%s" mark="random" markrgb="%s" random="0.04" '
+            'width="1024" height="1024"/>' % (f(ground), f([c * 0.86 for c in ground]))
+        )
+        a.append(
+            '<material name="ground" texture="soil" texrepeat="22 22" texuniform="true" specular="0.02" '
+            'shininess="0.02"/>'
+        )
         for name, (rgb, spec, shin, em, alpha, tex, rep) in self.mats.items():
-            a.append('<material name="%s" rgba="%s %.3g" specular="%.3g" shininess="%.3g" emission="%.3g"/>'
-                     % (name, f(rgb), alpha, spec, shin, em))
+            a.append(
+                '<material name="%s" rgba="%s %.3g" specular="%.3g" shininess="%.3g" emission="%.3g"/>'
+                % (name, f(rgb), alpha, spec, shin, em)
+            )
         a += self.meshes
         return """<mujoco>
 <compiler angle="radian"/>
@@ -179,6 +233,7 @@ class Scene:
 # Parts
 # ---------------------------------------------------------------------------------------------
 
+
 def tyre_profile(R, Wd, rim_r):
     """Half profile (x >= 0) of a tyre's section as (x, r)."""
     s = 0.22 * Wd
@@ -199,8 +254,16 @@ def wheel(sc, fr, R, Wd, rim_r=None, lugs="ag", rim="rim", fender=None, hubcap="
     loop = [(-x, r) for x, r in reversed(half[1:])] + half
     sc.lathe(fr, ("tyre", R, Wd, rim_r), loop, "tyre", n_seg)
     xd, xo, rb = 0.16 * Wd, 0.43 * Wd, rim_r - 0.016
-    rim_loop = [(-xo, rim_r + 0.014), (-xo, rb), (xd - 0.014, rb), (xd - 0.014, 0.035), (xd, 0.035), (xd, rb),
-                (xo, rb), (xo, rim_r + 0.014)]
+    rim_loop = [
+        (-xo, rim_r + 0.014),
+        (-xo, rb),
+        (xd - 0.014, rb),
+        (xd - 0.014, 0.035),
+        (xd, 0.035),
+        (xd, rb),
+        (xo, rb),
+        (xo, rim_r + 0.014),
+    ]
     sc.lathe(fr, ("rim", Wd, rim_r), rim_loop, rim, n_seg)
     # Tread.
     if lugs == "ag":
@@ -250,7 +313,11 @@ def wheel_skid(sc, fr, R, Wd, rim_r, paint="wheelpaint", tread=0.0135, n_seg=96)
     for k in range(1, 5):
         a = math.pi / 2 * (1 - k / 4.0)
         half.append((0.43 * Wd + s * math.cos(a), Rc - s + s * math.sin(a)))
-    half += [(0.5 * Wd, rim_r + 0.55 * (Rc - rim_r)), (0.485 * Wd, rim_r + 0.2 * (Rc - rim_r)), (0.413 * Wd, rim_r)]
+    half += [
+        (0.5 * Wd, rim_r + 0.55 * (Rc - rim_r)),
+        (0.485 * Wd, rim_r + 0.2 * (Rc - rim_r)),
+        (0.413 * Wd, rim_r),
+    ]
     loop = [(-x, r) for x, r in reversed(half[1:])] + half
     sc.lathe(fr, ("skid", R, Wd, rim_r), loop, "tyre", n_seg)
     n = int(round(2 * math.pi * R / 0.128))
@@ -260,22 +327,38 @@ def wheel_skid(sc, fr, R, Wd, rim_r, paint="wheelpaint", tread=0.0135, n_seg=96)
             Rl = Rx(a) @ Rz(side * math.radians(-30))
             # a bar lug from just past the centre line out to the shoulder, built of short pieces that follow the curve
             for j in range(4):
-                u = (j + 0.5) / 4.0                       # 0 at the centre end, 1 at the shoulder
+                u = (j + 0.5) / 4.0  # 0 at the centre end, 1 at the shoulder
                 x = side * (0.03 + u * 0.44) * Wd
                 da = (u - 0.5) * 0.56 * Wd * math.tan(math.radians(30)) / Rc
                 Rj = Rx(a - da) @ Rz(side * math.radians(-30))
-                sc.box(fr, (0.075 * Wd, 0.032, tread / 2 + 0.002), Rx(a - da) @ np.array([x, 0.0, Rc + tread / 2 - 0.002]),
-                       "lug", Rj)
+                sc.box(
+                    fr,
+                    (0.075 * Wd, 0.032, tread / 2 + 0.002),
+                    Rx(a - da) @ np.array([x, 0.0, Rc + tread / 2 - 0.002]),
+                    "lug",
+                    Rj,
+                )
     # steel wheel: flanges, barrel, a deep dish, pilot, hub face and nuts
     xo, xd, rb = 0.413 * Wd, 0.02, rim_r - 0.012
-    rim_loop = [(-xo, rim_r + 0.018), (-xo, rb), (xd - 0.012, rb), (xd - 0.012, 0.076), (xd, 0.076), (xd, rb), (xo, rb),
-                (xo, rim_r + 0.018), (xo - 0.012, rim_r + 0.018), (xo - 0.012, rim_r), (-xo + 0.012, rim_r),
-                (-xo + 0.012, rim_r + 0.018)]
+    rim_loop = [
+        (-xo, rim_r + 0.018),
+        (-xo, rb),
+        (xd - 0.012, rb),
+        (xd - 0.012, 0.076),
+        (xd, 0.076),
+        (xd, rb),
+        (xo, rb),
+        (xo, rim_r + 0.018),
+        (xo - 0.012, rim_r + 0.018),
+        (xo - 0.012, rim_r),
+        (-xo + 0.012, rim_r),
+        (-xo + 0.012, rim_r + 0.018),
+    ]
     sc.lathe(fr, ("skidrim", Wd, rim_r), rim_loop, paint, n_seg)
-    sc.cyl(fr, 0.100, (xd, 0, 0), (xd + 0.008, 0, 0), paint)                 # nut circle land
-    sc.cyl(fr, 0.074, (xd - 0.03, 0, 0), (xd + 0.03, 0, 0), "frame")        # the hub through the pilot
+    sc.cyl(fr, 0.100, (xd, 0, 0), (xd + 0.008, 0, 0), paint)  # nut circle land
+    sc.cyl(fr, 0.074, (xd - 0.03, 0, 0), (xd + 0.03, 0, 0), "frame")  # the hub through the pilot
     sc.cyl(fr, 0.045, (xd + 0.03, 0, 0), (xd + 0.05, 0, 0), "bolt")
-    sc.cyl(fr, 0.11, (-0.36 * Wd, 0, 0), (xd - 0.012, 0, 0), "frame")       # wheel drive inboard
+    sc.cyl(fr, 0.11, (-0.36 * Wd, 0, 0), (xd - 0.012, 0, 0), "frame")  # wheel drive inboard
     for k in range(8):
         a = 2 * math.pi * (k + 0.5) / 8
         y, z = 0.1016 * math.cos(a), 0.1016 * math.sin(a)
@@ -306,7 +389,7 @@ def track_pod(sc, fr, length, Wd, top_z, accent="accent"):
     ri, rs = 0.115, 0.15
     wheels = [(-length / 2 + ri, ri, ri), (length / 2 - ri, ri, ri), (0.0, top_z - rs, rs)]
     ring = []
-    for (y, z, r) in wheels:
+    for y, z, r in wheels:
         for k in range(48):
             a = 2 * math.pi * k / 48
             ring.append((round(y + r * math.cos(a), 5), round(z + r * math.sin(a), 5)))
@@ -330,9 +413,15 @@ def track_pod(sc, fr, length, Wd, top_z, accent="accent"):
         x0, x1 = sgn * Wd / 2, sgn * (Wd / 2 + 0.012)
         inner = [(y * 0.80, 0.06 + (z - 0.0) * 0.80 + 0.012) for (y, z) in poly]
         sc.hull(fr, [(x, y, z) for x in (x0 * 0.9, x1) for (y, z) in inner], "frame")
-        for (y, z, r) in wheels:
+        for y, z, r in wheels:
             big = r == rs
-            sc.cyl(fr, r * (0.86 if big else 0.80), (x1, y, z), (x1 + sgn * 0.012, y, z), accent if big else "rim")
+            sc.cyl(
+                fr,
+                r * (0.86 if big else 0.80),
+                (x1, y, z),
+                (x1 + sgn * 0.012, y, z),
+                accent if big else "rim",
+            )
             sc.cyl(fr, r * 0.30, (x1, y, z), (x1 + sgn * 0.03, y, z), "hub")
         for y in (-0.14, 0.0, 0.14):
             sc.cyl(fr, 0.055, (x1, y, 0.075), (x1 + sgn * 0.012, y, 0.075), "rim")
@@ -357,7 +446,13 @@ def mast(sc, fr, base_z, tube_z, shift=0.0, tube_r=0.062, mat="mast", n_stage=4)
     c = fr.at((shift, 0, 0))
     sc.box(c, (0.15, 0.16, 0.016), (0, 0, head_z + 0.078), "cradle")
     for sgn in (-1, 1):
-        sc.box(c, (0.062, 0.15, 0.011), (sgn * 0.058, 0, under - 0.004), "cradle", Ry(sgn * math.radians(38)))
+        sc.box(
+            c,
+            (0.062, 0.15, 0.011),
+            (sgn * 0.058, 0, under - 0.004),
+            "cradle",
+            Ry(sgn * math.radians(38)),
+        )
         sc.box(c, (0.012, 0.05, 0.07), (sgn * (tube_r + 0.03), 0.09, tube_z - 0.02), "cradle")
         sc.box(c, (0.012, 0.05, 0.07), (sgn * (tube_r + 0.03), -0.09, tube_z - 0.02), "cradle")
         sc.box(c, (0.02, 0.05, 0.012), (sgn * (tube_r + 0.012), 0.09, tube_z + 0.052), "accent")
@@ -402,7 +497,9 @@ def lightbar(sc, fr, half_w, pos, facing):
     sc.box(fr, (half_w, 0.022, 0.022), pos, "frame")
     for k in range(-2, 3):
         x = k * half_w * 0.38
-        sc.box(fr, (half_w * 0.15, 0.004, 0.014), (pos[0] + x, pos[1] + facing * 0.022, pos[2]), "lamp")
+        sc.box(
+            fr, (half_w * 0.15, 0.004, 0.014), (pos[0] + x, pos[1] + facing * 0.022, pos[2]), "lamp"
+        )
 
 
 def beacon(sc, fr, pos):
@@ -413,8 +510,13 @@ def beacon(sc, fr, pos):
 def sensor_head(sc, fr, pos, facing):
     sc.box(fr, (0.07, 0.045, 0.04), pos, "frame")
     for x in (-0.032, 0.032):
-        sc.cyl(fr, 0.02, (pos[0] + x, pos[1] + facing * 0.045, pos[2]), (pos[0] + x, pos[1] + facing * 0.052, pos[2]),
-               "lens")
+        sc.cyl(
+            fr,
+            0.02,
+            (pos[0] + x, pos[1] + facing * 0.045, pos[2]),
+            (pos[0] + x, pos[1] + facing * 0.052, pos[2]),
+            "lens",
+        )
 
 
 def tie_eye(sc, fr, pos, across=True):
@@ -422,8 +524,13 @@ def tie_eye(sc, fr, pos, across=True):
     p0 = (pos[0] - d[0], pos[1] - d[1], pos[2])
     p1 = (pos[0] + d[0], pos[1] + d[1], pos[2])
     sc.cyl(fr, 0.045, p0, p1, "accent")
-    sc.cyl(fr, 0.022, (p0[0] - d[0] * 0.3, p0[1] - d[1] * 0.3, p0[2]), (p1[0] + d[0] * 0.3, p1[1] + d[1] * 0.3, p1[2]),
-           "rimdark")
+    sc.cyl(
+        fr,
+        0.022,
+        (p0[0] - d[0] * 0.3, p0[1] - d[1] * 0.3, p0[2]),
+        (p1[0] + d[0] * 0.3, p1[1] + d[1] * 0.3, p1[2]),
+        "rimdark",
+    )
 
 
 def strut(sc, fr, p_low, p_high, mat="accent"):

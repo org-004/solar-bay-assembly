@@ -12,6 +12,7 @@ step not clipped, the steps clipped; the worst joint tracking and Cartesian erro
 clearance (against 0.050 m, 0.015 m in a working zone with its relief, C16); the steps that do
 not count. Then the share.
 """
+
 import json
 import sys
 
@@ -35,9 +36,20 @@ def main(argv):
     rows = {}
     for s in steps:
         k = kind(s["arm"])
-        r = rows.setdefault(k, {"n": 0, "phys": (0, ""), "id": (0, ""), "excess": (-9, ""),
-                                "clipped": [], "joint": (0, ""), "frame": (0, ""),
-                                "clear": (9, ""), "fail": []})
+        r = rows.setdefault(
+            k,
+            {
+                "n": 0,
+                "phys": (0, ""),
+                "id": (0, ""),
+                "excess": (-9, ""),
+                "clipped": [],
+                "joint": (0, ""),
+                "frame": (0, ""),
+                "clear": (9, ""),
+                "fail": [],
+            },
+        )
         r["n"] += 1
         tag = "%s step %d (%s)" % (s["arm"], s["number"], s["what"])
         tr = s["torque_ratio"][:6]
@@ -53,7 +65,10 @@ def main(argv):
                 r["id"] = (idr[ji], "%s j%d" % (tag, ji + 1))
             for i in range(6):
                 if tr[i] < 0.9999 and tr[i] - idr[i] > r["excess"][0]:
-                    r["excess"] = (tr[i] - idr[i], "%s j%d %.4f - %.4f" % (tag, i + 1, tr[i], idr[i]))
+                    r["excess"] = (
+                        tr[i] - idr[i],
+                        "%s j%d %.4f - %.4f" % (tag, i + 1, tr[i], idr[i]),
+                    )
         if s["max_joint_error_mrad"] > r["joint"][0]:
             r["joint"] = (s["max_joint_error_mrad"], tag)
         if s["max_frame_error_mm"] > r["frame"][0]:

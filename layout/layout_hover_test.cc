@@ -4,6 +4,8 @@
 // a world of windows in time: the way down taken until an instant, the move
 // or the place above taken for a while.
 
+#include "layout/layout_hover.h"
+
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -11,7 +13,6 @@
 #include <gtest/gtest.h>
 
 #include "layout/layout.h"
-#include "layout/layout_hover.h"
 #include "layout/layout_line.h"
 #include "layout/layout_plan_data.h"
 
@@ -64,7 +65,8 @@ struct World {
   double down_free = 0.0;
   double move0 = 0.0, move1 = 0.0;
   double pose0 = 0.0, pose1 = 0.0;
-  mutable int asked = 0;  // Calls, counted by a const call (HoverAtApproach takes it by const reference).
+  mutable int asked =
+      0;  // Calls, counted by a const call (HoverAtApproach takes it by const reference).
 
   Conflict operator()(const Block& b, double s) const {
     ++asked;
@@ -82,7 +84,9 @@ struct World {
   }
 };
 
-std::string Why(const Conflict& c) { return "for the other arm to pass: at " + std::to_string(c.t); }
+std::string Why(const Conflict& c) {
+  return "for the other arm to pass: at " + std::to_string(c.t);
+}
 
 // The block whole: the first start, ready plus a number of shifts, that is free.
 double Whole(World* w, const Block& b, double ready) {
@@ -110,7 +114,8 @@ TEST(Hover, TheApproachAfterAMoveThatHoldsThePart) {
   EXPECT_EQ(HoverApproach(Set("").segs), -1);  // Nothing held: a take, a fastening.
   Block no_move = Set();
   no_move.segs.erase(no_move.segs.begin());
-  EXPECT_EQ(HoverApproach(no_move.segs), -1);  // A second work at one pose: no move, no approach pose to stand at.
+  EXPECT_EQ(HoverApproach(no_move.segs),
+            -1);  // A second work at one pose: no move, no approach pose to stand at.
   Block took = Set();
   took.segs[0].held = "";
   EXPECT_EQ(HoverApproach(took.segs), -1);

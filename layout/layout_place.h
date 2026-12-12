@@ -22,9 +22,8 @@ namespace cell::layout {
 // PlaceBody only where Placeable says so (hinges and slides, no mocap, no
 // joint position with a signed zero). Parents before children.
 void PlaceBody(const mjModel& m, mjData* d, int body);
-void PlaceFrame(mjData* d, mjtNum* xpos, mjtNum* xquat, mjtNum* xmat,
-                const mjtNum* pos, const mjtNum* quat, int body,
-                mjtByte sameframe);
+void PlaceFrame(mjData* d, mjtNum* xpos, mjtNum* xquat, mjtNum* xmat, const mjtNum* pos,
+                const mjtNum* quat, int body, mjtByte sameframe);
 bool Placeable(const mjModel& m, int body);
 
 // The bodies that move with one arm (`moves`, per body of the model, as
@@ -46,10 +45,10 @@ class ArmPlacer {
 
  private:
   void PlaceBodies(const mjModel& m, mjData* d) const;  // And inertial frames.
-  std::vector<int> bodies_;  // Moving with the arm, in order.
-  std::vector<int> geoms_;   // Their geoms.
-  std::vector<int> sites_;   // Their sites.
-  bool partial_ = false;     // Every body placeable.
+  std::vector<int> bodies_;                             // Moving with the arm, in order.
+  std::vector<int> geoms_;                              // Their geoms.
+  std::vector<int> sites_;                              // Their sites.
+  bool partial_ = false;                                // Every body placeable.
 };
 
 // mj_comPos's work for what mj_jacSite reads of one site (run 258): the

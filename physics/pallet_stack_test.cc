@@ -42,10 +42,10 @@ TEST(PalletStack, TheFrontModuleOfTenTipsUnderAGustAndStandsUnderNone) {
   ASSERT_TRUE(windy.ok) << windy.error;
   ASSERT_FALSE(windy.faults.empty());
   const StackFault& f = windy.faults.front();
-  EXPECT_EQ(f.take, 26);   // Found before the 27th take,
-  EXPECT_EQ(f.slot, 26);   // of the front module,
-  EXPECT_EQ(f.left, 10);   // ten on the pallet,
-  EXPECT_TRUE(f.fallen);   // fallen toward the arm
+  EXPECT_EQ(f.take, 26);       // Found before the 27th take,
+  EXPECT_EQ(f.slot, 26);       // of the front module,
+  EXPECT_EQ(f.left, 10);       // ten on the pallet,
+  EXPECT_TRUE(f.fallen);       // fallen toward the arm
   EXPECT_FALSE(f.after_take);  // in the gust's stand.
   EXPECT_GT(f.turn_deg, 30.0);
 }

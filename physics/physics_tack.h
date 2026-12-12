@@ -68,34 +68,34 @@ struct TackStageInput {
   double rail_y = 0.572;      // Each rail's centre line from the module's centre (m).
   double module_mass = 32.4;  // kg
   double module_length = 2.382, module_width = 1.134, module_gap = 0.010;  // m
-  double rail_mass = 5.191;   // kg, with its strap
-  double rail_length = 0.85;  // m
+  double rail_mass = 5.191;                                                // kg, with its strap
+  double rail_length = 0.85;                                               // m
   // The holes whose rivets are set when the arm lets go (the tacks).
   std::array<bool, 4> tack{};
   // Plan times (s). The stage runs from release to end.
   double release = 0.0, end = 0.0;
   struct Finish {
     int hole = -1;
-    double look = 0.0;          // Its approach's start: the rivet arm's look.
-    double entry = 0.0;         // Its approach's end: the tip in the hole.
-    double set = 0.0;           // Its work's end: the mandrel breaks.
-    double side_n = 0.0;        // The float's side force on the flange.
-    double side_dir = 0.0;      // Its direction in the rails' plane (rad from +x).
-    double up_n = 0.0;          // The tip's upward force on the flange.
+    double look = 0.0;      // Its approach's start: the rivet arm's look.
+    double entry = 0.0;     // Its approach's end: the tip in the hole.
+    double set = 0.0;       // Its work's end: the mandrel breaks.
+    double side_n = 0.0;    // The float's side force on the flange.
+    double side_dir = 0.0;  // Its direction in the rails' plane (rad from +x).
+    double up_n = 0.0;      // The tip's upward force on the flange.
   };
   std::vector<Finish> finishes;
   struct Break {
-    int side = 0;               // The rail: 0 at -y, 1 at +y.
-    int hole = -1;              // This module's hole, or -1: a neighbour's rivet.
-    double t = 0.0;             // Plan time.
+    int side = 0;    // The rail: 0 at -y, 1 at +y.
+    int hole = -1;   // This module's hole, or -1: a neighbour's rivet.
+    double t = 0.0;  // Plan time.
     double impulse_ns = 0.0;
     double duration_s = 0.001;
   };
-  std::vector<Break> breaks;    // On this module's rails, ours and the neighbours'.
+  std::vector<Break> breaks;  // On this module's rails, ours and the neighbours'.
   struct Neighbour {
-    int side = 0;               // 0 at -y, 1 at +y.
-    double down_t0 = 0.0, down_t1 = 0.0;  // Its set's approach (plan time).
-    double approach_m = 0.0;    // How high its approach starts.
+    int side = 0;                                           // 0 at -y, 1 at +y.
+    double down_t0 = 0.0, down_t1 = 0.0;                    // Its set's approach (plan time).
+    double approach_m = 0.0;                                // How high its approach starts.
     double along_mm = 0.0, across_mm = 0.0, yaw_deg = 0.0;  // Its set-down.
   };
   std::vector<Neighbour> neighbours;
@@ -103,14 +103,14 @@ struct TackStageInput {
   double along_mm = 0.0, across_mm = 0.0, yaw_deg = 0.0;
   // Friction of each rail's clips (the cheaper slip path), side 0 and 1.
   std::array<double, 2> mu{0.25, 0.25};
-  double mu_tip = 0.26;          // The tip on the flange (for the record).
-  double clamp_n = 0.0;          // Retained clamp a set rivet.
+  double mu_tip = 0.26;  // The tip on the flange (for the record).
+  double clamp_n = 0.0;  // Retained clamp a set rivet.
   double room_along_mm = 3.65, room_across_mm = 1.45;
   double rivet_radius_mm = 3.30;
   double strap_preload_n = 11000.0;
   double strap_stiffness_n_per_mm = 80000.0;
-  double twist_n_per_mm = 5.5;   // A corner's lift stiffness by the module's twist.
-  PhysicsOptions wind;           // wind_* only.
+  double twist_n_per_mm = 5.5;  // A corner's lift stiffness by the module's twist.
+  PhysicsOptions wind;          // wind_* only.
   double timestep = 1e-4;
   double sample_s = 0.001;
   // A set rivet's pull is held against its pull-out averaged over this (ours,
@@ -123,7 +123,7 @@ struct TackStageInput {
 struct TackHoleFigures {
   int hole = -1;
   bool tack = false;
-  double set_t = 0.0;            // Plan time its rivet was set (tacks: release).
+  double set_t = 0.0;  // Plan time its rivet was set (tacks: release).
   // A finish hole while its rivet is in it (entry to break): the most lift.
   double lift_mm = 0.0, lift_rigid_mm = 0.0, lift_twist_mm = 0.0, lift_t = 0.0;
   // Its movement in the rails' plane (mm): look to entry, as a vector, and
@@ -142,12 +142,12 @@ struct TackStageResult {
   bool ok = false;
   std::string error;
   double release = 0.0, end = 0.0;
-  std::vector<TackHoleFigures> holes;   // 0-3.
-  double slip_mm = 0.0;                 // The module's centre in the plane, most.
-  double yaw_deg = 0.0;                 // Its most turn.
-  double rail_lift_mm = 0.0;            // Either rail off its seat, most.
-  double neighbour_n = 0.0;             // Most contact force from a neighbour.
-  double wind_n = 0.0;                  // The wind's force on the module.
+  std::vector<TackHoleFigures> holes;  // 0-3.
+  double slip_mm = 0.0;                // The module's centre in the plane, most.
+  double yaw_deg = 0.0;                // Its most turn.
+  double rail_lift_mm = 0.0;           // Either rail off its seat, most.
+  double neighbour_n = 0.0;            // Most contact force from a neighbour.
+  double wind_n = 0.0;                 // The wind's force on the module.
 };
 
 TackStageResult RunTackStage(const TackStageInput& in);

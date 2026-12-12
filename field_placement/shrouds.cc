@@ -58,8 +58,12 @@ constexpr Lim kFar[] = {
 // The carried axis at the near end and at the far point over the carriage,
 // as 441's frames have them at the hand-over (215 kN/m; the overhangs'
 // droop): its mounting heights. A bay 441 did not run: the axis (0).
-double NearAxisZ(const BayFigures& bay) { return bay.modules == 9 ? -0.0101 : bay.modules == 8 ? 0.0059 : 0.0; }
-double FarAxisZ(const BayFigures& bay) { return bay.modules == 9 ? -0.0078 : bay.modules == 8 ? -0.0165 : 0.0; }
+double NearAxisZ(const BayFigures& bay) {
+  return bay.modules == 9 ? -0.0101 : bay.modules == 8 ? 0.0059 : 0.0;
+}
+double FarAxisZ(const BayFigures& bay) {
+  return bay.modules == 9 ? -0.0078 : bay.modules == 8 ? -0.0165 : 0.0;
+}
 
 }  // namespace
 
@@ -67,10 +71,12 @@ std::vector<ShroudPart> ShroudParts(const BayFigures& bay) {
   std::vector<ShroudPart> out;
   const double near = -bay.SpanCentre() - kShroudGap, zn = NearAxisZ(bay);
   for (const Lim& l : kJoint)
-    out.push_back({l.name, 'J', l.when, {l.x0, near + l.y0, zn + l.z0}, {l.x1, near + l.y1, zn + l.z1}});
+    out.push_back(
+        {l.name, 'J', l.when, {l.x0, near + l.y0, zn + l.z0}, {l.x1, near + l.y1, zn + l.z1}});
   const double far = bay.length - bay.SpanCentre() - kSaddleBeforeEnd, zf = FarAxisZ(bay);
   for (const Lim& l : kFar)
-    out.push_back({l.name, 'F', l.when, {l.x0, far + l.y0, zf + l.z0}, {l.x1, far + l.y1, zf + l.z1}});
+    out.push_back(
+        {l.name, 'F', l.when, {l.x0, far + l.y0, zf + l.z0}, {l.x1, far + l.y1, zf + l.z1}});
   return out;
 }
 
@@ -121,10 +127,11 @@ std::string ShroudsXml(const BayFigures& bay) {
     const double iz = std::max(0.01, s.yaw - s.mass * (c.x * c.x + c.y * c.y));
     char line[400];
     // gravcomp as the carriages' (the scene compensates the carriage's weight).
-    std::snprintf(line, sizeof(line),
-                  "<body name=\"shroud_%c\" pos=\"%.6f %.6f %.6f\" gravcomp=\"1\">\n"
-                  "<inertial pos=\"0 0 0\" mass=\"%.3f\" diaginertia=\"%.4f %.4f %.4f\"/>\n</body>\n",
-                  k == 'J' ? 'j' : 'f', c.x, c.y, c.z, s.mass, ix, iy, iz);
+    std::snprintf(
+        line, sizeof(line),
+        "<body name=\"shroud_%c\" pos=\"%.6f %.6f %.6f\" gravcomp=\"1\">\n"
+        "<inertial pos=\"0 0 0\" mass=\"%.3f\" diaginertia=\"%.4f %.4f %.4f\"/>\n</body>\n",
+        k == 'J' ? 'j' : 'f', c.x, c.y, c.z, s.mass, ix, iy, iz);
     xml += line;
   }
   return xml;

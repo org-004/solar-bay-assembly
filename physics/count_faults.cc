@@ -64,13 +64,14 @@
 namespace {
 
 int Usage() {
-  std::fprintf(stderr,
-               "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
-               "[--fix ROW=V]... [--sensitivity-rows A,B] [--capture ID=V]... [--rail-hold level|follow] [--tab MM] "
-               "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--look-miss R,R] [--look-target N] "
-               "[--skip-look rivet|nut|both] [--look-retry-repeat P] "
-               "[--write] [--json] [--out PATH] "
-               "[--no-pallet] [--pallet-only] [--pallet-hold HOLD] [--pallet-sweep 'HOLD;..@G,..']\n");
+  std::fprintf(
+      stderr,
+      "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
+      "[--fix ROW=V]... [--sensitivity-rows A,B] [--capture ID=V]... [--rail-hold level|follow] [--tab MM] "
+      "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--look-miss R,R] [--look-target N] "
+      "[--skip-look rivet|nut|both] [--look-retry-repeat P] "
+      "[--write] [--json] [--out PATH] "
+      "[--no-pallet] [--pallet-only] [--pallet-hold HOLD] [--pallet-sweep 'HOLD;..@G,..']\n");
   return 2;
 }
 
@@ -215,7 +216,8 @@ int main(int argc, char** argv) {
     } else if (a == "--tab" && has) {
       char* end = nullptr;
       options.tab_mm = std::strtod(args[++i].c_str(), &end);
-      if (end == nullptr || *end != '\0' || !(options.tab_mm > 0.0 && options.tab_mm < 13.9)) return Usage();
+      if (end == nullptr || *end != '\0' || !(options.tab_mm > 0.0 && options.tab_mm < 13.9))
+        return Usage();
       command += " --tab " + args[i];
       continue;
     } else if (a == "--look-miss" && has) {
@@ -243,7 +245,8 @@ int main(int argc, char** argv) {
     } else if (a == "--look-retry-repeat" && has) {
       char* end = nullptr;
       options.look_retry_repeat = std::strtod(args[++i].c_str(), &end);
-      if (end == nullptr || *end != '\0' || !(options.look_retry_repeat >= 0.0 && options.look_retry_repeat <= 1.0)) {
+      if (end == nullptr || *end != '\0' ||
+          !(options.look_retry_repeat >= 0.0 && options.look_retry_repeat <= 1.0)) {
         return Usage();
       }
       command += " --look-retry-repeat " + args[i];
@@ -273,7 +276,8 @@ int main(int argc, char** argv) {
   std::string error;
   std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
   // Task 499: a skipped look's stack is rows of blind.csv, as the count read them.
-  if (!tables || (!options.skip_looks.empty() && !AddBlindRows(options.tables_dir, &*tables, &error))) {
+  if (!tables ||
+      (!options.skip_looks.empty() && !AddBlindRows(options.tables_dir, &*tables, &error))) {
     std::fprintf(stderr, "count_faults: %s\n", error.c_str());
     return 1;
   }

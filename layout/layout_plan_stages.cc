@@ -106,10 +106,8 @@ Layout LayoutOfStage(const Layout& layout, int s) {
   return layout.staging ? StageLayout(layout, s) : layout;
 }
 
-std::vector<std::unique_ptr<LayoutScene>> StageScenes(const Layout& layout,
-                                                      const ModelPaths& paths,
-                                                      double joint_margin_deg,
-                                                      std::string* error) {
+std::vector<std::unique_ptr<LayoutScene>> StageScenes(const Layout& layout, const ModelPaths& paths,
+                                                      double joint_margin_deg, std::string* error) {
   std::vector<std::unique_ptr<LayoutScene>> out;
   for (int s = 0; s < StageCount(layout); ++s) {
     std::unique_ptr<LayoutScene> scene =
@@ -120,8 +118,7 @@ std::vector<std::unique_ptr<LayoutScene>> StageScenes(const Layout& layout,
   return out;
 }
 
-void LeadersParts(const StageScope* stage, const std::string& phase, Built* b,
-                  int bay_modules) {
+void LeadersParts(const StageScope* stage, const std::string& phase, Built* b, int bay_modules) {
   if (phase != "rails" && phase != "modules" && phase != "end") return;
   std::vector<int> rails, modules;
   for (int k = 0; k < bay::RailCount(bay_modules); ++k) rails.push_back(k);
@@ -199,12 +196,10 @@ std::vector<PhaseTime> StagedPhases(const Layout& layout, const CheckReport& rep
   for (const auto& p : report.phases) model[p.first] = p.second;
   const double tube_s = tube != nullptr ? tube->t1 - tube->t0 : 0.0;
   const double clamp_s = clamp != nullptr ? clamp->t1 - clamp->t0 : 0.0;
-  return {{"tube in", tube_s, model["tube in"], bay},
-          {"clamp", clamp_s, model["clamp"], bay},
-          {"rails", rails, model["rails"], bay},
-          {"modules", modules, model["modules"], bay},
-          {"end", rest, model["end"], bay},
-          {"transfer", transfer, model["transfer"], bay}};
+  return {
+      {"tube in", tube_s, model["tube in"], bay}, {"clamp", clamp_s, model["clamp"], bay},
+      {"rails", rails, model["rails"], bay},      {"modules", modules, model["modules"], bay},
+      {"end", rest, model["end"], bay},           {"transfer", transfer, model["transfer"], bay}};
 }
 
 void WaitsThroughTransfers(const Layout& layout, const std::vector<BayEvent>& events,
@@ -233,8 +228,8 @@ void WaitsThroughTransfers(const Layout& layout, const std::vector<BayEvent>& ev
         }
         Segment during = rest;
         during.t1 = std::min(rest.t1, e->t1);
-        during.reason = "while the tube moves to stage " + StageName(stages, e->to_stage - 1) +
-                        " (transfer)";
+        during.reason =
+            "while the tube moves to stage " + StageName(stages, e->to_stage - 1) + " (transfer)";
         out.push_back(during);
         rest.t0 = during.t1;
         if (rest.t0 >= rest.t1) break;
@@ -250,15 +245,15 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckRepor
   return StagedFaults(scene, SameBays(scene.layout(), report, plan.bays), plan, options);
 }
 
-std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& run,
-                                      const Plan& plan, const VerifyOptions& options) {
+std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& run, const Plan& plan,
+                                      const VerifyOptions& options) {
   std::vector<std::string> out;
   const double tol = options.time_tolerance_s;
   if (!scene.layout().staging) {
     for (const BayEvent& e : plan.events) {
       if (e.kind == "transfer") {
-        out.push_back(Fmt("bay %d: a transfer from %.3f s, and the layout has no staging", e.bay,
-                          e.t0));
+        out.push_back(
+            Fmt("bay %d: a transfer from %.3f s, and the layout has no staging", e.bay, e.t0));
       }
     }
     return out;
@@ -378,10 +373,11 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& ru
           const int stage = stage_of[StepOfBay(s.step, n)];
           if (ahead.count(s.step) > 0) {
             if (s.t0 < from_start - tol) {
-              out.push_back(of + Fmt("arm %s starts its %s of step %d at %.3f s, before stage %s starts "
-                                     "at %.3f s",
-                                     ap.name.c_str(), s.kind.c_str(), s.step, s.t0,
-                                     StageName(stages, from).c_str(), from_start));
+              out.push_back(of +
+                            Fmt("arm %s starts its %s of step %d at %.3f s, before stage %s starts "
+                                "at %.3f s",
+                                ap.name.c_str(), s.kind.c_str(), s.step, s.t0,
+                                StageName(stages, from).c_str(), from_start));
               break;
             }
             continue;

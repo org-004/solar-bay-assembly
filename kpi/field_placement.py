@@ -47,8 +47,15 @@ import re
 import subprocess
 import sys
 
-KPIS = ("placed_s", "placed_ok", "placement_faults_per_1000", "placement_gate_s", "rover_mass_gate",
-        "rover_sets_share", "placement_assumed_spreads")
+KPIS = (
+    "placed_s",
+    "placed_ok",
+    "placement_faults_per_1000",
+    "placement_gate_s",
+    "rover_mass_gate",
+    "rover_sets_share",
+    "placement_assumed_spreads",
+)
 RECORD = os.path.join("field_placement", "records", "mix_sweep.txt")
 COUNT = os.path.join("field_placement", "records", "fault_count.txt")
 ENVELOPE = os.path.join("interfaces", "rover_envelope.json")
@@ -64,16 +71,29 @@ def log(msg):
 
 
 def build(tree, bazel):
-    subprocess.run([bazel, "--max_idle_secs=60", "build", "--config=opt", "--config=agent",
-                    "//field_placement:placement_sweep"], cwd=tree, check=True,
-                   stdout=sys.stderr, stderr=sys.stderr, stdin=subprocess.DEVNULL)
+    subprocess.run(
+        [
+            bazel,
+            "--max_idle_secs=60",
+            "build",
+            "--config=opt",
+            "--config=agent",
+            "//field_placement:placement_sweep",
+        ],
+        cwd=tree,
+        check=True,
+        stdout=sys.stderr,
+        stderr=sys.stderr,
+        stdin=subprocess.DEVNULL,
+    )
     return os.path.join(tree, "bazel-bin", "field_placement", "placement_sweep")
 
 
 def sweep(prog, tree, args):
     log("placement_sweep " + " ".join(args))
-    p = subprocess.run([prog] + args, cwd=tree, stdout=subprocess.PIPE, text=True,
-                       stdin=subprocess.DEVNULL)
+    p = subprocess.run(
+        [prog] + args, cwd=tree, stdout=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL
+    )
     return p.returncode, p.stdout
 
 
@@ -111,8 +131,11 @@ def placements(tree, bazel, prog):
         if rc not in (0, 1):
             raise subprocess.CalledProcessError(rc, "placement_sweep --mix")
         got = measure_lines(out)
-        return {m: (got[m]["placed_s"], got[m]["release_s"]) for m in ("9", "8")
-                if m in got and got[m].get("within") == 1}
+        return {
+            m: (got[m]["placed_s"], got[m]["release_s"])
+            for m in ("9", "8")
+            if m in got and got[m].get("within") == 1
+        }
     res = {}
     for m, extra in (("9", []), ("8", ["--bay", "8"])):
         if extra and '"--bay"' not in text:
@@ -131,8 +154,14 @@ def placed_s(tree, bazel, prog):
     if not got or any(m not in got for m in SIZES):
         return []
     n = len(SIZES)
-    return [("placed_s", "mix", round(sum(got[m][0] for m in SIZES) / n, 4),
-             "%.3f s without the entry; %d bays" % (sum(got[m][1] for m in SIZES) / n, n))]
+    return [
+        (
+            "placed_s",
+            "mix",
+            round(sum(got[m][0] for m in SIZES) / n, 4),
+            "%.3f s without the entry; %d bays" % (sum(got[m][1] for m in SIZES) / n, n),
+        )
+    ]
 
 
 def placed_ok(tree):
@@ -145,8 +174,14 @@ def placed_ok(tree):
     if not all(s and s.get("draws", 0) > 0 for s in sweeps):
         return []
     within, draws = sum(s["within"] for s in sweeps), sum(s["draws"] for s in sweeps)
-    return [("placed_ok", "mix", round(within / draws, 6),
-             "%d of %d draws (seed %d)" % (within, draws, sweeps[0]["seed"]))]
+    return [
+        (
+            "placed_ok",
+            "mix",
+            round(within / draws, 6),
+            "%d of %d draws (seed %d)" % (within, draws, sweeps[0]["seed"]),
+        )
+    ]
 
 
 def count(tree):
@@ -185,21 +220,47 @@ def faults(tree, want):
     n9, n8 = int(got.get("9", {}).get("bays", 0)), int(got.get("8", {}).get("bays", 0))
     if "placement_faults_per_1000" in want:
         f = int(mix["faulted"])
-        note = ("%d faults over %d bays (%d of 9, %d of 8); %.1f %% need a person" % (
-            f, mix["bays"], n9, n8, 100 * mix["person_share"]) if f else
-            "0 faults: fewer than 3 in %d bays (%d of 9, %d of 8)" % (mix["bays"], n9, n8))
+        note = (
+            "%d faults over %d bays (%d of 9, %d of 8); %.1f %% need a person"
+            % (f, mix["bays"], n9, n8, 100 * mix["person_share"])
+            if f
+            else "0 faults: fewer than 3 in %d bays (%d of 9, %d of 8)" % (mix["bays"], n9, n8)
+        )
         lines.append(("placement_faults_per_1000", "mix", round(mix["per_1000"], 4), note))
     if "placement_gate_s" in want:
         s = mix["placed_s"]
-        lines.append(("placement_gate_s", "mix", round(s, 4), "gate < %.1f s: %s; mean over the count's %d bays placed" % (
-            GATE_S, "pass" if s < GATE_S else "FAIL", int(got["9"]["placed"] + got["8"]["placed"]))))
+        lines.append(
+            (
+                "placement_gate_s",
+                "mix",
+                round(s, 4),
+                "gate < %.1f s: %s; mean over the count's %d bays placed"
+                % (
+                    GATE_S,
+                    "pass" if s < GATE_S else "FAIL",
+                    int(got["9"]["placed"] + got["8"]["placed"]),
+                ),
+            )
+        )
     if "rover_sets_share" in want:
-        lines.append(("rover_sets_share", "mix", round(100 * (1 - mix["person_share"]), 4),
-                      "%d of %d bays of the count need a person" % (mix["person"], mix["bays"])))
+        lines.append(
+            (
+                "rover_sets_share",
+                "mix",
+                round(100 * (1 - mix["person_share"]), 4),
+                "%d of %d bays of the count need a person" % (mix["person"], mix["bays"]),
+            )
+        )
     if "placement_assumed_spreads" in want and "assumed" in got:
         a = got["assumed"]
-        lines.append(("placement_assumed_spreads", "mix", int(a["rows_ours"]), "%d of %d rows ours; left out: %s" % (
-            a["rows_ours"], a["rows"], LEFT_OUT)))
+        lines.append(
+            (
+                "placement_assumed_spreads",
+                "mix",
+                int(a["rows_ours"]),
+                "%d of %d rows ours; left out: %s" % (a["rows_ours"], a["rows"], LEFT_OUT),
+            )
+        )
     return lines
 
 
@@ -209,20 +270,32 @@ def rover_mass(tree):
         return []
     with open(path, encoding="utf-8") as f:
         env = json.load(f)
-    rows = [r for r in env.get("fields", []) if isinstance(r, dict) and r.get("name") == "mass_counted"]
+    rows = [
+        r for r in env.get("fields", []) if isinstance(r, dict) and r.get("name") == "mass_counted"
+    ]
     if not rows or not isinstance(rows[0].get("value"), (int, float)):
         return []
     kg = float(rows[0]["value"])
-    return [("rover_mass_gate", "mix", kg, "gate <= %.0f kg: %s; the rover without its bay, everything counted" % (
-        GATE_KG, "pass" if kg <= GATE_KG else "FAIL"))]
+    return [
+        (
+            "rover_mass_gate",
+            "mix",
+            kg,
+            "gate <= %.0f kg: %s; the rover without its bay, everything counted"
+            % (GATE_KG, "pass" if kg <= GATE_KG else "FAIL"),
+        )
+    ]
 
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--kpi", choices=KPIS, default=None, help="print this KPI's lines alone")
     ap.add_argument("--bazel", default=os.environ.get("BAZEL", "bazel"))
-    ap.add_argument("--placement-sweep", default=None,
-                    help="a placement_sweep built from TREE (the test's; otherwise built with Bazel)")
+    ap.add_argument(
+        "--placement-sweep",
+        default=None,
+        help="a placement_sweep built from TREE (the test's; otherwise built with Bazel)",
+    )
     ap.add_argument("tree")
     a = ap.parse_args(argv)
     tree = os.path.abspath(a.tree)

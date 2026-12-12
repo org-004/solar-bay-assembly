@@ -22,7 +22,8 @@
 // the layout's bay_out text has it (the head pins the angle, lifts the bay
 // out of the saddle and takes it out): not measured against the bay (their
 // distance to it is the at-rest row's), but moved against everything else,
-// at clearance_m. The tube in and the transfers keep them fixed. The row's detail names each by-design box and how near it is.
+// at clearance_m. The tube in and the transfers keep them fixed. The row's detail names each
+// by-design box and how near it is.
 //
 // The tube at rest (TubeAtRestRow), at each stage of a staged layout: the
 // tube with the rails and modules on it at the stage's end (those at its
@@ -40,7 +41,6 @@
 #include <string>
 #include <vector>
 
-
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_scene.h"
@@ -51,22 +51,20 @@ namespace cell::layout {
 // `path` against what is there; with `units`, the way's carriers too, as
 // above; without it (a layout with no staging) as the scene's WayObstacles
 // has it, the carriers left out.
-CheckRow WayRow(const LayoutScene& scene, mjData* d, const std::string& item,
-                const Layout& layout, WayKind way,
-                const std::vector<Vec3>& path, bool units, double clearance_m,
+CheckRow WayRow(const LayoutScene& scene, mjData* d, const std::string& item, const Layout& layout,
+                WayKind way, const std::vector<Vec3>& path, bool units, double clearance_m,
                 double step_m);
 
 // "stage <name> to <next>": the tube and the bay as built at the stage's
 // end (`end`), swept along +Y by stage.to_next_m.
-CheckRow TransferRow(const LayoutScene& scene, mjData* d,
-                     const StageScope& stage, const Built& end,
+CheckRow TransferRow(const LayoutScene& scene, mjData* d, const StageScope& stage, const Built& end,
                      double clearance_m, double step_m);
 
 // "stage <name>: tube at rest", for the stage's layout `stage_layout`
 // (StageLayout, whose staging is the whole layout's).
-CheckRow TubeAtRestRow(const LayoutScene& scene, mjData* d,
-                       const Layout& stage_layout, const StageScope& stage,
-                       const Built& end, double clearance_m, double step_m);
+CheckRow TubeAtRestRow(const LayoutScene& scene, mjData* d, const Layout& stage_layout,
+                       const StageScope& stage, const Built& end, double clearance_m,
+                       double step_m);
 
 }  // namespace cell::layout
 

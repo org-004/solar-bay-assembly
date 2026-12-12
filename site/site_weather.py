@@ -30,7 +30,7 @@ def lost(tree):
     """{set: {month or 'Year': hours lost a day}} from table A2 of tables.md."""
     with open(os.path.join(_dir(tree), "tables.md")) as f:
         text = f.read()
-    a2 = text[text.index("## A2 "):text.index("## A3 ")]
+    a2 = text[text.index("## A2 ") : text.index("## A3 ")]
     rows = [r for r in a2.splitlines() if r.startswith("| ")]
     head = [c.strip().strip("*") for c in rows[0].strip("|").split("|")]
     out = {s: {} for s in SETS}
@@ -52,13 +52,19 @@ def windows(tree):
     with open(os.path.join(_dir(tree), "tables.md")) as f:
         text = f.read()
     out = {}
-    a4 = text[text.index("## A4 "):]
-    for r in (a4[:a4.index("## A5 ")] if "## A5 " in a4 else a4).splitlines():
+    a4 = text[text.index("## A4 ") :]
+    for r in (a4[: a4.index("## A5 ")] if "## A5 " in a4 else a4).splitlines():
         c = [x.strip().strip("*") for x in r.strip().strip("|").split("|")]
         if not r.startswith("| ") or len(c) != 7 or c[0] in ("Window",) or c[0].startswith("---"):
             continue
-        out[c[0]] = {"label": c[1], "week_h": float(c[2]), "holidays_off": c[3] == "yes", "open_h": float(c[4]),
-                     "lost_share": float(c[5].rstrip(" %")) / 100.0, "hours": float(c[6])}
+        out[c[0]] = {
+            "label": c[1],
+            "week_h": float(c[2]),
+            "holidays_off": c[3] == "yes",
+            "open_h": float(c[4]),
+            "lost_share": float(c[5].rstrip(" %")) / 100.0,
+            "hours": float(c[6]),
+        }
     if "reference" not in out:
         raise ValueError("tables.md: table A4 has no reference row")
     return out
@@ -69,7 +75,7 @@ def mud(tree):
     with open(os.path.join(_dir(tree), "tables.md")) as f:
         text = f.read()
     out = {}
-    for r in text[text.index("## A5 "):].splitlines():
+    for r in text[text.index("## A5 ") :].splitlines():
         c = [x.strip().strip("*") for x in r.strip().strip("|").split("|")]
         if not r.startswith("| ") or len(c) != 7 or c[0] in ("Window",) or c[0].startswith("---"):
             continue
@@ -108,14 +114,19 @@ def site_windows(md_path):
     with open(md_path) as f:
         text = f.read()
     out = {}
-    for r in text[text.index("## B3 "):].splitlines():
+    for r in text[text.index("## B3 ") :].splitlines():
         c = [x.strip().strip("*") for x in r.strip().strip("|").split("|")]
         if not r.startswith("| ") or len(c) != 7 or c[0] == "Window" or c[0].startswith("---"):
             continue
         lost = [float(x) for x in c[4].split("/")]
-        out[c[0]] = {"label": c[1], "week_h": float(c[2]), "open_h": float(c[3]),
-                     "lost_h": dict(zip(("heat", "gust", "rain", "thunder"), lost)),
-                     "lost_share": float(c[5].rstrip(" %")) / 100.0, "hours": float(c[6])}
+        out[c[0]] = {
+            "label": c[1],
+            "week_h": float(c[2]),
+            "open_h": float(c[3]),
+            "lost_h": dict(zip(("heat", "gust", "rain", "thunder"), lost)),
+            "lost_share": float(c[5].rstrip(" %")) / 100.0,
+            "hours": float(c[6]),
+        }
     if not out:
         raise ValueError("%s: table B3 has no window" % md_path)
     return out
@@ -126,7 +137,7 @@ def site_mud(md_path):
     with open(md_path) as f:
         text = f.read()
     out = {}
-    for r in text[text.index("## B4 "):].splitlines():
+    for r in text[text.index("## B4 ") :].splitlines():
         c = [x.strip().strip("*") for x in r.strip().strip("|").split("|")]
         if not r.startswith("| ") or len(c) != 4 or c[0] == "Window" or c[0].startswith("---"):
             continue

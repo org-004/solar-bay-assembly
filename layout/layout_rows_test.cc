@@ -30,8 +30,7 @@ ModelPaths Paths() { return ModelPaths::FromEnvironment(); }
 
 Layout Load(const std::string& name) {
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/" + name + ".json", &error);
+  const std::optional<Layout> layout = LoadLayout(Dir() + "/" + name + ".json", &error);
   EXPECT_TRUE(layout.has_value()) << error;
   return layout.value_or(Layout{});
 }
@@ -61,8 +60,7 @@ Port& PortOf(Layout& l, const std::string& name) {
   return l.ports[0];
 }
 
-const CheckRow* Find(const std::vector<CheckRow>& rows,
-                     const std::string& item) {
+const CheckRow* Find(const std::vector<CheckRow>& rows, const std::string& item) {
   for (const CheckRow& r : rows) {
     if (r.item == item) return &r;
   }
@@ -73,8 +71,7 @@ std::string Failures(const std::vector<CheckRow>& rows) {
   std::string out;
   for (const CheckRow& r : rows) {
     if (!r.pass) {
-      out += r.check + " | " + r.item + " | " + std::to_string(r.figure) +
-             " | " + r.detail + "\n";
+      out += r.check + " | " + r.item + " | " + std::to_string(r.figure) + " | " + r.detail + "\n";
     }
   }
   return out;
@@ -117,8 +114,7 @@ TEST(AllowedRows, ArmNotInTheCatalogueFails) {
   ExpectFails(rows, "module arm module_arm_a");
   ExpectFails(rows, "maker module_arm_a");
   const CheckRow* r = Find(rows, "maker module_arm_a");
-  EXPECT_NE(r->detail.find("not in the catalogue"), std::string::npos)
-      << r->detail;
+  EXPECT_NE(r->detail.find("not in the catalogue"), std::string::npos) << r->detail;
   for (const ArmUse& a : l.arms) {
     if (a.name == "module_arm_a") continue;
     const CheckRow* o = Find(rows, "maker " + a.name);
@@ -138,8 +134,7 @@ TEST(AllowedRows, ModuleArmOfAnyMakerPasses) {
   EXPECT_TRUE(r->pass) << r->detail;
   EXPECT_EQ(r->figure, 12.5);
   EXPECT_EQ(r->limit, 210.0);
-  EXPECT_NE(r->detail.find("Universal Robots"), std::string::npos)
-      << r->detail;
+  EXPECT_NE(r->detail.find("Universal Robots"), std::string::npos) << r->detail;
 }
 
 // The payload and reach limits of the module arm stay those of the KR 210
@@ -183,8 +178,7 @@ TEST(AllowedRows, ArmOfAnyMakerPasses) {
       EXPECT_EQ(r->figure, 0.0);
       EXPECT_EQ(r->limit, 0.0);
       EXPECT_EQ(r->detail.find(FindArmModel(model)->maker), 0U) << r->detail;
-      EXPECT_EQ(r->detail.find("KUKA (the owner"), std::string::npos)
-          << r->detail;
+      EXPECT_EQ(r->detail.find("KUKA (the owner"), std::string::npos) << r->detail;
     }
   }
 }
@@ -208,8 +202,7 @@ TEST(AllowedRows, NoCommittedLayoutFailsForItsArmsMaker) {
 std::vector<CheckRow> Ports(const Layout& l) {
   std::vector<CheckRow> rows = PortRows(l, Paths());
   if (!l.staging) return rows;
-  const std::vector<CheckRow> last =
-      PortRows(AtStage(l, l.staging->stages.back()), Paths());
+  const std::vector<CheckRow> last = PortRows(AtStage(l, l.staging->stages.back()), Paths());
   for (CheckRow& r : rows) {
     if (r.item == "way bay_out in a zone") r = *Find(last, r.item);
   }
@@ -222,9 +215,8 @@ TEST(PortRows, ReferencePasses) {
   for (const char* item :
        {"tubes and bays are two ports", "frame tubes_in on the outline",
         "zone pin_magazines off the base", "zones modules and rails apart",
-        "zones tubes_in and bays_out apart", "pallet 0 in a zone",
-        "stock rails in a zone", "item pin_feeder in a zone",
-        "way tube_in in a zone", "way bay_out in a zone",
+        "zones tubes_in and bays_out apart", "pallet 0 in a zone", "stock rails in a zone",
+        "item pin_feeder in a zone", "way tube_in in a zone", "way bay_out in a zone",
         "stowed clear of zone bays_out"}) {
     EXPECT_NE(Find(rows, item), nullptr) << item;
   }
@@ -377,9 +369,8 @@ TEST(TransportRows, ReferencePasses) {
   const std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
   EXPECT_TRUE(Failures(rows).empty()) << Failures(rows);
   for (const char* item :
-       {"stow track module_arm", "on the deck beam module_arm",
-        "on the deck beam pin_arm_a", "on the deck arm pin_arm_a",
-        "on the deck item pin_lane"}) {
+       {"stow track module_arm", "on the deck beam module_arm", "on the deck beam pin_arm_a",
+        "on the deck arm pin_arm_a", "on the deck item pin_lane"}) {
     EXPECT_NE(Find(rows, item), nullptr) << item;
   }
   EXPECT_TRUE(Failures(AllowedRows(l)).empty()) << Failures(AllowedRows(l));
@@ -426,15 +417,13 @@ TEST(TransportRows, CarriageRunsOffTheBeamsEnd) {
   ArmOf(l, "pin_arm_a").track->hi += 3.0;
   const std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
   ExpectFails(rows, "on the deck arm pin_arm_a");
-  EXPECT_NE(Find(rows, "on the deck arm pin_arm_a")->detail.find("hi"),
-            std::string::npos);
+  EXPECT_NE(Find(rows, "on the deck arm pin_arm_a")->detail.find("hi"), std::string::npos);
 }
 
 // Every registered rover layout (rover_cell_v1 to v4) passes every allowed,
 // port and transport row.
 TEST(RoverLayouts, TheRegisteredOnesPassEveryRow) {
-  for (const char* name : {"rover_cell_v1", "rover_cell_v2", "rover_cell_v3",
-                           "rover_cell_v4"}) {
+  for (const char* name : {"rover_cell_v1", "rover_cell_v2", "rover_cell_v3", "rover_cell_v4"}) {
     const Layout l = Load(name);
     std::vector<CheckRow> rows = AllowedRows(l);
     for (const CheckRow& r : Ports(l)) rows.push_back(r);
@@ -446,12 +435,11 @@ TEST(RoverLayouts, TheRegisteredOnesPassEveryRow) {
 
 TEST(TransportRows, PerPlatformRowsInPlaceOfTheFortyFootOnes) {
   const std::vector<CheckRow> rows = FlatRackTransportRows(Chosen(), Paths());
-  for (const char* item : {"rack a envelope", "rack b envelope", "rack a mass",
-                           "rack b mass", "nothing spans the gap"}) {
+  for (const char* item : {"rack a envelope", "rack b envelope", "rack a mass", "rack b mass",
+                           "nothing spans the gap"}) {
     EXPECT_NE(Find(rows, item), nullptr) << item;
   }
-  for (const char* item : {"stowed x", "stowed y", "stowed top",
-                           "stowed bottom", "mass"}) {
+  for (const char* item : {"stowed x", "stowed y", "stowed top", "stowed bottom", "mass"}) {
     EXPECT_EQ(Find(rows, item), nullptr) << item;
   }
   EXPECT_DOUBLE_EQ(Find(rows, "rack a mass")->limit, 10700.0);
@@ -555,8 +543,7 @@ TEST(TransportRows, NothingSpansTheLane) {
   std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
   ExpectFails(rows, "nothing spans the gap");
   EXPECT_LT(Find(rows, "nothing spans the gap")->figure, 0.0);
-  EXPECT_NE(Find(rows, "nothing spans the gap")->detail.find("module_arm"),
-            std::string::npos);
+  EXPECT_NE(Find(rows, "nothing spans the gap")->detail.find("module_arm"), std::string::npos);
 }
 
 TEST(PortRows, PortsLieOnThePairsOutline) {

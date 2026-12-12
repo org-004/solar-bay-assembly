@@ -3,6 +3,8 @@
 // LineSetBefore putting a stop's module sets in the layout's order; a mixed
 // run's pallet points named in the run's order (NameLineRunPoints, run 295).
 
+#include "layout/layout_line.h"
+
 #include <cstdlib>
 #include <fstream>
 #include <optional>
@@ -16,7 +18,6 @@
 #include "bay/bay_hardware.h"
 #include "layout/layout.h"
 #include "layout/layout_check.h"
-#include "layout/layout_line.h"
 #include "layout/layout_ways.h"
 
 namespace cell::layout {
@@ -62,7 +63,8 @@ TEST(LineG, RailAndTakesEarlyRead) {
   EXPECT_DOUBLE_EQ(RailMassOf(*f), bay::kRailMass);
   // A rivet span beyond the rail is refused, and so is an unknown key.
   nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath("rover_cell_line_g")));
-  const std::string dir = std::getenv("TEST_TMPDIR") != nullptr ? std::getenv("TEST_TMPDIR") : "/tmp";
+  const std::string dir =
+      std::getenv("TEST_TMPDIR") != nullptr ? std::getenv("TEST_TMPDIR") : "/tmp";
   j["name"] = "bad_span";
   j["line"]["rail"]["rivet_span_m"] = 0.9;
   std::ofstream(dir + "/bad_span.json") << j.dump();
@@ -83,11 +85,13 @@ TEST(LineG, EachArmsFirstTakeOfAStopIsEarly) {
   ASSERT_TRUE(g) << error;
   // Stop 3: rails 4 and 5, modules 2 (place 0, module_arm_b) and 1 (place 1,
   // module_arm_a); a second rail take of rail_arm_0 is not its first.
-  const std::vector<BayStep> steps = {
-      Step(10, "rail_take", "rail_arm_0", 4, "3"),    Step(11, "rail_take", "rail_arm_1", 5, "3"),
-      Step(12, "module_take", "module_arm_b", 2, "3"), Step(13, "module_take", "module_arm_a", 3, "3"),
-      Step(14, "module_set", "module_arm_b", 2, "3"),  Step(15, "module_set", "module_arm_a", 1, "3"),
-      Step(16, "rail_take", "rail_arm_0", 6, "3")};
+  const std::vector<BayStep> steps = {Step(10, "rail_take", "rail_arm_0", 4, "3"),
+                                      Step(11, "rail_take", "rail_arm_1", 5, "3"),
+                                      Step(12, "module_take", "module_arm_b", 2, "3"),
+                                      Step(13, "module_take", "module_arm_a", 3, "3"),
+                                      Step(14, "module_set", "module_arm_b", 2, "3"),
+                                      Step(15, "module_set", "module_arm_a", 1, "3"),
+                                      Step(16, "rail_take", "rail_arm_0", 6, "3")};
   for (int k = 0; k < 4; ++k) EXPECT_TRUE(FirstRailEarly(*g, steps, steps[k])) << k;
   EXPECT_FALSE(FirstRailEarly(*g, steps, steps[4]));
   EXPECT_FALSE(FirstRailEarly(*g, steps, steps[6]));
@@ -101,12 +105,11 @@ TEST(LineG, EachArmsFirstTakeOfAStopIsEarly) {
   EXPECT_FALSE(FirstRailEarly(*f, steps, steps[2]));
 }
 
-
 // Where a run's take `taken + i` lies, against where it must: on the pallet
 // its own layout puts take i on, below every module the run took from that
 // pallet before. Returns the takes that lie elsewhere.
-int TakesMisplaced(const Layout& g, const Layout& m8, const Layout& named_g,
-                   const Layout& named_m8, const std::vector<int>& counts) {
+int TakesMisplaced(const Layout& g, const Layout& m8, const Layout& named_g, const Layout& named_m8,
+                   const std::vector<int>& counts) {
   std::vector<int> from(g.pallets.size(), 0);
   int taken = 0, wrong = 0;
   for (int n : counts) {

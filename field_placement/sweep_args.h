@@ -26,8 +26,8 @@ double RealArg(const std::string& s);
 //   < 0 a dip), --support row|plain and --joint-k NM/RAD (task 305: the
 //   placed bay's support and the row's joint), task 418's --joint neck|plain,
 //   --onto bay|drive, --drive-side north|south, --heading auto|toward|away,
-//   --row-end yes|no and --tta-roll DEG (placement_model.h), all in ModelSettings. Returns 1 when it took one (*i on its
-//   value), 0 when args[*i] is not one of them, -1 on a wrong value.
+//   --row-end yes|no and --tta-roll DEG (placement_model.h), all in ModelSettings. Returns 1 when
+//   it took one (*i on its value), 0 when args[*i] is not one of them, -1 on a wrong value.
 int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSettings* model);
 
 // placement_sweep's usage (--help).

@@ -27,8 +27,8 @@ double LeadInLength(double w) { return w > 0.0 ? w / std::tan(kLeadInHalfAngle) 
 
 std::string NeckAssetXml(const std::string&, double, double) { return ""; }
 
-std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double clearance,
-                         double w, const std::string&, const std::string& bits) {
+std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double clearance, double w,
+                         const std::string&, const std::string& bits) {
   const double r = kBoreRadius - clearance / 2.0;
   const double taper = LeadInLength(w);
   const double straight = kNeckLength - taper;
@@ -40,15 +40,17 @@ std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double cl
     const double s = std::sin(a);
     // Shoulder: a ring of boxes 10 mm thick behind y_shoulder, from radius
     // 45 to 80 mm (wider than the tube, so the plain end meets a flat face).
-    xml += Format("<geom name=\"%s_shoulder%d\" type=\"box\" size=\"0.0175 0.005 %.7f\" "
-                  "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f 0 %.7f 0 1 0\" mass=\"0\"",
-                  prefix.c_str(), k, 0.080 * t, 0.0625 * c, y_shoulder - 0.005, 0.0625 * s, c, s) +
+    xml += Format(
+               "<geom name=\"%s_shoulder%d\" type=\"box\" size=\"0.0175 0.005 %.7f\" "
+               "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f 0 %.7f 0 1 0\" mass=\"0\"",
+               prefix.c_str(), k, 0.080 * t, 0.0625 * c, y_shoulder - 0.005, 0.0625 * s, c, s) +
            Contact(bits) + "/>\n";
     // Neck: boxes 4 mm thick whose outer faces are tangent to radius r.
-    xml += Format("<geom name=\"%s_neck%d\" type=\"box\" size=\"0.002 %.7f %.7f\" "
-                  "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f 0 %.7f 0 1 0\" mass=\"0\"",
-                  prefix.c_str(), k, straight / 2.0, r * t, (r - 0.002) * c,
-                  y_shoulder + straight / 2.0, (r - 0.002) * s, c, s) +
+    xml += Format(
+               "<geom name=\"%s_neck%d\" type=\"box\" size=\"0.002 %.7f %.7f\" "
+               "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f 0 %.7f 0 1 0\" mass=\"0\"",
+               prefix.c_str(), k, straight / 2.0, r * t, (r - 0.002) * c,
+               y_shoulder + straight / 2.0, (r - 0.002) * s, c, s) +
            Contact(bits) + "/>\n";
     if (w > 0.0) {
       // Lead-in: the face from (r + ridge, straight) to (r - w, kNeckLength) in
@@ -59,14 +61,15 @@ std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double cl
       // Run 127: the wide end kLeadInRidge proud of r (see the header).
       const double rise = w + kLeadInRidge;
       const double len = std::hypot(taper, rise);
-      const double nr = taper / len, ny = rise / len;  // normal
+      const double nr = taper / len, ny = rise / len;   // normal
       const double dr = -rise / len, dy = taper / len;  // along the face
       const double mid_r = r + kLeadInRidge - rise / 2.0 - 0.002 * nr;
       const double mid_y = y_shoulder + straight + taper / 2.0 - 0.002 * ny;
-      xml += Format("<geom name=\"%s_leadin%d\" type=\"box\" size=\"0.002 %.7f %.7f\" "
-                    "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f %.7f %.7f %.7f %.7f %.7f\" mass=\"0\"",
-                    prefix.c_str(), k, len / 2.0, r * t, mid_r * c, mid_y, mid_r * s,
-                    nr * c, ny, nr * s, dr * c, dy, dr * s) +
+      xml += Format(
+                 "<geom name=\"%s_leadin%d\" type=\"box\" size=\"0.002 %.7f %.7f\" "
+                 "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f %.7f %.7f %.7f %.7f %.7f\" mass=\"0\"",
+                 prefix.c_str(), k, len / 2.0, r * t, mid_r * c, mid_y, mid_r * s, nr * c, ny,
+                 nr * s, dr * c, dy, dr * s) +
              Contact(bits) + "/>\n";
     }
   }
@@ -89,10 +92,11 @@ std::string BoreGeomsXml(const std::string& prefix, double y_face, const std::st
     const double c = std::cos(a);
     const double s = std::sin(a);
     // Box axes: x radial (c, 0, s), y along the tube, z tangential (-s, 0, c).
-    xml += Format("<geom name=\"%s_stave%d\" type=\"box\" size=\"%.7f %.7f %.7f\" "
-                  "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f 0 %.7f 0 1 0\" mass=\"0\"",
-                  prefix.c_str(), k, half_wall, kBoreLength / 2.0, half_width, centre * c,
-                  y_face + kBoreLength / 2.0, centre * s, c, s) +
+    xml += Format(
+               "<geom name=\"%s_stave%d\" type=\"box\" size=\"%.7f %.7f %.7f\" "
+               "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f 0 %.7f 0 1 0\" mass=\"0\"",
+               prefix.c_str(), k, half_wall, kBoreLength / 2.0, half_width, centre * c,
+               y_face + kBoreLength / 2.0, centre * s, c, s) +
            Contact(bits) + "/>\n";
   }
   return xml;

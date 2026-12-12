@@ -24,6 +24,7 @@ processes open or list and every command they start; fails on a file of the tree
 input, an output nor a helper, and on a git command naming a path outside `history`. Then it edits `probe`
 and fails unless the generator is then stale (the job would rerun it).
 """
+
 import fnmatch
 import glob
 import hashlib
@@ -43,17 +44,24 @@ def expand(tree, patterns):
     out = set()
     for pat in patterns:
         if any(c in pat for c in "*?["):
-            out.update(os.path.relpath(p, tree) for p in glob.glob(os.path.join(tree, pat), recursive=True)
-                       if os.path.isfile(p))
+            out.update(
+                os.path.relpath(p, tree)
+                for p in glob.glob(os.path.join(tree, pat), recursive=True)
+                if os.path.isfile(p)
+            )
         elif os.path.isfile(os.path.join(tree, pat)):
             out.add(pat)
     return sorted(out)
 
 
 def run_py(tree, args, env=None):
-    p = subprocess.run([sys.executable, "-B"] + args, cwd=tree, capture_output=True, text=True, env=env)
+    p = subprocess.run(
+        [sys.executable, "-B"] + args, cwd=tree, capture_output=True, text=True, env=env
+    )
     if p.returncode != 0:
-        raise RuntimeError("python3 %s exited %d: %s" % (" ".join(args[:2]), p.returncode, p.stderr[-800:]))
+        raise RuntimeError(
+            "python3 %s exited %d: %s" % (" ".join(args[:2]), p.returncode, p.stderr[-800:])
+        )
     return p.stdout
 
 
@@ -89,11 +97,18 @@ def output_hash(g, tree, blocks_of):
     h = hashlib.sha256()
     for rel in g.outputs(tree):
         p = os.path.join(tree, rel)
-        h.update(rel.encode() + b"\0" + (open(p, "rb").read() if os.path.isfile(p) else b"(none)") + b"\0")
+        h.update(
+            rel.encode()
+            + b"\0"
+            + (open(p, "rb").read() if os.path.isfile(p) else b"(none)")
+            + b"\0"
+        )
     for rel in g.blocks:
         p = os.path.join(tree, rel)
         text = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
-        h.update(rel.encode() + b"\0" + json.dumps(blocks_of(text, g.name), sort_keys=True).encode())
+        h.update(
+            rel.encode() + b"\0" + json.dumps(blocks_of(text, g.name), sort_keys=True).encode()
+        )
     return h.hexdigest()[:16]
 
 
@@ -109,7 +124,11 @@ def stamp_stale(g, tree, blocks_of):
         return "no stamp in %s" % STAMPS
     fp = fingerprint(g, tree)
     if st.get("fingerprint") != fp:
-        return "the inputs' fingerprint is %s, the stamp's %s (run at %s)" % (fp, st.get("fingerprint"), st.get("commit"))
+        return "the inputs' fingerprint is %s, the stamp's %s (run at %s)" % (
+            fp,
+            st.get("fingerprint"),
+            st.get("commit"),
+        )
     if st.get("output") != output_hash(g, tree, blocks_of):
         return "the committed outputs are not the ones the stamp's run wrote"
     return None
@@ -118,19 +137,27 @@ def stamp_stale(g, tree, blocks_of):
 def write_stamp(g, tree, commit, blocks_of):
     path = os.path.join(tree, STAMPS)
     doc = load_stamps(tree)
-    doc["about"] = ("Task 453: the fingerprint of what each generator read when the publish job last ran it, a hash "
-                    "of the outputs it wrote and the commit it ran at (tools/publish/inputs.py). Written by the job.")
-    doc.setdefault("stamps", {})[g.name] = {"fingerprint": fingerprint(g, tree), "commit": commit,
-                                            "output": output_hash(g, tree, blocks_of)}
+    doc["about"] = (
+        "Task 453: the fingerprint of what each generator read when the publish job last ran it, a hash "
+        "of the outputs it wrote and the commit it ran at (tools/publish/inputs.py). Written by the job."
+    )
+    doc.setdefault("stamps", {})[g.name] = {
+        "fingerprint": fingerprint(g, tree),
+        "commit": commit,
+        "output": output_hash(g, tree, blocks_of),
+    }
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(doc, indent=2, sort_keys=True) + "\n")
 
 
 # ---------------------------------------------------------------- the audit
 
+
 def audit_env(tree, log):
     env = dict(os.environ, PUBLISH_AUDIT_LOG=log)
-    env["PYTHONPATH"] = os.path.join(tree, AUDIT_DIR) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["PYTHONPATH"] = os.path.join(tree, AUDIT_DIR) + (
+        os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+    )
     return env
 
 
@@ -172,18 +199,27 @@ def git_paths(args):
     """The paths a git command names: after "--", and REV:PATH of git show."""
     out = []
     if "--" in args:
-        out += args[args.index("--") + 1:]
+        out += args[args.index("--") + 1 :]
     if "show" in args:
-        out += [a.split(":", 1)[1] for a in args[args.index("show") + 1:] if ":" in a and not a.startswith("-")]
+        out += [
+            a.split(":", 1)[1]
+            for a in args[args.index("show") + 1 :]
+            if ":" in a and not a.startswith("-")
+        ]
     return out
 
 
 def covered(rel, names, patterns):
-    if rel.endswith("/"):      # a directory listed: covered when it holds a declared file or pattern
+    if rel.endswith("/"):  # a directory listed: covered when it holds a declared file or pattern
         d = rel
-        return any(n.startswith(d) for n in names) or any(p.startswith(d) or fnmatch.fnmatch(d, p) for p in patterns)
-    return rel in names or any(fnmatch.fnmatch(rel, p) for p in patterns) or (
-        any(c in rel for c in "*?[") and any(fnmatch.fnmatch(n, rel) for n in names))   # a git pathspec
+        return any(n.startswith(d) for n in names) or any(
+            p.startswith(d) or fnmatch.fnmatch(d, p) for p in patterns
+        )
+    return (
+        rel in names
+        or any(fnmatch.fnmatch(rel, p) for p in patterns)
+        or (any(c in rel for c in "*?[") and any(fnmatch.fnmatch(n, rel) for n in names))
+    )  # a git pathspec
 
 
 def audit(g, tree, gitdir, outputs, prove_cmds, stale, probe=True, after=None):
@@ -195,26 +231,44 @@ def audit(g, tree, gitdir, outputs, prove_cmds, stale, probe=True, after=None):
     env = audit_env(tree, log)
     problems = []
     for cmd in prove_cmds:
-        p = subprocess.run([sys.executable, "-B"] + unisolated(cmd), cwd=tree, env=env,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        p = subprocess.run(
+            [sys.executable, "-B"] + unisolated(cmd),
+            cwd=tree,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
         if p.returncode != 0:
             return ["python3 %s exited %d: %s" % (" ".join(cmd), p.returncode, p.stderr[-800:])]
     if after:
-        after(tree)    # a stamped generator: its proof is the job's command; stamp it, as the job does
+        after(
+            tree
+        )  # a stamped generator: its proof is the job's command; stamp it, as the job does
     reads, gits = records(log, tree)
     names = set(declared(g, tree)) | set(outputs)
-    patterns = list(ALWAYS) + [h for h, _ in g.helpers] + list(g.reads if not isinstance(g.reads, str) else [])
+    patterns = (
+        list(ALWAYS)
+        + [h for h, _ in g.helpers]
+        + list(g.reads if not isinstance(g.reads, str) else [])
+    )
     for rel in sorted(reads):
         if not covered(rel, names, patterns):
-            problems.append("reads %s, which is not among its inputs (tools/publish/publish.py GENERATORS: %s)"
-                            % (rel.rstrip("/") + (" (lists it)" if rel.endswith("/") else ""), g.name))
+            problems.append(
+                "reads %s, which is not among its inputs (tools/publish/publish.py GENERATORS: %s)"
+                % (rel.rstrip("/") + (" (lists it)" if rel.endswith("/") else ""), g.name)
+            )
     for args in gits:
         for path in git_paths(args):
             # A path of its declared history, or one of its declared files (git log -1 and git status on its
             # inputs: the commit its output names, task 450's C9).
-            if not any(path == h or path.startswith(h.rstrip("/") + "/") or fnmatch.fnmatch(path, h)
-                       for h in g.history) and not covered(path, names, patterns):
-                problems.append("git %s names %s, outside its declared history" % (" ".join(args[3:5]), path))
+            if not any(
+                path == h or path.startswith(h.rstrip("/") + "/") or fnmatch.fnmatch(path, h)
+                for h in g.history
+            ) and not covered(path, names, patterns):
+                problems.append(
+                    "git %s names %s, outside its declared history" % (" ".join(args[3:5]), path)
+                )
     problems = list(dict.fromkeys(problems))
     if probe and g.probe:
         full = os.path.join(tree, g.probe)
@@ -225,12 +279,18 @@ def audit(g, tree, gitdir, outputs, prove_cmds, stale, probe=True, after=None):
                 f.write(b"\n")
             fp1, now = g.fp(tree), stale(tree)
             if fp1 == fp0:
-                problems.append("its fingerprint did not move when %s was edited: it misses it" % g.probe)
+                problems.append(
+                    "its fingerprint did not move when %s was edited: it misses it" % g.probe
+                )
             elif now is None:
                 problems.append("is not stale after %s was edited" % g.probe)
             else:
                 g.probe_result = "%s edited: fingerprint %s -> %s, %s" % (
-                    g.probe, fp0, fp1, "stale (was fresh): the job reruns it" if was is None else "still stale")
+                    g.probe,
+                    fp0,
+                    fp1,
+                    "stale (was fresh): the job reruns it" if was is None else "still stale",
+                )
         finally:
             with open(full, "wb") as f:
                 f.write(before)

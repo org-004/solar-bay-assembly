@@ -7,6 +7,7 @@ A fake memory.max (SBA_MEMORY_MAX_FILE), a fake Bazel (BAZEL_REAL, which prints 
 sees) and a lock file of its own (SBA_HEAVY_LOCK_FILE) stand in for the container; a
 `flock -x` holder stands in for a plan_layout started by hand.
 """
+
 import os
 import shutil
 import subprocess
@@ -30,8 +31,10 @@ class HeavyLockTest(unittest.TestCase):
         self.lock = os.path.join(self.dir.name, "heavy.lock")
         self.fake = os.path.join(self.dir.name, "real")
         with open(self.fake, "w") as f:
-            f.write('#!/bin/sh\necho "ran $* HELD=$SBA_HEAVY_HELD"\n'
-                    'for fd in /proc/$$/fd/*; do readlink "$fd"; done | grep -c "heavy.lock$" || true\n')
+            f.write(
+                '#!/bin/sh\necho "ran $* HELD=$SBA_HEAVY_HELD"\n'
+                'for fd in /proc/$$/fd/*; do readlink "$fd"; done | grep -c "heavy.lock$" || true\n'
+            )
         os.chmod(self.fake, 0o755)
         self.limit = os.path.join(self.dir.name, "memory.max")
         with open(self.limit, "w") as f:
@@ -49,9 +52,14 @@ class HeavyLockTest(unittest.TestCase):
         holder.wait()
 
     def env(self, **extra):
-        env = {k: v for k, v in os.environ.items()
-               if k not in ("GITHUB_ACTIONS", "SBA_HEAVY_PARALLEL", "SBA_HEAVY_HELD")}
-        env.update(SBA_MEMORY_MAX_FILE=self.limit, BAZEL_REAL=self.fake, SBA_HEAVY_LOCK_FILE=self.lock)
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("GITHUB_ACTIONS", "SBA_HEAVY_PARALLEL", "SBA_HEAVY_HELD")
+        }
+        env.update(
+            SBA_MEMORY_MAX_FILE=self.limit, BAZEL_REAL=self.fake, SBA_HEAVY_LOCK_FILE=self.lock
+        )
         env.update(extra)
         return env
 
@@ -66,8 +74,13 @@ class HeavyLockTest(unittest.TestCase):
         self.fail("the holder never took the lock")
 
     def start(self, *args, **extra):
-        return subprocess.Popen([os.path.join(self.ws, "tools", "bazel"), *args], env=self.env(**extra),
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        return subprocess.Popen(
+            [os.path.join(self.ws, "tools", "bazel"), *args],
+            env=self.env(**extra),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
 
     def finishes_within(self, p, seconds):
         try:
@@ -77,8 +90,15 @@ class HeavyLockTest(unittest.TestCase):
 
     def test_light_commands_do_not_wait(self):
         self.hold()
-        for args in (["query", "//layout:all"], ["info"], ["version"], ["shutdown"],
-                     ["--output_base=/x", "query", "//..."], ["clean"], ["cquery", "//..."]):
+        for args in (
+            ["query", "//layout:all"],
+            ["info"],
+            ["version"],
+            ["shutdown"],
+            ["--output_base=/x", "query", "//..."],
+            ["clean"],
+            ["cquery", "//..."],
+        ):
             out = self.finishes_within(self.start(*args), 10)
             self.assertIsNotNone(out, args)
             self.assertEqual(out[1], "", args)
@@ -91,7 +111,9 @@ class HeavyLockTest(unittest.TestCase):
             self.assertIsNone(self.finishes_within_poll(p, 1.0), command + " did not wait")
             line = p.stderr.readline()
             self.assertIn("tools/bazel: waiting for ", line)
-            self.assertIn(str(holder.pid), line)  # flock holds the lock itself, with sleep as its child
+            self.assertIn(
+                str(holder.pid), line
+            )  # flock holds the lock itself, with sleep as its child
             self.assertIn("flock -x " + self.lock + " sleep 60", line)
             self.assertIn("SBA_HEAVY_PARALLEL=1", line)
             self.end(holder)
@@ -136,11 +158,14 @@ class HeavyLockTest(unittest.TestCase):
         self.assertIsNotNone(self.finishes_within(self.start("build", "//x"), 10))
         with open(self.limit, "w") as f:
             f.write(str(6656 * MIB) + "\n")
-        self.assertIsNotNone(self.finishes_within(self.start("build", "//x", GITHUB_ACTIONS="true"), 10))
+        self.assertIsNotNone(
+            self.finishes_within(self.start("build", "//x", GITHUB_ACTIONS="true"), 10)
+        )
 
     def test_an_unusable_lock_file_runs_bazel(self):
         out = self.finishes_within(
-            self.start("build", "//x", SBA_HEAVY_LOCK_FILE="/nonexistent/dir/heavy.lock"), 10)
+            self.start("build", "//x", SBA_HEAVY_LOCK_FILE="/nonexistent/dir/heavy.lock"), 10
+        )
         self.assertIsNotNone(out)
         self.assertIn("ran build //x", out[0])
 

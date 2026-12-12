@@ -1,6 +1,8 @@
 // Task 432: the field's scene draws its rover with the rover's look
 // (viewer/rover_look.h): the look's colours as its materials, and the look's
 // shapes, in its order, as the geoms that wear them.
+#include "field_placement/placement_visual.h"
+
 #include <cmath>
 #include <string>
 #include <vector>
@@ -10,7 +12,6 @@
 
 #include "field_placement/joint_model.h"
 #include "field_placement/placement_model.h"
-#include "field_placement/placement_visual.h"
 #include "field_placement/rover_machine.h"
 #include "viewer/rover_look.h"
 
@@ -21,7 +22,8 @@ mjModel* CompileVisual() {
   ModelSettings settings;
   settings.visual = true;
   char error[1000] = "";
-  mjSpec* spec = mj_parseXMLString(PlacementXml(Draw{}, settings).c_str(), nullptr, error, sizeof(error));
+  mjSpec* spec =
+      mj_parseXMLString(PlacementXml(Draw{}, settings).c_str(), nullptr, error, sizeof(error));
   EXPECT_NE(spec, nullptr) << error;
   if (spec == nullptr) return nullptr;
   mjModel* model = mj_compile(spec, nullptr);
@@ -39,7 +41,8 @@ TEST(PlacementVisual, TheRoverIsTheLooks) {
     look_materials.push_back(id);
     const std::array<float, 4> c = rover_look::ColourOf(material);
     for (int i = 0; i < 4; ++i) {
-      EXPECT_NEAR(m->mat_rgba[4 * id + i], c[i], 1e-3) << rover_look::NameOf(material) << " rgba " << i;
+      EXPECT_NEAR(m->mat_rgba[4 * id + i], c[i], 1e-3)
+          << rover_look::NameOf(material) << " rgba " << i;
     }
   }
   // The look's shapes: wheels (drive), chassis (rover), a cradle at each mast.
@@ -62,7 +65,8 @@ TEST(PlacementVisual, TheRoverIsTheLooks) {
     const int g = drawn[k];
     const rover_look::Shape& s = expected[k];
     EXPECT_EQ(m->geom_matid[g], mj_name2id(m, mjOBJ_MATERIAL, rover_look::NameOf(s.material))) << k;
-    EXPECT_EQ(m->geom_type[g], s.kind == rover_look::Kind::kBox ? mjGEOM_BOX : mjGEOM_CYLINDER) << k;
+    EXPECT_EQ(m->geom_type[g], s.kind == rover_look::Kind::kBox ? mjGEOM_BOX : mjGEOM_CYLINDER)
+        << k;
     const int sizes = s.kind == rover_look::Kind::kBox ? 3 : 2;
     for (int i = 0; i < sizes; ++i) EXPECT_NEAR(m->geom_size[3 * g + i], s.size[i], 1e-4) << k;
     for (int i = 0; i < 3; ++i) EXPECT_NEAR(m->geom_pos[3 * g + i], s.pos[i], 1e-4) << k;

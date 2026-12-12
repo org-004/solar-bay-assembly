@@ -51,8 +51,7 @@ CheckRow SweepRow(const LayoutScene& scene, mjData* d, const SweepSpec& spec) {
   }
   std::vector<Vec> orig;
   for (int g : geoms) {
-    orig.push_back(Vec(d->geom_xpos[3 * g], d->geom_xpos[3 * g + 1],
-                       d->geom_xpos[3 * g + 2]));
+    orig.push_back(Vec(d->geom_xpos[3 * g], d->geom_xpos[3 * g + 1], d->geom_xpos[3 * g + 2]));
   }
   auto place = [&](const Vec& o) {
     for (size_t i = 0; i < geoms.size(); ++i) {
@@ -118,9 +117,7 @@ CheckRow SweepRow(const LayoutScene& scene, mjData* d, const SweepSpec& spec) {
   // What travels is not an obstacle of the set; the rest is theirs.
   auto without = [&](std::vector<Obstacle>* v) {
     v->erase(std::remove_if(v->begin(), v->end(),
-                            [&](const Obstacle& o) {
-                              return spec.travels.count(o.geom) > 0;
-                            }),
+                            [&](const Obstacle& o) { return spec.travels.count(o.geom) > 0; }),
              v->end());
   };
   without(&all);
@@ -134,8 +131,7 @@ CheckRow SweepRow(const LayoutScene& scene, mjData* d, const SweepSpec& spec) {
       continue;
     }
     const Vec a = V(spec.path[i - 1]), b = V(spec.path[i]);
-    const int n = std::max(
-        1, static_cast<int>(std::ceil((b - a).norm() / spec.step_m)));
+    const int n = std::max(1, static_cast<int>(std::ceil((b - a).norm() / spec.step_m)));
     for (int k = 1; k <= n; ++k) samples.push_back(a + (b - a) * k / n);
   }
   Nearest worst;
@@ -144,8 +140,7 @@ CheckRow SweepRow(const LayoutScene& scene, mjData* d, const SweepSpec& spec) {
   double carry_least = kSceneFar;
   for (const Vec& o : samples) {
     place(o);
-    const bool above =
-        spec.slide || (std::hypot(o.x(), o.y()) < 1e-9 && o.z() >= -1e-9);
+    const bool above = spec.slide || (std::hypot(o.x(), o.y()) < 1e-9 && o.z() >= -1e-9);
     const std::vector<Obstacle>& there = above ? rest : all;
     Nearest n = scene.LeastDistance(d, moving, there);
     if (!carried.empty()) {
@@ -160,13 +155,12 @@ CheckRow SweepRow(const LayoutScene& scene, mjData* d, const SweepSpec& spec) {
   }
   place(Vec::Zero());
   if (moving.empty()) worst.distance = 0.0;
-  std::string detail =
-      moving.empty()
-          ? "the model has no tube"
-          : Fmt("%s at offset (%.3f, %.3f, %.3f); %d samples, at most "
-                "%.3f m apart",
-                scene.PairText(worst).c_str(), worst_at.x(), worst_at.y(),
-                worst_at.z(), static_cast<int>(samples.size()), spec.step_m);
+  std::string detail = moving.empty()
+                           ? "the model has no tube"
+                           : Fmt("%s at offset (%.3f, %.3f, %.3f); %d samples, at most "
+                                 "%.3f m apart",
+                                 scene.PairText(worst).c_str(), worst_at.x(), worst_at.y(),
+                                 worst_at.z(), static_cast<int>(samples.size()), spec.step_m);
   if (!designs.empty()) {
     detail += "; near the tube by design, counted only below zero:";
     for (const Design& g : designs) {
@@ -178,10 +172,11 @@ CheckRow SweepRow(const LayoutScene& scene, mjData* d, const SweepSpec& spec) {
     for (const MovingGeom& g : carried) {
       detail += " " + scene.GeomName(g.geom);
     }
-    detail += Fmt(" moves with the bay by the sweep's offset (the reading of "
-                  "the layout's bay_out text): not measured against it, "
-                  "measured moved against the rest, least %.4f m",
-                  carry_least);
+    detail +=
+        Fmt(" moves with the bay by the sweep's offset (the reading of "
+            "the layout's bay_out text): not measured against it, "
+            "measured moved against the rest, least %.4f m",
+            carry_least);
   }
   const double figure = std::min(worst.distance, kSceneFar);
   return {"ways",

@@ -108,9 +108,9 @@
 #define PHYSICS_PHYSICS_RECORD_H_
 
 #include <array>
-#include <utility>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "layout/layout_player.h"
@@ -118,27 +118,27 @@
 namespace cell::layout {
 
 struct PhysicsStep {
-  int number = 0;               // BayStep::number, as in the plan's steps.
-  std::string what;             // The plan's StepTime::what.
-  std::string arm;              // The plan's StepTime::arm.
-  double start_s = 0.0;         // The plan's StepTime::start and end.
+  int number = 0;        // BayStep::number, as in the plan's steps.
+  std::string what;      // The plan's StepTime::what.
+  std::string arm;       // The plan's StepTime::arm.
+  double start_s = 0.0;  // The plan's StepTime::start and end.
   double end_s = 0.0;
-  double planned_s = 0.0;       // end_s - start_s.
+  double planned_s = 0.0;  // end_s - start_s.
   double max_joint_error_mrad = 0.0;
   double max_frame_error_mm = 0.0;
   double max_frame_error_deg = 0.0;
-  double least_clearance_m = 0.0;     // In physics.
-  std::string least_clearance_pair;   // "a to b", as LayoutScene::PairText.
-  double least_clearance_t = 0.0;     // Plan time of the least distance.
+  double least_clearance_m = 0.0;       // In physics.
+  std::string least_clearance_pair;     // "a to b", as LayoutScene::PairText.
+  double least_clearance_t = 0.0;       // Plan time of the least distance.
   double plan_least_clearance_m = 0.0;  // The plan's, same instants.
-  bool counted = false;         // StepCounts when the record was written.
+  bool counted = false;                 // StepCounts when the record was written.
   // Since run 204 (absent from older records, which count as they did):
   // the plan's seconds of the step that may count, within its segments
   // (which may start before start_s: a take-ahead set holds its module in a
-  // wait of its own before it starts; SpansOfStep in physics/physics_arm.h: its motion and the work physics
-  // carries out, not a fastening's dwell nor a wait with nothing held); and
-  // the peak torque of each motor over its limit (joints 1-6, then the
-  // track), whose every value must be below 1 for the step to count.
+  // wait of its own before it starts; SpansOfStep in physics/physics_arm.h: its motion and the work
+  // physics carries out, not a fastening's dwell nor a wait with nothing held); and the peak torque
+  // of each motor over its limit (joints 1-6, then the track), whose every value must be below 1
+  // for the step to count.
   std::optional<std::vector<std::pair<double, double>>> spans;
   std::optional<std::array<double, 7>> torque_ratio;
   // Task 476, only where a fastener waits at its work point for the step's
@@ -162,8 +162,8 @@ struct SetDown {
 
 // One take of the record: the module's take and the set after it.
 struct PhysicsTake {
-  int module = -1;              // The bay's module the run carried.
-  int take = -1;                // Its module_take index.
+  int module = -1;                 // The bay's module the run carried.
+  int take = -1;                   // Its module_take index.
   std::vector<PhysicsStep> steps;  // In the plan's order.
   SetDown set_down;
   // The suction grip while the module was held (task 419, PhysicsOptions::
@@ -210,20 +210,20 @@ struct PhysicsRailSet {
 
 struct PhysicsRecord {
   std::string layout;
-  std::string layout_sha256;    // Of rover_cell/layouts/<layout>.json.
-  std::string plan_sha256;      // Of rover_cell/plans/<layout>.json.
-  std::string command;          // The command that wrote the record.
-  double clearance_m = 0.0;     // The layout's margins.clearance_m.
-  double gate_offset_mm = 0.0;  // kGateOffset in mm.
-  double gate_yaw_deg = 0.0;    // kGateYaw in degrees.
-  std::vector<PhysicsTake> takes;  // In the plan's order; one or more.
-  RailGate rail_gate;           // The rail's play; with rail sets only.
+  std::string layout_sha256;          // Of rover_cell/layouts/<layout>.json.
+  std::string plan_sha256;            // Of rover_cell/plans/<layout>.json.
+  std::string command;                // The command that wrote the record.
+  double clearance_m = 0.0;           // The layout's margins.clearance_m.
+  double gate_offset_mm = 0.0;        // kGateOffset in mm.
+  double gate_yaw_deg = 0.0;          // kGateYaw in degrees.
+  std::vector<PhysicsTake> takes;     // In the plan's order; one or more.
+  RailGate rail_gate;                 // The rail's play; with rail sets only.
   std::vector<PhysicsRailSet> rails;  // In the plan's order; may be empty.
   // Run 204: every other step of an arm run in physics (a rail's take, the
   // pin arms' and the bolt arm's steps, each arm's way back to its wait
   // pose), with spans and torque_ratio, in the plan's order; may be empty.
   std::vector<PhysicsStep> arm_steps;
-  double counted_s = 0.0;       // CountedSeconds when it was written.
+  double counted_s = 0.0;  // CountedSeconds when it was written.
 };
 
 // The rule of an arm step (run 204): its least clearance in physics at least
@@ -247,8 +247,7 @@ std::string RailsText(const PhysicsRecord& record);
 std::vector<int> CountedSteps(const PhysicsRecord& record);
 
 // The rule above, for one step of a take of the record.
-bool StepCounts(const PhysicsRecord& record, const PhysicsTake& take,
-                const PhysicsStep& step);
+bool StepCounts(const PhysicsRecord& record, const PhysicsTake& take, const PhysicsStep& step);
 
 // The sum of planned_s over the steps of every take for which StepCounts
 // holds, and of every rail set for which RailSetCounts holds (not the
@@ -262,15 +261,13 @@ std::vector<int> CountedModules(const PhysicsRecord& record);
 // whose takes are theirs in the plan's order, its flags and counted_s
 // computed again. Returns nothing and sets *error when they are of another
 // layout, plan or gate, or when there are none.
-std::optional<PhysicsRecord> JoinPhysicsRecords(
-    const std::vector<PhysicsRecord>& records, const std::string& command,
-    std::string* error);
+std::optional<PhysicsRecord> JoinPhysicsRecords(const std::vector<PhysicsRecord>& records,
+                                                const std::string& command, std::string* error);
 
 // The record as text, the same for the same record, and back. FromJson
 // returns nothing and sets *error on a missing field or a wrong type.
 std::string PhysicsRecordToJson(const PhysicsRecord& record);
-std::optional<PhysicsRecord> PhysicsRecordFromJson(const std::string& text,
-                                                   std::string* error);
+std::optional<PhysicsRecord> PhysicsRecordFromJson(const std::string& text, std::string* error);
 
 // What does not agree between the record and a committed plan, one line
 // each; empty when it agrees: the layout's name, plan_sha256 against
@@ -282,8 +279,7 @@ std::optional<PhysicsRecord> PhysicsRecordFromJson(const std::string& text,
 // or steps of different bays of the plan (StepTime::bay) are faults; so
 // are a rail set twice for one rail, and a rail set whose step is not
 // `set rail <rail>`. Rail sets' steps are checked as the takes' are.
-std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
-                                            const Plan& plan,
+std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record, const Plan& plan,
                                             const std::string& plan_sha256);
 
 }  // namespace cell::layout

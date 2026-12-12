@@ -160,37 +160,37 @@ namespace cell::layout {
 // flat_rack::kTransitMassLimitKg: the checker's transport mass row takes it too.
 
 struct Measure {
-  std::string name;              // "cycle_s"
-  std::string rank;              // "P0", "P1", "P2"
-  std::optional<double> value;   // Empty when not known.
-  std::string unit;              // "s", "kg", "1", ...
-  std::string better;            // "lower", "higher" or "gate" (held under a limit)
-  std::string known;             // measured, planned, counted, modelled, none
-  std::string basis;             // One phrase.
+  std::string name;             // "cycle_s"
+  std::string rank;             // "P0", "P1", "P2"
+  std::optional<double> value;  // Empty when not known.
+  std::string unit;             // "s", "kg", "1", ...
+  std::string better;           // "lower", "higher" or "gate" (held under a limit)
+  std::string known;            // measured, planned, counted, modelled, none
+  std::string basis;            // One phrase.
 };
 
 // A figure printed beside the measures that is not a ranked measure:
 // one_bay_s and interval_s, beside cycle_s.
 struct Figure {
-  std::string name;              // "one_bay_s"
-  std::optional<double> value;   // Empty when not known.
+  std::string name;             // "one_bay_s"
+  std::optional<double> value;  // Empty when not known.
   std::string unit;
-  std::string known;             // planned or none
+  std::string known;  // planned or none
   std::string basis;
 };
 
 struct Gate {
-  std::string name;              // "check_rows_failed", ...
+  std::string name;  // "check_rows_failed", ...
   double figure = 0.0;
   double limit = 0.0;
   std::string unit;
-  std::string holds;             // "<=" or ">=": figure holds limit.
+  std::string holds;  // "<=" or ">=": figure holds limit.
   bool pass = false;
   std::string basis;
 };
 
 struct Count {
-  std::string kind;              // "arm", "track", "tool", ...
+  std::string kind;  // "arm", "track", "tool", ...
   int count = 0;
 };
 
@@ -211,7 +211,7 @@ struct MassLeftOut {
 struct Rate {
   std::string kind, what;
   double rate = 0.0;
-  std::string basis;             // "source" or "ours"
+  std::string basis;  // "source" or "ours"
   std::string source, reasoning;
 };
 
@@ -219,8 +219,8 @@ struct OperationCount {
   std::string kind;
   int count = 0;
   double rate = 0.0;
-  std::string basis;             // Of the rate.
-  double expected = 0.0;         // count x rate.
+  std::string basis;      // Of the rate.
+  double expected = 0.0;  // count x rate.
 };
 
 // Seconds a module over the owner's mix (2026-12-04; layout/scorecard.md,
@@ -234,9 +234,9 @@ struct OperationCount {
 //   ((bound at 8 + bound at 9) / 17 from rover_cell/bound/<name>.json and
 //   <name>_m8.json by bound::Compute; none when either file is missing).
 struct Mix {
-  std::string layout_m8;                       // "<name>_m8"
+  std::string layout_m8;  // "<name>_m8"
   std::string layout_m8_sha256, plan_m8_sha256;
-  std::string bound_sha256, bound_m8_sha256;   // Empty when there is no file.
+  std::string bound_sha256, bound_m8_sha256;  // Empty when there is no file.
   // Of rover_cell/plans/mixed/<name>_mix.json, the mixed run whose changeover is
   // in the measures (run 206); empty when there is none.
   std::string plan_mix_sha256;
@@ -255,32 +255,32 @@ struct Mix {
 };
 
 struct Scorecard {
-  std::string layout;            // The layout's name.
+  std::string layout;  // The layout's name.
   std::string layout_sha256, plan_sha256, rates_sha256;
   // Of rover_cell/physics/<name>.json when the card was made with that record, else
   // empty (and then not in the file). ComputeScorecard does not know the
   // file; the caller sets it.
   std::string physics_sha256;
-  std::vector<Measure> measures;     // In the order of the table above.
-  std::vector<Figure> figures;       // one_bay_s, interval_s.
-  std::optional<Mix> mix;            // A layout of 9 modules with a twin of 8.
+  std::vector<Measure> measures;  // In the order of the table above.
+  std::vector<Figure> figures;    // one_bay_s, interval_s.
+  std::optional<Mix> mix;         // A layout of 9 modules with a twin of 8.
   // Process seconds of bay 0, all and on the critical path, assumed and
   // backed (layout/scorecard_process.h); computed from the layout and the
   // plan, no checker. Empty only in a card read from a file without them.
   std::optional<ProcessSeconds> process;
-  std::vector<Gate> gates;           // In the order of the comment above.
+  std::vector<Gate> gates;  // In the order of the comment above.
   // Each arm's worst torque demand over the plan (layout/scorecard_torque.h);
   // empty only in a card read from a file without it.
   std::vector<ArmTorque> torque;
-  std::vector<Count> part_count;     // The breakdown of part_count.
-  std::vector<Count> driven_axes;    // The breakdown of driven_axes.
+  std::vector<Count> part_count;   // The breakdown of part_count.
+  std::vector<Count> driven_axes;  // The breakdown of driven_axes.
   std::vector<MassPart> mass_in_transit;
   std::vector<MassLeftOut> mass_left_out;
   // The whole cell's rows (layout/cell_mass.h, ApplyCellMass); empty for a
   // layout without rows in rover_cell/mass/rows.csv.
   std::vector<CellMassPart> cell_mass;
   std::vector<OperationCount> operations;  // In the order of rates.json.
-  bool pass = false;                 // Every gate passes.
+  bool pass = false;                       // Every gate passes.
 };
 
 // A measure by name; nullptr when there is none.
@@ -289,8 +289,7 @@ const Measure* FindMeasure(const Scorecard& card, const std::string& name);
 // Reads rover_cell/scores/rates.json. Returns nothing and sets *error on any fault
 // (a missing field, a rate outside [0, 1], a basis other than source/ours,
 // a source missing where basis is source, a kind twice).
-std::optional<std::vector<Rate>> LoadRates(const std::string& path,
-                                           std::string* error);
+std::optional<std::vector<Rate>> LoadRates(const std::string& path, std::string* error);
 
 // The kinds of operation of one step of a plan, by the rule above, read
 // from the step's `what` (the first word, or "tool change", "back to wait",
@@ -299,10 +298,11 @@ std::optional<std::vector<Rate>> LoadRates(const std::string& path,
 std::vector<std::string> OperationKinds(const StepTime& step);
 
 // The count of operations of each kind of `rates` in one bay of a plan
-// (bay 0's steps), in the order of `rates`. Returns nothing and sets *error when a step maps to no kind or to
-// a kind that rates.json does not hold; the error names the step.
-std::optional<std::vector<OperationCount>> CountOperations(
-    const Plan& plan, const std::vector<Rate>& rates, std::string* error);
+// (bay 0's steps), in the order of `rates`. Returns nothing and sets *error when a step maps to no
+// kind or to a kind that rates.json does not hold; the error names the step.
+std::optional<std::vector<OperationCount>> CountOperations(const Plan& plan,
+                                                           const std::vector<Rate>& rates,
+                                                           std::string* error);
 
 // The breakdowns of the counted measures, by the rules above.
 std::vector<Count> PartCount(const Layout& layout);
@@ -323,21 +323,22 @@ std::vector<MassLeftOut> MassLeftOutOfTransit(const Layout& layout);
 // record whose plan_sha256 is not `plan_sha256`, or that CheckPhysicsRecord
 // finds faults in, counts nothing (0, and the basis says why); otherwise
 // physics_share is its CountedSeconds over one_bay_s, bay 0's time.
-std::optional<Scorecard> ComputeScorecard(
-    const Layout& layout, const Plan& plan, const std::vector<Rate>& rates,
-    const ModelPaths& paths, const std::string& layout_sha256,
-    const std::string& plan_sha256, const std::string& rates_sha256,
-    const PhysicsRecord* physics, std::string* error);
+std::optional<Scorecard> ComputeScorecard(const Layout& layout, const Plan& plan,
+                                          const std::vector<Rate>& rates, const ModelPaths& paths,
+                                          const std::string& layout_sha256,
+                                          const std::string& plan_sha256,
+                                          const std::string& rates_sha256,
+                                          const PhysicsRecord* physics, std::string* error);
 
 // The same with the layout's checker report given, CheckLayout's for this
 // layout (made once, or read from its file, layout/layout_report_file.h): used
 // for the checker's rows and for VerifyPlanWithReport, so nothing checks the
 // layout again. The scorecard is the one ComputeScorecard computes.
 std::optional<Scorecard> ComputeScorecardWithReport(
-    const Layout& layout, const Plan& plan, const std::vector<Rate>& rates,
-    const ModelPaths& paths, const std::string& layout_sha256,
-    const std::string& plan_sha256, const std::string& rates_sha256,
-    const PhysicsRecord* physics, const CheckReport& report, std::string* error);
+    const Layout& layout, const Plan& plan, const std::vector<Rate>& rates, const ModelPaths& paths,
+    const std::string& layout_sha256, const std::string& plan_sha256,
+    const std::string& rates_sha256, const PhysicsRecord* physics, const CheckReport& report,
+    std::string* error);
 
 // The motor_torque_ratio gate of the arms' figures: the worst over the gated
 // arms against 1.0, its basis naming the arm, joint, step, bay and segment,
@@ -359,8 +360,7 @@ std::string MixText(const Mix& mix);
 // rover_cell/scores/<name>.json and --json: the same text, 2-space indent, a final
 // newline. ScorecardFromJson reads it back.
 std::string ScorecardToJson(const Scorecard& card);
-std::optional<Scorecard> ScorecardFromJson(const std::string& text,
-                                           std::string* error);
+std::optional<Scorecard> ScorecardFromJson(const std::string& text, std::string* error);
 
 // The text of one scorecard: the measures' table (rank, name, value, unit,
 // better, known, basis), the gates' table (name, figure, limit, pass/FAIL),
@@ -389,10 +389,9 @@ struct VersionFile {
 struct Version {
   std::string id, date, commit, title, direction, status, recording;
   std::optional<VersionFile> layout, plan;
-  std::string scores;            // Empty for a version without a scorecard.
+  std::string scores;  // Empty for a version without a scorecard.
 };
-std::optional<std::vector<Version>> LoadVersions(const std::string& path,
-                                                 std::string* error);
+std::optional<std::vector<Version>> LoadVersions(const std::string& path, std::string* error);
 
 }  // namespace cell::layout
 

@@ -13,10 +13,8 @@ Sample Advance(const Sample& start, double dt) {
   Sample s;
   s.jerk = start.jerk;
   s.acceleration = start.acceleration + start.jerk * dt;
-  s.velocity = start.velocity + start.acceleration * dt +
-               start.jerk * dt * dt / 2.0;
-  s.position = start.position + start.velocity * dt +
-               start.acceleration * dt * dt / 2.0 +
+  s.velocity = start.velocity + start.acceleration * dt + start.jerk * dt * dt / 2.0;
+  s.position = start.position + start.velocity * dt + start.acceleration * dt * dt / 2.0 +
                start.jerk * dt * dt * dt / 6.0;
   return s;
 }
@@ -75,8 +73,7 @@ std::optional<Profile> Profile::Trapezoid(double distance, double max_velocity,
 
 std::optional<Profile> Profile::SCurve(double distance, const Limits& limits) {
   if (!std::isfinite(distance) || !IsPositiveAndFinite(limits.velocity) ||
-      !IsPositiveAndFinite(limits.acceleration) ||
-      !IsPositiveAndFinite(limits.jerk)) {
+      !IsPositiveAndFinite(limits.acceleration) || !IsPositiveAndFinite(limits.jerk)) {
     return std::nullopt;
   }
 
@@ -102,8 +99,7 @@ std::optional<Profile> Profile::SCurve(double distance, const Limits& limits) {
   //   the distance, with no hold or cruise
   //                                    2 j t^3 = d  →  t = cbrt(d / (2 j))
   const double t_ramp =
-      std::min({limits.acceleration / j, std::sqrt(limits.velocity / j),
-                std::cbrt(d / (2.0 * j))});
+      std::min({limits.acceleration / j, std::sqrt(limits.velocity / j), std::cbrt(d / (2.0 * j))});
   const double peak_acceleration = j * t_ramp;
 
   // The hold ends at whichever comes first:
@@ -113,27 +109,22 @@ std::optional<Profile> Profile::SCurve(double distance, const Limits& limits) {
   //                         a quadratic in t_hold
   // Both come out as zero when the ramp was cut short by velocity or
   // distance, so a hold only happens at the acceleration limit.
-  const double hold_for_velocity =
-      limits.velocity / peak_acceleration - t_ramp;
+  const double hold_for_velocity = limits.velocity / peak_acceleration - t_ramp;
   const double hold_for_distance =
-      (std::sqrt(t_ramp * t_ramp + 4.0 * d / peak_acceleration) -
-       3.0 * t_ramp) /
-      2.0;
-  const double t_hold =
-      std::max(0.0, std::min(hold_for_velocity, hold_for_distance));
+      (std::sqrt(t_ramp * t_ramp + 4.0 * d / peak_acceleration) - 3.0 * t_ramp) / 2.0;
+  const double t_hold = std::max(0.0, std::min(hold_for_velocity, hold_for_distance));
 
   const double peak_velocity = peak_acceleration * (t_ramp + t_hold);
-  const double t_cruise =
-      std::max(0.0, d / peak_velocity - (2.0 * t_ramp + t_hold));
+  const double t_cruise = std::max(0.0, d / peak_velocity - (2.0 * t_ramp + t_hold));
 
   const double a = peak_acceleration;
-  profile.Append(t_ramp, 0.0, j);    // acceleration ramps up
-  profile.Append(t_hold, a, 0.0);    // holds
-  profile.Append(t_ramp, a, -j);     // ramps down to zero
+  profile.Append(t_ramp, 0.0, j);  // acceleration ramps up
+  profile.Append(t_hold, a, 0.0);  // holds
+  profile.Append(t_ramp, a, -j);   // ramps down to zero
   profile.Append(t_cruise, 0.0, 0.0);
-  profile.Append(t_ramp, 0.0, -j);   // deceleration ramps up
-  profile.Append(t_hold, -a, 0.0);   // holds
-  profile.Append(t_ramp, -a, j);     // ramps down to zero
+  profile.Append(t_ramp, 0.0, -j);  // deceleration ramps up
+  profile.Append(t_hold, -a, 0.0);  // holds
+  profile.Append(t_ramp, -a, j);    // ramps down to zero
   return profile;
 }
 

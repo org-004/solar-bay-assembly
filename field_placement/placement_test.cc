@@ -32,8 +32,6 @@
 // every limit, settle to 1 mm and keep C16's 50 mm; the other placements
 // (other tyres, draws, first bays, fast masts) start at the hand-over pose,
 // the entry replayed, from which they test the controller (the test's time).
-#include <gtest/gtest.h>
-
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -41,6 +39,8 @@
 #include <string>
 #include <thread>
 #include <vector>
+
+#include <gtest/gtest.h>
 
 #include "field_placement/bay_figures.h"
 #include "field_placement/engage_offset.h"
@@ -75,7 +75,8 @@ struct ShroudsOff {
 };
 constexpr double kZividCapture = 0.30;
 constexpr double kDrawsMedianBound = 8.05;
-// Task 181: the 8-module bay's baseline at 150, 300 and 500 kN/m (s; this run: 6.603, 6.146, 6.108).
+// Task 181: the 8-module bay's baseline at 150, 300 and 500 kN/m (s; this
+// run: 6.603, 6.146, 6.108).
 constexpr double kBaselineBound8[3] = {6.70, 6.25, 6.20};
 // Task 217: the fast masts (0.40 m/s, 2 m/s^2, P7 braking 1.0 m/s^2 with
 // the overshoot) are the default; run 158's masts on 300 kN/m are slower
@@ -164,14 +165,16 @@ TEST(Placement, ControllerNotToldTheStiffness) {
           rs.model.tyre_stiffness = k;
           rs.model.tyre_zeta = TyreZetaFor(k);
           const ControlSettings got = ControllerSettings(draw, rs);
-          const std::string what = std::to_string(bay.modules) + "-module bay at " + std::to_string(k / 1e3) +
-                                   " kN/m, site " + (site.known ? "sensed" : "unknown");
+          const std::string what = std::to_string(bay.modules) + "-module bay at " +
+                                   std::to_string(k / 1e3) + " kN/m, site " +
+                                   (site.known ? "sensed" : "unknown");
           const ShaperModes &a = got.shaper_modes, &b = want.shaper_modes;
-          for (auto f : {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz,
-                         &ShaperModes::yaw_hz, &ShaperModes::overhang_hz, &ShaperModes::bay_hz,
-                         &ShaperModes::tyre_zeta, &ShaperModes::across_lo_hz, &ShaperModes::along_lo_hz,
-                         &ShaperModes::yaw_lo_hz, &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta,
-                         &ShaperModes::slide_hz, &ShaperModes::slide_lo_hz})
+          for (auto f :
+               {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz,
+                &ShaperModes::yaw_hz, &ShaperModes::overhang_hz, &ShaperModes::bay_hz,
+                &ShaperModes::tyre_zeta, &ShaperModes::across_lo_hz, &ShaperModes::along_lo_hz,
+                &ShaperModes::yaw_lo_hz, &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta,
+                &ShaperModes::slide_hz, &ShaperModes::slide_lo_hz})
             EXPECT_EQ(a.*f, b.*f) << what;
           EXPECT_EQ(got.settle_window, want.settle_window) << what;
           EXPECT_EQ(got.settle_window_z, want.settle_window_z) << what;
@@ -207,7 +210,8 @@ SiteSense SensedPlace(double place) {
 
 TEST(Placement, SensedChoiceBetweenTables) {
   for (const BayFigures& bay : {NineModuleBay(), EightModuleBay()}) {
-    const ShaperModes soft = RobustShaperModes(150e3, 300e3, bay), stiff = RobustShaperModes(300e3, 500e3, bay);
+    const ShaperModes soft = RobustShaperModes(150e3, 300e3, bay),
+                      stiff = RobustShaperModes(300e3, 500e3, bay);
     // The bracket's robust table spans both its tables' modes and zetas.
     EXPECT_EQ(stiff.across_lo_hz, ShaperModesFor(300e3, bay).across_hz);
     EXPECT_EQ(stiff.across_hz, ShaperModesFor(500e3, bay).across_hz);
@@ -232,7 +236,8 @@ TEST(Placement, SensedChoiceBetweenTables) {
         {SensedPlace(0.451), SensedShaperModes(SensedPlace(0.451), bay), "215 kN/m's sensed place"},
         {SensedPlace(0.94), SensedShaperModes(SensedPlace(0.94), bay), "just below the 300 table"},
         {SensedPlace(1.06), SensedShaperModes(SensedPlace(1.06), bay), "just above the 300 table"},
-        {SensedPlace(1.548), SensedShaperModes(SensedPlace(1.548), bay), "400 kN/m's sensed place (185's draw 18)"},
+        {SensedPlace(1.548), SensedShaperModes(SensedPlace(1.548), bay),
+         "400 kN/m's sensed place (185's draw 18)"},
         {SensedPlace(1.94), SensedShaperModes(SensedPlace(1.94), bay), "just below the 500 table"},
         {SensedPlace(-0.1), soft, "trusted, softer than 150"},
         {SensedPlace(2.1), stiff, "trusted, stiffer than 500"},
@@ -249,10 +254,11 @@ TEST(Placement, SensedChoiceBetweenTables) {
       rs.site = c.site;
       const ControlSettings got = ControllerSettings(SampleDraw(1, 18), rs);
       const ShaperModes& a = got.shaper_modes;
-      for (auto f : {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz, &ShaperModes::yaw_hz,
-                     &ShaperModes::overhang_hz, &ShaperModes::bay_hz, &ShaperModes::tyre_zeta,
-                     &ShaperModes::across_lo_hz, &ShaperModes::along_lo_hz, &ShaperModes::bounce_lo_hz,
-                     &ShaperModes::yaw_lo_hz, &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta})
+      for (auto f : {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz,
+                     &ShaperModes::yaw_hz, &ShaperModes::overhang_hz, &ShaperModes::bay_hz,
+                     &ShaperModes::tyre_zeta, &ShaperModes::across_lo_hz, &ShaperModes::along_lo_hz,
+                     &ShaperModes::bounce_lo_hz, &ShaperModes::yaw_lo_hz,
+                     &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta})
         EXPECT_EQ(a.*f, c.want.*f) << what;
       EXPECT_EQ(got.settle_window, 0.5 / c.want.SlowestAcross()) << what;
     }
@@ -264,7 +270,8 @@ TEST(Placement, SensedChoiceBetweenTables) {
 // bracket's tables' and rising with the sensed pitch; its zeta the sensed
 // roll's, mapped to 128's.
 TEST(Placement, SensedShapersFollowTheSite) {
-  for (int i = 0; i < 3; ++i) EXPECT_DOUBLE_EQ(SensedTyreK(SensedAt(kUnladenPitchHz[i])), kTableTyres[i]);
+  for (int i = 0; i < 3; ++i)
+    EXPECT_DOUBLE_EQ(SensedTyreK(SensedAt(kUnladenPitchHz[i])), kTableTyres[i]);
   EXPECT_DOUBLE_EQ(SensedTyreK(SensedAt(1.0)), 150e3);
   EXPECT_DOUBLE_EQ(SensedTyreK(SensedAt(5.0)), 500e3);
   SiteSense z;
@@ -276,9 +283,11 @@ TEST(Placement, SensedShapersFollowTheSite) {
   EXPECT_NEAR(SensedTyreZeta(z), 0.14, 1e-12);
   for (const BayFigures& bay : {NineModuleBay(), EightModuleBay()}) {
     for (int i = 0; i < 3; ++i) {
-      const ShaperModes m = ModelShaperModes(kTableTyres[i], 0.1, bay), t = ShaperModesFor(kTableTyres[i], bay);
-      for (auto f : {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz, &ShaperModes::yaw_hz,
-                     &ShaperModes::overhang_hz, &ShaperModes::bay_hz, &ShaperModes::slide_hz})
+      const ShaperModes m = ModelShaperModes(kTableTyres[i], 0.1, bay),
+                        t = ShaperModesFor(kTableTyres[i], bay);
+      for (auto f : {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz,
+                     &ShaperModes::yaw_hz, &ShaperModes::overhang_hz, &ShaperModes::bay_hz,
+                     &ShaperModes::slide_hz})
         EXPECT_NEAR(m.*f, t.*f, 1e-9) << bay.modules << "-module bay at table " << i;
     }
     double last = 0;
@@ -382,7 +391,7 @@ TEST(Placement, WithinItsLimitsOnEveryTyre) {
     set[i].model.tyre_stiffness = tyres[i];
     set[i].model.tyre_zeta = TyreZetaFor(tyres[i]);
     set[i].drive_entry = i == 1;  // task 215: the entry driven at 300 kN/m (the test's time)
-    set[i].model.bay.neck_leads = i != 0;  // task 464: see above
+    set[i].model.bay.neck_leads = i != 0;          // task 464: see above
     set[i].sensor.coarse_capture = kZividCapture;  // task 486
     pool.emplace_back([&, i] { first[i] = FirstBay(set[i]); });
   }
@@ -410,7 +419,8 @@ TEST(Placement, WithinItsLimitsOnEveryTyre) {
   EXPECT_LT(eight.seconds, kBaselineBound8[1]);
   for (int i = 0; i < 3; ++i) {
     const Placement& p = base[i];
-    const std::string what = "zero errors at " + std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
+    const std::string what =
+        "zero errors at " + std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
     // Task 185: the site's first bay on the robust table within every
     // limit, and what the rover sensed at its release places the site
     // within 0.05 of the model's tyre (0, 1, 2) and gives its modes within 2 %.
@@ -508,7 +518,8 @@ TEST(EightModuleBay, FiguresAndSceneMatchRun176) {
   const HeldBay held = HeldBayStatics(ms);
   EXPECT_NEAR(held.mass_kg, 365.3, 0.01 * 365.3);
   EXPECT_NEAR(held.cg_m, 0.572, 0.005);
-  EXPECT_NEAR(held.cradle_z[1], 2240.0, 0.01 * 2240.0);  // the far mast (hold_3 neck first), nearer the CoG
+  EXPECT_NEAR(held.cradle_z[1], 2240.0,
+              0.01 * 2240.0);  // the far mast (hold_3 neck first), nearer the CoG
   EXPECT_NEAR(held.cradle_z[0], 1344.0, 0.01 * 1344.0);  // the near mast (hold_7)
   const ShaperModes shapers = ShaperModesFor(ms.tyre_stiffness, b);
   EXPECT_NEAR(shapers.across_hz, RoverModeHz("tyre_roll", ms), 0.02);
@@ -523,19 +534,22 @@ TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
   for (int i = 0; i < 3; ++i)
     pool.emplace_back([&, i] {
       RunSettings rs;
-      rs.drive_entry = false;  // task 215: from the hand-over (WithinItsLimitsOnEveryTyre drives it at 300 kN/m)
+      rs.drive_entry =
+          false;  // task 215: from the hand-over (WithinItsLimitsOnEveryTyre drives it at 300 kN/m)
       rs.model.bay = EightModuleBay();
       rs.model.tyre_stiffness = tyres[i];
       rs.model.tyre_zeta = TyreZetaFor(tyres[i]);
       rs.sensor.coarse_capture = kZividCapture;  // task 486
-      first[i] = FirstBay(rs);  // task 185: the site's first bay, then the baseline on what it sensed
+      first[i] =
+          FirstBay(rs);  // task 185: the site's first bay, then the baseline on what it sensed
       rs.site = first[i].site;
       base[i] = RunPlacement(Draw{}, rs);
     });
   for (auto& t : pool) t.join();
   for (int i = 0; i < 3; ++i) {
     const Placement& p = base[i];
-    const std::string what = "8-module bay, zero errors at " + std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
+    const std::string what = "8-module bay, zero errors at " +
+                             std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
     ExpectWithinLimits(first[i], "first bay, " + what);
     EXPECT_NEAR(SiteIndex(first[i].site), i, 0.05) << what;
     ExpectWithinLimits(p, what);
@@ -579,9 +593,12 @@ TEST(SlowMasts, WithinItsLimitsOn300kNmAndSlower) {
   for (auto& t : pool) t.join();
   for (int b = 0; b < 2; ++b) {
     const Placement& p = base[b];
-    const std::string what = std::string(b == 0 ? "9" : "8") + "-module bay, slow masts, zero errors at 300 kN/m";
+    const std::string what =
+        std::string(b == 0 ? "9" : "8") + "-module bay, slow masts, zero errors at 300 kN/m";
     ExpectWithinLimits(p, what);
-    EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(kSlowMastSpeed, kSlowMastAccel), 1e-9) << what;
+    EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(kSlowMastSpeed, kSlowMastAccel),
+                1e-9)
+        << what;
     EXPECT_GT(p.phase_s[8], PlacementController::ReleaseSeconds()) << what;
     EXPECT_GT(p.seconds, kSlowBaselineAbove[b]) << what;
     EXPECT_TRUE(p.latch_engaged) << what;
@@ -589,7 +606,8 @@ TEST(SlowMasts, WithinItsLimitsOn300kNmAndSlower) {
     EXPECT_EQ(p.peak_catch_n, 0.0) << what;
     EXPECT_GT(p.tip_clear_mm, 0.0) << what;
   }
-  for (int i = 0; i < kTestDraws; ++i) ExpectWithinLimits(draws[i], "slow masts, draw " + std::to_string(i) + " at 300 kN/m");
+  for (int i = 0; i < kTestDraws; ++i)
+    ExpectWithinLimits(draws[i], "slow masts, draw " + std::to_string(i) + " at 300 kN/m");
 }
 
 }  // namespace
@@ -633,7 +651,8 @@ TEST(Shrouds, TheEnvelopesRoverPlacesBothBays) {
     ASSERT_TRUE(p[k].shroud.on) << what;
     EXPECT_GE(p[k].shroud.j.least_mm, p[k].shroud.j.limit_mm) << what << ": " << p[k].shroud.j.what;
     EXPECT_GE(p[k].shroud.f.least_mm, p[k].shroud.f.limit_mm) << what << ": " << p[k].shroud.f.what;
-    EXPECT_GE(p[k].phase_s[0], 0.0) << what;  // at zero errors the skirts and the capture fit in the settle
+    EXPECT_GE(p[k].phase_s[0], 0.0)
+        << what;  // at zero errors the skirts and the capture fit in the settle
     EXPECT_LE(p[k].phase_s[0], Rover().shroud_close + Rover().snapshot_capture + 1e-9) << what;
   }
 }

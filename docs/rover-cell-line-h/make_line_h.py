@@ -14,6 +14,7 @@ though inverse dynamics put them at 0.86 and 0.89 of their motors. The KR 210
 module arms hold their 0.88 limit in physics (+0.117 of +0.118) and are left as
 they are. Nothing else changes.
 """
+
 import argparse
 import importlib.util
 import json
@@ -42,14 +43,17 @@ def make(n, name, src, clip_s):
             a["move_servo_inertia"] = True
             opted.append(a["name"])
     assert len(opted) == 4, opted
-    L["title"] = ("Line H (task 293): line G with its KR 20 rail arms and KR 10 nut arms timed "
-                  "and gated as physics runs them on a fixed base (move_servo_inertia)")
+    L["title"] = (
+        "Line H (task 293): line G with its KR 20 rail arms and KR 10 nut arms timed "
+        "and gated as physics runs them on a fixed base (move_servo_inertia)"
+    )
     L["summary"] = (
         "Line G (task 290) with one change: the two KR 20 rail arms and the two KR 10 nut arms "
         "opt in to move_servo_inertia, so their moves and legs are timed, and their torque gate "
         "read, with the h (kv + damping) qdd that the physics run's servos ask besides inverse "
         "dynamics. On a fixed base those arms clipped at their motors in physics (run 291) though "
-        "the gate passed them. Made by docs/rover-cell-line-h/make_line_h.py.")
+        "the gate passed them. Made by docs/rover-cell-line-h/make_line_h.py."
+    )
     return L
 
 

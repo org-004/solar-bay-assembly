@@ -21,26 +21,27 @@ struct RoverMachine {
   double height;            // m, overall at rest (the cradles lowered)
   double ground_clearance;  // m
   double track, wheelbase;  // m
-  double hold_half;         // m, (mast_y_max - mast_y_min) / 2: each cradle's centre from the masts' midpoint
-  double side_shift;        // m, cradle_side_shift_max (each cradle, +-)
+  double
+      hold_half;  // m, (mast_y_max - mast_y_min) / 2: each cradle's centre from the masts' midpoint
+  double side_shift;          // m, cradle_side_shift_max (each cradle, +-)
   double axis_min, axis_max;  // m, tube_axis_height_min/max: the held tube's axis over the ground
-  double roll_max;          // rad, rotation_max (the driven roll at one clamp, +-)
+  double roll_max;            // rad, rotation_max (the driven roll at one clamp, +-)
   double end_height_difference;  // m, between the bay's ends (pitch by the masts' difference)
-  double axial_travel;      // m, along the axis by driving
-  double accel_travel;      // m/s^2, the drive's acceleration limit, laden
-  double speed_travel;      // m/s, the drive's top speed, laden
-  double grip_force;        // N per cradle
+  double axial_travel;           // m, along the axis by driving
+  double accel_travel;           // m/s^2, the drive's acceleration limit, laden
+  double speed_travel;           // m/s, the drive's top speed, laden
+  double grip_force;             // N per cradle
   // Task 215: the parallel-park entry's steering (runs 140, 161, 162).
-  double steering_lock;     // rad, each wheel either way (counter-phase four-wheel steer)
-  double steering_rate;     // rad/s, the entry's design rate (90 deg/s)
+  double steering_lock;  // rad, each wheel either way (counter-phase four-wheel steer)
+  double steering_rate;  // rad/s, the entry's design rate (90 deg/s)
   // Task 486: the rover everything counted (mass_counted, against the gate
   // of 2,600 kg), the sun shrouds' masses (441: J at the joint, F at the far
   // saddle; on the carriage, shrouds.h), the time J's P1 skirts and tray take
   // to close before P1's snapshot, and that snapshot's capture (the PRO S).
-  double mass_counted;      // kg
+  double mass_counted;                        // kg
   double shroud_joint_mass, shroud_far_mass;  // kg
-  double shroud_close;      // s
-  double snapshot_capture;  // s
+  double shroud_close;                        // s
+  double snapshot_capture;                    // s
 };
 
 // The envelope's figures (read once; throws when the file or a figure is missing).
@@ -98,7 +99,8 @@ inline constexpr double kSlowLowerAccel = 0.4;
 // Along the row the two masts and the clamped tube act as one frame: run 160
 // found the bay's along mode at 6.96 Hz with the rover held rigid; with the
 // 450 kg at the grips that is k = 450 (2 pi 6.96)^2 = 861 kN/m (der from 160).
-inline constexpr double kMastAlongK = 450.0 * (2 * 3.14159265358979 * 6.96) * (2 * 3.14159265358979 * 6.96);
+inline constexpr double kMastAlongK =
+    450.0 * (2 * 3.14159265358979 * 6.96) * (2 * 3.14159265358979 * 6.96);
 inline constexpr double kMastZeta = 0.05;  // ours
 // The tyres (run 128, pub): vertical 150 / 300 / 500 kN/m per wheel, zeta
 // 0.14 / 0.10 / 0.05 (soil / central / hard ground); 300 the default. Side
@@ -111,7 +113,9 @@ double TyreZetaFor(double vertical_stiffness);
 // series with the ground's spring under it, 2 E a / (1 - nu^2) with E = 3 CI
 // (ours), a = 0.101 m (the wheel's 7.0 kN at 2.2 bar, der) and nu = 0.35
 // (ours); field_placement/faults/spreads.csv's ground_ci row.
-inline double GroundStiffness(double ci_mpa) { return 2.0 * (3.0 * ci_mpa * 1e6) * 0.101 / (1.0 - 0.35 * 0.35); }
+inline double GroundStiffness(double ci_mpa) {
+  return 2.0 * (3.0 * ci_mpa * 1e6) * 0.101 / (1.0 - 0.35 * 0.35);
+}
 inline double OnGround(double tyre_k, double ci_mpa) {
   return ci_mpa > 0 ? 1.0 / (1.0 / tyre_k + 1.0 / GroundStiffness(ci_mpa)) : tyre_k;
 }  // 128's zeta for the nearest of 150/300/500

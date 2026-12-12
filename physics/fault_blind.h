@@ -58,23 +58,25 @@ bool IsLookRow(const std::string& id);
 
 // One rivet hole as the count has it, for the stack without the look.
 struct BlindHole {
-  double set_mm[2] = {0.0, 0.0};  // Physics' set-down: across, along (mm).
+  double set_mm[2] = {0.0, 0.0};                  // Physics' set-down: across, along (mm).
   const BlindTerms* set[2] = {nullptr, nullptr};  // set_xy's terms: across, along.
-  double yaw_rad = 0.0;           // Physics' set-down yaw.
+  double yaw_rad = 0.0;                           // Physics' set-down yaw.
   double xh_mm = 0.0, yh_mm = 0.0;  // The hole across and along the tube from the module's centre.
-  double row_share = 0.0;         // -0.5 or 0.5: the hole's row's share of module_hole_rows.
+  double row_share = 0.0;           // -0.5 or 0.5: the hole's row's share of module_hole_rows.
   const BlindTerms* rows = nullptr;
   const BlindTerms* edge = nullptr;
-  double hole_to_slot_mm = 0.0;   // Across: the frame's hole off its rail's slot.
+  double hole_to_slot_mm = 0.0;  // Across: the frame's hole off its rail's slot.
 };
 
 // The rivet tip's error without its look, axis 0 across the tube, 1 along.
-BlindTerms RivetBlindTerms(const Draws& draws, int bay, const std::map<std::string, std::string>& rinst,
-                           const BlindHole& h, int axis);
+BlindTerms RivetBlindTerms(const Draws& draws, int bay,
+                           const std::map<std::string, std::string>& rinst, const BlindHole& h,
+                           int axis);
 
 // The nut socket's error without its look, axis 0 vertical, 1 along the
 // tube; `rail_y_terms` the rail's terms along (RailOutcome::y_terms).
-BlindTerms NutBlindTerms(const Draws& draws, int bay, const std::map<std::string, std::string>& inst,
+BlindTerms NutBlindTerms(const Draws& draws, int bay,
+                         const std::map<std::string, std::string>& inst,
                          const BlindTerms& rail_y_terms, int axis);
 
 // The stack of each skipped look as a table: each row's basis, spread and

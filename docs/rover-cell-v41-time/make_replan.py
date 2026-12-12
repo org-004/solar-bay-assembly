@@ -14,6 +14,7 @@
 Writes <out>/rover_cell_v13_<lever>.json and rover_cell_v13_m8_<lever>.json (name fields to
 match) and copies the committed layouts beside them.
 """
+
 import json
 import shutil
 import sys
@@ -55,8 +56,9 @@ def lever(lay, which):
                     frm = [a for a, w in rows.items() if p in points(w["points"])]
                     if len(frm) != 1:
                         raise SystemExit("%s point %d: arms %s" % (kind, p, frm))
-                    rows[frm[0]]["points"] = text_of(x for x in points(rows[frm[0]]["points"])
-                                                     if x != p)
+                    rows[frm[0]]["points"] = text_of(
+                        x for x in points(rows[frm[0]]["points"]) if x != p
+                    )
                     rows[to]["points"] = text_of(points(rows[to]["points"]) + [p])
     else:
         raise SystemExit("unknown lever " + which)

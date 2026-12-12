@@ -6,8 +6,6 @@
 
 #include "layout/layout_player.h"
 
-#include "layout/layout_line.h"
-
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -19,12 +17,13 @@
 #include <tuple>
 #include <utility>
 
-#include "layout/layout_bays.h"
-#include "layout/layout_least.h"
-#include "layout/layout_plan_stages.h"
-#include "layout/layout_rover.h"
 #include "arm/path_timing.h"
 #include "arm/rrt.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_least.h"
+#include "layout/layout_line.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_rover.h"
 
 namespace cell::layout {
 
@@ -95,8 +94,7 @@ double LegFraction(double u) {
   return u * u * (3.0 - 2.0 * u);
 }
 
-std::optional<Trajectory> TrajectoryOf(const std::vector<Config>& path,
-                                       const ArmMotion& motion,
+std::optional<Trajectory> TrajectoryOf(const std::vector<Config>& path, const ArmMotion& motion,
                                        const PlanFigures& f) {
   if (path.empty()) return std::nullopt;
   std::vector<Eigen::VectorXd> waypoints;
@@ -154,7 +152,8 @@ double LegAt(const std::vector<Config>& path, double length_m, const ArmMotion& 
       if (share <= 0.0) continue;
       for (int j = 0; j < 7; ++j) {  // Peak speed 1.5 / t, acceleration 6 / t^2 (run 193).
         const double c = std::abs(path[i][j] - path[i - 1][j]) / share;
-        t = std::max({t, 1.5 * c / motion.limits.velocity[j], std::sqrt(6 * c / motion.limits.acceleration[j])});
+        t = std::max({t, 1.5 * c / motion.limits.velocity[j],
+                      std::sqrt(6 * c / motion.limits.acceleration[j])});
       }
     }
   }
@@ -163,13 +162,13 @@ double LegAt(const std::vector<Config>& path, double length_m, const ArmMotion& 
 
 }  // namespace
 
-double LegDuration(const std::vector<Config>& path, double length_m,
-                   const ArmMotion& motion, const PlanFigures& f) {
+double LegDuration(const std::vector<Config>& path, double length_m, const ArmMotion& motion,
+                   const PlanFigures& f) {
   return LegAt(path, length_m, motion, f.leg_speed, f.leg_accel);
 }
 
-double RetreatDuration(const std::vector<Config>& path, double length_m,
-                       const ArmMotion& motion, const PlanFigures& f) {
+double RetreatDuration(const std::vector<Config>& path, double length_m, const ArmMotion& motion,
+                       const PlanFigures& f) {
   return LegAt(path, length_m, motion, f.retreat_speed, f.retreat_accel);
 }
 
@@ -194,7 +193,8 @@ double LegToppFraction(const std::vector<double>& path_speed, double tau) {
     const double dt = 2.0 * ds / (v0 + v1);
     if (tau < dt) {
       const double u = (v1 - v0) / dt;
-      return std::min(1.0, static_cast<double>(k) * ds + std::min(ds, v0 * tau + 0.5 * u * tau * tau));
+      return std::min(1.0,
+                      static_cast<double>(k) * ds + std::min(ds, v0 * tau + 0.5 * u * tau * tau));
     }
     tau -= dt;
   }
@@ -213,17 +213,27 @@ std::string LegToppFault(const Segment& segment, double length_m, bool retreat, 
                          const PlanFigures& f) {
   const std::vector<double>& v = segment.path_speed;
   if (v.empty()) return "";
-  if (!field) return Fmt("its %s from %.3f s has path speeds without leg_time_optimal", segment.kind.c_str(), segment.t0);
-  if (segment.speed_scale != 1.0) return Fmt("its %s from %.3f s has path speeds and speed_scale %.4f", segment.kind.c_str(), segment.t0, segment.speed_scale);
-  if (!(LegToppDuration(v) > 0.0)) return Fmt("its %s from %.3f s has path speeds that cannot be played", segment.kind.c_str(), segment.t0);
-  const double cap_v = retreat ? f.retreat_speed : f.leg_speed, cap_a = retreat ? f.retreat_accel : f.leg_accel;
+  if (!field)
+    return Fmt("its %s from %.3f s has path speeds without leg_time_optimal", segment.kind.c_str(),
+               segment.t0);
+  if (segment.speed_scale != 1.0)
+    return Fmt("its %s from %.3f s has path speeds and speed_scale %.4f", segment.kind.c_str(),
+               segment.t0, segment.speed_scale);
+  if (!(LegToppDuration(v) > 0.0))
+    return Fmt("its %s from %.3f s has path speeds that cannot be played", segment.kind.c_str(),
+               segment.t0);
+  const double cap_v = retreat ? f.retreat_speed : f.leg_speed,
+               cap_a = retreat ? f.retreat_accel : f.leg_accel;
   const double ds = 1.0 / kLegToppIntervals;
   for (size_t k = 0; k < v.size(); ++k) {
     const double speed = length_m * v[k];
-    const double accel = k + 1 < v.size() ? length_m * std::abs(v[k + 1] * v[k + 1] - v[k] * v[k]) / (2.0 * ds) : 0.0;
+    const double accel = k + 1 < v.size()
+                             ? length_m * std::abs(v[k + 1] * v[k + 1] - v[k] * v[k]) / (2.0 * ds)
+                             : 0.0;
     if (speed > cap_v * (1.0 + 1e-3) || accel > cap_a * (1.0 + 1e-3)) {
-      return Fmt("its %s from %.3f s runs its working point at %.4f m/s, %.4f m/s^2 at knot %zu, over %.2f m/s, %.2f m/s^2",
-                 segment.kind.c_str(), segment.t0, speed, accel, k, cap_v, cap_a);
+      return Fmt(
+          "its %s from %.3f s runs its working point at %.4f m/s, %.4f m/s^2 at knot %zu, over %.2f m/s, %.2f m/s^2",
+          segment.kind.c_str(), segment.t0, speed, accel, k, cap_v, cap_a);
     }
   }
   return "";
@@ -231,19 +241,22 @@ std::string LegToppFault(const Segment& segment, double length_m, bool retreat, 
 
 std::optional<Trajectory> SegmentTrajectory(const Segment& segment, const ArmMotion& motion,
                                             const PlanFigures& f) {
-  std::optional<Trajectory> t =
-      segment.rounding > 0.0
-          ? TrajectoryOf(segment.path, SegmentMotion(motion, segment), RoundedFigures(f, segment.rounding))
-          : TrajectoryOf(segment.path, SegmentMotion(motion, segment), f);
+  std::optional<Trajectory> t = segment.rounding > 0.0
+                                    ? TrajectoryOf(segment.path, SegmentMotion(motion, segment),
+                                                   RoundedFigures(f, segment.rounding))
+                                    : TrajectoryOf(segment.path, SegmentMotion(motion, segment), f);
   if (!t || segment.path_speed.empty()) return t;
-  return t->WithPathSpeed(t->Knots(kToppLineStep, kToppBlendIntervals, nullptr), segment.path_speed);
+  return t->WithPathSpeed(t->Knots(kToppLineStep, kToppBlendIntervals, nullptr),
+                          segment.path_speed);
 }
 
 double SegmentMoveDuration(const Segment& segment, const ArmMotion& motion, const PlanFigures& f) {
   if (segment.path_speed.empty() && segment.rounding > 0.0) {
-    return MoveDuration(segment.path, SegmentMotion(motion, segment), RoundedFigures(f, segment.rounding));
+    return MoveDuration(segment.path, SegmentMotion(motion, segment),
+                        RoundedFigures(f, segment.rounding));
   }
-  if (segment.path_speed.empty()) return MoveDuration(segment.path, SegmentMotion(motion, segment), f);
+  if (segment.path_speed.empty())
+    return MoveDuration(segment.path, SegmentMotion(motion, segment), f);
   const std::optional<Trajectory> t = SegmentTrajectory(segment, motion, f);
   return t ? t->duration() : -1.0;
 }
@@ -296,8 +309,8 @@ struct PlanPlayer::Cache {
 
 namespace {
 
-Config ConfigOn(const Segment& segment, const ArmMotion& motion,
-                const PlanFigures& f, double t, const Trajectory* trajectory) {
+Config ConfigOn(const Segment& segment, const ArmMotion& motion, const PlanFigures& f, double t,
+                const Trajectory* trajectory) {
   if (segment.path.empty()) return {};
   if (segment.kind == "move") {
     if (trajectory == nullptr) {
@@ -310,8 +323,7 @@ Config ConfigOn(const Segment& segment, const ArmMotion& motion,
 
 }  // namespace
 
-PlanPlayer::PlanPlayer(const LayoutScene& scene, const CheckReport& report,
-                       const Plan& plan)
+PlanPlayer::PlanPlayer(const LayoutScene& scene, const CheckReport& report, const Plan& plan)
     : PlanPlayer(scene, SameBays(scene.layout(), report, plan.bays), plan) {}
 
 PlanPlayer::PlanPlayer(const LayoutScene& scene, const BayRun& run, const Plan& plan)
@@ -409,7 +421,8 @@ WorldAt PlanPlayer::At(double t, int forced) const {
   for (int i = 0; i < scene_.ArmCount(); ++i) w.arms.push_back(ArmAtTime(t, i));
   // The bay in the holder or going out.
   const int bays = static_cast<int>(c.bay_out.size());
-  while (forced < 0 && w.bay + 1 < bays && c.bay_out[w.bay] != nullptr && t >= c.bay_out[w.bay]->t1) ++w.bay;
+  while (forced < 0 && w.bay + 1 < bays && c.bay_out[w.bay] != nullptr && t >= c.bay_out[w.bay]->t1)
+    ++w.bay;
   if (forced >= 0) w.bay = std::min(forced, std::max(0, bays - 1));
   const BayEvent* in = w.bay < static_cast<int>(c.tube_in.size()) ? c.tube_in[w.bay] : nullptr;
   const BayEvent* out = w.bay < bays ? c.bay_out[w.bay] : nullptr;
@@ -420,7 +433,8 @@ WorldAt PlanPlayer::At(double t, int forced) const {
     if (t >= p.t && p.bay == w.bay) w.modules.push_back(p.index);
   }
   int pallets = 0;  // The takes of the last set of pallets a take has begun.
-  for (const Cache::Part& p : c.module_take) pallets = t >= p.t ? std::max(pallets, p.pallets) : pallets;
+  for (const Cache::Part& p : c.module_take)
+    pallets = t >= p.t ? std::max(pallets, p.pallets) : pallets;
   for (const Cache::Part& p : c.module_take) {
     if (t >= p.t && p.pallets == pallets) w.pallet_taken.push_back(p.index);
   }
@@ -447,7 +461,9 @@ WorldAt PlanPlayer::At(double t, int forced) const {
     const double u = WayFraction(in->t0, in->t1 - in->t0, t);
     w.way_offset = WayOffsetAt(L.tube_in.path, moves != nullptr ? TubeInPathFraction(L, *moves, u)
                                                                 : TubeInPathFraction(L, u));
-    if (rover) w.rover_offset = moves != nullptr ? RoverOffsetInTubeIn(L, *moves, u) : RoverOffsetInTubeIn(L, u);
+    if (rover)
+      w.rover_offset =
+          moves != nullptr ? RoverOffsetInTubeIn(L, *moves, u) : RoverOffsetInTubeIn(L, u);
   } else if (out != nullptr && t >= out->t0) {
     // The last bay stays where its way ends once it is out.
     w.event = "bay_out";

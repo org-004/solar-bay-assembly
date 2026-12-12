@@ -11,6 +11,7 @@ rover_cell/plans/<name>.json (what the arm holds). The seam rule of run 228's of
 against the larger of its own and its predecessor's inverse dynamics) is offset.py's; this
 table is each step on its own.
 """
+
 import gzip
 import json
 import sys
@@ -48,7 +49,9 @@ def main(record_path, lifted_path, steps_path, plan_path):
             for g in a["segments"]:
                 if g["held"]:
                     held.setdefault(g["step"], set()).add(g["held"])
-    print("| step | what | holds | ID worst | physics (vendor) worst | lifted x4, at the excess joint | excess | clipped |")
+    print(
+        "| step | what | holds | ID worst | physics (vendor) worst | lifted x4, at the excess joint | excess | clipped |"
+    )
     print("|---|---|---|---|---|---|---|---|")
     worst = None
     for n in sorted(rec):
@@ -64,8 +67,10 @@ def main(record_path, lifted_path, steps_path, plan_path):
         if ex is not None and (worst is None or ex > worst[0]):
             worst = (ex, n, AXES[exj])
         hold = ", ".join(sorted(held.get(n, []))) or "-"
-        print(f"| {n} | {s['what']} | {hold} | {i[j]:.4f} {AXES[j]} | {p[pj]:.4f} {AXES[pj]} | "
-              f"{l4[exj]:.4f} {AXES[exj]} | {ex:+.4f} | {'yes' if max(p[:6]) >= 0.999 else 'no'} |")
+        print(
+            f"| {n} | {s['what']} | {hold} | {i[j]:.4f} {AXES[j]} | {p[pj]:.4f} {AXES[pj]} | "
+            f"{l4[exj]:.4f} {AXES[exj]} | {ex:+.4f} | {'yes' if max(p[:6]) >= 0.999 else 'no'} |"
+        )
     print(f"\nlargest excess {worst[0]:+.4f} (step {worst[1]} {worst[2]})")
 
 

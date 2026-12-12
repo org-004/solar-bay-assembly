@@ -9,6 +9,7 @@ and the solver's lower bound differ: the table's Δ uses the lower bound (the mo
 give) and gives the best span's Δ beside it. The expectation line applies 244's realized share of
 an as-set bound (stage 3: 70 %, stages 1-2: 0 %) per stage, to both types.
 """
+
 import os
 import re
 
@@ -59,10 +60,13 @@ def load(typ, mine, theirs):
 def table(rows, base_key):
     base = {t: load(t, None, base_key) for t in ("v13", "v13_m8")}
     for label in ("free", "as set"):
-        print("\n%s (bay 0, Σ of the three stages, s; a bound, a floor change, not a plan):\n"
-              % label)
-        print("| variant | floor at 9 (bound) | Δ9 | floor at 8 (bound) | Δ8 | s a module on the mix "
-              "(Δ9 + Δ8) / 17 | Δ by best span | expected at 244's share (s a module) |")
+        print(
+            "\n%s (bay 0, Σ of the three stages, s; a bound, a floor change, not a plan):\n" % label
+        )
+        print(
+            "| variant | floor at 9 (bound) | Δ9 | floor at 8 (bound) | Δ8 | s a module on the mix "
+            "(Δ9 + Δ8) / 17 | Δ by best span | expected at 244's share (s a module) |"
+        )
         print("|---|---:|---:|---:|---:|---:|---:|---:|")
         for name, mine, theirs in rows:
             f, d, db, ex = {}, {}, {}, {}
@@ -75,12 +79,22 @@ def table(rows, base_key):
                 d[t] = lo - b0
                 db[t] = best - sum(v[label][0] for v in base[t].values())
                 ex[t] = sum(SHARE[k] * (s[k][label][1] - base[t][k][label][1]) for k in s)
-            fmt = lambda x: "%.2f" % x[0] if abs(x[0] - x[1]) < 1e-6 else \
-                "%.2f (best %.2f)" % (x[1], x[0])
-            print("| %s | %s | %+.2f | %s | %+.2f | **%+.2f** | %+.2f | %+.2f |"
-                  % (name, fmt(f["v13"]), d["v13"], fmt(f["v13_m8"]), d["v13_m8"],
-                     (d["v13"] + d["v13_m8"]) / 17, (db["v13"] + db["v13_m8"]) / 17,
-                     (ex["v13"] + ex["v13_m8"]) / 17))
+            fmt = lambda x: (
+                "%.2f" % x[0] if abs(x[0] - x[1]) < 1e-6 else "%.2f (best %.2f)" % (x[1], x[0])
+            )
+            print(
+                "| %s | %s | %+.2f | %s | %+.2f | **%+.2f** | %+.2f | %+.2f |"
+                % (
+                    name,
+                    fmt(f["v13"]),
+                    d["v13"],
+                    fmt(f["v13_m8"]),
+                    d["v13_m8"],
+                    (d["v13"] + d["v13_m8"]) / 17,
+                    (db["v13"] + db["v13_m8"]) / 17,
+                    (ex["v13"] + ex["v13_m8"]) / 17,
+                )
+            )
 
 
 def per_stage(rows):
@@ -111,10 +125,13 @@ if __name__ == "__main__":
 def binding():
     """R5: per stage, the arm with the most process, the last step and, as set, the module set
     last and how long the stage runs after it."""
-    print("\n## What binds (R5): busiest arm (s of process), last step; as set: last module set "
-          "and the span after it\n")
-    print("| variant | type, stage | free: busiest; last step | as set: busiest; last step | "
-          "as set: last set (s) → span after it |")
+    print(
+        "\n## What binds (R5): busiest arm (s of process), last step; as set: last module set and the span after it\n"
+    )
+    print(
+        "| variant | type, stage | free: busiest; last step | as set: busiest; last step | "
+        "as set: last set (s) → span after it |"
+    )
     print("|---|---|---|---|---|")
     for name, mine, _ in ROWS[1:]:
         for t, n in (("v13", 9), ("v13_m8", 8)):
@@ -131,8 +148,12 @@ def binding():
                     span = float(sec.split(" s")[0])
                     load, last = {}, None
                     for mm in re.finditer(r"- +([\d.]+) - +([\d.]+) (pin_arm_\w) (\S+ \S+)", sec):
-                        t0, t1, an, op = float(mm.group(1)), float(mm.group(2)), mm.group(3), \
-                            mm.group(4)
+                        t0, t1, an, op = (
+                            float(mm.group(1)),
+                            float(mm.group(2)),
+                            mm.group(3),
+                            mm.group(4),
+                        )
                         load[an] = load.get(an, 0.0) + t1 - t0
                         if last is None or t1 >= last[0]:
                             last = (t1, an, op)

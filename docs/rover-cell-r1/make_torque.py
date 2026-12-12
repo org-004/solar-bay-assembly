@@ -20,6 +20,7 @@ takes and rail set inverse dynamics ran 0.005 to 0.05 below physics (servo feedb
 so physics stays below 1.0.
 Run 187's evidence is in docs/rover-cell-r1/run187/. Standard library only.
 """
+
 import json
 import os
 import sys
@@ -28,9 +29,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 LAYOUTS = os.path.join(ROOT, "rover_cell", "layouts")
 
-TORQUE_LIMIT = {"module_arm": 0.90, "module_arm_a": 0.90}   # run 187, in place of speed_scale
-MADE = {"rover_cell_v9": ("rover_cell_v6", "9"), "rover_cell_v9_two": ("rover_cell_v6_two", "9"),
-        "rover_cell_v10": ("rover_cell_v8", "10"), "rover_cell_v11": ("rover_cell_v8_ta", "11")}
+TORQUE_LIMIT = {"module_arm": 0.90, "module_arm_a": 0.90}  # run 187, in place of speed_scale
+MADE = {
+    "rover_cell_v9": ("rover_cell_v6", "9"),
+    "rover_cell_v9_two": ("rover_cell_v6_two", "9"),
+    "rover_cell_v10": ("rover_cell_v8", "10"),
+    "rover_cell_v11": ("rover_cell_v8_ta", "11"),
+}
 
 
 def make(name, src, version):
@@ -39,12 +44,15 @@ def make(name, src, version):
     d["name"] = name
     title = d["title"].split(":", 1)
     d["title"] = "The rover cell, version %s:%s, each KR 210 move as fast as its torque allows" % (
-        version, title[1] if len(title) == 2 else " " + d["title"])
+        version,
+        title[1] if len(title) == 2 else " " + d["title"],
+    )
     d["summary"] = (
         src + " with each move of the two KR 210s timed from its own torque (run 187): "
         "speed_scale 0.80 / 0.75 (run 154, set by the worst move and applied to every move) "
         "replaced by move_torque_limit 0.90, the largest speed scale per move at which inverse "
-        "dynamics ask at most 0.90 of every motor. " + src + ": " + d["summary"])
+        "dynamics ask at most 0.90 of every motor. " + src + ": " + d["summary"]
+    )
     for a in d["arms"]:
         if a["name"] in TORQUE_LIMIT:
             a.pop("speed_scale", None)

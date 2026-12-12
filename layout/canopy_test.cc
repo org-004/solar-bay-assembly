@@ -67,8 +67,9 @@ CanopyMargins MarginsOf(const Layout& layout, const std::string& name) {
   return CanopyMarginsOf(*scene, player, plan->figures.sample_s);
 }
 
-constexpr const char* kLines[] = {"rover_cell_line_q",      "rover_cell_line_q_m8",      "rover_cell_line_q_saxm",
-                                  "rover_cell_line_q_saxm_m8", "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8"};
+constexpr const char* kLines[] = {"rover_cell_line_q",      "rover_cell_line_q_m8",
+                                  "rover_cell_line_q_saxm", "rover_cell_line_q_saxm_m8",
+                                  "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8"};
 
 TEST(Canopy, LineQKeepsEveryArmUnderItsRoofAndClearOfIt) {
   for (const char* name : kLines) {
@@ -83,9 +84,10 @@ TEST(Canopy, LineQKeepsEveryArmUnderItsRoofAndClearOfIt) {
     EXPECT_LE(m.highest_m, m.roof_underside_m - layout.margins.clearance_m)
         << name << ": " << m.highest_geom;
     EXPECT_GT(m.highest_m, 2.0) << name << ": the module arms' swings reach above the bay";
-    std::printf("%s: least to the canopy %.4f m (%s); highest arm point %.4f m (%s), ceiling %.3f\n",
-                name, m.least_m, m.least_pair.c_str(), m.highest_m, m.highest_geom.c_str(),
-                m.roof_underside_m - layout.margins.clearance_m);
+    std::printf(
+        "%s: least to the canopy %.4f m (%s); highest arm point %.4f m (%s), ceiling %.3f\n", name,
+        m.least_m, m.least_pair.c_str(), m.highest_m, m.highest_geom.c_str(),
+        m.roof_underside_m - layout.margins.clearance_m);
   }
 }
 

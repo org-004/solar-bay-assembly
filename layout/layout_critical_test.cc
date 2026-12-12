@@ -15,6 +15,8 @@
 // and the release, and a later bay's chain spans the time between the two
 // releases' ends.
 
+#include "layout/layout_critical.h"
+
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -28,7 +30,6 @@
 
 #include "layout/layout.h"
 #include "layout/layout_check.h"
-#include "layout/layout_critical.h"
 #include "layout/layout_model.h"
 #include "layout/layout_player.h"
 #include "layout/layout_report_file.h"

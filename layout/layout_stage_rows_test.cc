@@ -7,8 +7,8 @@
 #include <algorithm>
 #include <cstdlib>
 #include <fstream>
-#include <sstream>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -40,8 +40,7 @@ CheckReport RunChecks(const Layout& layout, std::vector<std::string> checks) {
   return CheckLayout(layout, ModelPaths::FromEnvironment(), options);
 }
 
-const CheckRow* Find(const CheckReport& r, const std::string& check,
-                     const std::string& item) {
+const CheckRow* Find(const CheckReport& r, const std::string& check, const std::string& item) {
   for (const CheckRow& row : r.rows) {
     if (row.check == check && row.item == item) return &row;
   }
@@ -74,8 +73,7 @@ TEST(LayoutStageRows, TheTubeAtRestIsHeldToEveryItemsBoxes) {
   block.name = "block";
   block.size = {0.1, 0.1, 0.1};
   const double offset = layout.staging->stages[1].tube_offset_m;
-  block.pos = {layout.tube.axis_x, layout.tube.plain_end_y + offset + 1.0,
-               layout.tube.axis_z};
+  block.pos = {layout.tube.axis_x, layout.tube.plain_end_y + offset + 1.0, layout.tube.axis_z};
   stand.boxes.push_back(block);
   on.items.push_back(stand);
   const CheckReport a = RunChecks(on, {"ways"});

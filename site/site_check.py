@@ -37,7 +37,9 @@ def segments(header, recs):
         for (ta, xa, ya), (tb, xb, yb) in zip(pts, pts[1:]):
             if tb < ta - EPS:
                 raise ValueError("rover %d: time runs back at %.3f" % (r["rover"], ta))
-            segs.append((ta, tb, xa, ya, xb, yb, r["laden"], r.get("modules"), r["trip"], pts[-1], pts[0]))
+            segs.append(
+                (ta, tb, xa, ya, xb, yb, r["laden"], r.get("modules"), r["trip"], pts[-1], pts[0])
+            )
     for segs in out.values():
         segs.sort()
     return out
@@ -79,6 +81,7 @@ def overlap(sa, ea, sb, eb):
     def at(s, t):
         f = 0.0 if s[1] <= s[0] else (t - s[0]) / (s[1] - s[0])
         return s[2] + (s[4] - s[2]) * f, s[3] + (s[5] - s[3]) * f
+
     xa0, ya0 = at(sa, t0)
     xa1, ya1 = at(sa, t1)
     xb0, yb0 = at(sb, t0)
@@ -111,7 +114,9 @@ def check(lines, rover_len=5.2, rover_w=1.4, limit=20):
             sb = segs[q][j]
             t = overlap(sa, ea, sb, extent(g, sb, rover_len, rover_w))
             if t is not None and len(found) < limit:
-                found.append("apart: rovers %d and %d overlap at t=%.2f (%s / %s)" % (r, q, t, sa[8], sb[8]))
+                found.append(
+                    "apart: rovers %d and %d overlap at t=%.2f (%s / %s)" % (r, q, t, sa[8], sb[8])
+                )
         active.append((t0, t1, r, i))
     # rows: inside a band only aisles' centre lines, or the row line of the rover's own bay.
     aisles = set()
@@ -127,13 +132,26 @@ def check(lines, rover_len=5.2, rover_w=1.4, limit=20):
     for r, ss in segs.items():
         for s in ss:
             own = set_at.get((r, round(s[10][2], 3)), ()) if s[8] == "back" else ()
-            for (x, y) in ((s[2], s[3]), (s[4], s[5])):
-                if in_band(g, y) and round(x, 3) not in aisles and abs(x - s[9][1]) > 1e-3 \
-                        and not (s[8] == "back" and abs(x - s[2]) < 1e-3) \
-                        and round(x, 3) not in own and len(found) < limit:
-                    found.append("rows: rover %d at (%.3f, %.3f) off the aisles (%s)" % (r, x, y, s[8]))
-            if s[8] in ("out", "back", "relocate") and in_band(g, s[3]) and in_band(g, s[5]) \
-                    and abs(s[3] - s[5]) > EPS and round(s[2], 3) not in aisles and len(found) < limit:
+            for x, y in ((s[2], s[3]), (s[4], s[5])):
+                if (
+                    in_band(g, y)
+                    and round(x, 3) not in aisles
+                    and abs(x - s[9][1]) > 1e-3
+                    and not (s[8] == "back" and abs(x - s[2]) < 1e-3)
+                    and round(x, 3) not in own
+                    and len(found) < limit
+                ):
+                    found.append(
+                        "rows: rover %d at (%.3f, %.3f) off the aisles (%s)" % (r, x, y, s[8])
+                    )
+            if (
+                s[8] in ("out", "back", "relocate")
+                and in_band(g, s[3])
+                and in_band(g, s[5])
+                and abs(s[3] - s[5]) > EPS
+                and round(s[2], 3) not in aisles
+                and len(found) < limit
+            ):
                 found.append("rows: rover %d drives along a row at x=%.3f" % (r, s[2]))
     # set: each bay once, in order along its row.
     last = {}

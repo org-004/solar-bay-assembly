@@ -6,13 +6,13 @@
 
 #include "core/heavy_lock.h"
 
-#include <sys/wait.h>
 #include <unistd.h>
 
 #include <cstdlib>
 #include <string>
 
 #include <gtest/gtest.h>
+#include <sys/wait.h>
 
 namespace {
 
@@ -68,7 +68,8 @@ TEST(HeavyLock, ASecondTakerWaitsNamingTheHolderAndGoesOnWhenItEnds) {
   while (read(fds[0], &c, 1) == 1 && c != '\n') line += c;
   int status = 0;
   EXPECT_EQ(waitpid(second, &status, WNOHANG), 0) << "the second taker did not wait";
-  EXPECT_NE(line.find("second: waiting for " + std::to_string(getpid())), std::string::npos) << line;
+  EXPECT_NE(line.find("second: waiting for " + std::to_string(getpid())), std::string::npos)
+      << line;
   EXPECT_NE(line.find("SBA_HEAVY_PARALLEL=1"), std::string::npos) << line;
   close(first);  // the first ends
   ASSERT_EQ(waitpid(second, &status, 0), second);

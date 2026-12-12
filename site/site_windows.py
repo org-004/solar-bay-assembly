@@ -33,19 +33,36 @@ DEFAULT = os.path.join("site", "sites", "benban_16_2.json")
 def cases(tree, site_file):
     rel = site_inputs.site_rel(tree, site_file)
     path = rel if os.path.isabs(rel) else os.path.join(tree, rel)
-    weather = site_weather.site_windows(path[:-len(".json")] + ".weather.md")
+    weather = site_weather.site_windows(path[: -len(".json")] + ".weather.md")
     data = site_inputs.site(tree, rel)
     out = []
     for name, w in data["operations"]["hours_a_day"]["windows"].items():
         inp = site_inputs.read(tree, site_file, name)
         r = site_run.run_case(inp)
         if r["modules"] != r["site_modules"]:
-            raise RuntimeError("window %s: placed %d modules of the site's %d" % (name, r["modules"], r["site_modules"]))
-        out.append({"name": name, "label": w["label"], "weather": weather[name], "hours": r["hours_a_day"],
-                    "modules_per_day": r["modules_per_day"], "days": r["days"], "uptime": r["uptime"],
-                    "fleet": r["fleet"], "reset": r["cell_reset_min"], "version": inp["version"],
-                    "commit": inp["commit"], "site": data["site"]["name"], "label_site": data.get("label", ""),
-                    "mw": r["site_mw"], "moves": r["moves"]})
+            raise RuntimeError(
+                "window %s: placed %d modules of the site's %d"
+                % (name, r["modules"], r["site_modules"])
+            )
+        out.append(
+            {
+                "name": name,
+                "label": w["label"],
+                "weather": weather[name],
+                "hours": r["hours_a_day"],
+                "modules_per_day": r["modules_per_day"],
+                "days": r["days"],
+                "uptime": r["uptime"],
+                "fleet": r["fleet"],
+                "reset": r["cell_reset_min"],
+                "version": inp["version"],
+                "commit": inp["commit"],
+                "site": data["site"]["name"],
+                "label_site": data.get("label", ""),
+                "mw": r["site_mw"],
+                "moves": r["moves"],
+            }
+        )
     return out
 
 
@@ -63,32 +80,89 @@ def main(argv):
     c0 = cs[0]
     if c0["label_site"]:
         print("A SECOND CASE, NOT THE REFERENCE: %s" % c0["label_site"])
-    print("site: %s, %.1f MWdc; at %s: cell %s, fleet %d, reset %g min, the cell's uptime %.3f" % (
-        c0["site"], c0["mw"], c0["commit"], c0["version"], c0["fleet"], c0["reset"], c0["uptime"]))
+    print(
+        "site: %s, %.1f MWdc; at %s: cell %s, fleet %d, reset %g min, the cell's uptime %.3f"
+        % (
+            c0["site"],
+            c0["mw"],
+            c0["commit"],
+            c0["version"],
+            c0["fleet"],
+            c0["reset"],
+            c0["uptime"],
+        )
+    )
     print("")
-    print("%-9s %-75s %7s %26s %7s %7s %7s %6s" % ("case", "window", "open h", "lost h a day: heat/gust/rain/thunder",
-                                                 "lost", "h/day", "mod/day", "days"))
+    print(
+        "%-9s %-75s %7s %26s %7s %7s %7s %6s"
+        % (
+            "case",
+            "window",
+            "open h",
+            "lost h a day: heat/gust/rain/thunder",
+            "lost",
+            "h/day",
+            "mod/day",
+            "days",
+        )
+    )
     for c in cs:
         w = c["weather"]
-        print("%-9s %-75s %7.2f %10.2f: %s %6.1f%% %7.2f %7.0f %6.1f" % (
-            c["name"], c["label"][:75], w["open_h"], sum(w["lost_h"].values()),
-            "/".join("%.2f" % w["lost_h"][k] for k in ("heat", "gust", "rain", "thunder")),
-            100 * w["lost_share"], c["hours"], c["modules_per_day"], c["days"]))
+        print(
+            "%-9s %-75s %7.2f %10.2f: %s %6.1f%% %7.2f %7.0f %6.1f"
+            % (
+                c["name"],
+                c["label"][:75],
+                w["open_h"],
+                sum(w["lost_h"].values()),
+                "/".join("%.2f" % w["lost_h"][k] for k in ("heat", "gust", "rain", "thunder")),
+                100 * w["lost_share"],
+                c["hours"],
+                c["modules_per_day"],
+                c["days"],
+            )
+        )
     print("")
     for c in cs[1:]:
-        print("%s against %s at the same site: %+.0f modules a day (%+.1f %%), %+.2f h worked a day" % (
-            c["name"], c0["name"], c["modules_per_day"] - c0["modules_per_day"],
-            100 * (c["modules_per_day"] / c0["modules_per_day"] - 1), c["hours"] - c0["hours"]))
+        print(
+            "%s against %s at the same site: %+.0f modules a day (%+.1f %%), %+.2f h worked a day"
+            % (
+                c["name"],
+                c0["name"],
+                c["modules_per_day"] - c0["modules_per_day"],
+                100 * (c["modules_per_day"] / c0["modules_per_day"] - 1),
+                c["hours"] - c0["hours"],
+            )
+        )
     if a.json:
         import json
         import site_figures
+
         fp, commit = site_figures.site_fingerprint(os.path.abspath(a.tree), a.site)
         with open(a.json, "w", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps({"site_file": site_inputs.site_rel(a.tree, a.site), "command": "python3 site/site_windows.py",
-                                "fingerprint": fp, "commit": commit,
-                                "cases": [dict(c, modules_per_day=round(c["modules_per_day"], 1), days=round(c["days"], 1),
-                                               mw=round(c["mw"], 1), uptime=round(c["uptime"], 4)) for c in cs]},
-                               indent=2, sort_keys=True) + "\n")
+            f.write(
+                json.dumps(
+                    {
+                        "site_file": site_inputs.site_rel(a.tree, a.site),
+                        "command": "python3 site/site_windows.py",
+                        "fingerprint": fp,
+                        "commit": commit,
+                        "cases": [
+                            dict(
+                                c,
+                                modules_per_day=round(c["modules_per_day"], 1),
+                                days=round(c["days"], 1),
+                                mw=round(c["mw"], 1),
+                                uptime=round(c["uptime"], 4),
+                            )
+                            for c in cs
+                        ],
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\n"
+            )
     return 0
 
 

@@ -10,10 +10,10 @@
 #include "layout/layout_check.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <array>
 #include <fstream>
 #include <map>
 #include <optional>
@@ -31,13 +31,13 @@
 #include "arm/arm_catalog.h"
 #include "bay/bay_hardware.h"
 #include "bay/bay_model.h"
+#include "core/mj_handles.h"
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "layout/layout_plan_data.h"
 #include "layout/layout_report_file.h"
 #include "layout/layout_scene.h"
 #include "layout/layout_stages.h"
-#include "core/mj_handles.h"
 
 namespace cell::layout {
 namespace {
@@ -66,7 +66,8 @@ int Failing(const CheckReport& report, const std::string& check) {
 // "stage <name>: " and the item.
 const CheckRow* FindRow(const CheckReport& report, const std::string& check,
                         const std::string& item) {
-  for (const CheckRow& r : report.rows) if (r.check == check && r.item == item) return &r;
+  for (const CheckRow& r : report.rows)
+    if (r.check == check && r.item == item) return &r;
   for (const CheckRow& r : report.rows) {
     if (r.check != check || r.item.rfind("stage ", 0) != 0) continue;
     const size_t colon = r.item.find(": ");
@@ -85,7 +86,8 @@ std::string Unstaged(const std::string& item) {
 std::string Failures(const CheckReport& report) {
   std::string out;
   for (const CheckRow& r : report.rows) {
-    if (!r.pass) out += r.check + " " + r.item + " " + std::to_string(r.figure) + " " + r.detail + "\n";
+    if (!r.pass)
+      out += r.check + " " + r.item + " " + std::to_string(r.figure) + " " + r.detail + "\n";
   }
   return out;
 }
@@ -114,10 +116,8 @@ TEST(LayoutCheck, WorkPointsOfOneBay) {
   // Module 4's set-down: the centre of its glass top, in the layout.
   const WorkPoint set = WorkPoints(layout, "module_set")[4];
   const Eigen::Vector3d expect =
-      Eigen::Vector3d(layout.tube.axis_x, layout.tube.plain_end_y,
-                      layout.tube.axis_z) +
-      bay::ModulePose(4).translation() +
-      Eigen::Vector3d(0, 0, bay::kModuleThickness / 2.0);
+      Eigen::Vector3d(layout.tube.axis_x, layout.tube.plain_end_y, layout.tube.axis_z) +
+      bay::ModulePose(4).translation() + Eigen::Vector3d(0, 0, bay::kModuleThickness / 2.0);
   EXPECT_LT((set.pos - expect).norm(), 1e-12);
   EXPECT_LT((set.z - Eigen::Vector3d(0, 0, -1)).norm(), 1e-12);
   EXPECT_TRUE(set.has_x);
@@ -125,22 +125,18 @@ TEST(LayoutCheck, WorkPointsOfOneBay) {
   const WorkPoint pin = WorkPoints(layout, "pin")[4 * 2 + 3];
   EXPECT_EQ(pin.item, "pin 2/3");
   EXPECT_EQ(pin.rail, 3);
-  EXPECT_NEAR(pin.pos.z(),
-              layout.tube.axis_z + bay::kRailTopHeight - bay::kRailSheet / 2 -
-                  0.005,
+  EXPECT_NEAR(pin.pos.z(), layout.tube.axis_z + bay::kRailTopHeight - bay::kRailSheet / 2 - 0.005,
               1e-12);
   // A bolt works 5 mm short of the ear's mouth, travelling along -X.
   const WorkPoint bolt = WorkPoints(layout, "strap_bolt")[0];
-  EXPECT_NEAR(bolt.pos.x(), layout.tube.axis_x + bay::kStrapEarHalfWidth + 0.005,
-              1e-12);
+  EXPECT_NEAR(bolt.pos.x(), layout.tube.axis_x + bay::kStrapEarHalfWidth + 0.005, 1e-12);
   EXPECT_LT((bolt.z - Eigen::Vector3d(-1, 0, 0)).norm(), 1e-12);
   // Standing on their long edge: one pitch further along the pallet's y
   // each take, level, the tool pressing along +y.
   const auto takes = WorkPoints(layout, "module_take");
   EXPECT_NEAR((takes[1].pos - takes[0].pos).norm(), layout.pallets[0].pitch, 1e-12);
   EXPECT_NEAR(takes[0].pos.z(),
-              layout.pallets[0].pos[2] + layout.pallets[0].base_height +
-                  bay::kModuleWidth / 2.0,
+              layout.pallets[0].pos[2] + layout.pallets[0].base_height + bay::kModuleWidth / 2.0,
               1e-12);
   EXPECT_NEAR(takes[0].z.z(), 0.0, 1e-12);
   EXPECT_EQ(takes[0].pallet_modules, 36);
@@ -148,8 +144,7 @@ TEST(LayoutCheck, WorkPointsOfOneBay) {
 
 TEST(LayoutCheck, MoveModel) {
   // The slowest joint sets the time, times 1.5.
-  EXPECT_DOUBLE_EQ(JointMoveTime({120, 0, 0, 0, 0, 0}, {120, 1, 1, 1, 1, 1}),
-                   1.5);
+  EXPECT_DOUBLE_EQ(JointMoveTime({120, 0, 0, 0, 0, 0}, {120, 1, 1, 1, 1, 1}), 1.5);
   EXPECT_DOUBLE_EQ(JointMoveTime({0, 0, 0, 0, 0, 0}, {1, 1, 1, 1, 1, 1}), 0.0);
   EXPECT_DOUBLE_EQ(TrackMoveTime(3.0, 1.5, 1.5), 3.0);
   EXPECT_DOUBLE_EQ(TrackMoveTime(0.0, 1.5, 1.5), 0.0);
@@ -182,7 +177,10 @@ CheckReport ReportOf(const std::string& name) {
   const std::optional<Layout> l = LoadLayout(path, &error);
   std::optional<CheckReport> r;
   if (l) r = CheckReportOf(*l, Sha256OfFile(path), Paths(), ReportDir(), &error);
-  if (!r) { r.emplace(); r->error = name + ": no report: " + error; }
+  if (!r) {
+    r.emplace();
+    r->error = name + ": no report: " + error;
+  }
   return *r;
 }
 
@@ -192,8 +190,7 @@ TEST(LayoutCheck, ReferenceReport) {
   ASSERT_TRUE(report.error.empty()) << report.error;
   std::map<std::string, int> kinds;
   for (const CheckRow& r : report.rows) ++kinds[r.check];
-  for (const char* kind :
-       {"transport", "reach", "clearance", "load", "ways", "time"}) {
+  for (const char* kind : {"transport", "reach", "clearance", "load", "ways", "time"}) {
     EXPECT_GT(kinds[kind], 0) << kind;
   }
   // One reach row per point, every one passing.
@@ -202,8 +199,8 @@ TEST(LayoutCheck, ReferenceReport) {
   for (const CheckRow& r : report.rows) {
     if (r.check != "reach") continue;
     const std::string kind = Unstaged(r.item).substr(0, Unstaged(r.item).find(' '));
-    if (kind == "rail_set" || kind == "strap_bolt" || kind == "pin" ||
-        kind == "module_set" || kind == "module_take") {
+    if (kind == "rail_set" || kind == "strap_bolt" || kind == "pin" || kind == "module_set" ||
+        kind == "module_take") {
       ++reach;
       EXPECT_TRUE(items.insert(r.item).second) << r.item;
     }
@@ -227,16 +224,15 @@ TEST(LayoutCheck, ChosenLayoutPasses) {
   EXPECT_TRUE(report.pass) << chosen->name << " fails:\n" << Failures(report);
   std::map<std::string, int> kinds;
   for (const CheckRow& r : report.rows) ++kinds[r.check];
-  for (const char* kind :
-       {"transport", "reach", "clearance", "load", "ways", "time"}) {
+  for (const char* kind : {"transport", "reach", "clearance", "load", "ways", "time"}) {
     EXPECT_GT(kinds[kind], 0) << kind;
   }
   int reach = 0;
   for (const CheckRow& r : report.rows) {
     if (r.check != "reach") continue;
     const std::string kind = Unstaged(r.item).substr(0, Unstaged(r.item).find(' '));
-    if (kind == "rail_set" || kind == "strap_bolt" || kind == "pin" ||
-        kind == "module_set" || kind == "module_take") {
+    if (kind == "rail_set" || kind == "strap_bolt" || kind == "pin" || kind == "module_set" ||
+        kind == "module_take") {
       ++reach;
       EXPECT_TRUE(r.pass) << r.item << ": " << r.detail;
     }
@@ -247,7 +243,7 @@ TEST(LayoutCheck, ChosenLayoutPasses) {
 // Each check made to fail in a copy changed in memory. Each compares with
 // the reference under the same options.
 CheckReport RunChecks(const Layout& layout, std::vector<std::string> checks,
-                std::vector<std::string> work = {}) {
+                      std::vector<std::string> work = {}) {
   CheckOptions options;
   options.checks = std::move(checks);
   options.work_kinds = std::move(work);
@@ -312,10 +308,8 @@ TEST(LayoutCheck, TrackValuesOutsideTheTrackFail) {
   off.arms[0].stops["module_set"] = {beyond};
   off.arms[0].wait_track = beyond;
   off.arms[0].stow_track = beyond;
-  const CheckReport before =
-      RunChecks(reference, {"reach", "transport"}, {"module_set"});
-  const CheckReport after =
-      RunChecks(off, {"reach", "transport"}, {"module_set"});
+  const CheckReport before = RunChecks(reference, {"reach", "transport"}, {"module_set"});
+  const CheckReport after = RunChecks(off, {"reach", "transport"}, {"module_set"});
   for (const char* item : {"module_set 0", "module_set 8"}) {
     const CheckRow* r0 = FindRow(before, "reach", item);
     const CheckRow* r = FindRow(after, "reach", item);
@@ -323,8 +317,7 @@ TEST(LayoutCheck, TrackValuesOutsideTheTrackFail) {
     ASSERT_NE(r, nullptr);
     EXPECT_TRUE(r0->pass);
     EXPECT_FALSE(r->pass);
-    EXPECT_NE(r->detail.find("outside the track's"), std::string::npos)
-        << r->detail;
+    EXPECT_NE(r->detail.find("outside the track's"), std::string::npos) << r->detail;
   }
   const std::string arm = reference.arms[0].name;
   const CheckRow* wait0 = FindRow(before, "reach", "wait track " + arm);
@@ -344,12 +337,14 @@ TEST(LayoutCheck, TrackValuesOutsideTheTrackFail) {
 
 Tool* FindToolIn(Layout* layout, const std::string& name) {
   for (ArmUse& a : layout->arms) {
-    for (Tool& t : a.tools) if (t.name == name) return &t;
+    for (Tool& t : a.tools)
+      if (t.name == name) return &t;
   }
   return nullptr;
 }
 Box* FindBox(Tool* tool, const std::string& name) {
-  for (Box& b : tool->boxes) if (b.name == name) return &b;
+  for (Box& b : tool->boxes)
+    if (b.name == name) return &b;
   return nullptr;
 }
 
@@ -383,8 +378,7 @@ TEST(LayoutCheck, ToolTooFatForItsFreeSpaceFails) {
   const CheckRow* r = FindRow(bad, "clearance", item);
   ASSERT_NE(r, nullptr);
   EXPECT_FALSE(r->pass) << r->detail;
-  EXPECT_NEAR(r->figure,
-              bay::kStrapBoltFreeRadius - std::hypot(0.025, 0.025), 1e-9);
+  EXPECT_NEAR(r->figure, bay::kStrapBoltFreeRadius - std::hypot(0.025, 0.025), 1e-9);
 }
 
 // A nose so long and wide that it goes into the rail fails the pin's
@@ -420,8 +414,7 @@ TEST(LayoutCheck, ClearanceFails) {
   const CheckReport before = RunChecks(reference, {"clearance"}, {"strap_bolt"});
   // A box of an item where the nutrunner must go at rail 3.
   Layout blocked = reference;
-  const Eigen::Vector3d at =
-      BayPoint(reference, bay::Fastenings()[3].pose_a.translation());
+  const Eigen::Vector3d at = BayPoint(reference, bay::Fastenings()[3].pose_a.translation());
   Item item;
   item.name = "in_the_way";
   item.does = "Stands where the nutrunner goes.";
@@ -477,15 +470,15 @@ TEST(LayoutCheck, WaysFail) {
   EXPECT_FALSE(row->pass) << row->detail;
   // The stand, not what the reference already has, is the nearest.
   EXPECT_LT(row->figure, 0.0) << row->detail;
-  EXPECT_NE(row->detail.find("stand_in_the_way"), std::string::npos)
-      << row->detail;
+  EXPECT_NE(row->detail.find("stand_in_the_way"), std::string::npos) << row->detail;
 }
 
 TEST(LayoutCheck, TimeFails) {
   // The magazine is to be taken by an arm that has no tool for it: that
   // step has no pose, and the bay has no time.
   Layout broken = Reference();
-  for (Work& w : broken.work) if (w.kind == "pins_take") w.arm = broken.arms[0].name;
+  for (Work& w : broken.work)
+    if (w.kind == "pins_take") w.arm = broken.arms[0].name;
   const CheckReport after = RunChecks(broken, {"time"});
   const CheckRow* row = FindRow(after, "time", "bay");
   ASSERT_NE(row, nullptr);
@@ -501,8 +494,7 @@ namespace {
 TEST(LayoutCheck, StateAtModuleEight) {
   LayoutState state;
   std::string error;
-  ASSERT_TRUE(StateAt(Reference(), Paths(), "module_set", 8, &state, &error))
-      << error;
+  ASSERT_TRUE(StateAt(Reference(), Paths(), "module_set", 8, &state, &error)) << error;
   EXPECT_EQ(state.rails, bay::kRailCount);
   // The modules set before module 8: in the reference's order (0, 1, 2, 3,
   // 4, 5, 7, 8, 6) module 8 is the 8th set, so 7 are on.
@@ -523,8 +515,7 @@ namespace {
 
 Layout Named(const std::string& name) {
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/" + name + ".json", &error);
+  const std::optional<Layout> layout = LoadLayout(Dir() + "/" + name + ".json", &error);
   EXPECT_TRUE(layout.has_value()) << error;
   return layout.value_or(Layout{});
 }
@@ -587,9 +578,8 @@ TEST(LayoutCheck, WorkDividedAmongArms) {
   // The jobs: each point with the arm the division gives it.
   for (const char* kind : {"locate", "pin", "swage"}) {
     for (int index : {0, 7, 8, 11, 12, 35}) {
-      const std::string item = std::string(kind) + " " +
-                               std::to_string(index / 4) + "/" +
-                               std::to_string(index % 4);
+      const std::string item =
+          std::string(kind) + " " + std::to_string(index / 4) + "/" + std::to_string(index % 4);
       const CheckRow* r = FindRow(report, "reach", item);
       ASSERT_NE(r, nullptr) << item;
       EXPECT_EQ(r->arm, FindWork(layout, kind, index)->arm) << item;
@@ -634,14 +624,12 @@ TEST(LayoutCheck, WorkDividedAmongArms) {
   }
   const CheckRow* bay = FindRow(report, "time", "bay");
   ASSERT_NE(bay, nullptr);
-  std::printf("divided bay %.1f s: %s\n", report.bay_time_s,
-              bay->detail.c_str());
+  std::printf("divided bay %.1f s: %s\n", report.bay_time_s, bay->detail.c_str());
   // Two pin arms share the holes: the bay is no longer than with every hole
   // and both magazines given to pin_arm_a.
   Layout one = layout;
   for (Work& w : one.work) {
-    if (w.kind == "locate" || w.kind == "pin" || w.kind == "swage" ||
-        w.kind == "pins_take") {
+    if (w.kind == "locate" || w.kind == "pin" || w.kind == "swage" || w.kind == "pins_take") {
       w.arm = "pin_arm_a";
     }
   }
@@ -662,8 +650,7 @@ TEST(LayoutCheck, WorkDividedAmongArms) {
   EXPECT_LT(report.bay_time_s, alone.bay_time_s + 1e-6);
 }
 
-Approach Rule(const std::string& kind, const std::string& frame, Vec3 dir,
-              double m) {
+Approach Rule(const std::string& kind, const std::string& frame, Vec3 dir, double m) {
   Approach a;
   a.kind = kind;
   a.approach_frame = frame;
@@ -690,7 +677,8 @@ TEST(LayoutCheck, NoApproachRulesFailOncePerKind) {
     EXPECT_TRUE(items.insert(r.item).second) << r.item;
     kinds.insert(Unstaged(r.item));
   }
-  EXPECT_EQ(kinds.size(), WorkKinds().size() - 1);  // No rivet off a line with rivet_arms (run 304).
+  EXPECT_EQ(kinds.size(),
+            WorkKinds().size() - 1);  // No rivet off a line with rivet_arms (run 304).
 }
 
 // Rules added in memory: two rows per point; a module set down from above
@@ -722,8 +710,7 @@ TEST(LayoutCheck, ApproachRows) {
   EXPECT_TRUE(away->pass) << away->detail;
   EXPECT_EQ(up->unit, "m");
   EXPECT_DOUBLE_EQ(up->limit, layout.margins.clearance_m);
-  EXPECT_NE(up->detail.find("20 samples over 100.0 mm"), std::string::npos)
-      << up->detail;
+  EXPECT_NE(up->detail.find("20 samples over 100.0 mm"), std::string::npos) << up->detail;
   // The poses for a planner: the approach pose 100 mm above, the module held
   // on the way in and nothing on the way out.
   const SolvedPoint* point = nullptr;
@@ -809,8 +796,7 @@ TEST(LayoutCheck, WaysLeaveOutOnlyThePortsCarriers) {
   const CheckRow* in = FindRow(after, "ways", "tube in");
   ASSERT_NE(in, nullptr);
   EXPECT_FALSE(in->pass) << in->detail;
-  EXPECT_NE(in->detail.find("rack_for_bay_parts"), std::string::npos)
-      << in->detail;
+  EXPECT_NE(in->detail.find("rack_for_bay_parts"), std::string::npos) << in->detail;
 }
 
 // Two leading arms: a set waits for the unit before it to be set, so the
@@ -882,23 +868,18 @@ TEST(LayoutCheck, ApproachLegsThatFail) {
   ASSERT_NE(bolt, nullptr);
   EXPECT_FALSE(bolt->pass) << bolt->detail;
   EXPECT_LT(bolt->figure, 0.010);
-  EXPECT_NE(bolt->detail.find("by design at the work point"),
-            std::string::npos)
-      << bolt->detail;
-  EXPECT_NE(bolt->detail.find("at the retreat pose"), std::string::npos)
-      << bolt->detail;
+  EXPECT_NE(bolt->detail.find("by design at the work point"), std::string::npos) << bolt->detail;
+  EXPECT_NE(bolt->detail.find("at the retreat pose"), std::string::npos) << bolt->detail;
   const CheckRow* far = FindRow(report, "approach", "module_set 3 approach");
   ASSERT_NE(far, nullptr);
   EXPECT_FALSE(far->pass) << far->detail;
-  EXPECT_NE(far->detail.find("not reached at"), std::string::npos)
-      << far->detail;
+  EXPECT_NE(far->detail.find("not reached at"), std::string::npos) << far->detail;
   // Forward along the tool's axis: into the glass it is about to take.
   const CheckRow* into = FindRow(report, "approach", "module_take 3 approach");
   ASSERT_NE(into, nullptr);
   EXPECT_FALSE(into->pass) << into->detail;
   EXPECT_LT(into->figure, 0.0) << into->detail;
-  EXPECT_NE(into->detail.find("pallet_module_3"), std::string::npos)
-      << into->detail;
+  EXPECT_NE(into->detail.find("pallet_module_3"), std::string::npos) << into->detail;
 }
 
 // The load is held to the datasheet's load centre: the module arm's gripper
@@ -910,7 +891,8 @@ TEST(LayoutCheck, LoadCentre) {
   const CheckReport before = CheckLayout(layout, Paths(), options);
   EXPECT_TRUE(before.pass) << Failures(before);
   ArmUse* arm = nullptr;
-  for (ArmUse& a : layout.arms) if (a.model == "kr210_r2700_2") arm = &a;
+  for (ArmUse& a : layout.arms)
+    if (a.model == "kr210_r2700_2") arm = &a;
   ASSERT_NE(arm, nullptr);
   const ArmModel* cat = FindArmModel(arm->model);
   ASSERT_NE(cat, nullptr);
@@ -922,8 +904,7 @@ TEST(LayoutCheck, LoadCentre) {
   ASSERT_NE(row, nullptr);
   EXPECT_LE(row->figure, row->limit);
   EXPECT_FALSE(row->pass) << row->detail;
-  EXPECT_NE(row->detail.find("centre of mass"), std::string::npos)
-      << row->detail;
+  EXPECT_NE(row->detail.find("centre of mass"), std::string::npos) << row->detail;
 }
 
 }  // namespace
@@ -934,8 +915,7 @@ namespace {
 
 Layout FlatRackNamed(const std::string& name) {
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/" + name + ".json", &error);
+  const std::optional<Layout> layout = LoadLayout(Dir() + "/" + name + ".json", &error);
   EXPECT_TRUE(layout.has_value()) << error;
   return layout.value_or(Layout{});
 }
@@ -958,8 +938,7 @@ TEST(LayoutCheck, TransportMassIsTheOwnersLimit) {
     EXPECT_DOUBLE_EQ(m->limit, 10700.0);
     std::printf("%s: %.4f kg\n", item, m->figure);
     // Since task 270 (v46): the tracks' maker's carriages (TMF-3 380 kg, TMF-1 78 kg).
-    EXPECT_NEAR(m->figure, std::string(item) == "rack a mass" ? 3095.0 : 2920.0, 0.05)
-        << m->detail;
+    EXPECT_NEAR(m->figure, std::string(item) == "rack a mass" ? 3095.0 : 2920.0, 0.05) << m->detail;
     EXPECT_TRUE(m->pass) << m->detail;
   }
 }
@@ -1052,8 +1031,7 @@ TEST(LayoutCheck, StepsCarryKindIndexAndPhase) {
   std::map<std::string, std::set<int>> points;
   // A layout worked in stages has a phase "transfer" too: the moves of the
   // tube from stage to stage.
-  const std::set<std::string> phases = {"tube in", "clamp", "rails", "modules",
-                                        "transfer", "end"};
+  const std::set<std::string> phases = {"tube in", "clamp", "rails", "modules", "transfer", "end"};
   for (const BayStep& s : report.steps) {
     ++kinds[s.kind];
     EXPECT_TRUE(phases.count(s.phase)) << s.what << ": " << s.phase;
@@ -1070,8 +1048,7 @@ TEST(LayoutCheck, StepsCarryKindIndexAndPhase) {
     EXPECT_EQ(kinds[k], 1) << k;
   }
   for (const std::string& kind : WorkKinds()) {
-    const int expect = kind == "module_take" ? bay::kModuleCount
-                                             : PointCount(layout, kind);
+    const int expect = kind == "module_take" ? bay::kModuleCount : PointCount(layout, kind);
     EXPECT_EQ(kinds[kind], expect) << kind;
   }
   EXPECT_EQ(report.steps.front().phase, "tube in");
@@ -1129,7 +1106,8 @@ TEST(LayoutCheck, ToolChangePose) {
   Layout layout = Reference();
   ArmUse* pin_arm = nullptr;
   const ArmUse* bolt_arm = FindArm(layout, "bolt_arm");
-  for (ArmUse& a : layout.arms) if (a.name == "pin_arm_a") pin_arm = &a;
+  for (ArmUse& a : layout.arms)
+    if (a.name == "pin_arm_a") pin_arm = &a;
   ASSERT_NE(pin_arm, nullptr);
   ASSERT_NE(bolt_arm, nullptr);
   ASSERT_EQ(pin_arm->tools.size(), 1u);
@@ -1167,8 +1145,7 @@ TEST(LayoutCheck, ToolChangePose) {
     Eigen::Vector3d hi = -lo;
     for (const Tool& t : use.tools) {
       const Eigen::Vector3d c(t.waits_at[0], t.waits_at[1], t.waits_at[2]);
-      const Eigen::Vector3d h(t.wait_size[0] / 2, t.wait_size[1] / 2,
-                              t.wait_size[2] / 2);
+      const Eigen::Vector3d h(t.wait_size[0] / 2, t.wait_size[1] / 2, t.wait_size[2] / 2);
       lo = lo.cwiseMin(c - h);
       hi = hi.cwiseMax(c + h);
     }
@@ -1182,8 +1159,7 @@ TEST(LayoutCheck, ToolChangePose) {
             .toRotationMatrix();
     Eigen::Vector3d base(use.base_pos[0], use.base_pos[1], use.base_pos[2]);
     if (use.track) {
-      const Eigen::Vector3d dir(use.track->direction[0],
-                                use.track->direction[1],
+      const Eigen::Vector3d dir(use.track->direction[0], use.track->direction[1],
                                 use.track->direction[2]);
       base += use.wait_track * dir.normalized();
     }
@@ -1195,14 +1171,12 @@ TEST(LayoutCheck, ToolChangePose) {
     scene->SetPose(data.get(), ai, pose);
     mj_kinematics(&scene->model(), data.get());
     const int site = scene->arm(ai).h->flange_site;
-    const Eigen::Vector3d at(data->site_xpos[3 * site],
-                             data->site_xpos[3 * site + 1],
+    const Eigen::Vector3d at(data->site_xpos[3 * site], data->site_xpos[3 * site + 1],
                              data->site_xpos[3 * site + 2]);
     EXPECT_LT((at - expect).norm(), 2e-4) << tc.arm;
     EXPECT_NEAR(data->site_xmat[9 * site + 8], -1.0, 1e-5) << tc.arm;
-    std::printf("tools %s: reach %.4f deg, clearance %.4f m (%s)\n",
-                tc.arm.c_str(), reach->figure, clear->figure,
-                clear->detail.c_str());
+    std::printf("tools %s: reach %.4f deg, clearance %.4f m (%s)\n", tc.arm.c_str(), reach->figure,
+                clear->figure, clear->detail.c_str());
   }
 }
 
@@ -1217,8 +1191,7 @@ namespace {
 // And each arm's posture changes are reported, one line per arm.
 TEST(LayoutCheck, PostureKeptAndPosesUnchanged) {
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/rover_cell_v1.json", &error);
+  const std::optional<Layout> layout = LoadLayout(Dir() + "/rover_cell_v1.json", &error);
   ASSERT_TRUE(layout.has_value()) << error;
   CheckOptions options;
   options.checks = {"reach", "time"};
@@ -1244,12 +1217,10 @@ TEST(LayoutCheck, PostureKeptAndPosesUnchanged) {
     scene->SetPose(data.get(), ai, pose);
     mj_kinematics(&scene->model(), data.get());
     const int site = scene->arm(ai).h->work_site.at(p.tool);
-    const Eigen::Vector3d at(data->site_xpos[3 * site],
-                             data->site_xpos[3 * site + 1],
+    const Eigen::Vector3d at(data->site_xpos[3 * site], data->site_xpos[3 * site + 1],
                              data->site_xpos[3 * site + 2]);
     EXPECT_LT((at - w.pos).norm(), 1.5e-4) << p.item;
-    const Eigen::Vector3d z(data->site_xmat[9 * site + 2],
-                            data->site_xmat[9 * site + 5],
+    const Eigen::Vector3d z(data->site_xmat[9 * site + 2], data->site_xmat[9 * site + 5],
                             data->site_xmat[9 * site + 8]);
     EXPECT_GT(z.dot(w.z.normalized()), std::cos(1.5e-3)) << p.item;
     ++checked;
@@ -1291,8 +1262,8 @@ TEST(LayoutCheck, OnePosturePerModule) {
         for (int j = 0; j < 6; ++j) {
           const double change = std::abs(holes_of.at(h)[j] - holes_of.at(h - 1)[j]);
           if (change > worst) {
-            std::printf("module %d holes %d-%d: joint %d %.1f deg\n", module, h - 1, h,
-                        j + 1, change);
+            std::printf("module %d holes %d-%d: joint %d %.1f deg\n", module, h - 1, h, j + 1,
+                        change);
           }
           worst = std::max(worst, change);
         }
@@ -1311,8 +1282,7 @@ TEST(LayoutCheck, OnePosturePerModule) {
   EXPECT_LT(largest(with), 90.0);
   int preset = 0;
   for (const CheckRow& r : with.rows) {
-    preset += r.check == "reach" &&
-              r.detail.find("(one posture per module)") != std::string::npos;
+    preset += r.check == "reach" && r.detail.find("(one posture per module)") != std::string::npos;
   }
   // Every hole of an arm that keeps one posture per module (both pin arms
   // of the reference).
@@ -1343,9 +1313,9 @@ Layout UnstagedReference() {
 
 // A layout worked in stages, made in memory from an unstaged one: each
 // stage the rover's grips and roll lock (the holder's), at its offset.
-Layout Staged(const Layout& base,
-              const std::vector<std::tuple<std::string, double, std::string,
-                                           std::string>>& stages) {
+Layout Staged(
+    const Layout& base,
+    const std::vector<std::tuple<std::string, double, std::string, std::string>>& stages) {
   Layout l = base;
   Staging staging;
   staging.why = "test";
@@ -1399,8 +1369,7 @@ TEST(LayoutCheck, OneStageIsTheWholeBay) {
 TEST(LayoutCheck, SecondStageMovesTheTubeAndKeepsTheFirstStagesModules) {
   const double d = Reference().staging->stages[1].tube_offset_m;
   const Layout plain = UnstagedReference();
-  const Layout staged =
-      Staged(plain, {{"1", 0.0, "0-3", "0-2"}, {"2", d, "4-9", "3-8"}});
+  const Layout staged = Staged(plain, {{"1", 0.0, "0-3", "0-2"}, {"2", d, "4-9", "3-8"}});
   CheckOptions options;
   options.checks = {"hold", "reach"};
   options.work_kinds = {"rail_set", "module_set"};
@@ -1440,11 +1409,9 @@ TEST(LayoutCheck, SecondStageMovesTheTubeAndKeepsTheFirstStagesModules) {
     scene->SetPose(data.get(), ai, pose);
     mj_kinematics(&scene->model(), data.get());
     const int site = scene->arm(ai).h->work_site.at(p.tool);
-    const Eigen::Vector3d at(data->site_xpos[3 * site],
-                             data->site_xpos[3 * site + 1],
+    const Eigen::Vector3d at(data->site_xpos[3 * site], data->site_xpos[3 * site + 1],
                              data->site_xpos[3 * site + 2]);
-    EXPECT_LT((at - w.pos - Eigen::Vector3d(0.0, d, 0.0)).norm(), 1.5e-4)
-        << p.item;
+    EXPECT_LT((at - w.pos - Eigen::Vector3d(0.0, d, 0.0)).norm(), 1.5e-4) << p.item;
     ++checked;
   }
   EXPECT_GT(checked, 3);
@@ -1463,8 +1430,7 @@ TEST(LayoutCheck, SecondStageMovesTheTubeAndKeepsTheFirstStagesModules) {
   EXPECT_EQ(set5.built[0].modules, (std::vector<int>{0, 1, 2, 3, 4}));
   // Module 2, the last of stage 1: its hole without module 3 beside it.
   StepScene hole = scene->AtWorkPoint(WorkPoints(second, "locate")[4 * 2 + 2]);
-  BuiltInStage(ScopeOfStage(staged, 0), PointCount(staged, "module_take"),
-               &hole);
+  BuiltInStage(ScopeOfStage(staged, 0), PointCount(staged, "module_take"), &hole);
   ASSERT_EQ(hole.built.size(), 2u);
   EXPECT_EQ(hole.built[1].modules, (std::vector<int>{0, 1, 2}));
   EXPECT_EQ(hole.built[1].rails, (std::vector<int>{0, 1, 2, 3}));
@@ -1527,10 +1493,10 @@ TEST_P(BayCount, HardwareFollowsTheCount) {
   EXPECT_NEAR(bay::SectionLength(n), tube + 0.100, 1e-12);
   EXPECT_NEAR(bay::BayLength(n), tube + 0.100, 1e-12);
   // A module more is a rail, a module and a pitch of tube more.
-  EXPECT_NEAR(bay::BayMass(n) - bay::BayMass(9),
-              (n - 9) * (bay::kRailMass + bay::kModuleMass +
-                         bay::kTubeMassPerMetre * bay::kModulePitch),
-              1e-9);
+  EXPECT_NEAR(
+      bay::BayMass(n) - bay::BayMass(9),
+      (n - 9) * (bay::kRailMass + bay::kModuleMass + bay::kTubeMassPerMetre * bay::kModulePitch),
+      1e-9);
   const std::vector<bay::Fastening> f = bay::Fastenings(n);
   ASSERT_EQ(static_cast<int>(f.size()), (n + 1) + 4 * n);
   // The rails' bolts at their rails, the last one a pitch beyond the one
@@ -1553,8 +1519,8 @@ TEST_P(BayCount, HardwareFollowsTheCount) {
   ASSERT_EQ(static_cast<int>(holds.size()), n + 2);
   // The last stretch is the neck; the rover's stretches 3 and 7 are the same
   // at every count.
-  EXPECT_NEAR(holds.back().pose.translation().y(),
-              bay::TubeLength(n) + bay::kNeckLength / 2.0, 1e-12);
+  EXPECT_NEAR(holds.back().pose.translation().y(), bay::TubeLength(n) + bay::kNeckLength / 2.0,
+              1e-12);
   for (int k : {3, 7}) {
     EXPECT_NEAR(holds[k].pose.translation().y(), bay::Holds()[k].pose.translation().y(), 1e-12);
   }
@@ -1667,8 +1633,8 @@ TEST_P(BayCount, CheckerPointsAndSteps) {
 
 // The committed variants of the chosen layout (tools/r1_141/mk_variants.py).
 TEST(BayCountLayout, ChosenLayoutsVariantsLoad) {
-  for (const auto& [name, n] : std::map<std::string, int>{{"rover_cell_v4_m8", 8},
-                                                          {"rover_cell_v4_m10", 10}}) {
+  for (const auto& [name, n] :
+       std::map<std::string, int>{{"rover_cell_v4_m8", 8}, {"rover_cell_v4_m10", 10}}) {
     std::string error;
     const std::optional<Layout> l = LoadLayout(Dir() + "/" + name + ".json", &error);
     ASSERT_TRUE(l.has_value()) << error;

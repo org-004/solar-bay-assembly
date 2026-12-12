@@ -85,9 +85,9 @@ TEST(PathTries, TheFieldIsReadAndBounded) {
     ASSERT_TRUE(l.has_value()) << error;
     EXPECT_EQ(*l->path_tries, ok);
   }
-  for (const nlohmann::json& bad : {nlohmann::json(1), nlohmann::json(0),
-                                    nlohmann::json(kMaxPathTries + 1), nlohmann::json(2.5),
-                                    nlohmann::json("8")}) {
+  for (const nlohmann::json& bad :
+       {nlohmann::json(1), nlohmann::json(0), nlohmann::json(kMaxPathTries + 1),
+        nlohmann::json(2.5), nlohmann::json("8")}) {
     EXPECT_FALSE(WithTries(bad, &error).has_value()) << bad;
     EXPECT_NE(error.find("path_tries"), std::string::npos) << error;
   }
@@ -137,8 +137,8 @@ TEST(PathTries, TheQuickestOfMadeUpPathsIsKept) {
                                     via(-0.3, 0.2, 0.8, 0.9),
                                     via(-0.1, 0.05, 0.1, 0.95),
                                     to};
-  const std::vector<Config> close = {from, via(-0.12, 0.10, 0.0, 0.3),
-                                     via(-0.12, 0.10, 0.0, 0.7), to};
+  const std::vector<Config> close = {from, via(-0.12, 0.10, 0.0, 0.3), via(-0.12, 0.10, 0.0, 0.7),
+                                     to};
   const double wide_s = MoveDuration(wide, m, f);
   const double close_s = MoveDuration(close, m, f);
   ASSERT_GT(wide_s, 0.0);

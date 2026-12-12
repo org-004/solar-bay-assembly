@@ -21,14 +21,15 @@ void ReadLine(const Json& top, Layout* l) {
   Fields(j, p,
          {"pitch_m", "pitches_a_stop", "index_settle_s", "rivets_a_module", "back_to_back", "note",
           "basis"},
-         {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held", "held_after_swing",
-          "rivet_arms", "rivets_held", "rivet_move_early", "fasten_at_seat", "wait_at_approach", "rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
-          "head_size", "heads_drop_m"});
+         {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held",
+          "held_after_swing", "rivet_arms", "rivets_held", "rivet_move_early", "fasten_at_seat",
+          "wait_at_approach", "rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m",
+          "heads_park_x_m", "head_size", "heads_drop_m"});
   Line line;
   if (j.contains("rivet_arms")) line.rivet_arms = Bool(j.at("rivet_arms"), Sub(p, "rivet_arms"));
   // The rivet units' fields: all of them without rivet_arms, none with them (run 304).
-  for (const char* k : {"rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
-                        "head_size", "heads_drop_m"}) {
+  for (const char* k : {"rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m",
+                        "heads_park_x_m", "head_size", "heads_drop_m"}) {
     if (j.contains(k) == line.rivet_arms) {
       throw LayoutError(Sub(p, k), line.rivet_arms ? "the rivet arms have no heads" : "is missing");
     }
@@ -46,7 +47,8 @@ void ReadLine(const Json& top, Layout* l) {
     line.rivet_set_s = Number(j.at("rivet_set_s"), Sub(p, "rivet_set_s"));
     line.heads_clear_s = Number(j.at("heads_clear_s"), Sub(p, "heads_clear_s"));
   }
-  if (j.contains("hold_down_s")) line.hold_down_s = Number(j.at("hold_down_s"), Sub(p, "hold_down_s"));
+  if (j.contains("hold_down_s"))
+    line.hold_down_s = Number(j.at("hold_down_s"), Sub(p, "hold_down_s"));
   line.back_to_back = Bool(j.at("back_to_back"), Sub(p, "back_to_back"));
   if (!line.rivet_arms) {
     line.head_span_m = Number(j.at("head_span_m"), Sub(p, "head_span_m"));
@@ -71,7 +73,8 @@ void ReadLine(const Json& top, Layout* l) {
       for (size_t i = 0; i < holes.size(); ++i) {
         const int h = Integer(holes[i], At(kp, i));
         if (h < 0 || h >= bay::kPinsPerModule) throw LayoutError(At(kp, i), "is not a hole 0-3");
-        if (std::find(held.begin(), held.end(), h) != held.end()) throw LayoutError(At(kp, i), "is listed twice");
+        if (std::find(held.begin(), held.end(), h) != held.end())
+          throw LayoutError(At(kp, i), "is listed twice");
         held.push_back(h);
       }
       if (held.empty()) throw LayoutError(kp, "holds for no rivet");
@@ -93,21 +96,31 @@ void ReadLine(const Json& top, Layout* l) {
   if (line.rails_held && line.hold_down_s > 0.0) {
     throw LayoutError(Sub(p, "rails_held"), "the rail arms hold the rails: no hold_down_s");
   }
-  if (j.contains("takes_early")) line.takes_early = Bool(j.at("takes_early"), Sub(p, "takes_early"));
-  if (j.contains("fasten_at_seat")) line.fasten_at_seat = Bool(j.at("fasten_at_seat"), Sub(p, "fasten_at_seat"));
-  if (j.contains("wait_at_approach")) line.wait_at_approach = Bool(j.at("wait_at_approach"), Sub(p, "wait_at_approach"));
+  if (j.contains("takes_early"))
+    line.takes_early = Bool(j.at("takes_early"), Sub(p, "takes_early"));
+  if (j.contains("fasten_at_seat"))
+    line.fasten_at_seat = Bool(j.at("fasten_at_seat"), Sub(p, "fasten_at_seat"));
+  if (j.contains("wait_at_approach"))
+    line.wait_at_approach = Bool(j.at("wait_at_approach"), Sub(p, "wait_at_approach"));
   if (j.contains("rail")) {
     const Json& r = j.at("rail");
     const std::string rp = Sub(p, "rail");
-    Fields(r, rp, {"length_m", "sheet_m", "mass_kg", "strap_mass_kg", "yaw_inertia_kgm2", "rivet_span_m",
-                   "source", "basis"}, {"strap_width_m", "strap_thickness_m"});
-    for (const char* k : {"strap_width_m", "strap_thickness_m"}) {  // Task 510: optional, both or neither.
-      if (r.contains(k) != r.contains("strap_width_m") || (r.contains(k) && !(Number(r.at(k), Sub(rp, k)) > 0.0))) {
-        throw LayoutError(Sub(rp, k), "is not positive, or not given with the other of the strap's band");
+    Fields(r, rp,
+           {"length_m", "sheet_m", "mass_kg", "strap_mass_kg", "yaw_inertia_kgm2", "rivet_span_m",
+            "source", "basis"},
+           {"strap_width_m", "strap_thickness_m"});
+    for (const char* k :
+         {"strap_width_m", "strap_thickness_m"}) {  // Task 510: optional, both or neither.
+      if (r.contains(k) != r.contains("strap_width_m") ||
+          (r.contains(k) && !(Number(r.at(k), Sub(rp, k)) > 0.0))) {
+        throw LayoutError(Sub(rp, k),
+                          "is not positive, or not given with the other of the strap's band");
       }
     }
-    if (r.contains("strap_width_m")) line.rail_strap_width_m = Number(r.at("strap_width_m"), Sub(rp, "strap_width_m"));
-    if (r.contains("strap_width_m")) line.rail_strap_thickness_m = Number(r.at("strap_thickness_m"), Sub(rp, "strap_thickness_m"));
+    if (r.contains("strap_width_m"))
+      line.rail_strap_width_m = Number(r.at("strap_width_m"), Sub(rp, "strap_width_m"));
+    if (r.contains("strap_width_m"))
+      line.rail_strap_thickness_m = Number(r.at("strap_thickness_m"), Sub(rp, "strap_thickness_m"));
     line.rail_length_m = Number(r.at("length_m"), Sub(rp, "length_m"));
     line.rail_sheet_m = Number(r.at("sheet_m"), Sub(rp, "sheet_m"));
     line.rail_mass_kg = Number(r.at("mass_kg"), Sub(rp, "mass_kg"));
@@ -130,14 +143,17 @@ void ReadLine(const Json& top, Layout* l) {
   line.basis = String(j.at("basis"), Sub(p, "basis"));
   if (!(line.pitch_m > 0.0)) throw LayoutError(Sub(p, "pitch_m"), "is not positive");
   if (line.pitches_a_stop < 1) throw LayoutError(Sub(p, "pitches_a_stop"), "is below 1");
-  if (line.rivets_held.size() > 1 && static_cast<int>(line.rivets_held.size()) != line.pitches_a_stop) {
+  if (line.rivets_held.size() > 1 &&
+      static_cast<int>(line.rivets_held.size()) != line.pitches_a_stop) {
     throw LayoutError(Sub(p, "rivets_held"), "is not one list of holes, nor one a module place");
   }
   if (line.rivets_a_module < 1) throw LayoutError(Sub(p, "rivets_a_module"), "is below 1");
-  if (!line.rivet_arms && line.rivet_heads < 1) throw LayoutError(Sub(p, "rivet_heads"), "is below 1");
+  if (!line.rivet_arms && line.rivet_heads < 1)
+    throw LayoutError(Sub(p, "rivet_heads"), "is below 1");
   for (const char* k : {"index_settle_s", "rivet_set_s", "heads_clear_s", "hold_down_s",
                         "heads_drop_m", "hold_down_lift_m"}) {
-    if (j.contains(k) && Number(j.at(k), Sub(p, k)) < 0.0) throw LayoutError(Sub(p, k), "is negative");
+    if (j.contains(k) && Number(j.at(k), Sub(p, k)) < 0.0)
+      throw LayoutError(Sub(p, k), "is negative");
   }
   l->line = line;
 }
@@ -164,13 +180,13 @@ void ApplyLine(Layout* l) {
       const Pallet& p = l->pallets[i];
       const std::string path = At("pallets", i) + ".points";
       if (static_cast<int>(p.points.size()) != p.modules) {
-        throw LayoutError(path, "names " + std::to_string(p.points.size()) +
-                                    " points for " + std::to_string(p.modules) + " modules");
+        throw LayoutError(path, "names " + std::to_string(p.points.size()) + " points for " +
+                                    std::to_string(p.modules) + " modules");
       }
       for (int n : p.points) {
         if (n >= total || seen[static_cast<size_t>(n)]++) {
-          throw LayoutError(path, "the point " + std::to_string(n) +
-                                      " is beyond the pallets' or named twice");
+          throw LayoutError(
+              path, "the point " + std::to_string(n) + " is beyond the pallets' or named twice");
         }
       }
     }
@@ -185,9 +201,9 @@ void ApplyLine(Layout* l) {
   for (size_t s = 1; s < st.size(); ++s) {
     const double step = st[s - 1].tube_offset_m - st[s].tube_offset_m;
     if (std::abs(step - index) > 1e-6) {
-      throw LayoutError(At("staging.stages", s) + ".tube_offset_m",
-                        "is not one index (" + std::to_string(index) +
-                            " m toward -Y) after the stage before");
+      throw LayoutError(
+          At("staging.stages", s) + ".tube_offset_m",
+          "is not one index (" + std::to_string(index) + " m toward -Y) after the stage before");
     }
   }
   for (Work& w : l->work) {
@@ -257,7 +273,8 @@ int NextOnPallet(const Layout& l, int index) {
   if (pallet < 0) return index + 1;
   const Pallet& p = l.pallets[static_cast<size_t>(pallet)];
   if (p.points.empty()) return index + 1;
-  return slot + 1 < static_cast<int>(p.points.size()) ? p.points[static_cast<size_t>(slot) + 1] : -1;
+  return slot + 1 < static_cast<int>(p.points.size()) ? p.points[static_cast<size_t>(slot) + 1]
+                                                      : -1;
 }
 
 bool NameLineRunPoints(const std::vector<int>& counts, Layout* layout, Layout* twin) {
@@ -311,7 +328,8 @@ bool NameLineRunPoints(const std::vector<int>& counts, Layout* layout, Layout* t
     if (next + static_cast<int>(t.pallet.size()) > total) break;
     for (int p : t.pallet) {
       std::vector<int>& on = names[static_cast<size_t>(p)];
-      if (static_cast<int>(on.size()) >= layout->pallets[static_cast<size_t>(p)].modules) return false;
+      if (static_cast<int>(on.size()) >= layout->pallets[static_cast<size_t>(p)].modules)
+        return false;
       on.push_back(next++);
     }
   }

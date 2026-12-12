@@ -8,18 +8,18 @@
 
 #include <mujoco/mujoco.h>
 
-#include "field_placement/joint_model.h"
 #include "core/mj_handles.h"
+#include "field_placement/joint_model.h"
 
 namespace cell::field_placement {
 namespace {
 
-constexpr double kEndMass = 20.0;           // kg (ours)
+constexpr double kEndMass = 20.0;             // kg (ours)
 constexpr double kLateralStiffness = 45.6e3;  // N/m (ours, 3EI/L^3 at 3.02 m)
-constexpr double kSpeed = 0.1;              // m/s
-constexpr double kStartGap = 0.010;         // m before the neck's tip
-constexpr double kOvertravel = 0.005;       // m past the shoulder
-constexpr double kHold = 0.3;               // s
+constexpr double kSpeed = 0.1;                // m/s
+constexpr double kStartGap = 0.010;           // m before the neck's tip
+constexpr double kOvertravel = 0.005;         // m past the shoulder
+constexpr double kHold = 0.3;                 // s
 
 std::string SceneXml(double clearance, double lead_in, double offset) {
   const double y0 = kNeckLength + kStartGap;
@@ -29,8 +29,8 @@ std::string SceneXml(double clearance, double lead_in, double offset) {
       "<option timestep=\"0.0005\" integrator=\"implicitfast\" cone=\"elliptic\" "
       "gravity=\"0 0 0\"/>\n<asset>" +
       NeckAssetXml("leadin", clearance, lead_in) + "</asset>\n<worldbody>\n";
-  xml += NeckGeomsXml("placed", 0.0, clearance, lead_in, "leadin",
-                      "contype=\"1\" conaffinity=\"2\"");
+  xml +=
+      NeckGeomsXml("placed", 0.0, clearance, lead_in, "leadin", "contype=\"1\" conaffinity=\"2\"");
   char body[1024];
   std::snprintf(body, sizeof(body),
                 "<body name=\"end\" pos=\"%.7f %.7f 0\">\n"
@@ -40,8 +40,7 @@ std::string SceneXml(double clearance, double lead_in, double offset) {
                 "damping=\"%.2f\"/>\n"
                 "<joint name=\"y\" type=\"slide\" axis=\"0 1 0\" damping=\"0\"/>\n"
                 "<inertial pos=\"0 0.08 0\" mass=\"%.2f\" diaginertia=\"0.1 0.1 0.1\"/>\n",
-                offset, y0, kLateralStiffness, damping, kLateralStiffness, damping,
-                kEndMass);
+                offset, y0, kLateralStiffness, damping, kLateralStiffness, damping, kEndMass);
   xml += body;
   xml += BoreGeomsXml("end", 0.0, "contype=\"2\" conaffinity=\"1\"");
   std::snprintf(body, sizeof(body),
@@ -59,8 +58,8 @@ std::string SceneXml(double clearance, double lead_in, double offset) {
 Insertion InsertAtOffset(double clearance, double lead_in, double offset) {
   Insertion out;
   char error[1000] = "";
-  mjSpec* spec = mj_parseXMLString(SceneXml(clearance, lead_in, offset).c_str(), nullptr,
-                                   error, sizeof(error));
+  mjSpec* spec = mj_parseXMLString(SceneXml(clearance, lead_in, offset).c_str(), nullptr, error,
+                                   sizeof(error));
   if (spec == nullptr) {
     std::fprintf(stderr, "joint_capture: %s\n", error);
     return out;
@@ -78,7 +77,8 @@ Insertion InsertAtOffset(double clearance, double lead_in, double offset) {
     // ctrl is the y joint's target, relative to its start.
     data->ctrl[0] = -std::min(travel, kSpeed * t);
     mj_step(model.get(), data.get());
-    for (int c = 0; c < data->ncon; ++c) out.penetration = std::max(out.penetration, -data->contact[c].dist);
+    for (int c = 0; c < data->ncon; ++c)
+      out.penetration = std::max(out.penetration, -data->contact[c].dist);
     out.peak_axial_force = std::max(out.peak_axial_force, std::abs(data->actuator_force[0]));
   }
   // y joint is qpos[2]; the face is at y0 + qpos[2].

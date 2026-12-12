@@ -33,6 +33,8 @@
 // The scene's path comes from the MODEL_PATH environment variable, which
 // BUILD.bazel sets for this test. The tests print what they measured.
 
+#include "bay/bay_hardware.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -46,7 +48,6 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "bay/bay_hardware.h"
 #include "bay/rivet.h"
 #include "core/mj_handles.h"
 
@@ -60,11 +61,11 @@ constexpr double kSizeTolerance = 1e-6;      // m
 constexpr double kMassTolerance = 0.01;      // relative
 constexpr double kBoxTolerance = 1e-3;       // m
 // The deepest overlap of two parts that is still taken as touching.
-constexpr double kMaxPenetration = 1e-4;     // m
+constexpr double kMaxPenetration = 1e-4;  // m
 // The control's module is moved this far down, so its overlap with its
 // rails must be seen as deeper than half of it.
-constexpr double kControlShift = 1e-3;       // m
-constexpr double kControlDepth = 5e-4;       // m
+constexpr double kControlShift = 1e-3;  // m
+constexpr double kControlDepth = 5e-4;  // m
 
 bool StartsWith(const std::string& s, const std::string& prefix) {
   return s.compare(0, prefix.size(), prefix) == 0;
@@ -105,8 +106,8 @@ bool InSubtree(const mjModel& m, int body, int root) {
 // body of the tube, the rails and the modules, so that MuJoCo makes contacts
 // between them. Moves module 0 down by `module_0_drop` first. Returns an
 // empty handle and writes the reason to `error` on failure.
-cell::ModelPtr LoadWithSlides(const std::string& path, double module_0_drop,
-                              int* joints, std::string* error) {
+cell::ModelPtr LoadWithSlides(const std::string& path, double module_0_drop, int* joints,
+                              std::string* error) {
   char message[1000] = "";
   mjSpec* spec = mj_parseXML(path.c_str(), nullptr, message, sizeof(message));
   if (spec == nullptr) {
@@ -171,16 +172,13 @@ class BayHardwareTest : public ::testing::Test {
 
   // Poses in the tube's frame, the frame of body "bay_frame".
   Eigen::Isometry3d SitePose(int site) const {
-    return bay_inverse_ *
-           MakePose(data_->site_xpos + 3 * site, data_->site_xmat + 9 * site);
+    return bay_inverse_ * MakePose(data_->site_xpos + 3 * site, data_->site_xmat + 9 * site);
   }
   Eigen::Isometry3d BodyPose(int body) const {
-    return bay_inverse_ *
-           MakePose(data_->xpos + 3 * body, data_->xmat + 9 * body);
+    return bay_inverse_ * MakePose(data_->xpos + 3 * body, data_->xmat + 9 * body);
   }
   Eigen::Isometry3d GeomPose(int geom) const {
-    return bay_inverse_ *
-           MakePose(data_->geom_xpos + 3 * geom, data_->geom_xmat + 9 * geom);
+    return bay_inverse_ * MakePose(data_->geom_xpos + 3 * geom, data_->geom_xmat + 9 * geom);
   }
 
   // The bodies below "bay_frame", not "bay_frame" itself.
@@ -214,8 +212,7 @@ TEST_F(BayHardwareTest, Sites) {
     EXPECT_GE(site, 0) << "no site " << name;
     if (site < 0) return -1;
     ++errors->found;
-    EXPECT_EQ(Name(*model_, mjOBJ_BODY, model_->site_bodyid[site]), body)
-        << name;
+    EXPECT_EQ(Name(*model_, mjOBJ_BODY, model_->site_bodyid[site]), body) << name;
     const Eigen::Isometry3d pose = SitePose(site);
     const double position = (pose.translation() - expected.translation()).norm();
     const double angle = RotationAngle(pose.linear(), expected.linear());
@@ -244,9 +241,8 @@ TEST_F(BayHardwareTest, Sites) {
     expected_hold.insert(h.name);
     if (site < 0) continue;
     EXPECT_EQ(model_->site_type[site], mjGEOM_CYLINDER) << h.name;
-    const double error =
-        std::max(std::abs(model_->site_size[3 * site] - h.radius),
-                 std::abs(model_->site_size[3 * site + 1] - h.half_length));
+    const double error = std::max(std::abs(model_->site_size[3 * site] - h.radius),
+                                  std::abs(model_->site_size[3 * site + 1] - h.half_length));
     EXPECT_LE(error, kSizeTolerance) << h.name;
     hold_size_error = std::max(hold_size_error, error);
   }
@@ -273,16 +269,18 @@ TEST_F(BayHardwareTest, Sites) {
   EXPECT_EQ(locate.found, 2 * bay::kLocatorCount);
   EXPECT_EQ(hold.found, bay::kHoldCount);
 
-  std::printf("fastening sites: %d of the header's found, %d named bay_fasten_ "
-              "in the model; largest error %.3g m, %.3g rad\n",
-              fasten.found, fasten_in_model, fasten.position, fasten.angle);
-  std::printf("locator sites:   %d of the header's found, %d named bay_locate_ "
-              "in the model; largest error %.3g m, %.3g rad\n",
-              locate.found, locate_in_model, locate.position, locate.angle);
-  std::printf("hold sites:      %d of the header's found, %d named bay_hold_ "
-              "in the model; largest error %.3g m, %.3g rad, size %.3g m\n",
-              hold.found, hold_in_model, hold.position, hold.angle,
-              hold_size_error);
+  std::printf(
+      "fastening sites: %d of the header's found, %d named bay_fasten_ "
+      "in the model; largest error %.3g m, %.3g rad\n",
+      fasten.found, fasten_in_model, fasten.position, fasten.angle);
+  std::printf(
+      "locator sites:   %d of the header's found, %d named bay_locate_ "
+      "in the model; largest error %.3g m, %.3g rad\n",
+      locate.found, locate_in_model, locate.position, locate.angle);
+  std::printf(
+      "hold sites:      %d of the header's found, %d named bay_hold_ "
+      "in the model; largest error %.3g m, %.3g rad, size %.3g m\n",
+      hold.found, hold_in_model, hold.position, hold.angle, hold_size_error);
 }
 
 TEST_F(BayHardwareTest, Pairs) {
@@ -295,8 +293,7 @@ TEST_F(BayHardwareTest, Pairs) {
     double across = 0.0;
     double along = 0.0;
   };
-  auto measure = [&](const std::string& name,
-                     const Eigen::Vector3d& axis, Pair* pair) {
+  auto measure = [&](const std::string& name, const Eigen::Vector3d& axis, Pair* pair) {
     const int a = Id(mjOBJ_SITE, name + "_a");
     const int b = Id(mjOBJ_SITE, name + "_b");
     EXPECT_GE(a, 0) << name;
@@ -343,11 +340,12 @@ TEST_F(BayHardwareTest, Pairs) {
   }
   EXPECT_EQ(fastenings, bay::kFasteningCount);
   EXPECT_EQ(locators, bay::kLocatorCount);
-  std::printf("fastening pairs %d: axes within %.3g rad, across %.3g m, "
-              "stack error %.3g m\n",
-              fastenings, worst_parallel, worst_across, worst_stack);
-  std::printf("locator pairs %d: axes within %.3g rad, across %.3g m\n",
-              locators, locator_parallel, locator_across);
+  std::printf(
+      "fastening pairs %d: axes within %.3g rad, across %.3g m, "
+      "stack error %.3g m\n",
+      fastenings, worst_parallel, worst_across, worst_stack);
+  std::printf("locator pairs %d: axes within %.3g rad, across %.3g m\n", locators, locator_parallel,
+              locator_across);
 }
 
 TEST_F(BayHardwareTest, Counts) {
@@ -367,9 +365,10 @@ TEST_F(BayHardwareTest, Counts) {
     if (std::regex_match(name, module_fastening)) ++module_fastenings;
   }
   const int fastenings = rail_fastenings + module_fastenings;
-  std::printf("model: rails %d, modules %d, fastenings rail %d, module %d, "
-              "all %d\n",
-              rails, modules, rail_fastenings, module_fastenings, fastenings);
+  std::printf(
+      "model: rails %d, modules %d, fastenings rail %d, module %d, "
+      "all %d\n",
+      rails, modules, rail_fastenings, module_fastenings, fastenings);
 
   EXPECT_EQ(rails, bay::kRailCount);
   EXPECT_EQ(modules, bay::kModuleCount);
@@ -427,9 +426,10 @@ TEST_F(BayHardwareTest, Bodies) {
   ASSERT_GE(tube, 0) << "no geom " << bay::TubeName();
   EXPECT_EQ(model_->geom_type[tube], mjGEOM_CYLINDER);
   EXPECT_NEAR(model_->geom_size[3 * tube], bay::kTubeRadius, kSizeTolerance);
-  std::printf("rails and modules: largest pose error %.3g m, %.3g rad; "
-              "fewest frame geoms on a module %d; tube radius %.4f m\n",
-              position, angle, fewest_frame_geoms, model_->geom_size[3 * tube]);
+  std::printf(
+      "rails and modules: largest pose error %.3g m, %.3g rad; "
+      "fewest frame geoms on a module %d; tube radius %.4f m\n",
+      position, angle, fewest_frame_geoms, model_->geom_size[3 * tube]);
 }
 
 TEST_F(BayHardwareTest, NoJoints) {
@@ -456,10 +456,11 @@ TEST_F(BayHardwareTest, NoJoints) {
     const std::string name = Name(*model_, mjOBJ_SITE, s);
     EXPECT_TRUE(StartsWith(name, "bay_")) << "site " << s << " '" << name << "'";
   }
-  std::printf("nq %d, nu %d, neq %d; names checked: %d bodies, %d geoms, "
-              "%d sites\n",
-              static_cast<int>(model_->nq), static_cast<int>(model_->nu),
-              static_cast<int>(model_->neq), bodies, geoms, sites);
+  std::printf(
+      "nq %d, nu %d, neq %d; names checked: %d bodies, %d geoms, "
+      "%d sites\n",
+      static_cast<int>(model_->nq), static_cast<int>(model_->nu), static_cast<int>(model_->neq),
+      bodies, geoms, sites);
 }
 
 TEST_F(BayHardwareTest, Mass) {
@@ -483,9 +484,10 @@ TEST_F(BayHardwareTest, Mass) {
     module_min = std::min(module_min, mass);
     module_max = std::max(module_max, mass);
   }
-  std::printf("mass: bay %.3f kg (header %.3f), rails %.4f to %.4f kg, "
-              "modules %.4f to %.4f kg\n",
-              total, bay::kBayMass, rail_min, rail_max, module_min, module_max);
+  std::printf(
+      "mass: bay %.3f kg (header %.3f), rails %.4f to %.4f kg, "
+      "modules %.4f to %.4f kg\n",
+      total, bay::kBayMass, rail_min, rail_max, module_min, module_max);
 }
 
 TEST_F(BayHardwareTest, BoundingBox) {
@@ -524,10 +526,10 @@ TEST_F(BayHardwareTest, BoundingBox) {
     EXPECT_NEAR(low[j], expected_low[j], kBoxTolerance) << "axis " << j;
     EXPECT_NEAR(high[j], expected_high[j], kBoxTolerance) << "axis " << j;
   }
-  std::printf("box of %d geoms: %.4f %.4f %.4f to %.4f %.4f %.4f m, "
-              "largest error %.3g m\n",
-              geoms, low.x(), low.y(), low.z(), high.x(), high.y(), high.z(),
-              error);
+  std::printf(
+      "box of %d geoms: %.4f %.4f %.4f to %.4f %.4f %.4f m, "
+      "largest error %.3g m\n",
+      geoms, low.x(), low.y(), low.z(), high.x(), high.y(), high.z(), error);
 }
 
 TEST_F(BayHardwareTest, NoOverlap) {
@@ -558,8 +560,8 @@ TEST_F(BayHardwareTest, NoOverlap) {
     const std::string n2 = Name(*model, mjOBJ_BODY, b2);
     if (b1 == b2 || !StartsWith(n1, "bay_") || !StartsWith(n2, "bay_")) continue;
     ++between_parts;
-    const std::string pair = Name(*model, mjOBJ_GEOM, c.geom[0]) + " / " +
-                             Name(*model, mjOBJ_GEOM, c.geom[1]);
+    const std::string pair =
+        Name(*model, mjOBJ_GEOM, c.geom[0]) + " / " + Name(*model, mjOBJ_GEOM, c.geom[1]);
     EXPECT_GE(c.dist, -kMaxPenetration) << pair;
     if (c.dist < deepest) {
       deepest = c.dist;
@@ -568,9 +570,10 @@ TEST_F(BayHardwareTest, NoOverlap) {
   }
   EXPECT_GT(data->ncon, 0);
   EXPECT_GT(between_parts, 0);
-  std::printf("with %d slide joints: ncon %d, %d between two parts, deepest "
-              "penetration %.3g m (%s)\n",
-              joints, data->ncon, between_parts, -deepest, deepest_pair.c_str());
+  std::printf(
+      "with %d slide joints: ncon %d, %d between two parts, deepest "
+      "penetration %.3g m (%s)\n",
+      joints, data->ncon, between_parts, -deepest, deepest_pair.c_str());
 
   // The control: module 0 moved down into its rails must be seen.
   cell::ModelPtr control = LoadWithSlides(path_, kControlShift, &joints, &error);
@@ -578,8 +581,7 @@ TEST_F(BayHardwareTest, NoOverlap) {
   cell::DataPtr control_data = cell::MakeData(*control);
   ASSERT_TRUE(control_data);
   mj_forward(control.get(), control_data.get());
-  const int module_0 =
-      mj_name2id(control.get(), mjOBJ_BODY, bay::ModuleName(0).c_str());
+  const int module_0 = mj_name2id(control.get(), mjOBJ_BODY, bay::ModuleName(0).c_str());
   ASSERT_GE(module_0, 0);
   double control_deepest = 0.0;
   for (int i = 0; i < control_data->ncon; ++i) {
@@ -593,9 +595,10 @@ TEST_F(BayHardwareTest, NoOverlap) {
     control_deepest = std::min(control_deepest, c.dist);
   }
   EXPECT_LT(control_deepest, -kControlDepth);
-  std::printf("control, module 0 moved %.4f m down: ncon %d, deepest "
-              "penetration with a rail %.3g m\n",
-              kControlShift, control_data->ncon, -control_deepest);
+  std::printf(
+      "control, module 0 moved %.4f m down: ncon %d, deepest "
+      "penetration with a rail %.3g m\n",
+      kControlShift, control_data->ncon, -control_deepest);
 }
 
 // ------------------------------------------------------ the locating move
@@ -652,13 +655,13 @@ TEST(LocatingMove, TipEntersEveryHoleTheGateAccepts) {
     EXPECT_GE(r.least_opening, bay::kNoseTipDiameter + bay::kNoseTipClearance);
     // The document's least opening, 3.615 mm, straight across the tube.
     EXPECT_NEAR(r.least_opening, 3.615 * kMm, 1e-6) << steps << " steps";
-    EXPECT_TRUE(r.least_opening_direction_deg == 0.0 ||
-                r.least_opening_direction_deg == 180.0)
+    EXPECT_TRUE(r.least_opening_direction_deg == 0.0 || r.least_opening_direction_deg == 180.0)
         << r.least_opening_direction_deg;
-    std::printf("rim in %d steps: %d cases, least opening %.4f mm at %.1f deg, "
-                "tip needs %.1f mm\n",
-                steps, r.cases, r.least_opening / kMm,
-                r.least_opening_direction_deg, bay::TipNeeds(d) / kMm);
+    std::printf(
+        "rim in %d steps: %d cases, least opening %.4f mm at %.1f deg, "
+        "tip needs %.1f mm\n",
+        steps, r.cases, r.least_opening / kMm, r.least_opening_direction_deg,
+        bay::TipNeeds(d) / kMm);
   }
   const bay::GateWorst w = bay::WorstOverGate();
   EXPECT_NEAR(w.opening, 3.615 * kMm, 1e-6);
@@ -678,10 +681,10 @@ TEST(LocatingMove, CaptureRangeCoversTheGate) {
   EXPECT_GT(yaw, bay::kGateYaw);
   EXPECT_NEAR(offset, 4.115 * kMm, 1e-6);
   EXPECT_NEAR(yaw, (6.05 - 3.0 - 0.5) / 548.0, 1e-6);
-  std::printf("capture: %.3f x %.3f mm of hole error; %.3f mm at the gate's "
-              "yaw, %.4f deg at the gate's offset\n",
-              capture.x() / kMm, capture.y() / kMm, offset / kMm,
-              yaw * 180.0 / kPi);
+  std::printf(
+      "capture: %.3f x %.3f mm of hole error; %.3f mm at the gate's "
+      "yaw, %.4f deg at the gate's offset\n",
+      capture.x() / kMm, capture.y() / kMm, offset / kMm, yaw * 180.0 / kPi);
 }
 
 TEST(LocatingMove, NoseInLeavesHolesInsidePinPlay) {
@@ -696,8 +699,8 @@ TEST(LocatingMove, NoseInLeavesHolesInsidePinPlay) {
   // Run 292's rail (task 409): the rivet ABP-4U8-M9 through both slots leaves
   // the module +/-3.65 mm along the tube, as the nose of its diameter does.
   EXPECT_NEAR(bay::kModuleJointAlongTube, 3.65 * kMm, 1e-12);
-  EXPECT_NEAR(bay::ErrorLimitFor(bay::kRivetBodyDiameter, d).y(),
-              bay::kModuleJointAlongTube, 1e-12);
+  EXPECT_NEAR(bay::ErrorLimitFor(bay::kRivetBodyDiameter, d).y(), bay::kModuleJointAlongTube,
+              1e-12);
   EXPECT_NEAR(bay::kRailSlotAlongTube, 13.5 * kMm, 1e-12);
   // The pin's play is the header's, and the nose leaves 0.25 of it each way.
   EXPECT_NEAR(play.x(), bay::kModulePlayAcrossTube, 1e-12);
@@ -712,10 +715,11 @@ TEST(LocatingMove, NoseInLeavesHolesInsidePinPlay) {
   const Eigen::Vector2d slide = bay::Slide(4.935 * kMm, 0.0, d);
   EXPECT_NEAR(slide.x(), 2.985 * kMm, 1e-9);
   EXPECT_NEAR(slide.y(), 0.0, 1e-12);
-  std::printf("nose in: within %.2f x %.2f mm, pin's play %.2f x %.2f mm; "
-              "largest gap of a located hole %.3f mm\n",
-              leaves.x() / kMm, leaves.y() / kMm, play.x() / kMm,
-              play.y() / kMm, r.largest_located_gap / kMm);
+  std::printf(
+      "nose in: within %.2f x %.2f mm, pin's play %.2f x %.2f mm; "
+      "largest gap of a located hole %.3f mm\n",
+      leaves.x() / kMm, leaves.y() / kMm, play.x() / kMm, play.y() / kMm,
+      r.largest_located_gap / kMm);
 }
 
 TEST(LocatingMove, NoseFitsAndRisesUnderTheLaminate) {
@@ -727,8 +731,7 @@ TEST(LocatingMove, NoseFitsAndRisesUnderTheLaminate) {
   EXPECT_NEAR(bay::kNoseLength, 15.6 * kMm, 1e-12);
   EXPECT_NEAR(bay::kNoseRise, 10.6 * kMm, 1e-12);
   // The land holds both sheets and the over-travel.
-  EXPECT_GE(bay::kNoseLandLength,
-            bay::kNoseOverTravel + bay::kRailSheet + bay::kFlangeThickness);
+  EXPECT_GE(bay::kNoseLandLength, bay::kNoseOverTravel + bay::kRailSheet + bay::kFlangeThickness);
   // The free height over the flange, from the module's constants: 30 - 1.7
   // - 5 = 23.3, which the document rounds to 23.
   EXPECT_NEAR(bay::kFreeAboveFlange, 23.3 * kMm, 1e-12);
@@ -737,10 +740,10 @@ TEST(LocatingMove, NoseFitsAndRisesUnderTheLaminate) {
   EXPECT_LT(bay::kLocateFreeHeightAbove, bay::kFreeAboveFlange);
   const double half_angle = bay::NoseHalfAngle(d) * 180.0 / kPi;
   EXPECT_NEAR(half_angle, 14.97, 0.01);
-  std::printf("nose: %.1f long, rises %.1f of %.1f mm free, half angle "
-              "%.2f deg\n",
-              bay::kNoseLength / kMm, bay::kNoseRise / kMm,
-              bay::kFreeAboveFlange / kMm, half_angle);
+  std::printf(
+      "nose: %.1f long, rises %.1f of %.1f mm free, half angle "
+      "%.2f deg\n",
+      bay::kNoseLength / kMm, bay::kNoseRise / kMm, bay::kFreeAboveFlange / kMm, half_angle);
 }
 
 TEST(LocatingMove, NominalPlaceIsInsideWhatTheNoseLeaves) {
@@ -749,8 +752,7 @@ TEST(LocatingMove, NominalPlaceIsInsideWhatTheNoseLeaves) {
     for (int sa : {-1, 0, 1}) {
       for (int sl : {-1, 0, 1}) {
         const Eigen::Vector2d e = bay::HoleError(0.0, 0.0, 0.0, hole, sa, sl, d);
-        EXPECT_LE(bay::SegmentGap(e.x(), e.y(), d), bay::GapFor(d.nose, d))
-            << "hole " << hole;
+        EXPECT_LE(bay::SegmentGap(e.x(), e.y(), d), bay::GapFor(d.nose, d)) << "hole " << hole;
         const Eigen::Vector2d at = bay::LocatedHole(e.x(), e.y(), d);
         EXPECT_NEAR((at - e).norm(), 0.0, 1e-12) << "hole " << hole;
       }
@@ -765,8 +767,8 @@ TEST(LocatingMove, LaterHolesStayCapturedAfterTheFirst) {
     // Hole 0 ends where LocatedHole puts it, by either motion.
     for (int step = 0; step < kTestRimSteps; ++step) {
       for (int ys : {1, -1}) {
-        const bay::ModulePlacement p = bay::RimPlacement(
-            bay::kGateOffset, ys * bay::kGateYaw, step, kTestRimSteps);
+        const bay::ModulePlacement p =
+            bay::RimPlacement(bay::kGateOffset, ys * bay::kGateYaw, step, kTestRimSteps);
         for (int sa : {-1, 1}) {
           for (int sl : {-1, 1}) {
             const Eigen::Vector2d e = bay::HoleError(p, 0, sa, sl, d);
@@ -794,10 +796,10 @@ TEST(LocatingMove, LaterHolesStayCapturedAfterTheFirst) {
     // Never further out than the gate's worst.
     EXPECT_LE(l.error_across, 4.935 * kMm + 1e-6);
     EXPECT_LE(l.error_along, 4.524 * kMm + 1e-6);
-    std::printf("after hole 0 by %s: later holes at most %.3f across, %.3f "
-                "along, least opening %.3f mm\n",
-                bay::MotionName(m), l.error_across / kMm, l.error_along / kMm,
-                l.opening / kMm);
+    std::printf(
+        "after hole 0 by %s: later holes at most %.3f across, %.3f "
+        "along, least opening %.3f mm\n",
+        bay::MotionName(m), l.error_across / kMm, l.error_along / kMm, l.opening / kMm);
   }
 }
 
@@ -809,26 +811,22 @@ TEST(LocatingMove, FreeSpaceIsInsideTheHatAndTheFrame) {
   const double web = bay::kRailTopWidth / 2.0 - bay::kRailSheet - inset;
   EXPECT_NEAR(web, 24.0 * kMm, 1e-12);
   EXPECT_LT(bay::kLocateFreeRadiusBelow, web);
-  EXPECT_LT(bay::kLocateFreeRadiusBelow,
-            bay::kRailLength / 2.0 - bay::kHolePairSpacing / 2.0);
-  EXPECT_LT(bay::kLocateFreeRadiusBelow + bay::kTubeRadius,
-            bay::kHolePairSpacing / 2.0);
+  EXPECT_LT(bay::kLocateFreeRadiusBelow, bay::kRailLength / 2.0 - bay::kHolePairSpacing / 2.0);
+  EXPECT_LT(bay::kLocateFreeRadiusBelow + bay::kTubeRadius, bay::kHolePairSpacing / 2.0);
   EXPECT_LE(bay::kLocateFreeLengthBelow, bay::kRailDepth);
   // The swaging tool and the tip's travel along the rail's slot.
   EXPECT_GE(bay::kLocateFreeRadiusBelow,
-            bay::kPinFreeRadius +
-                (bay::kRailSlotAlongTube - bay::kNoseTipDiameter) / 2.0);
+            bay::kPinFreeRadius + (bay::kRailSlotAlongTube - bay::kNoseTipDiameter) / 2.0);
   EXPECT_GE(bay::kLocateFreeLengthBelow, bay::kPinToolLength);
   // Above: the nose stays within the rail's slot's outline, 6.5 from the
   // axis, and the frame's upright part is 19 - 10 = 9 from the hole.
   EXPECT_GE(bay::kLocateFreeRadiusAbove, bay::kRailSlotAlongTube / 2.0);
-  EXPECT_LT(bay::kLocateFreeRadiusAbove,
-            bay::kHoleFromLongEdge - bay::kFrameUprightWidth);
-  std::printf("free space: below %.0f of %.0f to the web, above %.0f of %.0f "
-              "to the frame's upright\n",
-              bay::kLocateFreeRadiusBelow / kMm, web / kMm,
-              bay::kLocateFreeRadiusAbove / kMm,
-              (bay::kHoleFromLongEdge - bay::kFrameUprightWidth) / kMm);
+  EXPECT_LT(bay::kLocateFreeRadiusAbove, bay::kHoleFromLongEdge - bay::kFrameUprightWidth);
+  std::printf(
+      "free space: below %.0f of %.0f to the web, above %.0f of %.0f "
+      "to the frame's upright\n",
+      bay::kLocateFreeRadiusBelow / kMm, web / kMm, bay::kLocateFreeRadiusAbove / kMm,
+      (bay::kHoleFromLongEdge - bay::kFrameUprightWidth) / kMm);
 }
 
 TEST(LocatingMove, ForcesDoNotLiftTheModule) {
@@ -838,16 +836,15 @@ TEST(LocatingMove, ForcesDoNotLiftTheModule) {
   EXPECT_NEAR(bay::TurnForce(d), bay::SlideForce(d) / 2.0, 1e-12);
   // The push and the lift balance the friction with the weight the lift
   // takes off: H = mu (W - V).
-  EXPECT_NEAR(bay::NosePush(d),
-              d.friction * (bay::ModuleWeight() - bay::NoseLift(d)), 1e-9);
+  EXPECT_NEAR(bay::NosePush(d), d.friction * (bay::ModuleWeight() - bay::NoseLift(d)), 1e-9);
   EXPECT_LT(bay::NosePush(d), bay::SlideForce(d));
   EXPECT_LT(bay::NoseLift(d), bay::ModuleWeight() / 2.0);
   EXPECT_LT(bay::NoseThrust(d), bay::kNoseToolThrust);
-  std::printf("forces: slide %.1f, turn %.1f, push %.1f, lift %.1f (half the "
-              "weight %.1f), thrust %.1f of %.0f N\n",
-              bay::SlideForce(d), bay::TurnForce(d), bay::NosePush(d),
-              bay::NoseLift(d), bay::ModuleWeight() / 2.0, bay::NoseThrust(d),
-              bay::kNoseToolThrust);
+  std::printf(
+      "forces: slide %.1f, turn %.1f, push %.1f, lift %.1f (half the "
+      "weight %.1f), thrust %.1f of %.0f N\n",
+      bay::SlideForce(d), bay::TurnForce(d), bay::NosePush(d), bay::NoseLift(d),
+      bay::ModuleWeight() / 2.0, bay::NoseThrust(d), bay::kNoseToolThrust);
 }
 
 // The capture takes the rails' slots at their nominal places; measured from
@@ -855,16 +852,17 @@ TEST(LocatingMove, ForcesDoNotLiftTheModule) {
 // So the assumption that the gate is measured from the rails matters.
 TEST(LocatingMove, RailPlayWouldExceedTheCaptureFromTheTubeFrame) {
   const bay::LocatingDims d;
-  EXPECT_NEAR(bay::RailPlayAlongAtHole(),
-              bay::kRailPlayAlongTube + bay::kRailPlayYaw * 0.200, 1e-12);
+  EXPECT_NEAR(bay::RailPlayAlongAtHole(), bay::kRailPlayAlongTube + bay::kRailPlayYaw * 0.200,
+              1e-12);
   const double along = bay::HoleErrorAlongFromTubeFrame(d);
   EXPECT_NEAR(along, 4.524 * kMm + bay::RailPlayAlongAtHole(), 1e-6);
   EXPECT_GT(along, bay::CaptureLimit(d).y());
   // Without the rail's play it is inside.
   EXPECT_LT(bay::WorstOverGate().error_along, bay::CaptureLimit(d).y());
-  std::printf("from the tube's frame: %.3f along against the capture's "
-              "%.3f mm\n",
-              along / kMm, bay::CaptureLimit(d).y() / kMm);
+  std::printf(
+      "from the tube's frame: %.3f along against the capture's "
+      "%.3f mm\n",
+      along / kMm, bay::CaptureLimit(d).y() / kMm);
 }
 
 // Above this friction the nose would lift the frame's edge, not slide it.
@@ -890,8 +888,8 @@ TEST(LocatingMove, BadDimensionsFailTheCapture) {
   // 2.615 mm, the capture is lost below 7.77 mm, and at 7.5 it is 2.365.
   bay::LocatingDims eight;
   eight.frame_slot_across = 8.0 * kMm;
-  EXPECT_NEAR(bay::WorstOverGate(bay::kGateOffset, bay::kGateYaw, eight).opening,
-              2.615 * kMm, 1e-6);
+  EXPECT_NEAR(bay::WorstOverGate(bay::kGateOffset, bay::kGateYaw, eight).opening, 2.615 * kMm,
+              1e-6);
   bay::LocatingDims short_slot;
   short_slot.frame_slot_across = 7.5 * kMm;
   EXPECT_FALSE(bay::CapturesGate(bay::kGateOffset, bay::kGateYaw, short_slot));
@@ -907,21 +905,21 @@ TEST(LocatingMove, BadDimensionsFailTheCapture) {
   EXPECT_FALSE(bay::NoseFits(fat_nose));
 
   // The later holes are no longer captured with the big tip.
-  EXPECT_FALSE(
-      bay::LaterHolesAfterFirst(bay::LocateMotion::kShift, bay::kGateOffset,
-                                bay::kGateYaw, big_tip, kTestRimSteps)
-          .captured);
+  EXPECT_FALSE(bay::LaterHolesAfterFirst(bay::LocateMotion::kShift, bay::kGateOffset, bay::kGateYaw,
+                                         big_tip, kTestRimSteps)
+                   .captured);
 
   // And a placement the gate does not accept is lost with the constants:
   // 5 mm straight across at the gate's yaw.
   const bay::LocatingDims d;
   EXPECT_FALSE(bay::CapturesGate(5.0 * kMm, bay::kGateYaw, d));
-  std::printf("bad dimensions: tip 4 mm needs %.1f of %.3f mm; frame slot "
-              "7.5 mm across least opening %.3f mm (needs %.1f)\n",
-              bay::TipNeeds(big_tip) / kMm,
-              bay::WorstOverGate(bay::kGateOffset, bay::kGateYaw, big_tip).opening / kMm,
-              bay::WorstOverGate(bay::kGateOffset, bay::kGateYaw, short_slot).opening / kMm,
-              bay::TipNeeds(d) / kMm);
+  std::printf(
+      "bad dimensions: tip 4 mm needs %.1f of %.3f mm; frame slot "
+      "7.5 mm across least opening %.3f mm (needs %.1f)\n",
+      bay::TipNeeds(big_tip) / kMm,
+      bay::WorstOverGate(bay::kGateOffset, bay::kGateYaw, big_tip).opening / kMm,
+      bay::WorstOverGate(bay::kGateOffset, bay::kGateYaw, short_slot).opening / kMm,
+      bay::TipNeeds(d) / kMm);
 }
 
 }  // namespace

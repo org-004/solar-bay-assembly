@@ -120,10 +120,12 @@ double HoverAtApproach(const Block& b, double ready, double whole, double shift_
         const double mid = 0.5 * (least + wait_s);
         (conflict_at(with(mid), s).any ? least : wait_s) = mid;
       }
-      if (j * shift_s + wait_s > (n - 0.5 / (1 << kHoverHalvings)) * shift_s) return whole;  // No earlier: the block whole.
+      if (j * shift_s + wait_s > (n - 0.5 / (1 << kHoverHalvings)) * shift_s)
+        return whole;  // No earlier: the block whole.
       *out = with(wait_s);
       const auto last = conflict_at(with(least), s);
-      out->segs[static_cast<size_t>(at)].reason = last.any ? why(last) : "for its way down to clear";
+      out->segs[static_cast<size_t>(at)].reason =
+          last.any ? why(last) : "for its way down to clear";
       *before = j > 0 ? dead[static_cast<size_t>(j) - 1] : "";
       return s;
     }

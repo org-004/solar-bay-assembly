@@ -15,8 +15,7 @@ bool AllPositiveAndFinite(const Eigen::VectorXd& v) {
 // moves by delta[i], stays within limit[i]. A joint's rate is delta[i] times
 // the fraction's rate, so each moving joint allows limit[i] / |delta[i]| and
 // the smallest of those governs. Joints that do not move allow anything.
-double FractionLimit(const Eigen::VectorXd& limit,
-                     const Eigen::VectorXd& delta) {
+double FractionLimit(const Eigen::VectorXd& limit, const Eigen::VectorXd& delta) {
   double smallest = std::numeric_limits<double>::infinity();
   for (Eigen::Index i = 0; i < delta.size(); ++i) {
     if (delta[i] != 0.0) {
@@ -28,20 +27,16 @@ double FractionLimit(const Eigen::VectorXd& limit,
 
 }  // namespace
 
-std::optional<JointMove> JointMove::Plan(const Eigen::VectorXd& start,
-                                         const Eigen::VectorXd& goal,
-                                         const JointLimits& limits,
-                                         ProfileShape shape) {
+std::optional<JointMove> JointMove::Plan(const Eigen::VectorXd& start, const Eigen::VectorXd& goal,
+                                         const JointLimits& limits, ProfileShape shape) {
   const Eigen::Index n = start.size();
   const bool with_jerk = shape == ProfileShape::kSCurve;
 
-  if (goal.size() != n || limits.velocity.size() != n ||
-      limits.acceleration.size() != n ||
+  if (goal.size() != n || limits.velocity.size() != n || limits.acceleration.size() != n ||
       (with_jerk && limits.jerk.size() != n)) {
     return std::nullopt;
   }
-  if (!start.allFinite() || !goal.allFinite() ||
-      !AllPositiveAndFinite(limits.velocity) ||
+  if (!start.allFinite() || !goal.allFinite() || !AllPositiveAndFinite(limits.velocity) ||
       !AllPositiveAndFinite(limits.acceleration) ||
       (with_jerk && !AllPositiveAndFinite(limits.jerk))) {
     return std::nullopt;
@@ -64,8 +59,7 @@ std::optional<JointMove> JointMove::Plan(const Eigen::VectorXd& start,
     fraction_limits.jerk = FractionLimit(limits.jerk, delta);
     fraction = Profile::SCurve(1.0, fraction_limits);
   } else {
-    fraction = Profile::Trapezoid(1.0, fraction_limits.velocity,
-                                  fraction_limits.acceleration);
+    fraction = Profile::Trapezoid(1.0, fraction_limits.velocity, fraction_limits.acceleration);
   }
   // Empty if a limit divided by a tiny delta overflowed to infinity.
   if (!fraction) return std::nullopt;

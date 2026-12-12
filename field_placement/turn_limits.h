@@ -36,14 +36,17 @@ inline double EdgePivot(double pitch, double tube_radius) {
 // dz and dpitch: the move's height (m) and pitch (rad); half_span: the masts'
 // half spacing (m); fz, fpitch: the masts' sensed force (N) and pitch moment
 // (N m) at rest, whose larger cradle share is the heavier cradle's static load.
-inline double PitchAccelScale(double dz, double dpitch, double half_span, double mast_accel, double fz,
-                              double fpitch) {
+inline double PitchAccelScale(double dz, double dpitch, double half_span, double mast_accel,
+                              double fz, double fpitch) {
   const double heavier_n = (std::abs(fz) + std::abs(fpitch / half_span)) / 2;
   if (std::abs(dpitch) < 2.4 * 3.14159265358979323846 / 180.0) return 1.0;
-  constexpr double kCradleTarget = 2850, kCradleRise = 233, kCradlePerPitchAccel = 970;  // N, N, N s^2/rad
-  const double stroke = std::max(std::abs(dz - half_span * dpitch), std::abs(dz + half_span * dpitch));
+  constexpr double kCradleTarget = 2850, kCradleRise = 233,
+                   kCradlePerPitchAccel = 970;  // N, N, N s^2/rad
+  const double stroke =
+      std::max(std::abs(dz - half_span * dpitch), std::abs(dz + half_span * dpitch));
   if (stroke < 1e-6) return 1.0;
-  const double pitch_accel = mast_accel * std::abs(dpitch) / stroke;  // the longer mast at its limit
+  const double pitch_accel =
+      mast_accel * std::abs(dpitch) / stroke;  // the longer mast at its limit
   const double room = kCradleTarget - heavier_n - kCradleRise;
   if (kCradlePerPitchAccel * pitch_accel <= room) return 1.0;
   return std::clamp(room / (kCradlePerPitchAccel * pitch_accel), 0.25, 1.0);

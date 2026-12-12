@@ -18,6 +18,7 @@ from its own probe. Prints a table and the least; 1.000 means nothing within a m
 another pin arm, measured the same way, those under 0.050 m written in 251's `exclude_50mm.json`
 form, after 251's own pairs (so that `pin_chain.py --exclude` keeps all of them apart in time).
 """
+
 import json
 import math
 import os
@@ -33,9 +34,9 @@ def load(path, kinds=("lp",)):
         for k, v in d.items():
             s, h, kind = k.split("/")
             if kind in kinds:
-                out.setdefault(an, {})[(int(s), int(h)) if kinds == ("lp",) else
-                                       (int(s), int(h), kind)] = [
-                    [math.degrees(x) for x in v[q]] + [v["track"]] for q in ("qa", "qr")]
+                out.setdefault(an, {})[
+                    (int(s), int(h)) if kinds == ("lp",) else (int(s), int(h), kind)
+                ] = [[math.degrees(x) for x in v[q]] + [v["track"]] for q in ("qa", "qr")]
     return out
 
 
@@ -54,11 +55,29 @@ def exclude(argv):
                     continue
                 for i, a in enumerate(dq):
                     for j, b in enumerate(oq):
-                        lines.append("%s %s %s %s %s|%d|%d|%s|%d|%s" % (
-                            D, " ".join("%.6f" % x for x in a), other,
-                            " ".join("%.6f" % x for x in b), other, s, h, k, h2, k2))
-    res = subprocess.run([gap, cand], input="\n".join(lines) + "\n", cwd=run, text=True,
-                         capture_output=True, check=True)
+                        lines.append(
+                            "%s %s %s %s %s|%d|%d|%s|%d|%s"
+                            % (
+                                D,
+                                " ".join("%.6f" % x for x in a),
+                                other,
+                                " ".join("%.6f" % x for x in b),
+                                other,
+                                s,
+                                h,
+                                k,
+                                h2,
+                                k2,
+                            )
+                        )
+    res = subprocess.run(
+        [gap, cand],
+        input="\n".join(lines) + "\n",
+        cwd=run,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
     least = {}
     for ln in res.stdout.splitlines():
         parts = ln.split()
@@ -78,9 +97,11 @@ def exclude(argv):
                 out["pairs"].append([D, k, m, int(h), other, k2, m, int(h2), dist, what])
                 n += 1
     out["measured"] += len(least)
-    out["note"] = ("251's pairs, then task 272's: pin_arm_d (candidate %s) against each other "
-                   "pin arm, %d slot pairs measured, %d module pairs added"
-                   % (os.path.basename(cand), len(least), n))
+    out["note"] = (
+        "251's pairs, then task 272's: pin_arm_d (candidate %s) against each other "
+        "pin arm, %d slot pairs measured, %d module pairs added"
+        % (os.path.basename(cand), len(least), n)
+    )
     json.dump(out, sys.stdout, indent=0)
     print()
     return 0
@@ -105,11 +126,25 @@ def main(argv):
             for i, a in enumerate(dq):
                 for j, b in enumerate(oq):
                     tag = "%s|%d|%d|%d|%d" % (other, s, h, i, j)
-                    lines.append("%s %s %s %s %s" % (D, " ".join("%.6f" % x for x in a), other,
-                                                     " ".join("%.6f" % x for x in b), tag))
+                    lines.append(
+                        "%s %s %s %s %s"
+                        % (
+                            D,
+                            " ".join("%.6f" % x for x in a),
+                            other,
+                            " ".join("%.6f" % x for x in b),
+                            tag,
+                        )
+                    )
                     keys.append(tag)
-    res = subprocess.run([gap, cand], input="\n".join(lines) + "\n", cwd=run, text=True,
-                         capture_output=True, check=True)
+    res = subprocess.run(
+        [gap, cand],
+        input="\n".join(lines) + "\n",
+        cwd=run,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
     least = {}
     for ln in res.stdout.splitlines():
         parts = ln.split()
@@ -125,9 +160,17 @@ def main(argv):
     for (other, s, h), (dist, what) in sorted(least.items()):
         print("| %s | %d | h%d | h%d | %.3f | %s |" % (other, s, h, 4 - h, dist, what))
     lo = min(least.items(), key=lambda kv: kv[1][0])
-    print("\nLeast: %.3f m (%s, slot %d, pin_arm_d at h%d); pairs under 0.050 m: %d of %d"
-          % (lo[1][0], lo[0][0], lo[0][1], lo[0][2],
-             sum(1 for v in least.values() if v[0] < 0.05), len(least)))
+    print(
+        "\nLeast: %.3f m (%s, slot %d, pin_arm_d at h%d); pairs under 0.050 m: %d of %d"
+        % (
+            lo[1][0],
+            lo[0][0],
+            lo[0][1],
+            lo[0][2],
+            sum(1 for v in least.values() if v[0] < 0.05),
+            len(least),
+        )
+    )
     return 0
 
 

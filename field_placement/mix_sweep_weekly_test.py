@@ -46,12 +46,26 @@ def merged(draws, n, seed, bay):
     mine = [d for d in draws if d[0] == bay]
     sec = [d[4] for d in mine if d[2]]
     return "measure sweep bay %d draws %d seed %d counted %d within %d median_s %.4f p95_s %.4f" % (
-        bay, n, seed, len(sec), sum(d[3] for d in mine), quantile(sec, 0.5), quantile(sec, 0.95))
+        bay,
+        n,
+        seed,
+        len(sec),
+        sum(d[3] for d in mine),
+        quantile(sec, 0.5),
+        quantile(sec, 0.95),
+    )
 
 
 def parse(line):
     m = DRAW.match(line)
-    return (int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4)), float(m.group(5)), line)
+    return (
+        int(m.group(1)),
+        int(m.group(2)),
+        int(m.group(3)),
+        int(m.group(4)),
+        float(m.group(5)),
+        line,
+    )
 
 
 def touch(name):
@@ -76,7 +90,9 @@ def main():
     rec = [parse(l) for l in rec_lines]
     bad = []
     if sorted((d[0], d[1]) for d in rec) != sorted((b, i) for b in (9, 8) for i in range(n)):
-        bad.append("mix_sweep_draws.txt does not hold draws 0..%d of bays 9 and 8, once each" % (n - 1))
+        bad.append(
+            "mix_sweep_draws.txt does not hold draws 0..%d of bays 9 and 8, once each" % (n - 1)
+        )
     if shard == 0:
         for b, w in zip((9, 8), want):
             got = merged(rec, n, seed, b)
@@ -84,20 +100,38 @@ def main():
                 bad.append("the draw lines merge to\n  %s\nbut mix_sweep.txt has\n  %s" % (got, w))
     lo, hi = shard * n // shards, (shard + 1) * n // shards
     if hi > lo and not bad:
-        p = subprocess.run([os.path.join("field_placement", "placement_sweep"), "--mix", "--sweep", str(hi - lo),
-                            "--first", str(lo), "--seed", str(seed), "--threads", "1", "--each"],
-                           stdout=subprocess.PIPE, text=True)
+        p = subprocess.run(
+            [
+                os.path.join("field_placement", "placement_sweep"),
+                "--mix",
+                "--sweep",
+                str(hi - lo),
+                "--first",
+                str(lo),
+                "--seed",
+                str(seed),
+                "--threads",
+                "1",
+                "--each",
+            ],
+            stdout=subprocess.PIPE,
+            text=True,
+        )
         got = {(d[0], d[1]): d[5] for d in map(parse, lines(p.stdout, "measure draw "))}
         if p.returncode != 0:
             bad.append("placement_sweep exit %d" % p.returncode)
         for d in rec:
             if lo <= d[1] < hi and got.get((d[0], d[1])) != d[5]:
-                bad.append("draw %d of bay %d: the record\n  %s\na fresh run\n  %s" % (
-                    d[1], d[0], d[5], got.get((d[0], d[1]))))
+                bad.append(
+                    "draw %d of bay %d: the record\n  %s\na fresh run\n  %s"
+                    % (d[1], d[0], d[5], got.get((d[0], d[1])))
+                )
         if len(got) != 2 * (hi - lo):
             bad.append("%d draw lines from the fresh run, %d expected" % (len(got), 2 * (hi - lo)))
     if bad:
-        print("FAIL (shard %d of %d, draws %d..%d):\n%s" % (shard, shards, lo, hi - 1, "\n".join(bad)))
+        print(
+            "FAIL (shard %d of %d, draws %d..%d):\n%s" % (shard, shards, lo, hi - 1, "\n".join(bad))
+        )
         return 1
     print("mix_sweep_weekly_test: shard %d of %d ok (draws %d..%d)" % (shard, shards, lo, hi - 1))
     return 0

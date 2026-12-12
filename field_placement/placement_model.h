@@ -92,8 +92,8 @@ inline constexpr double kSeatAboveTop = 0.0877;  // V-block, axis over pile top
 // 0.170 m (162's 0.16): C16 to the placed bay came to 45.8-47.6 mm (tube to
 // neck, the motion's last 0.08 s) in 4 of 100 draws of the 9-module bay at
 // 150 kN/m; the stop 10 mm farther back adds 10 mm to P2's drive move.
-inline constexpr double kArrivalGap = 0.170;     // end face to neck tip, nominal
-inline constexpr double kArrivalRise = 0.190;    // axis over the seat at arrival
+inline constexpr double kArrivalGap = 0.170;   // end face to neck tip, nominal
+inline constexpr double kArrivalRise = 0.190;  // axis over the seat at arrival
 inline constexpr int kOverhangLinks = 4;
 inline constexpr int kPlacedLinks = 8;
 // The rover's tyres per wheel by default: the envelope's tyre_vertical_stiffness,
@@ -127,11 +127,11 @@ inline constexpr int kAxes = 6;
 // What one draw sets: the machine's stop and the piles' errors (m, rad).
 struct Draw {
   double rover_x = 0, rover_y = 0, heading = 0, pitch = 0;  // the stop at the hand-over pose
-  double pile_a_y = 0, pile_a_x = 0, pile_a_z = 0;   // the placed bay's saddle
-  double prev_x = 0, prev_z = 0;                     // the placed bay's plain end
-  double pile_b_y = 0, pile_b_x = 0, pile_b_z = 0;   // the new bay's saddle
-  double neck_roll = 0;                              // rivet holes' roll
-  double end_fixity = 0;                             // 0 pinned .. 1 clamped
+  double pile_a_y = 0, pile_a_x = 0, pile_a_z = 0;          // the placed bay's saddle
+  double prev_x = 0, prev_z = 0;                            // the placed bay's plain end
+  double pile_b_y = 0, pile_b_x = 0, pile_b_z = 0;          // the new bay's saddle
+  double neck_roll = 0;                                     // rivet holes' roll
+  double end_fixity = 0;                                    // 0 pinned .. 1 clamped
   // Run 119, the latch (latch_model.h): the neck's bottom hole (diameter, its
   // centre's offset around the neck and along it from nominal) and the pin's
   // axis offset in the plain end (its hole's position plus the pin's place in it).

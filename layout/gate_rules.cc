@@ -26,7 +26,8 @@ const std::map<std::string, GateRule>& Rules() {
       g.limit = r.at("limit").get<double>();
       g.rule = r.at("rule").get<std::string>();
       if (g.holds != "<=" && g.holds != "<" && g.holds != ">=") {
-        std::fprintf(stderr, "layout/gate_rules.json: %s holds \"%s\"\n", name.c_str(), g.holds.c_str());
+        std::fprintf(stderr, "layout/gate_rules.json: %s holds \"%s\"\n", name.c_str(),
+                     g.holds.c_str());
         std::abort();
       }
       (*out)[name] = g;

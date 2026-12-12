@@ -66,8 +66,8 @@ Least ToolToOwnLinks(const std::string& name) {
     }
     const Nearest n = scene->LeastDistance(d.get(), moving, links, 1.0);
     const char* g = n.obstacle >= 0 ? mj_id2name(&scene->model(), mjOBJ_GEOM, n.obstacle) : nullptr;
-    std::printf("%s %s: tool %s %.4f m from its own links (%s)\n", name.c_str(),
-                h.name.c_str(), tool->first.c_str(), n.distance, g != nullptr ? g : "?");
+    std::printf("%s %s: tool %s %.4f m from its own links (%s)\n", name.c_str(), h.name.c_str(),
+                tool->first.c_str(), n.distance, g != nullptr ? g : "?");
     if (n.distance < least.distance) least = {h.name, n.distance};
   }
   return least;

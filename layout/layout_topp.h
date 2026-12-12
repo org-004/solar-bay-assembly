@@ -17,10 +17,10 @@
 // (Pham & Pham 2018; task 238's docs/rover-cell-topp/topp.py, ported) find
 // the fastest x = sd^2 with sdd constant between knots and, at both ends of
 // every interval, every axis within limit x its motor's limit and within its
-// datasheet speed (ArmMotion's velocity), the track within its acceleration, from rest to rest at each part's
-// ends (the path's ends and the corners it stops at). No acceleration or
-// jerk cap: the profile is bang-bang in torque, which is why the gate of an
-// arm so timed is measured in physics again (docs/rover-cell-topp-plan/).
+// datasheet speed (ArmMotion's velocity), the track within its acceleration, from rest to rest at
+// each part's ends (the path's ends and the corners it stops at). No acceleration or jerk cap: the
+// profile is bang-bang in torque, which is why the gate of an arm so timed is measured in physics
+// again (docs/rover-cell-topp-plan/).
 //
 // The knots' interpolation lets inverse dynamics between knots exceed the
 // limit by a little (238: up to 0.008), so the timed move is read again by
@@ -59,8 +59,8 @@ struct ToppPart {
 // and |q'_j sd| <= speed[j]; x is 0 at both ends. False with *error when rest is
 // not controllable somewhere (the motors cannot hold the arm still there).
 // With `cap`, x is also at most cap[k] at knot k.
-bool ToppSolve(const ToppPart& part, const ToppRow& limit,
-               const std::array<double, 7>& speed, std::vector<double>* x, std::string* error,
+bool ToppSolve(const ToppPart& part, const ToppRow& limit, const std::array<double, 7>& speed,
+               std::vector<double>* x, std::string* error,
                const std::vector<double>* cap = nullptr);
 
 // The torque-rate limit (task 240, docs/rover-cell-topp-plan/): the
@@ -79,19 +79,18 @@ std::vector<double> ToppSmoothed(const std::vector<double>& s, const std::vector
 // smoothed profile asks too much the fastest one is capped over the stretch
 // the average reaches and solved again (at most 30 times).
 // With `top`, x is also at most top[k] at knot k (a leg's speed cap).
-bool ToppSmoothPart(const ToppPart& part, const ToppRow& limit,
-                    const std::array<double, 7>& speed, double rise, std::vector<double>* v,
-                    std::string* error, const std::vector<double>* top = nullptr);
+bool ToppSmoothPart(const ToppPart& part, const ToppRow& limit, const std::array<double, 7>& speed,
+                    double rise, std::vector<double>* v, std::string* error,
+                    const std::vector<double>* top = nullptr);
 
 // The move along `path` (MoveTrajectory's path with `motion`) timed
 // time-optimally at `limit` of every motor's limit (layout/layout_parts.h,
-// move_time_optimal), smoothed over the plan's jerk_rise_s (ToppSmoothed): its path speeds at the knots (Segment::path_speed,
-// rounded down to 1e-6) and its duration without the settle, as
+// move_time_optimal), smoothed over the plan's jerk_rise_s (ToppSmoothed): its path speeds at the
+// knots (Segment::path_speed, rounded down to 1e-6) and its duration without the settle, as
 // SegmentTrajectory plays them. False with *error on a fault.
 bool ToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, const std::string& tool,
-              const std::string& held, const ArmMotion& motion, const PlanFigures& f,
-              double limit, std::vector<double>* path_speed, double* duration,
-              std::string* error);
+              const std::string& held, const ArmMotion& motion, const PlanFigures& f, double limit,
+              std::vector<double>* path_speed, double* duration, std::string* error);
 
 // A leg's torque ramp (ToppSmoothed's rise): none. On legs of 0.3-0.45 s the
 // moves' 0.1 s ramp costs more than the time-optimal profile gains (task 268:

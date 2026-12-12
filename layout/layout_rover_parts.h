@@ -31,11 +31,11 @@ struct RoverFigure {
 // down, and the tolerance of how the platforms are set down, as
 // TwoFlatRacksState's gap (layout/layout_parts.h).
 struct LaneState {
-  std::string end_frames;    // "taken_off" or "dropped", both platforms.
-  double width_m = 0.0;      // Nominal width between the long sides.
-  double width_lo_m = 0.0;   // The tolerance of the width as set down:
-  double width_hi_m = 0.0;   //   from width_lo_m to width_hi_m.
-  double misalign_m = 0.0;   // Platform "b" along Y, either way.
+  std::string end_frames;   // "taken_off" or "dropped", both platforms.
+  double width_m = 0.0;     // Nominal width between the long sides.
+  double width_lo_m = 0.0;  // The tolerance of the width as set down:
+  double width_hi_m = 0.0;  //   from width_lo_m to width_hi_m.
+  double misalign_m = 0.0;  // Platform "b" along Y, either way.
   std::string note;
 };
 
@@ -67,8 +67,8 @@ struct Rover {
   // cells before the lines keep the body alone, as they were registered on
   // run 140's 0.58 m wheel, inside the body.
   bool wheels = false;
-  std::string feeder;          // In words: where it takes a tube.
-  std::string drop_off;        // In words: where it leaves a bay.
+  std::string feeder;    // In words: where it takes a tube.
+  std::string drop_off;  // In words: where it leaves a bay.
   std::string basis;
   std::string source;
 };

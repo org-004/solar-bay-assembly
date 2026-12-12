@@ -28,7 +28,7 @@ sys.path.insert(0, HERE)
 import site_inputs  # noqa: E402
 from site_geometry import Site  # noqa: E402
 
-BOMEN = "docs/site-layout/bomen_as_built.json"   # site_figures.LAND_CODE names it and this file (the fingerprint's)
+BOMEN = "docs/site-layout/bomen_as_built.json"  # site_figures.LAND_CODE names it and this file (the fingerprint's)
 
 
 def land(data, bay_length):
@@ -39,9 +39,16 @@ def land(data, bay_length):
     rows = len(s.rows()) * s.pitch * s.row_length
     corr = sum(s.cws) * s.width
     roads = (s.cols + 1) * s.rw * s.bands * s.row_length
-    return {"widths_m": s.cws, "fence_m2": (s.width + 2 * per) * (s.height + 2 * per), "rows_m2": rows,
-            "corridors_m2": corr, "roads_m2": roads, "tracks_m": [s.width, s.height], "perimeter_m": per,
-            "mwdc": s.modules() * site_inputs.value(data["module"], "rating_w") / 1e6}
+    return {
+        "widths_m": s.cws,
+        "fence_m2": (s.width + 2 * per) * (s.height + 2 * per),
+        "rows_m2": rows,
+        "corridors_m2": corr,
+        "roads_m2": roads,
+        "tracks_m": [s.width, s.height],
+        "perimeter_m": per,
+        "mwdc": s.modules() * site_inputs.value(data["module"], "rating_w") / 1e6,
+    }
 
 
 def against(m, k_b):
@@ -49,7 +56,13 @@ def against(m, k_b):
     cr = m["corridors_m2"] + m["roads_m2"]
     extra = cr - k_b * m["rows_m2"]
     lost = ((m["rows_m2"] + cr) / (1 + k_b) - m["rows_m2"]) * m["mwdc"] / m["rows_m2"]
-    return dict(m, share=cr / m["rows_m2"], extra_m2=extra, extra_of_fence=extra / m["fence_m2"], mwdc_lost=lost)
+    return dict(
+        m,
+        share=cr / m["rows_m2"],
+        extra_m2=extra,
+        extra_of_fence=extra / m["fence_m2"],
+        mwdc_lost=lost,
+    )
 
 
 def figures(tree):
@@ -66,9 +79,14 @@ def figures(tree):
     uni["layout"]["corridor_width_m"] = {"value": cell_w}
     before = against(land(uni, bay_length), k_b)
     ref["extra_with_track_m2"] = ref["corridors_m2"] + ref["roads_m2"] - k_track * ref["rows_m2"]
-    return {"reference": ref, "every_corridor_at_the_cell": before,
-            "bomen": dict(b, share=k_b, share_with_track=k_track),
-            "site": data["site"]["name"]["value"] if isinstance(data["site"]["name"], dict) else data["site"]["name"]}
+    return {
+        "reference": ref,
+        "every_corridor_at_the_cell": before,
+        "bomen": dict(b, share=k_b, share_with_track=k_track),
+        "site": data["site"]["name"]["value"]
+        if isinstance(data["site"]["name"], dict)
+        else data["site"]["name"],
+    }
 
 
 def ha(m2):
@@ -88,25 +106,74 @@ def widths(ws):
 def report(d, out=sys.stdout):
     r, u, b = d["reference"], d["every_corridor_at_the_cell"], d["bomen"]
     w = lambda s: print(s, file=out)
-    w("land (task 482): the reference's layout against Bomen as built (%s, measured by task 479's land_479.py: %s)"
-      % (b["drawing"], BOMEN))
-    w("%-34s %9s %8s %8s %9s %13s %9s %10s" % ("layout", "fence ha", "rows ha", "corr ha", "roads ha",
-                                              "corr+rd ha", "% rows", "extra ha"))
-    for name, m in (("reference (%s m)" % widths(r["widths_m"]), r),
-                    ("every corridor %g m (before 482)" % max(u["widths_m"]), u)):
-        w("%-34s %9.1f %8.1f %8.1f %9.1f %13.1f %8.1f%% %10.1f" % (
-            name, ha(m["fence_m2"]), ha(m["rows_m2"]), ha(m["corridors_m2"]), ha(m["roads_m2"]),
-            ha(m["corridors_m2"] + m["roads_m2"]), 100 * m["share"], ha(m["extra_m2"])))
-    w("%-34s %9.1f %8.1f %8.1f %9.1f %13.1f %8.1f%% %10s" % (
-        "Bomen as built", ha(b["fence_m2"]), ha(b["rows_m2"]), ha(b["corridors_m2"]), ha(b["roads_m2"]),
-        ha(b["corridors_m2"] + b["roads_m2"]), 100 * b["share"], "-"))
-    w("reference: fence %.1f ha, corridors and roads %.1f ha, %.1f %% of its row land (Bomen %.1f %%), extra land "
-      "%.1f ha (%.1f %% of its fence; %.1f MWdc at a fixed fence); every corridor at %g m: fence %.1f ha, %.1f %%, "
-      "extra %.1f ha; with Bomen's %.1f ha of 4 m track counted (%.1f %%): extra %.1f ha" % (
-          ha(r["fence_m2"]), ha(r["corridors_m2"] + r["roads_m2"]), 100 * r["share"], 100 * b["share"],
-          ha(r["extra_m2"]), 100 * r["extra_of_fence"], r["mwdc_lost"], max(u["widths_m"]), ha(u["fence_m2"]),
-          100 * u["share"], ha(u["extra_m2"]), ha(b["track_inside_fence_m2"]), 100 * b["share_with_track"],
-          ha(r["extra_with_track_m2"])))
+    w(
+        "land (task 482): the reference's layout against Bomen as built (%s, measured by task 479's land_479.py: %s)"
+        % (b["drawing"], BOMEN)
+    )
+    w(
+        "%-34s %9s %8s %8s %9s %13s %9s %10s"
+        % (
+            "layout",
+            "fence ha",
+            "rows ha",
+            "corr ha",
+            "roads ha",
+            "corr+rd ha",
+            "% rows",
+            "extra ha",
+        )
+    )
+    for name, m in (
+        ("reference (%s m)" % widths(r["widths_m"]), r),
+        ("every corridor %g m (before 482)" % max(u["widths_m"]), u),
+    ):
+        w(
+            "%-34s %9.1f %8.1f %8.1f %9.1f %13.1f %8.1f%% %10.1f"
+            % (
+                name,
+                ha(m["fence_m2"]),
+                ha(m["rows_m2"]),
+                ha(m["corridors_m2"]),
+                ha(m["roads_m2"]),
+                ha(m["corridors_m2"] + m["roads_m2"]),
+                100 * m["share"],
+                ha(m["extra_m2"]),
+            )
+        )
+    w(
+        "%-34s %9.1f %8.1f %8.1f %9.1f %13.1f %8.1f%% %10s"
+        % (
+            "Bomen as built",
+            ha(b["fence_m2"]),
+            ha(b["rows_m2"]),
+            ha(b["corridors_m2"]),
+            ha(b["roads_m2"]),
+            ha(b["corridors_m2"] + b["roads_m2"]),
+            100 * b["share"],
+            "-",
+        )
+    )
+    w(
+        "reference: fence %.1f ha, corridors and roads %.1f ha, %.1f %% of its row land (Bomen %.1f %%), extra land "
+        "%.1f ha (%.1f %% of its fence; %.1f MWdc at a fixed fence); every corridor at %g m: fence %.1f ha, %.1f %%, "
+        "extra %.1f ha; with Bomen's %.1f ha of 4 m track counted (%.1f %%): extra %.1f ha"
+        % (
+            ha(r["fence_m2"]),
+            ha(r["corridors_m2"] + r["roads_m2"]),
+            100 * r["share"],
+            100 * b["share"],
+            ha(r["extra_m2"]),
+            100 * r["extra_of_fence"],
+            r["mwdc_lost"],
+            max(u["widths_m"]),
+            ha(u["fence_m2"]),
+            100 * u["share"],
+            ha(u["extra_m2"]),
+            ha(b["track_inside_fence_m2"]),
+            100 * b["share_with_track"],
+            ha(r["extra_with_track_m2"]),
+        )
+    )
 
 
 def main(argv):
@@ -117,6 +184,7 @@ def main(argv):
     tree = os.path.abspath(a.tree)
     d = figures(tree)
     import site_figures
+
     d["fingerprint"], d["commit"] = site_figures.fingerprint(tree, site_figures.LAND_CODE)
     d["command"] = "python3 site/site_land.py"
     report(d)

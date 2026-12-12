@@ -29,8 +29,7 @@ std::string Fmt(const char* format, ...) {
   return buffer;
 }
 
-const BayEvent* FindEvent(const std::vector<BayEvent>& events,
-                          const std::string& kind) {
+const BayEvent* FindEvent(const std::vector<BayEvent>& events, const std::string& kind) {
   for (const BayEvent& e : events) {
     if (e.kind == kind) return &e;
   }
@@ -70,8 +69,8 @@ PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& 
   for (const Layout* l : layouts) of.push_back(l == &layout ? &reports->front() : &reports->back());
   const BayRun run = BaysOf(layouts, of);
   std::string error;
-  const std::unique_ptr<LayoutScene> scene = LayoutScene::Load(
-      LayoutOfStage(layout, 0), paths, reports->front().joint_margin_deg, &error);
+  const std::unique_ptr<LayoutScene> scene =
+      LayoutScene::Load(LayoutOfStage(layout, 0), paths, reports->front().joint_margin_deg, &error);
   if (!scene) {
     out.faults.push_back("the scene could not be loaded: " + error);
     return out;
@@ -82,7 +81,7 @@ PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& 
   std::vector<double> starts;  // Each bay's tube_in on the joint clock.
   std::vector<double> shifts;  // Each bay's arms' (a line's rovers back to back).
   std::vector<double> busy(layout.arms.size(), 0.0);  // Each arm's work's end, joint clock.
-  double last_stage = 0.0;     // When the bay before reached its last stage.
+  double last_stage = 0.0;                            // When the bay before reached its last stage.
   const bool line = BackToBack(layout);
   BayEvent last_out;
   for (int b = 0; b < bays; ++b) {
@@ -143,8 +142,8 @@ PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& 
     plans.push_back(std::move(r.plan));
   }
   size_t next = 1;
-  out.plan = JoinBays(plans, n, [&](const BayEvent&) { return starts[next++]; },
-                     line ? &shifts : nullptr);
+  out.plan =
+      JoinBays(plans, n, [&](const BayEvent&) { return starts[next++]; }, line ? &shifts : nullptr);
   if (line) {
     out.bay_plans = std::move(plans);
     out.bay_starts = std::move(starts);
@@ -261,8 +260,8 @@ PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& p
       if (b > static_cast<size_t>(bay) || tube_bay == bay) r.bay_starts[b] += kLineDelayS;
     }
     size_t next = 1;
-    Plan again = JoinBays(r.bay_plans, n, [&](const BayEvent&) { return r.bay_starts[next++]; },
-                          &r.bay_shifts);
+    Plan again = JoinBays(
+        r.bay_plans, n, [&](const BayEvent&) { return r.bay_starts[next++]; }, &r.bay_shifts);
     again.layout = r.plan.layout;
     again.layout_sha256 = r.plan.layout_sha256;
     again.bays = r.plan.bays;
@@ -270,11 +269,14 @@ PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& p
     again.twin = r.plan.twin;
     again.twin_sha256 = r.plan.twin_sha256;
     r.plan = std::move(again);
-    r.faults.push_back(Fmt(tube_bay == bay ? "line: bay %d put off %.2f s more, its tube too close to the bay before's arms"
-                                           : "line: bay %d put off %.2f s more, its arms too close to the bay before's",
-                           bay, kLineDelayS));
-    r.verify = VerifyRunWithReports(layout, twin, paths, r.plan, layout_sha256, twin_sha256,
-                                    reports.front(), reports.size() > 1 ? &reports.back() : nullptr);
+    r.faults.push_back(
+        Fmt(tube_bay == bay
+                ? "line: bay %d put off %.2f s more, its tube too close to the bay before's arms"
+                : "line: bay %d put off %.2f s more, its arms too close to the bay before's",
+            bay, kLineDelayS));
+    r.verify =
+        VerifyRunWithReports(layout, twin, paths, r.plan, layout_sha256, twin_sha256,
+                             reports.front(), reports.size() > 1 ? &reports.back() : nullptr);
   }
   for (const std::string& v : r.verify.faults) r.faults.push_back("verify: " + v);
   r.plan.complete = r.verify.ok && r.verify.faults.empty();

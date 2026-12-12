@@ -35,16 +35,14 @@ std::string Dir() {
 
 Layout Named(const std::string& name) {
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/" + name + ".json", &error);
+  const std::optional<Layout> layout = LoadLayout(Dir() + "/" + name + ".json", &error);
   EXPECT_TRUE(layout.has_value()) << error;
   return layout.value_or(Layout{});
 }
 
 std::unique_ptr<LayoutScene> Scene(const Layout& layout) {
   std::string error;
-  auto scene =
-      LayoutScene::Load(layout, ModelPaths::FromEnvironment(), 5.0, &error);
+  auto scene = LayoutScene::Load(layout, ModelPaths::FromEnvironment(), 5.0, &error);
   EXPECT_NE(scene, nullptr) << error;
   return scene;
 }
@@ -103,8 +101,7 @@ TEST(LayoutScene, CapsuleThroughABoxOverlaps) {
   mj_kinematics(&m0, d0.get());
   const Eigen::Vector3d centre(d0->geom_xpos[3 * fa], d0->geom_xpos[3 * fa + 1],
                                d0->geom_xpos[3 * fa + 2]);
-  const Eigen::Vector3d axis(d0->geom_xmat[9 * fa + 2],
-                             d0->geom_xmat[9 * fa + 5],
+  const Eigen::Vector3d axis(d0->geom_xmat[9 * fa + 2], d0->geom_xmat[9 * fa + 5],
                              d0->geom_xmat[9 * fa + 8]);
   int along = 0;
   axis.cwiseAbs().maxCoeff(&along);
@@ -130,21 +127,18 @@ TEST(LayoutScene, CapsuleThroughABoxOverlaps) {
   const auto& items = scene->handles().item_geoms;
   ASSERT_TRUE(items.count("plate"));
   const int plate_geom = items.at("plate").front();
-  const std::vector<MovingGeom> moving =
-      scene->Moving(arm, layout.arms[arm].first_tool, "");
+  const std::vector<MovingGeom> moving = scene->Moving(arm, layout.arms[arm].first_tool, "");
   Built built;
   built.on_pallets = PointCount(layout, "module_take");
-  const std::vector<Obstacle> obstacles = scene->Obstacles(
-      arm, layout.arms[arm].first_tool, built, DesignPairs());
+  const std::vector<Obstacle> obstacles =
+      scene->Obstacles(arm, layout.arms[arm].first_tool, built, DesignPairs());
   const Nearest n = scene->LeastDistance(d.get(), moving, obstacles);
   EXPECT_LT(n.distance, 0.0) << scene->PairText(n);
   EXPECT_EQ(n.obstacle, plate_geom) << scene->PairText(n);
-  EXPECT_NE(BodyOf(scene->model(), n.moving).find("forearm"),
-            std::string::npos)
+  EXPECT_NE(BodyOf(scene->model(), n.moving).find("forearm"), std::string::npos)
       << scene->PairText(n);
   // The forearm alone against the plate alone, too.
-  const Nearest one = scene->LeastDistance(
-      d.get(), {{g, kLinks}}, {{plate_geom, 0u, 0u}});
+  const Nearest one = scene->LeastDistance(d.get(), {{g, kLinks}}, {{plate_geom, 0u, 0u}});
   EXPECT_LT(one.distance, 0.0);
 }
 
@@ -173,18 +167,14 @@ TEST(LayoutScene, OtherArmsLeftOut) {
   // Arm against arm: both at their wait poses, apart.
   DataPtr d = scene->MakeData();
   std::vector<Obstacle> them;
-  for (const MovingGeom& g :
-       scene->Moving(1, layout.arms[1].first_tool, "")) {
+  for (const MovingGeom& g : scene->Moving(1, layout.arms[1].first_tool, "")) {
     them.push_back({g.geom, 0u, 0u});
   }
-  const Nearest n =
-      scene->LeastDistance(d.get(), scene->Moving(0, tool, ""), them);
+  const Nearest n = scene->LeastDistance(d.get(), scene->Moving(0, tool, ""), them);
   EXPECT_GT(n.distance, 0.0) << scene->PairText(n);
   // Two datas on one scene give the same figure.
   DataPtr e = scene->MakeData();
-  EXPECT_EQ(scene->LeastDistance(e.get(), scene->Moving(0, tool, ""), them)
-                .distance,
-            n.distance);
+  EXPECT_EQ(scene->LeastDistance(e.get(), scene->Moving(0, tool, ""), them).distance, n.distance);
 }
 
 // What is held and what is there on the legs of a take and a set.
@@ -252,8 +242,7 @@ TEST(LayoutScene, PairQueryAgreesWithLeastDistance) {
     SCOPED_TRACE(testing::Message() << "arm " << arm);
     const std::string tool = layout.arms[arm].first_tool;
     const std::vector<MovingGeom> moving = scene->Moving(arm, tool, "");
-    const std::vector<Obstacle> obstacles =
-        scene->Obstacles(arm, tool, built, DesignPairs());
+    const std::vector<Obstacle> obstacles = scene->Obstacles(arm, tool, built, DesignPairs());
     PairQuery query(*scene, arm, moving, obstacles);
     DataPtr ref = scene->MakeData();
     DataPtr d = scene->MakeData();
@@ -327,23 +316,20 @@ Layout TwoOnOneLine(bool share) {
 // The least distance of arm b's carriage (group kCarriage) or links
 // (kLinks) to the beams and to arm a's carriage, with a at track ta and b
 // at tb, both at their wait joints.
-Nearest CarriageOrLinks(const LayoutScene& scene, int a, int b, double ta,
-                        double tb, unsigned group) {
+Nearest CarriageOrLinks(const LayoutScene& scene, int a, int b, double ta, double tb,
+                        unsigned group) {
   DataPtr d = scene.MakeData();
   scene.SetPose(d.get(), a, {scene.arm(a).wait, ta});
   scene.SetPose(d.get(), b, {scene.arm(b).wait, tb});
   mj_kinematics(&scene.model(), d.get());
   std::set<int> keep;
   for (int i : {a, b}) {
-    keep.insert(scene.arm(i).h->beam_geoms.begin(),
-                scene.arm(i).h->beam_geoms.end());
+    keep.insert(scene.arm(i).h->beam_geoms.begin(), scene.arm(i).h->beam_geoms.end());
   }
-  keep.insert(scene.arm(a).h->carriage_geoms.begin(),
-              scene.arm(a).h->carriage_geoms.end());
+  keep.insert(scene.arm(a).h->carriage_geoms.begin(), scene.arm(a).h->carriage_geoms.end());
   const std::string tool = scene.layout().arms[b].first_tool;
   std::vector<Obstacle> obstacles;
-  for (const Obstacle& o :
-       scene.Obstacles(b, tool, Built(), DesignPairs())) {
+  for (const Obstacle& o : scene.Obstacles(b, tool, Built(), DesignPairs())) {
     if (keep.count(o.geom)) obstacles.push_back(o);
   }
   std::vector<MovingGeom> moving;
@@ -375,8 +361,7 @@ TEST(LayoutScene, CarriagesOnASharedBeam) {
     EXPECT_EQ(BeamArm(layout, b), share ? a : b);
     const double lo = layout.arms[a].track->lo;
     // Carriages 3 m apart along the beam.
-    const Nearest apart =
-        CarriageOrLinks(*scene, a, b, lo, lo + 3.0, kCarriage);
+    const Nearest apart = CarriageOrLinks(*scene, a, b, lo, lo + 3.0, kCarriage);
     const std::string text = scene->PairText(apart);
     if (share) {
       EXPECT_GT(apart.distance, kClearance) << text;

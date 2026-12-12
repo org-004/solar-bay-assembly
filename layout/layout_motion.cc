@@ -64,7 +64,8 @@ ArmMotion ScaledMotion(const ArmMotion& motion, double s) {
 }
 
 ArmMotion SegmentMotion(const ArmMotion& motion, const Segment& segment) {
-  const bool moving = segment.kind == "move" || segment.kind == "approach" || segment.kind == "retreat";
+  const bool moving =
+      segment.kind == "move" || segment.kind == "approach" || segment.kind == "retreat";
   return ScaledMotion(motion, moving ? segment.speed_scale : 1.0);
 }
 

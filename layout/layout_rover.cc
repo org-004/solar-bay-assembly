@@ -19,27 +19,45 @@ bool OnTwoPlatforms(const Layout& layout) {
 }
 
 const std::vector<std::string>& RoverFigureNames() {
-  static const std::vector<std::string> names = {
-      "width_m",          "length_m",          "height_m",
-      "mass_kg",          "payload_kg",        "speed_unladen_m_s",
-      "speed_tube_m_s",   "speed_bay_m_s",     "accel_m_s2",
-      "lift_speed_m_s",   "tube_axis_min_m",   "tube_axis_max_m",
-      "rotation_max_deg", "holds_within_deg",  "resists_nm",
-      "deck_below_axis_m", "position_error_across_m",
-      "position_error_along_m", "heading_error_deg", "grip_close_s",
-      "grip_release_s",   "align_s"};
+  static const std::vector<std::string> names = {"width_m",
+                                                 "length_m",
+                                                 "height_m",
+                                                 "mass_kg",
+                                                 "payload_kg",
+                                                 "speed_unladen_m_s",
+                                                 "speed_tube_m_s",
+                                                 "speed_bay_m_s",
+                                                 "accel_m_s2",
+                                                 "lift_speed_m_s",
+                                                 "tube_axis_min_m",
+                                                 "tube_axis_max_m",
+                                                 "rotation_max_deg",
+                                                 "holds_within_deg",
+                                                 "resists_nm",
+                                                 "deck_below_axis_m",
+                                                 "position_error_across_m",
+                                                 "position_error_along_m",
+                                                 "heading_error_deg",
+                                                 "grip_close_s",
+                                                 "grip_release_s",
+                                                 "align_s"};
   return names;
 }
 
 const std::vector<std::string>& PortalOwnFigureNames() {
-  static const std::vector<std::string> names = {
-      "lift_speed_m_s",          "holds_within_deg",
-      "resists_nm",              "position_error_across_m",
-      "position_error_along_m",  "heading_error_deg",
-      "grip_close_s",            "grip_release_s",
-      "align_s",                 "crossbeam_depth_m",
-      "side_member_bottom_m",    "side_member_top_m",
-      "c_arm_depth_m"};
+  static const std::vector<std::string> names = {"lift_speed_m_s",
+                                                 "holds_within_deg",
+                                                 "resists_nm",
+                                                 "position_error_across_m",
+                                                 "position_error_along_m",
+                                                 "heading_error_deg",
+                                                 "grip_close_s",
+                                                 "grip_release_s",
+                                                 "align_s",
+                                                 "crossbeam_depth_m",
+                                                 "side_member_bottom_m",
+                                                 "side_member_top_m",
+                                                 "c_arm_depth_m"};
   return names;
 }
 
@@ -76,8 +94,7 @@ const std::vector<std::string>& PortalFigureNames() {
 
 std::string RoverEnvelopePath() {
   const char* path = std::getenv("ROVER_ENVELOPE");
-  return path != nullptr && path[0] != '\0' ? path
-                                            : "interfaces/rover_envelope_105_portal.json";
+  return path != nullptr && path[0] != '\0' ? path : "interfaces/rover_envelope_105_portal.json";
 }
 
 const std::vector<std::pair<std::string, std::string>>& BodyWheelFigures() {
@@ -127,12 +144,11 @@ using Point = std::array<double, 3>;
 
 // One path's distance across the ground and its time: each leg across at
 // `speed`, then its rise or fall at the lift speed.
-std::pair<double, double> PathOf(const std::vector<Point>& path, double speed,
-                                 double lift, double accel) {
+std::pair<double, double> PathOf(const std::vector<Point>& path, double speed, double lift,
+                                 double accel) {
   double metres = 0.0, seconds = 0.0;
   for (size_t i = 1; i < path.size(); ++i) {
-    const double across = std::hypot(path[i][0] - path[i - 1][0],
-                                     path[i][1] - path[i - 1][1]);
+    const double across = std::hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
     const double rise = std::abs(path[i][2] - path[i - 1][2]);
     metres += across;
     seconds += DriveSeconds(across, speed, accel) + DriveSeconds(rise, lift, accel);
@@ -166,8 +182,7 @@ RoverMoves RoverMovesOf(const Rover& rover, const std::vector<double>& offsets) 
   m.bay_out_s = out.second + (two ? 0.0 : v("grip_release_s"));
   for (size_t i = 1; i < offsets.size(); ++i) {
     const double t =
-        DriveSeconds(std::abs(offsets[i] - offsets[i - 1]), v("speed_bay_m_s"),
-                     accel) +
+        DriveSeconds(std::abs(offsets[i] - offsets[i - 1]), v("speed_bay_m_s"), accel) +
         v("align_s");
     m.transfers_s.push_back(t);
     m.transfer_s = std::max(m.transfer_s, t);
@@ -178,8 +193,7 @@ RoverMoves RoverMovesOf(const Rover& rover, const std::vector<double>& offsets) 
 namespace {
 
 // The portal's boxes (layout/layout_rover.h, "The portal").
-std::vector<Box> PortalBoxes(const Rover& rover, const TubePlace& tube,
-                             int bay_modules) {
+std::vector<Box> PortalBoxes(const Rover& rover, const TubePlace& tube, int bay_modules) {
   auto v = [&](const char* name) { return RoverValue(rover, name); };
   const std::vector<bay::Hold> holds = bay::Holds(bay_modules);
   const double bay_length = bay::BayLength(bay_modules);
@@ -188,8 +202,7 @@ std::vector<Box> PortalBoxes(const Rover& rover, const TubePlace& tube,
   const double band = outer - inner, mid = (outer + inner) / 2.0;
   const double depth = v("crossbeam_depth_m");
   const double free = v("free_height_m"), top = v("height_m");
-  const double beyond =
-      (v("length_m") - 2.0 * depth - bay_length) / 2.0;
+  const double beyond = (v("length_m") - 2.0 * depth - bay_length) / 2.0;
   const double y_lo = tube.plain_end_y - beyond - depth / 2.0;
   const double y_hi = tube.plain_end_y + bay_length + beyond + depth / 2.0;
   const double sm_lo = v("side_member_bottom_m"), sm_hi = v("side_member_top_m");
@@ -197,9 +210,8 @@ std::vector<Box> PortalBoxes(const Rover& rover, const TubePlace& tube,
   for (int end = 0; end < 2; ++end) {
     const double y = end == 0 ? y_lo : y_hi;
     const std::string e = end == 0 ? "neg_y" : "pos_y";
-    out.push_back({"portal_crossbeam_" + e,
-                   {2.0 * outer, depth, top - free},
-                   {x, y, (free + top) / 2.0}});
+    out.push_back(
+        {"portal_crossbeam_" + e, {2.0 * outer, depth, top - free}, {x, y, (free + top) / 2.0}});
     for (double side : {-1.0, 1.0}) {
       out.push_back({"portal_leg_" + e + (side < 0 ? "_neg_x" : "_pos_x"),
                      {band, depth, free},
@@ -271,8 +283,7 @@ Layout InTransit(const Layout& layout) {
   return l;
 }
 
-std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube,
-                            int bay_modules) {
+std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube, int bay_modules) {
   if (IsPortal(rover)) return PortalBoxes(rover, tube, bay_modules);
   const std::vector<bay::Hold> holds = bay::Holds(bay_modules);
   const double w = RoverValue(rover, "width_m");

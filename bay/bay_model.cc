@@ -50,9 +50,7 @@ std::string Num(double value) {
   return buffer;
 }
 
-std::string Vec3(double x, double y, double z) {
-  return Num(x) + " " + Num(y) + " " + Num(z);
-}
+std::string Vec3(double x, double y, double z) { return Num(x) + " " + Num(y) + " " + Num(z); }
 
 std::string Vec3(const Eigen::Vector3d& v) { return Vec3(v.x(), v.y(), v.z()); }
 
@@ -162,9 +160,8 @@ std::vector<Box> RailBoxes(bool strap_open, const RailShape& shape) {
                      {x_sign * (kTubeRadius + half_strap), 0, (side_top + side_bottom) / 2.0},
                      {half_strap, strap_y, (side_top - side_bottom) / 2.0}});
   }
-  boxes.push_back({"_strap_bottom",
-                   {0, 0, -(kTubeRadius + half_strap)},
-                   {strap_outer, strap_y, half_strap}});
+  boxes.push_back(
+      {"_strap_bottom", {0, 0, -(kTubeRadius + half_strap)}, {strap_outer, strap_y, half_strap}});
   boxes.push_back({"_strap_ears",
                    {0, 0, (kStrapEarBottom + -strap_outer) / 2.0},
                    {kStrapEarHalfWidth, strap_y, (-strap_outer - kStrapEarBottom) / 2.0}});
@@ -191,47 +188,50 @@ std::vector<ModuleBox> ModuleBoxes() {
     boxes.push_back({{std::string("_frame_long_") + side,
                       {0, sign * (half_short - half_upright), 0},
                       {half_long, half_upright, half_height}},
-                     kAluminium, false});
+                     kAluminium,
+                     false});
   }
   for (const auto& [side, sign] : sides) {
     const double half_flange = kFlangeWidthLongSide / 2.0;
     boxes.push_back({{std::string("_flange_long_") + side,
                       {0, sign * (half_short - half_flange), flange_z},
                       {half_long, half_flange, kFlangeThickness / 2.0}},
-                     kAluminium, false});
+                     kAluminium,
+                     false});
   }
   for (const auto& [side, sign] : sides) {
     boxes.push_back({{std::string("_frame_short_") + side,
                       {sign * (half_long - half_upright), 0, 0},
                       {half_upright, half_short, half_height}},
-                     kAluminium, false});
+                     kAluminium,
+                     false});
   }
   for (const auto& [side, sign] : sides) {
     const double half_flange = kFlangeWidthShortSide / 2.0;
     boxes.push_back({{std::string("_flange_short_") + side,
                       {sign * (half_long - half_flange), 0, flange_z},
                       {half_flange, half_short, kFlangeThickness / 2.0}},
-                     kAluminium, false});
+                     kAluminium,
+                     false});
   }
-  boxes.push_back({{"_laminate",
-                    {0, 0, half_height - kLaminateThickness / 2.0},
-                    {half_long - half_upright, half_short - half_upright,
-                     kLaminateThickness / 2.0}},
-                   kLaminate, true});
+  boxes.push_back(
+      {{"_laminate",
+        {0, 0, half_height - kLaminateThickness / 2.0},
+        {half_long - half_upright, half_short - half_upright, kLaminateThickness / 2.0}},
+       kLaminate,
+       true});
   return boxes;
 }
 
-std::string GeomLine(const std::string& name, const char* cls, const Box& box,
-                     double mass) {
-  return "        <geom name=\"" + name + box.suffix + "\" class=\"" + cls +
-         "\" pos=\"" + Vec3(box.pos) + "\" size=\"" + Vec3(box.half) +
-         "\" mass=\"" + Fixed(mass) + "\"/>\n";
+std::string GeomLine(const std::string& name, const char* cls, const Box& box, double mass) {
+  return "        <geom name=\"" + name + box.suffix + "\" class=\"" + cls + "\" pos=\"" +
+         Vec3(box.pos) + "\" size=\"" + Vec3(box.half) + "\" mass=\"" + Fixed(mass) + "\"/>\n";
 }
 
-std::string SiteLine(const std::string& name, const char* cls,
-                     const Eigen::Vector3d& pos, const Eigen::Matrix3d& frame) {
-  return "        <site name=\"" + name + "\" class=\"" + cls + "\" pos=\"" +
-         Vec3(pos) + "\" quat=\"" + Quat(frame) + "\"/>\n";
+std::string SiteLine(const std::string& name, const char* cls, const Eigen::Vector3d& pos,
+                     const Eigen::Matrix3d& frame) {
+  return "        <site name=\"" + name + "\" class=\"" + cls + "\" pos=\"" + Vec3(pos) +
+         "\" quat=\"" + Quat(frame) + "\"/>\n";
 }
 
 std::string BodyOpen(const std::string& name, const std::array<double, 3>& pos) {
@@ -242,18 +242,15 @@ const char* kBodyClose = "      </body>\n";
 
 std::string Words(int n, bool capital) {
   static const char* const kWords[] = {
-      "zero",    "one",     "two",       "three",    "four",
-      "five",    "six",     "seven",     "eight",    "nine",
-      "ten",     "eleven",  "twelve",    "thirteen", "fourteen",
-      "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
-      "twenty"};
+      "zero",     "one",     "two",     "three",     "four",     "five",     "six",
+      "seven",    "eight",   "nine",    "ten",       "eleven",   "twelve",   "thirteen",
+      "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"};
   std::string word = (n >= 0 && n <= 20) ? kWords[n] : std::to_string(n);
   if (capital && !word.empty()) word[0] = static_cast<char>(std::toupper(word[0]));
   return word;
 }
 
-std::string Replace(std::string text, const std::string& token,
-                    const std::string& value) {
+std::string Replace(std::string text, const std::string& token, const std::string& value) {
   const std::string key = "@" + token + "@";
   for (size_t at = text.find(key); at != std::string::npos;
        at = text.find(key, at + value.size())) {
@@ -374,23 +371,23 @@ std::string Defaults() {
   text +=
       "    <!-- Fastening points: orange on the part nearer the tool (a), green on\n"
       "         the other (b). -->\n";
-  const std::pair<const char*, const char*> site_classes[] = {
-      {kSiteA, kSiteARgba}, {kSiteB, kSiteBRgba}};
+  const std::pair<const char*, const char*> site_classes[] = {{kSiteA, kSiteARgba},
+                                                              {kSiteB, kSiteBRgba}};
   for (const auto& [cls, rgba] : site_classes) {
     text += std::string("    <default class=\"") + cls + "\">\n";
-    text += std::string("      <site type=\"sphere\" size=\"") + kSiteSize +
-            "\" rgba=\"" + rgba + "\"/>\n";
+    text += std::string("      <site type=\"sphere\" size=\"") + kSiteSize + "\" rgba=\"" + rgba +
+            "\"/>\n";
     text += "    </default>\n";
   }
   text += "    <!-- Locating tabs and their holes. -->\n";
   text += std::string("    <default class=\"") + kSiteLocate + "\">\n";
-  text += std::string("      <site type=\"sphere\" size=\"") + kSiteSize +
-          "\" rgba=\"" + kSiteLocateRgba + "\"/>\n";
+  text += std::string("      <site type=\"sphere\" size=\"") + kSiteSize + "\" rgba=\"" +
+          kSiteLocateRgba + "\"/>\n";
   text += "    </default>\n";
   text += "    <!-- Stretches of the tube a holder may grip, see-through. -->\n";
   text += std::string("    <default class=\"") + kSiteHold + "\">\n";
-  text += std::string("      <site type=\"cylinder\" group=\"") + kSiteHoldGroup +
-          "\" rgba=\"" + kSiteHoldRgba + "\"/>\n";
+  text += std::string("      <site type=\"cylinder\" group=\"") + kSiteHoldGroup + "\" rgba=\"" +
+          kSiteHoldRgba + "\"/>\n";
   text += "    </default>\n";
   text += "  </default>\n";
   return text;
@@ -398,8 +395,8 @@ std::string Defaults() {
 
 void CheckRange(const char* what, int value, int most) {
   if (value < 0 || value > most) {
-    throw std::invalid_argument(std::string("BayModelOptions::") + what +
-                                " must be 0 to " + std::to_string(most));
+    throw std::invalid_argument(std::string("BayModelOptions::") + what + " must be 0 to " +
+                                std::to_string(most));
   }
 }
 
@@ -409,37 +406,33 @@ std::string TubeBodyXml(int bay_modules) {
   std::string text = BodyOpen(TubeName(), {0, 0, 0});
   const double neck_start = TubeLength(bay_modules);
   text += "        <geom name=\"" + TubeName() + "\" class=\"" + kSteel +
-          "\" type=\"cylinder\" size=\"" + Num(kTubeRadius) + "\" fromto=\"" +
-          Vec3(0, 0, 0) + " " + Vec3(0, neck_start, 0) + "\" mass=\"" +
-          Fixed(kTubeMassPerMetre * neck_start, 3) + "\"/>\n";
+          "\" type=\"cylinder\" size=\"" + Num(kTubeRadius) + "\" fromto=\"" + Vec3(0, 0, 0) + " " +
+          Vec3(0, neck_start, 0) + "\" mass=\"" + Fixed(kTubeMassPerMetre * neck_start, 3) +
+          "\"/>\n";
   text += "        <geom name=\"" + TubeName() + "_neck\" class=\"" + kSteel +
           "\" type=\"cylinder\" size=\"" + Num(kNeckRadius) + "\" fromto=\"" +
-          Vec3(0, neck_start, 0) + " " + Vec3(0, SectionLength(bay_modules), 0) +
-          "\" mass=\"" + Fixed(kNeckMassPerMetre * kNeckLength, 3) + "\"/>\n";
+          Vec3(0, neck_start, 0) + " " + Vec3(0, SectionLength(bay_modules), 0) + "\" mass=\"" +
+          Fixed(kNeckMassPerMetre * kNeckLength, 3) + "\"/>\n";
   text += "        <!-- Where each strap's bolt passes under the tube. -->\n";
   for (const Fastening& f : Fastenings(bay_modules)) {
     if (f.kind != FasteningKind::kRail) continue;
-    text += SiteLine(f.name + "_b", kSiteB, f.pose_b.translation(),
-                     f.pose_b.linear());
+    text += SiteLine(f.name + "_b", kSiteB, f.pose_b.translation(), f.pose_b.linear());
   }
   text += "        <!-- The locating holes on top of the tube. -->\n";
   for (const Locator& l : Locators(bay_modules)) {
-    text += SiteLine(l.name + "_b", kSiteLocate, l.pose_b.translation(),
-                     l.pose_b.linear());
+    text += SiteLine(l.name + "_b", kSiteLocate, l.pose_b.translation(), l.pose_b.linear());
   }
   text += "        <!-- The stretches a holder may grip. -->\n";
   for (const Hold& h : Holds(bay_modules)) {
-    text += "        <site name=\"" + h.name + "\" class=\"" + kSiteHold +
-            "\" size=\"" + Num(h.radius) + " " + Num(h.half_length) +
-            "\" pos=\"" + Vec3(h.pose.translation()) + "\" quat=\"" +
-            Quat(h.pose.linear()) + "\"/>\n";
+    text += "        <site name=\"" + h.name + "\" class=\"" + kSiteHold + "\" size=\"" +
+            Num(h.radius) + " " + Num(h.half_length) + "\" pos=\"" + Vec3(h.pose.translation()) +
+            "\" quat=\"" + Quat(h.pose.linear()) + "\"/>\n";
   }
   text += kBodyClose;
   return text;
 }
 
-std::string RailBodyXml(const std::string& name,
-                        const std::array<double, 3>& pos, int index,
+std::string RailBodyXml(const std::string& name, const std::array<double, 3>& pos, int index,
                         bool strap_open, int bay_modules, const RailShape& shape) {
   const std::vector<Box> boxes = RailBoxes(strap_open, shape);
   // With a strap_mass the strap's boxes share it and the rail's the rest;
@@ -454,7 +447,7 @@ std::string RailBodyXml(const std::string& name,
   // rail's.
   double rounded_sum = 0.0;
   for (size_t i = 0; i < boxes.size(); ++i) {
-    double mass = !split ? shape.mass * boxes[i].Volume() / volume
+    double mass = !split            ? shape.mass * boxes[i].Volume() / volume
                   : strap(boxes[i]) ? shape.strap_mass * boxes[i].Volume() / strap_volume
                                     : (shape.mass - shape.strap_mass) * boxes[i].Volume() / volume;
     mass = (i + 1 == boxes.size()) ? shape.mass - rounded_sum : RoundMass(mass);
@@ -465,14 +458,13 @@ std::string RailBodyXml(const std::string& name,
     const Eigen::Vector3d origin = RailPose(index).translation();
     for (const Fastening& f : Fastenings(bay_modules)) {
       if (f.part_a != RailName(index)) continue;
-      text += SiteLine(f.name + "_a", kSiteA, f.pose_a.translation() - origin,
-                       f.pose_a.linear());
+      text += SiteLine(f.name + "_a", kSiteA, f.pose_a.translation() - origin, f.pose_a.linear());
       if (f.kind == FasteningKind::kRail) {
         // The locator's tab comes right after the strap bolt.
         for (const Locator& l : Locators(bay_modules)) {
           if (l.part_a != RailName(index)) continue;
-          text += SiteLine(l.name + "_a", kSiteLocate,
-                           l.pose_a.translation() - origin, l.pose_a.linear());
+          text += SiteLine(l.name + "_a", kSiteLocate, l.pose_a.translation() - origin,
+                           l.pose_a.linear());
         }
       }
     }
@@ -481,8 +473,7 @@ std::string RailBodyXml(const std::string& name,
   return text;
 }
 
-std::string ModuleBodyXml(const std::string& name,
-                          const std::array<double, 3>& pos, int index,
+std::string ModuleBodyXml(const std::string& name, const std::array<double, 3>& pos, int index,
                           int bay_modules) {
   const std::vector<ModuleBox> boxes = ModuleBoxes();
   double frame_volume = 0.0;
@@ -491,17 +482,14 @@ std::string ModuleBodyXml(const std::string& name,
   }
   std::string text = BodyOpen(name, pos);
   for (const ModuleBox& m : boxes) {
-    const double mass = m.laminate
-                            ? kLaminateMass
-                            : kFrameMass * m.box.Volume() / frame_volume;
+    const double mass = m.laminate ? kLaminateMass : kFrameMass * m.box.Volume() / frame_volume;
     text += GeomLine(name, m.cls, m.box, mass);
   }
   if (index >= 0) {
     const Eigen::Vector3d origin = ModulePose(index).translation();
     for (const Fastening& f : Fastenings(bay_modules)) {
       if (f.part_b != ModuleName(index)) continue;
-      text += SiteLine(f.name + "_b", kSiteB, f.pose_b.translation() - origin,
-                       f.pose_b.linear());
+      text += SiteLine(f.name + "_b", kSiteB, f.pose_b.translation() - origin, f.pose_b.linear());
     }
   }
   text += kBodyClose;
@@ -522,23 +510,22 @@ std::string BayModelXml(const BayModelOptions& options) {
   text += Defaults();
   text += "\n  <worldbody>\n";
   text += std::string("    <body name=\"") + kFrameName + "\" pos=\"" +
-          Fixed(options.frame_pos[0], 3) + " " + Fixed(options.frame_pos[1], 3) +
-          " " + Fixed(options.frame_pos[2], 3) + "\">\n";
+          Fixed(options.frame_pos[0], 3) + " " + Fixed(options.frame_pos[1], 3) + " " +
+          Fixed(options.frame_pos[2], 3) + "\">\n";
   text += "      <!-- The tube: from the plain end to the shoulder, then the neck. -->\n";
   text += TubeBodyXml(options.bay_modules);
   for (int rail = 0; rail < options.rails; ++rail) {
     const Eigen::Vector3d at = RailPose(rail).translation();
     text += "\n      <!-- Rail " + std::to_string(rail) + ". -->\n";
-    text += RailBodyXml(RailName(rail), {at.x(), at.y(), at.z()}, rail, false,
-                        options.bay_modules, options.rail);
+    text += RailBodyXml(RailName(rail), {at.x(), at.y(), at.z()}, rail, false, options.bay_modules,
+                        options.rail);
   }
   for (int module = 0; module < options.modules; ++module) {
     const Eigen::Vector3d at = ModulePose(module).translation();
     text += "\n      <!-- Module " + std::to_string(module) + ", on rails " +
-            std::to_string(module) + " and " + std::to_string(module + 1) +
-            ". -->\n";
-    text += ModuleBodyXml(ModuleName(module), {at.x(), at.y(), at.z()}, module,
-                          options.bay_modules);
+            std::to_string(module) + " and " + std::to_string(module + 1) + ". -->\n";
+    text +=
+        ModuleBodyXml(ModuleName(module), {at.x(), at.y(), at.z()}, module, options.bay_modules);
   }
   text += "    </body>\n  </worldbody>\n</mujoco>\n";
   return text;

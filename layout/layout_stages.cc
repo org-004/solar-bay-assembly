@@ -31,13 +31,9 @@ std::string Fmt(const char* format, double a) {
   return buffer;
 }
 
-bool Has(const std::vector<int>& v, int x) {
-  return std::find(v.begin(), v.end(), x) != v.end();
-}
+bool Has(const std::vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); }
 
-bool StartsWith(const std::string& s, const std::string& prefix) {
-  return s.rfind(prefix, 0) == 0;
-}
+bool StartsWith(const std::string& s, const std::string& prefix) { return s.rfind(prefix, 0) == 0; }
 
 // The stage of each module and of each rail.
 std::vector<int> ModuleStages(const std::vector<Stage>& stages, int bay_modules) {
@@ -82,8 +78,7 @@ int MagazineStage(const Layout& layout, int i) {
       for (const char* kind : {"locate", "pin", "swage"}) {
         for (int h = 0; h < bay::kPinsPerModule; ++h) {
           const Work* hw = FindWork(layout, kind, bay::kPinsPerModule * m + h);
-          if (hw != nullptr && hw->arm == w->arm &&
-              (first < 0 || hole_stage[m] < first)) {
+          if (hw != nullptr && hw->arm == w->arm && (first < 0 || hole_stage[m] < first)) {
             first = hole_stage[m];
           }
         }
@@ -130,8 +125,7 @@ void RunAll(std::vector<Run>* runs, const ModelPaths& paths) {
   for (std::thread& t : threads) t.join();
 }
 
-const CheckRow* Find(const CheckReport& r, const std::string& check,
-                     const std::string& item) {
+const CheckRow* Find(const CheckReport& r, const std::string& check, const std::string& item) {
   for (const CheckRow& row : r.rows) {
     if (row.check == check && row.item == item) return &row;
   }
@@ -168,9 +162,7 @@ std::vector<CheckRow> StagedRows(const Layout& layout,
     for (const CheckRow& row : reports[0]->rows) {
       if (row.check != kind) continue;
       const CheckRow* last =
-          StartsWith(row.item, "way bay_out")
-              ? Find(*reports.back(), kind, row.item)
-              : nullptr;
+          StartsWith(row.item, "way bay_out") ? Find(*reports.back(), kind, row.item) : nullptr;
       out.push_back(last != nullptr ? *last : row);
     }
   } else if (kind == "ways") {
@@ -178,9 +170,8 @@ std::vector<CheckRow> StagedRows(const Layout& layout,
   } else if (kind == "hold") {
     for (size_t s = 0; s < reports.size(); ++s) {
       prefixed(s, all);
-      for (CheckRow row :
-           StageHoldRows(StageLayout(layout, static_cast<int>(s)), stages[s],
-                         reports[s]->clearance_m)) {
+      for (CheckRow row : StageHoldRows(StageLayout(layout, static_cast<int>(s)), stages[s],
+                                        reports[s]->clearance_m)) {
         row.item = Prefix(stages[s].name) + row.item;
         out.push_back(row);
       }
@@ -199,8 +190,8 @@ std::vector<CheckRow> StagedRows(const Layout& layout,
       }
       total += bay != nullptr ? bay->figure : 0.0;
       pass = pass && bay != nullptr && bay->pass;
-      detail += "stage " + stages[s].name +
-                (bay != nullptr ? Fmt(" %.1f", bay->figure) : " (no time)");
+      detail +=
+          "stage " + stages[s].name + (bay != nullptr ? Fmt(" %.1f", bay->figure) : " (no time)");
     }
     if (reports.empty() || Find(*reports[0], "time", "bay") == nullptr) {
       return out;
@@ -226,8 +217,7 @@ std::vector<CheckRow> StagedRows(const Layout& layout,
 
 // The kinds a gap variant reruns.
 const std::vector<std::string>& GapKinds() {
-  static const std::vector<std::string> kinds = {"reach", "clearance", "ways",
-                                                 "port", "approach"};
+  static const std::vector<std::string> kinds = {"reach", "clearance", "ways", "port", "approach"};
   return kinds;
 }
 
@@ -250,8 +240,8 @@ CheckRow GapRow(const GapVariant& v, const std::vector<CheckRow>& rows,
   double drop_m_by = 0.0, drop_deg_by = 0.0;
   int fails = 0, newly_failing = 0, newly_passing = 0;
   for (const CheckRow& r : rows) {
-    const bool distance = r.check != "reach" && r.unit == "m" &&
-                          std::abs(r.limit - clearance_m) < 1e-12;
+    const bool distance =
+        r.check != "reach" && r.unit == "m" && std::abs(r.limit - clearance_m) < 1e-12;
     if (distance && (least == nullptr || r.figure < least->figure)) least = &r;
     fails += r.pass ? 0 : 1;
     const CheckRow* n = nominal_of(r);
@@ -263,8 +253,7 @@ CheckRow GapRow(const GapVariant& v, const std::vector<CheckRow>& rows,
       const bool m = r.unit == "m";
       const bool worst_m = worst_new != nullptr && worst_new->unit == "m";
       if (worst_new == nullptr || (m && !worst_m) ||
-          (m == worst_m &&
-           r.figure - r.limit < worst_new->figure - worst_new->limit)) {
+          (m == worst_m && r.figure - r.limit < worst_new->figure - worst_new->limit)) {
         worst_new = &r;
       }
     }
@@ -285,24 +274,24 @@ CheckRow GapRow(const GapVariant& v, const std::vector<CheckRow>& rows,
     return name(r) + (n != nullptr ? Fmt(" %.4f", n->figure) + " ->" : "") +
            Fmt(" %.4f", r.figure) + " " + r.unit;
   };
-  std::string detail =
-      least != nullptr
-          ? "least" + Fmt(" %.4f m", least->figure) + " at " + name(*least)
-          : "no distance rows";
-  detail += "; " + std::to_string(fails) + " of " +
-            std::to_string(rows.size()) +
+  std::string detail = least != nullptr
+                           ? "least" + Fmt(" %.4f m", least->figure) + " at " + name(*least)
+                           : "no distance rows";
+  detail += "; " + std::to_string(fails) + " of " + std::to_string(rows.size()) +
             (v.check == "gap" ? " rows fail; against the nominal gap "
                               : " rows fail; against the rover's place ") +
             std::to_string(newly_failing) + " newly fail";
   if (worst_new != nullptr) detail += " (worst " + change(*worst_new) + ")";
   detail += ", " + std::to_string(newly_passing) + " newly pass";
-  detail += drop_m != nullptr ? "; largest drop " + change(*drop_m)
-                              : "; no distance drops";
+  detail += drop_m != nullptr ? "; largest drop " + change(*drop_m) : "; no distance drops";
   if (drop_deg != nullptr) detail += "; of joint margins " + change(*drop_deg);
-  return {v.check, v.item,
-          "",     "",
+  return {v.check,
+          v.item,
+          "",
+          "",
           least != nullptr ? least->figure : 0.0,
-          "m",    clearance_m,
+          "m",
+          clearance_m,
           fails == 0 && !rows.empty(),
           detail};
 }
@@ -381,7 +370,8 @@ StageScope ScopeOfStage(const Layout& layout, int s) {
       holes.push_back(bay::kPinsPerModule * m + h);
     }
   }
-  for (const char* kind : {"locate", "pin", "swage"}) sc.points[kind] = rivets ? std::vector<int>{} : holes;
+  for (const char* kind : {"locate", "pin", "swage"})
+    sc.points[kind] = rivets ? std::vector<int>{} : holes;
   if (rivets) sc.points["rivet"] = holes;
   std::vector<int> magazines;
   for (int i = 0; i < PointCount(layout, "pins_take"); ++i) {
@@ -400,9 +390,8 @@ int StageOfPoint(const Layout& layout, const std::string& kind, int index) {
   const std::vector<Stage> stages = StagesOf(layout);
   const int last = static_cast<int>(stages.size()) - 1;
   if (kind == "rail_take" || kind == "rail_set" || kind == "strap_bolt") {
-    return index >= 0 && index < BayRails(layout)
-               ? RailStages(stages, BayModules(layout))[index]
-               : 0;
+    return index >= 0 && index < BayRails(layout) ? RailStages(stages, BayModules(layout))[index]
+                                                  : 0;
   }
   const std::vector<int> module_stage = ModuleStages(stages, BayModules(layout));
   if (kind == "module_set") {
@@ -410,9 +399,7 @@ int StageOfPoint(const Layout& layout, const std::string& kind, int index) {
   }
   if (kind == "module_take") {
     const std::vector<int> order = StagedModuleOrder(layout);
-    return index >= 0 && index < static_cast<int>(order.size())
-               ? module_stage[order[index]]
-               : last;
+    return index >= 0 && index < static_cast<int>(order.size()) ? module_stage[order[index]] : last;
   }
   if (IsHoleKind(kind)) {
     const int m = index / bay::kPinsPerModule;
@@ -422,11 +409,9 @@ int StageOfPoint(const Layout& layout, const std::string& kind, int index) {
   return 0;
 }
 
-void BuiltInStage(const StageScope& stage, int pallet_total,
-                  StepScene* scene) {
+void BuiltInStage(const StageScope& stage, int pallet_total, StepScene* scene) {
   // The earlier stages' modules have left the pallets.
-  const int left =
-      pallet_total - static_cast<int>(stage.modules_before.size());
+  const int left = pallet_total - static_cast<int>(stage.modules_before.size());
   for (Built& b : scene->built) {
     b.on_pallets = std::min(b.on_pallets, left);
     std::vector<int> rails = stage.rails_before;
@@ -444,8 +429,7 @@ void BuiltInStage(const StageScope& stage, int pallet_total,
   }
 }
 
-Built BuiltAtStageStart(const std::optional<StageScope>& stage,
-                        int pallet_total) {
+Built BuiltAtStageStart(const std::optional<StageScope>& stage, int pallet_total) {
   Built b;
   b.on_pallets = pallet_total;
   if (stage) {
@@ -456,23 +440,20 @@ Built BuiltAtStageStart(const std::optional<StageScope>& stage,
   return b;
 }
 
-Built BuiltAtStageEnd(const std::optional<StageScope>& stage,
-                      int pallet_total, int bay_modules) {
+Built BuiltAtStageEnd(const std::optional<StageScope>& stage, int pallet_total, int bay_modules) {
   Built b;
   if (stage) {
     b.rails = stage->rails_before;
     b.rails.insert(b.rails.end(), stage->rails.begin(), stage->rails.end());
     b.modules = stage->modules_before;
-    b.modules.insert(b.modules.end(), stage->modules.begin(),
-                     stage->modules.end());
+    b.modules.insert(b.modules.end(), stage->modules.begin(), stage->modules.end());
     std::sort(b.rails.begin(), b.rails.end());
     std::sort(b.modules.begin(), b.modules.end());
   } else {
     for (int k = 0; k < bay::RailCount(bay_modules); ++k) b.rails.push_back(k);
     for (int k = 0; k < bay_modules; ++k) b.modules.push_back(k);
   }
-  b.on_pallets =
-      std::max(0, pallet_total - static_cast<int>(b.modules.size()));
+  b.on_pallets = std::max(0, pallet_total - static_cast<int>(b.modules.size()));
   return b;
 }
 
@@ -485,9 +466,8 @@ namespace {
 // Along Y the margin is how far the piece lies inside the box (`contain`),
 // or else the overlap of the two along Y plus clearance_m (the box reaches
 // the piece: they overlap or are at most clearance_m apart).
-CheckRow AtBoxes(const std::string& item, const Eigen::Vector3d& at,
-                 double length, double radius, double clearance_m,
-                 const std::vector<Box>& boxes, const std::string& owner,
+CheckRow AtBoxes(const std::string& item, const Eigen::Vector3d& at, double length, double radius,
+                 double clearance_m, const std::vector<Box>& boxes, const std::string& owner,
                  bool contain) {
   const double lo = at.y() - length / 2.0, hi = at.y() + length / 2.0;
   double best = -1e9;
@@ -496,56 +476,55 @@ CheckRow AtBoxes(const std::string& item, const Eigen::Vector3d& at,
     const double blo = b.pos[1] - b.size[1] / 2.0;
     const double bhi = b.pos[1] + b.size[1] / 2.0;
     const double along = contain ? std::min(lo - blo, bhi - hi)
-                                 : std::min(hi, bhi) - std::max(lo, blo) +
-                                       clearance_m;
+                                 : std::min(hi, bhi) - std::max(lo, blo) + clearance_m;
     const double dx = std::max(0.0, std::abs(at.x() - b.pos[0]) - b.size[0] / 2.0);
     const double dz = std::max(0.0, std::abs(at.z() - b.pos[2]) - b.size[2] / 2.0);
     const double across = radius + clearance_m - std::hypot(dx, dz);
     const double f = std::min(along, across);
     if (f > best) {
       best = f;
-      which = "box " + b.name + " y" + Fmt(" %.3f", blo) + ".." +
-              Fmt("%.3f", bhi) + ", " + Fmt("%.3f", std::hypot(dx, dz)) +
-              " from the axis across";
+      which = "box " + b.name + " y" + Fmt(" %.3f", blo) + ".." + Fmt("%.3f", bhi) + ", " +
+              Fmt("%.3f", std::hypot(dx, dz)) + " from the axis across";
     }
   }
   const bool any = !boxes.empty();
-  return {"hold", item, "", "", any ? best : 0.0, "m", 0.0,
+  return {"hold",
+          item,
+          "",
+          "",
+          any ? best : 0.0,
+          "m",
+          0.0,
           any && best >= -1e-9,
-          "the piece y" + Fmt(" %.3f", lo) + ".." + Fmt("%.3f", hi) +
-              "; " + which + Fmt(" (reaching it: within %.3f)", radius + clearance_m)};
+          "the piece y" + Fmt(" %.3f", lo) + ".." + Fmt("%.3f", hi) + "; " + which +
+              Fmt(" (reaching it: within %.3f)", radius + clearance_m)};
 }
 
 }  // namespace
 
-std::vector<CheckRow> StageHoldRows(const Layout& stage_layout,
-                                    const Stage& stage, double clearance_m) {
+std::vector<CheckRow> StageHoldRows(const Layout& stage_layout, const Stage& stage,
+                                    double clearance_m) {
   std::vector<CheckRow> rows;
   const std::vector<bay::Hold> holds = bay::Holds(BayModules(stage_layout));
   const int count = static_cast<int>(holds.size());
   for (const Grip& g : stage_layout.holder.grips) {
-    const std::string item =
-        "grip bay_hold_" + std::to_string(g.hold) + " in the holder";
+    const std::string item = "grip bay_hold_" + std::to_string(g.hold) + " in the holder";
     if (g.hold < 0 || g.hold >= count) {
-      rows.push_back({"hold", item, "", "", 0.0, "m", 0.0, false,
-                      "no such stretch"});
+      rows.push_back({"hold", item, "", "", 0.0, "m", 0.0, false, "no such stretch"});
       continue;
     }
     // The gripped piece: the stretch's middle, at the stage's place of the
     // tube, +/- half the grip's length along Y.
-    rows.push_back(AtBoxes(
-        item, BayPoint(stage_layout, holds[g.hold].pose.translation()),
-        g.length, holds[g.hold].radius, clearance_m, stage_layout.holder.boxes,
-        "the holder", true));
+    rows.push_back(AtBoxes(item, BayPoint(stage_layout, holds[g.hold].pose.translation()), g.length,
+                           holds[g.hold].radius, clearance_m, stage_layout.holder.boxes,
+                           "the holder", true));
   }
   // The angle pin: the unit's pin goes into the end stretch's holes from its
   // head, so a box of what pins it must reach the whole stretch.
   const int k = stage.angle_pin_hold;
-  const std::string by = stage.angle_pin_by.rfind("item:", 0) == 0
-                             ? stage.angle_pin_by.substr(5)
-                             : stage.angle_pin_by;
-  const std::string item =
-      "angle pin bay_hold_" + std::to_string(k) + " at " + by;
+  const std::string by =
+      stage.angle_pin_by.rfind("item:", 0) == 0 ? stage.angle_pin_by.substr(5) : stage.angle_pin_by;
+  const std::string item = "angle pin bay_hold_" + std::to_string(k) + " at " + by;
   const std::vector<Box>* boxes = nullptr;
   if (stage.angle_pin_by == "holder") {
     boxes = &stage_layout.holder.boxes;
@@ -556,13 +535,11 @@ std::vector<CheckRow> StageHoldRows(const Layout& stage_layout,
   }
   if (k < 0 || k >= count || boxes == nullptr) {
     rows.push_back({"hold", item, "", "", 0.0, "m", 0.0, false,
-                    k < 0 || k >= count ? "no such stretch"
-                                        : "no " + stage.angle_pin_by});
+                    k < 0 || k >= count ? "no such stretch" : "no " + stage.angle_pin_by});
   } else {
-    rows.push_back(AtBoxes(item,
-                           BayPoint(stage_layout, holds[k].pose.translation()),
-                           2.0 * holds[k].half_length, holds[k].radius,
-                           clearance_m, *boxes, by, false));
+    rows.push_back(AtBoxes(item, BayPoint(stage_layout, holds[k].pose.translation()),
+                           2.0 * holds[k].half_length, holds[k].radius, clearance_m, *boxes, by,
+                           false));
   }
   return rows;
 }
@@ -571,10 +548,8 @@ std::vector<GapVariant> GapVariants(const Layout& layout) {
   const TwoFlatRacksState& t = layout.two_flat_racks;
   return {{"gap" + Fmt(" %.0f mm", t.gap_lo_m * 1000.0), t.gap_lo_m - t.gap_m, 0.0},
           {"gap" + Fmt(" %.0f mm", t.gap_hi_m * 1000.0), t.gap_hi_m - t.gap_m, 0.0},
-          {"misaligned" + Fmt(" %+.0f mm", t.misalign_m * 1000.0), 0.0,
-           t.misalign_m},
-          {"misaligned" + Fmt(" %+.0f mm", -t.misalign_m * 1000.0), 0.0,
-           -t.misalign_m},
+          {"misaligned" + Fmt(" %+.0f mm", t.misalign_m * 1000.0), 0.0, t.misalign_m},
+          {"misaligned" + Fmt(" %+.0f mm", -t.misalign_m * 1000.0), 0.0, -t.misalign_m},
           // The corners.
           {"gap" + Fmt(" %.0f mm", t.gap_lo_m * 1000.0) + ", misaligned" +
                Fmt(" %+.0f mm", t.misalign_m * 1000.0),
@@ -595,15 +570,12 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   const bool staged = layout.staging.has_value();
   const bool two = OnTwoPlatforms(layout);
   if (!staged && !two) return CheckAtOnePlace(layout, paths, options);
-  const bool rover =
-      OnRoverLane(layout) &&
-      (options.checks.empty() ||
-       std::find(options.checks.begin(), options.checks.end(), "rover") !=
-           options.checks.end());
+  const bool rover = OnRoverLane(layout) && (options.checks.empty() ||
+                                             std::find(options.checks.begin(), options.checks.end(),
+                                                       "rover") != options.checks.end());
   auto want = [&](const std::string& kind) {
     return options.checks.empty() ||
-           std::find(options.checks.begin(), options.checks.end(), kind) !=
-               options.checks.end();
+           std::find(options.checks.begin(), options.checks.end(), kind) != options.checks.end();
   };
   const std::vector<Stage> stages = StagesOf(layout);
   const int n = staged ? static_cast<int>(stages.size()) : 1;
@@ -635,8 +607,7 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
       r.options = options;
       r.options.checks.clear();
       for (const std::string& k : kinds) {
-        const bool is_once =
-            std::find(once.begin(), once.end(), k) != once.end();
+        const bool is_once = std::find(once.begin(), once.end(), k) != once.end();
         // Made once at the first stage; the ports also at the last, for
         // the bay's way out (so in a gap variant, which reruns the ports).
         if (!is_once || s == 0 || (k == "port" && s == n - 1)) {
@@ -669,8 +640,8 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   const int reference = static_cast<int>(variants.size()) + 1;
   bool nominal_has_all = true;
   for (const std::string& k : GapKinds()) {
-    nominal_has_all = nominal_has_all &&
-                      std::find(nominal.begin(), nominal.end(), k) != nominal.end();
+    nominal_has_all =
+        nominal_has_all && std::find(nominal.begin(), nominal.end(), k) != nominal.end();
   }
   if (!variants.empty() && !nominal_has_all) add(reference, layout, rerun);
   RunAll(&runs, paths);
@@ -687,8 +658,7 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   }
   CheckOptions margins = options;
   margins.clearance_m = std::max(margins.clearance_m, layout.margins.clearance_m);
-  margins.joint_margin_deg =
-      std::max(margins.joint_margin_deg, layout.margins.joint_margin_deg);
+  margins.joint_margin_deg = std::max(margins.joint_margin_deg, layout.margins.joint_margin_deg);
   report.clearance_m = margins.clearance_m;
   report.joint_margin_deg = margins.joint_margin_deg;
   // The reports of one variant, in stage order; empty where none ran.
@@ -731,12 +701,10 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
     return rows;
   };
   if (!variants.empty()) {
-    const std::vector<CheckRow> at_nominal =
-        rerun_rows(nominal_has_all ? 0 : reference);
+    const std::vector<CheckRow> at_nominal = rerun_rows(nominal_has_all ? 0 : reference);
     for (size_t v = 0; v < variants.size(); ++v) {
-      report.rows.push_back(GapRow(variants[v],
-                                   rerun_rows(static_cast<int>(v) + 1),
-                                   at_nominal, report.clearance_m));
+      report.rows.push_back(
+          GapRow(variants[v], rerun_rows(static_cast<int>(v) + 1), at_nominal, report.clearance_m));
     }
   }
   if (rover) {
@@ -787,11 +755,9 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   for (const Run& r : runs) {
     if (r.variant == 0 || r.report.error.empty()) continue;
     const std::string what =
-        (r.variant <= static_cast<int>(variants.size())
-             ? variants[r.variant - 1].item
-             : std::string("nominal gap")) +
-        (staged ? ", stage " + stages[r.stage].name : "") + ": " +
-        r.report.error;
+        (r.variant <= static_cast<int>(variants.size()) ? variants[r.variant - 1].item
+                                                        : std::string("nominal gap")) +
+        (staged ? ", stage " + stages[r.stage].name : "") + ": " + r.report.error;
     report.error += (report.error.empty() ? "" : "; ") + what;
   }
   for (size_t i = 0; i < report.steps.size(); ++i) {

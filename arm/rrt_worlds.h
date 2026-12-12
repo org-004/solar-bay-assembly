@@ -73,8 +73,7 @@ struct ToyWorld {
 
 // A 2D world with the given obstacles; its is_free is true inside the
 // square and outside every obstacle.
-ToyWorld MakeWorld2d(std::string name, std::vector<Circle> circles,
-                     std::vector<Box> boxes);
+ToyWorld MakeWorld2d(std::string name, std::vector<Circle> circles, std::vector<Box> boxes);
 
 // No obstacles. Start (1, 1), goal (9, 8): the shortest path is the
 // straight line.

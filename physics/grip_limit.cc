@@ -10,14 +10,15 @@ namespace cell::layout {
 namespace {
 
 // The rotation about q: the load's work over the cups' friction work.
-double AboutPoint(const std::vector<std::array<double, 2>>& cups, const std::vector<double>& capacity, double fx,
-                  double fy, double mz, double qx, double qy) {
+double AboutPoint(const std::vector<std::array<double, 2>>& cups,
+                  const std::vector<double>& capacity, double fx, double fy, double mz, double qx,
+                  double qy) {
   double work = 0.0;
-  for (size_t i = 0; i < cups.size(); ++i) work += capacity[i] * std::hypot(cups[i][0] - qx, cups[i][1] - qy);
+  for (size_t i = 0; i < cups.size(); ++i)
+    work += capacity[i] * std::hypot(cups[i][0] - qx, cups[i][1] - qy);
   const double load = std::abs(mz - (qx * fy - qy * fx));
   return work > 0.0 ? load / work : (load > 0.0 ? 1e9 : 0.0);
 }
-
 
 constexpr int kGrid = 8;
 
@@ -37,7 +38,8 @@ GripLimit::GripLimit(std::vector<std::array<double, 2>> cups) : cups_(std::move(
   }
 }
 
-double GripLimit::Needed(const std::vector<double>& capacity, double fx, double fy, double mz) const {
+double GripLimit::Needed(const std::vector<double>& capacity, double fx, double fy,
+                         double mz) const {
   const std::vector<std::array<double, 2>>& cups = cups_;
   double total = 0.0;
   for (const double c : capacity) total += c;
@@ -92,13 +94,13 @@ double GripLimit::Needed(const std::vector<double>& capacity, double fx, double 
   return std::max(best, bv);
 }
 
-double GripFrictionNeeded(const std::vector<std::array<double, 2>>& cups, const std::vector<double>& capacity,
-                          double fx, double fy, double mz) {
+double GripFrictionNeeded(const std::vector<std::array<double, 2>>& cups,
+                          const std::vector<double>& capacity, double fx, double fy, double mz) {
   return GripLimit(cups).Needed(capacity, fx, fy, mz);
 }
 
-double GripFrictionSum(const std::vector<std::array<double, 2>>& cups, const std::vector<double>& capacity,
-                       double fx, double fy, double mz) {
+double GripFrictionSum(const std::vector<std::array<double, 2>>& cups,
+                       const std::vector<double>& capacity, double fx, double fy, double mz) {
   double total = 0.0, sr = 0.0, srr = 0.0;
   for (size_t i = 0; i < cups.size(); ++i) {
     total += capacity[i];

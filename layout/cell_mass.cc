@@ -24,8 +24,8 @@ const char* const kHeader[] = {"layouts", "platform", "category", "item", "qty",
 constexpr int kColumns = 10;
 
 // The names this file adds to a card, so that applying again replaces them.
-const char* const kAdded[] = {"transit_load_a_kg",  "transit_load_b_kg",     "assumed_kg",
-                              "assumed_kg_derived", "assumed_kg_ours",       "robotics_in_transit_kg"};
+const char* const kAdded[] = {"transit_load_a_kg",  "transit_load_b_kg", "assumed_kg",
+                              "assumed_kg_derived", "assumed_kg_ours",   "robotics_in_transit_kg"};
 const char* const kMass = "mass_in_transit_kg";
 const char* const kSecondsGate = "s_per_module";
 
@@ -154,8 +154,7 @@ std::string CellMassPath() {
   return path != nullptr && path[0] != '\0' ? path : "rover_cell/mass/rows.csv";
 }
 
-std::optional<std::vector<CellMassRow>> LoadCellMass(const std::string& path,
-                                                     std::string* error) {
+std::optional<std::vector<CellMassRow>> LoadCellMass(const std::string& path, std::string* error) {
   std::ifstream file(path, std::ios::binary);
   if (!file) {
     *error = "cannot read " + path;
@@ -169,8 +168,9 @@ std::optional<std::vector<CellMassRow>> LoadCellMass(const std::string& path,
   }
   if (records->empty() ||
       records->front() != std::vector<std::string>(std::begin(kHeader), std::end(kHeader))) {
-    *error = path + ": the header is not layouts,platform,category,item,qty,unit_kg,basis,"
-                    "source,url,sizing";
+    *error = path +
+             ": the header is not layouts,platform,category,item,qty,unit_kg,basis,"
+             "source,url,sizing";
     return std::nullopt;
   }
   std::vector<CellMassRow> rows;
@@ -244,11 +244,10 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
   card->measures.erase(std::remove_if(card->measures.begin(), card->measures.end(),
                                       [](const Measure& m) { return Added(m.name); }),
                        card->measures.end());
-  card->gates.erase(std::remove_if(card->gates.begin(), card->gates.end(),
-                                   [](const Gate& g) {
-                                     return g.name == kSecondsGate || Added(g.name);
-                                   }),
-                    card->gates.end());
+  card->gates.erase(
+      std::remove_if(card->gates.begin(), card->gates.end(),
+                     [](const Gate& g) { return g.name == kSecondsGate || Added(g.name); }),
+      card->gates.end());
   card->cell_mass.clear();
   measure = std::find_if(card->measures.begin(), card->measures.end(),
                          [](const Measure& m) { return m.name == kMass; });
@@ -256,7 +255,8 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
   // Where the mass gate is (or goes back to).
   size_t at_gate = std::min<size_t>(2, card->gates.size());
   for (size_t i = 0; i < card->gates.size(); ++i) {
-    if (card->gates[i].name == "least_clearance_m" || card->gates[i].name == "least_work_clearance_m") {
+    if (card->gates[i].name == "least_clearance_m" ||
+        card->gates[i].name == "least_work_clearance_m") {
       at_gate = i + 1;
     }
   }
@@ -319,8 +319,9 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
         MakeKg("assumed_kg", "P1", Round1(basis["derived"] + basis["ours"]),
                "kilograms whose basis is not published: derived " + Fixed(derived, 1) + " + ours " +
                    Fixed(ours, 1)),
-        MakeKg("assumed_kg_derived", "beside", derived,
-               "basis derived: computed from published inputs by our rule (pedestals, skid members)"),
+        MakeKg(
+            "assumed_kg_derived", "beside", derived,
+            "basis derived: computed from published inputs by our rule (pedestals, skid members)"),
         MakeKg("assumed_kg_ours", "beside", ours, "basis ours: an estimate with its reasoning"),
         Gated(MakeKg("robotics_in_transit_kg", "beside", robotics,
                      "the figure counted before task 329: the checker's transport row less infed "
@@ -329,7 +330,8 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
     card->measures.insert(measure + 1, beside.begin(), beside.end());
     const std::vector<Gate> loads = {LoadGate("transit_load_a_kg", a, "a"),
                                      LoadGate("transit_load_b_kg", b, "b")};
-    card->gates.insert(card->gates.begin() + static_cast<long>(at_gate), loads.begin(), loads.end());
+    card->gates.insert(card->gates.begin() + static_cast<long>(at_gate), loads.begin(),
+                       loads.end());
     if (seconds) {
       Gate g;
       g.name = kSecondsGate;
@@ -355,7 +357,8 @@ std::string CellMassText(const Scorecard& card) {
   if (card.cell_mass.empty()) return "";
   std::map<std::string, std::map<std::string, double>> sums;  // platform -> basis -> kg
   for (const CellMassPart& p : card.cell_mass) sums[p.platform][p.basis] += p.kg;
-  std::string out = "\n# the whole cell in transit by platform and basis, kg (rover_cell/mass/rows.csv)\n";
+  std::string out =
+      "\n# the whole cell in transit by platform and basis, kg (rover_cell/mass/rows.csv)\n";
   for (const auto& [platform, by] : sums) {
     double all = 0.0;
     std::string parts;

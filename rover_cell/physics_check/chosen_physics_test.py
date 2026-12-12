@@ -16,6 +16,7 @@ It also checks that 1, 3 and 4 catch a changed plan, a clip and a module off, on
 record.
 Physics is not run here (about 3 min a bay type). Exit 0 when all hold.
 """
+
 import copy
 import hashlib
 import json
@@ -39,8 +40,12 @@ def ratios(node, where=""):
     """Every (where, joint, ratio) of a torque_ratio list anywhere in the record."""
     if isinstance(node, dict):
         if isinstance(node.get("torque_ratio"), list):
-            label = "%s step %s (%s, %s)" % (where, node.get("number"), node.get("arm", ""),
-                                            node.get("what", ""))
+            label = "%s step %s (%s, %s)" % (
+                where,
+                node.get("number"),
+                node.get("arm", ""),
+                node.get("what", ""),
+            )
             for j, r in enumerate(node["torque_ratio"]):
                 yield label, ("j%d" % (j + 1)) if j < 6 else "track", r
         for k, v in node.items():
@@ -67,8 +72,10 @@ def faults(record, layout_path, plan_path):
     for t in record.get("takes", []):
         along = t["set_down"]["along_mm"]
         if abs(along) > SET_DOWN_ALONG_BOUND_MM:
-            out.append("module %s set %.4f mm along the tube, over the bound %.2f mm" %
-                       (t["module"], along, SET_DOWN_ALONG_BOUND_MM))
+            out.append(
+                "module %s set %.4f mm along the tube, over the bound %.2f mm"
+                % (t["module"], along, SET_DOWN_ALONG_BOUND_MM)
+            )
     return out
 
 
@@ -80,7 +87,9 @@ def worst_along(record):
 def main():
     with open(VERSIONS) as f:
         versions = json.load(f)["versions"]
-    chosen = [v for v in versions if v.get("status") == "chosen" and v.get("direction") == "rover-cell"]
+    chosen = [
+        v for v in versions if v.get("status") == "chosen" and v.get("direction") == "rover-cell"
+    ]
     if not chosen:
         print("no chosen rover-cell version")
         return 1
@@ -107,9 +116,11 @@ def main():
         failed = failed or bool(found)
         if not found:
             worst = max(ratios(record), key=lambda t: t[2])
-            print("%s (%s): record of the current plan, no clip; worst %.4f %s %s; "
-                  "set-down along the tube at most %.4f mm" %
-                  (v["id"], name, worst[2], worst[0], worst[1], worst_along(record)))
+            print(
+                "%s (%s): record of the current plan, no clip; worst %.4f %s %s; "
+                "set-down along the tube at most %.4f mm"
+                % (v["id"], name, worst[2], worst[0], worst[1], worst_along(record))
+            )
         # The check itself: a changed plan and a clip are each caught.
         other = copy.deepcopy(record)
         other["plan_sha256"] = "0" * 64

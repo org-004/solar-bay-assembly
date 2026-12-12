@@ -6,6 +6,7 @@ by task 382's geometry (docs/rover-cell-pallet-presentation/pallets.py) on O's c
 
   python3 -I docs/rover-cell-line-o/margins.py          (from the repository's root)
 """
+
 import importlib.util
 import json
 import os
@@ -14,11 +15,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 _spec = importlib.util.spec_from_file_location(
-    "pallets_382", os.path.join(REPO, "docs", "rover-cell-pallet-presentation", "pallets.py"))
+    "pallets_382", os.path.join(REPO, "docs", "rover-cell-pallet-presentation", "pallets.py")
+)
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 _spec = importlib.util.spec_from_file_location(
-    "record_385", os.path.join(REPO, "docs", "rover-cell-line-n", "record.py"))
+    "record_385", os.path.join(REPO, "docs", "rover-cell-line-n", "record.py")
+)
 R = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R)
 NAMES = ("rover_cell_line_o", "rover_cell_line_o_m8")
@@ -56,9 +59,18 @@ def main():
         other = P.deck(pal[1 - i])
         for what, poly in (("deck", P.deck(p)), ("fork strip", P.behind(p))):
             gaps = [P.gap(poly, k) for k in P.KEEP_OUT.values()]
-            print("| %d (%g, %g, yaw %g) | %s | %s | %.3f |" % (
-                i, p["pos"][0], p["pos"][1], p["yaw_deg"], what,
-                " | ".join("%.3f" % g for g in gaps), P.gap(poly, other)))
+            print(
+                "| %d (%g, %g, yaw %g) | %s | %s | %.3f |"
+                % (
+                    i,
+                    p["pos"][0],
+                    p["pos"][1],
+                    p["yaw_deg"],
+                    what,
+                    " | ".join("%.3f" % g for g in gaps),
+                    P.gap(poly, other),
+                )
+            )
     return 0
 
 

@@ -49,14 +49,14 @@ Layout ReadOnPlatforms(const Json& j) {
   Layout l;
   l.base = String(FIELD(j, path, "base"));
   {
-    Fields(j, path,
-           {"name", "title", "summary", "small_arms_stand", "base",
-            "two_flat_racks", "margins", "ports", "approaches", "tube", "holder",
-            "arms", "pallets", "stocks", "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
-           {"order", "staging", "retreat_legs", "approach_legs", "path_tries", "move_rounding",
-            "swage_after_pins", "borrowed_last", "sample_s", "stowed_apart",
-            "modules_while_bolting", "bay_modules", "first_rail_early", "ways_when_clear",
-            "line", "canopy"});
+    Fields(
+        j, path, {"name",           "title",   "summary", "small_arms_stand", "base",
+                  "two_flat_racks", "margins", "ports",   "approaches",       "tube",
+                  "holder",         "arms",    "pallets", "stocks",           "strap_bolts_from",
+                  "tube_in",        "bay_out", "work",    "rail_order",       "items"},
+        {"order", "staging", "retreat_legs", "approach_legs", "path_tries", "move_rounding",
+         "swage_after_pins", "borrowed_last", "sample_s", "stowed_apart", "modules_while_bolting",
+         "bay_modules", "first_rail_early", "ways_when_clear", "line", "canopy"});
   }
   l.bay_modules = BayModulesOf(j);
   ReadLine(j, &l);  // Before the work: a line has no hole points (layout/layout_line.h).
@@ -65,8 +65,7 @@ Layout ReadOnPlatforms(const Json& j) {
   l.summary = String(FIELD(j, path, "summary"));
   l.small_arms_stand = String(FIELD(j, path, "small_arms_stand"));
   if (l.small_arms_stand != "below") {
-    throw LayoutError("small_arms_stand",
-                      "is \"below\", not \"" + l.small_arms_stand + "\"");
+    throw LayoutError("small_arms_stand", "is \"below\", not \"" + l.small_arms_stand + "\"");
   }
   l.margins = ReadMargins(FIELD(j, path, "margins"));
   l.tube = ReadTube(FIELD(j, path, "tube"));
@@ -129,17 +128,14 @@ Layout ReadOnPlatforms(const Json& j) {
       throw LayoutError(p + ".arm", "no arm \"" + w.arm + "\" in the layout");
     }
     if (FindTool(*arm, w.tool) == nullptr) {
-      throw LayoutError(p + ".tool", "the arm \"" + w.arm + "\" has no tool \"" +
-                                         w.tool + "\"");
+      throw LayoutError(p + ".tool", "the arm \"" + w.arm + "\" has no tool \"" + w.tool + "\"");
     }
     std::vector<int>& own = owner[w.kind];
-    for (int n : ParsePoints(w.points, static_cast<int>(own.size()),
-                             p + ".points")) {
+    for (int n : ParsePoints(w.points, static_cast<int>(own.size()), p + ".points")) {
       if (own[n] >= 0) {
-        throw LayoutError(p + ".points",
-                          "point " + w.kind + " " + std::to_string(n) +
-                              " is given to two arms (" + l.work[own[n]].arm +
-                              " and " + w.arm + ")");
+        throw LayoutError(p + ".points", "point " + w.kind + " " + std::to_string(n) +
+                                             " is given to two arms (" + l.work[own[n]].arm +
+                                             " and " + w.arm + ")");
       }
       own[n] = static_cast<int>(i);
     }
@@ -149,14 +145,13 @@ Layout ReadOnPlatforms(const Json& j) {
     const std::vector<int>& own = owner[kind];
     for (size_t n = 0; n < own.size(); ++n) {
       if (own[n] < 0) {
-        throw LayoutError("work", "point " + kind + " " + std::to_string(n) +
-                                      " is given to no arm");
+        throw LayoutError("work",
+                          "point " + kind + " " + std::to_string(n) + " is given to no arm");
       }
     }
   }
   l.rail_order = String(FIELD(j, path, "rail_order"));
-  if (l.rail_order != "all_rails_then_all_bolts" &&
-      l.rail_order != "each_rail_then_its_bolt") {
+  if (l.rail_order != "all_rails_then_all_bolts" && l.rail_order != "each_rail_then_its_bolt") {
     throw LayoutError("rail_order",
                       "is \"all_rails_then_all_bolts\" or "
                       "\"each_rail_then_its_bolt\", not \"" +
@@ -196,23 +191,27 @@ Layout ReadOnPlatforms(const Json& j) {
   if (j.contains("path_tries")) {  // layout/layout.h
     const int v = Integer(j.at("path_tries"), "path_tries");
     if (v < 2 || v > kMaxPathTries) {
-      throw LayoutError("path_tries", "is not an integer from 2 to " + std::to_string(kMaxPathTries));
+      throw LayoutError("path_tries",
+                        "is not an integer from 2 to " + std::to_string(kMaxPathTries));
     }
     l.path_tries = v;
   }
   if (j.contains("move_rounding")) {  // layout/layout.h
     l.move_rounding = Number(j.at("move_rounding"), "move_rounding");
     if (!(l.move_rounding > 0.002 && l.move_rounding <= kMaxMoveRounding)) {
-      throw LayoutError("move_rounding", "is not above 0.002 and at most " + std::to_string(kMaxMoveRounding));
+      throw LayoutError("move_rounding",
+                        "is not above 0.002 and at most " + std::to_string(kMaxMoveRounding));
     }
   }
   if (j.contains("sample_s")) {  // layout/layout.h
     const double sample = Number(j.at("sample_s"), "sample_s");
-    if (!(sample > 0.0 && sample <= kMaxSampleS)) throw LayoutError("sample_s", "is not in (0, 0.05] s");
+    if (!(sample > 0.0 && sample <= kMaxSampleS))
+      throw LayoutError("sample_s", "is not in (0, 0.05] s");
     l.sample_s = sample;
   }
-  if (j.contains("canopy")) l.canopy = ReadCanopy(j.at("canopy"), "canopy");  // layout/layout_parts.h
-  if (j.contains("stowed_apart")) {  // layout/layout.h
+  if (j.contains("canopy"))
+    l.canopy = ReadCanopy(j.at("canopy"), "canopy");  // layout/layout_parts.h
+  if (j.contains("stowed_apart")) {                   // layout/layout.h
     l.stowed_apart = Bool(j.at("stowed_apart"), "stowed_apart");
   }
   if (j.contains("swage_after_pins")) {  // layout/layout.h
@@ -241,17 +240,16 @@ Layout ReadOnPlatforms(const Json& j) {
     for (size_t i = 0; i < mods.size(); ++i) {
       const int m = Integer(mods[i], At(Sub(op, "modules"), i));
       if (m < 0 || m >= n || seen[m]) {
-        throw LayoutError(At(Sub(op, "modules"), i),
-                          "is not one of the modules 0.." +
-                              std::to_string(n - 1) + " not named before");
+        throw LayoutError(
+            At(Sub(op, "modules"), i),
+            "is not one of the modules 0.." + std::to_string(n - 1) + " not named before");
       }
       seen[m] = true;
       l.order.modules.push_back(m);
     }
     if (static_cast<int>(l.order.modules.size()) != n) {
-      throw LayoutError(Sub(op, "modules"),
-                        "names " + std::to_string(l.order.modules.size()) +
-                            " modules, not all " + std::to_string(n));
+      throw LayoutError(Sub(op, "modules"), "names " + std::to_string(l.order.modules.size()) +
+                                                " modules, not all " + std::to_string(n));
     }
     l.order.modules_start = String(FIELD(o, op, "modules_start"));
     if (l.order.modules_start != "after_all_bolts" &&
@@ -263,15 +261,15 @@ Layout ReadOnPlatforms(const Json& j) {
     if (o.contains("module_set_after")) {  // Task 262: absent = "rail_bolts".
       l.order.module_set_after = String(o.at("module_set_after"), Sub(op, "module_set_after"));
       if (l.order.module_set_after != "rail_bolts" && l.order.module_set_after != "rail_sets") {
-        throw LayoutError(Sub(op, "module_set_after"), "is \"rail_bolts\" or \"rail_sets\", not \"" +
-                                                           l.order.module_set_after + "\"");
+        throw LayoutError(
+            Sub(op, "module_set_after"),
+            "is \"rail_bolts\" or \"rail_sets\", not \"" + l.order.module_set_after + "\"");
       }
     }
     l.order.pin_tools = String(FIELD(o, op, "pin_tools"));
     if (l.order.pin_tools != "just_in_time" && l.order.pin_tools != "early") {
       throw LayoutError(Sub(op, "pin_tools"),
-                        "is \"just_in_time\" or \"early\", not \"" +
-                            l.order.pin_tools + "\"");
+                        "is \"just_in_time\" or \"early\", not \"" + l.order.pin_tools + "\"");
     }
     l.order.note = String(FIELD(o, op, "note"));
     l.order.basis = String(FIELD(o, op, "basis"));
@@ -302,15 +300,13 @@ Layout ReadOnPlatforms(const Json& j) {
     const std::string p = At("approaches", i);
     Approach a = ReadApproach(approaches[i], p);
     if (FindApproach(l, a.kind) != nullptr) {
-      throw LayoutError(p + ".kind", "the kind \"" + a.kind +
-                                         "\" has an approach already");
+      throw LayoutError(p + ".kind", "the kind \"" + a.kind + "\" has an approach already");
     }
     l.approaches.push_back(a);
   }
   for (const std::string& kind : WorkKinds()) {
     if (PointCount(l, kind) > 0 && FindApproach(l, kind) == nullptr) {
-      throw LayoutError("approaches", "the kind \"" + kind +
-                                          "\" has points and no approach");
+      throw LayoutError("approaches", "the kind \"" + kind + "\" has points and no approach");
     }
   }
   ReadRacksAndStages(j, &l);
@@ -359,8 +355,7 @@ std::optional<Layout> LoadLayout(const std::string& path, std::string* error) {
   }
   const std::string stem = std::filesystem::path(path).stem().string();
   if (layout.name != stem) {
-    return fail("name: \"" + layout.name + "\" is not the file's name \"" +
-                stem + "\"");
+    return fail("name: \"" + layout.name + "\" is not the file's name \"" + stem + "\"");
   }
   return layout;
 }
@@ -385,8 +380,7 @@ std::vector<int> PointsOf(const Layout& layout, const Work& work) {
   }
 }
 
-std::vector<int> ParsePointList(const std::string& text, int count,
-                                const std::string& path) {
+std::vector<int> ParsePointList(const std::string& text, int count, const std::string& path) {
   return ParsePoints(text, count, path);
 }
 

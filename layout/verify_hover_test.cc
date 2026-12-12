@@ -54,9 +54,9 @@ std::string Base() { return std::string(kBase) + Dir("HOVER_SUFFIX", ""); }
 // (docs/rover-cell-wait-at-approach/README.md, its seed 2), measured as the
 // committed ones are.
 Plan PlanOf(const std::string& name) {
-  std::ifstream in(Dir("HOVER_PLAN_DIR", Dir("PLAN_DIR", "rover_cell/plans").c_str()) + "/" + name +
-                       ".json",
-                   std::ios::binary);
+  std::ifstream in(
+      Dir("HOVER_PLAN_DIR", Dir("PLAN_DIR", "rover_cell/plans").c_str()) + "/" + name + ".json",
+      std::ios::binary);
   std::stringstream text;
   text << in.rdbuf();
   std::string error;
@@ -150,7 +150,8 @@ TEST(VerifyHover, ThePlanVerifiesAndTheSecondModuleWaitsAboveItsPlace) {
   // No set of the arm starts its work later than without the field, and
   // the three bays end sooner.
   ASSERT_EQ(before.seats.size(), after.seats.size());
-  for (size_t k = 0; k < after.seats.size(); ++k) EXPECT_LE(after.seats[k], before.seats[k] + 1e-6) << k;
+  for (size_t k = 0; k < after.seats.size(); ++k)
+    EXPECT_LE(after.seats[k], before.seats[k] + 1e-6) << k;
   ASSERT_FALSE(plan.events.empty());
   EXPECT_LT(plan.events.back().t1, base.events.back().t1);
 
@@ -195,10 +196,11 @@ TEST(VerifyHover, ThePlanVerifiesAndTheSecondModuleWaitsAboveItsPlace) {
     }
     beside_a_grip += gripped ? 1 : 0;
   }
-  std::printf("module_arm_a waits above a place %d times, %.2f s in all, %.2f s at most; "
-              "%d of them while module_arm_b holds a module; its module is then at least "
-              "%.4f m from that module and %.4f m from module_arm_b's gripper\n",
-              after.above, after.above_s, after.longest_above_s, beside_a_grip, to_module, to_gripper);
+  std::printf(
+      "module_arm_a waits above a place %d times, %.2f s in all, %.2f s at most; "
+      "%d of them while module_arm_b holds a module; its module is then at least "
+      "%.4f m from that module and %.4f m from module_arm_b's gripper\n",
+      after.above, after.above_s, after.longest_above_s, beside_a_grip, to_module, to_gripper);
   EXPECT_GE(beside_a_grip, 9);
   EXPECT_GE(to_module, layout->margins.clearance_m);
   EXPECT_GE(to_gripper, layout->margins.clearance_m);
@@ -277,9 +279,10 @@ TEST(VerifyHover, TheStandingArmIsMeasuredAndAWaitElsewhereIsRefused) {
   EXPECT_GE(samples, 2);
   EXPECT_EQ(static_cast<int>(others.size()), scene->ArmCount() - 1);
   EXPECT_GE(least, layout->margins.clearance_m);
-  std::printf("module_arm_a above its place from %.2f to %.2f s: %d samples, least %.4f m "
-              "against %zu other arms and the cell\n",
-              wait.t0, wait.t1, samples, least, others.size());
+  std::printf(
+      "module_arm_a above its place from %.2f to %.2f s: %d samples, least %.4f m "
+      "against %zu other arms and the cell\n",
+      wait.t0, wait.t1, samples, least, others.size());
 
   // The same samples held to a clearance 2 mm above that least: the wait
   // itself is refused (the plan's margins then differ from the checker's,
@@ -293,10 +296,10 @@ TEST(VerifyHover, TheStandingArmIsMeasuredAndAWaitElsewhereIsRefused) {
   for (const std::string& f : closer.faults) {
     double t = -1.0;
     if (std::sscanf(f.c_str(), "at %lf s", &t) != 1) continue;
-    inside += f.find("module_arm_a") != std::string::npos && t >= wait.t0 - 1e-6 &&
-                      t <= wait.t1 + 1e-6
-                  ? 1
-                  : 0;
+    inside +=
+        f.find("module_arm_a") != std::string::npos && t >= wait.t0 - 1e-6 && t <= wait.t1 + 1e-6
+            ? 1
+            : 0;
   }
   EXPECT_GE(inside, 1) << Faults(closer);
 

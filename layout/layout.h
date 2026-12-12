@@ -69,19 +69,16 @@
 // bay/flat_rack.h (ISO 668's 6.058 x 2.438 m each) set down side by side,
 // long sides adjacent, structurally separate but one cell, the lane between
 // them; its reader reads the rest of the file as a layout on two racks
-// ("two_flat_racks", the lane as the gap, a form no file has). The frame: the origin on the ground under the middle
-// of the pair as set down at the nominal gap, +Y along the racks, +X across;
-// rack "a" stands on -X, its long side at x = -gap_m / 2, rack "b" on +X, its
-// long side at x = +gap_m / 2, both centred on y = 0. Every arm, the holder,
-// and every stock and item that travels names the rack it stands on, "a" or
-// "b" (the field "rack", required on this base and refused on the others):
-// a thing stands on one rack only, and travels on it. Arms may reach across
-// the gap. The checker checks each rack on its own (its stow envelope, what
-// it carries) and the cell as one with rack "b" and everything on it moved to
-// the ends of the stated tolerance of where the racks are set down: the gap
-// from gap_lo_m to gap_hi_m, and rack "b" shifted along Y by up to
-// misalign_m either way. Ports lie on the outline of the pair's outer
-// rectangle.
+// ("two_flat_racks", the lane as the gap, a form no file has). The frame: the origin on the ground
+// under the middle of the pair as set down at the nominal gap, +Y along the racks, +X across; rack
+// "a" stands on -X, its long side at x = -gap_m / 2, rack "b" on +X, its long side at x = +gap_m /
+// 2, both centred on y = 0. Every arm, the holder, and every stock and item that travels names the
+// rack it stands on, "a" or "b" (the field "rack", required on this base and refused on the
+// others): a thing stands on one rack only, and travels on it. Arms may reach across the gap. The
+// checker checks each rack on its own (its stow envelope, what it carries) and the cell as one with
+// rack "b" and everything on it moved to the ends of the stated tolerance of where the racks are
+// set down: the gap from gap_lo_m to gap_hi_m, and rack "b" shifted along Y by up to misalign_m
+// either way. Ports lie on the outline of the pair's outer rectangle.
 //
 // Stages. A torque tube longer than the base is worked in sections: the
 // infeed and the outfeed units move it through the cell, and the work is
@@ -238,9 +235,9 @@ inline constexpr double kMaxMoveRounding = 0.5;
 inline constexpr double kMaxSampleS = 0.05;  // "sample_s" below.
 
 struct Layout {
-  std::string name;            // The file's stem.
+  std::string name;  // The file's stem.
   std::string title;
-  std::string summary;         // One paragraph.
+  std::string summary;           // One paragraph.
   std::string small_arms_stand;  // "below" the tube.
   // "rover_lane" (layout/layout_rover.h); "two_flat_racks" only while its
   // reader reads the rest (layout/layout.cc, ReadOnPlatforms).
@@ -265,24 +262,24 @@ struct Layout {
   TubePlace tube;
   Holder holder;
   std::vector<ArmUse> arms;
-  std::vector<Pallet> pallets;   // At least one.
+  std::vector<Pallet> pallets;  // At least one.
   std::vector<Stock> stocks;
   std::string strap_bolts_from;  // In words.
   Way tube_in;
   Way bay_out;
   std::vector<Work> work;
   std::string rail_order;  // "all_rails_then_all_bolts" or "each_rail_then_its_bolt".
-  WorkOrder order;                    // Only with base "flat_rack"; optional.
+  WorkOrder order;         // Only with base "flat_rack"; optional.
   std::vector<Item> items;
-  std::optional<Canopy> canopy;  // Optional (task 430): layout/layout_parts.h, Canopy.
-  std::vector<Port> ports;            // Only with base "flat_rack".
-  std::vector<Approach> approaches;   // Only with base "flat_rack"; one a kind.
+  std::optional<Canopy> canopy;      // Optional (task 430): layout/layout_parts.h, Canopy.
+  std::vector<Port> ports;           // Only with base "flat_rack".
+  std::vector<Approach> approaches;  // Only with base "flat_rack"; one a kind.
   std::optional<Staging> staging;  // Optional (flat rack); without it one stage, the bay at "tube".
-  std::optional<Line> line;  // Optional, staged rover_lane only (layout/layout_line.h).
-  std::optional<RetreatLegs> retreat_legs;  // Optional on a flat rack base.
+  std::optional<Line> line;        // Optional, staged rover_lane only (layout/layout_line.h).
+  std::optional<RetreatLegs> retreat_legs;   // Optional on a flat rack base.
   std::optional<RetreatLegs> approach_legs;  // Optional on a flat rack base (run 118).
-  std::optional<int> path_tries;  // Optional on a flat rack base.
-  double move_rounding = 0.0;     // Optional; 0 when absent.
+  std::optional<int> path_tries;             // Optional on a flat rack base.
+  double move_rounding = 0.0;                // Optional; 0 when absent.
   // "stowed_apart" (optional, two-platform bases; run 131): the transport
   // rows "rack a stowed apart" and "rack b stowed apart" (layout/layout_stowed.h).
   bool stowed_apart = false;
@@ -355,18 +352,16 @@ inline constexpr char kDefaultDirection[] = "rover-cell";
 // direction whose status is "chosen" and that records a layout. Returns
 // nothing and sets *error when the file cannot be read or parsed or the
 // direction has no such version.
-std::optional<std::string> ChosenLayout(
-    const std::string& versions_path, std::string* error,
-    const std::string& direction = kDefaultDirection);
+std::optional<std::string> ChosenLayout(const std::string& versions_path, std::string* error,
+                                        const std::string& direction = kDefaultDirection);
 
 // The layout the tests that need a rover cell's tracks, pin work, one
 // posture a module or physics record take (run 284): the chosen layout, or,
 // when that is a line (its file has "line", layout/layout_line.h), the newest
 // version of the direction before it, chosen or superseded, whose layout is
 // not one. Returns nothing and sets *error as ChosenLayout.
-std::optional<std::string> ReferenceLayout(
-    const std::string& versions_path, std::string* error,
-    const std::string& direction = kDefaultDirection);
+std::optional<std::string> ReferenceLayout(const std::string& versions_path, std::string* error,
+                                           const std::string& direction = kDefaultDirection);
 
 // The stages of the layout's work: its staging's, or one stage named "1"
 // with offset 0, every rail and module and the holder's own grips and angle
@@ -376,12 +371,8 @@ std::vector<Stage> StagesOf(const Layout& layout);
 // The bay's counts in this layout ("bay_modules"): its modules, its rails
 // (one more) and its holds (bay_hold_0 .. BayHolds - 1).
 inline int BayModules(const Layout& layout) { return layout.bay_modules; }
-inline int BayRails(const Layout& layout) {
-  return bay::RailCount(layout.bay_modules);
-}
-inline int BayHolds(const Layout& layout) {
-  return bay::HoldCount(layout.bay_modules);
-}
+inline int BayRails(const Layout& layout) { return bay::RailCount(layout.bay_modules); }
+inline int BayHolds(const Layout& layout) { return bay::HoldCount(layout.bay_modules); }
 
 // The rails and the modules of a stage, sorted ("all" gives every one of a
 // bay of `bay_modules` modules).
@@ -409,8 +400,7 @@ Layout MovedRackB(const Layout& layout, double dx, double dy);
 
 // Points as a work entry writes them ("all", "0-3,7"), checked against
 // count; throws std::runtime_error naming `path` on a fault.
-std::vector<int> ParsePointList(const std::string& text, int count,
-                                const std::string& path);
+std::vector<int> ParsePointList(const std::string& text, int count, const std::string& path);
 
 // Small lookups. Each returns nullptr when there is none.
 const ArmUse* FindArm(const Layout& layout, const std::string& name);
@@ -440,8 +430,7 @@ std::vector<int> ModulePositions(const Layout& layout);
 std::vector<const Stock*> PinStocks(const Layout& layout);
 // The names of the arms that have a point of any of these kinds, in the
 // layout's order of arms.
-std::vector<std::string> ArmsDoing(const Layout& layout,
-                                   const std::vector<std::string>& kinds);
+std::vector<std::string> ArmsDoing(const Layout& layout, const std::vector<std::string>& kinds);
 const Approach* FindApproach(const Layout& layout, const std::string& kind);
 const Port* FindPort(const Layout& layout, const std::string& name);
 const Stock* FindStock(const Layout& layout, const std::string& name);

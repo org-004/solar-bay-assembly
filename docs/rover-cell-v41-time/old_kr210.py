@@ -10,13 +10,20 @@ Writes two copies of the models directory (symlinks resolved):
   <out>/pre227    arm.xml as it was at 3bb4d61^ whole (armature, damping, gains, torque limits).
 Run from the repository root (it reads `git show 3bb4d61^:models/arm.xml`).
 """
+
 import re
 import shutil
 import subprocess
 import sys
 
-NEW = [("874.18", "267"), ("658.12", "251"), ("559.99", "356"), ("99.95", "47.7"),
-       ("120.7", "57.5"), ("45.12", "37.3")]
+NEW = [
+    ("874.18", "267"),
+    ("658.12", "251"),
+    ("559.99", "356"),
+    ("99.95", "47.7"),
+    ("120.7", "57.5"),
+    ("45.12", "37.3"),
+]
 OLD = [("400", "200"), ("400", "200"), ("300", "200"), ("40", "20"), ("40", "20"), ("10", "10")]
 
 
@@ -37,8 +44,9 @@ def main(argv):
             raise SystemExit("arm.xml: %s not found once" % a)
         s = s.replace(a, 'armature="%s" damping="%s"' % (oa, od))
     open(path, "w").write(s)
-    old = subprocess.run(["git", "show", "3bb4d61^:models/arm.xml"], check=True,
-                         capture_output=True, text=True).stdout
+    old = subprocess.run(
+        ["git", "show", "3bb4d61^:models/arm.xml"], check=True, capture_output=True, text=True
+    ).stdout
     open("%s/pre227/arm.xml" % out, "w").write(old)
     print("wrote %s/armature and %s/pre227" % (out, out))
     return 0

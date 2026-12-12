@@ -66,10 +66,8 @@ Sample Advance(const Sample& start, double dt) {
   Sample s;
   s.jerk = start.jerk;
   s.acceleration = start.acceleration + start.jerk * dt;
-  s.velocity = start.velocity + start.acceleration * dt +
-               start.jerk * dt * dt / 2.0;
-  s.position = start.position + start.velocity * dt +
-               start.acceleration * dt * dt / 2.0 +
+  s.velocity = start.velocity + start.acceleration * dt + start.jerk * dt * dt / 2.0;
+  s.position = start.position + start.velocity * dt + start.acceleration * dt * dt / 2.0 +
                start.jerk * dt * dt * dt / 6.0;
   return s;
 }
@@ -147,8 +145,7 @@ Stretch FromPiece(const Trajectory::Piece& piece) {
 // at that V, A is raised as far as the acceleration limits allow, if the
 // jerk can still keep its share: on a gentle curve, where V is held by the
 // velocity limit, the bend takes almost nothing.
-Limits StretchLimits(const Stretch& stretch, const JointLimits& joint,
-                     double share) {
+Limits StretchLimits(const Stretch& stretch, const JointLimits& joint, double share) {
   double v_max = kInfinity, a_straight = kInfinity, j_straight = kInfinity;
   bool curved = false;
   for (Eigen::Index i = 0; i < stretch.m1.size(); ++i) {
@@ -192,8 +189,7 @@ Limits StretchLimits(const Stretch& stretch, const JointLimits& joint,
     for (Eigen::Index i = 0; i < stretch.m1.size(); ++i) {
       const double m1 = stretch.m1[i], m2 = stretch.m2[i], m3 = stretch.m3[i];
       if (m1 == 0.0) continue;
-      j = std::min(j, (joint.jerk[i] - 3.0 * m2 * v * accel - m3 * v * v * v) /
-                          m1);
+      j = std::min(j, (joint.jerk[i] - 3.0 * m2 * v * accel - m3 * v * v * v) / m1);
     }
     return j;
   };
@@ -209,8 +205,7 @@ Limits StretchLimits(const Stretch& stretch, const JointLimits& joint,
 }
 
 // Two neighbouring stretches as one, held to the stricter bounds of both.
-Stretch Join(const Stretch& first, const Stretch& second,
-             const JointLimits& joint, double share) {
+Stretch Join(const Stretch& first, const Stretch& second, const JointLimits& joint, double share) {
   Stretch joined;
   joined.length = first.length + second.length;
   joined.m1 = first.m1.cwiseMax(second.m1);
@@ -231,8 +226,7 @@ double Reach(double from, const Stretch& stretch) {
   double low = from, high = cap;
   for (int k = 0; k < kBisections; ++k) {
     const double mid = 0.5 * (low + high);
-    (ChangeDistance(from, mid, stretch.limits) <= stretch.length ? low
-                                                                  : high) = mid;
+    (ChangeDistance(from, mid, stretch.limits) <= stretch.length ? low : high) = mid;
   }
   return low;
 }
@@ -241,8 +235,7 @@ double Reach(double from, const Stretch& stretch) {
 // between: the most it can speed up and still slow down in time.
 double Peak(double in, double out, const Stretch& stretch) {
   auto needed = [&](double v) {
-    return ChangeDistance(in, v, stretch.limits) +
-           ChangeDistance(v, out, stretch.limits);
+    return ChangeDistance(in, v, stretch.limits) + ChangeDistance(v, out, stretch.limits);
   };
   const double cap = stretch.limits.velocity;
   if (needed(cap) <= stretch.length) return cap;
@@ -271,19 +264,16 @@ Timing Time(const std::vector<Stretch>& stretches) {
   timing.speed.assign(n + 1, 0.0);
   for (int b = 1; b < n; ++b) {
     if (!stretches[b - 1].stop_after) {
-      timing.speed[b] = std::min(stretches[b - 1].limits.velocity,
-                                 stretches[b].limits.velocity);
+      timing.speed[b] = std::min(stretches[b - 1].limits.velocity, stretches[b].limits.velocity);
     }
   }
   // Backward: no faster than allows slowing down in time for what follows.
   for (int b = n - 1; b >= 1; --b) {
-    timing.speed[b] =
-        std::min(timing.speed[b], Reach(timing.speed[b + 1], stretches[b]));
+    timing.speed[b] = std::min(timing.speed[b], Reach(timing.speed[b + 1], stretches[b]));
   }
   // Forward: no faster than the arm can have got to by then.
   for (int b = 1; b < n; ++b) {
-    timing.speed[b] = std::min(timing.speed[b],
-                               Reach(timing.speed[b - 1], stretches[b - 1]));
+    timing.speed[b] = std::min(timing.speed[b], Reach(timing.speed[b - 1], stretches[b - 1]));
   }
 
   timing.peak.resize(n);
@@ -292,10 +282,10 @@ Timing Time(const std::vector<Stretch>& stretches) {
     const double in = timing.speed[k], out = timing.speed[k + 1];
     const double peak = Peak(in, out, stretch);
     timing.peak[k] = peak;
-    const double changing = ChangeDistance(in, peak, stretch.limits) +
-                            ChangeDistance(peak, out, stretch.limits);
-    timing.duration += ChangeTime(peak - in, stretch.limits) +
-                       ChangeTime(peak - out, stretch.limits);
+    const double changing =
+        ChangeDistance(in, peak, stretch.limits) + ChangeDistance(peak, out, stretch.limits);
+    timing.duration +=
+        ChangeTime(peak - in, stretch.limits) + ChangeTime(peak - out, stretch.limits);
     if (peak > 0.0) {
       timing.duration += std::max(0.0, stretch.length - changing) / peak;
     }
@@ -306,8 +296,7 @@ Timing Time(const std::vector<Stretch>& stretches) {
 // Merges neighbouring stretches wherever that makes the whole no slower,
 // one boundary at a time, sweeping until nothing changes. Also tries one
 // stretch between each pair of stops. Returns the best found and its time.
-std::vector<Stretch> Merge(std::vector<Stretch> stretches,
-                           const JointLimits& joint, double share,
+std::vector<Stretch> Merge(std::vector<Stretch> stretches, const JointLimits& joint, double share,
                            double* duration) {
   double best = Time(stretches).duration;
   for (bool changed = true; changed;) {
@@ -355,8 +344,7 @@ std::vector<Stretch> Merge(std::vector<Stretch> stretches,
 // The waypoints less any within kSamePoint of the one kept before it. The
 // last is kept exactly: if it repeats the one before, it takes that one's
 // place.
-std::vector<Eigen::VectorXd> WithoutRepeats(
-    const std::vector<Eigen::VectorXd>& waypoints) {
+std::vector<Eigen::VectorXd> WithoutRepeats(const std::vector<Eigen::VectorXd>& waypoints) {
   std::vector<Eigen::VectorXd> points = {waypoints.front()};
   for (size_t w = 1; w < waypoints.size(); ++w) {
     const double gap = (waypoints[w] - points.back()).norm();
@@ -421,9 +409,8 @@ Polyline Measure(const std::vector<Eigen::VectorXd>& points) {
 // The polyline with its corners blended, none straying more than
 // `max_deviation`, except that corners marked in `stop` are sharp, with the
 // arm at rest there.
-Shape BuildShape(const std::vector<Eigen::VectorXd>& points,
-                 const Polyline& line, double max_deviation,
-                 const std::vector<bool>& stop) {
+Shape BuildShape(const std::vector<Eigen::VectorXd>& points, const Polyline& line,
+                 double max_deviation, const std::vector<bool>& stop) {
   const int segments = static_cast<int>(line.length.size());
   const std::vector<double>& length = line.length;
   const std::vector<Eigen::VectorXd>& direction = line.direction;
@@ -454,12 +441,9 @@ Shape BuildShape(const std::vector<Eigen::VectorXd>& points,
   std::vector<double> half(segments + 1, 0.0);
   for (int c = 1; c < segments; ++c) {
     const double before =
-        c == 1 ? length[0]
-               : std::max(length[c - 1] / 2, length[c - 1] - wanted[c - 1]);
+        c == 1 ? length[0] : std::max(length[c - 1] / 2, length[c - 1] - wanted[c - 1]);
     const double after =
-        c == segments - 1
-            ? length[c]
-            : std::max(length[c] / 2, length[c] - wanted[c + 1]);
+        c == segments - 1 ? length[c] : std::max(length[c] / 2, length[c] - wanted[c + 1]);
     half[c] = std::min({wanted[c], before, after});
     if (half[c] < kShortestBlend) half[c] = 0.0;
   }
@@ -467,8 +451,8 @@ Shape BuildShape(const std::vector<Eigen::VectorXd>& points,
   Shape shape;
   double s = 0.0;
   for (int k = 0; k < segments; ++k) {
-    const double begin = half[k];      // zero for k == 0
-    const double end = half[k + 1];    // zero for the last segment
+    const double begin = half[k];    // zero for k == 0
+    const double end = half[k + 1];  // zero for the last segment
     const double straight = length[k] - begin - end;
     if (straight > kShortestLine) {
       Trajectory::Piece part;
@@ -498,8 +482,7 @@ Shape BuildShape(const std::vector<Eigen::VectorXd>& points,
       // A corner that turns by less than rounding can tell strays by less
       // than rounding: not counted.
       if (sine[k + 1] >= kStraightOn) {
-        shape.deviation =
-            std::max(shape.deviation, kBulge * half[k + 1] * sine[k + 1]);
+        shape.deviation = std::max(shape.deviation, kBulge * half[k + 1] * sine[k + 1]);
       }
     } else {
       // A sharp corner: the direction jumps, so the arm must be at rest.
@@ -542,8 +525,8 @@ double DistanceToSegment(const Eigen::VectorXd& q, const Eigen::VectorXd& a,
 // and that point is within the tolerance of the line, because the old
 // waypoints there are and the tolerance's neighbourhood of a segment is
 // convex.
-std::vector<Eigen::VectorXd> Simplify(const std::vector<Eigen::VectorXd>& points,
-                                      double tolerance, double* strayed) {
+std::vector<Eigen::VectorXd> Simplify(const std::vector<Eigen::VectorXd>& points, double tolerance,
+                                      double* strayed) {
   *strayed = 0.0;
   std::vector<bool> keep(points.size(), false);
   keep.front() = keep.back() = true;
@@ -578,20 +561,19 @@ std::vector<Eigen::VectorXd> Simplify(const std::vector<Eigen::VectorXd>& points
 
 }  // namespace
 
-std::optional<Trajectory> Trajectory::Plan(
-    const std::vector<Eigen::VectorXd>& waypoints, const JointLimits& limits,
-    const PathTimingOptions& options) {
+std::optional<Trajectory> Trajectory::Plan(const std::vector<Eigen::VectorXd>& waypoints,
+                                           const JointLimits& limits,
+                                           const PathTimingOptions& options) {
   if (waypoints.empty()) return std::nullopt;
   const Eigen::Index n = waypoints.front().size();
-  if (n == 0 || limits.velocity.size() != n ||
-      limits.acceleration.size() != n || limits.jerk.size() != n) {
+  if (n == 0 || limits.velocity.size() != n || limits.acceleration.size() != n ||
+      limits.jerk.size() != n) {
     return std::nullopt;
   }
   for (const Eigen::VectorXd& q : waypoints) {
     if (q.size() != n || !q.allFinite()) return std::nullopt;
   }
-  if (!(options.speed > 0.0 && options.speed <= 1.0) ||
-      !(options.max_deviation >= 0.0)) {
+  if (!(options.speed > 0.0 && options.speed <= 1.0) || !(options.max_deviation >= 0.0)) {
     return std::nullopt;
   }
   // Playing the full-speed trajectory slower by `speed` scales its
@@ -602,8 +584,7 @@ std::optional<Trajectory> Trajectory::Plan(
   joint.velocity *= k;
   joint.acceleration *= k * k;
   joint.jerk *= k * k * k;
-  if (!AllPositiveAndFinite(joint.velocity) ||
-      !AllPositiveAndFinite(joint.acceleration) ||
+  if (!AllPositiveAndFinite(joint.velocity) || !AllPositiveAndFinite(joint.acceleration) ||
       !AllPositiveAndFinite(joint.jerk)) {
     return std::nullopt;
   }
@@ -636,8 +617,7 @@ std::optional<Trajectory> Trajectory::Plan(
   double best_time = kInfinity;
   auto consider = [&](const Shape& shape, double share) {
     double time = kInfinity;
-    std::vector<Stretch> stretches =
-        Merge(stretches_of(shape, share), joint, share, &time);
+    std::vector<Stretch> stretches = Merge(stretches_of(shape, share), joint, share, &time);
     if (time < best_time) {
       best_time = time;
       best_shape = shape;
@@ -651,8 +631,7 @@ std::optional<Trajectory> Trajectory::Plan(
     const Polyline line = Measure(points);
     std::vector<bool> stop(line.length.size(), false);
     for (size_t c = 1; c < stop.size(); ++c) stop[c] = !line.straight_on[c];
-    consider(BuildShape(points, line, options.max_deviation, stop),
-             kShares[1]);
+    consider(BuildShape(points, line, options.max_deviation, stop), kShares[1]);
   }
 
   // Blended, from the waypoints as given and from fewer of them (see
@@ -663,8 +642,7 @@ std::optional<Trajectory> Trajectory::Plan(
     // (A path that comes back to where it started may simplify to nothing.)
     const std::vector<Eigen::VectorXd> kept =
         part == 0.0 ? points
-                    : WithoutRepeats(Simplify(
-                          points, part * options.max_deviation, &strayed));
+                    : WithoutRepeats(Simplify(points, part * options.max_deviation, &strayed));
     if (part > 0.0 && (kept.size() == points.size() || kept.size() < 2)) {
       continue;
     }
@@ -750,15 +728,14 @@ std::optional<Trajectory> Trajectory::Plan(
     const double peak = timing.peak[s];
     restart = std::make_pair(start, in);
     change(in, peak, stretch.limits);
-    const double changing = ChangeDistance(in, peak, stretch.limits) +
-                            ChangeDistance(peak, out, stretch.limits);
+    const double changing =
+        ChangeDistance(in, peak, stretch.limits) + ChangeDistance(peak, out, stretch.limits);
     if (peak > 0.0) append((stretch.length - changing) / peak, 0.0, 0.0);
     change(peak, out, stretch.limits);
     start += stretch.length;
   }
   if (!segments.empty()) {
-    trajectory.duration_ =
-        segments.back().start_time + segments.back().duration;
+    trajectory.duration_ = segments.back().start_time + segments.back().duration;
   }
   return trajectory;
 }
@@ -767,9 +744,8 @@ void Trajectory::PathOn(double s, Eigen::VectorXd* q, Eigen::VectorXd* d1, Eigen
                         Eigen::VectorXd* d3) const {
   s = std::clamp(s, 0.0, length_);
   // The last piece that starts at or before s.
-  auto piece = std::upper_bound(
-      pieces_.begin(), pieces_.end(), s,
-      [](double x, const Piece& p) { return x < p.start; });
+  auto piece = std::upper_bound(pieces_.begin(), pieces_.end(), s,
+                                [](double x, const Piece& p) { return x < p.start; });
   if (piece != pieces_.begin()) --piece;
 
   // The path's position and its first three derivatives with respect to s
@@ -794,7 +770,8 @@ void Trajectory::PathOn(double s, Eigen::VectorXd* q, Eigen::VectorXd* d1, Eigen
   }
 }
 
-void Trajectory::PathAt(double s, Eigen::VectorXd* q, Eigen::VectorXd* d1, Eigen::VectorXd* d2) const {
+void Trajectory::PathAt(double s, Eigen::VectorXd* q, Eigen::VectorXd* d1,
+                        Eigen::VectorXd* d2) const {
   Eigen::VectorXd d3;
   PathOn(s, q, d1, d2, &d3);
 }
@@ -806,7 +783,8 @@ std::vector<double> Trajectory::Knots(double line_step, int blend_intervals,
   const Piece* before = nullptr;
   for (const Piece& p : pieces_) {
     if (!(p.length > 0.0)) continue;
-    const bool jump = before != nullptr && ((before->blend ? before->out : before->in) - p.in).norm() > 1e-9;
+    const bool jump =
+        before != nullptr && ((before->blend ? before->out : before->in) - p.in).norm() > 1e-9;
     const int n = p.blend ? std::max(1, blend_intervals)
                           : std::max(2, static_cast<int>(std::ceil(p.length / line_step - 1e-6)));
     for (int i = 0; i <= n; ++i) {
@@ -828,8 +806,10 @@ std::vector<double> Trajectory::Knots(double line_step, int blend_intervals,
 std::optional<Trajectory> Trajectory::WithPathSpeed(const std::vector<double>& knots,
                                                     const std::vector<double>& speed) const {
   const size_t n = knots.size();
-  if (n < 2 || speed.size() != n || speed.front() != 0.0 || speed.back() != 0.0) return std::nullopt;
-  if (std::abs(knots.front()) > 1e-9 || std::abs(knots.back() - length_) > 1e-9) return std::nullopt;
+  if (n < 2 || speed.size() != n || speed.front() != 0.0 || speed.back() != 0.0)
+    return std::nullopt;
+  if (std::abs(knots.front()) > 1e-9 || std::abs(knots.back() - length_) > 1e-9)
+    return std::nullopt;
   Trajectory t = *this;
   t.segments_.clear();
   double time = 0.0;
@@ -859,9 +839,9 @@ JointSample Trajectory::At(double t) const {
   if (t <= 0.0) return {waypoints_.front(), zero, zero, zero};
 
   // The last segment that starts at or before t, and the path state there.
-  auto segment = std::upper_bound(
-      segments_.begin(), segments_.end(), t,
-      [](double time, const Segment& s) { return time < s.start_time; });
+  auto segment =
+      std::upper_bound(segments_.begin(), segments_.end(), t,
+                       [](double time, const Segment& s) { return time < s.start_time; });
   if (segment != segments_.begin()) --segment;
   const Sample path = Advance(segment->state, t - segment->start_time);
   const double s = std::clamp(path.position, 0.0, length_);

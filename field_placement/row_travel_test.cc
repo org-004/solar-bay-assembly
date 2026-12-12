@@ -25,7 +25,8 @@ TEST(RowTravel, RefusesBadLimits) {
   EXPECT_FALSE(RowTravelTime({0.0, 1.0}, 0.0, 1.0).has_value());
   EXPECT_FALSE(RowTravelTime({0.0, 1.0}, 1.0, -1.0).has_value());
   EXPECT_FALSE(RowTravelTime({0.0}, std::numeric_limits<double>::infinity(), 1.0).has_value());
-  EXPECT_FALSE(RowTravelTime({0.0, std::numeric_limits<double>::quiet_NaN()}, 1.0, 1.0).has_value());
+  EXPECT_FALSE(
+      RowTravelTime({0.0, std::numeric_limits<double>::quiet_NaN()}, 1.0, 1.0).has_value());
 }
 
 }  // namespace

@@ -21,6 +21,7 @@ axes (a 1.0 m box turned 1 deg is off 9 mm at a corner).
   python3 -I docs/rover-cell-skids/offsets.py --checker /tmp/probe/check_layout \
       --runfiles /tmp/probe/check_layout.runfiles/_main --edges    # the grid and each way's edge
 """
+
 import argparse
 import csv
 import io
@@ -42,8 +43,12 @@ NAME = "rover_cell_line_j"
 RACK_W, RACK_L, DECK_Z = 2.438, 6.058, 0.37
 
 AXES = {  # name: (unit, kind index), kind: 0..2 translation x, y, z; 3..5 rotation z, y, x
-    "across": ("mm", 0), "along": ("mm", 1), "height": ("mm", 2),
-    "heading": ("deg", 3), "tilt across": ("deg", 4), "tilt along": ("deg", 5),
+    "across": ("mm", 0),
+    "along": ("mm", 1),
+    "height": ("mm", 2),
+    "heading": ("deg", 3),
+    "tilt across": ("deg", 4),
+    "tilt along": ("deg", 5),
 }
 GRID = {"mm": [10, 25, 50, 100], "deg": [0.25, 0.5, 1.0]}
 
@@ -90,7 +95,10 @@ def moved_pose(layout, v):
     shifted (the order rack_pose.patch uses)."""
     d = json.loads(json.dumps(layout))
     t = list(v[:3])
-    r = mul(rot("z", math.radians(v[3])), mul(rot("y", math.radians(v[4])), rot("x", math.radians(v[5]))))
+    r = mul(
+        rot("z", math.radians(v[3])),
+        mul(rot("y", math.radians(v[4])), rot("x", math.radians(v[5]))),
+    )
     half = d["rover_lane"]["width_m"] / 2.0
     pivot = [half + RACK_W / 2.0, 0.0, DECK_Z]
 
@@ -154,10 +162,19 @@ def run(layout, workdir, checker, runfiles, pose="0 0 0 0 0 0"):
     with open(os.path.join(workdir, NAME + ".json"), "w") as f:
         json.dump(layout, f, indent=1)
     env = dict(os.environ, LAYOUT_DIR=workdir, SBA_B_POSE=pose)
-    out = subprocess.run([checker, NAME, "--checks", "reach,clearance,approach"],
-                         cwd=runfiles, env=env, capture_output=True, text=True)
-    rows = [r for r in csv.DictReader(io.StringIO(
-        "\n".join(l for l in out.stdout.splitlines() if not l.startswith("#"))))]
+    out = subprocess.run(
+        [checker, NAME, "--checks", "reach,clearance,approach"],
+        cwd=runfiles,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    rows = [
+        r
+        for r in csv.DictReader(
+            io.StringIO("\n".join(l for l in out.stdout.splitlines() if not l.startswith("#")))
+        )
+    ]
     if not rows:
         sys.exit("check_layout gave no rows: " + out.stderr[-500:])
     return rows
@@ -172,13 +189,23 @@ def why(row):
 
 
 def summary(rows, nominal_fail):
-    fails = [r for r in rows if r["result"] != "pass" and (r["check"], r["item"], r["arm"]) not in nominal_fail]
+    fails = [
+        r
+        for r in rows
+        if r["result"] != "pass" and (r["check"], r["item"], r["arm"]) not in nominal_fail
+    ]
     if not fails:
         return 0, ""
     worst = fails[0]
     deck = any("flat_rack" in r["detail"] or "two_flat_racks" in r["detail"] for r in fails)
-    text = "%s `%s` (%s %s %s against %s)" % (worst["check"], worst["item"], worst["arm"],
-                                              worst["figure"], worst["unit"], worst["limit"])
+    text = "%s `%s` (%s %s %s against %s)" % (
+        worst["check"],
+        worst["item"],
+        worst["arm"],
+        worst["figure"],
+        worst["unit"],
+        worst["limit"],
+    )
     return len(fails), text + "; " + why(worst) + ("; a rack member among them" if deck else "")
 
 
@@ -191,8 +218,11 @@ def main():
     ap.add_argument("--edges", action="store_true", help="also bisect the first failing offset")
     ap.add_argument("--only", default=None, help="one axis")
     ap.add_argument("--no-grid", action="store_true", help="skip the grid (with --edges)")
-    ap.add_argument("--corners", action="store_true",
-                    help="only the recommended window's corners, all offsets at once")
+    ap.add_argument(
+        "--corners",
+        action="store_true",
+        help="only the recommended window's corners, all offsets at once",
+    )
     ap.add_argument("--window", default=WINDOW, help="inner,along,height mm,tilt deg")
     a = ap.parse_args()
     base = json.load(open(a.layout))
@@ -201,28 +231,47 @@ def main():
     out = a.out or tempfile.mkdtemp(prefix="skid_offsets_")
     nominal = run(base, os.path.join(out, "nominal"), a.checker, a.runfiles)
     nominal_fail = {(r["check"], r["item"], r["arm"]) for r in nominal if r["result"] != "pass"}
-    print("nominal: %d rows, %d fail; lane row %.4f m (limit 0.050)" % (
-        len(nominal), len(nominal_fail), lane_row(base, "across", 0)))
+    print(
+        "nominal: %d rows, %d fail; lane row %.4f m (limit 0.050)"
+        % (len(nominal), len(nominal_fail), lane_row(base, "across", 0))
+    )
     print()
     if a.corners:
         corners(base, out, a, nominal_fail)
         return
-    print("| Offset of b | Value | Pose rows failing | First failing row; why | Lane m (>= 0.050) |")
+    print(
+        "| Offset of b | Value | Pose rows failing | First failing row; why | Lane m (>= 0.050) |"
+    )
     print("|---|---|---|---|---|")
     n = 0
     axes = [a.only] if a.only else list(AXES)
-    for axis in ([] if a.no_grid else axes):
+    for axis in [] if a.no_grid else axes:
         unit = AXES[axis][0]
         for sign in (-1, 1):
             for v in GRID[unit]:
                 val = sign * v
                 n += 1
-                rows = run(moved(base, axis, val), os.path.join(out, "v%02d" % n), a.checker, a.runfiles,
-                           pose_env(axis, val))
+                rows = run(
+                    moved(base, axis, val),
+                    os.path.join(out, "v%02d" % n),
+                    a.checker,
+                    a.runfiles,
+                    pose_env(axis, val),
+                )
                 k, text = summary(rows, nominal_fail)
                 lane = lane_row(base, axis, val)
-                print("| %s | %+g %s | %d | %s | %.4f%s |" % (axis, val, unit, k, text or "none",
-                                                          lane, "" if lane >= 0.05 - 1e-12 else " FAIL"))
+                print(
+                    "| %s | %+g %s | %d | %s | %.4f%s |"
+                    % (
+                        axis,
+                        val,
+                        unit,
+                        k,
+                        text or "none",
+                        lane,
+                        "" if lane >= 0.05 - 1e-12 else " FAIL",
+                    )
+                )
                 sys.stdout.flush()
     if a.edges:
         print()
@@ -239,27 +288,49 @@ def main():
                 while lo < hi_lim:  # double until a fail, the last probe at hi_lim
                     probe = min(probe, hi_lim)
                     n += 1
-                    k, t = summary(run(moved(base, axis, sign * probe), os.path.join(out, "e%03d" % n),
-                                       a.checker, a.runfiles, pose_env(axis, sign * probe)), nominal_fail)
+                    k, t = summary(
+                        run(
+                            moved(base, axis, sign * probe),
+                            os.path.join(out, "e%03d" % n),
+                            a.checker,
+                            a.runfiles,
+                            pose_env(axis, sign * probe),
+                        ),
+                        nominal_fail,
+                    )
                     if k:
                         hi, text = probe, t
                         break
                     lo, probe = probe, probe * 2
                 if hi is None:
-                    print("| %s | %s | >= %g %s | none to %g %s | |" % (axis, "+-"[sign < 0], lo, unit, hi_lim, unit))
+                    print(
+                        "| %s | %s | >= %g %s | none to %g %s | |"
+                        % (axis, "+-"[sign < 0], lo, unit, hi_lim, unit)
+                    )
                     continue
                 while hi - lo > step * 1.01:
                     mid = round((lo + hi) / 2.0 / step) * step
                     if mid <= lo or mid >= hi:
                         break
                     n += 1
-                    k, t = summary(run(moved(base, axis, sign * mid), os.path.join(out, "e%03d" % n),
-                                       a.checker, a.runfiles, pose_env(axis, sign * mid)), nominal_fail)
+                    k, t = summary(
+                        run(
+                            moved(base, axis, sign * mid),
+                            os.path.join(out, "e%03d" % n),
+                            a.checker,
+                            a.runfiles,
+                            pose_env(axis, sign * mid),
+                        ),
+                        nominal_fail,
+                    )
                     if k:
                         hi, text = mid, t
                     else:
                         lo = mid
-                print("| %s | %s | %g %s | %g %s | %s |" % (axis, "+-"[sign < 0], lo, unit, hi, unit, text))
+                print(
+                    "| %s | %s | %g %s | %g %s | %s |"
+                    % (axis, "+-"[sign < 0], lo, unit, hi, unit, text)
+                )
                 sys.stdout.flush()
 
 
@@ -278,15 +349,26 @@ def window_plan(spec):
 
 def corners(base, out, a, nominal_fail):
     import itertools
+
     n = worst = 0
     fails = []
     plan, al, hz, tt = window_plan(a.window)
-    print("window %s: inner side 0..+%s mm at both ends, along, height, tilt +/-" % (a.window, a.window.split(",")[0]))
-    for (dx, hdg), dy, dz, ta, tl in itertools.product(plan, (-al, al), (-hz, hz), (-tt, tt), (-tt, tt)):
+    print(
+        "window %s: inner side 0..+%s mm at both ends, along, height, tilt +/-"
+        % (a.window, a.window.split(",")[0])
+    )
+    for (dx, hdg), dy, dz, ta, tl in itertools.product(
+        plan, (-al, al), (-hz, hz), (-tt, tt), (-tt, tt)
+    ):
         v = [dx, dy, dz, hdg, ta, tl]
         n += 1
-        rows = run(moved_pose(base, v), os.path.join(out, "c%02d" % n), a.checker, a.runfiles,
-                   " ".join("%.9g" % x for x in v))
+        rows = run(
+            moved_pose(base, v),
+            os.path.join(out, "c%02d" % n),
+            a.checker,
+            a.runfiles,
+            " ".join("%.9g" % x for x in v),
+        )
         k, text = summary(rows, nominal_fail)
         if k:
             fails.append((v, k, text))

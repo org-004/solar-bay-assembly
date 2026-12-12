@@ -38,8 +38,7 @@ std::string VersionsPath() {
   return path != nullptr && path[0] != '\0' ? path : "rover_cell/versions.json";
 }
 
-std::optional<std::string> ChosenLayout(const std::string& versions_path,
-                                        std::string* error,
+std::optional<std::string> ChosenLayout(const std::string& versions_path, std::string* error,
                                         const std::string& direction) {
   auto fail = [&](const std::string& message) -> std::optional<std::string> {
     if (error != nullptr) *error = versions_path + ": " + message;
@@ -69,8 +68,7 @@ std::optional<std::string> ChosenLayout(const std::string& versions_path,
   }
 }
 
-std::optional<std::string> ReferenceLayout(const std::string& versions_path,
-                                           std::string* error,
+std::optional<std::string> ReferenceLayout(const std::string& versions_path, std::string* error,
                                            const std::string& direction) {
   auto is_line = [](const std::string& path) {
     std::ifstream in(path);
@@ -169,8 +167,8 @@ bool IsBackedBasis(const std::string& basis) {
 
 const std::vector<std::string>& WorkKinds() {
   static const std::vector<std::string> kinds = {
-      "rail_take",  "rail_set", "strap_bolt", "module_take", "module_set",
-      "locate",     "pin",      "swage",      "pins_take", "rivet"};
+      "rail_take", "rail_set", "strap_bolt", "module_take", "module_set",
+      "locate",    "pin",      "swage",      "pins_take",   "rivet"};
   return kinds;
 }
 
@@ -219,8 +217,7 @@ std::vector<const Stock*> PinStocks(const Layout& layout) {
   return out;
 }
 
-std::vector<std::string> ArmsDoing(const Layout& layout,
-                                   const std::vector<std::string>& kinds) {
+std::vector<std::string> ArmsDoing(const Layout& layout, const std::vector<std::string>& kinds) {
   std::vector<std::string> out;
   for (const ArmUse& arm : layout.arms) {
     bool does = false;

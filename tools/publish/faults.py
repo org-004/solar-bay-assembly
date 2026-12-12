@@ -27,6 +27,7 @@ plan files and its types' score cards and physics records. The stamp (rover_cell
 the job, never by a branch) keeps a hash of each input, so whether a record predates its inputs is known without
 Bazel: kpi/rover_cell.py's note on faults_per_1000 says so until the re-count lands.
 """
+
 import argparse
 import glob
 import hashlib
@@ -47,12 +48,20 @@ KEEP = ()
 # Files of the tree every count reads that the query does not name.
 ALWAYS = ("MODULE.bazel", ".bazelrc", ".bazelversion")
 # The binary's data that a count of a named layout does not read (it reads its own layout's, added per record).
-NOT_READ = ("rover_cell/layouts/", "rover_cell/plans/", "rover_cell/scores/", "rover_cell/physics/",
-            "rover_cell/versions.json", "rover_cell/faults/rover_cell_")
-ABOUT = ("Task 506: the fault records the publish job's faults workflow keeps current on main "
-         "(tools/publish/faults.py): for each kept record, the hash of every file it was counted from, the hash "
-         "of the record that count wrote, and the commit it was counted at; for each frozen record, the commit "
-         "that last wrote it. Written by the job, never by a branch.")
+NOT_READ = (
+    "rover_cell/layouts/",
+    "rover_cell/plans/",
+    "rover_cell/scores/",
+    "rover_cell/physics/",
+    "rover_cell/versions.json",
+    "rover_cell/faults/rover_cell_",
+)
+ABOUT = (
+    "Task 506: the fault records the publish job's faults workflow keeps current on main "
+    "(tools/publish/faults.py): for each kept record, the hash of every file it was counted from, the hash "
+    "of the record that count wrote, and the commit it was counted at; for each frozen record, the commit "
+    "that last wrote it. Written by the job, never by a branch."
+)
 
 
 def sha(path):
@@ -67,7 +76,9 @@ def load(path):
 
 def records(tree):
     """The layout names of the committed records, sorted."""
-    return sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(tree, FAULTS, "rover_cell_*.json")))
+    return sorted(
+        os.path.basename(p)[:-5] for p in glob.glob(os.path.join(tree, FAULTS, "rover_cell_*.json"))
+    )
 
 
 def chosen(tree):
@@ -77,7 +88,11 @@ def chosen(tree):
             v = load(p)
         except (OSError, ValueError):
             continue
-        if isinstance(v, dict) and v.get("status") == "chosen" and isinstance(v.get("layout"), dict):
+        if (
+            isinstance(v, dict)
+            and v.get("status") == "chosen"
+            and isinstance(v.get("layout"), dict)
+        ):
             return os.path.splitext(os.path.basename(v["layout"]["path"]))[0]
     return None
 
@@ -99,16 +114,22 @@ def write_stamps(tree, entries):
 
 
 def last_commit(tree, rel):
-    p = subprocess.run(["git", "-C", tree, "log", "-1", "--format=%h", "--abbrev=8", "--", rel],
-                       capture_output=True, text=True)
+    p = subprocess.run(
+        ["git", "-C", tree, "log", "-1", "--format=%h", "--abbrev=8", "--", rel],
+        capture_output=True,
+        text=True,
+    )
     return p.stdout.strip() or None
 
 
 def moved(tree, entry, name):
     """Why the stamped record predates its inputs ([] when it does not): the inputs whose bytes changed, and
     the record itself when it is not what the stamp's count wrote."""
-    out = [rel for rel, h in sorted(entry.get("inputs", {}).items())
-           if not os.path.isfile(os.path.join(tree, rel)) or sha(os.path.join(tree, rel)) != h]
+    out = [
+        rel
+        for rel, h in sorted(entry.get("inputs", {}).items())
+        if not os.path.isfile(os.path.join(tree, rel)) or sha(os.path.join(tree, rel)) != h
+    ]
     rec = os.path.join(tree, FAULTS, name + ".json")
     if entry.get("output") and os.path.isfile(rec) and sha(rec) != entry["output"]:
         out.append(FAULTS + "/" + name + ".json")
@@ -122,9 +143,17 @@ def status(tree):
         e = stamps.get(name, {})
         if name in keep:
             why = moved(tree, e, name) if e.get("inputs") else ["no stamp of its inputs yet"]
-            out[name] = {"state": "kept-stale" if why else "kept-fresh", "why": why, "commit": e.get("commit")}
+            out[name] = {
+                "state": "kept-stale" if why else "kept-fresh",
+                "why": why,
+                "commit": e.get("commit"),
+            }
         else:
-            out[name] = {"state": "frozen", "why": [], "commit": last_commit(tree, FAULTS + "/" + name + ".json")}
+            out[name] = {
+                "state": "frozen",
+                "why": [],
+                "commit": last_commit(tree, FAULTS + "/" + name + ".json"),
+            }
     return out
 
 
@@ -137,7 +166,7 @@ def args_of(record):
     cmd = record.get("command", "")
     if not cmd.startswith(PREFIX):
         raise ValueError("its command is not %r..." % PREFIX)
-    return shlex.split(cmd[len(PREFIX):])
+    return shlex.split(cmd[len(PREFIX) :])
 
 
 def type_files(tree, record):
@@ -147,8 +176,12 @@ def type_files(tree, record):
         n = t.get("layout")
         if not n:
             continue
-        for rel in ("rover_cell/layouts/%s.json", "rover_cell/plans/%s.json", "rover_cell/scores/%s.json",
-                    "rover_cell/physics/%s.json"):
+        for rel in (
+            "rover_cell/layouts/%s.json",
+            "rover_cell/plans/%s.json",
+            "rover_cell/scores/%s.json",
+            "rover_cell/physics/%s.json",
+        ):
             if os.path.isfile(os.path.join(tree, rel % n)):
                 out.append(rel % n)
     return out
@@ -158,14 +191,18 @@ def closure(tree):
     """The files of the tree in //physics:count_faults's source closure and its BUILD/.bzl files (bazel query),
     less the binary's data a named count does not read."""
     q = 'kind("source file", deps(%s)) + buildfiles(deps(%s))' % (TARGET, TARGET)
-    p = subprocess.run(["bazel", "query", "--noshow_progress", q, "--output=label"], cwd=tree,
-                       capture_output=True, text=True)
+    p = subprocess.run(
+        ["bazel", "query", "--noshow_progress", q, "--output=label"],
+        cwd=tree,
+        capture_output=True,
+        text=True,
+    )
     if p.returncode != 0:
         raise RuntimeError("bazel query failed: %s" % p.stderr[-800:])
     out = []
     for label in p.stdout.split():
         if not label.startswith("//"):
-            continue          # an external repository: pinned by MODULE.bazel
+            continue  # an external repository: pinned by MODULE.bazel
         pkg, _, name = label[2:].partition(":")
         rel = (pkg + "/" + name) if pkg else name
         if not rel.startswith(NOT_READ) and os.path.isfile(os.path.join(tree, rel)):
@@ -174,7 +211,11 @@ def closure(tree):
 
 
 def inputs(tree, record, code):
-    files = set(code) | set(type_files(tree, record)) | {f for f in ALWAYS if os.path.isfile(os.path.join(tree, f))}
+    files = (
+        set(code)
+        | set(type_files(tree, record))
+        | {f for f in ALWAYS if os.path.isfile(os.path.join(tree, f))}
+    )
     return {rel: sha(os.path.join(tree, rel)) for rel in sorted(files)}
 
 
@@ -186,47 +227,94 @@ def count(tree, name, threads, log):
     args = args_of(load(path))
     if "--write" not in args:
         args += ["--out", path]
-    cmd = ["bazel", "run", "--config=opt", "--noshow_progress", TARGET, "--"] + args + ["--threads", str(threads)]
-    print("faults: counting %s again: %s" % (name, " ".join(shlex.quote(a) for a in cmd)), file=log, flush=True)
+    cmd = (
+        ["bazel", "run", "--config=opt", "--noshow_progress", TARGET, "--"]
+        + args
+        + ["--threads", str(threads)]
+    )
+    print(
+        "faults: counting %s again: %s" % (name, " ".join(shlex.quote(a) for a in cmd)),
+        file=log,
+        flush=True,
+    )
     t0 = time.time()
     p = subprocess.run(cmd, cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     took = time.time() - t0
     tail = "\n".join(p.stdout.splitlines()[-6:])
     if p.returncode != 0:
-        raise RuntimeError("count_faults %s exited %d after %.0f s:\n%s" % (name, p.returncode, took, tail))
+        raise RuntimeError(
+            "count_faults %s exited %d after %.0f s:\n%s" % (name, p.returncode, took, tail)
+        )
     after = open(path, "rb").read()
-    print("faults: %s counted in %.0f s (%.1f min); the record is %s" % (
-        name, took, took / 60, "changed" if after != before else "byte-identical to the committed one"),
-        file=log, flush=True)
+    print(
+        "faults: %s counted in %.0f s (%.1f min); the record is %s"
+        % (
+            name,
+            took,
+            took / 60,
+            "changed" if after != before else "byte-identical to the committed one",
+        ),
+        file=log,
+        flush=True,
+    )
     return after != before
 
 
 def run(tree, force, threads, log=sys.stdout):
     stamps, st = load_stamps(tree), status(tree)
-    head = subprocess.run(["git", "-C", tree, "rev-parse", "--short=8", "HEAD"], capture_output=True,
-                          text=True).stdout.strip() or "this"
+    head = (
+        subprocess.run(
+            ["git", "-C", tree, "rev-parse", "--short=8", "HEAD"], capture_output=True, text=True
+        ).stdout.strip()
+        or "this"
+    )
     entries, changed, code = {}, [], None
     for name, s in st.items():
         if s["state"] == "frozen":
-            entries[name] = {"frozen": "not kept current: counted on its own branch, history of its line "
-                                       "(tools/publish/faults.py)", "commit": s["commit"]}
+            entries[name] = {
+                "frozen": "not kept current: counted on its own branch, history of its line (tools/publish/faults.py)",
+                "commit": s["commit"],
+            }
             continue
         if s["state"] == "kept-fresh" and not force:
             entries[name] = stamps[name]
-            print("faults: %s is fresh (counted at %s)" % (name, stamps[name].get("commit")), file=log)
+            print(
+                "faults: %s is fresh (counted at %s)" % (name, stamps[name].get("commit")), file=log
+            )
             continue
-        print("faults: %s is stale: %s" % (name, ", ".join(s["why"][:6]) + (
-            " and %d more" % (len(s["why"]) - 6) if len(s["why"]) > 6 else "") if s["why"] else "forced"), file=log)
+        print(
+            "faults: %s is stale: %s"
+            % (
+                name,
+                ", ".join(s["why"][:6])
+                + (" and %d more" % (len(s["why"]) - 6) if len(s["why"]) > 6 else "")
+                if s["why"]
+                else "forced",
+            ),
+            file=log,
+        )
         if count(tree, name, threads, log):
             changed.append(name)
         code = closure(tree) if code is None else code
         record = load(os.path.join(tree, FAULTS, name + ".json"))
-        entries[name] = {"commit": head, "inputs": inputs(tree, record, code),
-                         "output": sha(os.path.join(tree, FAULTS, name + ".json"))}
+        entries[name] = {
+            "commit": head,
+            "inputs": inputs(tree, record, code),
+            "output": sha(os.path.join(tree, FAULTS, name + ".json")),
+        }
     if entries != stamps:
         write_stamps(tree, entries)
-    print("publish: changed: %s" % ("faults " + " ".join(changed) if changed else
-                                     "faults stamps" if entries != stamps else "nothing"), file=log)
+    print(
+        "publish: changed: %s"
+        % (
+            "faults " + " ".join(changed)
+            if changed
+            else "faults stamps"
+            if entries != stamps
+            else "nothing"
+        ),
+        file=log,
+    )
     return 0
 
 
@@ -237,7 +325,9 @@ def main(argv):
     s.add_argument("--json", action="store_true")
     sub.add_parser("stale")
     r = sub.add_parser("run")
-    r.add_argument("--force", action="store_true", help="count every kept record again, stale or not")
+    r.add_argument(
+        "--force", action="store_true", help="count every kept record again, stale or not"
+    )
     r.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--tree", default=ROOT)
     a = ap.parse_args(argv)
@@ -248,7 +338,10 @@ def main(argv):
             print(json.dumps(st, indent=1, sort_keys=True))
         else:
             for name, s in st.items():
-                print("%-30s %-10s %-9s %s" % (name, s["state"], s["commit"] or "-", ", ".join(s["why"][:3])))
+                print(
+                    "%-30s %-10s %-9s %s"
+                    % (name, s["state"], s["commit"] or "-", ", ".join(s["why"][:3]))
+                )
         return 0
     if a.cmd == "stale":
         for name in stale_names(tree):

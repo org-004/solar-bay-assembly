@@ -5,6 +5,7 @@ other. Run it again after M's rows change (idempotent).
 
   python3 -I docs/rover-cell-line-n/rows_n.py [--check]     (from the repository's root)
 """
+
 import csv
 import io
 import os

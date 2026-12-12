@@ -1,7 +1,6 @@
 // The checks on a layout. See layout/layout_check.h.
 
 #include "layout/layout_check.h"
-#include "layout/pallet_dock.h"
 
 #include <algorithm>
 #include <array>
@@ -30,6 +29,8 @@
 #include "arm/arm_catalog.h"
 #include "bay/bay_hardware.h"
 #include "bay/flat_rack.h"
+#include "core/mj_handles.h"
+#include "core/portable_random.h"
 #include "layout/layout_line.h"
 #include "layout/layout_rover.h"
 #include "layout/layout_rover_rows.h"
@@ -39,8 +40,7 @@
 #include "layout/layout_stage_rows.h"
 #include "layout/layout_stages.h"
 #include "layout/pair_query_cache.h"
-#include "core/mj_handles.h"
-#include "core/portable_random.h"
+#include "layout/pallet_dock.h"
 
 namespace cell::layout {
 namespace {
@@ -49,15 +49,15 @@ using Vec = Eigen::Vector3d;
 using Q6 = std::array<double, 6>;  // radians
 
 constexpr double kDeg = std::numbers::pi / 180.0;
-constexpr double kFar = kSceneFar;        // m, the most a distance looks.
-constexpr double kPinMagazineMass = 0.5;  // kg, ours.
-constexpr double kShort = 0.005;          // A fastening tool stops this short.
-constexpr double kPosTol = 1e-4;          // m
-constexpr double kAngTol = 1e-3;          // rad
-constexpr double kOrientWeight = 0.5;     // m per rad in the IK's error.
+constexpr double kFar = kSceneFar;                             // m, the most a distance looks.
+constexpr double kPinMagazineMass = 0.5;                       // kg, ours.
+constexpr double kShort = 0.005;                               // A fastening tool stops this short.
+constexpr double kPosTol = 1e-4;                               // m
+constexpr double kAngTol = 1e-3;                               // rad
+constexpr double kOrientWeight = 0.5;                          // m per rad in the IK's error.
 constexpr double kBoltFreeLength = bay::kStrapBoltFreeLength;  // m
-constexpr double kLegStep = 0.005;        // m, the most between two samples.
-constexpr double kLegJumpDeg = 10.0;      // The most a joint turns between them.
+constexpr double kLegStep = 0.005;                             // m, the most between two samples.
+constexpr double kLegJumpDeg = 10.0;  // The most a joint turns between them.
 
 std::string Fmt(const char* format, ...) {
   char buffer[4096];
@@ -71,8 +71,7 @@ std::string Fmt(const char* format, ...) {
 Vec V(const Vec3& a) { return {a[0], a[1], a[2]}; }
 
 bool Wanted(const std::vector<std::string>& list, const std::string& what) {
-  return list.empty() ||
-         std::find(list.begin(), list.end(), what) != list.end();
+  return list.empty() || std::find(list.begin(), list.end(), what) != list.end();
 }
 
 // ------------------------------------------------------------ the arms
@@ -83,7 +82,7 @@ struct ArmCtx {
   std::vector<Q6> seeds;
   std::optional<Q6> last;
   double last_track = 0.0;  // The carriage at `last` (the posture choice).
-  ArmPlacer placer;          // Its bodies, for Solve's kinematics.
+  ArmPlacer placer;         // Its bodies, for Solve's kinematics.
 };
 
 std::array<double, 6> ToDeg(const Q6& q) {
@@ -110,7 +109,7 @@ using Pose = ArmPose;
 
 // What the reach and clearance checks found at one point.
 struct PointResult {
-  bool solved = false;   // A pose was looked for.
+  bool solved = false;  // A pose was looked for.
   bool reached = false;
   bool clear = false;
   Pose pose;
@@ -126,27 +125,26 @@ struct PointResult {
 // What the walk along one leg (approach or retreat) found.
 struct LegResult {
   bool walked = false;
-  bool reached = false;      // Every sample, the far pose included.
-  Q6 far{};                  // The far pose (the last sample reached).
-  double length = 0.0;       // m
+  bool reached = false;  // Every sample, the far pose included.
+  Q6 far{};              // The far pose (the last sample reached).
+  double length = 0.0;   // m
   int samples = 0;
   double figure = kFar;
   Nearest nearest;
-  bool by_design = false;    // The figure's pair is by design.
-  bool at_far = false;       // The figure is the far pose's.
-  double at_m = 0.0;         // Where along the leg the figure is.
-  double margin_deg = 1e9;   // Least joint margin over the leg.
+  bool by_design = false;   // The figure's pair is by design.
+  bool at_far = false;      // The figure is the far pose's.
+  double at_m = 0.0;        // Where along the leg the figure is.
+  double margin_deg = 1e9;  // Least joint margin over the leg.
   std::string margin_joint;
   std::string held;
-  std::string why;           // Not walked or not reached: why.
-  std::vector<Q6> path;      // The work pose, then every sample reached.
+  std::string why;       // Not walked or not reached: why.
+  std::vector<Q6> path;  // The work pose, then every sample reached.
 };
 
 // ------------------------------------------------------------ the checker
 class Checker {
  public:
-  Checker(const Layout& layout, const CheckOptions& options)
-      : L_(layout), opt_(options) {}
+  Checker(const Layout& layout, const CheckOptions& options) : L_(layout), opt_(options) {}
 
   bool Init(const ModelPaths& paths, std::string* error);
 
@@ -173,15 +171,14 @@ class Checker {
   std::vector<CheckRow> WaitPoseRows(const std::string& check);
 
   // The state for a picture.
-  bool State(const std::string& kind, int index, LayoutState* state,
-             std::string* error);
+  bool State(const std::string& kind, int index, LayoutState* state, std::string* error);
 
  private:
   struct Job {  // One point of one kind, as solved.
     WorkPoint point;
     StepScene sc;  // Who, with what, what is there, what is by design.
     PointResult result;
-    LegResult legs[2];  // Approach, retreat.
+    LegResult legs[2];       // Approach, retreat.
     bool legs_done = false;  // Walked for the chosen pose already.
     bool in_scope = true;    // A point of the stage checked (CheckOptions::stage).
   };
@@ -193,12 +190,11 @@ class Checker {
   void SetPose(int arm, const Pose& p) { scene_->SetPose(data_.get(), arm, p); }
   // `placed`: the data's kinematics are current but for the arm's joints
   // and track.
-  IkResult Solve(int arm, int site, const Target& t, double track,
-                 const Q6& seed, bool placed = false);
-  std::vector<std::pair<double, std::string>> TrackCandidates(
-      int arm, const WorkPoint& p, int count, std::string* why) const;
-  CheckRow ToolInFreeSpace(const std::string& kind, const ArmUse& arm,
-                           const Tool& tool) const;
+  IkResult Solve(int arm, int site, const Target& t, double track, const Q6& seed,
+                 bool placed = false);
+  std::vector<std::pair<double, std::string>> TrackCandidates(int arm, const WorkPoint& p,
+                                                              int count, std::string* why) const;
+  CheckRow ToolInFreeSpace(const std::string& kind, const ArmUse& arm, const Tool& tool) const;
   Nearest PoseClearance(Job& job);
   void SolveJob(Job& job, int count);
   void SolvePosture(Job& job, int arm, int site,
@@ -222,13 +218,12 @@ class Checker {
     double track = 0.0;
     double perr = 0.0;
   };
-  std::map<std::pair<std::string, int>, Preset> presets_;  // (kind, index)
+  std::map<std::pair<std::string, int>, Preset> presets_;      // (kind, index)
   std::set<std::tuple<int, std::string, int>> presets_tried_;  // arm, kind, module
   // Walks one leg of the job's pose (job.result) into job.legs[leg].
   void WalkLeg(Job& job, int leg, const Approach& rule);
   bool LegPasses(const LegResult& r) const {
-    return r.walked && r.why.empty() && r.reached &&
-           r.figure >= opt_.clearance_m;
+    return r.walked && r.why.empty() && r.reached && r.figure >= opt_.clearance_m;
   }
   Nearest FreeSpace(const Job& job, std::string* which);
   // The scene's AtWorkPoint, with the bay as built in staged work
@@ -264,7 +259,7 @@ class Checker {
     Vec flange = Vec::Zero();  // Where the rule puts the flange.
     double margin_deg = 0.0;
     std::string margin_joint;
-    Nearest nearest;           // The worst over its tools.
+    Nearest nearest;  // The worst over its tools.
     std::string worst_tool;
     std::string why;
   };
@@ -301,8 +296,8 @@ bool Checker::Init(const ModelPaths& paths, std::string* error) {
 // Damped least squares over six joints, the carriage at `track`.
 // After one whole mj_kinematics (none if `placed`) only the arm's bodies are
 // placed again (ArmPlacer): the same poses, to the bit.
-IkResult Checker::Solve(int arm, int site, const Target& t, double track,
-                        const Q6& seed, bool placed) {
+IkResult Checker::Solve(int arm, int site, const Target& t, double track, const Q6& seed,
+                        bool placed) {
   const mjModel& m = M();
   const SceneArm& a = *arms_[arm].s;
   mjData* d = data_.get();
@@ -320,8 +315,8 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
   SiteCom com(m, site);  // mj_comPos for this site's Jacobian alone.
   // A step places the arm's bodies and this site alone; the last eval (jac
   // null) places all of the arm and leaves the data at the result.
-  auto eval = [&](const Q6& qq, Eigen::Matrix<double, 6, 1>* e,
-      Eigen::Matrix<double, 6, 6>* jac, double* perr, double* aerr) {
+  auto eval = [&](const Q6& qq, Eigen::Matrix<double, 6, 1>* e, Eigen::Matrix<double, 6, 6>* jac,
+                  double* perr, double* aerr) {
     for (int j = 0; j < 6; ++j) d->qpos[a.h->qpos[j]] = qq[j];
     if (placed && arms_[arm].placer.CanPlace(m, d)) {
       if (jac) {
@@ -334,10 +329,8 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
     }
     placed = true;
     if (jac) com.Update(m, d);
-    const Vec p(d->site_xpos[3 * site], d->site_xpos[3 * site + 1],
-                d->site_xpos[3 * site + 2]);
-    Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> rc(
-        d->site_xmat + 9 * site);
+    const Vec p(d->site_xpos[3 * site], d->site_xpos[3 * site + 1], d->site_xpos[3 * site + 2]);
+    Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> rc(d->site_xmat + 9 * site);
     const Vec ep = t.p - p;
     Vec er;
     Eigen::Matrix3d proj = Eigen::Matrix3d::Identity();
@@ -351,8 +344,7 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
       const double ang = std::atan2(cr.norm(), zc.dot(t.z));
       Vec axis = cr;
       if (axis.norm() < 1e-12) {
-        axis = std::abs(zc.x()) < 0.9 ? zc.cross(Vec::UnitX())
-                                      : zc.cross(Vec::UnitY());
+        axis = std::abs(zc.x()) < 0.9 ? zc.cross(Vec::UnitX()) : zc.cross(Vec::UnitY());
       }
       er = axis.normalized() * ang;
       *aerr = std::abs(ang);
@@ -382,8 +374,7 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
   for (int it = 0; it < 300; ++it) {
     if (perr < kPosTol && aerr < kAngTol) break;
     const Eigen::Matrix<double, 6, 6> A =
-        jac * jac.transpose() +
-        lambda * lambda * Eigen::Matrix<double, 6, 6>::Identity();
+        jac * jac.transpose() + lambda * lambda * Eigen::Matrix<double, 6, 6>::Identity();
     Eigen::Matrix<double, 6, 1> dq = jac.transpose() * A.ldlt().solve(e);
     const double big = dq.cwiseAbs().maxCoeff();
     if (big > 0.25) dq *= 0.25 / big;
@@ -419,8 +410,9 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
   return out;
 }
 
-std::vector<std::pair<double, std::string>> Checker::TrackCandidates(
-    int arm, const WorkPoint& p, int count, std::string* why) const {
+std::vector<std::pair<double, std::string>> Checker::TrackCandidates(int arm, const WorkPoint& p,
+                                                                     int count,
+                                                                     std::string* why) const {
   const ArmUse& use = Use(arm);
   std::vector<std::pair<double, std::string>> out;
   if (!use.track) {
@@ -431,20 +423,18 @@ std::vector<std::pair<double, std::string>> Checker::TrackCandidates(
   auto stop = use.stops.find(p.kind);
   if (stop != use.stops.end() && !stop->second.empty()) {
     const std::vector<double>& v = stop->second;
-    const double value = v.size() == 1 ? v[0]
+    const double value = v.size() == 1                          ? v[0]
                          : p.index < static_cast<int>(v.size()) ? v[p.index]
                                                                 : 0.0;
     if ((v.size() == 1 || static_cast<int>(v.size()) == count) &&
         (value < tr.lo - 1e-9 || value > tr.hi + 1e-9)) {
-      *why = Fmt("stop %.3f outside the track's %.3f..%.3f", value, tr.lo,
-                 tr.hi);
+      *why = Fmt("stop %.3f outside the track's %.3f..%.3f", value, tr.lo, tr.hi);
       return {};
     }
     if (v.size() == 1) {
       out.push_back({v[0], Fmt("track %.3f (the stop)", v[0])});
     } else if (static_cast<int>(v.size()) == count && p.index < count) {
-      out.push_back({v[p.index], Fmt("track %.3f (stop %d)", v[p.index],
-                                     p.index)});
+      out.push_back({v[p.index], Fmt("track %.3f (stop %d)", v[p.index], p.index)});
     }
     return out;  // Empty when the stops do not fit: the caller says so.
   }
@@ -461,9 +451,7 @@ std::vector<std::pair<double, std::string>> Checker::TrackCandidates(
   return out;
 }
 
-bool Has(const std::vector<int>& v, int x) {
-  return std::find(v.begin(), v.end(), x) != v.end();
-}
+bool Has(const std::vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); }
 
 StepScene Checker::At(const WorkPoint& p, Leg leg) const {
   StepScene sc = scene_->AtWorkPoint(p, leg);
@@ -511,16 +499,13 @@ Nearest Checker::PoseClearance(Job& job) {
       which = static_cast<int>(s);
     }
   }
-  job.result.scene_note =
-      sc.built.size() > 1
-          ? (which == 1 ? "worse with the next module on"
-                        : "worse before the next module")
-          : "";
+  job.result.scene_note = sc.built.size() > 1 ? (which == 1 ? "worse with the next module on"
+                                                            : "worse before the next module")
+                                              : "";
   return worst;
 }
 
-void Checker::Margin(int arm, const Q6& q, double* margin,
-                     std::string* joint) const {
+void Checker::Margin(int arm, const Q6& q, double* margin, std::string* joint) const {
   const SceneArm& a = *arms_[arm].s;
   *margin = 1e9;
   for (int j = 0; j < 6; ++j) {
@@ -564,10 +549,9 @@ void Checker::SolveJob(Job& job, int count) {
   std::string why;
   const auto tracks = TrackCandidates(ai, job.point, count, &why);
   if (tracks.empty()) {
-    r.why = !why.empty()
-                ? why
-                : Fmt("the layout's stops for %s do not fit its %d points",
-                      job.point.kind.c_str(), count);
+    r.why = !why.empty() ? why
+                         : Fmt("the layout's stops for %s do not fit its %d points",
+                               job.point.kind.c_str(), count);
     return;
   }
   const std::vector<Target> targets = TargetsOf(job.point);
@@ -710,12 +694,10 @@ int Checker::Family(int arm) const {
     if (jid[j] < 0) return -1;
   }
   auto anchor = [&](int j) {
-    return Vec(d->xanchor[3 * jid[j]], d->xanchor[3 * jid[j] + 1],
-               d->xanchor[3 * jid[j] + 2]);
+    return Vec(d->xanchor[3 * jid[j]], d->xanchor[3 * jid[j] + 1], d->xanchor[3 * jid[j] + 2]);
   };
   auto axis = [&](int j) {
-    return Vec(d->xaxis[3 * jid[j]], d->xaxis[3 * jid[j] + 1],
-               d->xaxis[3 * jid[j] + 2]);
+    return Vec(d->xaxis[3 * jid[j]], d->xaxis[3 * jid[j] + 1], d->xaxis[3 * jid[j] + 2]);
   };
   const Vec a1 = axis(0).normalized();
   const Vec wc = anchor(4);
@@ -724,8 +706,7 @@ int Checker::Family(int arm) const {
   const Vec fwd = a1.cross(axis(1)).normalized();
   const Vec rel = wc - anchor(0);
   const int shoulder = rel.dot(fwd) < 0.0 ? 1 : 0;
-  const int elbow =
-      (anchor(2) - anchor(1)).cross(wc - anchor(2)).dot(axis(1)) < 0.0 ? 1 : 0;
+  const int elbow = (anchor(2) - anchor(1)).cross(wc - anchor(2)).dot(axis(1)) < 0.0 ? 1 : 0;
   const int wrist = axis(3).cross(axis(5)).dot(axis(4)) < 0.0 ? 1 : 0;
   return shoulder | (elbow << 1) | (wrist << 2);
 }
@@ -749,8 +730,7 @@ int Checker::Family(int arm) const {
 // wins, the lower first. The holes take those poses, windings nearest the
 // previous hole's (rows: "(one posture per module)"); else the above holds.
 void Checker::PresetModule(const Job& first, int ai) {
-  if (!presets_tried_.insert({ai, first.point.kind, first.point.module})
-           .second) {
+  if (!presets_tried_.insert({ai, first.point.kind, first.point.module}).second) {
     return;
   }
   ArmCtx& a = arms_[ai];
@@ -759,15 +739,13 @@ void Checker::PresetModule(const Job& first, int ai) {
   const int count = static_cast<int>(list.size());
   std::vector<Job*> holes;
   for (Job& j : list) {
-    if (j.point.module == first.point.module && j.point.hole >= 0 &&
-        j.sc.arm == ai && j.sc.error.empty() && j.in_scope &&
-        (&j == &first || !j.result.solved)) {
+    if (j.point.module == first.point.module && j.point.hole >= 0 && j.sc.arm == ai &&
+        j.sc.error.empty() && j.in_scope && (&j == &first || !j.result.solved)) {
       holes.push_back(&j);
     }
   }
-  std::stable_sort(holes.begin(), holes.end(), [](const Job* x, const Job* y) {
-    return x->point.hole < y->point.hole;
-  });
+  std::stable_sort(holes.begin(), holes.end(),
+                   [](const Job* x, const Job* y) { return x->point.hole < y->point.hole; });
   if (holes.empty()) return;
   const Q6 anchor = a.last ? *a.last : a.s->wait;
   std::vector<Q6> seeds = {anchor};
@@ -849,8 +827,7 @@ void Checker::PresetModule(const Job& first, int ai) {
   // joints' at the datasheet's speeds or the carriage's at its speed,
   // whichever is longer), then whose move from the anchor is least; the
   // family with the least of these wins, the lower number on a tie.
-  auto move_s = [&](const Q6& from, double from_track, const Q6& to,
-                    double to_track) {
+  auto move_s = [&](const Q6& from, double from_track, const Q6& to, double to_track) {
     double t = PostureSeconds(ai, from, Unwind(ai, to, from));
     if (use.track && use.track->speed > 0.0) {
       t = std::max(t, std::abs(to_track - from_track) / use.track->speed);
@@ -889,8 +866,7 @@ void Checker::PresetModule(const Job& first, int ai) {
     for (int k : in[0]) {
       Best b;
       b.worst = 0.0;
-      b.from_anchor =
-          move_s(anchor, anchor_track, options[0][k].q, options[0][k].track);
+      b.from_anchor = move_s(anchor, anchor_track, options[0][k].q, options[0][k].track);
       b.path = {k};
       cur.push_back(b);
     }
@@ -902,9 +878,8 @@ void Checker::PresetModule(const Job& first, int ai) {
           const Option& from = options[h - 1][b.path.back()];
           const double turn = std::abs(Unwind(ai, options[h][k].q, from.q)[5] - from.q[5]) / kDeg;
           if (use.wrist_turn_deg > 0.0 && turn > use.wrist_turn_deg + 1e-9) continue;
-          const double w = std::max(
-              b.worst, move_s(from.q, from.track, options[h][k].q,
-                              options[h][k].track));
+          const double w =
+              std::max(b.worst, move_s(from.q, from.track, options[h][k].q, options[h][k].track));
           if (better(w, b.from_anchor, nb.worst, nb.from_anchor)) {
             nb.worst = w;
             nb.from_anchor = b.from_anchor;
@@ -929,21 +904,21 @@ void Checker::PresetModule(const Job& first, int ai) {
   for (size_t h = 0; h < holes.size(); ++h) {
     const Option& o = options[h][best.path[h]];
     const Q6 q = Unwind(ai, o.q, prev);
-    presets_[{holes[h]->point.kind, holes[h]->point.index}] = {q, o.track,
-                                                               o.perr};
+    presets_[{holes[h]->point.kind, holes[h]->point.index}] = {q, o.track, o.perr};
     prev = q;
   }
 }
 
 // The pose choice of a layout with approach rules: every seed's solution,
 // its windings brought nearest the arm's anchor, tried nearest first.
-void Checker::SolvePosture(
-    Job& job, int ai, int site,
-    const std::vector<std::pair<double, std::string>>& tracks,
-    const std::vector<Target>& targets) {
+void Checker::SolvePosture(Job& job, int ai, int site,
+                           const std::vector<std::pair<double, std::string>>& tracks,
+                           const std::vector<Target>& targets) {
   PointResult& r = job.result;
   ArmCtx& a = arms_[ai];
-  const Q6 anchor = a.last && PairToolOf(L_, Use(ai).name) == nullptr ? *a.last : a.s->wait;  // A pair arm: its wait.
+  const Q6 anchor = a.last && PairToolOf(L_, Use(ai).name) == nullptr
+                        ? *a.last
+                        : a.s->wait;  // A pair arm: its wait.
   std::vector<Q6> seeds = {anchor};
   seeds.insert(seeds.end(), a.seeds.begin(), a.seeds.end());
   const Approach* rule = FindApproach(L_, job.point.kind);
@@ -1001,9 +976,7 @@ void Checker::SolvePosture(
         }
       }
       std::stable_sort(found.begin(), found.end(),
-                       [](const auto& x, const auto& y) {
-                         return x.first < y.first;
-                       });
+                       [](const auto& x, const auto& y) { return x.first < y.first; });
       for (const auto& [seconds, q] : found) {
         double margin = 0.0;
         std::string joint;
@@ -1027,12 +1000,13 @@ void Checker::SolvePosture(
                      "%s clear %.4f legs %s q [%.1f %.1f %.1f %.1f %.1f "
                      "%.1f]\n",
                      static_cast<const void*>(this),
-                     opt_.stage ? opt_.stage->name.c_str() : "whole",
-                     Use(ai).name.c_str(), job.point.kind.c_str(),
-                     job.point.item.c_str(), track, fam, seconds, margin,
+                     opt_.stage ? opt_.stage->name.c_str() : "whole", Use(ai).name.c_str(),
+                     job.point.kind.c_str(), job.point.item.c_str(), track, fam, seconds, margin,
                      joint.c_str(), n.distance,
-                     rule == nullptr ? "-" : legs ? "pass" : "fail", deg[0],
-                     deg[1], deg[2], deg[3], deg[4], deg[5]);
+                     rule == nullptr ? "-"
+                     : legs          ? "pass"
+                                     : "fail",
+                     deg[0], deg[1], deg[2], deg[3], deg[4], deg[5]);
       }
     }
     r = keep_r;
@@ -1049,8 +1023,7 @@ void Checker::SolvePosture(
     r.nearest = PoseClearance(job);
     Margin(ai, r.pose.q, &r.margin_deg, &r.margin_joint);
   };
-  if (Use(ai).one_posture_per_module && job.point.module >= 0 &&
-      job.point.hole >= 0) {
+  if (Use(ai).one_posture_per_module && job.point.module >= 0 && job.point.hole >= 0) {
     PresetModule(job, ai);
     auto preset = presets_.find({job.point.kind, job.point.index});
     if (preset != presets_.end()) {
@@ -1060,8 +1033,7 @@ void Checker::SolvePosture(
       chosen.clear = true;
       chosen.pose = {Unwind(ai, p.q, anchor), p.track};
       chosen.perr = p.perr;
-      chosen.track_note =
-          Fmt("track %.3f (one posture per module)", p.track);
+      chosen.track_note = Fmt("track %.3f (one posture per module)", p.track);
       chosen.why.clear();
       if (rule != nullptr) {
         r = chosen;
@@ -1106,9 +1078,7 @@ void Checker::SolvePosture(
       }
     }
     std::stable_sort(found.begin(), found.end(),
-                     [](const Candidate& x, const Candidate& y) {
-                       return x.seconds < y.seconds;
-                     });
+                     [](const Candidate& x, const Candidate& y) { return x.seconds < y.seconds; });
     for (const Candidate& c : found) {
       double margin;
       std::string joint;
@@ -1169,8 +1139,7 @@ void Checker::SolvePosture(
 }
 
 // True if the nearest pair is one of the step's pairs by design.
-bool ByDesign(const DesignPairs& p, const std::vector<MovingGeom>& moving,
-              const Nearest& n) {
+bool ByDesign(const DesignPairs& p, const std::vector<MovingGeom>& moving, const Nearest& n) {
   if (n.moving < 0) return false;
   unsigned group = 0;
   for (const MovingGeom& g : moving) {
@@ -1194,13 +1163,11 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
   r = LegResult();
   r.walked = true;
   const PointResult& w = job.result;
-  const StepScene sc =
-      At(job.point, leg == 0 ? Leg::kApproach : Leg::kRetreat);
+  const StepScene sc = At(job.point, leg == 0 ? Leg::kApproach : Leg::kRetreat);
   r.held = sc.held;
   if (!sc.error.empty() || !w.reached) {
-    r.why = "no work pose: " +
-            (!sc.error.empty() ? sc.error
-                               : (w.why.empty() ? "not solved" : w.why));
+    r.why =
+        "no work pose: " + (!sc.error.empty() ? sc.error : (w.why.empty() ? "not solved" : w.why));
     return;
   }
   const int ai = sc.arm;
@@ -1213,13 +1180,13 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
   AllAtWait();
   SetPose(ai, w.pose);
   mj_kinematics(&M(), d);
-  const Vec p0(d->site_xpos[3 * site], d->site_xpos[3 * site + 1],
-               d->site_xpos[3 * site + 2]);
+  const Vec p0(d->site_xpos[3 * site], d->site_xpos[3 * site + 1], d->site_xpos[3 * site + 2]);
   Eigen::Matrix3d r0;
   for (int i = 0; i < 3; ++i) {
     for (int j = 0; j < 3; ++j) r0(i, j) = d->site_xmat[9 * site + 3 * i + j];
   }
-  Vec dir = V(frame == "pallet" ? PalletLegDirection(L_, job.point.kind, job.point.index, dir3) : dir3);
+  Vec dir =
+      V(frame == "pallet" ? PalletLegDirection(L_, job.point.kind, job.point.index, dir3) : dir3);
   if (frame == "tool") {
     dir = r0 * dir;
   } else if (frame != "world" && frame != "pallet") {
@@ -1231,8 +1198,7 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
     return;
   }
   dir.normalize();
-  const int n = std::max(
-      1, static_cast<int>(std::ceil(r.length / kLegStep - 1e-9)));
+  const int n = std::max(1, static_cast<int>(std::ceil(r.length / kLegStep - 1e-9)));
   r.samples = n;
   const auto moving = scene_->Moving(ai, sc.tool, sc.held);
   // Along the move the pairs that touch by design count as near: they may
@@ -1248,8 +1214,8 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
   std::vector<PairQuery*> at_work, on_way, at_far;
   for (size_t b = 0; b < sc.built.size(); ++b) {
     const int slot = 6 * static_cast<int>(b) + 3 * leg;
-    on_way.push_back(&queries_->Get(slot, d, ai, moving,
-                                    scene_->Obstacles(ai, sc.tool, sc.built[b], along)));
+    on_way.push_back(
+        &queries_->Get(slot, d, ai, moving, scene_->Obstacles(ai, sc.tool, sc.built[b], along)));
     std::vector<Obstacle> work = scene_->Obstacles(ai, sc.tool, sc.built[b], sc.pairs);
     for (Obstacle& o : work) {
       if (sc.pairs.tool_near.count(o.geom)) o.near &= ~(kToolBody | kToolLast);
@@ -1283,21 +1249,16 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
       std::string at_limit;
       const SceneArm& a = *arms_[ai].s;
       for (int j = 0; j < 6; ++j) {
-        if (std::abs(ik.q[j] - a.lo[j]) < 1e-9 ||
-            std::abs(ik.q[j] - a.hi[j]) < 1e-9) {
+        if (std::abs(ik.q[j] - a.lo[j]) < 1e-9 || std::abs(ik.q[j] - a.hi[j]) < 1e-9) {
           at_limit = a.cat->joint_names[j];
           break;
         }
       }
-      r.why = Fmt("not reached at %.1f of %.1f mm: ", s * 1000.0,
-                  r.length * 1000.0) +
-              (!ik.ok ? Fmt("%.2f mm and %.3f deg off", ik.perr * 1000.0,
-                            ik.aerr / kDeg) +
-                            (at_limit.empty()
-                                 ? std::string()
-                                 : "; joint " + at_limit + " held at its margin")
-                      : "joint " + joint + Fmt(" inside its margin (%.1f deg)",
-                                               margin));
+      r.why = Fmt("not reached at %.1f of %.1f mm: ", s * 1000.0, r.length * 1000.0) +
+              (!ik.ok ? Fmt("%.2f mm and %.3f deg off", ik.perr * 1000.0, ik.aerr / kDeg) +
+                            (at_limit.empty() ? std::string()
+                                              : "; joint " + at_limit + " held at its margin")
+                      : "joint " + joint + Fmt(" inside its margin (%.1f deg)", margin));
       r.at_m = s;
       return;
     }
@@ -1307,8 +1268,7 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
       if (jump > kLegJumpDeg) {
         r.reached = false;
         r.why = Fmt("joint %s jumps %.1f deg at %.1f mm: another branch",
-                    arms_[ai].s->cat->joint_names[j].c_str(), jump,
-                    s * 1000.0);
+                    arms_[ai].s->cat->joint_names[j].c_str(), jump, s * 1000.0);
         r.at_m = s;
         return;
       }
@@ -1325,8 +1285,8 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
     for (size_t b = 0; b < sc.built.size(); ++b) {
       PairQuery& query = far ? *at_far[b] : i == 0 ? *at_work[b] : *on_way[b];
       query.Place(d, true);
-      const Nearest nd = query.Least(d, r.nearest.moving < 0 || !(r.figure > 0.0)
-                                            ? kSceneFar : std::min(kSceneFar, r.figure));
+      const Nearest nd = query.Least(
+          d, r.nearest.moving < 0 || !(r.figure > 0.0) ? kSceneFar : std::min(kSceneFar, r.figure));
       if (nd.distance < r.figure || r.nearest.moving < 0) {
         r.figure = nd.distance;
         r.nearest = nd;
@@ -1343,17 +1303,14 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
 // and the same rule of approach (the pose is chosen by its legs too).
 std::string Checker::Key(const Job& job) const {
   const WorkPoint& p = job.point;
-  std::string key =
-      Fmt("%d|%s|%.6f,%.6f,%.6f|%.6f,%.6f,%.6f|%d|%.6f,%.6f,%.6f|%s",
-          job.sc.arm, job.sc.tool.c_str(), p.pos.x(), p.pos.y(), p.pos.z(),
-          p.z.x(), p.z.y(), p.z.z(), p.has_x ? 1 : 0, p.x.x(), p.x.y(),
-          p.x.z(), job.sc.held.c_str());
+  std::string key = Fmt("%d|%s|%.6f,%.6f,%.6f|%.6f,%.6f,%.6f|%d|%.6f,%.6f,%.6f|%s", job.sc.arm,
+                        job.sc.tool.c_str(), p.pos.x(), p.pos.y(), p.pos.z(), p.z.x(), p.z.y(),
+                        p.z.z(), p.has_x ? 1 : 0, p.x.x(), p.x.y(), p.x.z(), job.sc.held.c_str());
   if (const Approach* a = FindApproach(L_, p.kind)) {
-    key += Fmt("|%s %.6f,%.6f,%.6f %.6f|%s %.6f,%.6f,%.6f %.6f",
-               a->approach_frame.c_str(), a->approach_dir[0],
-               a->approach_dir[1], a->approach_dir[2], a->approach_m,
-               a->retreat_frame.c_str(), a->retreat_dir[0], a->retreat_dir[1],
-               a->retreat_dir[2], a->retreat_m);
+    key += Fmt("|%s %.6f,%.6f,%.6f %.6f|%s %.6f,%.6f,%.6f %.6f", a->approach_frame.c_str(),
+               a->approach_dir[0], a->approach_dir[1], a->approach_dir[2], a->approach_m,
+               a->retreat_frame.c_str(), a->retreat_dir[0], a->retreat_dir[1], a->retreat_dir[2],
+               a->retreat_m);
   }
   return key;
 }
@@ -1387,7 +1344,8 @@ std::vector<std::pair<std::string, int>> Checker::StepOrder() const {
     }
     for (int i : bay::kSwageOrder) out.push_back({"swage", 4 * m + i});
   }
-  for (int i = 0; i < PointCount(L_, "rivet"); ++i) out.push_back({"rivet", i});  // A line's (run 304).
+  for (int i = 0; i < PointCount(L_, "rivet"); ++i)
+    out.push_back({"rivet", i});  // A line's (run 304).
   const int takes = PointCount(L_, "module_take");
   for (int j = M; j < takes; ++j) out.push_back({"module_take", j});
   return out;
@@ -1406,12 +1364,11 @@ void Checker::SolveAll() {
       job.sc = At(p, Leg::kWork);
       list.push_back(job);
     }
-    if (list.empty() && !((L_.line || kind == "rivet") && PointCount(L_, kind) == 0)) {  // layout_line.h
-      kind_errors_[kind].push_back(
-          kind == "rail_take" ? "the layout has no stock \"rails\""
-                              : kind == "pins_take"
-                                    ? "the layout has no stock \"pins\""
-                                    : "no points");
+    if (list.empty() &&
+        !((L_.line || kind == "rivet") && PointCount(L_, kind) == 0)) {  // layout_line.h
+      kind_errors_[kind].push_back(kind == "rail_take"   ? "the layout has no stock \"rails\""
+                                   : kind == "pins_take" ? "the layout has no stock \"pins\""
+                                                         : "no points");
     }
   }
   std::map<std::string, std::pair<std::string, int>> done;  // key -> job
@@ -1454,17 +1411,14 @@ void Checker::SolveAll() {
 }
 
 // ------------------------------------------------------------ rows
-CheckRow Row(const std::string& check, const std::string& item,
-             const std::string& arm, const std::string& tool, double figure,
-             const std::string& unit, double limit, bool pass,
-             const std::string& detail) {
+CheckRow Row(const std::string& check, const std::string& item, const std::string& arm,
+             const std::string& tool, double figure, const std::string& unit, double limit,
+             bool pass, const std::string& detail) {
   return {check, item, arm, tool, figure, unit, limit, pass, detail};
 }
 
 // How far a track value is inside the track's range (negative: outside).
-double InsideTrack(const Track& t, double s) {
-  return std::min(s - t.lo, t.hi - s);
-}
+double InsideTrack(const Track& t, double s) { return std::min(s - t.lo, t.hi - s); }
 
 std::vector<CheckRow> Checker::ReachRows() {
   std::vector<CheckRow> rows;
@@ -1473,17 +1427,15 @@ std::vector<CheckRow> Checker::ReachRows() {
     const ArmUse& use = *a.s->use;
     if (!use.track) continue;
     const double in = InsideTrack(*use.track, use.wait_track);
-    rows.push_back(Row("reach", "wait track " + use.name, use.name, "", in,
-                       "m", 0.0, in >= -1e-9,
-                       Fmt("wait_track %.3f on the track's %.3f..%.3f",
-                           use.wait_track, use.track->lo, use.track->hi)));
+    rows.push_back(Row("reach", "wait track " + use.name, use.name, "", in, "m", 0.0, in >= -1e-9,
+                       Fmt("wait_track %.3f on the track's %.3f..%.3f", use.wait_track,
+                           use.track->lo, use.track->hi)));
   }
   for (const std::string& kind : WorkKinds()) {
     auto e = kind_errors_.find(kind);
     if (e != kind_errors_.end()) {
       for (const std::string& why : e->second) {
-        rows.push_back(Row("reach", kind, "", "", 0.0, "deg",
-                           opt_.joint_margin_deg, false, why));
+        rows.push_back(Row("reach", kind, "", "", 0.0, "deg", opt_.joint_margin_deg, false, why));
       }
     }
     auto it = jobs_.find(kind);
@@ -1494,16 +1446,13 @@ std::vector<CheckRow> Checker::ReachRows() {
       const std::string arm = job.sc.arm >= 0 ? Use(job.sc.arm).name : "";
       std::string detail;
       if (r.reached) {
-        detail = Fmt("least margin at %s; %s", r.margin_joint.c_str(),
-                     r.track_note.c_str());
+        detail = Fmt("least margin at %s; %s", r.margin_joint.c_str(), r.track_note.c_str());
       } else {
         detail = r.why + (r.track_note.empty() ? "" : "; " + r.track_note);
       }
-      rows.push_back(Row("reach", job.point.item, arm, job.sc.tool,
-                         r.reached ? r.margin_deg : 0.0, "deg",
-                         opt_.joint_margin_deg,
-                         r.reached && r.margin_deg >= opt_.joint_margin_deg - 1e-9,
-                         detail));
+      rows.push_back(Row("reach", job.point.item, arm, job.sc.tool, r.reached ? r.margin_deg : 0.0,
+                         "deg", opt_.joint_margin_deg,
+                         r.reached && r.margin_deg >= opt_.joint_margin_deg - 1e-9, detail));
     }
   }
   return rows;
@@ -1532,9 +1481,9 @@ Nearest Checker::FreeSpace(const Job& job, std::string* which) {
     ins(H.tube_geoms);
   } else {
     at = all[BayRails(L_) + p.index].pose_a;
-    probes = p.kind == "pin" ? std::vector<int>{H.probe_pin_geom}
-                             : std::vector<int>{H.probe_locate_below_geom,
-                                                H.probe_locate_above_geom};
+    probes = p.kind == "pin"
+                 ? std::vector<int>{H.probe_pin_geom}
+                 : std::vector<int>{H.probe_locate_below_geom, H.probe_locate_above_geom};
     if (p.rail < static_cast<int>(H.rail_geoms.size())) ins(H.rail_geoms[p.rail]);
     if (p.module < static_cast<int>(H.module_geoms.size())) ins(H.module_geoms[p.module]);
   }
@@ -1547,8 +1496,7 @@ Nearest Checker::FreeSpace(const Job& job, std::string* which) {
   }
   const Vec pos = BayPoint(L_, at.translation());
   const Eigen::Matrix3d rot =
-      Eigen::AngleAxisd(L_.tube.yaw_rad, Eigen::Vector3d::UnitZ()).toRotationMatrix() *
-      at.linear();
+      Eigen::AngleAxisd(L_.tube.yaw_rad, Eigen::Vector3d::UnitZ()).toRotationMatrix() * at.linear();
   mjtNum mat[9], quat[4];
   for (int r = 0; r < 3; ++r) {
     for (int c = 0; c < 3; ++c) mat[3 * r + c] = rot(r, c);
@@ -1570,8 +1518,8 @@ Nearest Checker::FreeSpace(const Job& job, std::string* which) {
   for (size_t s = 0; s < job.sc.built.size(); ++s) {
     // Everything there, the active arm at its pose too, except its tool and
     // the joined parts.
-    std::vector<Obstacle> obstacles = scene_->Obstacles(
-        arm >= 0 ? arm : 0, job.sc.tool, job.sc.built[s], DesignPairs());
+    std::vector<Obstacle> obstacles =
+        scene_->Obstacles(arm >= 0 ? arm : 0, job.sc.tool, job.sc.built[s], DesignPairs());
     if (arm >= 0) {
       const ArmHandle& h = *arms_[arm].s->h;
       for (int g : h.link_geoms) obstacles.push_back({g, 0});
@@ -1586,9 +1534,7 @@ Nearest Checker::FreeSpace(const Job& job, std::string* which) {
       scene_index = static_cast<int>(s);
     }
   }
-  *which = job.sc.built.size() > 1 && scene_index == 1
-               ? "with the next module on"
-               : "";
+  *which = job.sc.built.size() > 1 && scene_index == 1 ? "with the next module on" : "";
   // Put the probe away.
   for (int i = 0; i < 3; ++i) d->mocap_pos[3 * H.probe_mocap + i] = 0.0;
   d->mocap_pos[3 * H.probe_mocap + 2] = -10.0;
@@ -1605,8 +1551,9 @@ std::vector<CheckRow> Checker::ClearanceRows() {
       const PointResult& r = job.result;
       const std::string arm = job.sc.arm >= 0 ? Use(job.sc.arm).name : "";
       if (!r.reached) {
-        rows.push_back(Row("clearance", job.point.item, arm, job.sc.tool, 0.0, "m", opt_.clearance_m,
-                           false, "no pose: " + (r.why.empty() ? "not solved" : r.why)));
+        rows.push_back(Row("clearance", job.point.item, arm, job.sc.tool, 0.0, "m",
+                           opt_.clearance_m, false,
+                           "no pose: " + (r.why.empty() ? "not solved" : r.why)));
       } else {
         std::string detail = scene_->PairText(r.nearest);
         if (!r.scene_note.empty() && job.sc.built.size() > 1) detail += "; " + r.scene_note;
@@ -1621,17 +1568,14 @@ std::vector<CheckRow> Checker::ClearanceRows() {
         if (!job.in_scope) continue;
         std::string which;
         const Nearest n = FreeSpace(job, &which);
-        std::string detail =
-            n.distance < 0.0 ? which : scene_->PairText(n);
+        std::string detail = n.distance < 0.0 ? which : scene_->PairText(n);
         if (n.distance >= 0.0 && !which.empty()) detail += "; " + which;
         if (!job.result.reached) detail += "; the arm at its wait pose (no pose)";
         const std::string name = kind == "strap_bolt" ? Fmt("free space bolt %d", job.point.index)
                                                       : Fmt("free space %s %d/%d", kind.c_str(),
                                                             job.point.module, job.point.hole);
-        rows.push_back(Row("clearance", name,
-                           job.sc.arm >= 0 ? Use(job.sc.arm).name : "",
-                           job.sc.tool, n.distance, "m", 0.0, n.distance > 0.0,
-                           detail));
+        rows.push_back(Row("clearance", name, job.sc.arm >= 0 ? Use(job.sc.arm).name : "",
+                           job.sc.tool, n.distance, "m", 0.0, n.distance > 0.0, detail));
       }
     }
     // The tool's own boxes within the free space's radius: one row for each
@@ -1671,18 +1615,17 @@ CheckRow Checker::ToolInFreeSpace(const std::string& kind, const ArmUse& arm,
     const double lo = b.pos[2] - b.size[2] / 2.0;
     const double hi = b.pos[2] + b.size[2] / 2.0;
     if (hi <= z_lo + 1e-12 || lo >= z_hi - 1e-12) continue;
-    const double across = std::hypot(std::abs(b.pos[0]) + b.size[0] / 2.0,
-                                     std::abs(b.pos[1]) + b.size[1] / 2.0);
+    const double across =
+        std::hypot(std::abs(b.pos[0]) + b.size[0] / 2.0, std::abs(b.pos[1]) + b.size[1] / 2.0);
     if (radius - across < worst) {
       worst = radius - across;
-      worst_box = Fmt("box %s reaches %.4f from the axis", b.name.c_str(),
-                      across);
+      worst_box = Fmt("box %s reaches %.4f from the axis", b.name.c_str(), across);
     }
   }
-  return Row("clearance", "tool in free space " + kind + " " + tool.name,
-             arm.name, tool.name, worst, "m", 0.0, worst >= -1e-12,
-             Fmt("free radius %.3f over the %.3f behind the working point; %s",
-                 radius, length, worst_box.c_str()));
+  return Row("clearance", "tool in free space " + kind + " " + tool.name, arm.name, tool.name,
+             worst, "m", 0.0, worst >= -1e-12,
+             Fmt("free radius %.3f over the %.3f behind the working point; %s", radius, length,
+                 worst_box.c_str()));
 }
 
 std::vector<CheckRow> Checker::HoldRows() {
@@ -1693,19 +1636,16 @@ std::vector<CheckRow> Checker::HoldRows() {
   for (const Grip& g : L_.holder.grips) {
     const bool in = g.hold >= 0 && g.hold < hold_count;
     const std::string site = "bay_hold_" + std::to_string(g.hold);
-    const bool modelled =
-        scene_ && mj_name2id(&M(), mjOBJ_SITE, site.c_str()) >= 0;
+    const bool modelled = scene_ && mj_name2id(&M(), mjOBJ_SITE, site.c_str()) >= 0;
     const double stretch = in ? 2.0 * holds[g.hold].half_length : 0.0;
     if (in && g.hold > 0 && g.hold < hold_count - 1) ++inner;
-    rows.push_back(Row(
-        "hold", "grip " + site, "", "", g.length, "m", stretch,
-        in && modelled && g.length > 0.0 && g.length <= stretch + 1e-9,
-        !in ? "no such stretch"
-            : !modelled ? "the model has no site " + site
-                        : Fmt("stretch %.3f long", stretch)));
+    rows.push_back(Row("hold", "grip " + site, "", "", g.length, "m", stretch,
+                       in && modelled && g.length > 0.0 && g.length <= stretch + 1e-9,
+                       !in         ? "no such stretch"
+                       : !modelled ? "the model has no site " + site
+                                   : Fmt("stretch %.3f long", stretch)));
   }
-  rows.push_back(Row("hold", "grips not only the ends", "", "", inner, "",
-                     1.0, inner >= 1,
+  rows.push_back(Row("hold", "grips not only the ends", "", "", inner, "", 1.0, inner >= 1,
                      Fmt("%d of %d grips on stretches between rails", inner,
                          static_cast<int>(L_.holder.grips.size()))));
   const int pin = L_.holder.angle_pin_hold;
@@ -1720,17 +1660,15 @@ std::vector<CheckRow> Checker::HoldRows() {
                            " clamps the angle, held to the moment and angle "
                            "rows below"));
   } else {
-    rows.push_back(Row("hold", "angle pin", "", "", pin, "", 0.0,
-                       pin == 0 || pin == hold_count - 1,
-                       "an end stretch: bay_hold_0 or bay_hold_" +
-                           std::to_string(hold_count - 1)));
+    rows.push_back(Row("hold", "angle pin", "", "", pin, "", 0.0, pin == 0 || pin == hold_count - 1,
+                       "an end stretch: bay_hold_0 or bay_hold_" + std::to_string(hold_count - 1)));
   }
-  rows.push_back(Row("hold", "moment", "", "", L_.holder.resists_nm, "N m",
-                     bay::kHoldMoment, L_.holder.resists_nm >= bay::kHoldMoment,
+  rows.push_back(Row("hold", "moment", "", "", L_.holder.resists_nm, "N m", bay::kHoldMoment,
+                     L_.holder.resists_nm >= bay::kHoldMoment,
                      "about the tube's axis, at least bay::kHoldMoment"));
   const double limit = bay::kHoldAngle / kDeg;
-  rows.push_back(Row("hold", "angle", "", "", L_.holder.holds_within_deg,
-                     "deg", limit, L_.holder.holds_within_deg <= limit + 1e-9,
+  rows.push_back(Row("hold", "angle", "", "", L_.holder.holds_within_deg, "deg", limit,
+                     L_.holder.holds_within_deg <= limit + 1e-9,
                      "the holes kept this close to straight up, at most "
                      "bay::kHoldAngle"));
   return rows;
@@ -1747,9 +1685,10 @@ std::vector<CheckRow> Checker::LoadRows() {
         if (w.arm != a.name || w.tool != t.name) continue;
         const std::string held = HeldAtWork(w.kind);
         double mass = 0.0;
-        if (held == "module" || held == "rail") mass = held == "rail" ? RailMassOf(L_) : bay::kModuleMass * (PairToolOf(L_, a.name) != nullptr ? 2 : 1);
-        if (held == "pin magazine" || w.kind == "pin" || w.kind == "locate" ||
-            w.kind == "swage") {
+        if (held == "module" || held == "rail")
+          mass = held == "rail" ? RailMassOf(L_)
+                                : bay::kModuleMass * (PairToolOf(L_, a.name) != nullptr ? 2 : 1);
+        if (held == "pin magazine" || w.kind == "pin" || w.kind == "locate" || w.kind == "swage") {
           mass = kPinMagazineMass;
           if (part < mass) what = "a pin magazine (ours)";
         }
@@ -1776,26 +1715,31 @@ std::vector<CheckRow> Checker::LoadRows() {
           volume += v;
         }
         if (volume > 0.0) centre /= volume;
-        const Vec com = total > 0.0 ? Vec((t.mass_kg * centre + part * Vec(0.0, 0.0, t.length)) / total)
-                                    : Vec::Zero();
+        const Vec com = total > 0.0
+                            ? Vec((t.mass_kg * centre + part * Vec(0.0, 0.0, t.length)) / total)
+                            : Vec::Zero();
         const double axial = std::abs(com.z());
         const double lateral = std::hypot(com.x(), com.y());
         const double ra = c->payload_centre_axial_m;
         const double rl = c->payload_centre_lateral_m;
         if (ra > 0.0) pass = pass && axial <= ra + 1e-12;
         if (rl > 0.0) pass = pass && lateral <= rl + 1e-12;
-        detail += Fmt("; centre of mass %.3f m along the flange's axis (rated to %s), %.3f m "
-                      "across (rated to %s)", axial, ra > 0.0 ? Fmt("%.3f", ra).c_str() : "none stated",
-                      lateral, rl > 0.0 ? Fmt("%.3f", rl).c_str() : "none stated");
+        detail +=
+            Fmt("; centre of mass %.3f m along the flange's axis (rated to %s), %.3f m "
+                "across (rated to %s)",
+                axial, ra > 0.0 ? Fmt("%.3f", ra).c_str() : "none stated", lateral,
+                rl > 0.0 ? Fmt("%.3f", rl).c_str() : "none stated");
         const PayloadCurve* curve = pass ? nullptr : CurveHolding(*c, total, axial, lateral);
         if (curve != nullptr) {  // Above the rated payload, inside the diagram (332).
           pass = true, payload = curve->kg;
-          detail += Fmt("; inside the payload diagram's %.1f kg curve (Lz to %.3f m on the axis, %.3f m "
-                        "at Lxy %.3f m)", curve->kg, curve->lz_axis_m, curve->lz_flat_m, curve->lxy_m);
+          detail +=
+              Fmt("; inside the payload diagram's %.1f kg curve (Lz to %.3f m on the axis, %.3f m "
+                  "at Lxy %.3f m)",
+                  curve->kg, curve->lz_axis_m, curve->lz_flat_m, curve->lxy_m);
         }
       }
-      rows.push_back(Row("load", a.name + " " + t.name, a.name, t.name, total,
-                         "kg", payload, pass, detail));
+      rows.push_back(
+          Row("load", a.name + " " + t.name, a.name, t.name, total, "kg", payload, pass, detail));
     }
   }
   return rows;
@@ -1820,8 +1764,8 @@ std::vector<CheckRow> Checker::WaysRows() {
     return rows;
   }
   if (st == nullptr || st->first) {
-    rows.push_back(WayRow(*scene_, d, "tube in", L_, WayKind::kTubeIn,
-                          L_.tube_in.path, st != nullptr, c, step));
+    rows.push_back(WayRow(*scene_, d, "tube in", L_, WayKind::kTubeIn, L_.tube_in.path,
+                          st != nullptr, c, step));
   }
   if (st != nullptr) {
     rows.push_back(TubeAtRestRow(*scene_, d, L_, *st, StageEnd(), c, step));
@@ -1830,8 +1774,8 @@ std::vector<CheckRow> Checker::WaysRows() {
     rows.push_back(TransferRow(*scene_, d, *st, StageEnd(), c, step));
   }
   if (st == nullptr || st->last) {
-    rows.push_back(WayRow(*scene_, d, "bay out", L_, WayKind::kBayOut,
-                          L_.bay_out.path, st != nullptr, c, step));
+    rows.push_back(WayRow(*scene_, d, "bay out", L_, WayKind::kBayOut, L_.bay_out.path,
+                          st != nullptr, c, step));
   }
   mj_kinematics(&m, d);
   return rows;
@@ -1897,8 +1841,7 @@ Phase PhaseTime(const std::vector<Piece>& pieces, int units, int arm_count) {
   if (ph.arms <= 1) {
     // One arm does it all: the plain sum.
     ph.time = ph.lead_sum + ph.follow_sum;
-  } else if (ph.arms == 2 && ph.lead_arms == 1 && ph.follow_arms == 1 &&
-             lead_arm != follow_arm) {
+  } else if (ph.arms == 2 && ph.lead_arms == 1 && ph.follow_arms == 1 && lead_arm != follow_arm) {
     ph.time = SideBySide(lead[lead_arm], follow[follow_arm]);
   } else {
     // Each arm does its pieces in the order of the steps; a following piece
@@ -1921,8 +1864,7 @@ Phase PhaseTime(const std::vector<Piece>& pieces, int units, int arm_count) {
 
 }  // namespace
 
-double ModelMoveSeconds(const LayoutScene& scene, int arm, const ArmPose& from,
-                        const ArmPose& to) {
+double ModelMoveSeconds(const LayoutScene& scene, int arm, const ArmPose& from, const ArmPose& to) {
   const SceneArm& a = scene.arm(arm);
   std::array<double, 6> change;
   bool any = false;
@@ -1932,17 +1874,14 @@ double ModelMoveSeconds(const LayoutScene& scene, int arm, const ArmPose& from,
   }
   double t = JointMoveTime(change, a.cat->joint_speed_deg_s);
   if (a.use->track) {
-    const double dist = std::abs(to.track - from.track) *
-                        V(a.use->track->direction).norm();
+    const double dist = std::abs(to.track - from.track) * V(a.use->track->direction).norm();
     if (dist > 1e-9) any = true;
-    t = std::max(t, TrackMoveTime(dist, a.use->track->speed,
-                                  a.use->track->accel));
+    t = std::max(t, TrackMoveTime(dist, a.use->track->speed, a.use->track->accel));
   }
   return any ? t + kSettleS : 0.0;
 }
 
-double PhaseEnd(const std::vector<TimePiece>& pieces, int units,
-                int arm_count) {
+double PhaseEnd(const std::vector<TimePiece>& pieces, int units, int arm_count) {
   return PhaseTime(pieces, units, arm_count).time;
 }
 
@@ -1954,8 +1893,7 @@ std::string ArmsNote(const Phase& ph) {
   return "";
 }
 
-std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
-                                        double* bay_time) {
+std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps, double* bay_time) {
   std::vector<CheckRow> rows;
   steps->clear();
   struct ArmNow {
@@ -2007,11 +1945,9 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
   bool all_poses = true;
   std::vector<std::string> missing;
   std::string phase_now = "tube in";
-  auto push = [&](const std::string& what, const std::string& arm,
-                  const std::string& tool, const std::string& part,
-                  const std::string& from, const std::string& to,
-                  double t, const std::string& kind, int index = -1,
-                  const std::string& tool_after = "") {
+  auto push = [&](const std::string& what, const std::string& arm, const std::string& tool,
+                  const std::string& part, const std::string& from, const std::string& to, double t,
+                  const std::string& kind, int index = -1, const std::string& tool_after = "") {
     BayStep s;
     s.kind = kind;
     s.index = index;
@@ -2050,16 +1986,15 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     double t = 0.0;
     if (n.tool != w->tool) {
       const double tc = Use(ai).tool_change_s;
-      t += push("tool change", w->arm, w->tool, "", n.tool, w->tool, tc,
-                "tool_change", -1, w->tool);
+      t +=
+          push("tool change", w->arm, w->tool, "", n.tool, w->tool, tc, "tool_change", -1, w->tool);
       n.tool = w->tool;
       if (const ToolChange* pose = tool_change_pose(ai)) {
         posture(ai, pose->pose.q, "tool change");
       }
     }
     auto it = jobs_.find(kind);
-    const Job* job = it != jobs_.end() &&
-                             index < static_cast<int>(it->second.size())
+    const Job* job = it != jobs_.end() && index < static_cast<int>(it->second.size())
                          ? &it->second[index]
                          : nullptr;
     double move = 0.0;
@@ -2073,8 +2008,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
       missing.push_back(to);
       to += " (no pose)";
     }
-    t += push(what, w->arm, w->tool, part, n.at, to, move + w->process_s, kind,
-              index);
+    t += push(what, w->arm, w->tool, part, n.at, to, move + w->process_s, kind, index);
     n.at = job != nullptr ? job->point.item : kind;
     n.busy += t;
     return t;
@@ -2084,20 +2018,17 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
   const bool first = st == nullptr || st->first;
   const bool last = st == nullptr || st->last;
   const double tube_in =
-      first ? push("tube in", "", "", "tube", "outside", "holder",
-                   L_.tube_in.time_s, "tube_in")
+      first ? push("tube in", "", "", "tube", "outside", "holder", L_.tube_in.time_s, "tube_in")
             : 0.0;
   phase_now = "clamp";
-  const double clamp = first ? push("clamp", "", "", "tube", "", "holder",
-                                    L_.holder.clamp_s, "clamp")
-                             : 0.0;
+  const double clamp =
+      first ? push("clamp", "", "", "tube", "", "holder", L_.holder.clamp_s, "clamp") : 0.0;
   phase_now = "rails";
   // The rail phase: each rail's take and set lead, its bolt follows.
   const bool each = L_.rail_order == "each_rail_then_its_bolt";
   std::vector<Piece> rail_pieces;
-  auto piece = [&](std::vector<Piece>* list, const std::string& kind,
-                   int index, int unit, bool lead, const std::string& what,
-                   const std::string& part) {
+  auto piece = [&](std::vector<Piece>* list, const std::string& kind, int index, int unit,
+                   bool lead, const std::string& what, const std::string& part) {
     Piece p;
     p.unit = unit;
     p.lead = lead;
@@ -2117,10 +2048,8 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
   const int rail_units = static_cast<int>(rails_here.size());
   for (int u = 0; u < rail_units; ++u) {
     const int k = rails_here[u];
-    piece(&rail_pieces, "rail_take", k, u, true, Fmt("take rail %d", k),
-          Fmt("rail %d", k));
-    piece(&rail_pieces, "rail_set", k, u, true, Fmt("set rail %d", k),
-          Fmt("rail %d", k));
+    piece(&rail_pieces, "rail_take", k, u, true, Fmt("take rail %d", k), Fmt("rail %d", k));
+    piece(&rail_pieces, "rail_set", k, u, true, Fmt("set rail %d", k), Fmt("rail %d", k));
     if (each) bolt_rail(k, u);
   }
   if (!each) {
@@ -2131,8 +2060,8 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
   // The module phase: each module's take and set lead, its holes follow;
   // an arm takes its magazine before its first hole.
   std::vector<Piece> module_pieces;
-  auto hole = [&](const std::string& kind, int m, int unit, int i,
-                  const std::string& what, const std::string& part) {
+  auto hole = [&](const std::string& kind, int m, int unit, int i, const std::string& what,
+                  const std::string& part) {
     const Work* w = FindWork(L_, kind, 4 * m + i);
     const int ai = w != nullptr ? scene_->ArmIndex(w->arm) : -1;
     if (ai >= 0) {
@@ -2140,8 +2069,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
         Piece p;
         p.unit = unit;
         p.magazine = true;
-        p.t = work("pins_take", point, "take a pin magazine", "pin magazine",
-                   &p.arm);
+        p.t = work("pins_take", point, "take a pin magazine", "pin magazine", &p.arm);
         module_pieces.push_back(p);
       }
       now[ai].magazines.clear();
@@ -2186,25 +2114,24 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     }
   }
   for (int u = 0; u < module_units; ++u) {
-    const int k = takes_here[u], m = order[k];  // A pair gripper takes a stop's two at once (run 331).
-    for (int t : PairTakes(L_, order, k)) piece(&module_pieces, "module_take", t, u, true, Fmt("take module %d", order[t]), Fmt("pallet module %d", t));
-    piece(&module_pieces, "module_set", m, u, true, Fmt("set module %d", m),
-          Fmt("module %d", m));
+    const int k = takes_here[u],
+              m = order[k];  // A pair gripper takes a stop's two at once (run 331).
+    for (int t : PairTakes(L_, order, k))
+      piece(&module_pieces, "module_take", t, u, true, Fmt("take module %d", order[t]),
+            Fmt("pallet module %d", t));
+    piece(&module_pieces, "module_set", m, u, true, Fmt("set module %d", m), Fmt("module %d", m));
     // An arm that has a magazine but no hole takes it after the first set.
     if (u == 0) {
-      const std::vector<std::string> holers =
-          ArmsDoing(L_, {"locate", "pin", "swage", "rivet"});
+      const std::vector<std::string> holers = ArmsDoing(L_, {"locate", "pin", "swage", "rivet"});
       for (int ai = 0; ai < arm_count; ++ai) {
-        if (std::find(holers.begin(), holers.end(), Use(ai).name) !=
-            holers.end()) {
+        if (std::find(holers.begin(), holers.end(), Use(ai).name) != holers.end()) {
           continue;
         }
         for (int point : now[ai].magazines) {
           Piece p;
           p.unit = 0;
           p.magazine = true;
-          p.t = work("pins_take", point, "take a pin magazine", "pin magazine",
-                     &p.arm);
+          p.t = work("pins_take", point, "take a pin magazine", "pin magazine", &p.arm);
           module_pieces.push_back(p);
         }
         now[ai].magazines.clear();
@@ -2227,26 +2154,24 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
       }
     };
     for (int i : bay::kLocateOrder) {
-      own_hole("locate", i, Fmt("locate %d/%d", m, i),
-               Fmt("module %d hole %d", m, i));
+      own_hole("locate", i, Fmt("locate %d/%d", m, i), Fmt("module %d hole %d", m, i));
       own_hole("pin", i, Fmt("pin %d/%d", m, i), Fmt("pin %d/%d", m, i));
     }
     for (int i : bay::kSwageOrder) {
-      own_hole("swage", i, Fmt("swage %d/%d", m, i),
-               Fmt("collar %d/%d", m, i));
+      own_hole("swage", i, Fmt("swage %d/%d", m, i), Fmt("collar %d/%d", m, i));
     }
-    for (int i : RivetOrder(L_, m)) own_hole("rivet", i, Fmt("rivet %d/%d", m, i), Fmt("rivet %d/%d", m, i));
+    for (int i : RivetOrder(L_, m))
+      own_hole("rivet", i, Fmt("rivet %d/%d", m, i), Fmt("rivet %d/%d", m, i));
   }
   for (const Borrowed& b : borrowed) hole(b.kind, b.m, b.unit, b.i, b.what, b.part);
   const Phase modules = PhaseTime(module_pieces, module_units, arm_count);
   phase_now = "end";
   // The end.
-  const double release = last ? push("release", "", "", "bay", "holder", "",
-                                     L_.holder.release_s, "release")
-                              : 0.0;
-  const double out = last ? push("bay out", "", "", "bay", "holder",
-                                 "outside", L_.bay_out.time_s, "bay_out")
-                          : 0.0;
+  const double release =
+      last ? push("release", "", "", "bay", "holder", "", L_.holder.release_s, "release") : 0.0;
+  const double out =
+      last ? push("bay out", "", "", "bay", "holder", "outside", L_.bay_out.time_s, "bay_out")
+           : 0.0;
   double back = 0.0;
   for (int i = 0; i < arm_count; ++i) {
     ArmNow& n = now[i];
@@ -2255,16 +2180,14 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     const Pose wait{arms_[i].s->wait, arms_[i].s->wait_track};
     const double move = MoveTime(i, n.pose, wait);
     if (move > 0.0) {
-      t += push("back to wait", use.name, n.tool, "", n.at, "wait", move,
-                "to_wait");
+      t += push("back to wait", use.name, n.tool, "", n.at, "wait", move, "to_wait");
     }
     if (n.tool != use.first_tool) {
       if (const ToolChange* pose = tool_change_pose(i)) {
         posture(i, pose->pose.q, "tool change");
       }
-      t += push("tool change", use.name, use.first_tool, "", n.tool,
-                use.first_tool, use.tool_change_s, "tool_change", -1,
-                use.first_tool);
+      t += push("tool change", use.name, use.first_tool, "", n.tool, use.first_tool,
+                use.tool_change_s, "tool_change", -1, use.first_tool);
     }
     posture(i, arms_[i].s->wait, "wait");
     n.busy += t;
@@ -2280,24 +2203,21 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
   *bay_time = total;
   const std::string why =
       all_poses ? ""
-                : Fmt("%d steps have no pose, first %s",
-                      static_cast<int>(missing.size()),
+                : Fmt("%d steps have no pose, first %s", static_cast<int>(missing.size()),
                       missing.empty() ? "?" : missing[0].c_str());
-  rows.push_back(Row(
-      "time", "bay", "", "", total, "s", 0.0, all_poses,
-      (all_poses ? std::string() : why + "; ") +
-          Fmt("tube in %.1f + clamp %.1f + rails %.1f (setting %.1f, "
-              "bolting %.1f%s) + modules %.1f (module arm%s %.1f, pin arm%s "
-              "%.1f%s) + end %.1f",
-              tube_in, clamp, rails.time, rails.lead_sum, rails.follow_sum,
-              ArmsNote(rails).c_str(), modules.time,
-              modules.lead_arms > 1 ? "s" : "", modules.lead_sum,
-              modules.follow_arms > 1 ? "s" : "", modules.follow_sum,
-              ArmsNote(modules).c_str(), end)));
+  rows.push_back(
+      Row("time", "bay", "", "", total, "s", 0.0, all_poses,
+          (all_poses ? std::string() : why + "; ") +
+              Fmt("tube in %.1f + clamp %.1f + rails %.1f (setting %.1f, "
+                  "bolting %.1f%s) + modules %.1f (module arm%s %.1f, pin arm%s "
+                  "%.1f%s) + end %.1f",
+                  tube_in, clamp, rails.time, rails.lead_sum, rails.follow_sum,
+                  ArmsNote(rails).c_str(), modules.time, modules.lead_arms > 1 ? "s" : "",
+                  modules.lead_sum, modules.follow_arms > 1 ? "s" : "", modules.follow_sum,
+                  ArmsNote(modules).c_str(), end)));
   for (int i = 0; i < arm_count; ++i) {
-    rows.push_back(Row("time", "busy " + Use(i).name, Use(i).name, "",
-                       now[i].busy, "s", 0.0, all_poses,
-                       "the sum of its steps"));
+    rows.push_back(Row("time", "busy " + Use(i).name, Use(i).name, "", now[i].busy, "s", 0.0,
+                       all_poses, "the sum of its steps"));
   }
   return rows;
 }
@@ -2306,14 +2226,13 @@ std::vector<CheckRow> Checker::ApproachRows() {
   std::vector<CheckRow> rows;
   for (const std::string& kind : WorkKinds()) {
     auto it = jobs_.find(kind);
-    if (it == jobs_.end() ||
-        std::none_of(it->second.begin(), it->second.end(),
-                     [](const Job& j) { return j.in_scope; })) {
+    if (it == jobs_.end() || std::none_of(it->second.begin(), it->second.end(),
+                                          [](const Job& j) { return j.in_scope; })) {
       continue;
     }
     if (FindApproach(L_, kind) == nullptr) {
-      rows.push_back(Row("approach", kind, "", "", 0.0, "m", opt_.clearance_m,
-                         false, "the layout gives no approach for " + kind));
+      rows.push_back(Row("approach", kind, "", "", 0.0, "m", opt_.clearance_m, false,
+                         "the layout gives no approach for " + kind));
       continue;
     }
     for (const Job& job : it->second) {
@@ -2324,26 +2243,23 @@ std::vector<CheckRow> Checker::ApproachRows() {
         const char* name = leg == 0 ? "approach" : "retreat";
         const std::string item = job.point.item + " " + name;
         if (!r.walked || !r.why.empty()) {
-          rows.push_back(Row("approach", item, arm, job.sc.tool, 0.0, "m",
-                             opt_.clearance_m, false,
+          rows.push_back(Row("approach", item, arm, job.sc.tool, 0.0, "m", opt_.clearance_m, false,
                              r.walked ? r.why : "not walked"));
           continue;
         }
         std::string where =
-            r.at_far ? Fmt("at the %s pose", name)
-                     : Fmt("at %.1f mm along", r.at_m * 1000.0);
+            r.at_far ? Fmt("at the %s pose", name) : Fmt("at %.1f mm along", r.at_m * 1000.0);
         std::string pair = scene_->PairText(r.nearest);
         if (r.by_design && r.at_far && !r.nearest.near) {
           pair += " (by design at the work point)";
         }
         const double relief = r.nearest.relief;  // In a zone, against work_clearance_m.
-        rows.push_back(Row(
-            "approach", item, arm, job.sc.tool, r.figure - relief, "m", opt_.clearance_m - relief,
-            r.reached && r.figure >= opt_.clearance_m,
-            Fmt("%s %s; least joint margin %.1f deg at %s; %d samples over "
-                "%.1f mm",
-                pair.c_str(), where.c_str(), r.margin_deg,
-                r.margin_joint.c_str(), r.samples, r.length * 1000.0)));
+        rows.push_back(Row("approach", item, arm, job.sc.tool, r.figure - relief, "m",
+                           opt_.clearance_m - relief, r.reached && r.figure >= opt_.clearance_m,
+                           Fmt("%s %s; least joint margin %.1f deg at %s; %d samples over "
+                               "%.1f mm",
+                               pair.c_str(), where.c_str(), r.margin_deg, r.margin_joint.c_str(),
+                               r.samples, r.length * 1000.0)));
       }
     }
   }
@@ -2370,8 +2286,7 @@ void Checker::SolveToolChanges() {
       lo = lo.cwiseMin(c - h);
       hi = hi.cwiseMax(c + h);
     }
-    const Vec local((lo.x() + hi.x()) / 2.0, (lo.y() + hi.y()) / 2.0,
-                    hi.z() + kToolChangeHeight);
+    const Vec local((lo.x() + hi.x()) / 2.0, (lo.y() + hi.y()) / 2.0, hi.z() + kToolChangeHeight);
     AllAtWait();
     mj_kinematics(&m, d);
     const std::string frame = use.name + (use.track ? "_carriage" : "_mount");
@@ -2385,9 +2300,7 @@ void Checker::SolveToolChanges() {
     for (int i = 0; i < 3; ++i) {
       for (int j = 0; j < 3; ++j) r(i, j) = d->xmat[9 * body + 3 * i + j];
     }
-    tc.flange = Vec(d->xpos[3 * body], d->xpos[3 * body + 1],
-                    d->xpos[3 * body + 2]) +
-                r * local;
+    tc.flange = Vec(d->xpos[3 * body], d->xpos[3 * body + 1], d->xpos[3 * body + 2]) + r * local;
     Target t;
     t.p = tc.flange;
     t.z = -Vec::UnitZ();
@@ -2413,9 +2326,9 @@ void Checker::SolveToolChanges() {
       worst.distance = kFar + 1.0;
       std::string worst_tool;
       for (const Tool& tool : use.tools) {
-        const Nearest n = scene_->LeastDistance(
-            d, scene_->Moving(ai, tool.name, ""),
-            scene_->Obstacles(ai, tool.name, built, DesignPairs()));
+        const Nearest n =
+            scene_->LeastDistance(d, scene_->Moving(ai, tool.name, ""),
+                                  scene_->Obstacles(ai, tool.name, built, DesignPairs()));
         if (n.distance < worst.distance) {
           worst = n;
           worst_tool = tool.name;
@@ -2437,8 +2350,7 @@ void Checker::SolveToolChanges() {
       for (const Target& tg : targets) {
         for (const Q6& seed : seeds) {
           AllAtWait();
-          const IkResult ik =
-              Solve(ai, sa.h->flange_site, tg, sa.wait_track, seed);
+          const IkResult ik = Solve(ai, sa.h->flange_site, tg, sa.wait_track, seed);
           if (!ik.ok) {
             best_perr = std::min(best_perr, ik.perr);
             continue;
@@ -2456,9 +2368,7 @@ void Checker::SolveToolChanges() {
         }
       }
       std::stable_sort(found.begin(), found.end(),
-                       [](const auto& x, const auto& y) {
-                         return x.first < y.first;
-                       });
+                       [](const auto& x, const auto& y) { return x.first < y.first; });
       for (const auto& f : found) {
         double margin;
         std::string joint;
@@ -2472,8 +2382,7 @@ void Checker::SolveToolChanges() {
         if (clear) break;
         for (const Q6& seed : seeds) {
           AllAtWait();
-          const IkResult ik =
-              Solve(ai, sa.h->flange_site, tg, sa.wait_track, seed);
+          const IkResult ik = Solve(ai, sa.h->flange_site, tg, sa.wait_track, seed);
           if (!ik.ok) {
             best_perr = std::min(best_perr, ik.perr);
             continue;
@@ -2509,9 +2418,8 @@ std::vector<CheckRow> Checker::WaitPoseRows(const std::string& check) {
       double margin;
       std::string joint;
       Margin(ai, sa.wait, &margin, &joint);
-      rows.push_back(Row("reach", "wait pose " + use.name, use.name, "",
-                         margin, "deg", opt_.joint_margin_deg,
-                         margin >= opt_.joint_margin_deg - 1e-9,
+      rows.push_back(Row("reach", "wait pose " + use.name, use.name, "", margin, "deg",
+                         opt_.joint_margin_deg, margin >= opt_.joint_margin_deg - 1e-9,
                          "least margin at " + joint));
       continue;
     }
@@ -2523,16 +2431,15 @@ std::vector<CheckRow> Checker::WaitPoseRows(const std::string& check) {
     const Nearest b = scene_->LeastDistance(
         d, moving, scene_->Obstacles(ai, use.first_tool, full, DesignPairs()));
     const Nearest& worst = b.distance < a.distance ? b : a;
-    rows.push_back(Row("clearance", "wait pose " + use.name, use.name,
-                       use.first_tool, worst.distance, "m", opt_.clearance_m,
-                       worst.distance >= opt_.clearance_m,
-                       scene_->PairText(worst) +
-                           (b.distance < a.distance
-                                ? (opt_.stage ? "; worse at the stage's end"
-                                              : "; worse with all rails and "
-                                                "modules on")
-                                : (opt_.stage ? "; worse at the stage's start"
-                                              : "; worse with the bare tube"))));
+    rows.push_back(Row(
+        "clearance", "wait pose " + use.name, use.name, use.first_tool, worst.distance, "m",
+        opt_.clearance_m, worst.distance >= opt_.clearance_m,
+        scene_->PairText(worst) +
+            (b.distance < a.distance
+                 ? (opt_.stage ? "; worse at the stage's end"
+                               : "; worse with all rails and "
+                                 "modules on")
+                 : (opt_.stage ? "; worse at the stage's start" : "; worse with the bare tube"))));
   }
   return rows;
 }
@@ -2555,29 +2462,23 @@ std::vector<CheckRow> Checker::ToolChangeRows(const std::string& check) {
   SolveToolChanges();
   for (const ToolChange& tc : tool_changes_) {
     const std::string arm = Use(tc.arm).name;
-    const std::string where =
-        Fmt("flange at (%.3f, %.3f, %.3f), z down, track %.3f", tc.flange.x(),
-            tc.flange.y(), tc.flange.z(), arms_[tc.arm].s->wait_track);
+    const std::string where = Fmt("flange at (%.3f, %.3f, %.3f), z down, track %.3f", tc.flange.x(),
+                                  tc.flange.y(), tc.flange.z(), arms_[tc.arm].s->wait_track);
     if (check == "reach") {
-      rows.push_back(Row("reach", "tools " + arm, arm, "",
-                         tc.reached ? tc.margin_deg : 0.0, "deg",
+      rows.push_back(Row("reach", "tools " + arm, arm, "", tc.reached ? tc.margin_deg : 0.0, "deg",
                          opt_.joint_margin_deg,
-                         tc.reached &&
-                             tc.margin_deg >= opt_.joint_margin_deg - 1e-9,
-                         tc.reached ? Fmt("least margin at %s; ",
-                                          tc.margin_joint.c_str()) +
-                                          where
+                         tc.reached && tc.margin_deg >= opt_.joint_margin_deg - 1e-9,
+                         tc.reached ? Fmt("least margin at %s; ", tc.margin_joint.c_str()) + where
                                     : tc.why + "; " + where));
     } else {
       rows.push_back(Row(
-          "clearance", "tools " + arm, arm, tc.worst_tool,
-          tc.reached ? tc.nearest.distance : 0.0, "m", opt_.clearance_m,
-          tc.reached && tc.nearest.distance >= opt_.clearance_m,
-          tc.reached ? scene_->PairText(tc.nearest) + "; worst with " +
-                           tc.worst_tool + " on the flange; " +
-                           (opt_.stage ? "the bay as at the stage's end"
-                                       : "all rails and modules on")
-                     : "no pose: " + tc.why));
+          "clearance", "tools " + arm, arm, tc.worst_tool, tc.reached ? tc.nearest.distance : 0.0,
+          "m", opt_.clearance_m, tc.reached && tc.nearest.distance >= opt_.clearance_m,
+          tc.reached
+              ? scene_->PairText(tc.nearest) + "; worst with " + tc.worst_tool +
+                    " on the flange; " +
+                    (opt_.stage ? "the bay as at the stage's end" : "all rails and modules on")
+              : "no pose: " + tc.why));
     }
   }
   return rows;
@@ -2630,12 +2531,10 @@ std::vector<SolvedPoint> Checker::Points() const {
   return out;
 }
 
-bool Checker::State(const std::string& kind, int index, LayoutState* state,
-                    std::string* error) {
+bool Checker::State(const std::string& kind, int index, LayoutState* state, std::string* error) {
   SolveAll();
   auto it = jobs_.find(kind);
-  if (it == jobs_.end() || index < 0 ||
-      index >= static_cast<int>(it->second.size())) {
+  if (it == jobs_.end() || index < 0 || index >= static_cast<int>(it->second.size())) {
     *error = "no point " + kind + " " + std::to_string(index);
     return false;
   }
@@ -2648,12 +2547,10 @@ bool Checker::State(const std::string& kind, int index, LayoutState* state,
   const Built& b = job.sc.built.front();
   s.rails = static_cast<int>(b.rails.size());
   s.modules = static_cast<int>(b.modules.size());
-  s.pallet_modules =
-      kind == "module_take" ? job.point.pallet_modules : b.on_pallets;
+  s.pallet_modules = kind == "module_take" ? job.point.pallet_modules : b.on_pallets;
   const ArmUse& a = Use(job.sc.arm);
   s.tool[a.name] = job.sc.tool;
-  s.held[a.name] =
-      job.sc.held == "module" || job.sc.held == "rail" ? job.sc.held : "";
+  s.held[a.name] = job.sc.held == "module" || job.sc.held == "rail" ? job.sc.held : "";
   s.joints_deg[a.name] = ToDeg(job.result.pose.q);
   if (a.track) s.track[a.name] = job.result.pose.track;
   *state = s;
@@ -2664,14 +2561,13 @@ bool Checker::State(const std::string& kind, int index, LayoutState* state,
 
 // ---------------------------------------------------------------- public
 const std::vector<std::string>& CheckKinds() {
-  static const std::vector<std::string> kinds = {
-      "transport", "hold", "load",    "reach", "clearance", "ways",
-      "time",      "allowed", "port", "approach", "gap", "rover"};
+  static const std::vector<std::string> kinds = {"transport", "hold",     "load", "reach",
+                                                 "clearance", "ways",     "time", "allowed",
+                                                 "port",      "approach", "gap",  "rover"};
   return kinds;
 }
 
-std::vector<WorkPoint> WorkPoints(const Layout& layout,
-                                  const std::string& kind) {
+std::vector<WorkPoint> WorkPoints(const Layout& layout, const std::string& kind) {
   std::vector<WorkPoint> out;
   const int rails = BayRails(layout), modules = BayModules(layout);
   const std::vector<bay::Fastening> all = bay::Fastenings(modules);
@@ -2703,8 +2599,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       p.kind = kind;
       p.index = k;
       p.item = Fmt("rail_set %d", k);
-      p.pos = BayPoint(layout, bay::RailPose(k).translation() +
-                                   Vec(0.0, 0.0, bay::kRailTopHeight));
+      p.pos = BayPoint(layout, bay::RailPose(k).translation() + Vec(0.0, 0.0, bay::kRailTopHeight));
       p.z = down;
       p.has_x = true;
       p.x = BayDirection(layout, Vec::UnitX());
@@ -2740,8 +2635,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
         p.item = Fmt("module_take %d", p.index);
         if (pallet.stands == "flat") {
           p.pos = V(pallet.pos) + Vec(0.0, 0.0, -pallet.pos[2]);
-          p.pos.z() = deck + (pallet.modules - 1 - j) * pallet.pitch +
-                      bay::kModuleThickness;
+          p.pos.z() = deck + (pallet.modules - 1 - j) * pallet.pitch + bay::kModuleThickness;
           p.z = down;
         } else {
           // On its long edge, glass toward -y: the centre of the glass face
@@ -2755,15 +2649,16 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
         out.push_back(p);
       }
     }
-    std::sort(out.begin(), out.end(), [](const WorkPoint& a, const WorkPoint& b) { return a.index < b.index; });
+    std::sort(out.begin(), out.end(),
+              [](const WorkPoint& a, const WorkPoint& b) { return a.index < b.index; });
   } else if (kind == "module_set") {
     for (int m = 0; m < modules; ++m) {
       WorkPoint p;
       p.kind = kind;
       p.index = m;
       p.item = Fmt("module_set %d", m);
-      p.pos = BayPoint(layout, bay::ModulePose(m).translation() +
-                                   Vec(0.0, 0.0, bay::kModuleThickness / 2.0));
+      p.pos = BayPoint(
+          layout, bay::ModulePose(m).translation() + Vec(0.0, 0.0, bay::kModuleThickness / 2.0));
       p.z = down;
       p.has_x = true;
       p.x = BayDirection(layout, Vec::UnitX());
@@ -2773,14 +2668,14 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
   } else if (IsHoleKind(kind)) {
     for (int m = 0; m < PointCount(layout, kind) / bay::kPinsPerModule; ++m) {
       for (int i = 0; i < bay::kPinsPerModule; ++i) {
-        const bay::Fastening& f =
-            all[rails + m * bay::kPinsPerModule + i];
+        const bay::Fastening& f = all[rails + m * bay::kPinsPerModule + i];
         WorkPoint p;
         p.kind = kind;
         p.index = m * bay::kPinsPerModule + i;
         p.item = Fmt("%s %d/%d", kind.c_str(), m, i);
         Vec at = f.pose_a.translation();  // A line's rivet at its rail's span (run 304).
-        if (kind == "rivet" && layout.line->rail_span_m > 0.0) at.x() = std::copysign(layout.line->rail_span_m / 2.0, at.x());
+        if (kind == "rivet" && layout.line->rail_span_m > 0.0)
+          at.x() = std::copysign(layout.line->rail_span_m / 2.0, at.x());
         p.pos = BayPoint(layout, at - kShort * f.tool_axis);
         p.z = BayDirection(layout, f.tool_axis);
         p.module = m;
@@ -2805,8 +2700,7 @@ double JointMoveTime(const std::array<double, 6>& change_deg,
   return kAccelFactor * t;
 }
 
-double SideBySide(const std::vector<double>& lead,
-                  const std::vector<double>& follow) {
+double SideBySide(const std::vector<double>& lead, const std::vector<double>& follow) {
   if (lead.empty() || follow.empty()) return 0.0;
   // The follower starts unit k once the leader has finished it and it has
   // finished unit k-1: the end is the largest over k of the leader's units
@@ -2877,8 +2771,7 @@ CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
   // The margins: the larger of the options' and the layout's.
   CheckOptions opt = options;
   opt.clearance_m = std::max(opt.clearance_m, layout.margins.clearance_m);
-  opt.joint_margin_deg =
-      std::max(opt.joint_margin_deg, layout.margins.joint_margin_deg);
+  opt.joint_margin_deg = std::max(opt.joint_margin_deg, layout.margins.joint_margin_deg);
   report.clearance_m = opt.clearance_m;
   report.joint_margin_deg = opt.joint_margin_deg;
   Checker checker(layout, opt);
@@ -2898,18 +2791,17 @@ CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
   lock.unlock();
   if (!ok) {
     report.error = error;
-    for (const char* kind :
-         {"hold", "load", "reach", "clearance", "ways", "time"}) {
+    for (const char* kind : {"hold", "load", "reach", "clearance", "ways", "time"}) {
       if (want(kind)) {
-        report.rows.push_back(Row(kind, "model", "", "", 0.0, "", 0.0, false,
-                                  "no model: " + error));
+        report.rows.push_back(
+            Row(kind, "model", "", "", 0.0, "", 0.0, false, "no model: " + error));
       }
     }
     if (want("allowed")) append(AllowedRows(layout));
     append(ports);
     if (want("approach")) {
-      report.rows.push_back(Row("approach", "model", "", "", 0.0, "", 0.0,
-                                false, "no model: " + error));
+      report.rows.push_back(
+          Row("approach", "model", "", "", 0.0, "", 0.0, false, "no model: " + error));
     }
     report.pass = false;
     return report;
@@ -2917,8 +2809,7 @@ CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
   if (want("hold")) append(checker.HoldRows());
   if (want("load")) append(checker.LoadRows());
   const bool time = want("time") && opt.work_kinds.empty();
-  const bool poses =
-      want("reach") || want("clearance") || time || want("approach");
+  const bool poses = want("reach") || want("clearance") || time || want("approach");
   if (poses) checker.SolveAll();
   if (want("reach")) {
     append(checker.ReachRows());
@@ -2936,7 +2827,8 @@ CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
   append(ports);
   if (poses) report.points = checker.Points();
   if (want("approach")) append(checker.ApproachRows());
-  if (want("approach")) append(SeatRows(checker.scene(), report.points, opt.clearance_m));  // Task 476.
+  if (want("approach"))
+    append(SeatRows(checker.scene(), report.points, opt.clearance_m));  // Task 476.
   report.tool_changes = checker.ToolChanges();
   report.phases = checker.phases();
   report.postures = checker.postures();
@@ -2945,15 +2837,12 @@ CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
   return report;
 }
 
-bool StateAt(const Layout& layout, const ModelPaths& paths,
-             const std::string& kind, int index, LayoutState* state,
-             std::string* error) {
+bool StateAt(const Layout& layout, const ModelPaths& paths, const std::string& kind, int index,
+             LayoutState* state, std::string* error) {
   CheckOptions options;
   options.checks = {"reach"};
-  options.clearance_m =
-      std::max(options.clearance_m, layout.margins.clearance_m);
-  options.joint_margin_deg =
-      std::max(options.joint_margin_deg, layout.margins.joint_margin_deg);
+  options.clearance_m = std::max(options.clearance_m, layout.margins.clearance_m);
+  options.joint_margin_deg = std::max(options.joint_margin_deg, layout.margins.joint_margin_deg);
   // Staged work: the point's stage, with the tube at its place.
   const int stage = layout.staging ? StageOfPoint(layout, kind, index) : -1;
   const Layout at = stage >= 0 ? StageLayout(layout, stage) : layout;

@@ -16,7 +16,12 @@ import site_cost  # noqa: E402
 def main():
     readme = open(os.path.join(HERE, "README.md")).read()
     bad = []
-    for name in ("summary", "what the figures say", "award", "rover total"):   # the last two: task 404
+    for name in (
+        "summary",
+        "what the figures say",
+        "award",
+        "rover total",
+    ):  # the last two: task 404
         if readme.count(site_cost.begin(name)) != 1 or readme.count(site_cost.end(name)) != 1:
             bad.append("README.md's markers for %s, once each" % name)
     bad += site_cost.stale(readme)

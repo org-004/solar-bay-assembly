@@ -112,8 +112,9 @@ TEST(RoverWheels, AWheelFigureInTheLayoutIsRefused) {
   const std::string from = "\"figures\": {";
   const size_t at = text.find(from);
   ASSERT_NE(at, std::string::npos);
-  text.replace(at, from.size(),
-               from + "\"wheelbase_m\": {\"value\": 4.0, \"basis\": \"ours\", \"source\": \"x\"}, ");
+  text.replace(
+      at, from.size(),
+      from + "\"wheelbase_m\": {\"value\": 4.0, \"basis\": \"ours\", \"source\": \"x\"}, ");
   const char* tmp = std::getenv("TEST_TMPDIR");
   const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/wheels.json";
   std::ofstream(path) << text;

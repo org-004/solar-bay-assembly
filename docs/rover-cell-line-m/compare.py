@@ -4,6 +4,7 @@ per-arm busy / hold / idle from the committed plans, and arms by model.
 
   python3 -I docs/rover-cell-line-m/compare.py            # from the root: markdown tables
 """
+
 import csv
 import json
 import os
@@ -30,12 +31,17 @@ def mass_tables():
 
     def line(label, f):
         a, b = (sum(kg(r) for r in by[n] if f(r)) for n in NAMES)
-        out.append("| %s | %s | %s | %+.1f |" % (label, "{:,.1f}".format(a), "{:,.1f}".format(b), b - a))
+        out.append(
+            "| %s | %s | %s | %+.1f |" % (label, "{:,.1f}".format(a), "{:,.1f}".format(b), b - a)
+        )
+
     line("**mass in transit, kg**", lambda r: True)
     for p in "ab":
         line("platform %s" % p, lambda r, p=p: r["platform"] == p)
-    cats = sorted({r["category"] for n in NAMES for r in by[n]},
-                  key=lambda c: -sum(kg(r) for r in by[NAMES[0]] if r["category"] == c))
+    cats = sorted(
+        {r["category"] for n in NAMES for r in by[n]},
+        key=lambda c: -sum(kg(r) for r in by[NAMES[0]] if r["category"] == c),
+    )
     for c in cats:
         line(c, lambda r, c=c: r["category"] == c)
     for basis in ("published", "derived", "ours"):
@@ -49,14 +55,19 @@ def arms_by_model():
         with open(os.path.join(ROOT, "rover_cell", "layouts", n + ".json")) as f:
             L = json.load(f)
         c = Counter(a["model"] for a in L["arms"])
-        out.append("%s: %s (%d)" % (n, ", ".join("%d %s" % (v, k) for k, v in sorted(c.items())), sum(c.values())))
+        out.append(
+            "%s: %s (%d)"
+            % (n, ", ".join("%d %s" % (v, k) for k, v in sorted(c.items())), sum(c.values()))
+        )
     return "\n".join(out)
 
 
 def steady_stop(name, bay=1, stop=4):
     with open(os.path.join(ROOT, "rover_cell", "plans", name + ".json")) as f:
         p = json.load(f)
-    tr = {e["to_stage"]: e["t0"] for e in p["events"] if e["bay"] == bay and e["kind"] == "transfer"}
+    tr = {
+        e["to_stage"]: e["t0"] for e in p["events"] if e["bay"] == bay and e["kind"] == "transfer"
+    }
     t0, t1 = tr[stop], tr[stop + 1]
     res = {}
     for a in p["arms"]:
@@ -80,7 +91,10 @@ def steady_stop(name, bay=1, stop=4):
 def stop_table():
     stops = {n: steady_stop(n) for n in NAMES}
     out = ["| Arm | L busy / hold / idle, s | M busy / hold / idle, s |", "|---|---|---|"]
-    out.append("| **stop (bay 1, stop 4, index included)** | **%.2f** | **%.2f** |" % (stops[NAMES[0]][0], stops[NAMES[1]][0]))
+    out.append(
+        "| **stop (bay 1, stop 4, index included)** | **%.2f** | **%.2f** |"
+        % (stops[NAMES[0]][0], stops[NAMES[1]][0])
+    )
     for arm in stops[NAMES[0]][1]:
         cells = []
         for n in NAMES:

@@ -90,8 +90,7 @@ bool PairQuery::Closer(mjData* d, double far) {
       return dist < 0.0 && dist < far;
     }
     const double relief = Relief(moving_[i], obstacles_[j]);
-    return gap + relief < far &&
-           mj_geomDistance(&m, d, g, h, far - relief, nullptr) + relief < far;
+    return gap + relief < far && mj_geomDistance(&m, d, g, h, far - relief, nullptr) + relief < far;
   };
   // The pair that showed it last time first: a move's next configuration is
   // usually stopped by the same pair.
@@ -109,8 +108,8 @@ bool PairQuery::Closer(mjData* d, double far) {
     size_t end = e;
     while (end < keep_.size() && keep_[end] / kRun == r) ++end;
     if (t.kept.size() % kBlock == 0) {
-      t.blocks.push_back({static_cast<int>(t.kept.size()), 0, true,
-                          Vec::Constant(kInf), Vec::Constant(-kInf)});
+      t.blocks.push_back(
+          {static_cast<int>(t.kept.size()), 0, true, Vec::Constant(kInf), Vec::Constant(-kInf)});
     }
     CloserBlock& b = t.blocks.back();
     t.kept.push_back({r, static_cast<int>(e), static_cast<int>(end)});

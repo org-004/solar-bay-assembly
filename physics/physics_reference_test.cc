@@ -46,7 +46,8 @@ std::string ReadText(const std::string& path) {
 
 Plan PlanOf(const std::string& name) {
   const char* dir = std::getenv("PLAN_DIR");
-  const std::string path = std::string(dir != nullptr ? dir : "rover_cell/plans") + "/" + name + ".json";
+  const std::string path =
+      std::string(dir != nullptr ? dir : "rover_cell/plans") + "/" + name + ".json";
   std::string error;
   std::optional<Plan> plan = PlanFromJson(ReadText(path), &error);
   if (!plan) ADD_FAILURE() << path << ": " << error;
@@ -91,7 +92,8 @@ TEST_P(LegReference, PassesTheWaypointsAndItsAccelerationHasNoJump) {
   std::string smooth_at, linear_at;
   for (const ArmPlan& arm : plan.arms) {
     for (const Segment& g : arm.segments) {
-      if ((g.kind != "approach" && g.kind != "retreat") || !(g.t1 - g.t0 > 4 * kDifference)) continue;
+      if ((g.kind != "approach" && g.kind != "retreat") || !(g.t1 - g.t0 > 4 * kDifference))
+        continue;
       ++legs;
       const LegSpline spline(g.path);
       // The waypoints, at the instants the law reaches their fractions.
@@ -101,14 +103,17 @@ TEST_P(LegReference, PassesTheWaypointsAndItsAccelerationHasNoJump) {
         const double t = g.t0 + (lo + hi) / 2 * (g.t1 - g.t0);
         const Config smooth = SmoothLegAt(g, spline, t), linear = ConfigAt(g, motion, figures, t);
         for (int j = 0; j < 7; ++j) {
-          ASSERT_NEAR(smooth[j], linear[j], 1e-9) << arm.name << " step " << g.step << " " << g.kind;
+          ASSERT_NEAR(smooth[j], linear[j], 1e-9)
+              << arm.name << " step " << g.step << " " << g.kind;
         }
       }
       double t_smooth = 0.0, t_linear = 0.0;
-      const double smooth = LargestJump(g, [&](double t) { return SmoothLegAt(g, spline, t); }, &t_smooth);
-      const double linear = LargestJump(g, [&](double t) { return ConfigAt(g, motion, figures, t); }, &t_linear);
-      const std::string where = arm.name + " step " + std::to_string(g.step) + " " + g.kind + " at " +
-                                std::to_string(t_smooth);
+      const double smooth =
+          LargestJump(g, [&](double t) { return SmoothLegAt(g, spline, t); }, &t_smooth);
+      const double linear =
+          LargestJump(g, [&](double t) { return ConfigAt(g, motion, figures, t); }, &t_linear);
+      const std::string where = arm.name + " step " + std::to_string(g.step) + " " + g.kind +
+                                " at " + std::to_string(t_smooth);
       EXPECT_LE(smooth, kAccelerationJumpBound) << where;
       if (smooth > smooth_most) {
         smooth_most = smooth;
@@ -120,8 +125,9 @@ TEST_P(LegReference, PassesTheWaypointsAndItsAccelerationHasNoJump) {
       }
     }
   }
-  std::printf("%s: %d legs; largest acceleration jump a tick: smooth %.4f (%s), piecewise-linear %.4f (%s)\n",
-              name.c_str(), legs, smooth_most, smooth_at.c_str(), linear_most, linear_at.c_str());
+  std::printf(
+      "%s: %d legs; largest acceleration jump a tick: smooth %.4f (%s), piecewise-linear %.4f (%s)\n",
+      name.c_str(), legs, smooth_most, smooth_at.c_str(), linear_most, linear_at.c_str());
   EXPECT_GT(legs, 100);
   EXPECT_GT(linear_most, 10 * kAccelerationJumpBound);
 }

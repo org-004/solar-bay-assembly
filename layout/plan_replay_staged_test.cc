@@ -58,14 +58,16 @@ namespace {
 // its maker's figures and task 264's remedy (task 270: v17_legs, v17_legs_m8).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
-      "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
-      "rover_cell_v5", "rover_cell_v6", "rover_cell_v6_two", "rover_cell_v7",
-      "rover_cell_v8",  "rover_cell_v8_m8", "rover_cell_v8_ta", "rover_cell_v8_ta_m8",
-      "rover_cell_v9", "rover_cell_v9_two", "rover_cell_v10", "rover_cell_v11",
-      "rover_cell_v11_m8", "rover_cell_v12", "rover_cell_v12_m8", "rover_cell_v13",
-      "rover_cell_v13_m8", "rover_cell_v14", "rover_cell_v14_m8", "rover_cell_v15",
-      "rover_cell_v15_m8", "rover_cell_v15_legs", "rover_cell_v15_legs_m8",
-      "rover_cell_v16_legs", "rover_cell_v16_legs_m8", "rover_cell_v17_legs",
+      "rover_cell_v1",         "rover_cell_v2",          "rover_cell_v3",
+      "rover_cell_v4",         "rover_cell_v5",          "rover_cell_v6",
+      "rover_cell_v6_two",     "rover_cell_v7",          "rover_cell_v8",
+      "rover_cell_v8_m8",      "rover_cell_v8_ta",       "rover_cell_v8_ta_m8",
+      "rover_cell_v9",         "rover_cell_v9_two",      "rover_cell_v10",
+      "rover_cell_v11",        "rover_cell_v11_m8",      "rover_cell_v12",
+      "rover_cell_v12_m8",     "rover_cell_v13",         "rover_cell_v13_m8",
+      "rover_cell_v14",        "rover_cell_v14_m8",      "rover_cell_v15",
+      "rover_cell_v15_m8",     "rover_cell_v15_legs",    "rover_cell_v15_legs_m8",
+      "rover_cell_v16_legs",   "rover_cell_v16_legs_m8", "rover_cell_v17_legs",
       "rover_cell_v17_legs_m8"};
   return names;
 }
@@ -139,8 +141,8 @@ const Committed& TheCommitted(const std::string& name) {
 
 // The layout and its checker's report: rover_cell_v1's, or the one named.
 // It names the test's Committed `c`.
-#define NEED_LAYOUT_OF(name)                   \
-  const Committed& c = TheCommitted(name);     \
+#define NEED_LAYOUT_OF(name)               \
+  const Committed& c = TheCommitted(name); \
   if (!c.error.empty()) FAIL() << c.error;
 // The cases on a made-up bay read the chosen version's layout (rover_cell_v15,
 // whose report a push makes), run 246; they read rover_cell_v1's before.
@@ -157,17 +159,15 @@ const Committed& TheCommitted(const std::string& name) {
 
 // A layout's index as a test's name.
 std::string Short(int index) {
-  static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3", "RoverCellV4",
-                                        "RoverCellV5", "RoverCellV6", "RoverCellV6Two",
-                                        "RoverCellV7", "RoverCellV8", "RoverCellV8M8",
-                                        "RoverCellV8Ta", "RoverCellV8TaM8", "RoverCellV9",
-                                        "RoverCellV9Two", "RoverCellV10", "RoverCellV11",
-                                        "RoverCellV11M8", "RoverCellV12", "RoverCellV12M8",
-                                        "RoverCellV13", "RoverCellV13M8", "RoverCellV14",
-                                        "RoverCellV14M8", "RoverCellV15", "RoverCellV15M8",
-                                        "RoverCellV15Legs", "RoverCellV15LegsM8",
-                                        "RoverCellV16Legs", "RoverCellV16LegsM8",
-                                        "RoverCellV17Legs", "RoverCellV17LegsM8"};
+  static const char* const names[] = {
+      "RoverCellV1",        "RoverCellV2",      "RoverCellV3",        "RoverCellV4",
+      "RoverCellV5",        "RoverCellV6",      "RoverCellV6Two",     "RoverCellV7",
+      "RoverCellV8",        "RoverCellV8M8",    "RoverCellV8Ta",      "RoverCellV8TaM8",
+      "RoverCellV9",        "RoverCellV9Two",   "RoverCellV10",       "RoverCellV11",
+      "RoverCellV11M8",     "RoverCellV12",     "RoverCellV12M8",     "RoverCellV13",
+      "RoverCellV13M8",     "RoverCellV14",     "RoverCellV14M8",     "RoverCellV15",
+      "RoverCellV15M8",     "RoverCellV15Legs", "RoverCellV15LegsM8", "RoverCellV16Legs",
+      "RoverCellV16LegsM8", "RoverCellV17Legs", "RoverCellV17LegsM8"};
   return names[index];
 }
 
@@ -348,11 +348,10 @@ TEST(ModulesWhileBolting, OnlyTheCellWithTwoLeadersOptsIn) {
     const std::optional<Layout> l =
         LoadLayout(Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json", &why);
     ASSERT_TRUE(l.has_value()) << name << ": " << why;
-    const bool two_leaders =
-        ArmsDoing(*l, {"rail_set"}) != ArmsDoing(*l, {"module_set"});
+    const bool two_leaders = ArmsDoing(*l, {"rail_set"}) != ArmsDoing(*l, {"module_set"});
     EXPECT_EQ(l->modules_while_bolting, two_leaders) << name;
-    EXPECT_EQ(l->modules_while_bolting, name != "rover_cell_v1" && name != "rover_cell_v2" &&
-                                            name != "rover_cell_v3")
+    EXPECT_EQ(l->modules_while_bolting,
+              name != "rover_cell_v1" && name != "rover_cell_v2" && name != "rover_cell_v3")
         << name;
   }
 }
@@ -378,8 +377,8 @@ TEST(MadeUp, TheTransfersAreHeld) {
   char takes[64], is[64];
   std::snprintf(takes, sizeof(takes), "the transfer to stage 2 takes %.3f s", transfer_s / 2.0);
   std::snprintf(is, sizeof(is), "transfer_s is %.3f s", transfer_s);
-  EXPECT_TRUE(AnyFault(
-      faults([&](MadeUp& m) { m.plan.events[2].t1 -= transfer_s / 2.0; }), {takes, is}));
+  EXPECT_TRUE(
+      AnyFault(faults([&](MadeUp& m) { m.plan.events[2].t1 -= transfer_s / 2.0; }), {takes, is}));
   EXPECT_TRUE(AnyFault(faults([](MadeUp& m) { m.plan.events.erase(m.plan.events.begin() + 3); }),
                        {"the plan has 1 transfers"}));
   EXPECT_TRUE(AnyFault(faults([](MadeUp& m) { m.plan.events[2].to_stage = 3; }),
@@ -390,8 +389,8 @@ TEST(MadeUp, TheTransfersAreHeld) {
   // Inside the last transfer (200 s to 200 s + transfer_s).
   const double early = 200.0 + transfer_s / 2.0;
   char release[96];
-  std::snprintf(release, sizeof(release),
-                "release starts at %.3f s, before the last transfer ends", early);
+  std::snprintf(release, sizeof(release), "release starts at %.3f s, before the last transfer ends",
+                early);
   EXPECT_TRUE(AnyFault(faults([&](MadeUp& m) { m.plan.events[4].t0 = early; }), {release}));
   // A step of stage 2 before its transfer has ended; one of stage 1 after it
   // has started.
@@ -619,11 +618,11 @@ TEST_P(Schedule, PassesTheVerifier) {
   } else {
     EXPECT_TRUE(r.least_zone.empty());
   }
-  std::printf("from %.1f s: least clearance %.4f m (%s to %s), least arm to arm %.4f m, least "
-              "joint margin %.2f deg\n",
-              o.from_s, r.least_clearance_m, r.least.empty() ? "" : r.least[0].a.c_str(),
-              r.least.empty() ? "" : r.least[0].b.c_str(), r.least_arm_to_arm_m,
-              r.least_joint_margin_deg);
+  std::printf(
+      "from %.1f s: least clearance %.4f m (%s to %s), least arm to arm %.4f m, least "
+      "joint margin %.2f deg\n",
+      o.from_s, r.least_clearance_m, r.least.empty() ? "" : r.least[0].a.c_str(),
+      r.least.empty() ? "" : r.least[0].b.c_str(), r.least_arm_to_arm_m, r.least_joint_margin_deg);
 }
 
 // rover_cell_v1's committed plan, made before the lane's platforms were
@@ -646,8 +645,7 @@ TEST(V1Plan, MeetsOnlyThePlatformsSideRails) {
 
 INSTANTIATE_TEST_SUITE_P(Pieces, CommittedPlan, kVerifiedIndices, ShortName);
 INSTANTIATE_TEST_SUITE_P(
-    Pieces, Schedule,
-    ::testing::Range(kPieces, static_cast<int>(StagedNames().size()) * kPieces),
+    Pieces, Schedule, ::testing::Range(kPieces, static_cast<int>(StagedNames().size()) * kPieces),
     [](const ::testing::TestParamInfo<int>& i) {
       return Short(i.param / kPieces) + "_" + std::to_string(i.param % kPieces);
     });
@@ -705,8 +703,8 @@ TEST_P(TamperedPlan, AnArmOffItsWaitPoseDuringATransferIsFound) {
   }
   ASSERT_TRUE(moved);
   const VerifyReport r = Verify(c, p, Quick());
-  EXPECT_TRUE(AnyFault(r, {"arm " + a.name, "is not at its wait pose",
-                           "during the transfer to stage 2"}))
+  EXPECT_TRUE(
+      AnyFault(r, {"arm " + a.name, "is not at its wait pose", "during the transfer to stage 2"}))
       << Faults(r);
   // The schedule's samples measure it against the tube on its way.
   VerifyOptions o;

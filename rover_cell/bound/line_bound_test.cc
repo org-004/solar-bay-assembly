@@ -2,12 +2,12 @@
 // 291) on a small line computed by hand, one bay and two back to back, and on
 // line F's two files (below their plans; pinned). A plain test as bound_test.
 
+#include "rover_cell/bound/line_bound.h"
+
 #include <cmath>
 #include <cstdio>
 #include <stdexcept>
 #include <string>
-
-#include "rover_cell/bound/line_bound.h"
 
 namespace {
 
@@ -29,7 +29,8 @@ std::string V(double x) { return "{\"value\": " + std::to_string(x) + ", \"basis
 std::string L(const std::string& xs) { return "{\"value\": [" + xs + "], \"basis\": \"test\"}"; }
 
 std::string Kind(double process) {
-  return "{\"process_s\": " + V(process) + ", \"approach_m\": " + V(0) + ", \"retreat_m\": " + V(0) + "}";
+  return "{\"process_s\": " + V(process) + ", \"approach_m\": " + V(0) +
+         ", \"retreat_m\": " + V(0) + "}";
 }
 
 std::string Arm(const std::string& name, const std::string& sets, const std::string& parts) {
@@ -41,10 +42,10 @@ std::string Arm(const std::string& name, const std::string& sets, const std::str
 // One module on two rails: stop 1 sets and bolts both rails, stop 2 sets the
 // module; legs of 0 m, settle 0.5 s, no takes.
 std::string Small(int bays) {
-  return std::string("{\"name\": \"small\", \"form\": \"line\", \"bay\": {\"bays\": ") +
-         V(bays) + ", \"modules\": " + V(1) + "}, \"time_model\": {\"settle_s\": " + V(0.5) +
-         ", \"leg_speed\": " + V(1) + ", \"leg_accel\": " + V(1) + ", \"retreat_speed\": " +
-         V(1) + ", \"retreat_accel\": " + V(1) + "}, \"exchange\": {\"tube_in_s\": " + V(1) +
+  return std::string("{\"name\": \"small\", \"form\": \"line\", \"bay\": {\"bays\": ") + V(bays) +
+         ", \"modules\": " + V(1) + "}, \"time_model\": {\"settle_s\": " + V(0.5) +
+         ", \"leg_speed\": " + V(1) + ", \"leg_accel\": " + V(1) + ", \"retreat_speed\": " + V(1) +
+         ", \"retreat_accel\": " + V(1) + "}, \"exchange\": {\"tube_in_s\": " + V(1) +
          ", \"align_s\": " + V(2) + ", \"index_s\": " + V(3) + ", \"bay_out_s\": " + V(4) +
          "}, \"kinds\": {\"rail_take\": " + Kind(1) + ", \"rail_set\": " + Kind(1) +
          ", \"strap_bolt\": " + Kind(2) + ", \"module_take\": " + Kind(1) +
@@ -102,21 +103,38 @@ void TestLineH() {
 // Line J (task 304: rivet arms; each module's set carries one rivet's work, the
 // hold, as the bound's module term) at 9 and 8, and line K (task 319: four rivet
 // arms, the hold one tack rivet's work) and line L (task 331: a stop's two modules
-// in one visit) and line M (task 368: KR 10 rivet arms) and N (task 385: M's KR 210 at 0.86) and O (task 387: N's pallets moved) and P (task 409: K's module station, M's rivet station) and Q (task 430: P under a canopy): below the committed plans' cycle_s.
+// in one visit) and line M (task 368: KR 10 rivet arms) and N (task 385: M's KR 210 at 0.86) and O
+// (task 387: N's pallets moved) and P (task 409: K's module station, M's rivet station) and Q (task
+// 430: P under a canopy): below the committed plans' cycle_s.
 void TestLineJ() {
-  for (const char* n : {"rover_cell_line_j", "rover_cell_line_j_m8", "rover_cell_line_k", "rover_cell_line_k_m8",
-                        "rover_cell_line_l", "rover_cell_line_l_m8", "rover_cell_line_m", "rover_cell_line_m_m8",
-                        "rover_cell_line_n", "rover_cell_line_n_m8",
-                        "rover_cell_line_o", "rover_cell_line_o_m8",
-                        "rover_cell_line_p", "rover_cell_line_p_m8",
-                        "rover_cell_line_q", "rover_cell_line_q_m8",
-                        "rover_cell_line_q_saxm", "rover_cell_line_q_saxm_m8",
-                        "rover_cell_line_q_dock", "rover_cell_line_q_dock_m8",
-                        "rover_cell_line_q_shaded", "rover_cell_line_q_shaded_m8",
-                        "rover_cell_line_q_shaded_dock_seat_rails_hover", "rover_cell_line_q_shaded_dock_seat_rails_hover_m8",
+  for (const char* n : {"rover_cell_line_j",
+                        "rover_cell_line_j_m8",
+                        "rover_cell_line_k",
+                        "rover_cell_line_k_m8",
+                        "rover_cell_line_l",
+                        "rover_cell_line_l_m8",
+                        "rover_cell_line_m",
+                        "rover_cell_line_m_m8",
+                        "rover_cell_line_n",
+                        "rover_cell_line_n_m8",
+                        "rover_cell_line_o",
+                        "rover_cell_line_o_m8",
+                        "rover_cell_line_p",
+                        "rover_cell_line_p_m8",
+                        "rover_cell_line_q",
+                        "rover_cell_line_q_m8",
+                        "rover_cell_line_q_saxm",
+                        "rover_cell_line_q_saxm_m8",
+                        "rover_cell_line_q_dock",
+                        "rover_cell_line_q_dock_m8",
+                        "rover_cell_line_q_shaded",
+                        "rover_cell_line_q_shaded_m8",
+                        "rover_cell_line_q_shaded_dock_seat_rails_hover",
+                        "rover_cell_line_q_shaded_dock_seat_rails_hover_m8",
                         "rover_cell_line_q_shaded_dock_seat_rails_hover_held",
                         "rover_cell_line_q_shaded_dock_seat_rails_hover_held_m8",
-                        "rover_cell_line_q_strap", "rover_cell_line_q_strap_m8"}) {
+                        "rover_cell_line_q_strap",
+                        "rover_cell_line_q_strap_m8"}) {
     const std::string path = std::string("rover_cell/bound/") + n + ".json";
     const bound::LineParams p = bound::ReadLineParams(path);
     const bound::LineResult r = bound::ComputeLine(p);

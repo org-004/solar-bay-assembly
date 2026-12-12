@@ -78,9 +78,7 @@ constexpr double kParkZ = 0.6;
 double RailY(int r) { return (r - 1) * bay::kModulePitch; }
 double ModuleY(int m) { return (m - 0.5) * bay::kModulePitch; }
 
-std::string Nose(int m, int h) {
-  return "nose_" + std::to_string(m) + "_" + std::to_string(h);
-}
+std::string Nose(int m, int h) { return "nose_" + std::to_string(m) + "_" + std::to_string(h); }
 
 std::string TwoModuleSceneXml(bool pins) {
   std::string xml = ScenePreamble() + "<frame pos=\"0 " +
@@ -94,10 +92,8 @@ std::string TwoModuleSceneXml(bool pins) {
     std::vector<double> rows;
     if (r > 0) rows.push_back(ModuleY(r - 1) + hy - RailY(r));
     if (r < kModules) rows.push_back(ModuleY(r) - hy - RailY(r));
-    std::string rail = bay::RailBodyXml(
-        name, {0.0, bay::kFirstRailY + r * bay::kModulePitch, 0.0});
-    rail.insert(rail.find('\n') + 1,
-                "<freejoint name=\"" + name + "_free\"/>\n");
+    std::string rail = bay::RailBodyXml(name, {0.0, bay::kFirstRailY + r * bay::kModulePitch, 0.0});
+    rail.insert(rail.find('\n') + 1, "<freejoint name=\"" + name + "_free\"/>\n");
     rail.insert(rail.rfind("</body>"), FreeRailContacts(name, rows));
     xml += rail;
   }
@@ -106,21 +102,18 @@ std::string TwoModuleSceneXml(bool pins) {
   const double fz1 = fz0 + bay::kFlangeThickness;
   for (int m = 0; m < kModules; ++m) {
     const std::string name = "module_" + std::to_string(m);
-    std::string module = bay::ModuleBodyXml(
-        name, {0.0, bay::kFirstRailY + (m + 0.5) * bay::kModulePitch,
-               kModuleZ});
-    module.insert(module.find('\n') + 1,
-                  "<freejoint name=\"" + name + "_free\"/>\n");
+    std::string module =
+        bay::ModuleBodyXml(name, {0.0, bay::kFirstRailY + (m + 0.5) * bay::kModulePitch, kModuleZ});
+    module.insert(module.find('\n') + 1, "<freejoint name=\"" + name + "_free\"/>\n");
     std::string flanges;
     for (int side = 0; side < 2; ++side) {
       const double s = side == 0 ? -1.0 : 1.0;
       const double e0 = s * half_w;
       const double e1 = s * (half_w - bay::kFlangeWidthLongSide);
-      flanges += SlottedPlate(
-          name + "_flange_" + (side == 0 ? "a" : "b"), -0.26, 0.26,
-          std::min(e0, e1), std::max(e0, e1), fz0, fz1, {-0.2, 0.2}, s * hy,
-          bay::kModuleSlotAcrossTube / 2.0, bay::kModuleSlotAlongTube / 2.0,
-          kModuleContact, true);
+      flanges += SlottedPlate(name + "_flange_" + (side == 0 ? "a" : "b"), -0.26, 0.26,
+                              std::min(e0, e1), std::max(e0, e1), fz0, fz1, {-0.2, 0.2}, s * hy,
+                              bay::kModuleSlotAcrossTube / 2.0, bay::kModuleSlotAlongTube / 2.0,
+                              kModuleContact, true);
     }
     module.insert(module.rfind("</body>"), flanges);
     xml += module;
@@ -137,9 +130,8 @@ std::string TwoModuleSceneXml(bool pins) {
   if (pins) {
     xml += "<equality>\n";
     for (int h = 0; h < 4; ++h)
-      xml += "<connect name=\"pin_0_" + std::to_string(h) +
-             "\" body1=\"module_0\" body2=\"rail_" + std::to_string(h / 2) +
-             "\" anchor=\"0 0 0\" active=\"false\" solref=\"0.001 1\"/>\n";
+      xml += "<connect name=\"pin_0_" + std::to_string(h) + "\" body1=\"module_0\" body2=\"rail_" +
+             std::to_string(h / 2) + "\" anchor=\"0 0 0\" active=\"false\" solref=\"0.001 1\"/>\n";
     xml += "</equality>\n";
   }
   xml += "<actuator>\n";
@@ -161,8 +153,7 @@ const std::vector<Start>& ModuleOneStarts() {
       {"3.0 across, +0.15 deg", 0.003, 0.0, 0.15},
       kWorst,
       {"3.0 along, +0.15 deg", 0.0, 0.003, 0.15},
-      {"3.0 at 45 deg, -0.15 deg", 0.003 / std::sqrt(2.0),
-       0.003 / std::sqrt(2.0), -0.15},
+      {"3.0 at 45 deg, -0.15 deg", 0.003 / std::sqrt(2.0), 0.003 / std::sqrt(2.0), -0.15},
       {"-3.5 across, -0.15 deg (mirror)", -0.0035, 0.0, -0.15},
   };
   return starts;
@@ -173,9 +164,8 @@ using Plan = std::vector<std::pair<Start, std::vector<Start>>>;
 
 // Stages at whose end the rails are read.
 enum Stage { kM0Set, kM0Located, kM0Withdrawn, kM1Set, kM1Located, kStages };
-const char* const kStageName[kStages] = {
-    "module 0 set", "module 0 located", "module 0's noses out",
-    "module 1 set", "module 1 located"};
+const char* const kStageName[kStages] = {"module 0 set", "module 0 located", "module 0's noses out",
+                                         "module 1 set", "module 1 located"};
 
 struct Pose {
   Eigen::Vector3d pos;
@@ -198,10 +188,9 @@ struct TwoRun {
   std::array<double, 4> m0_peak_late{};  // from module 1's set on
   std::array<double, kRails> tab_depth{1.0, 1.0, 1.0}, tab_shift{};
   std::array<double, kRails> peak_roll{};  // largest |roll| at any step
-  bool aim_short = false;  // a hole left the tip less than it needs (263)
+  bool aim_short = false;                  // a hole left the tip less than it needs (263)
   bool TabOut(int r) const {
-    return tab_depth[r] <= 0.0 ||
-           tab_shift[r] > bay::kLocatingHoleDiameter / 2.0;
+    return tab_depth[r] <= 0.0 || tab_shift[r] > bay::kLocatingHoleDiameter / 2.0;
   }
   double MaxEndRoll() const {
     double a = 0.0;
@@ -215,8 +204,7 @@ class SharedRailTest : public ::testing::Test {
   void SetUp() override {
     const std::string xml = TwoModuleSceneXml(with_pins_);
     char error[1000] = "";
-    mjSpec* spec =
-        mj_parseXMLString(xml.c_str(), nullptr, error, sizeof(error));
+    mjSpec* spec = mj_parseXMLString(xml.c_str(), nullptr, error, sizeof(error));
     ASSERT_NE(spec, nullptr) << error;
     model_.reset(mj_compile(spec, nullptr));
     if (!model_) std::printf("%s\n", mjs_getError(spec));
@@ -226,28 +214,23 @@ class SharedRailTest : public ::testing::Test {
     data_ = cell::MakeData(*model_);
     saved_ = cell::MakeData(*model_);
     for (int r = 0; r < kRails; ++r) {
-      rail_body_[r] = mj_name2id(model_.get(), mjOBJ_BODY,
-                                 ("rail_" + std::to_string(r)).c_str());
+      rail_body_[r] = mj_name2id(model_.get(), mjOBJ_BODY, ("rail_" + std::to_string(r)).c_str());
       ASSERT_GE(rail_body_[r], 0);
       rail_qpos_[r] = model_->jnt_qposadr[model_->body_jntadr[rail_body_[r]]];
     }
     for (int h = 0; h < 4 && with_pins_; ++h)
-      pin_eq_[h] = mj_name2id(model_.get(), mjOBJ_EQUALITY,
-                              ("pin_0_" + std::to_string(h)).c_str());
+      pin_eq_[h] = mj_name2id(model_.get(), mjOBJ_EQUALITY, ("pin_0_" + std::to_string(h)).c_str());
     for (int m = 0; m < kModules; ++m) {
-      module_body_[m] = mj_name2id(model_.get(), mjOBJ_BODY,
-                                   ("module_" + std::to_string(m)).c_str());
+      module_body_[m] =
+          mj_name2id(model_.get(), mjOBJ_BODY, ("module_" + std::to_string(m)).c_str());
       ASSERT_GE(module_body_[m], 0);
       const int j = model_->body_jntadr[module_body_[m]];
       module_qpos_[m] = model_->jnt_qposadr[j];
       module_dof_[m] = model_->jnt_dofadr[j];
       for (int h = 0; h < 4; ++h) {
-        nose_body_[m][h] =
-            mj_name2id(model_.get(), mjOBJ_BODY, Nose(m, h).c_str());
-        nose_act_[m][h] = mj_name2id(model_.get(), mjOBJ_ACTUATOR,
-                                     (Nose(m, h) + "_lift").c_str());
-        const int jz = mj_name2id(model_.get(), mjOBJ_JOINT,
-                                  (Nose(m, h) + "_z").c_str());
+        nose_body_[m][h] = mj_name2id(model_.get(), mjOBJ_BODY, Nose(m, h).c_str());
+        nose_act_[m][h] = mj_name2id(model_.get(), mjOBJ_ACTUATOR, (Nose(m, h) + "_lift").c_str());
+        const int jz = mj_name2id(model_.get(), mjOBJ_JOINT, (Nose(m, h) + "_z").c_str());
         ASSERT_GE(jz, 0);
         nose_z_qpos_[m][h] = model_->jnt_qposadr[jz];
       }
@@ -258,8 +241,7 @@ class SharedRailTest : public ::testing::Test {
     Pose p;
     for (int i = 0; i < 3; ++i) p.pos[i] = data_->xpos[3 * body + i];
     for (int r = 0; r < 3; ++r)
-      for (int c = 0; c < 3; ++c)
-        p.rot(r, c) = data_->xmat[9 * body + 3 * r + c];
+      for (int c = 0; c < 3; ++c) p.rot(r, c) = data_->xmat[9 * body + 3 * r + c];
     return p;
   }
   double RailRoll(int r) const {
@@ -275,10 +257,9 @@ class SharedRailTest : public ::testing::Test {
   Eigen::Vector3d RailSlot(int m, int h, Pose* rail) const {
     *rail = BodyPose(rail_body_[m + h / 2]);
     const Eigen::Vector2d place = bay::HolePlace(h);
-    return rail->pos +
-           rail->rot * Eigen::Vector3d(
-                           place.x(), ModuleY(m) + place.y() - RailY(m + h / 2),
-                           kRailTop);
+    return rail->pos + rail->rot * Eigen::Vector3d(place.x(),
+                                                   ModuleY(m) + place.y() - RailY(m + h / 2),
+                                                   kRailTop);
   }
   // Module m's hole h: its frame slot's centre less the rail slot's, in the
   // rail's frame.
@@ -286,8 +267,7 @@ class SharedRailTest : public ::testing::Test {
     const Pose mp = BodyPose(module_body_[m]);
     const Eigen::Vector2d place = bay::HolePlace(h);
     const Eigen::Vector3d w =
-        mp.pos + mp.rot * Eigen::Vector3d(place.x(), place.y(),
-                                          -bay::kModuleThickness / 2.0);
+        mp.pos + mp.rot * Eigen::Vector3d(place.x(), place.y(), -bay::kModuleThickness / 2.0);
     Pose rp;
     const Eigen::Vector3d slot = RailSlot(m, h, &rp);
     return (rp.rot.transpose() * (w - slot)).head<2>();
@@ -296,38 +276,41 @@ class SharedRailTest : public ::testing::Test {
   // Lets module m go from `start`: level along the tube, turned round it by
   // its rails' mean roll, 0.2 mm above the highest corner of their tops.
   void SetModule(int m, const Start& start) {
-    const double t = blind_ ? -tube_turn_
-                            : (RailRoll(m) + RailRoll(m + 1)) / 2.0;
-    const Eigen::Matrix3d turn =
-        Eigen::AngleAxisd(t, Eigen::Vector3d::UnitY()).toRotationMatrix();
+    const double t = blind_ ? -tube_turn_ : (RailRoll(m) + RailRoll(m + 1)) / 2.0;
+    const Eigen::Matrix3d turn = Eigen::AngleAxisd(t, Eigen::Vector3d::UnitY()).toRotationMatrix();
     const Eigen::Vector3d n = turn.col(2);
     double top = -1.0;
     for (int r = m; r <= m + 1; ++r) {
       const Pose p = BodyPose(rail_body_[r]);
       for (const double sx : {-1.0, 1.0})
         for (const double sy : {-1.0, 1.0})
-          top = std::max(top, n.dot(p.pos + p.rot * Eigen::Vector3d(
-                                                    sx * bay::kRailLength / 2,
-                                                    sy * bay::kRailTopWidth / 2,
-                                                    kRailTop)));
+          top = std::max(
+              top, n.dot(p.pos + p.rot * Eigen::Vector3d(sx * bay::kRailLength / 2,
+                                                         sy * bay::kRailTopWidth / 2, kRailTop)));
     }
-    const Eigen::Vector3d c =
-        turn * Eigen::Vector3d(start.dx, ModuleY(m) + start.dy, 0.0) +
-        n * (top + 0.0002 + bay::kModuleThickness / 2.0);
+    const Eigen::Vector3d c = turn * Eigen::Vector3d(start.dx, ModuleY(m) + start.dy, 0.0) +
+                              n * (top + 0.0002 + bay::kModuleThickness / 2.0);
     const Eigen::Quaterniond q =
-        Eigen::Quaterniond(turn) *
-        Eigen::Quaterniond(Eigen::AngleAxisd(start.yaw_deg * kPi / 180.0,
-                                             Eigen::Vector3d::UnitZ()));
+        Eigen::Quaterniond(turn) * Eigen::Quaterniond(Eigen::AngleAxisd(start.yaw_deg * kPi / 180.0,
+                                                                        Eigen::Vector3d::UnitZ()));
     double* a = data_->qpos + module_qpos_[m];
-    a[0] = c.x(); a[1] = c.y(); a[2] = c.z();
-    a[3] = q.w(); a[4] = q.x(); a[5] = q.y(); a[6] = q.z();
+    a[0] = c.x();
+    a[1] = c.y();
+    a[2] = c.z();
+    a[3] = q.w();
+    a[4] = q.x();
+    a[5] = q.y();
+    a[6] = q.z();
     for (int i = 0; i < 6; ++i) data_->qvel[module_dof_[m] + i] = 0.0;
     mj_forward(model_.get(), data_.get());
   }
   void ParkModuleOne() {
     double* a = data_->qpos + module_qpos_[1];
-    a[0] = 0.0; a[1] = ModuleY(1); a[2] = kParkZ;
-    a[3] = 1.0; a[4] = a[5] = a[6] = 0.0;
+    a[0] = 0.0;
+    a[1] = ModuleY(1);
+    a[2] = kParkZ;
+    a[3] = 1.0;
+    a[4] = a[5] = a[6] = 0.0;
     for (int i = 0; i < 6; ++i) data_->qvel[module_dof_[1] + i] = 0.0;
   }
 
@@ -350,28 +333,24 @@ class SharedRailTest : public ::testing::Test {
         run.m0_along = std::max(run.m0_along, std::abs(e.y()));
         if (!bay::InsidePinPlay(e.x(), e.y())) run.m0_left_play = true;
         run.m0_peak_late[h] =
-            std::max(run.m0_peak_late[h],
-                     std::abs(data_->actuator_force[nose_act_[0][h]]));
+            std::max(run.m0_peak_late[h], std::abs(data_->actuator_force[nose_act_[0][h]]));
       }
     } else {
       run.diff12_before = std::max(run.diff12_before, std::abs(r1 - r2));
     }
     for (int m = 0; m < kModules; ++m)
       for (int h = 0; h < 4; ++h)
-        run.peak[m][h] =
-            std::max(run.peak[m][h],
-                     std::abs(data_->actuator_force[nose_act_[m][h]]));
+        run.peak[m][h] = std::max(run.peak[m][h], std::abs(data_->actuator_force[nose_act_[m][h]]));
     for (int r = 0; r < kRails; ++r) {
       const Pose p = BodyPose(rail_body_[r]);
       const Eigen::Vector3d bottom =
-          p.pos + p.rot * Eigen::Vector3d(0.0, bay::kTabOffsetY,
-                                          bay::kTubeRadius - bay::kTabLength);
-      const double surface = std::sqrt(
-          bay::kTubeRadius * bay::kTubeRadius - bottom.x() * bottom.x());
+          p.pos +
+          p.rot * Eigen::Vector3d(0.0, bay::kTabOffsetY, bay::kTubeRadius - bay::kTabLength);
+      const double surface =
+          std::sqrt(bay::kTubeRadius * bay::kTubeRadius - bottom.x() * bottom.x());
       run.tab_depth[r] = std::min(run.tab_depth[r], surface - bottom.z());
-      run.tab_shift[r] = std::max(
-          run.tab_shift[r],
-          std::hypot(bottom.x(), bottom.y() - RailY(r) - bay::kTabOffsetY));
+      run.tab_shift[r] = std::max(run.tab_shift[r],
+                                  std::hypot(bottom.x(), bottom.y() - RailY(r) - bay::kTabOffsetY));
     }
   }
   void Record(Stage s, TwoRun& run) const {
@@ -384,22 +363,20 @@ class SharedRailTest : public ::testing::Test {
   // Lets module m settle 0.3 s, aims its floats under the openings its
   // settled pose leaves (260's aim) and raises its noses 0, 2, 3, 1.
   void SettleAndLocate(int m, Stage set, TwoRun& run) {
-    for (int i = 0; i < static_cast<int>(0.3 / kTimestep); ++i)
-      Step(set, run);
+    for (int i = 0; i < static_cast<int>(0.3 / kTimestep); ++i) Step(set, run);
     Record(set, run);
     for (int h = 0; h < 4; ++h) {
       const Eigen::Vector2d e = HoleErr(m, h);
-      const double ax0 = std::max(-bay::kRailSlotAcrossTube / 2.0,
-                                  e.x() - bay::kModuleSlotAcrossTube / 2.0);
-      const double ax1 = std::min(bay::kRailSlotAcrossTube / 2.0,
-                                  e.x() + bay::kModuleSlotAcrossTube / 2.0);
-      const double ay0 = std::max(-bay::kRailSlotAlongTube / 2.0,
-                                  e.y() - bay::kModuleSlotAlongTube / 2.0);
-      const double ay1 = std::min(bay::kRailSlotAlongTube / 2.0,
-                                  e.y() + bay::kModuleSlotAlongTube / 2.0);
+      const double ax0 =
+          std::max(-bay::kRailSlotAcrossTube / 2.0, e.x() - bay::kModuleSlotAcrossTube / 2.0);
+      const double ax1 =
+          std::min(bay::kRailSlotAcrossTube / 2.0, e.x() + bay::kModuleSlotAcrossTube / 2.0);
+      const double ay0 =
+          std::max(-bay::kRailSlotAlongTube / 2.0, e.y() - bay::kModuleSlotAlongTube / 2.0);
+      const double ay1 =
+          std::min(bay::kRailSlotAlongTube / 2.0, e.y() + bay::kModuleSlotAlongTube / 2.0);
       if (!strict_) {
-        run.aim_short |= ax1 - ax0 <= bay::TipNeeds() ||
-                         ay1 - ay0 <= bay::TipNeeds();
+        run.aim_short |= ax1 - ax0 <= bay::TipNeeds() || ay1 - ay0 <= bay::TipNeeds();
       } else {
         EXPECT_GT(ax1 - ax0, bay::TipNeeds()) << "module " << m << " hole " << h;
         EXPECT_GT(ay1 - ay0, bay::TipNeeds()) << "module " << m << " hole " << h;
@@ -407,8 +384,7 @@ class SharedRailTest : public ::testing::Test {
       Pose rp;
       const Eigen::Vector3d c = RailSlot(m, h, &rp);
       const Eigen::Vector3d o =
-          c + rp.rot * Eigen::Vector3d((ax0 + ax1) / 2.0, (ay0 + ay1) / 2.0,
-                                       0.0);
+          c + rp.rot * Eigen::Vector3d((ax0 + ax1) / 2.0, (ay0 + ay1) / 2.0, 0.0);
       double* bp = model_->body_pos + 3 * nose_body_[m][h];
       bp[0] = o.x();
       bp[1] = o.y();
@@ -420,8 +396,7 @@ class SharedRailTest : public ::testing::Test {
       // Task 263's R4: module 1's holes on +X first, the order mirrored.
       const int h = bay::kLocateOrder[k] ^ (m == 1 && plus_x_first_ ? 1 : 0);
       for (int i = 0; i < kPhaseSteps; ++i) {
-        data_->ctrl[nose_act_[m][h]] =
-            kRise * std::min(1.0, static_cast<double>(i) / kRiseSteps);
+        data_->ctrl[nose_act_[m][h]] = kRise * std::min(1.0, static_cast<double>(i) / kRiseSteps);
         Step(located, run);
       }
       run.nose_z[m][h] = data_->qpos[nose_z_qpos_[m][h]];
@@ -440,8 +415,11 @@ class SharedRailTest : public ::testing::Test {
     const double drop = bay::kSaddleRadius - bay::kTubeRadius;
     for (int r = 0; r < kRails; ++r) {
       double* q = data_->qpos + rail_qpos_[r];
-      q[0] = 0.0; q[1] = RailY(r); q[2] = -drop;
-      q[3] = 1.0; q[4] = q[5] = q[6] = 0.0;
+      q[0] = 0.0;
+      q[1] = RailY(r);
+      q[2] = -drop;
+      q[3] = 1.0;
+      q[4] = q[5] = q[6] = 0.0;
     }
     for (int m = 0; m < kModules; ++m)
       for (int h = 0; h < 4; ++h) {
@@ -459,8 +437,7 @@ class SharedRailTest : public ::testing::Test {
     for (int h = 0; h < 4; ++h) base_.err_m0_located[h] = HoleErr(0, h);
     if (withdraw) {
       for (int i = 0; i < kRiseSteps + kHoldSteps; ++i) {
-        const double f =
-            std::max(0.0, 1.0 - static_cast<double>(i) / kRiseSteps);
+        const double f = std::max(0.0, 1.0 - static_cast<double>(i) / kRiseSteps);
         for (int h = 0; h < 4; ++h) data_->ctrl[nose_act_[0][h]] = kRise * f;
         Step(kM0Withdrawn, base_);
       }
@@ -494,15 +471,13 @@ class SharedRailTest : public ::testing::Test {
   }
 
   static double Deg(double rad) { return rad * 180.0 / kPi; }
-  static void Print(const std::string& name, const TwoRun& run,
-                    bool withdrawn) {
+  static void Print(const std::string& name, const TwoRun& run, bool withdrawn) {
     std::printf("%s\n  rail roll / yaw deg:", name.c_str());
     for (int s = 0; s < kStages; ++s) {
       if (s == kM0Withdrawn && !withdrawn) continue;
       std::printf("\n    %-22s", kStageName[s]);
       for (int r = 0; r < kRails; ++r)
-        std::printf("  rail %d %+.4f / %+.4f", r, Deg(run.roll[s][r]),
-                    Deg(run.yaw[s][r]));
+        std::printf("  rail %d %+.4f / %+.4f", r, Deg(run.roll[s][r]), Deg(run.yaw[s][r]));
     }
     std::printf(
         "\n  largest roll difference (reference 1 deg): rails 0-1 %.4f from "
@@ -510,32 +485,30 @@ class SharedRailTest : public ::testing::Test {
         "before it)\n",
         Deg(run.diff01), Deg(run.diff12), Deg(run.diff12_before));
     for (int r = 0; r < kRails; ++r)
-      std::printf("  rail %d tab depth least %.3f mm, off axis at most %.3f "
-                  "mm  %s; |roll| at most %.4f deg\n",
-                  r, 1e3 * run.tab_depth[r], 1e3 * run.tab_shift[r],
-                  run.TabOut(r) ? "TAB OUT" : "tab in",
-                  Deg(run.peak_roll[r]));
+      std::printf(
+          "  rail %d tab depth least %.3f mm, off axis at most %.3f "
+          "mm  %s; |roll| at most %.4f deg\n",
+          r, 1e3 * run.tab_depth[r], 1e3 * run.tab_shift[r], run.TabOut(r) ? "TAB OUT" : "tab in",
+          Deg(run.peak_roll[r]));
     for (int m = 0; m < kModules; ++m)
       for (int h = 0; h < 4; ++h) {
         const Eigen::Vector2d e = run.err_end[m][h];
         std::printf(
             "  module %d hole %d  end across %7.3f along %7.3f mm (play "
             "2.200 / 3.650)  %-7s  nose peak %6.1f N",
-            m, h, 1e3 * e.x(), 1e3 * e.y(),
-            bay::InsidePinPlay(e.x(), e.y()) ? "inside" : "OUTSIDE",
+            m, h, 1e3 * e.x(), 1e3 * e.y(), bay::InsidePinPlay(e.x(), e.y()) ? "inside" : "OUTSIDE",
             run.peak[m][h]);
         if (m == 0)
           std::printf("  (located %7.3f %7.3f; after module 1's set %6.1f N)",
-                      1e3 * run.err_m0_located[h].x(),
-                      1e3 * run.err_m0_located[h].y(), run.m0_peak_late[h]);
+                      1e3 * run.err_m0_located[h].x(), 1e3 * run.err_m0_located[h].y(),
+                      run.m0_peak_late[h]);
         std::printf("\n");
       }
     std::printf(
         "  module 0's holes from module 1's set on: |across| <= %.3f, "
         "|along| <= %.3f mm, %s; rails' largest end roll %.4f deg\n",
         1e3 * run.m0_across, 1e3 * run.m0_along,
-        run.m0_left_play ? "LEFT THE PLAY" : "always in play",
-        Deg(run.MaxEndRoll()));
+        run.m0_left_play ? "LEFT THE PLAY" : "always in play", Deg(run.MaxEndRoll()));
   }
 
   // 260's "works", for both modules and all three rails.
@@ -545,17 +518,14 @@ class SharedRailTest : public ::testing::Test {
     EXPECT_FALSE(run.m0_left_play);
     for (int r = 0; r < kRails; ++r) {
       EXPECT_FALSE(run.TabOut(r)) << "rail " << r;
-      EXPECT_LT(std::abs(run.yaw[kM1Located][r]), bay::kRailPlayYaw)
-          << "rail " << r;
+      EXPECT_LT(std::abs(run.yaw[kM1Located][r]), bay::kRailPlayYaw) << "rail " << r;
     }
     for (int m = 0; m < kModules; ++m)
       for (int h = 0; h < 4; ++h) {
-        EXPECT_GT(run.nose_z[m][h], kRise - 0.0005)
-            << "module " << m << " nose " << h;
+        EXPECT_GT(run.nose_z[m][h], kRise - 0.0005) << "module " << m << " nose " << h;
         const Eigen::Vector2d e = run.err_end[m][h];
         EXPECT_TRUE(bay::InsidePinPlay(e.x(), e.y()))
-            << "module " << m << " hole " << h << " at " << 1e3 * e.x()
-            << ", " << 1e3 * e.y();
+            << "module " << m << " hole " << h << " at " << 1e3 * e.x() << ", " << 1e3 * e.y();
       }
   }
 
@@ -567,8 +537,7 @@ class SharedRailTest : public ::testing::Test {
       const Start* s0 = &start0;
       RunModuleZero(*s0, withdraw);
       for (const Start& s1 : starts1) {
-        const std::string name = std::string("module 0 ") + s0->name +
-                                 ", module 1 " + s1.name +
+        const std::string name = std::string("module 0 ") + s0->name + ", module 1 " + s1.name +
                                  (withdraw ? ", module 0's noses out" : "");
         SCOPED_TRACE(name);
         const TwoRun run = RunModuleOne(s1);
@@ -577,8 +546,7 @@ class SharedRailTest : public ::testing::Test {
         largest_turn = std::max(largest_turn, run.MaxEndRoll());
       }
     }
-    std::printf("largest common turn of the rails at the end: %.4f deg\n",
-                Deg(largest_turn));
+    std::printf("largest common turn of the rails at the end: %.4f deg\n", Deg(largest_turn));
   }
 
   // Task 263: 261's verdict as a value: every hole of both modules within
@@ -589,11 +557,9 @@ class SharedRailTest : public ::testing::Test {
   // settled, which 261 expected) is printed, not counted: the noses enter
   // regardless.
   static bool Passes(const TwoRun& run) {
-    bool ok = run.diff01 < kPi / 180.0 && run.diff12 < kPi / 180.0 &&
-              !run.m0_left_play;
+    bool ok = run.diff01 < kPi / 180.0 && run.diff12 < kPi / 180.0 && !run.m0_left_play;
     for (int r = 0; r < kRails; ++r)
-      ok = ok && !run.TabOut(r) &&
-           std::abs(run.yaw[kM1Located][r]) < bay::kRailPlayYaw;
+      ok = ok && !run.TabOut(r) && std::abs(run.yaw[kM1Located][r]) < bay::kRailPlayYaw;
     for (int m = 0; m < kModules; ++m)
       for (int h = 0; h < 4; ++h)
         ok = ok && run.nose_z[m][h] > kRise - 0.0005 &&
@@ -608,8 +574,7 @@ class SharedRailTest : public ::testing::Test {
   }
   // One row: tube, setter, starts, common turn (tube / world), worst hole,
   // the roll difference under each module, tabs, nose peak, verdict.
-  void PrintRow(const Start& s0, const Start& s1, const TwoRun& run,
-                bool pass) const {
+  void PrintRow(const Start& s0, const Start& s1, const TwoRun& run, bool pass) const {
     double across = run.m0_across, along = run.m0_along, nose = 0.0;
     double depth = 1.0, shift = 0.0, lo = 1.0, hi = -1.0;
     for (int m = 0; m < kModules; ++m)
@@ -631,10 +596,9 @@ class SharedRailTest : public ::testing::Test {
         "%+.3f tube %+.3f world (spread %.3f)  worst hole %.3f across %.3f "
         "along mm  roll diff %.3f / %.3f deg  tabs %s (depth >= %.2f, off "
         "axis <= %.2f mm)  nose peak %.0f N%s  %s\n",
-        Deg(tube_turn_), blind_ ? "blind" : "sees rails", s0.name, s1.name,
-        Deg(CommonTurn(run)), Deg(CommonTurn(run) + tube_turn_), Deg(hi - lo),
-        1e3 * across, 1e3 * along, Deg(run.diff01), Deg(run.diff12),
-        tabs ? "in" : "OUT", 1e3 * depth, 1e3 * shift, nose,
+        Deg(tube_turn_), blind_ ? "blind" : "sees rails", s0.name, s1.name, Deg(CommonTurn(run)),
+        Deg(CommonTurn(run) + tube_turn_), Deg(hi - lo), 1e3 * across, 1e3 * along, Deg(run.diff01),
+        Deg(run.diff12), tabs ? "in" : "OUT", 1e3 * depth, 1e3 * shift, nose,
         run.aim_short ? "  AIM SHORT" : "", pass ? "PASS" : "FAIL");
   }
   // Every run of `plan` with the tube turned `deg` and the given setter,
@@ -661,10 +625,8 @@ class SharedRailTest : public ::testing::Test {
     for (int h = 0; h < 4; ++h) {
       const Pose mp = BodyPose(module_body_[0]), rp = BodyPose(rail_body_[h / 2]);
       const Eigen::Vector2d place = bay::HolePlace(h);
-      const Eigen::Vector3d a(place.x(), place.y(),
-                              -bay::kModuleThickness / 2.0);
-      const Eigen::Vector3d b =
-          rp.rot.transpose() * (mp.pos + mp.rot * a - rp.pos);
+      const Eigen::Vector3d a(place.x(), place.y(), -bay::kModuleThickness / 2.0);
+      const Eigen::Vector3d b = rp.rot.transpose() * (mp.pos + mp.rot * a - rp.pos);
       double* e = model_->eq_data + mjNEQDATA * pin_eq_[h];
       for (int i = 0; i < 3; ++i) e[i] = a[i], e[3 + i] = b[i];
       data_->eq_active[pin_eq_[h]] = 1;
@@ -678,8 +640,8 @@ class SharedRailTest : public ::testing::Test {
       for (int i = 0; i < 6; ++i) x[i] = 0.0;
       if (clamp_f_[r] <= 0.0) continue;
       const Pose p = BodyPose(rail_body_[r]);
-      const auto load = bay::strap_clamp::PinLoads(
-          p.pos, p.rot, clamp_f_[r], clamp_offset_, clamp_mu_);
+      const auto load =
+          bay::strap_clamp::PinLoads(p.pos, p.rot, clamp_f_[r], clamp_offset_, clamp_mu_);
       const Eigen::Vector3d c(data_->xipos + 3 * rail_body_[r]);
       for (int i = 0; i < 2; ++i) {
         const Eigen::Vector3d t = (load.point[i] - c).cross(load.force[i]);
@@ -695,8 +657,7 @@ class SharedRailTest : public ::testing::Test {
     for (int i = 0; i < data_->nefc; ++i) {
       if (data_->efc_type[i] != mjCNSTR_EQUALITY) continue;
       for (int h = 0; h < 4; ++h)
-        if (data_->efc_id[i] == pin_eq_[h] && n[h] < 3)
-          f[h][n[h]++] = data_->efc_force[i];
+        if (data_->efc_id[i] == pin_eq_[h] && n[h] < 3) f[h][n[h]++] = data_->efc_force[i];
     }
     double s = 0.0;
     for (int h = 0; h < 4; ++h) {
@@ -725,8 +686,7 @@ class SharedRailTest : public ::testing::Test {
     std::array<Pose, kRails> before;
     std::array<double, kRails> roll0{}, yaw0{};
     for (int r = 0; r < kRails; ++r)
-      before[r] = BodyPose(rail_body_[r]), roll0[r] = RailRoll(r),
-      yaw0[r] = RailYaw(r);
+      before[r] = BodyPose(rail_body_[r]), roll0[r] = RailRoll(r), yaw0[r] = RailYaw(r);
     for (int k = 0; k < 4 * kModules; ++k)
       c.across0 = std::max(c.across0, std::abs(HoleErr(k / 4, k % 4).x())),
       c.along0 = std::max(c.along0, std::abs(HoleErr(k / 4, k % 4).y()));
@@ -746,13 +706,12 @@ class SharedRailTest : public ::testing::Test {
             c.left_play |= !bay::InsidePinPlay(e.x(), e.y());
           }
         for (int k = 0; k < kRails; ++k)
-          c.droll_peak[k] =
-              std::max(c.droll_peak[k], std::abs(RailRoll(k) - roll0[k]));
+          c.droll_peak[k] = std::max(c.droll_peak[k], std::abs(RailRoll(k) - roll0[k]));
         if (pinned) c.shear = std::max(c.shear, PinShear());
       }
     const Pose p1 = BodyPose(rail_body_[1]);
-    c.tension = bay::strap_clamp::PinLoads(p1.pos, p1.rot, clamp_f_[1],
-                                           clamp_offset_, clamp_mu_).tension;
+    c.tension =
+        bay::strap_clamp::PinLoads(p1.pos, p1.rot, clamp_f_[1], clamp_offset_, clamp_mu_).tension;
     clamping_ = false;
     clamp_f_.fill(0.0);
     for (int r = 0; r < kRails; ++r) {
@@ -764,53 +723,45 @@ class SharedRailTest : public ::testing::Test {
     for (int k = pinned ? 4 : 0; k < 4 * kModules; ++k)
       c.noses_in &= data_->qpos[nose_z_qpos_[k / 4][k % 4]] > kRise - 0.0005;
     bool ok = !c.left_play && c.noses_in && c.during.diff01 < kPi / 180.0 &&
-              c.during.diff12 < kPi / 180.0 &&
-              c.shear < bay::strap_clamp::kPinShearRating;
+              c.during.diff12 < kPi / 180.0 && c.shear < bay::strap_clamp::kPinShearRating;
     for (int r = 0; r < kRails; ++r)
-      ok = ok && !c.during.TabOut(r) &&
-           std::abs(RailYaw(r)) < bay::kRailPlayYaw;
+      ok = ok && !c.during.TabOut(r) && std::abs(RailYaw(r)) < bay::kRailPlayYaw;
     c.pass = ok;
     return c;
   }
-  void PrintClamped(const Start& s0, const Start& s1, bool pinned,
-                    const Clamped& c) const {
+  void PrintClamped(const Start& s0, const Start& s1, bool pinned, const Clamped& c) const {
     double nose = 0.0, depth = 1.0, shift = 0.0;
-    for (int k = 0; k < 4 * kModules; ++k)
-      nose = std::max(nose, c.during.peak[k / 4][k % 4]);
+    for (int k = 0; k < 4 * kModules; ++k) nose = std::max(nose, c.during.peak[k / 4][k % 4]);
     for (int r = 0; r < kRails; ++r)
       depth = std::min(depth, c.during.tab_depth[r]),
       shift = std::max(shift, c.during.tab_shift[r]);
-    std::printf("clamp  tube %+.1f deg  %s  module 0 %-22s module 1 %-32s "
-                "bolt x%.2f offset %+.1f mm mu %.2f\n",
-                Deg(tube_turn_), pinned ? "(b) m0 pinned" : "(a) located  ",
-                s0.name, s1.name, clamp_scale_, 1e3 * clamp_offset_,
-                clamp_mu_);
+    std::printf(
+        "clamp  tube %+.1f deg  %s  module 0 %-22s module 1 %-32s "
+        "bolt x%.2f offset %+.1f mm mu %.2f\n",
+        Deg(tube_turn_), pinned ? "(b) m0 pinned" : "(a) located  ", s0.name, s1.name, clamp_scale_,
+        1e3 * clamp_offset_, clamp_mu_);
     for (int r = 0; r < kRails; ++r)
-      std::printf("  rail %d  droll %+.4f deg (peak %.4f)  dyaw %+.4f deg  "
-                  "dpos x %+.4f y %+.4f z %+.4f mm\n",
-                  r, Deg(c.droll[r]), Deg(c.droll_peak[r]), Deg(c.dyaw[r]),
-                  1e3 * c.dpos[r].x(), 1e3 * c.dpos[r].y(),
-                  1e3 * c.dpos[r].z());
-    std::printf("  worst hole %.3f across %.3f along mm (play 2.200 / 3.650; "
-                "%.3f / %.3f before) %s  roll diff m0 %.3f m1 %.3f deg  tabs %s (depth >= %.2f, "
-                "off axis <= %.2f mm)  nose peak %.0f N %s  pin shear %.0f N "
-                "(rating %.0f)  rail 1 tension %.0f / %.0f N  %s\n",
-                1e3 * c.across, 1e3 * c.along, 1e3 * c.across0, 1e3 * c.along0,
-                c.left_play ? "OUTSIDE" : "inside", Deg(c.during.diff01),
-                Deg(c.during.diff12),
-                c.during.TabOut(0) || c.during.TabOut(1) || c.during.TabOut(2)
-                    ? "OUT" : "in",
-                1e3 * depth, 1e3 * shift, nose,
-                c.noses_in ? "in" : "NOT IN", c.shear,
-                bay::strap_clamp::kPinShearRating, c.tension[0],
-                c.tension[1], c.pass ? "PASS" : "FAIL");
+      std::printf(
+          "  rail %d  droll %+.4f deg (peak %.4f)  dyaw %+.4f deg  "
+          "dpos x %+.4f y %+.4f z %+.4f mm\n",
+          r, Deg(c.droll[r]), Deg(c.droll_peak[r]), Deg(c.dyaw[r]), 1e3 * c.dpos[r].x(),
+          1e3 * c.dpos[r].y(), 1e3 * c.dpos[r].z());
+    std::printf(
+        "  worst hole %.3f across %.3f along mm (play 2.200 / 3.650; "
+        "%.3f / %.3f before) %s  roll diff m0 %.3f m1 %.3f deg  tabs %s (depth >= %.2f, "
+        "off axis <= %.2f mm)  nose peak %.0f N %s  pin shear %.0f N "
+        "(rating %.0f)  rail 1 tension %.0f / %.0f N  %s\n",
+        1e3 * c.across, 1e3 * c.along, 1e3 * c.across0, 1e3 * c.along0,
+        c.left_play ? "OUTSIDE" : "inside", Deg(c.during.diff01), Deg(c.during.diff12),
+        c.during.TabOut(0) || c.during.TabOut(1) || c.during.TabOut(2) ? "OUT" : "in", 1e3 * depth,
+        1e3 * shift, nose, c.noses_in ? "in" : "NOT IN", c.shear, bay::strap_clamp::kPinShearRating,
+        c.tension[0], c.tension[1], c.pass ? "PASS" : "FAIL");
   }
 
   // Task 265: the clamp; module 0's pins (with_pins_ builds them).
   bool with_pins_ = false, pin_m0_ = false, clamping_ = false;
   std::array<double, kRails> clamp_f_{};
-  double clamp_scale_ = 1.0, clamp_offset_ = 0.0,
-         clamp_mu_ = bay::kLocateFriction;
+  double clamp_scale_ = 1.0, clamp_offset_ = 0.0, clamp_mu_ = bay::kLocateFriction;
   std::array<int, 4> pin_eq_{-1, -1, -1, -1};
 
   // Task 263: the tube's turn round its axis (radians, + turns the holes
@@ -826,8 +777,7 @@ class SharedRailTest : public ::testing::Test {
   std::array<std::array<double, 3>, 4> saved_nose_pos_{};
   std::array<int, kRails> rail_body_{}, rail_qpos_{};
   std::array<int, kModules> module_body_{}, module_qpos_{}, module_dof_{};
-  std::array<std::array<int, 4>, kModules> nose_body_{}, nose_act_{},
-      nose_z_qpos_{};
+  std::array<std::array<int, 4>, kModules> nose_body_{}, nose_act_{}, nose_z_qpos_{};
 };
 
 // Task 263's grid: module 0 centred and from the worst, module 1 centred,
@@ -856,10 +806,8 @@ TEST_F(SharedRailTest, DISABLED_TubeTurnSweep) {
     for (const bool blind : {false, true}) {
       if (setter && std::string(setter) != (blind ? "blind" : "sees")) continue;
       const std::vector<bool> pass = RunTurned(deg, blind, TurnPlan());
-      std::printf("tube %+.1f deg %s: %d of %zu pass\n", deg,
-                  blind ? "blind" : "sees rails",
-                  static_cast<int>(std::count(pass.begin(), pass.end(), true)),
-                  pass.size());
+      std::printf("tube %+.1f deg %s: %d of %zu pass\n", deg, blind ? "blind" : "sees rails",
+                  static_cast<int>(std::count(pass.begin(), pass.end(), true)), pass.size());
     }
     at = end + 1;
   }
@@ -913,8 +861,7 @@ class StrapClampTest : public SharedRailTest {
     const Start& mirror = ModuleOneStarts().back();
     std::vector<bool> out;
     for (const bool pinned : {false, true})
-      for (const auto& [s0, s1] : {std::pair{kWorst, kWorst},
-                                   std::pair{kCentred, mirror}}) {
+      for (const auto& [s0, s1] : {std::pair{kWorst, kWorst}, std::pair{kCentred, mirror}}) {
         const Clamped c = RunClamped(s0, s1, pinned);
         PrintClamped(s0, s1, pinned, c);
         out.push_back(c.pass);
@@ -926,8 +873,7 @@ class StrapClampTest : public SharedRailTest {
 // R2: the straps tightened after both modules are located and after module 0
 // is pinned, the tube level and at the holder's +/-0.8 degrees.
 TEST_F(StrapClampTest, StrapsTightenedUnderTheModules) {
-  for (const double deg : {0.0, 0.8, -0.8})
-    EXPECT_EQ(Grid(deg), std::vector<bool>(4, true)) << deg;
+  for (const double deg : {0.0, 0.8, -0.8}) EXPECT_EQ(Grid(deg), std::vector<bool>(4, true)) << deg;
 }
 
 // By hand (R4): the grid at each SBA_CLAMP_TUBE_DEG (comma separated,
@@ -948,10 +894,8 @@ TEST_F(StrapClampTest, DISABLED_ClampSweep) {
   for (size_t at = 0; at < list.size();) {
     size_t end = list.find(',', at);
     if (end == std::string::npos) end = list.size();
-    const std::vector<bool> pass =
-        Grid(std::atof(list.substr(at, end - at).c_str()));
-    std::printf("%d of %zu pass\n",
-                static_cast<int>(std::count(pass.begin(), pass.end(), true)),
+    const std::vector<bool> pass = Grid(std::atof(list.substr(at, end - at).c_str()));
+    std::printf("%d of %zu pass\n", static_cast<int>(std::count(pass.begin(), pass.end(), true)),
                 pass.size());
     at = end + 1;
   }
@@ -960,19 +904,14 @@ TEST_F(StrapClampTest, DISABLED_ClampSweep) {
 // The weekly twin (//bay:shared_rail_physics_weekly_test, 260 s): module 0
 // centred and from the worst, module 1 from each of the six after each.
 const Plan& Full() {
-  static const Plan plan = {{kCentred, ModuleOneStarts()},
-                            {kWorst, ModuleOneStarts()}};
+  static const Plan plan = {{kCentred, ModuleOneStarts()}, {kWorst, ModuleOneStarts()}};
   return plan;
 }
 
-TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstPinned) {
-  RunAll(Full(), false);
-}
+TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstPinned) { RunAll(Full(), false); }
 
 // R3: module 0's noses withdrawn before module 1 is set.
-TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstUnpinned) {
-  RunAll(Full(), true);
-}
+TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstUnpinned) { RunAll(Full(), true); }
 #else
 // On a push (in //bay:locate_physics_test), the three runs that set the
 // weekly twin's tightest margins, module 0's pins in: the shared rail's
@@ -990,10 +929,8 @@ TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstPinned) {
 // error across (-0.8, module 0 centred, module 1 from the mirror).
 TEST_F(SharedRailTest, TubeAtTheHoldersLimitTightestRuns) {
   const Start& mirror = ModuleOneStarts().back();
-  EXPECT_EQ(RunTurned(0.8, false, {{kWorst, {kWorst}}}),
-            std::vector<bool>({true}));
-  EXPECT_EQ(RunTurned(-0.8, false, {{kCentred, {mirror}}}),
-            std::vector<bool>({true}));
+  EXPECT_EQ(RunTurned(0.8, false, {{kWorst, {kWorst}}}), std::vector<bool>({true}));
+  EXPECT_EQ(RunTurned(-0.8, false, {{kCentred, {mirror}}}), std::vector<bool>({true}));
 }
 #endif
 

@@ -90,7 +90,8 @@ bool PlansOverlap(const Shape& wheel, double t, const Shape& box) {
   // The wheel's rolling direction is (-s, c), its axle (c, s).
   const double axes[4][2] = {{1, 0}, {0, 1}, {c, s}, {-s, c}};
   for (const auto& a : axes) {
-    const double wheel_half = w * std::abs(a[0] * c + a[1] * s) + r * std::abs(-a[0] * s + a[1] * c);
+    const double wheel_half =
+        w * std::abs(a[0] * c + a[1] * s) + r * std::abs(-a[0] * s + a[1] * c);
     const double box_half = bx * std::abs(a[0]) + by * std::abs(a[1]);
     if (std::abs(dx * a[0] + dy * a[1]) >= wheel_half + box_half) return false;
   }
@@ -110,8 +111,8 @@ TEST(RoverLook, AWheelAtItsLockClearsTheChassis) {
         ++boxes_below_wheel_top;
         for (int k = -70; k <= 70; ++k) {
           const double t = d.steer_lock * k / 70.0;
-          EXPECT_FALSE(PlansOverlap(wheel, t, box)) << "wheel at " << wheel.pos[0] << ", " << wheel.pos[1]
-                                                    << " steered " << t << " rad";
+          EXPECT_FALSE(PlansOverlap(wheel, t, box))
+              << "wheel at " << wheel.pos[0] << ", " << wheel.pos[1] << " steered " << t << " rad";
         }
       }
     }
@@ -127,7 +128,8 @@ TEST(RoverLook, EveryMastHasAFixedAndAMovingStage) {
   int moving = 0;
   for (const Shape& s : Cradle(0.062)) moving += s.material == Material::kMast ? 1 : 0;
   EXPECT_EQ(moving, 1);
-  EXPECT_EQ(Rover(d, 0.062).size(), Wheels(d).size() + Chassis(d).size() + 2 * Cradle(0.062).size());
+  EXPECT_EQ(Rover(d, 0.062).size(),
+            Wheels(d).size() + Chassis(d).size() + 2 * Cradle(0.062).size());
 }
 
 }  // namespace

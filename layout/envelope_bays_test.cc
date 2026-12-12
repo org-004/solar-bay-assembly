@@ -41,7 +41,8 @@ TEST(EnvelopeBays, HoldsAreWhereTheEnvelopesCradlesAre) {
     ASSERT_LT(b.far_hold, static_cast<int>(holds.size())) << m;
     const double centre = bay::SectionLength(m) / 2.0;
     EXPECT_NEAR(bay::SectionLength(m), e.bay_value(m, "length"), 1e-6) << m;
-    EXPECT_NEAR(holds[b.near_hold].pose.translation().y() - centre, e.cradle_y_near(m), 0.0005) << m;
+    EXPECT_NEAR(holds[b.near_hold].pose.translation().y() - centre, e.cradle_y_near(m), 0.0005)
+        << m;
     EXPECT_NEAR(holds[b.far_hold].pose.translation().y() - centre, e.cradle_y_far(m), 0.0005) << m;
   }
 }
@@ -86,15 +87,18 @@ TEST(EnvelopeBays, TheChosenCellGripsTheEnvelopesHolds) {
   const interfaces::RoverEnvelope e = Envelope();
   const char* dir = std::getenv("VERSIONS_DIR");
   std::vector<nlohmann::json> sources;
-  for (const auto& entry : std::filesystem::directory_iterator(dir != nullptr ? dir : "rover_cell/versions")) {
-    if (entry.path().extension() != ".json" || entry.path().filename() == "directions.json") continue;
+  for (const auto& entry :
+       std::filesystem::directory_iterator(dir != nullptr ? dir : "rover_cell/versions")) {
+    if (entry.path().extension() != ".json" || entry.path().filename() == "directions.json")
+      continue;
     std::ifstream in(entry.path());
     sources.push_back(nlohmann::json::parse(in));
   }
   const nlohmann::json* chosen = nullptr;
   int n_chosen = 0;
   for (const nlohmann::json& x : sources) {
-    if (x.value("direction", "") == "rover-cell" && x.value("status", "") == "chosen") chosen = &x, ++n_chosen;
+    if (x.value("direction", "") == "rover-cell" && x.value("status", "") == "chosen")
+      chosen = &x, ++n_chosen;
   }
   EXPECT_EQ(n_chosen, 1);
   ASSERT_NE(chosen, nullptr);

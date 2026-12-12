@@ -54,11 +54,11 @@ bool WaitAtItsWork(const std::vector<Segment>& segs, int g, bool retreat_held) {
   // Or, where the step holds its part at its work (HeldAtWork; runs 303, 304),
   // between its work and its retreat: `retreat_held`.
   return before >= 0 && after < n && segs[before].kind == "work" &&
-         (segs[after].kind == "work" || (retreat_held && segs[after].kind == "retreat")) && !segs[before].path.empty() &&
-         !segs[after].path.empty() && same(segs[before].path.back(), segs[g].path.front()) &&
+         (segs[after].kind == "work" || (retreat_held && segs[after].kind == "retreat")) &&
+         !segs[before].path.empty() && !segs[after].path.empty() &&
+         same(segs[before].path.back(), segs[g].path.front()) &&
          same(segs[after].path.front(), segs[g].path.back());
 }
-
 
 namespace {
 
@@ -99,10 +99,11 @@ class Measurer {
       for (int j = 0; j < 6; ++j) at_wait = at_wait && std::abs(a.config[j] - sa.wait[j]) <= 1e-6;
       const bool against = way && !at_wait;
       along = along || against;
-      std::string key = std::to_string(a.segment) + "|" + a.tool + "|" + a.held + "|" +
-                        std::to_string(a.step) + "|" + a.kind + "|" + std::to_string(built.rails.size()) +
-                        "|" + std::to_string(built.modules.size()) + "|" +
-                        std::to_string(built.on_pallets) + "|" + (way ? "w" : "") + (against ? "a" : "");
+      std::string key =
+          std::to_string(a.segment) + "|" + a.tool + "|" + a.held + "|" + std::to_string(a.step) +
+          "|" + a.kind + "|" + std::to_string(built.rails.size()) + "|" +
+          std::to_string(built.modules.size()) + "|" + std::to_string(built.on_pallets) + "|" +
+          (way ? "w" : "") + (against ? "a" : "");
       ObstacleOptions options;
       options.other_arms = false;
       for (int k = 0; k < n; ++k) {
@@ -121,7 +122,8 @@ class Measurer {
         c.moving = scene_.Moving(i, a.tool, a.held);
         c.obstacles = scene_.Obstacles(i, a.tool, built, PairsOf(i, a), options);
         if (way && !against) {
-          std::erase_if(c.obstacles, [&](const Obstacle& o) { return way_geoms_.count(o.geom) > 0; });
+          std::erase_if(c.obstacles,
+                        [&](const Obstacle& o) { return way_geoms_.count(o.geom) > 0; });
         }
         c.zone = SplitZone(&c.obstacles);  // C16: zone pairs on their own.
         c.plain = c.obstacles;
@@ -167,7 +169,8 @@ class Measurer {
       }
     }
     std::vector<SeatArm> seats;  // Empty without fasten_at_seat.
-    for (int i = 0; FastensAtSeat(scene_.layout()) && i < n; ++i) seats.push_back(SeatOf(i, w.arms[i]));
+    for (int i = 0; FastensAtSeat(scene_.layout()) && i < n; ++i)
+      seats.push_back(SeatOf(i, w.arms[i]));
     for (int i = 0; i < n; ++i) {
       for (int k = i + 1; k < n; ++k) {
         const int seat = seats.empty() ? 0 : SeatPair(scene_.layout(), seats[i], seats[k]);
@@ -177,7 +180,8 @@ class Measurer {
           // tool has with that part once it is set, each kind measured on
           // its own; the rest of the two arms as ever. The queries are kept
           // while neither arm's segment changes (between_ is cleared then).
-          std::vector<Obstacle> all = SeatObstacles(scene_, k, w.arms[k].tool, w.arms[k].held, seat == 1);
+          std::vector<Obstacle> all =
+              SeatObstacles(scene_, k, w.arms[k].tool, w.arms[k].held, seat == 1);
           const std::vector<Obstacle> zone = SplitZone(&all);
           const size_t first = out.size();
           Nearest nearest = between_.Least(i * n + k, scene_, d, arms_[i].moving, all);
@@ -190,8 +194,9 @@ class Measurer {
           }
           out.push_back(ClosestOf(nearest, w, i, k, false));
           if (!zone.empty()) {
-            out.push_back(ClosestOf(between_.Least(2 * n * n + i * n + k, scene_, d, arms_[i].moving, zone),
-                                    w, i, k, false, true));
+            out.push_back(
+                ClosestOf(between_.Least(2 * n * n + i * n + k, scene_, d, arms_[i].moving, zone),
+                          w, i, k, false, true));
             ++*queries;
           }
           for (size_t c = first; c < out.size(); ++c) out[c].seat = true;
@@ -214,8 +219,8 @@ class Measurer {
     LeastQueries q;  // LeastDistance of moving against obstacles, plain, zone.
   };
 
-  Closest ClosestOf(const Nearest& nearest, const WorldAt& w, int arm, int other,
-                    bool by_design, bool zone = false) const {
+  Closest ClosestOf(const Nearest& nearest, const WorldAt& w, int arm, int other, bool by_design,
+                    bool zone = false) const {
     Closest c;
     c.zone = zone;
     c.distance = nearest.distance;
@@ -255,7 +260,8 @@ class Measurer {
   // WaitAtWork, has the work's).
   DesignPairs PairsOf(int i, const ArmAt& a) {
     DesignPairs pairs;
-    const bool at_work = a.kind == "wait" && (WaitAtWork(i, a.segment) || WaitAtWork(i, a.segment, true));
+    const bool at_work =
+        a.kind == "wait" && (WaitAtWork(i, a.segment) || WaitAtWork(i, a.segment, true));
     if (a.kind != "approach" && a.kind != "retreat" && a.kind != "work" && !at_work) {
       return pairs;
     }
@@ -317,7 +323,7 @@ std::vector<Closest> InstantDistances(const LayoutScene& scene, const CheckRepor
 }
 
 void ScheduleDistances(const std::vector<const LayoutScene*>& scene_of, const BayRun& run,
-              const Plan& plan, const VerifyOptions& o, double end, VerifyReport* r) {
+                       const Plan& plan, const VerifyOptions& o, double end, VerifyReport* r) {
   struct Kind {
     std::unique_ptr<PlanPlayer> player;
     std::unique_ptr<Measurer> measurer;
@@ -332,7 +338,7 @@ void ScheduleDistances(const std::vector<const LayoutScene*>& scene_of, const Ba
   }
   const LayoutScene& scene = *scene_of.front();
   const PlanPlayer& player = *kinds[&scene].player;
-  const double sample = o.sample_s > 0.0                ? o.sample_s
+  const double sample = o.sample_s > 0.0              ? o.sample_s
                         : plan.figures.sample_s > 0.0 ? plan.figures.sample_s
                                                       : 0.05;
   const double clearance = plan.figures.clearance_m;
@@ -382,12 +388,14 @@ void ScheduleDistances(const std::vector<const LayoutScene*>& scene_of, const Ba
         auto& [shown, more] = faults[key];
         if (shown < 3) {
           ++shown;
-          r->faults.push_back(Fmt(
-              "at %.2f s (step %d) arm %s%s%s: %s to %s at %.4f m%s, below %.4f m", c.t, c.step,
-              c.arm.c_str(), c.other_arm.empty() ? "" : " and arm ",
-              c.other_arm.c_str(), c.a.c_str(), c.b.c_str(), c.distance,
-              c.by_design ? " (near by design, but into each other)" : c.zone ? " (in a zone)" : "",
-              limit));
+          r->faults.push_back(
+              Fmt("at %.2f s (step %d) arm %s%s%s: %s to %s at %.4f m%s, below %.4f m", c.t, c.step,
+                  c.arm.c_str(), c.other_arm.empty() ? "" : " and arm ", c.other_arm.c_str(),
+                  c.a.c_str(), c.b.c_str(), c.distance,
+                  c.by_design ? " (near by design, but into each other)"
+                  : c.zone    ? " (in a zone)"
+                              : "",
+                  limit));
         } else {
           ++more;
         }
@@ -406,8 +414,8 @@ void ScheduleDistances(const std::vector<const LayoutScene*>& scene_of, const Ba
   }
   for (const auto& [key, count] : faults) {
     if (count.second > 0) {
-      r->faults.push_back(Fmt("and %d more samples below the clearance for %s", count.second,
-                              key.c_str()));
+      r->faults.push_back(
+          Fmt("and %d more samples below the clearance for %s", count.second, key.c_str()));
     }
   }
   auto tighter = [](const Closest& a, const Closest& b) {
@@ -415,8 +423,9 @@ void ScheduleDistances(const std::vector<const LayoutScene*>& scene_of, const Ba
     if (a.t != b.t) return a.t < b.t;
     return a.a + a.b < b.a + b.b;
   };
-  for (auto [from, to, at] : {std::tuple{&least, &r->least, &r->least_clearance_m},
-                              std::tuple{&least_zone, &r->least_zone, &r->least_work_clearance_m}}) {
+  for (auto [from, to, at] :
+       {std::tuple{&least, &r->least, &r->least_clearance_m},
+        std::tuple{&least_zone, &r->least_zone, &r->least_work_clearance_m}}) {
     for (const auto& [key, c] : *from) to->push_back(c);
     std::sort(to->begin(), to->end(), tighter);
     if (static_cast<int>(to->size()) > o.keep) to->resize(o.keep);
@@ -434,6 +443,5 @@ void ScheduleDistances(const std::vector<const LayoutScene*>& scene_of, const Ba
   if (r->joint_margins.size() > 5) r->joint_margins.resize(5);
   if (!r->joint_margins.empty()) r->least_joint_margin_deg = r->joint_margins.front().margin_deg;
 }
-
 
 }  // namespace cell::layout

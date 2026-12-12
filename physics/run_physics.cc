@@ -55,8 +55,9 @@ std::string Env(const char* name, const char* fallback) {
 }
 
 int Usage() {
-  std::fprintf(stderr,
-               "usage: run_physics [<name>] [--take K]... [--rail K] [--bay 0] [--write] [--json]\n");
+  std::fprintf(
+      stderr,
+      "usage: run_physics [<name>] [--take K]... [--rail K] [--bay 0] [--write] [--json]\n");
   return 2;
 }
 

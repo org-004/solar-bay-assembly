@@ -202,13 +202,13 @@ double DriveSeconds(double distance, double speed, double accel);
 
 // The rover's moves and their times (the opening comment).
 struct RoverMoves {
-  double back_m = 0.0;       // The drive back, empty.
+  double back_m = 0.0;  // The drive back, empty.
   double back_s = 0.0;
-  double tube_in_m = 0.0;    // Across the ground along tube_in_path.
-  double tube_in_s = 0.0;    // Back, grip, tube_in_path.
+  double tube_in_m = 0.0;  // Across the ground along tube_in_path.
+  double tube_in_s = 0.0;  // Back, grip, tube_in_path.
   double bay_out_m = 0.0;
-  double bay_out_s = 0.0;    // bay_out_path, release.
-  double transfer_s = 0.0;   // The longest move between stages, align_s in.
+  double bay_out_s = 0.0;           // bay_out_path, release.
+  double transfer_s = 0.0;          // The longest move between stages, align_s in.
   std::vector<double> transfers_s;  // Each move between stages.
 };
 // `offsets` are the stages' tube_offset_m in order ({0} without staging).

@@ -50,14 +50,12 @@ std::string CheckReportToJson(const CheckReport& report, const std::string& name
 // Reads the file's text back. Returns nothing and sets *error when the text
 // is not such a file, or when its layout or layout_sha256 is not `name` or
 // `layout_sha256`.
-std::optional<CheckReport> CheckReportFromJson(const std::string& text,
-                                               const std::string& name,
+std::optional<CheckReport> CheckReportFromJson(const std::string& text, const std::string& name,
                                                const std::string& layout_sha256,
                                                std::string* error);
 
 // The same for the file at `path`; a missing file is an error too.
-std::optional<CheckReport> ReadCheckReportFile(const std::string& path,
-                                               const std::string& name,
+std::optional<CheckReport> ReadCheckReportFile(const std::string& path, const std::string& name,
                                                const std::string& layout_sha256,
                                                std::string* error);
 
@@ -72,10 +70,8 @@ bool HasOnePosturePerModule(const Layout& layout);
 // one-posture layout needs its check_report rule in BUILD.bazel); for any
 // other layout CheckLayout's report, computed (seconds). Tests pass
 // ReportDir().
-std::optional<CheckReport> CheckReportOf(const Layout& layout,
-                                         const std::string& layout_sha256,
-                                         const ModelPaths& paths,
-                                         const std::string& report_dir,
+std::optional<CheckReport> CheckReportOf(const Layout& layout, const std::string& layout_sha256,
+                                         const ModelPaths& paths, const std::string& report_dir,
                                          std::string* error);
 
 // CHECK_REPORT_DIR, else "layout/check_reports".

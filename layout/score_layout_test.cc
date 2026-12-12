@@ -61,9 +61,8 @@ TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
   const Result run = Score({"rover_cell_v13"});
   EXPECT_EQ(run.exit_code, 0) << run.out;
   for (const char* name :
-       {"cycle_s", "failures_per_bay", "physics_share", "part_count", "arms",
-        "driven_axes", "placement_mm", "mass_in_transit_kg", "input_tolerance",
-        "plan_s"}) {
+       {"cycle_s", "failures_per_bay", "physics_share", "part_count", "arms", "driven_axes",
+        "placement_mm", "mass_in_transit_kg", "input_tolerance", "plan_s"}) {
     EXPECT_FALSE(RowOf(run.out, name).empty()) << name << " in\n" << run.out;
   }
   // Beside cycle_s, not ranked.
@@ -117,10 +116,11 @@ TEST(ScoreLayout, AllListsEveryScoredLayout) {
   // on its pin and bolt arms; since task 227 (KUKA's motors) v40 does too, on
   // its KR 210s, and v41 (rover_cell_v13) passes.
   EXPECT_EQ(run.exit_code, 1) << run.out;
-  for (const char* name : {"rover_cell_v4", "rover_cell_v11", "rover_cell_v11_m8",
-                           "rover_cell_v12", "rover_cell_v12_m8"}) {
+  for (const char* name : {"rover_cell_v4", "rover_cell_v11", "rover_cell_v11_m8", "rover_cell_v12",
+                           "rover_cell_v12_m8"}) {
     EXPECT_NE(RowOf(run.out, name).find("FAIL: motor_torque_ratio"), std::string::npos)
-        << name << " in\n" << run.out;
+        << name << " in\n"
+        << run.out;
   }
   for (const char* name : {"rover_cell_v13", "rover_cell_v13_m8"}) {
     EXPECT_FALSE(RowOf(run.out, name).empty()) << name << " in\n" << run.out;
@@ -148,7 +148,8 @@ TEST(ScoreLayout, EveryPlanHasItsCard) {
     const std::string name = e.path().stem().string();
     EXPECT_TRUE(std::filesystem::is_regular_file(std::string(scores) + "/" + name + ".json"))
         << "rover_cell/plans/" << name << ".json has no card: bazel run --config=opt "
-        << "//layout:score_layout -- " << name << " --write (a new layout's first card is its branch's)";
+        << "//layout:score_layout -- " << name
+        << " --write (a new layout's first card is its branch's)";
   }
   EXPECT_GT(seen, 0);
 }

@@ -55,8 +55,7 @@ Vec3 Latch::Step(const Mat3& r_end, const Vec3& p_end, const Mat3& r_neck, const
   // The pin in the neck's frame (Y along its axis from the shoulder): its
   // base on the bore's surface at the bottom, its axis the end's +Z.
   const Mat3 rt = Transpose(r_neck);
-  const Vec3 base =
-      rt * (p_end + r_end * Vec3{pin_x_, d_.hole_y + pin_y_, -kBoreRadius} - p_neck);
+  const Vec3 base = rt * (p_end + r_end * Vec3{pin_x_, d_.hole_y + pin_y_, -kBoreRadius} - p_neck);
   const Vec3 u = rt * (r_end * Vec3{0, 0, 1});
   const Vec3 tip = base + d_.projection * u;
   const double rho = std::hypot(tip.x, tip.z);

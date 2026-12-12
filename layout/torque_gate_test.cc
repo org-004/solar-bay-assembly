@@ -27,13 +27,13 @@
 #include <fstream>
 #include <optional>
 #include <sstream>
-#include <sys/wait.h>
+#include <string>
 #include <tuple>
 #include <utility>
-#include <string>
 #include <vector>
 
 #include <gtest/gtest.h>
+#include <sys/wait.h>
 
 #include "layout/layout.h"
 #include "layout/layout_model.h"
@@ -163,13 +163,16 @@ TEST_P(ChosenPlan, PassesAndItsCardHoldsTheFigure) {
   ASSERT_TRUE(card.has_value());
   const Gate* committed = TorqueGateOf(*card);
   ASSERT_NE(committed, nullptr) << name << "'s card has no " << kTorqueGateName;
-  // Task 509: a branch that moves the gate (the torque code, a motor's data, the plan) does not compute the
-  // card again (the Scores workflow does on main when run by hand): a card whose gate is not the one
-  // computed now is named, not failed.
-  if (committed->figure != gate.figure || committed->limit != gate.limit || committed->basis != gate.basis ||
-      committed->pass != gate.pass || card->torque.size() != arms->size()) {
-    std::printf("rover_cell/scores/%s.json: its %s predates a file it is computed from; the Scores workflow "
-                "computes it again when run\n", name.c_str(), kTorqueGateName);
+  // Task 509: a branch that moves the gate (the torque code, a motor's data, the plan) does not
+  // compute the card again (the Scores workflow does on main when run by hand): a card whose gate
+  // is not the one computed now is named, not failed.
+  if (committed->figure != gate.figure || committed->limit != gate.limit ||
+      committed->basis != gate.basis || committed->pass != gate.pass ||
+      card->torque.size() != arms->size()) {
+    std::printf(
+        "rover_cell/scores/%s.json: its %s predates a file it is computed from; the Scores workflow "
+        "computes it again when run\n",
+        name.c_str(), kTorqueGateName);
   }
 }
 
@@ -233,13 +236,16 @@ TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
   for (const std::string& n : {std::string(kChosen), twin}) {
     fs::copy_file(Path("LAYOUT_DIR", "rover_cell/layouts", n),
                   root / "rover_cell/layouts" / (n + ".json"));
-    fs::copy_file(Path("PLAN_DIR", "rover_cell/plans", n), root / "rover_cell/plans" / (n + ".json"));
+    fs::copy_file(Path("PLAN_DIR", "rover_cell/plans", n),
+                  root / "rover_cell/plans" / (n + ".json"));
     fs::copy_file(Path("SCORES_DIR", "rover_cell/scores", n),
                   root / "rover_cell/scores" / (n + ".json"));
   }
-  const std::string check = "python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); "
-                            "import bay_types; bay_types.check(sys.argv[2], sys.argv[3])' "
-                            "tools/evolution " + root.string() + " " + kChosen;
+  const std::string check =
+      "python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); "
+      "import bay_types; bay_types.check(sys.argv[2], sys.argv[3])' "
+      "tools/evolution " +
+      root.string() + " " + kChosen;
   // The committed files: refused since task 220 when the committed card
   // fails the gate (the pin arms), accepted when it passes.
   auto [code, out] = Shell(check);
@@ -251,8 +257,7 @@ TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
     EXPECT_EQ(code, 0) << out;
   } else {
     EXPECT_NE(code, 0) << out;
-    EXPECT_NE(out.find("fails a gate: " + std::string(kTorqueGateName)), std::string::npos)
-        << out;
+    EXPECT_NE(out.find("fails a gate: " + std::string(kTorqueGateName)), std::string::npos) << out;
   }
 
   const fs::path plan_path = root / "rover_cell/plans" / (std::string(kChosen) + ".json");
@@ -354,8 +359,7 @@ TEST_P(SmallArmMove, SpedUpFailsTheGate) {
               g.figure, g.pass ? "pass" : "FAIL");
 }
 
-INSTANTIATE_TEST_SUITE_P(PinAndBoltArms, SmallArmMove,
-                         ::testing::Values("pin_arm_a", "bolt_arm"));
+INSTANTIATE_TEST_SUITE_P(PinAndBoltArms, SmallArmMove, ::testing::Values("pin_arm_a", "bolt_arm"));
 
 }  // namespace
 }  // namespace cell::layout

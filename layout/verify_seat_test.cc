@@ -86,7 +86,8 @@ TEST(VerifySeat, ThePlanVerifiesAndWithoutTheFieldIsFound) {
     for (const auto& [m, s] : step) {
       if (!FastensPartOf(*f, *s) || work.count(m) == 0) continue;
       ++fastenings;
-      EXPECT_GE(work[n].first, work[m].first - 1e-6) << f->what << " before " << s->what << " is seated";
+      EXPECT_GE(work[n].first, work[m].first - 1e-6)
+          << f->what << " before " << s->what << " is seated";
       if (work[n].first < work[m].second - 1e-6) ++with_the_set;
     }
   }

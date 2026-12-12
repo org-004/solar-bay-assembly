@@ -1,6 +1,7 @@
 """Task 453: loaded only by tools/publish/publish.py audit (this directory on PYTHONPATH). Records, in the file
 $PUBLISH_AUDIT_LOG, every file a generator's Python process opens or lists and every command it starts, so
 that the audit can hold them to the generator's declared inputs (tools/publish/README.md). Standard library."""
+
 import json
 import os
 import sys
@@ -26,7 +27,11 @@ def _record(event, args):
             return
         rec = ("r", os.fsdecode(args[0] if args[0] is not None else "."))
     elif event == "subprocess.Popen":
-        rec = ("x", [os.fsdecode(a) for a in (args[1] or [])], os.fsdecode(args[2]) if args[2] else None)
+        rec = (
+            "x",
+            [os.fsdecode(a) for a in (args[1] or [])],
+            os.fsdecode(args[2]) if args[2] else None,
+        )
     else:
         return
     _OUT.write(json.dumps([rec[0], rec[1], os.getcwd()] + list(rec[2:])) + "\n")
@@ -34,5 +39,7 @@ def _record(event, args):
 
 
 if _LOG:
-    _OUT = open(_LOG, "a", encoding="utf-8")   # opened before the hook, so its own writes are not recorded
+    _OUT = open(
+        _LOG, "a", encoding="utf-8"
+    )  # opened before the hook, so its own writes are not recorded
     sys.addaudithook(_hook)

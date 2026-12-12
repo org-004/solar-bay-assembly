@@ -17,7 +17,9 @@ def sun_hours(latitude_deg, date):
     n = date.timetuple().tm_yday
     decl = math.radians(23.44) * math.sin(2.0 * math.pi * (284 + n) / 365.0)
     lat = math.radians(latitude_deg)
-    c = (math.sin(math.radians(-0.833)) - math.sin(lat) * math.sin(decl)) / (math.cos(lat) * math.cos(decl))
+    c = (math.sin(math.radians(-0.833)) - math.sin(lat) * math.sin(decl)) / (
+        math.cos(lat) * math.cos(decl)
+    )
     c = max(-1.0, min(1.0, c))
     half = math.degrees(math.acos(c)) / 15.0
     return round(12.0 - half, 3), round(12.0 + half, 3)
@@ -30,7 +32,9 @@ def days(latitude_deg, start_date, n):
     for d in range(n):
         date = d0 + datetime.timedelta(days=d)
         rise, set_ = sun_hours(latitude_deg, date)
-        out.append({"type": "day", "day": d, "date": date.isoformat(), "sunrise_h": rise, "sunset_h": set_})
+        out.append(
+            {"type": "day", "day": d, "date": date.isoformat(), "sunrise_h": rise, "sunset_h": set_}
+        )
     return out
 
 

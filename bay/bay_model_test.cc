@@ -16,6 +16,8 @@
 // The paths of models/bay.xml and models/common.xml come from the environment
 // variables BAY_XML and COMMON_XML, which BUILD.bazel sets for this test.
 
+#include "bay/bay_model.h"
+
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
@@ -28,7 +30,6 @@
 #include <mujoco/mujoco.h>
 
 #include "bay/bay_hardware.h"
-#include "bay/bay_model.h"
 #include "core/mj_handles.h"
 
 namespace {
@@ -59,24 +60,20 @@ std::vector<std::string> Lines(const std::string& text) {
 
 // Loads `bay_xml` as a part of a scene with common.xml, the way
 // models/bay_scene.xml does, through files in the test's temporary directory.
-cell::ModelPtr LoadBay(const std::string& bay_xml, const std::string& tag,
-                       std::string* error) {
+cell::ModelPtr LoadBay(const std::string& bay_xml, const std::string& tag, std::string* error) {
   const char* temp = std::getenv("TEST_TMPDIR");
   const fs::path dir = temp != nullptr ? temp : fs::temp_directory_path();
   const fs::path part = dir / (tag + "_part.xml");
   const fs::path scene = dir / (tag + "_scene.xml");
   std::ofstream(part) << bay_xml;
   std::ofstream(scene) << "<mujoco>\n  <include file=\"" << EnvPath("COMMON_XML")
-                       << "\"/>\n  <include file=\"" << part.string()
-                       << "\"/>\n</mujoco>\n";
+                       << "\"/>\n  <include file=\"" << part.string() << "\"/>\n</mujoco>\n";
   return cell::LoadModel(scene.string(), error);
 }
 
 int Count(const mjModel& m, mjtObj type, const std::string& prefix) {
   int found = 0;
-  const int n = type == mjOBJ_BODY   ? m.nbody
-                : type == mjOBJ_GEOM ? m.ngeom
-                                     : m.nsite;
+  const int n = type == mjOBJ_BODY ? m.nbody : type == mjOBJ_GEOM ? m.ngeom : m.nsite;
   for (int i = 0; i < n; ++i) {
     const char* name = mj_id2name(&m, type, i);
     if (name != nullptr && std::string(name).rfind(prefix, 0) == 0) ++found;
@@ -109,8 +106,8 @@ TEST(BayModelTest, CommittedFileIsWhatTheGeneratorPrints) {
   const std::string in_file = line < a.size() ? a[line] : "(end of file)";
   const std::string in_generator = line < b.size() ? b[line] : "(end of output)";
   ADD_FAILURE() << "models/bay.xml is not what BayModelXml() prints. First "
-                << "difference at line " << line + 1 << ":\n  file:      "
-                << in_file << "\n  generator: " << in_generator
+                << "difference at line " << line + 1 << ":\n  file:      " << in_file
+                << "\n  generator: " << in_generator
                 << "\nWrite the file again with:\n  bazel run --config=opt "
                 << "//bay:gen_bay > models/bay.xml";
 }
@@ -130,19 +127,16 @@ TEST(BayModelTest, FewerRailsAndModulesGiveSmallerBays) {
   struct Case {
     int rails, modules;
   };
-  for (const Case c : {Case{0, 0}, Case{1, 0}, Case{3, 0}, Case{3, 2},
-                       Case{bay::kRailCount, 0}, Case{4, 3},
-                       Case{bay::kRailCount, bay::kModuleCount}}) {
-    SCOPED_TRACE("rails " + std::to_string(c.rails) + ", modules " +
-                 std::to_string(c.modules));
+  for (const Case c : {Case{0, 0}, Case{1, 0}, Case{3, 0}, Case{3, 2}, Case{bay::kRailCount, 0},
+                       Case{4, 3}, Case{bay::kRailCount, bay::kModuleCount}}) {
+    SCOPED_TRACE("rails " + std::to_string(c.rails) + ", modules " + std::to_string(c.modules));
     bay::BayModelOptions options;
     options.rails = c.rails;
     options.modules = c.modules;
     std::string error;
-    const cell::ModelPtr model = LoadBay(
-        bay::BayModelXml(options),
-        "r" + std::to_string(c.rails) + "m" + std::to_string(c.modules),
-        &error);
+    const cell::ModelPtr model =
+        LoadBay(bay::BayModelXml(options),
+                "r" + std::to_string(c.rails) + "m" + std::to_string(c.modules), &error);
     ASSERT_TRUE(model) << error;
     EXPECT_EQ(Count(*model, mjOBJ_BODY, "bay_rail_"), c.rails);
     EXPECT_EQ(Count(*model, mjOBJ_BODY, "bay_module_"), c.modules);
@@ -160,8 +154,7 @@ TEST(BayModelTest, FewerRailsAndModulesGiveSmallerBays) {
     int module_b = 0;
     for (int i = 0; i < model->nsite; ++i) {
       const std::string name = mj_id2name(model.get(), mjOBJ_SITE, i);
-      if (name.rfind("bay_fasten_module_", 0) == 0 &&
-          name.substr(name.size() - 2) == "_b") {
+      if (name.rfind("bay_fasten_module_", 0) == 0 && name.substr(name.size() - 2) == "_b") {
         ++module_b;
       }
     }
@@ -198,8 +191,7 @@ TEST(BayModelTest, FramePositionIsWrittenAsGiven) {
   options.comment = false;
   options.frame_pos = {1.0, 2.0, 0.5};
   const std::string text = bay::BayModelXml(options);
-  EXPECT_NE(text.find("<body name=\"bay_frame\" pos=\"1.000 2.000 0.500\">"),
-            std::string::npos);
+  EXPECT_NE(text.find("<body name=\"bay_frame\" pos=\"1.000 2.000 0.500\">"), std::string::npos);
 }
 
 TEST(BayModelTest, DefaultFrameIsInThePlaneOfTheContainersSide) {
@@ -218,15 +210,12 @@ TEST(BayModelTest, OptionsOutOfRangeAreRefused) {
 }
 
 TEST(BayModelTest, PiecesTakeTheNameAndPositionGiven) {
-  const std::string module =
-      bay::ModuleBodyXml("pallet_module_7", {1.0, 2.0, 3.0});
+  const std::string module = bay::ModuleBodyXml("pallet_module_7", {1.0, 2.0, 3.0});
   const std::string rail = bay::RailBodyXml("stock_rail_2", {-1.0, 0.0, 0.5});
   EXPECT_EQ(module.find("<site"), std::string::npos);
   EXPECT_EQ(rail.find("<site"), std::string::npos);
-  EXPECT_NE(module.find("<body name=\"pallet_module_7\" pos=\"1 2 3\">"),
-            std::string::npos);
-  EXPECT_NE(module.find("name=\"pallet_module_7_laminate\""),
-            std::string::npos);
+  EXPECT_NE(module.find("<body name=\"pallet_module_7\" pos=\"1 2 3\">"), std::string::npos);
+  EXPECT_NE(module.find("name=\"pallet_module_7_laminate\""), std::string::npos);
   EXPECT_NE(rail.find("name=\"stock_rail_2_strap_ears\""), std::string::npos);
   // They load inside a world of their own.
   bay::BayModelOptions none;
@@ -250,15 +239,15 @@ TEST(BayModelTest, PiecesTakeTheNameAndPositionGiven) {
 }
 
 // Run 290: run 287's rail (850 mm, 2.5 mm sheet, 5.12 kg with its strap) as
-// a RailShape, the strap with its pins and bolt 0.45 kg of it: its mass is the shape's and its yaw inertia about its centre
-// of mass, strap closed, at least the design's 0.281 kg m2
+// a RailShape, the strap with its pins and bolt 0.45 kg of it: its mass is the shape's and its yaw
+// inertia about its centre of mass, strap closed, at least the design's 0.281 kg m2
 // (docs/rover-cell-rail-790/) and within 10 % of it: 0.301, since the boxes
 // draw no saddle plate and put the webs' mass toward the ends (held, its
 // strap open, 0.307); the torque gate sees the rail no lighter to turn.
 TEST(BayModel, RailShapeOf790) {
   const bay::RailShape shape{0.85, 0.0025, 5.12, 0.45};
-  const std::string rail = bay::RailBodyXml("rail_790", {0.0, 0.0, 0.0}, -1, false,
-                                            bay::kModuleCount, shape);
+  const std::string rail =
+      bay::RailBodyXml("rail_790", {0.0, 0.0, 0.0}, -1, false, bay::kModuleCount, shape);
   bay::BayModelOptions none;
   none.rails = 0;
   none.modules = 0;

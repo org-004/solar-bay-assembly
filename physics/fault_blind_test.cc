@@ -3,6 +3,8 @@
 // physics/fault_blind.h) and --look-retry-repeat (a try after a miss missing
 // again), and that neither changes the count when not given.
 
+#include "physics/fault_blind.h"
+
 #include <map>
 #include <set>
 #include <string>
@@ -10,7 +12,6 @@
 
 #include <gtest/gtest.h>
 
-#include "physics/fault_blind.h"
 #include "physics/fault_count.h"
 
 namespace cell::layout {
@@ -39,10 +40,10 @@ BayStep Step(int number, const std::string& kind, int index) {
 // A bay of one module on two rails, in two stops.
 CheckReport OneModule() {
   CheckReport r;
-  r.steps = {Step(2, "clamp", -1),       Step(3, "rail_set", 0),   Step(4, "strap_bolt", 0),
-             Step(5, "rail_set", 1),     Step(6, "strap_bolt", 1), Step(10, "transfer", -1),
+  r.steps = {Step(2, "clamp", -1),       Step(3, "rail_set", 0),    Step(4, "strap_bolt", 0),
+             Step(5, "rail_set", 1),     Step(6, "strap_bolt", 1),  Step(10, "transfer", -1),
              Step(11, "module_take", 0), Step(12, "module_set", 0), Step(13, "rivet", 0),
-             Step(14, "rivet", 1),       Step(15, "rivet", 2),     Step(16, "rivet", 3)};
+             Step(14, "rivet", 1),       Step(15, "rivet", 2),      Step(16, "rivet", 3)};
   r.steps[6].what = "take module 0";
   return r;
 }
@@ -106,7 +107,8 @@ TEST(FaultBlind, ASkippedLookIsNotMadeAndTheOthersAreUnchanged) {
   const Draws draws(t, 1, {}, false);
   for (const double rate : {0.0, 0.3, 1.0}) {
     const BayLooks all = LooksOfBay(t, OneModule(), "one", 1, 0, draws, {}, Rates(rate));
-    const BayLooks no_rivet = LooksOfBay(t, OneModule(), "one", 1, 0, draws, {}, Rates(rate), nullptr, {"rivet"});
+    const BayLooks no_rivet =
+        LooksOfBay(t, OneModule(), "one", 1, 0, draws, {}, Rates(rate), nullptr, {"rivet"});
     const BayLooks neither =
         LooksOfBay(t, OneModule(), "one", 1, 0, draws, {}, Rates(rate), nullptr, {"rivet", "nut"});
     if (rate == 0.0) {
@@ -131,7 +133,8 @@ TEST(FaultBlind, NeitherOptionGivenTheLooksAreAsBefore) {
   for (const double rate : {0.05, 0.3, 0.6}) {
     for (int bay = 0; bay < 10; ++bay) {
       const BayLooks before = LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(rate));
-      const BayLooks now = LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(rate), nullptr, {}, 0.0);
+      const BayLooks now =
+          LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(rate), nullptr, {}, 0.0);
       ASSERT_EQ(before.faults.size(), now.faults.size());
       for (size_t i = 0; i < now.faults.size(); ++i) {
         EXPECT_EQ(before.faults[i].kind, now.faults[i].kind);
@@ -149,10 +152,14 @@ TEST(FaultBlind, ARepeatedCauseMissesTheRetriesItsShareOfTimes) {
   const int retries = static_cast<int>(t.Capture("look_retries")->value);
   int first = 0, missed_always = 0, missed_none = 0, missed_quarter = 0, missed_zero = 0;
   for (int bay = 0; bay < 200; ++bay) {
-    const BayLooks zero = LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(0.1), nullptr, {}, 0.0);
-    const BayLooks quarter = LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(0.1), nullptr, {}, 0.25);
-    const BayLooks always = LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(0.1), nullptr, {}, 1.0);
-    const BayLooks none = LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(0.0), nullptr, {}, 1.0);
+    const BayLooks zero =
+        LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(0.1), nullptr, {}, 0.0);
+    const BayLooks quarter =
+        LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(0.1), nullptr, {}, 0.25);
+    const BayLooks always =
+        LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(0.1), nullptr, {}, 1.0);
+    const BayLooks none =
+        LooksOfBay(t, OneModule(), "one", 1, bay, draws, {}, Rates(0.0), nullptr, {}, 1.0);
     for (const auto& [k, u] : always.first_try) first += u < 0.1;
     for (const Fault& f : always.faults) {
       missed_always += f.kind == "look_missed";
@@ -166,7 +173,8 @@ TEST(FaultBlind, ARepeatedCauseMissesTheRetriesItsShareOfTimes) {
     }
     // The first tries do not depend on the repeat (a line stopped sooner makes fewer looks).
     ASSERT_LE(quarter.first_try.size(), zero.first_try.size());
-    for (size_t i = 0; i < quarter.first_try.size(); ++i) EXPECT_EQ(zero.first_try[i], quarter.first_try[i]);
+    for (size_t i = 0; i < quarter.first_try.size(); ++i)
+      EXPECT_EQ(zero.first_try[i], quarter.first_try[i]);
   }
   EXPECT_GT(first, 0);
   EXPECT_EQ(missed_none, 0);  // No first miss, nothing to repeat.
@@ -190,7 +198,8 @@ TEST(FaultBlind, TheRivetsStackCarriesWhatItsLookTookOut) {
   h.rows = &rows;
   h.edge = &edge;
   h.hole_to_slot_mm = 0.6;
-  const std::map<std::string, std::string> inst = {{"operation", "rivet3"}, {"arm_bay", "rivet_arm_0"}};
+  const std::map<std::string, std::string> inst = {{"operation", "rivet3"},
+                                                   {"arm_bay", "rivet_arm_0"}};
   const BlindTerms along = RivetBlindTerms(draws, 1, inst, h, 1);
   const BlindTerms across = RivetBlindTerms(draws, 1, inst, h, 0);
   EXPECT_DOUBLE_EQ(Of(along, "module_hole_rows"), 0.8);
@@ -199,7 +208,8 @@ TEST(FaultBlind, TheRivetsStackCarriesWhatItsLookTookOut) {
   EXPECT_TRUE(Has(across, "module_hole_span"));
   EXPECT_FALSE(Has(along, "module_hole_span"));
   for (const BlindTerms* t2 : {&along, &across}) {
-    for (const char* id : {"rivet_crosstalk", "rivet_in_nose", "rivet_blind_thermal", "rivet_blind_registration"}) {
+    for (const char* id :
+         {"rivet_crosstalk", "rivet_in_nose", "rivet_blind_thermal", "rivet_blind_registration"}) {
       EXPECT_TRUE(Has(*t2, id)) << id;
     }
     for (const auto& [id, v] : *t2) EXPECT_FALSE(IsLookRow(id.substr(0, id.find(' ')))) << id;
@@ -211,8 +221,10 @@ TEST(FaultBlind, TheRivetsStackCarriesWhatItsLookTookOut) {
 TEST(FaultBlind, TheNutsStackIsTheRailArmsAimAndTheBoltInItsHole) {
   const FaultTables t = Tables(true);
   const Draws draws(t, 1, {}, false);
-  const BlindTerms rail = {{"physics: rail 0 along", 0.1},   {"tube_hole_along (rail 0)", 0.3},
-                           {"rail_arm_error (rail 0)", 0.2}, {"rail_fit (rail 0)", 0.05},
+  const BlindTerms rail = {{"physics: rail 0 along", 0.1},
+                           {"tube_hole_along (rail 0)", 0.3},
+                           {"rail_arm_error (rail 0)", 0.2},
+                           {"rail_fit (rail 0)", 0.05},
                            {"rail_slot (rail 0)", 0.01}};
   const std::map<std::string, std::string> inst = {{"operation", "nut0"}, {"arm_bay", "nut_arm"}};
   const BlindTerms along = NutBlindTerms(draws, 1, inst, rail, 1);

@@ -28,8 +28,7 @@ PairQuery MoveQuery(const LayoutScene& scene, int arm, const std::string& tool,
 }  // namespace
 
 MoveWorld::MoveWorld(const LayoutScene& scene, int arm, const std::string& tool,
-                     const std::string& held, const Built& built,
-                     double clearance_m)
+                     const std::string& held, const Built& built, double clearance_m)
     : scene_(scene),
       arm_(arm),
       clearance_m_(clearance_m),

@@ -11,13 +11,16 @@ rover_cell/bay_count/make_m8.py.
 
 BASE: rover_cell_line_k_seat_rails_round unless given.
 """
+
 import json
 import os
 import sys
 
-HOVER = ("A wait at the approach pose (the owner, 2026-12-09; line.wait_at_approach): an arm "
-         "that carries a rail or a module to its set and finds its way down taken may make "
-         "the carry and wait above the place, where before it could wait only before the carry.")
+HOVER = (
+    "A wait at the approach pose (the owner, 2026-12-09; line.wait_at_approach): an arm "
+    "that carries a rail or a module to its set and finds its way down taken may make "
+    "the carry and wait above the place, where before it could wait only before the carry."
+)
 
 
 def main(argv):
@@ -30,8 +33,14 @@ def main(argv):
     name = base + "_hover"
     layout["name"] = name
     layout["title"] = layout["title"] + ", waits at the approach pose"
-    layout["summary"] = layout["summary"] + " " + HOVER + " Made from " + base + \
-        " by docs/rover-cell-wait-at-approach/make_hover.py."
+    layout["summary"] = (
+        layout["summary"]
+        + " "
+        + HOVER
+        + " Made from "
+        + base
+        + " by docs/rover-cell-wait-at-approach/make_hover.py."
+    )
     layout["line"]["wait_at_approach"] = True
     layout["line"]["note"] = layout["line"]["note"] + " " + HOVER
     path = os.path.join(layouts, name + ".json")

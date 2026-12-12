@@ -68,7 +68,11 @@ def rate(v, keys):
     p = f / n
     sums = by_site(v, keys)
     s = len(sums)
-    var = s / (s - 1) * sum((fs - p * ns) ** 2 for fs, ns in sums.values()) / n ** 2 if s > 1 else float("nan")
+    var = (
+        s / (s - 1) * sum((fs - p * ns) ** 2 for fs, ns in sums.values()) / n**2
+        if s > 1
+        else float("nan")
+    )
     return f, n, p, math.sqrt(var), math.sqrt(p * (1 - p) / n), s
 
 
@@ -84,14 +88,22 @@ def paired(a, b, keys):
         ds, ns = sums.get(k[0], (0, 0))
         sums[k[0]] = (ds + b[k] - a[k], ns + 1)
     s = len(sums)
-    var = s / (s - 1) * sum((ds - d * ns) ** 2 for ds, ns in sums.values()) / n ** 2 if s > 1 else float("nan")
+    var = (
+        s / (s - 1) * sum((ds - d * ns) ** 2 for ds, ns in sums.values()) / n**2
+        if s > 1
+        else float("nan")
+    )
     mcnemar = math.sqrt(max((gained + lost) / n - d * d, 0) / max(n - 1, 1))
     return gained, lost, d, math.sqrt(var), mcnemar, s
 
 
 def groups(keys):
     keys = sorted(keys)
-    return [("9", [k for k in keys if k[2] == 9]), ("8", [k for k in keys if k[2] == 8]), ("mix", keys)]
+    return [
+        ("9", [k for k in keys if k[2] == 9]),
+        ("8", [k for k in keys if k[2] == 8]),
+        ("mix", keys),
+    ]
 
 
 def one(name, v):
@@ -99,9 +111,22 @@ def one(name, v):
         f, n, p, se, binom, s = rate(v, keys)
         if n == 0:
             continue
-        print("rate %s %-3s %4d of %4d: %7.2f per 1,000, 95 %% %.2f..%.2f (se %.2f over %d sites; binomial %.2f, x%.2f)"
-              % (name, label, f, n, 1e3 * p, 1e3 * (p - Z * se), 1e3 * (p + Z * se), 1e3 * se, s, 1e3 * binom,
-                 se / binom if binom > 0 else float("nan")))
+        print(
+            "rate %s %-3s %4d of %4d: %7.2f per 1,000, 95 %% %.2f..%.2f (se %.2f over %d sites; binomial %.2f, x%.2f)"
+            % (
+                name,
+                label,
+                f,
+                n,
+                1e3 * p,
+                1e3 * (p - Z * se),
+                1e3 * (p + Z * se),
+                1e3 * se,
+                s,
+                1e3 * binom,
+                se / binom if binom > 0 else float("nan"),
+            )
+        )
 
 
 def two(a, b):
@@ -115,10 +140,27 @@ def two(a, b):
             fb, _, pb, _, _, _ = rate(b, keys)
             g, l, d, se, mcn, s = paired(a, b, keys)
             lo, hi = d - Z * se, d + Z * se
-            print("diff %-3s B - A = %+.2f per 1,000 (A %.2f, B %.2f on %d bays), 95 %% %+.2f..%+.2f; flips %d "
-                  "(%.2f %% of bays: %d gained, %d lost); se %.2f over %d sites (McNemar %.2f); %s"
-                  % (label, 1e3 * d, 1e3 * pa, 1e3 * pb, n, 1e3 * lo, 1e3 * hi, g + l, 100.0 * (g + l) / n, g, l,
-                     1e3 * se, s, 1e3 * mcn, "moved" if lo > 0 or hi < 0 else "not moved"))
+            print(
+                "diff %-3s B - A = %+.2f per 1,000 (A %.2f, B %.2f on %d bays), 95 %% %+.2f..%+.2f; flips %d "
+                "(%.2f %% of bays: %d gained, %d lost); se %.2f over %d sites (McNemar %.2f); %s"
+                % (
+                    label,
+                    1e3 * d,
+                    1e3 * pa,
+                    1e3 * pb,
+                    n,
+                    1e3 * lo,
+                    1e3 * hi,
+                    g + l,
+                    100.0 * (g + l) / n,
+                    g,
+                    l,
+                    1e3 * se,
+                    s,
+                    1e3 * mcn,
+                    "moved" if lo > 0 or hi < 0 else "not moved",
+                )
+            )
         return
     print("no bays in common: independent counts")
     for label, ka in groups(a):
@@ -129,9 +171,20 @@ def two(a, b):
             continue
         d, se = pb - pa, math.sqrt(sa * sa + sb * sb)
         lo, hi = d - Z * se, d + Z * se
-        print("diff %-3s B - A = %+.2f per 1,000 (A %.2f of %d, B %.2f of %d), 95 %% %+.2f..%+.2f; %s"
-              % (label, 1e3 * d, 1e3 * pa, na, 1e3 * pb, nb, 1e3 * lo, 1e3 * hi,
-                 "moved" if lo > 0 or hi < 0 else "not moved"))
+        print(
+            "diff %-3s B - A = %+.2f per 1,000 (A %.2f of %d, B %.2f of %d), 95 %% %+.2f..%+.2f; %s"
+            % (
+                label,
+                1e3 * d,
+                1e3 * pa,
+                na,
+                1e3 * pb,
+                nb,
+                1e3 * lo,
+                1e3 * hi,
+                "moved" if lo > 0 or hi < 0 else "not moved",
+            )
+        )
 
 
 def main(argv):

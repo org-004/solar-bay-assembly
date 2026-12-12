@@ -71,8 +71,11 @@ def chosen_version(tree):
     path = os.path.join(tree, "rover_cell", "versions.json")
     if not os.path.isfile(path):
         return None
-    chosen = [v for v in load(path).get("versions", [])
-              if v.get("direction") == DIRECTION and v.get("status") == "chosen"]
+    chosen = [
+        v
+        for v in load(path).get("versions", [])
+        if v.get("direction") == DIRECTION and v.get("status") == "chosen"
+    ]
     return chosen[-1] if chosen else None
 
 
@@ -132,41 +135,80 @@ def lines(tree, want):
     if "s_per_module" in want:
         got = over_types(have, lambda _, ms, __: value(ms, "cycle_s"))
         if got:
-            out.append(("s_per_module", "mix", round(sum(got.values()) / modules, 6),
-                        mark + "%s: all the seconds over all the modules, %s" % (vid, bays)))
+            out.append(
+                (
+                    "s_per_module",
+                    "mix",
+                    round(sum(got.values()) / modules, 6),
+                    mark + "%s: all the seconds over all the modules, %s" % (vid, bays),
+                )
+            )
     if "assumed_s" in want:
         got = over_types(have, lambda _, __, c: (c.get("process") or {}).get("critical_assumed_s"))
         if got:
-            out.append(("assumed_s", "mix", round(sum(got.values()) / modules, 6),
-                        mark + "%s: critical path seconds assumed, %s" % (vid, bays)))
+            out.append(
+                (
+                    "assumed_s",
+                    "mix",
+                    round(sum(got.values()) / modules, 6),
+                    mark + "%s: critical path seconds assumed, %s" % (vid, bays),
+                )
+            )
     if "torque_ratio" in want:
-        gate = lambda c: ([g for g in c.get("gates", []) if g.get("name") == TORQUE_GATE] or [{}])[0]
+        gate = lambda c: ([g for g in c.get("gates", []) if g.get("name") == TORQUE_GATE] or [{}])[
+            0
+        ]
         got = over_types(have, lambda _, __, c: gate(c).get("figure"))
         if got:
             worst = max(TEST_SET, key=lambda t: got[t])
             g = gate(have[worst][2])
             where = re.search(r"bays: (\S+ \S+), step (\d+)", g.get("basis", ""))
-            out.append(("torque_ratio", "mix", round(got[worst], 6), mark + "%s: %s%s, limit %g" % (
-                vid, "%s step %s" % where.groups() if where else "worst",
-                "" if g.get("pass") else " FAIL", g.get("limit", 1.0))))
+            out.append(
+                (
+                    "torque_ratio",
+                    "mix",
+                    round(got[worst], 6),
+                    mark
+                    + "%s: %s%s, limit %g"
+                    % (
+                        vid,
+                        "%s step %s" % where.groups() if where else "worst",
+                        "" if g.get("pass") else " FAIL",
+                        g.get("limit", 1.0),
+                    ),
+                )
+            )
     if "faults_per_1000" in want or "assumed_spreads" in want:
         record = fault_record(tree, version)
         if record is not None and "faults_per_1000" in want:
             n = record.get("faults_total", 0)
             none = record.get("if_none")
-            note = ("%s: %s, both bay types" % (vid, none) if none else
-                    "%s: %d faults over %d modules, both bay types; %d stop the line" % (
-                        vid, n, record.get("modules", 0), record.get("line_stops", 0)))
+            note = (
+                "%s: %s, both bay types" % (vid, none)
+                if none
+                else "%s: %d faults over %d modules, both bay types; %d stop the line"
+                % (vid, n, record.get("modules", 0), record.get("line_stops", 0))
+            )
             stale = fault_stale(tree, layout_name(version, vid))
             if stale:
                 note = "STALE " + stale + "; " + note
             out.append(("faults_per_1000", "mix", number(record.get("faults_per_1000")), note))
         if record is not None and "assumed_spreads" in want:
             a = record.get("assumed_spreads", {})
-            out.append(("assumed_spreads", "mix", number(a.get("rows_ours")),
-                        "%s: %s of %s rows ours; left out: %s" % (
-                            vid, a.get("rows_ours"), a.get("rows"),
-                            ", ".join(a.get("left_out_rows", []) + a.get("left_out_kinds", [])))))
+            out.append(
+                (
+                    "assumed_spreads",
+                    "mix",
+                    number(a.get("rows_ours")),
+                    "%s: %s of %s rows ours; left out: %s"
+                    % (
+                        vid,
+                        a.get("rows_ours"),
+                        a.get("rows"),
+                        ", ".join(a.get("left_out_rows", []) + a.get("left_out_kinds", [])),
+                    ),
+                )
+            )
     return out
 
 
@@ -174,8 +216,15 @@ def fault_stale(tree, name):
     """Task 506: "counted at <commit>, before <file> changed" when the chosen record predates a file it was
     counted from (rover_cell/faults/stamps.json, written by the faults job on main, tools/publish/faults.py),
     until the job's re-count lands; None when it does not, or when no stamp or input can tell."""
-    return stamp_stale(tree, "rover_cell/faults/stamps.json", "records", "rover_cell/faults/" + name + ".json",
-                       name, "counted", "the record")
+    return stamp_stale(
+        tree,
+        "rover_cell/faults/stamps.json",
+        "records",
+        "rover_cell/faults/" + name + ".json",
+        name,
+        "counted",
+        "the record",
+    )
 
 
 def card_stale(tree, names):
@@ -183,8 +232,15 @@ def card_stale(tree, names):
     file it was computed from (rover_cell/scores_stamps.json, written by the scores job on main,
     tools/publish/scores.py), until the job's computation lands; None when none does or nothing can tell."""
     for name in names:
-        why = stamp_stale(tree, "rover_cell/scores_stamps.json", "cards", "rover_cell/scores/" + name + ".json",
-                          name, "computed", "the card")
+        why = stamp_stale(
+            tree,
+            "rover_cell/scores_stamps.json",
+            "cards",
+            "rover_cell/scores/" + name + ".json",
+            name,
+            "computed",
+            "the card",
+        )
         if why:
             return name + " " + why
     return None
@@ -199,7 +255,7 @@ def stamp_stale(tree, stamps, section, output, name, verb, itself):
     for rel, h in sorted((entry.get("inputs") or {}).items()):
         p = os.path.join(tree, rel)
         if not os.path.isfile(p):
-            return None      # a tree without every input (a test's runfiles): it cannot tell
+            return None  # a tree without every input (a test's runfiles): it cannot tell
         with open(p, "rb") as f:
             if hashlib.sha256(f.read()).hexdigest()[:16] != h:
                 moved.append(os.path.basename(rel))
@@ -210,8 +266,12 @@ def stamp_stale(tree, stamps, section, output, name, verb, itself):
                 moved.append(itself)
     if not moved:
         return None
-    return "%s at %s before %s%s changed" % (verb, entry.get("commit"), moved[0],
-                                             " +%d" % (len(moved) - 1) if len(moved) > 1 else "")
+    return "%s at %s before %s%s changed" % (
+        verb,
+        entry.get("commit"),
+        moved[0],
+        " +%d" % (len(moved) - 1) if len(moved) > 1 else "",
+    )
 
 
 def fault_record(tree, version):

@@ -8,7 +8,10 @@ package(default_visibility = ["//visibility:private"])
 # The model and its data: what kpi/site.py runs at a tree.
 filegroup(
     name = "site_model_files",
-    srcs = glob(["*.py"], exclude = ["*_test.py"]) + [
+    srcs = glob(
+        ["*.py"],
+        exclude = ["*_test.py"],
+    ) + [
         "cell_parts.csv",
         "reference_site.json",
     ],
@@ -43,14 +46,14 @@ filegroup(
 filegroup(
     name = "film_inputs",
     srcs = [
-        ":site_inputs",
-        ":site_model_files",
         "sites/benban_16_2.json",
         "sites/benban_16_2.weather.md",
         "sites/fifth_standard.json",
         "sites/fifth_standard.weather.md",
         "weather/start_month.csv",
         "weather/tables.md",
+        ":site_inputs",
+        ":site_model_files",
     ],
     visibility = ["//tools:__pkg__"],
 )
@@ -63,11 +66,11 @@ py3_test(
     size = "small",
     srcs = [":site_model_files"],
     data = [
-        ":site_inputs",
         "sites/fifth_standard.day_hours.csv",
         "sites/fifth_standard.json",
         "sites/fifth_standard.weather.md",
         "weather/day_hours.csv",
+        ":site_inputs",
     ],
     main = "site_test.py",
 )

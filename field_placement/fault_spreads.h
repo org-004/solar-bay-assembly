@@ -40,7 +40,8 @@ std::vector<SpreadRow> ReadSpreads(const std::string& path, std::string* error);
 
 // The case of a bay of the reference row, from the share rows.
 struct BayCase {
-  std::string name;  // drive_north, drive_south, interior_north, interior_south, row_end_north, row_end_south
+  std::string name;  // drive_north, drive_south, interior_north, interior_south, row_end_north,
+                     // row_end_south
   bool on_drive = false, row_end = false;
   int drive_side = 1;
 };
@@ -71,12 +72,14 @@ struct BayDraw {
   BayCase bay_case;
   Draw draw;
   double grade = 0, cross = 0, crest_deg = 0, pile_top = 1.47;
-  double tyre_k = 0, ground_ci = 0, tyre_stiffness = 0;  // N/m a wheel, kN/m and MPa as drawn, and the two in series
+  double tyre_k = 0, ground_ci = 0,
+         tyre_stiffness = 0;  // N/m a wheel, kN/m and MPa as drawn, and the two in series
   SensorSettings sensor;
   std::vector<DrawnValue> values;
 };
 
-BayDraw DrawBay(const std::vector<SpreadRow>& rows, std::uint32_t seed, int site, int p, const SpreadScale& scale);
+BayDraw DrawBay(const std::vector<SpreadRow>& rows, std::uint32_t seed, int site, int p,
+                const SpreadScale& scale);
 
 // The scene's settings for a bay draw: `base` with the draw's ground, tyres,
 // case and sensors.

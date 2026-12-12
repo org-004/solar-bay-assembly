@@ -16,14 +16,17 @@ module's arm lets go (the end of that arm's set work).
 Without arguments: the committed plans of v57's cell and of the candidates, seed 1
 (rover_cell/plans/) and seed 2 (docs/rover-cell-wait-at-approach/seed2/).
 """
+
 import json
 import os
 import sys
 
 BASE = "rover_cell_line_k_seat_rails_round"
 NAMES = [BASE, BASE + "_m8", BASE + "_hover", BASE + "_hover_m8"]
-DIRS = [("seed 1", os.path.join("rover_cell", "plans")),
-        ("seed 2", os.path.join("docs", "rover-cell-wait-at-approach", "seed2"))]
+DIRS = [
+    ("seed 1", os.path.join("rover_cell", "plans")),
+    ("seed 2", os.path.join("docs", "rover-cell-wait-at-approach", "seed2")),
+]
 
 
 def carries(segments):
@@ -45,10 +48,24 @@ def carries(segments):
         while j < len(segments) and segments[j]["kind"] == "wait":
             above += segments[j]["t1"] - segments[j]["t0"]
             j += 1
-        if j + 1 >= len(segments) or segments[j]["kind"] != "approach" or segments[j + 1]["kind"] != "work":
+        if (
+            j + 1 >= len(segments)
+            or segments[j]["kind"] != "approach"
+            or segments[j + 1]["kind"] != "work"
+        ):
             continue
-        out.append((before, above, segments[j + 1]["t0"], s["t0"], s["held"], reasons, segments[j]["t0"],
-                    segments[j + 1]["t1"]))
+        out.append(
+            (
+                before,
+                above,
+                segments[j + 1]["t0"],
+                s["t0"],
+                s["held"],
+                reasons,
+                segments[j]["t0"],
+                segments[j + 1]["t1"],
+            )
+        )
     return out
 
 
@@ -71,8 +88,11 @@ def cause(reason):
 def cycle(plan):
     ins = [e["t0"] for e in plan["events"] if e["kind"] == "tube_in"]
     outs = [e["t1"] for e in plan["events"] if e["kind"] == "bay_out"]
-    return (max(outs) - min(ins)) / plan["bays"] if isinstance(plan["bays"], int) else \
-        (max(outs) - min(ins)) / len(ins)
+    return (
+        (max(outs) - min(ins)) / plan["bays"]
+        if isinstance(plan["bays"], int)
+        else (max(outs) - min(ins)) / len(ins)
+    )
 
 
 def report(path):
@@ -87,19 +107,38 @@ def report(path):
             continue
         waited = [x for x in c if x[0] > 1e-9]
         above = [x for x in c if x[1] > 1e-9]
-        print("  %-13s %2d carries of a %s; waits before the carry %2d, %s; at the approach pose %2d, %s"
-              % (arm["name"], len(c), c[0][4], len(waited), spread([x[0] for x in waited]),
-                 len(above), spread([x[1] for x in above])))
+        print(
+            "  %-13s %2d carries of a %s; waits before the carry %2d, %s; at the approach pose %2d, %s"
+            % (
+                arm["name"],
+                len(c),
+                c[0][4],
+                len(waited),
+                spread([x[0] for x in waited]),
+                len(above),
+                spread([x[1] for x in above]),
+            )
+        )
         by = {}
         for x in c:
             for s, r in x[5]:
                 by.setdefault(cause(r), []).append(s)
-        print("  %-13s   before the carry by cause: %s" % ("", "; ".join(
-            "%s %d, %.2f s in all" % (k, len(v), sum(v)) for k, v in sorted(by.items())) or "none"))
+        print(
+            "  %-13s   before the carry by cause: %s"
+            % (
+                "",
+                "; ".join(
+                    "%s %d, %.2f s in all" % (k, len(v), sum(v)) for k, v in sorted(by.items())
+                )
+                or "none",
+            )
+        )
         if c[0][4] == "module":
             seats += [(x[2], arm["name"], x) for x in c]
     # A stop: the seats between two moves of the tube (tube_in, transfer).
-    cuts = sorted(e["t0"] for e in plan["events"] if e["kind"] in ("tube_in", "transfer", "bay_out"))
+    cuts = sorted(
+        e["t0"] for e in plan["events"] if e["kind"] in ("tube_in", "transfer", "bay_out")
+    )
     seats.sort(key=lambda s: s[0])
     gaps, late = [], []
     for lo, hi in zip(cuts, cuts[1:] + [float("inf")]):
@@ -110,19 +149,30 @@ def report(path):
             # The second arm's way down against the first arm's letting go.
             order = sum(s for s, r in second[5] if cause(r) == "order")
             late.append((second[6] - first[7], second[1] > 1e-9, order))
-    print("  stops of two modules %d: the second seated %s after the first" % (len(gaps), spread(gaps)))
+    print(
+        "  stops of two modules %d: the second seated %s after the first"
+        % (len(gaps), spread(gaps))
+    )
     if late:
         hov = [d for d, a, _ in late if a]
         rest = [d for d, a, _ in late if not a]
-        print("  the second module's way down starts after the first is let go: having waited above "
-              "%d, %s; not %d, %s" % (len(hov), spread(hov), len(rest), spread(rest)))
+        print(
+            "  the second module's way down starts after the first is let go: having waited above "
+            "%d, %s; not %d, %s" % (len(hov), spread(hov), len(rest), spread(rest))
+        )
         ordered = [(d, o) for d, a, o in late if not a and o > 1e-9]
         if ordered:
             floor = min(hov) if hov else min(d for d, _, _ in late)
-            print("  of those not, after a wait for order before the carry %d (%.2f s in all); "
-                  "their way down later than the earliest above (%.2f s) by %s in all"
-                  % (len(ordered), sum(o for _, o in ordered), floor,
-                     "%.2f s" % sum(max(0.0, d - floor) for d, _ in ordered)))
+            print(
+                "  of those not, after a wait for order before the carry %d (%.2f s in all); "
+                "their way down later than the earliest above (%.2f s) by %s in all"
+                % (
+                    len(ordered),
+                    sum(o for _, o in ordered),
+                    floor,
+                    "%.2f s" % sum(max(0.0, d - floor) for d, _ in ordered),
+                )
+            )
     return c_s
 
 
@@ -142,8 +192,10 @@ def main(argv):
             cyc[name] = report(path)
         for name in (BASE, BASE + "_hover"):
             if name in cyc and name + "_m8" in cyc:
-                print("  mix %s: %.3f s a module ((%.2f + %.2f) / 17)" % (
-                    name, (cyc[name] + cyc[name + "_m8"]) / 17.0, cyc[name + "_m8"], cyc[name]))
+                print(
+                    "  mix %s: %.3f s a module ((%.2f + %.2f) / 17)"
+                    % (name, (cyc[name] + cyc[name + "_m8"]) / 17.0, cyc[name + "_m8"], cyc[name])
+                )
     return 0
 
 

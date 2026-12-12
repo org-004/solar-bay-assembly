@@ -67,8 +67,7 @@ std::string CellMassPath();
 // Reads the rows. Nothing, with *error naming the line, on a header other than
 // the one above, a quoted field left open, a platform other than a/b, a qty or
 // unit_kg not positive, a basis other than the three, an empty item or source.
-std::optional<std::vector<CellMassRow>> LoadCellMass(const std::string& path,
-                                                     std::string* error);
+std::optional<std::vector<CellMassRow>> LoadCellMass(const std::string& path, std::string* error);
 
 // The rows of one layout (its stem's for an 8-module twin <name>_m8 without
 // rows of its own); empty when it has none.

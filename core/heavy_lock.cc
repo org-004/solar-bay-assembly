@@ -1,9 +1,6 @@
 #include "core/heavy_lock.h"
 
 #include <fcntl.h>
-#include <sys/file.h>
-#include <sys/stat.h>
-#include <sys/sysmacros.h>
 #include <unistd.h>
 
 #include <cerrno>
@@ -12,6 +9,10 @@
 #include <fstream>
 #include <sstream>
 #include <vector>
+
+#include <sys/file.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
 
 namespace cell {
 namespace {

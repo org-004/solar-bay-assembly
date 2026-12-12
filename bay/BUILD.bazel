@@ -22,13 +22,13 @@ BAY_SCENE_FILES = MODELS_COMMON + [
 # Include as "bay/bay_hardware.h".
 cc_library(
     name = "bay_hardware",
-    visibility = [
-        "//layout:__pkg__",
-        "//physics:__pkg__",
-    ],
     hdrs = [
         "bay_hardware.h",
         "rivet.h",
+    ],
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
     ],
     deps = ["@eigen"],
 )
@@ -38,11 +38,11 @@ cc_library(
 # Include as "bay/bay_model.h".
 cc_library(
     name = "bay_model",
+    srcs = ["bay_model.cc"],
+    hdrs = ["bay_model.h"],
     visibility = [
         "//layout:__pkg__",
     ],
-    srcs = ["bay_model.cc"],
-    hdrs = ["bay_model.h"],
     deps = [
         ":bay_hardware",
         "@eigen",
@@ -102,10 +102,10 @@ cc_test(
 # assumes"). Header only. Include as "bay/flat_rack.h".
 cc_library(
     name = "flat_rack",
+    hdrs = ["flat_rack.h"],
     visibility = [
         "//layout:__pkg__",
     ],
-    hdrs = ["flat_rack.h"],
     deps = ["@eigen"],
 )
 

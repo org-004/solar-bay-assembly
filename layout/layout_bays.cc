@@ -2,8 +2,6 @@
 
 #include "layout/layout_bays.h"
 
-#include "layout/layout_line.h"
-
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -15,6 +13,7 @@
 #include <set>
 #include <utility>
 
+#include "layout/layout_line.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_rover.h"
 
@@ -32,8 +31,7 @@ std::string Fmt(const char* format, ...) {
   return buffer;
 }
 
-const BayEvent* FindEvent(const std::vector<BayEvent>& events,
-                          const std::string& kind) {
+const BayEvent* FindEvent(const std::vector<BayEvent>& events, const std::string& kind) {
   for (const BayEvent& e : events) {
     if (e.kind == kind) return &e;
   }
@@ -69,8 +67,7 @@ int StepOfBay(int number, int steps_per_bay) {
 }
 
 int PointIndexInBay(const BayStep& step, int bay, int modules_per_bay) {
-  return step.kind == "module_take" ? step.index + bay * modules_per_bay
-                                    : step.index;
+  return step.kind == "module_take" ? step.index + bay * modules_per_bay : step.index;
 }
 
 std::vector<StepInBay> StepsOfBays(const CheckReport& report, int bays) {
@@ -157,9 +154,7 @@ Eigen::Vector3d WayOffsetAt(const std::vector<Vec3>& path, double u) {
   return At(path, path.size() - 1);
 }
 
-double WayFraction(double t0, double span, double t) {
-  return span > 0.0 ? (t - t0) / span : 1.0;
-}
+double WayFraction(double t0, double span, double t) { return span > 0.0 ? (t - t0) / span : 1.0; }
 
 // The rover's moves on "rover_lane", with the stages' offsets.
 RoverMoves RoverMovesOfLayout(const Layout& layout) {
@@ -212,8 +207,8 @@ Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, const RoverMoves& m, d
   if (!OnRoverLane(layout) || !layout.rover) return Eigen::Vector3d::Zero();
   const Eigen::Vector3d feeder = WayOffsetAt(layout.tube_in.path, 0.0);
   if (u * m.tube_in_s < m.back_s) {
-    const Eigen::Vector3d drop_off = WayOffsetAt(layout.bay_out.path, 1.0) +
-                                     StageOffset(layout, StageCount(layout) - 1);
+    const Eigen::Vector3d drop_off =
+        WayOffsetAt(layout.bay_out.path, 1.0) + StageOffset(layout, StageCount(layout) - 1);
     const double v = m.back_s > 0.0 ? u * m.tube_in_s / m.back_s : 1.0;
     return drop_off + (feeder - drop_off) * std::clamp(v, 0.0, 1.0);
   }
@@ -263,15 +258,16 @@ double LineShift(const Plan& bay, double start, const std::vector<double>& busy_
   }
   double first_transfer = -1.0;
   for (const BayEvent& e : bay.events) {
-    if (e.kind == "transfer" && (first_transfer < 0.0 || e.t0 < first_transfer)) first_transfer = e.t0;
+    if (e.kind == "transfer" && (first_transfer < 0.0 || e.t0 < first_transfer))
+      first_transfer = e.t0;
   }
   if (first_transfer >= 0.0) need = std::max(need, last_out.t1 - (start + first_transfer));
   const double step = sample_s > 0.0 ? sample_s : 0.01;
   return start + std::ceil(need / step - 1e-9) * step;
 }
 
-Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
-              const NextTubeStartFn& next_start, const std::vector<double>* shifts) {
+Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay, const NextTubeStartFn& next_start,
+              const std::vector<double>* shifts) {
   if (bays.size() <= 1) return bays.empty() ? Plan{} : bays.front();
   Plan out = bays.front();
   out.bays = static_cast<int>(bays.size());
@@ -335,7 +331,9 @@ Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
             if (g.kind == "wait") {
               g.t0 = row.back().t1;
             } else {
-              while (row.size() > 1 && row.back().kind == "wait" && row.back().t0 >= g.t0 - kJoinEps) row.pop_back();
+              while (row.size() > 1 && row.back().kind == "wait" &&
+                     row.back().t0 >= g.t0 - kJoinEps)
+                row.pop_back();
               if (row.back().kind == "wait") row.back().t1 = std::max(row.back().t0, g.t0);
             }
           }
@@ -485,9 +483,8 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
                      tolerance_m);
 }
 
-std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
-                                     const BayRun& run, double tolerance_s,
-                                     double tolerance_m) {
+std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan, const BayRun& run,
+                                     double tolerance_s, double tolerance_m) {
   std::vector<std::string> out;
   if (plan.bays <= 1) return out;
   const int steps_per_bay = run.stride;
@@ -519,27 +516,33 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
       // once it has ended bay b-1; bay b's first transfer once b-1 is out.
       const double last_stage = LastTransferEnd(plan, b - 1);
       if (in->t0 < last_stage - tolerance_s) {
-        out.push_back(Fmt("bay %d: tube_in starts at %.3f s, before bay %d reaches its last stage "
-                          "at %.3f s", b, in->t0, b - 1, last_stage));
+        out.push_back(
+            Fmt("bay %d: tube_in starts at %.3f s, before bay %d reaches its last stage "
+                "at %.3f s",
+                b, in->t0, b - 1, last_stage));
       }
       for (const BayEvent& e : plan.events) {
         if (e.bay == b && e.kind == "transfer" && e.t0 < last->t1 - tolerance_s) {
-          out.push_back(Fmt("bay %d: a transfer starts at %.3f s, before bay %d's bay_out ends "
-                            "at %.3f s", b, e.t0, b - 1, last->t1));
+          out.push_back(
+              Fmt("bay %d: a transfer starts at %.3f s, before bay %d's bay_out ends "
+                  "at %.3f s",
+                  b, e.t0, b - 1, last->t1));
           break;
         }
       }
       for (const ArmPlan& a : plan.arms) {
         double busy = -1e300;
         for (const Segment& g : a.segments) {
-          if (g.kind != "wait" && BayOfStep(g.step, steps_per_bay) == b - 1) busy = std::max(busy, g.t1);
+          if (g.kind != "wait" && BayOfStep(g.step, steps_per_bay) == b - 1)
+            busy = std::max(busy, g.t1);
         }
         for (const Segment& g : a.segments) {
           if (g.kind == "wait" || BayOfStep(g.step, steps_per_bay) != b) continue;
           if (g.t0 < busy - tolerance_s) {
-            out.push_back(Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before it ends "
-                              "bay %d's work at %.3f s", b, a.name.c_str(), g.kind.c_str(), g.step,
-                              g.t0, b - 1, busy));
+            out.push_back(
+                Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before it ends "
+                    "bay %d's work at %.3f s",
+                    b, a.name.c_str(), g.kind.c_str(), g.step, g.t0, b - 1, busy));
           }
           break;
         }
@@ -548,9 +551,10 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
               g.t0 >= clamp->t1 - tolerance_s || !touches(g.step)) {
             continue;
           }
-          out.push_back(Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before the "
-                            "bay's clamp ends at %.3f s",
-                            b, a.name.c_str(), g.kind.c_str(), g.step, g.t0, clamp->t1));
+          out.push_back(
+              Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before the "
+                  "bay's clamp ends at %.3f s",
+                  b, a.name.c_str(), g.kind.c_str(), g.step, g.t0, clamp->t1));
           break;
         }
       }
@@ -560,21 +564,24 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
       // A second rover brings the tube: it follows the bay out, never
       // ahead of it (layout/layout_rover.h, "Two rovers").
       if (in->t0 < last->t0 - tolerance_s) {
-        out.push_back(Fmt("bay %d: tube_in starts at %.3f s, before bay %d's bay_out starts at "
-                          "%.3f s (the second rover follows the first in)",
-                          b, in->t0, b - 1, last->t0));
+        out.push_back(
+            Fmt("bay %d: tube_in starts at %.3f s, before bay %d's bay_out starts at "
+                "%.3f s (the second rover follows the first in)",
+                b, in->t0, b - 1, last->t0));
       }
     }
     const double empty = HolderEmptyAt(L, *last);
     if (!TwoRovers(L) && in->t0 < empty - tolerance_s) {
-      out.push_back(Fmt("bay %d: tube_in starts at %.3f s, before the holder is empty at %.3f s "
-                        "(bay %d lifted out of the saddles)",
-                        b, in->t0, empty, b - 1));
+      out.push_back(
+          Fmt("bay %d: tube_in starts at %.3f s, before the holder is empty at %.3f s "
+              "(bay %d lifted out of the saddles)",
+              b, in->t0, empty, b - 1));
     }
     if (!TwoRovers(L) && in->t0 < last->t1 - tolerance_s) {
-      out.push_back(Fmt("bay %d: tube_in starts at %.3f s, before bay %d's bay_out ends at "
-                        "%.3f s, and the ways share their zone or unit",
-                        b, in->t0, b - 1, last->t1));
+      out.push_back(
+          Fmt("bay %d: tube_in starts at %.3f s, before bay %d's bay_out ends at "
+              "%.3f s, and the ways share their zone or unit",
+              b, in->t0, b - 1, last->t1));
     }
     for (const ArmPlan& a : plan.arms) {
       // R10: no arm starts a step of bay b before bay b-1's bay_out ends.
@@ -583,9 +590,10 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
             g.t0 >= last->t1 - tolerance_s) {
           continue;
         }
-        out.push_back(Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before bay %d's "
-                          "bay_out ends at %.3f s",
-                          b, a.name.c_str(), g.kind.c_str(), g.step, g.t0, b - 1, last->t1));
+        out.push_back(
+            Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before bay %d's "
+                "bay_out ends at %.3f s",
+                b, a.name.c_str(), g.kind.c_str(), g.step, g.t0, b - 1, last->t1));
         break;
       }
       for (const Segment& g : a.segments) {
@@ -593,9 +601,10 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
             g.t0 >= clamp->t1 - tolerance_s || !touches(g.step)) {
           continue;
         }
-        out.push_back(Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before the "
-                          "bay's clamp ends at %.3f s",
-                          b, a.name.c_str(), g.kind.c_str(), g.step, g.t0, clamp->t1));
+        out.push_back(
+            Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before the "
+                "bay's clamp ends at %.3f s",
+                b, a.name.c_str(), g.kind.c_str(), g.step, g.t0, clamp->t1));
         break;
       }
     }

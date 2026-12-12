@@ -4,14 +4,14 @@
 //
 //   bazel test //core:profile_test
 
+#include "core/profile.h"
+
 #include <algorithm>
 #include <cmath>
 #include <optional>
 #include <random>
 
 #include <gtest/gtest.h>
-
-#include "core/profile.h"
 
 namespace {
 
@@ -39,8 +39,8 @@ struct Peaks {
 // the velocity limit, velocity no faster than the acceleration limit, and
 // acceleration no faster than the jerk limit. The second check does not
 // trust the reported derivatives, and it fails on a jump.
-Peaks CheckProfile(const Profile& profile, double distance,
-                   const Limits& limits, bool jerk_limited) {
+Peaks CheckProfile(const Profile& profile, double distance, const Limits& limits,
+                   bool jerk_limited) {
   Peaks peaks;
   const double duration = profile.duration();
   const double direction = distance < 0.0 ? -1.0 : 1.0;
@@ -87,8 +87,7 @@ Peaks CheckProfile(const Profile& profile, double distance,
 
     // Reported values within limits.
     EXPECT_LE(std::abs(s.velocity), Bound(limits.velocity)) << "t=" << t;
-    EXPECT_LE(std::abs(s.acceleration), Bound(limits.acceleration))
-        << "t=" << t;
+    EXPECT_LE(std::abs(s.acceleration), Bound(limits.acceleration)) << "t=" << t;
     if (jerk_limited) {
       EXPECT_LE(std::abs(s.jerk), Bound(limits.jerk)) << "t=" << t;
     }
@@ -99,15 +98,11 @@ Peaks CheckProfile(const Profile& profile, double distance,
 
     // Change since the previous sample within limits.
     if (i > 0) {
-      EXPECT_LE(std::abs(s.position - previous.position),
-                Bound(limits.velocity * dt))
-          << "t=" << t;
-      EXPECT_LE(std::abs(s.velocity - previous.velocity),
-                Bound(limits.acceleration * dt))
+      EXPECT_LE(std::abs(s.position - previous.position), Bound(limits.velocity * dt)) << "t=" << t;
+      EXPECT_LE(std::abs(s.velocity - previous.velocity), Bound(limits.acceleration * dt))
           << "t=" << t;
       if (jerk_limited) {
-        EXPECT_LE(std::abs(s.acceleration - previous.acceleration),
-                  Bound(limits.jerk * dt))
+        EXPECT_LE(std::abs(s.acceleration - previous.acceleration), Bound(limits.jerk * dt))
             << "t=" << t;
       }
     }
@@ -117,8 +112,7 @@ Peaks CheckProfile(const Profile& profile, double distance,
 }
 
 Profile MakeTrapezoid(double distance, double velocity, double acceleration) {
-  std::optional<Profile> profile =
-      Profile::Trapezoid(distance, velocity, acceleration);
+  std::optional<Profile> profile = Profile::Trapezoid(distance, velocity, acceleration);
   EXPECT_TRUE(profile.has_value());
   return *profile;
 }
@@ -264,8 +258,7 @@ TEST(SCurveTest, TakesLongerThanTheTrapezoidAndApproachesItAsJerkGrows) {
 
   double previous = std::numeric_limits<double>::infinity();
   for (double jerk : {4.0, 40.0, 400.0, 4000.0}) {
-    const Profile s_curve =
-        MakeSCurve(1.0, {.velocity = 1.0, .acceleration = 2.0, .jerk = jerk});
+    const Profile s_curve = MakeSCurve(1.0, {.velocity = 1.0, .acceleration = 2.0, .jerk = jerk});
     EXPECT_GT(s_curve.duration(), trapezoid.duration()) << "jerk=" << jerk;
     EXPECT_LT(s_curve.duration(), previous) << "jerk=" << jerk;
     previous = s_curve.duration();
@@ -278,8 +271,7 @@ TEST(SCurveTest, TakesLongerThanTheTrapezoidAndApproachesItAsJerkGrows) {
 
 TEST(ProfileTest, ZeroDistanceTakesNoTime) {
   const Limits limits{.velocity = 1.0, .acceleration = 2.0, .jerk = 8.0};
-  for (const Profile& profile :
-       {MakeTrapezoid(0.0, 1.0, 2.0), MakeSCurve(0.0, limits)}) {
+  for (const Profile& profile : {MakeTrapezoid(0.0, 1.0, 2.0), MakeSCurve(0.0, limits)}) {
     EXPECT_EQ(profile.duration(), 0.0);
     for (double t : {-1.0, 0.0, 1.0}) {
       EXPECT_EQ(profile.At(t).position, 0.0);
@@ -291,8 +283,7 @@ TEST(ProfileTest, ZeroDistanceTakesNoTime) {
 
 TEST(ProfileTest, BeforeTheStartIsTheStartAtRest) {
   const Limits limits{.velocity = 1.0, .acceleration = 2.0, .jerk = 8.0};
-  for (const Profile& profile :
-       {MakeTrapezoid(1.0, 1.0, 2.0), MakeSCurve(1.0, limits)}) {
+  for (const Profile& profile : {MakeTrapezoid(1.0, 1.0, 2.0), MakeSCurve(1.0, limits)}) {
     const Sample s = profile.At(-0.5);
     EXPECT_EQ(s.position, 0.0);
     EXPECT_EQ(s.velocity, 0.0);
@@ -335,12 +326,10 @@ TEST(ProfileTest, RandomMovesStayWithinLimitsAndEndOnTarget) {
     SCOPED_TRACE(testing::Message() << "trial " << trial);
     const double sign = generator() % 2 == 0 ? 1.0 : -1.0;
     const double distance = sign * draw(1e-4, 10.0);
-    const Limits limits{.velocity = draw(0.05, 5.0),
-                        .acceleration = draw(0.1, 50.0),
-                        .jerk = draw(1.0, 1000.0)};
+    const Limits limits{
+        .velocity = draw(0.05, 5.0), .acceleration = draw(0.1, 50.0), .jerk = draw(1.0, 1000.0)};
 
-    const Profile trapezoid =
-        MakeTrapezoid(distance, limits.velocity, limits.acceleration);
+    const Profile trapezoid = MakeTrapezoid(distance, limits.velocity, limits.acceleration);
     CheckProfile(trapezoid, distance, limits, false);
 
     const Profile s_curve = MakeSCurve(distance, limits);

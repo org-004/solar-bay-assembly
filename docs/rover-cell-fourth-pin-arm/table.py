@@ -8,6 +8,7 @@ committed plans of rover_cell_v15_legs (9) and rover_cell_v15_legs_m8 (8); s a m
 is (Δ9 + Δ8) / 17. Δ uses the solver's lower bounds (251's and 247's tables); where a floor is
 not proven its best span is beside it. What binds is parsed by 251's `table.py` (imported).
 """
+
 import os
 import sys
 
@@ -60,8 +61,10 @@ def table(rows, title):
     base = {t: t251.parse(rows[0][1] % t)[0] for t, _ in TYPES}
     for label in ("free", "as set"):
         print("\n%s, %s (bay 0, Σ of the three stages, s; a bound, not a plan):\n" % (title, label))
-        print("| variant | floor at 9 (bound) | Δ9 | floor at 8 (bound) | Δ8 | s a module on the "
-              "mix (Δ9 + Δ8) / 17 | Δ by best span |")
+        print(
+            "| variant | floor at 9 (bound) | Δ9 | floor at 8 (bound) | Δ8 | s a module on the "
+            "mix (Δ9 + Δ8) / 17 | Δ by best span |"
+        )
         print("|---|---:|---:|---:|---:|---:|---:|")
         for name, path in rows:
             d, db, cells = {}, {}, []
@@ -69,23 +72,37 @@ def table(rows, title):
                 st = t251.parse(path % t)[0]
                 d[t] = t251.sums(st, label, 1) - t251.sums(base[t], label, 1)
                 db[t] = t251.sums(st, label, 0) - t251.sums(base[t], label, 0)
-                cells += [t251.fmt(t251.sums(st, label, 0), t251.sums(st, label, 1)), "%+.2f" % d[t]]
+                cells += [
+                    t251.fmt(t251.sums(st, label, 0), t251.sums(st, label, 1)),
+                    "%+.2f" % d[t],
+                ]
             mix = lambda x: (x["v15_legs"] + x["v15_legs_m8"]) / 17.0
             print("| %s | %s | **%+.2f** | %+.2f |" % (name, " | ".join(cells), mix(d), mix(db)))
 
 
 def main():
     for rows, title, head in (
-            (R1, "R1", "R1: 251's R6 on v44's sets, against V0 with three arms (checker's reach)"),
-            (R3, "R3", "R3: pin_arm_d placed (its own reach), against V0 with three arms"),
-            (R3C0, "R3, C16", "R3 under C16 at one module (251's and pin_arm_d's pairs under "
-                              "50 mm apart in time), against V0 with three arms so re-solved"),
-            (R3C, "R3, C16, against V0 with the placed arm", "R3 under C16: V1's own gain once "
-                                                             "the arm is placed"),
-            (CCAP, "R3, C16, pin_arm_c capped", "R3 under C16 with pin_arm_c kept off pin_arm_d's "
-                                                "waiting place (track at most 0.4)"),
-            (SPLIT, "R3 split", "R3: V1 alone split between pin_arm_a and the placed arm"),
-            (SPLITC, "R3 split, C16", "R3: the same split under C16")):
+        (R1, "R1", "R1: 251's R6 on v44's sets, against V0 with three arms (checker's reach)"),
+        (R3, "R3", "R3: pin_arm_d placed (its own reach), against V0 with three arms"),
+        (
+            R3C0,
+            "R3, C16",
+            "R3 under C16 at one module (251's and pin_arm_d's pairs under "
+            "50 mm apart in time), against V0 with three arms so re-solved",
+        ),
+        (
+            R3C,
+            "R3, C16, against V0 with the placed arm",
+            "R3 under C16: V1's own gain once the arm is placed",
+        ),
+        (
+            CCAP,
+            "R3, C16, pin_arm_c capped",
+            "R3 under C16 with pin_arm_c kept off pin_arm_d's waiting place (track at most 0.4)",
+        ),
+        (SPLIT, "R3 split", "R3: V1 alone split between pin_arm_a and the placed arm"),
+        (SPLITC, "R3 split, C16", "R3: the same split under C16"),
+    ):
         if not have(rows):
             print("\n### %s: not all files yet" % head)
             continue

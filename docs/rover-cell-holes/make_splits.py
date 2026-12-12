@@ -18,6 +18,7 @@ Standard library only, from the root:
     python3 -I docs/rover-cell-holes/make_splits.py OUT_DIR s1r5+s2r5+s3r5 s2s4b ...
     python3 -I docs/rover-cell-holes/make_splits.py --list
 """
+
 import json
 import os
 import sys
@@ -41,7 +42,10 @@ SPLITS = {
     "s2r5": (["s:12-15>" + B], "142 R5: pin_arm_b swages all of module 3, pin_arm_a's first"),
     "s2h": (["s:14-15>" + B], "pin_arm_b swages module 3's h2,h3"),
     "s2s4b": (["s:16-17>" + B], "pin_arm_b swages all of module 4 (a swages only module 3)"),
-    "s2r5s4b": (["s:12-17>" + B], "pin_arm_b swages modules 3 and 4: pin_arm_a only locates and pins"),
+    "s2r5s4b": (
+        ["s:12-17>" + B],
+        "pin_arm_b swages modules 3 and 4: pin_arm_a only locates and pins",
+    ),
     "s2m4b": (["lp:16-19>" + B], "pin_arm_b locates and pins module 4 (swages as v35)"),
     # Stage 3 (pin_arm_b gates: modules 7 and 8, 95.8 s after 7's set).
     "s3r5": (["s:30-31>" + A], "142 R5: pin_arm_a swages all of module 7, pin_arm_b's first"),
@@ -54,15 +58,29 @@ SPLITS = {
     # module 1 / 4 / 6 and slot 2 module 2 / 5 / 7 in stages 1 / 2 / 3, so each stage has four
     # holes both arms reach: 6-9, 18-21, 26-29.
     "s1lp67b": (["lp:6-7>" + B], "pin_arm_b locates and pins module 1's h2,h3 (off pin_arm_a)"),
-    "s1s67a": (["s:6-7>" + A], "pin_arm_a swages all of module 1 (pin_arm_b's back to wait off the path)"),
-    "s1lp89a": (["lp:8-9>" + A], "pin_arm_a locates and pins module 2's h0,h1; pin_arm_b swages all of it"),
+    "s1s67a": (
+        ["s:6-7>" + A],
+        "pin_arm_a swages all of module 1 (pin_arm_b's back to wait off the path)",
+    ),
+    "s1lp89a": (
+        ["lp:8-9>" + A],
+        "pin_arm_a locates and pins module 2's h0,h1; pin_arm_b swages all of it",
+    ),
     "s2lp1819b": (["lp:18-19>" + B], "pin_arm_b locates and pins module 4's h2,h3 (off pin_arm_a)"),
     "s2s1819a": (["s:18-19>" + A], "pin_arm_a swages all of module 4"),
-    "s2lp2021a": (["lp:20-21>" + A], "pin_arm_a locates and pins module 5's h0,h1; pin_arm_b swages all of it"),
-    "s3lp2829a": (["lp:28-29>" + A], "pin_arm_a locates, pins and swages module 7's h0,h1 (off pin_arm_b)"),
+    "s2lp2021a": (
+        ["lp:20-21>" + A],
+        "pin_arm_a locates and pins module 5's h0,h1; pin_arm_b swages all of it",
+    ),
+    "s3lp2829a": (
+        ["lp:28-29>" + A],
+        "pin_arm_a locates, pins and swages module 7's h0,h1 (off pin_arm_b)",
+    ),
     "s3lp29a": (["lp:29>" + A], "pin_arm_a locates and pins module 7's h1 (off pin_arm_b)"),
-    "s3lp2829as": (["lp:28-29>" + A, "s:28-29>" + B],
-                   "pin_arm_a locates and pins module 7's h0,h1, pin_arm_b swages all of 7"),
+    "s3lp2829as": (
+        ["lp:28-29>" + A, "s:28-29>" + B],
+        "pin_arm_a locates and pins module 7's h0,h1, pin_arm_b swages all of 7",
+    ),
     "s3s2829b": (["s:28-29>" + B], "pin_arm_b swages all of module 7 (nothing lent in stage 3)"),
 }
 
@@ -105,9 +123,14 @@ def make(base, base_m8, name):
     apply(lay, moves)
     for w in lay["work"]:
         if w["kind"] in KINDS.values():
-            w["note"] = w.get("note", "") + " Run 212 candidate %s: holes moved between the pin arms." % name
+            w["note"] = (
+                w.get("note", "")
+                + " Run 212 candidate %s: holes moved between the pin arms." % name
+            )
     lay["name"] = "rover_cell_v8_ta_h" + name.replace("+", "_")
-    lay["title"] = "rover_cell_v8_ta with its pin arms' holes split anew: " + "; ".join(why) + " (run 212)"
+    lay["title"] = (
+        "rover_cell_v8_ta with its pin arms' holes split anew: " + "; ".join(why) + " (run 212)"
+    )
     twin = make_m8.make_m8(lay)
     got = twin["order"]["modules"]
     twin["order"]["modules"] = list(base_m8["order"]["modules"])
@@ -133,8 +156,11 @@ def main(argv):
             with open(os.path.join(out, d["name"] + ".json"), "w") as f:
                 json.dump(d, f, indent=2)
                 f.write("\n")
-        rows = ["%s %s %s" % (w["arm"][-1], w["kind"], w["points"]) for w in lay["work"]
-                if w["kind"] in KINDS.values()]
+        rows = [
+            "%s %s %s" % (w["arm"][-1], w["kind"], w["points"])
+            for w in lay["work"]
+            if w["kind"] in KINDS.values()
+        ]
         note = "" if got == twin["order"]["modules"] else " (make_m8's rule gave %s)" % got
         print(lay["name"], "|", "; ".join(rows), "| m8 order", twin["order"]["modules"], note)
     return 0

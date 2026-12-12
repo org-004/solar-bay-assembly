@@ -23,11 +23,11 @@ cc_library(
 # (task 178: on 150, 300 and 500 kN/m tyres and three draws).
 cc_test(
     name = "row_drive_test",
+    size = "large",
+    srcs = ["row_drive_test.cc"],
+    data = ["//interfaces:rover_envelope.json"],
     # Task 418: four placements on threads (about 2 min of two cores).
     tags = TAKES_2_CPUS,
-    size = "large",
-    data = ["//interfaces:rover_envelope.json"],
-    srcs = ["row_drive_test.cc"],
     deps = [
         ":placement_model",
         ":placement_sim",
@@ -37,16 +37,16 @@ cc_test(
 
 cc_test(
     name = "field_placement_test",
-    tags = TAKES_2_CPUS,
     # Run 119: medium (300 s); about 35 s alone, small's 60 s timed out beside a sweep.
     # Task 178: large (900 s); six placements on threads, 174 s beside a 4-thread sweep.
     size = "large",
-    data = ["//interfaces:rover_envelope.json"],
     srcs = [
         "p1_imu_test.cc",
         "placement_test.cc",
         "row_travel_test.cc",
     ],
+    data = ["//interfaces:rover_envelope.json"],
+    tags = TAKES_2_CPUS,
     deps = [
         ":joint_model",
         ":latch_model",
@@ -131,8 +131,8 @@ cc_library(
         "placement_control.cc",
     ],
     hdrs = [
-        "mode_sense.h",
         "engage_offset.h",
+        "mode_sense.h",
         "placement_control.h",
         "turn_limits.h",
     ],
@@ -299,8 +299,8 @@ py3_test(
     name = "fault_count_shard_test",
     size = "medium",
     data = [
-        ":fault_count",
         "faults/spreads.csv",
+        ":fault_count",
         "//interfaces:rover_envelope.json",
     ],
     main = "fault_count_shard_test.py",

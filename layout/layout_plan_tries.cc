@@ -13,8 +13,7 @@ namespace cell::layout {
 std::vector<PathTry> ExtraPathTries(int tries, int threads, const Eigen::VectorXd& start,
                                     const Eigen::VectorXd& goal, const Eigen::VectorXd& lower,
                                     const Eigen::VectorXd& upper, const RrtOptions& options,
-                                    const ShortenOptions& shorten,
-                                    const std::vector<int>& budgets,
+                                    const ShortenOptions& shorten, const std::vector<int>& budgets,
                                     const MakeIsFree& make_is_free) {
   const int n = std::max(0, tries - 1);
   std::vector<PathTry> out(n);
@@ -37,9 +36,7 @@ std::vector<PathTry> ExtraPathTries(int tries, int threads, const Eigen::VectorX
       if (std::optional<JointPath> s = ShortenPath(*path, is_free, sk)) path = s;
       t.path = std::move(path);
       const RrtReport& last = reports.back();
-      t.found_by = last.iterations == 0
-                       ? 0
-                       : budgets[std::min(reports.size(), budgets.size()) - 1];
+      t.found_by = last.iterations == 0 ? 0 : budgets[std::min(reports.size(), budgets.size()) - 1];
     }
   };
   const int pool_size = std::clamp(threads, 1, std::max(1, n));

@@ -103,26 +103,26 @@
 
 #include <nlohmann/json.hpp>
 
+#include "bay/bay_hardware.h"
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "physics/fault_table.h"
+#include "physics/fault_tack.h"
+#include "physics/pallet_stack.h"
 #include "physics/physics_arm.h"
 #include "physics/physics_record.h"
-#include "physics/pallet_stack.h"
 #include "physics/physics_run.h"
-#include "physics/fault_tack.h"
-#include "bay/bay_hardware.h"
 #include "physics/rail_hold.h"
 
 namespace cell::layout {
 
 struct FaultCountOptions {
-  std::string layout;      // The layout named, or the chosen one.
+  std::string layout;  // The layout named, or the chosen one.
   int seed = 1;
-  int modules = 150;       // At least this many modules, both types in turn.
+  int modules = 150;                    // At least this many modules, both types in turn.
   std::map<std::string, double> scale;  // A row's spread times this.
-  bool zero = false;       // Every spread 0.
-  std::string slots;       // "7.0x9.0"; "" reads the layout's.
+  bool zero = false;                    // Every spread 0.
+  std::string slots;                    // "7.0x9.0"; "" reads the layout's.
   int threads = 1;
   bool sensitivity = false;  // Every drawn row at 0, half and twice its spread.
   // Only these rows' sensitivity (none: every row's).
@@ -147,7 +147,7 @@ struct FaultCountOptions {
   // fixed (below 0: drawn, as the count), a table of each (FaultCount::sweep).
   std::vector<std::string> pallet_holds;
   std::vector<double> pallet_gusts;
-  std::string command;     // For the record.
+  std::string command;  // For the record.
   // The rail station's hold against its tube's hole (task 428,
   // physics/rail_hold.h): level (the default) or follow, and the tab's width.
   RailHoldPolicy rail_hold = RailHoldPolicy::kLevel;
@@ -166,9 +166,9 @@ struct FaultCountOptions {
 // One fault.
 struct Fault {
   int bay = 0;
-  std::string type;        // The bay's layout.
+  std::string type;           // The bay's layout.
   std::string kind, outcome;  // outcome: recovered, line_stops, spoilt.
-  int step = 0;            // The plan's step number, 0 for none.
+  int step = 0;               // The plan's step number, 0 for none.
   std::string operation, arm;
   int module = -1, rail = -1, hole = -1;
   double value = 0.0, limit = 0.0;
@@ -177,7 +177,7 @@ struct Fault {
   // gave) and its value in the fault's unit (a physics row: its draw in its
   // own unit), the largest first.
   std::vector<std::pair<std::string, double>> terms;
-  std::string cause;       // The largest term.
+  std::string cause;  // The largest term.
 };
 
 // A run in physics of one bay: a take (and its set) or a rail's set.
@@ -203,9 +203,9 @@ struct BayType {
   std::vector<ArmChain> chains;
   std::vector<ArmChainResult> chain_results;
   std::map<int, double> work_error_mm;  // Step number: worst work-segment error.
-  std::vector<FaultRun> nominal;          // Bay 0 as planned: every spread 0.
-  RailHoldRule hold;                      // The rail station's (task 428).
-  std::vector<TackPlan> tack_plans;       // Task 454.
+  std::vector<FaultRun> nominal;        // Bay 0 as planned: every spread 0.
+  RailHoldRule hold;                    // The rail station's (task 428).
+  std::vector<TackPlan> tack_plans;     // Task 454.
 };
 
 // The joint along the tube nearest to closing over the count (task 438): a
@@ -225,7 +225,7 @@ struct KindCount {
 
 struct Sensitivity {
   std::string row;
-  bool physics = false;                 // The row enters physics: rerun.
+  bool physics = false;                    // The row enters physics: rerun.
   std::map<std::string, int> half, twice;  // By kind.
   std::map<std::string, int> zero;         // The row at 0 (task 419): its share by removal.
 };
@@ -241,8 +241,8 @@ struct FaultMargin {
 };
 using FaultMargins = std::map<std::string, FaultMargin>;
 // Keeps `room` for `check` when it is the least so far.
-void NoteMargin(FaultMargins* margins, const std::string& check, double value, double limit, double room,
-                const std::string& unit, const std::string& where);
+void NoteMargin(FaultMargins* margins, const std::string& check, double value, double limit,
+                double room, const std::string& unit, const std::string& where);
 
 // The joints' figures over a count (task 419): the worst joint's error along
 // the tube against its capture, where it was, and the largest term a bowed
@@ -270,10 +270,10 @@ struct LookSweep {
 
 // A look kind's rate at which its sensing faults reach the target (R4).
 struct LookTarget {
-  std::string kind;          // A look kind, or "all" (every kind at one rate).
-  int looks = 0;             // Looks made over the count, at rate 0.
-  double rate = -1.0;        // Below 0: not reached over the count's looks.
-  int sensing_faults = 0;    // The kind's sensing faults at that rate.
+  std::string kind;        // A look kind, or "all" (every kind at one rate).
+  int looks = 0;           // Looks made over the count, at rate 0.
+  double rate = -1.0;      // Below 0: not reached over the count's looks.
+  int sensing_faults = 0;  // The kind's sensing faults at that rate.
 };
 
 struct FaultCount {
@@ -313,7 +313,7 @@ struct FaultCount {
   std::string command, tables_sha256;
   std::set<std::string> skip_looks;  // Task 499: as the options.
   double look_retry_repeat = 0.0;
-  FaultMargins margins;  // Of the count itself (not of the sensitivity's reruns).
+  FaultMargins margins;          // Of the count itself (not of the sensitivity's reruns).
   std::vector<TackFigure> tack;  // Each module's tacked stage (task 454).
   // The pallets (task 487): every take's stack, by pallet place and life.
   struct PalletRow {
@@ -348,8 +348,8 @@ struct FaultCount {
 // Loads a bay type: its layout and plan from LAYOUT_DIR/PLAN_DIR (or the
 // tree's), its checker's world, its takes, rails and chains, and runs the
 // chains. Nothing, with *error, on a fault.
-std::unique_ptr<BayType> LoadBayType(const std::string& name, const ModelPaths& paths,
-                                     int threads, std::string* error);
+std::unique_ptr<BayType> LoadBayType(const std::string& name, const ModelPaths& paths, int threads,
+                                     std::string* error);
 
 // The captures' value of `id`, or `fallback`.
 double CaptureOr(const FaultTables& tables, const std::string& id, double fallback);
@@ -370,8 +370,8 @@ const Tool* GripperCups(const Layout& layout, const std::string& arm);
 bool LayoutHasCups(const Layout& layout);
 
 // A hold of the pallets' stacks from its words (physics/fault_pallet.cc):
-// "none", "layout" (each pallet's own dock, task 490), or a comma list of backstop:DEG (the deck leaned back DEG against
-// a plate behind the stack), tilt:DEG (leaned back, no plate), plate:M (the
+// "none", "layout" (each pallet's own dock, task 490), or a comma list of backstop:DEG (the deck
+// leaned back DEG against a plate behind the stack), tilt:DEG (leaned back, no plate), plate:M (the
 // plate's height), screen:K (the pressure from behind and the ends times K)
 // and turn:DEG (the pallet turned about z: the wind's direction to the stack).
 bool ParsePalletHold(const std::string& spec, StackHold* hold, std::string* error);
@@ -390,26 +390,30 @@ std::string LayoutHoldText(const Layout& layout);
 // run has them; the faults (pallet_fallen, pallet_moved) and *out's pallet
 // rows and margin. Empty with *error on a failed run.
 std::vector<Fault> PalletFaults(const std::vector<const BayType*>& types,
-                                const std::vector<std::pair<int, int>>& bays, int reuse, const Draws& draws,
-                                const StackHold& hold, int threads, FaultCount* out, std::string* error);
+                                const std::vector<std::pair<int, int>>& bays, int reuse,
+                                const Draws& draws, const StackHold& hold, int threads,
+                                FaultCount* out, std::string* error);
 
 // The count's end when its pallets failed (`error`) or with
 // options.pallet_only: the pallets' faults and sweep (PalletSweep) in `out`.
 FaultCount PalletsOnly(const FaultCountOptions& options, const FaultTables& tables,
-                       const std::vector<const BayType*>& types, const std::vector<std::pair<int, int>>& bays,
+                       const std::vector<const BayType*>& types,
+                       const std::vector<std::pair<int, int>>& bays,
                        const std::vector<Fault>& pallet, std::string error, FaultCount out);
 
 // The count's pallets with options.pallet_hold (PalletFaults); out's
 // pallet_hold and pallet_only set.
 std::vector<Fault> CountPallets(const FaultCountOptions& options, const Draws& draws,
                                 const std::vector<const BayType*>& types,
-                                const std::vector<std::pair<int, int>>& bays, FaultCount* out, std::string* error);
+                                const std::vector<std::pair<int, int>>& bays, FaultCount* out,
+                                std::string* error);
 
 // With options.pallet_holds or pallet_gusts: the pallets again for each hold
 // and gust, a row of out->sweep each (physics/fault_pallet.cc).
 bool PalletSweep(const FaultCountOptions& options, const FaultTables& tables,
-                 const std::vector<const BayType*>& types, const std::vector<std::pair<int, int>>& bays, int reuse,
-                 FaultCount* out, std::string* error);
+                 const std::vector<const BayType*>& types,
+                 const std::vector<std::pair<int, int>>& bays, int reuse, FaultCount* out,
+                 std::string* error);
 
 // The physics draws and options of a run of bay `bay`.
 PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int take, int rail,
@@ -418,11 +422,10 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
 // Runs every take and rail of the bays given (bay index, type index) in
 // physics on `threads` threads, in order. With `takes_of` (runs of the same
 // bays), its takes' runs are kept and only the rails run (task 428).
-std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& types,
-                                         const std::vector<std::pair<int, int>>& bays,
-                                         const Draws& draws, const ModelPaths& paths,
-                                         int threads,
-                                         const std::vector<std::vector<FaultRun>>* takes_of = nullptr);
+std::vector<std::vector<FaultRun>> RunBays(
+    const std::vector<const BayType*>& types, const std::vector<std::pair<int, int>>& bays,
+    const Draws& draws, const ModelPaths& paths, int threads,
+    const std::vector<std::vector<FaultRun>>* takes_of = nullptr);
 
 // The faults of one bay from its runs.
 // With `margins`, each check's room is noted there too (NoteMargin); with
@@ -434,7 +437,8 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
                              const Draws& draws, double joint_capture_mm,
                              FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
                              JointClosure* largest = nullptr, JointClosure* across = nullptr,
-                             std::vector<TackFigure>* tack = nullptr, const std::set<std::string>& skip_looks = {});
+                             std::vector<TackFigure>* tack = nullptr,
+                             const std::set<std::string>& skip_looks = {});
 
 // The tacked stage's faults of a bay (task 454, physics/fault_tack.cc): each
 // module not in `skip` (its line stopped before) run from its release to its
@@ -452,8 +456,8 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
 // Each fault's terms are the stage without wind and the wind's share.
 void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs, const Draws& draws,
                 const std::map<int, SetDown>& set_down, const std::set<int>& skip,
-                const std::map<int, TackHoleOutcome>& holes, double joint_capture_mm, FaultMargins* margins,
-                std::vector<Fault>* out, std::vector<TackFigure>* figures);
+                const std::map<int, TackHoleOutcome>& holes, double joint_capture_mm,
+                FaultMargins* margins, std::vector<Fault>* out, std::vector<TackFigure>* figures);
 
 // Zero spreads (physics/fault_planned.cc): whether bay 0's runs as planned
 // give the committed record's set-downs and rail poses, to its precision; and
@@ -490,8 +494,9 @@ struct RailOutcome {
 // The rails' faults (rail_tab_unseated: the tab outside its hole's play, by
 // the station's rule's tab) and their outcome.
 RailOutcome RailFaults(const BayType& type, int bay, const Draws& draws,
-                       const std::map<int, RailSetPose>& poses, const std::map<int, std::string>& arms,
-                       std::vector<Fault>* out, FaultMargins* margins);
+                       const std::map<int, RailSetPose>& poses,
+                       const std::map<int, std::string>& arms, std::vector<Fault>* out,
+                       FaultMargins* margins);
 
 // Each module against its two rails (task 428): pins_across, the module
 // fitted across to its rails as its set look sees them, each side's pins at
@@ -540,9 +545,9 @@ struct LookKind {
 const std::vector<LookKind>& LookKinds();
 
 struct BayLooks {
-  std::vector<Fault> faults;          // look_retried, look_missed, coarse_look_off.
-  std::map<int, int> stopped;         // Module: the step the cell stopped it at.
-  std::map<int, int> stopped_rails;   // Rail: the same.
+  std::vector<Fault> faults;               // look_retried, look_missed, coarse_look_off.
+  std::map<int, int> stopped;              // Module: the step the cell stopped it at.
+  std::map<int, int> stopped_rails;        // Rail: the same.
   std::map<std::string, LookTally> tally;  // By look kind.
   double retry_s = 0.0;
   // Each look made: its kind and its first try's draw in [0, 1).
@@ -569,13 +574,13 @@ std::string LookOfCause(const std::string& cause);
 
 // A count's faults and looks summed as one LookSweep row.
 LookSweep SumLooks(double rate, const std::vector<Fault>& faults,
-                               const std::vector<BayLooks>& looks);
+                   const std::vector<BayLooks>& looks);
 
 // The count's looks at each rate of options.look_miss and each kind's
 // target rate (R4), from `evaluate`: the count's faults with every bay's
 // looks at the rates given (none: the table's).
-using LookEvaluate =
-    std::function<std::vector<Fault>(const std::map<std::string, double>* rates, std::vector<BayLooks>* looks)>;
+using LookEvaluate = std::function<std::vector<Fault>(const std::map<std::string, double>* rates,
+                                                      std::vector<BayLooks>* looks)>;
 void SweepLooks(const FaultCountOptions& options, const LookEvaluate& evaluate, FaultCount* out);
 
 // A type's cycle_s as its scores file has it (SCORES_DIR, else

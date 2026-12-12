@@ -3,8 +3,6 @@
 // rounded where it was made, and the keys keep their order. The scorecard
 // test compares the committed file with what ScorecardToJson gives, and
 // ScorecardFromJson reads a committed file for the versions and the reports.
-#include "layout/scorecard.h"
-
 #include <optional>
 #include <string>
 #include <vector>
@@ -12,6 +10,7 @@
 #include <nlohmann/json.hpp>
 
 #include "layout/gate_rules.h"
+#include "layout/scorecard.h"
 
 namespace cell::layout {
 
@@ -297,8 +296,7 @@ std::string ScorecardToJson(const Scorecard& card) {
   return j.dump(2) + "\n";
 }
 
-std::optional<Scorecard> ScorecardFromJson(const std::string& text,
-                                           std::string* error) {
+std::optional<Scorecard> ScorecardFromJson(const std::string& text, std::string* error) {
   try {
     const nlohmann::json j = nlohmann::json::parse(text);
     Scorecard card;
@@ -365,8 +363,8 @@ std::optional<Scorecard> ScorecardFromJson(const std::string& text,
     }
     for (const nlohmann::json& e : j.at("mass_left_out")) {
       MassLeftOut p;
-      p.part = {e.at("component").get<std::string>(),
-                e.at("name").get<std::string>(), e.at("mass_kg").get<double>()};
+      p.part = {e.at("component").get<std::string>(), e.at("name").get<std::string>(),
+                e.at("mass_kg").get<double>()};
       p.why = e.at("why").get<std::string>();
       card.mass_left_out.push_back(p);
     }

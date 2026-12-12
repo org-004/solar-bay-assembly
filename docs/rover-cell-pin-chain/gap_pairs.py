@@ -19,6 +19,7 @@ writes instead every pair of steps of one module (two holes, two arms, each step
 modules 0-8) whose least distance is under 50 mm: `pin_chain.py --exclude` keeps them apart in
 time.
 """
+
 import json
 import re
 import subprocess
@@ -34,7 +35,9 @@ def poses(paths):
             mm = re.match(r"(locate|pin|swage) (\d+)/(\d+)$", p["item"])
             if p["arm"] == arm and mm and p.get("work_reached", True):
                 out[(arm, mm.group(1), int(mm.group(2)), int(mm.group(3)))] = (
-                    p["work_deg"], p["track"])
+                    p["work_deg"],
+                    p["track"],
+                )
     return out
 
 
@@ -48,20 +51,34 @@ def pairs(path):
             continue
         m = re.match(r"- +([\d.]+) - +([\d.]+) (\S+) (lp|swage) (\d+)/(\d+)", line)
         if m and cur:
-            sched[cur].append((float(m.group(1)), float(m.group(2)), m.group(3), m.group(4),
-                               int(m.group(5)), int(m.group(6))))
+            sched[cur].append(
+                (
+                    float(m.group(1)),
+                    float(m.group(2)),
+                    m.group(3),
+                    m.group(4),
+                    int(m.group(5)),
+                    int(m.group(6)),
+                )
+            )
     out = []
     for (k, label), s in sorted(sched.items()):
         for i, a in enumerate(s):
-            for b in s[i + 1:]:
+            for b in s[i + 1 :]:
                 if a[2] != b[2] and a[4] == b[4] and min(a[1], b[1]) - max(a[0], b[0]) > 1e-6:
                     out.append((k, label, a, b))
     return out
 
 
 def measure(gap, run, layout, lines):
-    res = subprocess.run([gap, layout], input="\n".join(lines) + "\n", cwd=run,
-                         capture_output=True, text=True, check=True).stdout
+    res = subprocess.run(
+        [gap, layout],
+        input="\n".join(lines) + "\n",
+        cwd=run,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
     best = {}
     for line in res.splitlines():
         tag, d, pair = line.split("\t")
@@ -93,10 +110,25 @@ def exclude(argv):
                                         pa, pb = P.get((an, xa, m, h)), P.get((bn, yb, m, h2))
                                         if pa is None or pb is None:
                                             continue
-                                        lines.append("%s %s %.6f %s %s %.6f %s|%s|%d|%d|%s|%s|%d|%d" % (
-                                            an, " ".join("%.6f" % v for v in pa[0]), pa[1], bn,
-                                            " ".join("%.6f" % v for v in pb[0]), pb[1],
-                                            an, x, m, h, bn, y, m, h2))
+                                        lines.append(
+                                            "%s %s %.6f %s %s %.6f %s|%s|%d|%d|%s|%s|%d|%d"
+                                            % (
+                                                an,
+                                                " ".join("%.6f" % v for v in pa[0]),
+                                                pa[1],
+                                                bn,
+                                                " ".join("%.6f" % v for v in pb[0]),
+                                                pb[1],
+                                                an,
+                                                x,
+                                                m,
+                                                h,
+                                                bn,
+                                                y,
+                                                m,
+                                                h2,
+                                            )
+                                        )
     best = measure(gap, run, layout, lines)
     pairs = []
     for key, (d, pair) in sorted(best.items()):
@@ -122,23 +154,51 @@ def main(argv):
                 for y in kb:
                     pa, pb = P.get((a[2], x, a[4], a[5])), P.get((b[2], y, b[4], b[5]))
                     if pa is None or pb is None:
-                        print("no pose: %s %s %d/%d or %s %s %d/%d" % (a[2], x, a[4], a[5],
-                              b[2], y, b[4], b[5]), file=sys.stderr)
+                        print(
+                            "no pose: %s %s %d/%d or %s %s %d/%d"
+                            % (a[2], x, a[4], a[5], b[2], y, b[4], b[5]),
+                            file=sys.stderr,
+                        )
                         continue
                     tag = "%s|%d|%s|%s %s %d/%d|%s %s %d/%d|%.2f-%.2f" % (
-                        f.split("/")[-1], k, label, a[2], a[3], a[4], a[5], b[2], b[3], b[4],
-                        b[5], max(a[0], b[0]), min(a[1], b[1]))
-                    lines.append("%s %s %.6f %s %s %.6f %s" % (
-                        a[2], " ".join("%.6f" % v for v in pa[0]), pa[1], b[2],
-                        " ".join("%.6f" % v for v in pb[0]), pb[1], tag))
+                        f.split("/")[-1],
+                        k,
+                        label,
+                        a[2],
+                        a[3],
+                        a[4],
+                        a[5],
+                        b[2],
+                        b[3],
+                        b[4],
+                        b[5],
+                        max(a[0], b[0]),
+                        min(a[1], b[1]),
+                    )
+                    lines.append(
+                        "%s %s %.6f %s %s %.6f %s"
+                        % (
+                            a[2],
+                            " ".join("%.6f" % v for v in pa[0]),
+                            pa[1],
+                            b[2],
+                            " ".join("%.6f" % v for v in pb[0]),
+                            pb[1],
+                            tag,
+                        )
+                    )
     best = measure(gap, run, layout, lines)
-    print("| floor file | stage | free / as set | step 1 | step 2 | together (s) | least distance "
-          "(m) | nearest pair | under 50 mm |")
+    print(
+        "| floor file | stage | free / as set | step 1 | step 2 | together (s) | least distance "
+        "(m) | nearest pair | under 50 mm |"
+    )
     print("|---|---:|---|---|---|---|---:|---|---|")
     for key, (d, pair) in best.items():
         f, k, label, s1, s2, t = key.split("|")
-        print("| %s | %s | %s | %s | %s | %s | %.4f | %s | %s |" % (
-            f, k, label, s1, s2, t, d, pair, "**yes**" if d < 0.050 else "no"))
+        print(
+            "| %s | %s | %s | %s | %s | %s | %.4f | %s | %s |"
+            % (f, k, label, s1, s2, t, d, pair, "**yes**" if d < 0.050 else "no")
+        )
     return 0
 
 

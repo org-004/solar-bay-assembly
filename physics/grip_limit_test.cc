@@ -31,7 +31,8 @@ TEST(GripLimit, PureTwistTurnsAboutTheCentre) {
   // All cups at full friction across their radius: Mz = mu sum c r.
   EXPECT_NEAR(GripFrictionNeeded(cups, c, 0.0, 0.0, 100.0), 100.0 / (190.0 * sr), 1e-6);
   // Task 419's sum holds pure twist to less than that (higher lever).
-  EXPECT_LT(GripFrictionSum(cups, c, 0.0, 0.0, 100.0), GripFrictionNeeded(cups, c, 0.0, 0.0, 100.0));
+  EXPECT_LT(GripFrictionSum(cups, c, 0.0, 0.0, 100.0),
+            GripFrictionNeeded(cups, c, 0.0, 0.0, 100.0));
 }
 
 TEST(GripLimit, TwoCupsTurningAboutOne) {

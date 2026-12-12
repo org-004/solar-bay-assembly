@@ -6,6 +6,7 @@ Schmalz's lowest, 0.25 the table's middle; the task's line at 0.18).
 
   python3 -I docs/rover-cell-line-q-moves/table.py LABEL=RECORD.json,TEXT.txt ...   (from the root)
 """
+
 import gzip
 import json
 import re
@@ -22,9 +23,16 @@ def margins(text):
         if on:
             if not line.startswith("  "):
                 break
-            m = re.match(r"  (.+?)\s+(-?[0-9.]+) against\s+(-?[0-9.]+) (.+?)\s+room\s+(-?[0-9.]+)", line)
+            m = re.match(
+                r"  (.+?)\s+(-?[0-9.]+) against\s+(-?[0-9.]+) (.+?)\s+room\s+(-?[0-9.]+)", line
+            )
             if m:
-                out[m.group(1).strip()] = (float(m.group(2)), float(m.group(3)), m.group(4).strip(), float(m.group(5)))
+                out[m.group(1).strip()] = (
+                    float(m.group(2)),
+                    float(m.group(3)),
+                    m.group(4).strip(),
+                    float(m.group(5)),
+                )
     return out
 
 
@@ -35,8 +43,14 @@ def grips(record):
     wet = [r for r in rows if r["wet"]]
     dry = [r for r in rows if not r["wet"]]
     top = lambda rs, k: max((r[k] for r in rs), default=float("nan"))
-    return {"takes": len(rows), "wet takes": len(wet), "need wet": top(wet, "friction_needed"),
-            "need dry": top(dry, "friction_needed"), "peel wet": top(wet, "peel"), "peel dry": top(dry, "peel")}
+    return {
+        "takes": len(rows),
+        "wet takes": len(wet),
+        "need wet": top(wet, "friction_needed"),
+        "need dry": top(dry, "friction_needed"),
+        "peel wet": top(wet, "peel"),
+        "peel dry": top(dry, "peel"),
+    }
 
 
 def main(argv):
@@ -49,19 +63,41 @@ def main(argv):
     labels = [l for l, _, _ in lines]
     print("| | " + " | ".join(labels) + " |")
     print("|---|" + "---|" * len(labels))
-    print("| faults in %s modules | " % lines[0][1]["modules"] + " | ".join(
-        "**%d** (%.1f / 1,000)" % (r["faults_total"], r["faults_per_1000"]) for _, r, _ in lines) + " |")
+    print(
+        "| faults in %s modules | " % lines[0][1]["modules"]
+        + " | ".join(
+            "**%d** (%.1f / 1,000)" % (r["faults_total"], r["faults_per_1000"]) for _, r, _ in lines
+        )
+        + " |"
+    )
     kinds = sorted({k["kind"] for _, r, _ in lines for k in r["by_kind"]})
     for kind in kinds:
-        print("| %s | " % kind + " | ".join(
-            str(next((k["faults"] for k in r["by_kind"] if k["kind"] == kind), 0)) for _, r, _ in lines) + " |")
+        print(
+            "| %s | " % kind
+            + " | ".join(
+                str(next((k["faults"] for k in r["by_kind"] if k["kind"] == kind), 0))
+                for _, r, _ in lines
+            )
+            + " |"
+        )
     by_cause = [{c["cause"]: c["faults"] for c in r.get("causes", [])} for _, r, _ in lines]
     for c in sorted({c for b in by_cause for c in b}):
         print("| cause: %s | " % c + " | ".join(str(b.get(c, 0)) for b in by_cause) + " |")
     gs = [grips(r) for _, r, _ in lines]
-    for key, limit in (("need dry", "0.50"), ("need wet", "0.20 (task: 0.18)"), ("peel dry", "1"), ("peel wet", "1")):
-        print("| grip %s (limit %s) | " % (key, limit) + " | ".join("%.4f" % g[key] for g in gs) + " |")
-    print("| takes (wet) | " + " | ".join("%d (%d)" % (g["takes"], g["wet takes"]) for g in gs) + " |")
+    for key, limit in (
+        ("need dry", "0.50"),
+        ("need wet", "0.20 (task: 0.18)"),
+        ("peel dry", "1"),
+        ("peel wet", "1"),
+    ):
+        print(
+            "| grip %s (limit %s) | " % (key, limit)
+            + " | ".join("%.4f" % g[key] for g in gs)
+            + " |"
+        )
+    print(
+        "| takes (wet) | " + " | ".join("%d (%d)" % (g["takes"], g["wet takes"]) for g in gs) + " |"
+    )
     names = sorted({k for _, _, m in lines for k in m})
     for n in names:
         cells = []

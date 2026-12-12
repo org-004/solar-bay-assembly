@@ -20,7 +20,8 @@ constexpr double kGateMm = 0.67;  // The finish rivet's grip spare (captures.csv
 // blowing towards +y (the uplift's centre towards -y).
 TackStageInput Case(std::array<bool, 4> tack, double gust, double up_n) {
   TackStageInput in;
-  for (int h = 0; h < 4; ++h) in.holes[h] = {(h % 2 == 0 ? -0.395 : 0.395), (h / 2 == 0 ? -0.548 : 0.548)};
+  for (int h = 0; h < 4; ++h)
+    in.holes[h] = {(h % 2 == 0 ? -0.395 : 0.395), (h / 2 == 0 ? -0.548 : 0.548)};
   in.tack = tack;
   in.release = 10.0;
   in.end = 14.6;

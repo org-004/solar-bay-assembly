@@ -23,7 +23,8 @@ std::vector<EnvelopeField> Fields(const nlohmann::json& list, const std::string&
   std::vector<EnvelopeField> fields;
   std::set<std::string> seen;
   for (const nlohmann::json& f : list) {
-    if (!f.is_object()) throw std::runtime_error("rover envelope: a field of " + where + " is not an object");
+    if (!f.is_object())
+      throw std::runtime_error("rover envelope: a field of " + where + " is not an object");
     EnvelopeField field;
     field.name = Text(f, "name", "a field of " + where);
     field.unit = Text(f, "unit", "field " + field.name);
@@ -32,7 +33,8 @@ std::vector<EnvelopeField> Fields(const nlohmann::json& list, const std::string&
       throw std::runtime_error("rover envelope: field " + field.name + " is there twice");
     }
     if (!f.contains("value")) {
-      throw std::runtime_error("rover envelope: field " + field.name + " has no value (null or a number)");
+      throw std::runtime_error("rover envelope: field " + field.name +
+                               " has no value (null or a number)");
     }
     if (f["value"].is_number()) {
       field.value = f["value"].get<double>();
@@ -64,12 +66,14 @@ EnvelopeBay Bay(const nlohmann::json& b) {
                              std::to_string(bay.modules) + ", plain end's first");
   }
   if (!b.contains("design_case") || !b["design_case"].is_boolean()) {
-    throw std::runtime_error("rover envelope: " + where + " does not say whether it is a design case");
+    throw std::runtime_error("rover envelope: " + where +
+                             " does not say whether it is a design case");
   }
   bay.design_case = b["design_case"].get<bool>();
   bay.basis = Text(b, "basis", where);
   bay.findings = Text(b, "findings", where);
-  if (!b.contains("fields")) throw std::runtime_error("rover envelope: " + where + " has no fields");
+  if (!b.contains("fields"))
+    throw std::runtime_error("rover envelope: " + where + " has no fields");
   bay.fields = Fields(b["fields"], where);
   return bay;
 }
@@ -87,19 +91,20 @@ EnvelopeSensor Sensor(const nlohmann::json& s) {
   sensor.where = Text(s, "where", where);
   sensor.phases = Text(s, "phases", where);
   sensor.basis = Text(s, "basis", where);
-  if (!s.contains("fields")) throw std::runtime_error("rover envelope: " + where + " has no fields");
+  if (!s.contains("fields"))
+    throw std::runtime_error("rover envelope: " + where + " has no fields");
   sensor.fields = Fields(s["fields"], where);
   return sensor;
 }
 
 // A figure of `fields`, refused like RoverEnvelope::value(); `what` names it.
-double FieldValue(const std::vector<EnvelopeField>& fields, const std::string& name, const std::string& what,
-                  bool hands_out, const std::string& status) {
+double FieldValue(const std::vector<EnvelopeField>& fields, const std::string& name,
+                  const std::string& what, bool hands_out, const std::string& status) {
   for (const EnvelopeField& f : fields) {
     if (f.name != name) continue;
     if (!hands_out) {
-      throw NotSet("rover envelope: " + what + " is not handed out while the envelope's status is \"" + status +
-                   "\"");
+      throw NotSet("rover envelope: " + what +
+                   " is not handed out while the envelope's status is \"" + status + "\"");
     }
     if (!f.value.has_value()) throw NotSet("rover envelope: " + what + " is not set (null)");
     return *f.value;
@@ -141,7 +146,8 @@ RoverEnvelope RoverEnvelope::Parse(const std::string& text) {
     }
   }
   if (doc.contains("sensors")) {
-    if (!doc["sensors"].is_array()) throw std::runtime_error("rover envelope: sensors is not a list");
+    if (!doc["sensors"].is_array())
+      throw std::runtime_error("rover envelope: sensors is not a list");
     std::set<std::string> names;
     for (const nlohmann::json& s : doc["sensors"]) {
       EnvelopeSensor sensor = Sensor(s);
@@ -178,8 +184,9 @@ bool RoverEnvelope::is_set(const std::string& name) const {
 double RoverEnvelope::value(const std::string& name) const {
   const EnvelopeField& f = field(name);
   if (!hands_out()) {
-    throw NotSet("rover envelope: " + name + " is not handed out while the envelope's status is \"" +
-                 status_ + "\" (interfaces/README.md says how it is set)");
+    throw NotSet("rover envelope: " + name +
+                 " is not handed out while the envelope's status is \"" + status_ +
+                 "\" (interfaces/README.md says how it is set)");
   }
   if (!f.value.has_value()) {
     throw NotSet("rover envelope: " + name + " is not set (null)");
@@ -209,8 +216,8 @@ double RoverEnvelope::bay_value(int modules, const std::string& name) const {
   for (const EnvelopeField& f : b.fields) {
     if (f.name != name) continue;
     if (!hands_out()) {
-      throw NotSet("rover envelope: " + what + " is not handed out while the envelope's status is \"" +
-                   status_ + "\"");
+      throw NotSet("rover envelope: " + what +
+                   " is not handed out while the envelope's status is \"" + status_ + "\"");
     }
     if (!f.value.has_value()) throw NotSet("rover envelope: " + what + " is not set (null)");
     return *f.value;
@@ -226,7 +233,8 @@ const EnvelopeSensor& RoverEnvelope::sensor(const std::string& name) const {
 }
 
 double RoverEnvelope::sensor_value(const std::string& name, const std::string& field) const {
-  return FieldValue(sensor(name).fields, field, "sensor " + name + "'s " + field, hands_out(), status_);
+  return FieldValue(sensor(name).fields, field, "sensor " + name + "'s " + field, hands_out(),
+                    status_);
 }
 
 double RoverEnvelope::cradle_y_near(int modules) const {

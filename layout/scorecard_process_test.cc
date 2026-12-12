@@ -4,6 +4,8 @@
 // two types; a work row marked measured moves its seconds from assumed to
 // backed; a basis word that is not one of the three fails the layout's load.
 
+#include "layout/scorecard_process.h"
+
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
@@ -16,7 +18,6 @@
 
 #include "layout/layout.h"
 #include "layout/layout_plan.h"
-#include "layout/scorecard_process.h"
 
 namespace cell::layout {
 namespace {
@@ -98,19 +99,14 @@ Plan HandPlan() {
                 Seg("work", 5, 10.5, 12.5),
                 Seg("retreat", 5, 12.5, 13)};
   b.name = "b";
-  b.segments = {Seg("wait", 4, 0, 7, "for step 3 (take rail 0) by a"),
-                Seg("move", 4, 7, 8),
-                Seg("work", 4, 8, 11),
-                Seg("retreat", 4, 11, 12),
-                Seg("move", 6, 12, 12.8)};
+  b.segments = {Seg("wait", 4, 0, 7, "for step 3 (take rail 0) by a"), Seg("move", 4, 7, 8),
+                Seg("work", 4, 8, 11), Seg("retreat", 4, 11, 12), Seg("move", 6, 12, 12.8)};
   p.arms = {a, b};
   p.events = {Ev("tube_in", 1, 0, 1, 0), Ev("clamp", 2, 1, 3, 0), Ev("release", 7, 13, 13, 0),
               Ev("bay_out", 8, 13, 14, 0), Ev("tube_in", 9, 13, 14, 1)};
-  p.steps = {St(1, "tube in", "", 0),       St(2, "clamp", "", 0),
-             St(3, "take rail 0", "a", 0),  St(4, "locate 0/0", "b", 0),
-             St(5, "pin 0/0", "a", 0),      St(6, "back to wait", "b", 0),
-             St(7, "release", "", 0),       St(8, "bay out", "", 0),
-             St(9, "tube in", "", 1)};
+  p.steps = {St(1, "tube in", "", 0),     St(2, "clamp", "", 0),    St(3, "take rail 0", "a", 0),
+             St(4, "locate 0/0", "b", 0), St(5, "pin 0/0", "a", 0), St(6, "back to wait", "b", 0),
+             St(7, "release", "", 0),     St(8, "bay out", "", 0),  St(9, "tube in", "", 1)};
   return p;
 }
 
@@ -214,8 +210,8 @@ std::optional<Layout> Load(const std::string& name, std::string* error) {
 
 std::optional<Plan> PlanOf(const std::string& name) {
   std::string error;
-  auto plan = PlanFromJson(ReadFile(Dir("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json"),
-                           &error);
+  auto plan =
+      PlanFromJson(ReadFile(Dir("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json"), &error);
   EXPECT_TRUE(plan.has_value()) << name << ": " << error;
   return plan;
 }
@@ -228,8 +224,9 @@ TEST(ProcessSeconds, OfV34Are198sAndOfV35) {
     const char* name;
     double all_s, critical_s;
   };
-  for (const Case& c : {Case{"rover_cell_v8", 456.0, 213.073}, Case{"rover_cell_v8_m8", 408.0, 196.035},
-                      Case{"rover_cell_v8_ta", 456.0, 207.094}, Case{"rover_cell_v8_ta_m8", 408.0, 190.035}}) {
+  for (const Case& c :
+       {Case{"rover_cell_v8", 456.0, 213.073}, Case{"rover_cell_v8_m8", 408.0, 196.035},
+        Case{"rover_cell_v8_ta", 456.0, 207.094}, Case{"rover_cell_v8_ta_m8", 408.0, 190.035}}) {
     std::string error;
     const auto layout = Load(c.name, &error);
     ASSERT_TRUE(layout.has_value()) << error;

@@ -40,7 +40,6 @@ py3_test(
 # entries driven in the scene and the replayed comparison (about 130 s alone).
 py3_test(
     name = "field_placement_test",
-    tags = TAKES_2_CPUS,
     size = "large",
     srcs = [
         "field_placement.py",
@@ -52,6 +51,7 @@ py3_test(
         "//interfaces:rover_envelope.json",
     ],
     main = "field_placement_test.py",
+    tags = TAKES_2_CPUS,
 )
 
 # Task 333: site.py on the current tree (the site model builds the reference site at each

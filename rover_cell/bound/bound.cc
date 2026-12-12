@@ -61,8 +61,8 @@ int CeilDiv(int a, int b) { return (a + b - 1) / b; }
 std::vector<int> IntList(const json& j, const std::string& key, const std::string& where) {
   if (!j.contains(key)) throw std::runtime_error(where + ": no field " + key);
   const json& v = j.at(key);
-  if (!v.is_object() || !v.contains("value") || !v.at("value").is_array() ||
-      !v.contains("basis") || !v.at("basis").is_string()) {
+  if (!v.is_object() || !v.contains("value") || !v.at("value").is_array() || !v.contains("basis") ||
+      !v.at("basis").is_string()) {
     throw std::runtime_error(where + "." + key + ": not {\"value\": [...], \"basis\": ...}");
   }
   std::vector<int> out;
@@ -81,8 +81,7 @@ struct Node {
 // The window graph of the given rails and modules (a stage, or the whole
 // bay). A module's rail set in an earlier stage is no step of this window.
 std::vector<Node> WindowGraph(const Params& p, const std::vector<int>& rails,
-                              const std::vector<int>& modules,
-                              const std::vector<int>& holes) {
+                              const std::vector<int>& modules, const std::vector<int>& holes) {
   std::vector<Node> g;
   std::map<int, int> rail_set;
   for (int r : rails) {
@@ -146,9 +145,7 @@ class Window {
   double Pre(const std::string& kind) const {
     return HasVisit(kind) ? p_.settle_s + ApproachS(p_, kind) : 0.0;
   }
-  double Post(const std::string& kind) const {
-    return HasVisit(kind) ? RetreatS(p_, kind) : 0.0;
-  }
+  double Post(const std::string& kind) const { return HasVisit(kind) ? RetreatS(p_, kind) : 0.0; }
   double Full(const std::string& kind) const {
     return p_.kinds.at(kind).process_s + (HasVisit(kind) ? Visit(kind) : 0.0);
   }
@@ -184,8 +181,8 @@ class Window {
   std::vector<double> path_head_, path_tail_;
 };
 
-Window::Load Window::LoadOf(const std::string& h, const std::vector<int>& set, int n,
-                            bool takes, bool trim) const {
+Window::Load Window::LoadOf(const std::string& h, const std::vector<int>& set, int n, bool takes,
+                            bool trim) const {
   Load l;
   int bay_visits = 0, rails = 0, modules = 0;
   double pre = 0.0, post = 0.0;
@@ -202,8 +199,7 @@ Window::Load Window::LoadOf(const std::string& h, const std::vector<int>& set, i
   if (bay_visits == 0 && l.work == 0.0) return l;
   int take_visits = 0, take_kinds = 0;
   if (takes) {
-    const std::pair<const char*, int> take_set[] = {{"rail_take", rails},
-                                                    {"module_take", modules}};
+    const std::pair<const char*, int> take_set[] = {{"rail_take", rails}, {"module_take", modules}};
     for (const auto& [take, parts] : take_set) {
       const Kind& tk = p_.kinds.at(take);
       if (tk.station != h || parts == 0) continue;
@@ -324,8 +320,8 @@ std::vector<Term> Window::Terms() {
   }
   std::vector<int> all(g_.size());
   for (size_t i = 0; i < g_.size(); ++i) all[i] = static_cast<int>(i);
-  auto term = [&](const std::string& name, const Edge& h, const Load& l, int n,
-                  const Edge& t, const std::string& what) {
+  auto term = [&](const std::string& name, const Edge& h, const Load& l, int n, const Edge& t,
+                  const std::string& what) {
     Term w;
     w.name = name;
     w.window = true;
@@ -336,9 +332,9 @@ std::vector<Term> Window::Terms() {
     w.tail_s = t.v;
     w.tail_by = t.by;
     w.window_s = w.head_s + w.work_s + w.moves_s + w.tail_s;
-    w.detail = "head " + Fmt(w.head_s) + " (" + w.head_by + ") + (" + what + " " +
-               Fmt(l.work) + " + moves " + Fmt(l.moves) + ") / " + std::to_string(n) +
-               " + tail " + Fmt(w.tail_s) + " (" + w.tail_by + ")";
+    w.detail = "head " + Fmt(w.head_s) + " (" + w.head_by + ") + (" + what + " " + Fmt(l.work) +
+               " + moves " + Fmt(l.moves) + ") / " + std::to_string(n) + " + tail " +
+               Fmt(w.tail_s) + " (" + w.tail_by + ")";
     terms.push_back(w);
   };
   for (const auto& [group, count] : n_) {
@@ -388,9 +384,9 @@ std::vector<Term> Window::Terms() {
 }  // namespace
 
 const std::vector<std::string>& KindNames() {
-  static const std::vector<std::string> k = {"rail_take", "rail_set",   "strap_bolt",
+  static const std::vector<std::string> k = {"rail_take",   "rail_set",   "strap_bolt",
                                              "module_take", "module_set", "locate",
-                                             "pin",       "swage",      "pins_take"};
+                                             "pin",         "swage",      "pins_take"};
   return k;
 }
 
@@ -452,9 +448,9 @@ Params ParseParams(const std::string& json_text) {
   const json j = json::parse(json_text);
   Params p;
   p.name = j.value("name", std::string("unnamed"));
-  for (const auto& [key, field] : {std::pair<const char*, double*>{"reference_cycle_s",
-                                                                  &p.reference_cycle_s},
-                                   {"reference_bound_s", &p.reference_bound_s}}) {
+  for (const auto& [key, field] :
+       {std::pair<const char*, double*>{"reference_cycle_s", &p.reference_cycle_s},
+        {"reference_bound_s", &p.reference_bound_s}}) {
     if (j.contains(key)) *field = NonNegative(j, key, "file");
   }
   const json& bay = j.at("bay");
@@ -543,8 +539,7 @@ Params ParseParams(const std::string& json_text) {
     }
     for (int m = 0; m < p.modules; ++m) {
       if (hole_stage[m] < 0) {
-        throw std::runtime_error("staging: holes of module " + std::to_string(m) +
-                                 " in no stage");
+        throw std::runtime_error("staging: holes of module " + std::to_string(m) + " in no stage");
       }
     }
     for (int m = 0; m < p.modules; ++m) {

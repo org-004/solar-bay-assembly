@@ -89,11 +89,12 @@ TEST(LineK, HeldUntilTheTackRivets) {
   std::string error;
   const std::optional<Layout> l = LoadLayout(LayoutPath("rover_cell_line_k"), &error);
   ASSERT_TRUE(l) << error;
-  const std::vector<BayStep> steps = {Step(7, "module_set", 1), Step(8, "rivet", 4),  Step(9, "rivet", 5),
-                                      Step(10, "rivet", 6),     Step(11, "rivet", 7), Step(12, "module_set", 2),
-                                      Step(13, "rivet", 10),    Step(14, "rivet", 11), Step(15, "rivet", 8),
-                                      Step(16, "rivet", 9)};
-  EXPECT_EQ(HeldUntil(*l, steps, steps[0]), (std::vector<int>{8, 9}));     // Place 1: holes 0/1.
+  const std::vector<BayStep> steps = {Step(7, "module_set", 1), Step(8, "rivet", 4),
+                                      Step(9, "rivet", 5),      Step(10, "rivet", 6),
+                                      Step(11, "rivet", 7),     Step(12, "module_set", 2),
+                                      Step(13, "rivet", 10),    Step(14, "rivet", 11),
+                                      Step(15, "rivet", 8),     Step(16, "rivet", 9)};
+  EXPECT_EQ(HeldUntil(*l, steps, steps[0]), (std::vector<int>{8, 9}));    // Place 1: holes 0/1.
   EXPECT_EQ(HeldUntil(*l, steps, steps[5]), (std::vector<int>{13, 14}));  // Place 0: holes 2/3.
 }
 
@@ -113,8 +114,9 @@ TEST(LineK, RivetsHeldReadAndRefused) {
   EXPECT_TRUE(RivetHeld(*l, 1, 3));
   EXPECT_FALSE(RivetHeld(*l, 1, 1));
   EXPECT_EQ(RivetOrder(*l, 1), (std::vector<int>{0, 3, 1, 2}));
-  for (const nlohmann::json& bad : {nlohmann::json{0, 4}, nlohmann::json{1, 1}, nlohmann::json::array(),
-                                    nlohmann::json{{0}, {1}, {2}}, nlohmann::json{{0}, nlohmann::json::array()}}) {
+  for (const nlohmann::json& bad :
+       {nlohmann::json{0, 4}, nlohmann::json{1, 1}, nlohmann::json::array(),
+        nlohmann::json{{0}, {1}, {2}}, nlohmann::json{{0}, nlohmann::json::array()}}) {
     j["line"]["rivets_held"] = bad;
     error.clear();
     EXPECT_FALSE(load("bad_held", &error)) << bad.dump();
@@ -174,7 +176,8 @@ TEST(LineK, PlanHoldsEachModuleForItsTackRivets) {
         ++held;
       }
     }
-    EXPECT_EQ(held, std::string(name).find("_m8") != std::string::npos ? 24 : 27) << name;  // 3 bays.
+    EXPECT_EQ(held, std::string(name).find("_m8") != std::string::npos ? 24 : 27)
+        << name;  // 3 bays.
   }
 }
 

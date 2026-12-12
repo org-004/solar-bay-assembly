@@ -8,8 +8,8 @@
 #include <cstdarg>
 #include <cstdio>
 #include <limits>
-#include <numbers>
 #include <map>
+#include <numbers>
 #include <set>
 #include <string>
 #include <utility>
@@ -20,9 +20,9 @@
 
 #include "arm/arm_catalog.h"
 #include "bay/flat_rack.h"
+#include "core/mj_handles.h"
 #include "layout/layout_rover.h"
 #include "layout/layout_stowed.h"
-#include "core/mj_handles.h"
 
 namespace cell::layout {
 namespace {
@@ -30,10 +30,10 @@ namespace {
 using Vec = Eigen::Vector3d;
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
-constexpr double kPortTol = 1e-9;     // m, a zone that touches is not inside.
-constexpr double kFrameTol = 0.001;   // m, a frame on the outline.
-constexpr double kDeckTol = 0.001;    // m, a box on the deck or touching.
-constexpr double kSameZone = 1e-9;    // m, two zones that are one box.
+constexpr double kPortTol = 1e-9;    // m, a zone that touches is not inside.
+constexpr double kFrameTol = 0.001;  // m, a frame on the outline.
+constexpr double kDeckTol = 0.001;   // m, a box on the deck or touching.
+constexpr double kSameZone = 1e-9;   // m, two zones that are one box.
 
 // A base's footprint in the plane: the rectangle centred at (x, y) with half
 // sizes hx and hy.
@@ -52,10 +52,9 @@ Foot BaseFoot(const Layout& layout) {
 // layout says.
 Foot RackFoot(const Layout& layout, const std::string& rack) {
   const Vec3& sh = layout.two_flat_racks.b_shift;
-  const Eigen::Vector2d c = flat_rack::twenty::RackCentre(
-      rack == "b", layout.two_flat_racks.gap_m, sh[0], sh[1]);
-  return {c.x(), c.y(), flat_rack::twenty::kWidth / 2.0,
-          flat_rack::twenty::kLength / 2.0};
+  const Eigen::Vector2d c =
+      flat_rack::twenty::RackCentre(rack == "b", layout.two_flat_racks.gap_m, sh[0], sh[1]);
+  return {c.x(), c.y(), flat_rack::twenty::kWidth / 2.0, flat_rack::twenty::kLength / 2.0};
 }
 
 std::string Fmt(const char* format, ...) {
@@ -69,9 +68,9 @@ std::string Fmt(const char* format, ...) {
 
 Vec V(const Vec3& a) { return {a[0], a[1], a[2]}; }
 
-CheckRow Row(const std::string& check, const std::string& item,
-             const std::string& arm, double figure, const std::string& unit,
-             double limit, bool pass, const std::string& detail) {
+CheckRow Row(const std::string& check, const std::string& item, const std::string& arm,
+             double figure, const std::string& unit, double limit, bool pass,
+             const std::string& detail) {
   return {check, item, arm, "", figure, unit, limit, pass, detail};
 }
 
@@ -87,16 +86,13 @@ std::string GeomName(const mjModel& m, int g) {
   const char* name = mj_id2name(&m, mjOBJ_GEOM, g);
   if (name != nullptr && name[0] != '\0') return name;
   const char* body = mj_id2name(&m, mjOBJ_BODY, m.geom_bodyid[g]);
-  return std::string(body != nullptr ? body : "body") + "/geom" +
-         std::to_string(g);
+  return std::string(body != nullptr ? body : "body") + "/geom" + std::to_string(g);
 }
 
 // The exact extent of a geom in the world.
 void ExactExtent(const mjModel& m, const mjData& d, int g, Vec* lo, Vec* hi) {
-  Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> r(
-      d.geom_xmat + 9 * g);
-  const Vec p(d.geom_xpos[3 * g], d.geom_xpos[3 * g + 1],
-              d.geom_xpos[3 * g + 2]);
+  Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> r(d.geom_xmat + 9 * g);
+  const Vec p(d.geom_xpos[3 * g], d.geom_xpos[3 * g + 1], d.geom_xpos[3 * g + 2]);
   *lo = Vec::Constant(kInf);
   *hi = -*lo;
   auto add = [&](const Vec& local) {
@@ -122,8 +118,7 @@ void ExactExtent(const mjModel& m, const mjData& d, int g, Vec* lo, Vec* hi) {
     h = Vec(a[3], a[4], a[5]);
   }
   for (int i = 0; i < 8; ++i) {
-    add(c + Vec(i & 1 ? h.x() : -h.x(), i & 2 ? h.y() : -h.y(),
-                i & 4 ? h.z() : -h.z()));
+    add(c + Vec(i & 1 ? h.x() : -h.x(), i & 2 ? h.y() : -h.y(), i & 4 ? h.z() : -h.z()));
   }
 }
 
@@ -145,8 +140,8 @@ struct Scene {
   std::set<int> base;  // The base's geoms.
 };
 
-bool Build(const Layout& layout, const LayoutState& state,
-           const ModelPaths& paths, Scene* scene, std::string* error) {
+bool Build(const Layout& layout, const LayoutState& state, const ModelPaths& paths, Scene* scene,
+           std::string* error) {
   scene->model = LoadLayoutModel(layout, state, paths, error);
   if (!scene->model) return false;
   scene->data = MakeData(*scene->model);
@@ -155,13 +150,11 @@ bool Build(const Layout& layout, const LayoutState& state,
   }
   mj_forward(scene->model.get(), scene->data.get());
   scene->handles = FindHandles(*scene->model, layout);
-  scene->base.insert(scene->handles.base_geoms.begin(),
-                     scene->handles.base_geoms.end());
+  scene->base.insert(scene->handles.base_geoms.begin(), scene->handles.base_geoms.end());
   return true;
 }
 
-Extent ExtentOf(const Scene& s, const std::vector<int>& geoms,
-                const Vec& move = Vec::Zero()) {
+Extent ExtentOf(const Scene& s, const std::vector<int>& geoms, const Vec& move = Vec::Zero()) {
   Extent e;
   for (int g : geoms) {
     if (s.model->geom_type[g] == mjGEOM_PLANE) continue;
@@ -196,9 +189,7 @@ struct BoxLoHi {
   Vec lo, hi;
 };
 
-BoxLoHi LayoutBox(const Box& b) {
-  return {V(b.pos) - V(b.size) / 2.0, V(b.pos) + V(b.size) / 2.0};
-}
+BoxLoHi LayoutBox(const Box& b) { return {V(b.pos) - V(b.size) / 2.0, V(b.pos) + V(b.size) / 2.0}; }
 
 BoxLoHi Zone(const Port& p) { return LayoutBox(p.zone); }
 
@@ -212,16 +203,21 @@ double InsideZone(const Vec& lo, const Vec& hi, const BoxLoHi& z, int* face) {
     // The underside only counts when the thing is below it: a thing that
     // stands on the ground at the zone's foot is not held by that face.
     const bool ground = a == 2 && lo[a] - z.lo[a] >= 0.0;
-    if (!ground && lo[a] - z.lo[a] < least) { least = lo[a] - z.lo[a]; *face = a; }
-    if (z.hi[a] - hi[a] < least) { least = z.hi[a] - hi[a]; *face = a + 3; }
+    if (!ground && lo[a] - z.lo[a] < least) {
+      least = lo[a] - z.lo[a];
+      *face = a;
+    }
+    if (z.hi[a] - hi[a] < least) {
+      least = z.hi[a] - hi[a];
+      *face = a + 3;
+    }
   }
   return least;
 }
 
 // Separation of two boxes: the largest over the axes of the gap, negative
 // when they overlap (then the least overlap depth, negated).
-double Separation(const Vec& alo, const Vec& ahi, const Vec& blo,
-                  const Vec& bhi) {
+double Separation(const Vec& alo, const Vec& ahi, const Vec& blo, const Vec& bhi) {
   double s = -kInf;
   for (int a = 0; a < 3; ++a) {
     s = std::max(s, std::max(alo[a] - bhi[a], blo[a] - ahi[a]));
@@ -269,19 +265,17 @@ bool ModuleArmAllowed(const ArmModel& arm) {
 
 std::vector<CheckRow> AllowedRows(const Layout& layout) {
   std::vector<CheckRow> rows;
-  const std::vector<std::string> movers =
-      ArmsDoing(layout, {"module_take", "module_set"});
+  const std::vector<std::string> movers = ArmsDoing(layout, {"module_take", "module_set"});
   for (const std::string& name : movers) {
     const ArmUse* arm = FindArm(layout, name);
     const ArmModel* c = arm != nullptr ? FindArmModel(arm->model) : nullptr;
     if (c == nullptr) {
-      rows.push_back(Row("allowed", "module arm " + name, name, 0.0, "kg", 210,
-                         false, "the arm's model is not in the catalogue"));
+      rows.push_back(Row("allowed", "module arm " + name, name, 0.0, "kg", 210, false,
+                         "the arm's model is not in the catalogue"));
       continue;
     }
     const bool ok = ModuleArmAllowed(*c);
-    rows.push_back(Row("allowed", "module arm " + name, name, c->payload_kg,
-                       "kg", 210, ok,
+    rows.push_back(Row("allowed", "module arm " + name, name, c->payload_kg, "kg", 210, ok,
                        Fmt("%s, reach %.3f m", c->maker.c_str(), c->reach_m)));
   }
   // Any maker (the owner withdrew the rule that every arm is KUKA on
@@ -289,18 +283,14 @@ std::vector<CheckRow> AllowedRows(const Layout& layout) {
   // catalogue knows; an arm whose model it does not know fails.
   for (const ArmUse& a : layout.arms) {
     const ArmModel* c = FindArmModel(a.model);
-    rows.push_back(Row("allowed", "maker " + a.name, a.name, 0.0, "", 0.0,
-                       c != nullptr,
+    rows.push_back(Row("allowed", "maker " + a.name, a.name, 0.0, "", 0.0, c != nullptr,
                        c != nullptr ? c->maker + "; any maker"
-                                    : "the arm's model " + a.model +
-                                          " is not in the catalogue"));
+                                    : "the arm's model " + a.model + " is not in the catalogue"));
   }
   for (size_t p = 0; p < layout.pallets.size(); ++p) {
     const Pallet& pl = layout.pallets[p];
-    rows.push_back(Row("allowed", "pallet " + std::to_string(p), "",
-                       pl.modules, "modules", 36,
-                       pl.modules == 36 && pl.stands == "on_long_edge",
-                       "stands " + pl.stands));
+    rows.push_back(Row("allowed", "pallet " + std::to_string(p), "", pl.modules, "modules", 36,
+                       pl.modules == 36 && pl.stands == "on_long_edge", "stands " + pl.stands));
   }
   return rows;
 }
@@ -328,16 +318,16 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
     n_tubes += p.crosses == "tubes";
     n_bays += p.crosses == "bays";
   }
-  rows.push_back(Row(kind, "tubes and bays are two ports", "", n_tubes + n_bays,
-                     "ports", 2, n_tubes >= 1 && n_bays >= 1,
+  rows.push_back(Row(kind, "tubes and bays are two ports", "", n_tubes + n_bays, "ports", 2,
+                     n_tubes >= 1 && n_bays >= 1,
                      Fmt("%d for tubes, %d for bays", n_tubes, n_bays)));
 
   for (const Port& p : ports) {
     const double out = OutlineDistance(foot, p.frame_pos[0], p.frame_pos[1]);
     const double up = std::abs(p.frame_pos[2] - deck);
     const double f = std::max(out, up);
-    rows.push_back(Row(kind, "frame " + p.name + " on the outline", "", f, "m",
-                       kFrameTol, f <= kFrameTol,
+    rows.push_back(Row(kind, "frame " + p.name + " on the outline", "", f, "m", kFrameTol,
+                       f <= kFrameTol,
                        Fmt("%.4f m from the outline in the plane, %.4f m "
                            "from the deck's height %.3f",
                            out, up, deck)));
@@ -347,9 +337,8 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
     const double yaw = p.frame_yaw_deg * std::numbers::pi / 180.0;
     const double along = (((z.lo.x() + z.hi.x()) / 2.0) - p.frame_pos[0]) * std::cos(yaw) +
                          (((z.lo.y() + z.hi.y()) / 2.0) - p.frame_pos[1]) * std::sin(yaw);
-    rows.push_back(Row(kind, "frame " + p.name + " faces its zone", "", along,
-                       "m", 0.0, along > 0.0,
-                       "the zone's centre along the frame's x axis"));
+    rows.push_back(Row(kind, "frame " + p.name + " faces its zone", "", along, "m", 0.0,
+                       along > 0.0, "the zone's centre along the frame's x axis"));
   }
   for (const Port& p : ports) {
     auto has = [&](const std::string& prefix, bool exact) {
@@ -380,17 +369,15 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
     } else {
       need = "a kind this check knows";
     }
-    rows.push_back(Row(kind, "port " + p.name + " hands over what crosses", "",
-                       ok ? 1.0 : 0.0, "ok", 1.0, ok,
-                       "crosses " + p.crosses + " needs " + need + "; has " +
-                           Join(p.hands_over)));
+    rows.push_back(Row(kind, "port " + p.name + " hands over what crosses", "", ok ? 1.0 : 0.0,
+                       "ok", 1.0, ok,
+                       "crosses " + p.crosses + " needs " + need + "; has " + Join(p.hands_over)));
   }
   for (const Port& p : ports) {
     const double gap = FootprintGap(foot, Zone(p));
-    rows.push_back(Row(kind, "zone " + p.name + " off the base", "", gap, "m",
-                       0.0, gap >= -kPortTol,
-                       gap >= 0.0 ? "clear of the footprint"
-                                  : "reaches over the footprint"));
+    rows.push_back(Row(kind, "zone " + p.name + " off the base", "", gap, "m", 0.0,
+                       gap >= -kPortTol,
+                       gap >= 0.0 ? "clear of the footprint" : "reaches over the footprint"));
   }
   for (size_t i = 0; i < ports.size(); ++i) {
     for (size_t j = i + 1; j < ports.size(); ++j) {
@@ -408,19 +395,19 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
         const bool same = (za.lo - zb.lo).cwiseAbs().maxCoeff() <= kSameZone &&
                           (za.hi - zb.hi).cwiseAbs().maxCoeff() <= kSameZone;
         pass = kinds && same;
-        detail = pass ? "shared: one unit serves both"
-                      : std::string("shared, but ") +
-                            (kinds ? "the zones are not the same box"
-                                   : "not one for tubes and one for bays");
+        detail = pass
+                     ? "shared: one unit serves both"
+                     : std::string("shared, but ") + (kinds ? "the zones are not the same box"
+                                                            : "not one for tubes and one for bays");
       } else if (a_names || b_names) {
         pass = false;
-        detail = Fmt("%s names %s as sharing its zone, which does not say so "
-                     "in return",
-                     (a_names ? a : b).name.c_str(),
-                     (a_names ? b : a).name.c_str());
+        detail =
+            Fmt("%s names %s as sharing its zone, which does not say so "
+                "in return",
+                (a_names ? a : b).name.c_str(), (a_names ? b : a).name.c_str());
       }
-      rows.push_back(Row(kind, "zones " + a.name + " and " + b.name + " apart",
-                         "", gap, "m", 0.0, pass, detail));
+      rows.push_back(Row(kind, "zones " + a.name + " and " + b.name + " apart", "", gap, "m", 0.0,
+                         pass, detail));
     }
   }
 
@@ -435,12 +422,14 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
   for (size_t p = 0; p < layout.pallets.size(); ++p) {
     things.push_back({"pallet " + std::to_string(p),
                       "pallet:" + std::to_string(p),
-                      ExtentOf(work, PalletGeoms(h, static_cast<int>(p))), {}});
+                      ExtentOf(work, PalletGeoms(h, static_cast<int>(p))),
+                      {}});
   }
   for (const Stock& s : layout.stocks) {
     if (!s.outside) continue;
     auto it = h.stock_geoms.find(s.name);
-    Thing t{"stock " + s.name, "stock:" + s.name,
+    Thing t{"stock " + s.name,
+            "stock:" + s.name,
             it != h.stock_geoms.end() ? ExtentOf(work, it->second) : Extent{},
             {V(s.pick_pos)}};
     things.push_back(t);
@@ -448,18 +437,15 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
   for (const Item& i : layout.items) {
     if (i.travels_inside) continue;
     auto it = h.item_geoms.find(i.name);
-    things.push_back({"item " + i.name, "item:" + i.name,
-                      it != h.item_geoms.end() ? ExtentOf(work, it->second)
-                                               : Extent{},
+    things.push_back({"item " + i.name,
+                      "item:" + i.name,
+                      it != h.item_geoms.end() ? ExtentOf(work, it->second) : Extent{},
                       {}});
   }
   {
-    const Vec first = layout.tube_in.path.empty() ? Vec::Zero()
-                                                  : V(layout.tube_in.path.front());
-    things.push_back({"way tube_in", "way:tube_in",
-                      ExtentOf(work, h.tube_geoms, first), {}});
-    const Vec last = layout.bay_out.path.empty() ? Vec::Zero()
-                                                 : V(layout.bay_out.path.back());
+    const Vec first = layout.tube_in.path.empty() ? Vec::Zero() : V(layout.tube_in.path.front());
+    things.push_back({"way tube_in", "way:tube_in", ExtentOf(work, h.tube_geoms, first), {}});
+    const Vec last = layout.bay_out.path.empty() ? Vec::Zero() : V(layout.bay_out.path.back());
     std::vector<int> bay = h.tube_geoms;
     for (const auto& r : h.rail_geoms) bay.insert(bay.end(), r.begin(), r.end());
     for (const auto& m : h.module_geoms) bay.insert(bay.end(), m.begin(), m.end());
@@ -468,8 +454,7 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
   for (const Thing& t : things) {
     std::vector<const Port*> naming;
     for (const Port& p : ports) {
-      if (std::find(p.hands_over.begin(), p.hands_over.end(), t.key) !=
-          p.hands_over.end()) {
+      if (std::find(p.hands_over.begin(), p.hands_over.end(), t.key) != p.hands_over.end()) {
         naming.push_back(&p);
       }
     }
@@ -478,17 +463,15 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
       std::vector<std::string> names;
       for (const Port* p : naming) names.push_back(p->name);
       rows.push_back(Row(kind, item, "", -1.0, "m", 0.0, false,
-                         naming.empty()
-                             ? "no port names " + t.key + " in hands_over"
-                             : "several ports name " + t.key + ": " +
-                                   Join(names)));
+                         naming.empty() ? "no port names " + t.key + " in hands_over"
+                                        : "several ports name " + t.key + ": " + Join(names)));
       continue;
     }
     const Port& p = *naming[0];
     const BoxLoHi z = Zone(p);
     if (t.box.empty()) {
-      rows.push_back(Row(kind, item, "", -1.0, "m", 0.0, false,
-                         "the model has no geom for " + t.key));
+      rows.push_back(
+          Row(kind, item, "", -1.0, "m", 0.0, false, "the model has no geom for " + t.key));
       continue;
     }
     int face = 0;
@@ -497,11 +480,15 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
     for (const Vec& pt : t.points) {
       int pf = 0;
       const double pfig = InsideZone(pt, pt, z, &pf);
-      if (pfig < f) { f = pfig; face = pf; what = "pick point"; }
+      if (pfig < f) {
+        f = pfig;
+        face = pf;
+        what = "pick point";
+      }
     }
-    rows.push_back(Row(kind, item, "", f, "m", 0.0, f >= -kPortTol,
-                       Fmt("port %s, nearest face %s of the %s", p.name.c_str(),
-                           kFaces[face], what.c_str())));
+    rows.push_back(
+        Row(kind, item, "", f, "m", 0.0, f >= -kPortTol,
+            Fmt("port %s, nearest face %s of the %s", p.name.c_str(), kFaces[face], what.c_str())));
   }
 
   // In the stowed state nothing of the cell is in a zone.
@@ -514,16 +501,18 @@ std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths) {
       Vec lo, hi;
       ExactExtent(*stowed.model, *stowed.data, g, &lo, &hi);
       const double s = Separation(lo, hi, z.lo, z.hi);
-      if (s < least) { least = s; nearest = g; }
+      if (s < least) {
+        least = s;
+        nearest = g;
+      }
     }
     if (nearest < 0) {
-      rows.push_back(Row(kind, "stowed clear of zone " + p.name, "", 0.0, "m",
-                         0.0, true, "no geom in the stowed model"));
+      rows.push_back(Row(kind, "stowed clear of zone " + p.name, "", 0.0, "m", 0.0, true,
+                         "no geom in the stowed model"));
       continue;
     }
-    rows.push_back(Row(kind, "stowed clear of zone " + p.name, "", least, "m",
-                       0.0, least >= -kPortTol,
-                       "nearest " + GeomName(*stowed.model, nearest)));
+    rows.push_back(Row(kind, "stowed clear of zone " + p.name, "", least, "m", 0.0,
+                       least >= -kPortTol, "nearest " + GeomName(*stowed.model, nearest)));
   }
   return rows;
 }
@@ -537,14 +526,16 @@ struct Worst {
   double figure = kInf;
   int geom = -1;
   void Take(double f, int g) {
-    if (f < figure) { figure = f; geom = g; }
+    if (f < figure) {
+      figure = f;
+      geom = g;
+    }
   }
 };
 
 // Whether every box of a thing is carried by the deck, itself or through
 // what it touches. Returns the number not carried and the first of them.
-int NotCarried(const std::vector<Box>& boxes, double deck, const Foot& foot,
-               std::string* first) {
+int NotCarried(const std::vector<Box>& boxes, double deck, const Foot& foot, std::string* first) {
   const size_t n = boxes.size();
   std::vector<BoxLoHi> b;
   for (const Box& x : boxes) b.push_back(LayoutBox(x));
@@ -583,8 +574,8 @@ int NotCarried(const std::vector<Box>& boxes, double deck, const Foot& foot,
 // The geoms of everything that stands on rack "a" or "b": each arm with its
 // tools and track, and the items and stocks, each by the rack the layout
 // names for it (the rover, the holder, stands on neither).
-std::vector<int> RackGeoms(const Layout& layout, const mjModel& m,
-                           const LayoutHandles& h, const std::string& rack) {
+std::vector<int> RackGeoms(const Layout& layout, const mjModel& m, const LayoutHandles& h,
+                           const std::string& rack) {
   std::vector<int> out;
   auto add = [&](const std::vector<int>& g) { out.insert(out.end(), g.begin(), g.end()); };
   for (size_t i = 0; i < layout.arms.size() && i < h.arms.size(); ++i) {
@@ -628,21 +619,21 @@ std::vector<int> RackGeoms(const Layout& layout, const mjModel& m,
       if (p.rack == rack && it != h.canopy_geoms.end()) add(it->second);
     }
   }
-  for (size_t p = 0; p < layout.pallets.size() && p < h.pallet_dock_geoms.size(); ++p) {  // Task 490.
+  for (size_t p = 0; p < layout.pallets.size() && p < h.pallet_dock_geoms.size();
+       ++p) {  // Task 490.
     if (layout.pallets[p].dock && layout.pallets[p].dock->rack == rack) add(h.pallet_dock_geoms[p]);
   }
   return out;
 }
 
-// The envelope rows of two racks: each rack's own stow envelope, and that nothing spans the gap. `s` is the stowed
-// model.
-void TwoRackEnvelopeRows(const Layout& layout, const Scene& s,
-                         std::vector<CheckRow>* rows) {
+// The envelope rows of two racks: each rack's own stow envelope, and that nothing spans the gap.
+// `s` is the stowed model.
+void TwoRackEnvelopeRows(const Layout& layout, const Scene& s, std::vector<CheckRow>* rows) {
   const Vec3& sh = layout.two_flat_racks.b_shift;
   const double gap = layout.two_flat_racks.gap_m;
   for (const char* rack : {"a", "b"}) {
-    const flat_rack::Box env = flat_rack::twenty::TransportEnvelope(
-        std::string(rack) == "b", gap, sh[0], sh[1]);
+    const flat_rack::Box env =
+        flat_rack::twenty::TransportEnvelope(std::string(rack) == "b", gap, sh[0], sh[1]);
     const Vec elo = env.centre - env.half_size;
     const Vec ehi = env.centre + env.half_size;
     // The least margin on each side (x, y, top) and the geom that has it,
@@ -655,31 +646,30 @@ void TwoRackEnvelopeRows(const Layout& layout, const Scene& s,
       Vec lo, hi;
       ExactExtent(*s.model, *s.data, g, &lo, &hi);
       const double m[3] = {std::min(ehi.x() - hi.x(), lo.x() - elo.x()),
-                           std::min(ehi.y() - hi.y(), lo.y() - elo.y()),
-                           ehi.z() - hi.z()};
+                           std::min(ehi.y() - hi.y(), lo.y() - elo.y()), ehi.z() - hi.z()};
       for (int k = 0; k < 3; ++k) {
-        if (m[k] < margin[k]) { margin[k] = m[k]; worst[k] = g; }
+        if (m[k] < margin[k]) {
+          margin[k] = m[k];
+          worst[k] = g;
+        }
       }
       lowest = std::min(lowest, lo.z());
     }
     const bool any = worst[0] >= 0;
     const double f = any ? std::min({margin[0], margin[1], margin[2]}) : 0.0;
     auto side = [&](int k, const char* name) {
-      return any ? Fmt("%s %.4f (%s)", name, margin[k],
-                       GeomName(*s.model, worst[k]).c_str())
+      return any ? Fmt("%s %.4f (%s)", name, margin[k], GeomName(*s.model, worst[k]).c_str())
                  : std::string(name) + " none";
     };
-    rows->push_back(Row(
-        "transport", std::string("rack ") + rack + " envelope", "", f, "m", 0.0,
-        f >= -1e-6,
-        "margin inside its stow envelope " +
-            Fmt("%.3f x %.3f x %.3f m from the ground: ",
-                flat_rack::twenty::kWidth, flat_rack::twenty::kLength,
-                flat_rack::twenty::kHeight) +
-            side(0, "across") + ", " + side(1, "along") + ", " + side(2, "top")));
+    rows->push_back(Row("transport", std::string("rack ") + rack + " envelope", "", f, "m", 0.0,
+                        f >= -1e-6,
+                        "margin inside its stow envelope " +
+                            Fmt("%.3f x %.3f x %.3f m from the ground: ", flat_rack::twenty::kWidth,
+                                flat_rack::twenty::kLength, flat_rack::twenty::kHeight) +
+                            side(0, "across") + ", " + side(1, "along") + ", " + side(2, "top")));
     const double above = any ? lowest - flat_rack::twenty::kDeckHeight : 0.0;
-    rows->push_back(Row("transport", std::string("rack ") + rack + " above the deck",
-                        "", above, "m", 0.0, above >= -1e-6,
+    rows->push_back(Row("transport", std::string("rack ") + rack + " above the deck", "", above,
+                        "m", 0.0, above >= -1e-6,
                         Fmt("lowest geom of what stands on it is %.4f m above its "
                             "deck at %.3f",
                             above, flat_rack::twenty::kDeckHeight)));
@@ -693,10 +683,12 @@ void TwoRackEnvelopeRows(const Layout& layout, const Scene& s,
     Vec lo, hi;
     ExactExtent(*s.model, *s.data, g, &lo, &hi);
     const double d = std::max(lo.x() - band_hi, band_lo - hi.x());
-    if (d < least) { least = d; nearest = g; }
+    if (d < least) {
+      least = d;
+      nearest = g;
+    }
   }
-  rows->push_back(Row("transport", "nothing spans the gap", "",
-                      nearest < 0 ? 0.0 : least, "m", 0.0,
+  rows->push_back(Row("transport", "nothing spans the gap", "", nearest < 0 ? 0.0 : least, "m", 0.0,
                       nearest < 0 || least >= -1e-6,
                       Fmt("nearest %s to the band x %.4f .. %.4f between the racks",
                           GeomName(*s.model, nearest).c_str(), band_lo, band_hi)));
@@ -706,8 +698,7 @@ void TwoRackEnvelopeRows(const Layout& layout, const Scene& s,
 void TwoRackMassRows(const Layout& layout, std::vector<CheckRow>* rows) {
   for (const char* rack : {"a", "b"}) {
     double sum[6] = {};
-    static const char* parts[6] = {"arms", "tracks", "tools", "holder",
-                                   "items inside", "canopy"};
+    static const char* parts[6] = {"arms", "tracks", "tools", "holder", "items inside", "canopy"};
     double total = 0.0;
     for (const MassPart& part : TransportMassParts(layout)) {
       if (part.rack != rack) continue;
@@ -719,22 +710,19 @@ void TwoRackMassRows(const Layout& layout, std::vector<CheckRow>* rows) {
       }
       total += part.mass_kg;
     }
-    rows->push_back(Row("transport", std::string("rack ") + rack + " mass", "",
-                        total, "kg", flat_rack::kTransitMassLimitKg,
-                        total <= flat_rack::kTransitMassLimitKg,
+    rows->push_back(Row("transport", std::string("rack ") + rack + " mass", "", total, "kg",
+                        flat_rack::kTransitMassLimitKg, total <= flat_rack::kTransitMassLimitKg,
                         Fmt("arms %.0f, tracks %.0f, tools %.1f, holder %.0f, "
                             "items inside %.0f%s; stocks inside left out as infed "
                             "parts, as layout/scorecard.md counts",
                             sum[0], sum[1], sum[2], sum[3], sum[4],
-                            layout.canopy ? Fmt(", canopy stowed %.0f", sum[5]).c_str()
-                                          : "")));
+                            layout.canopy ? Fmt(", canopy stowed %.0f", sum[5]).c_str() : "")));
   }
 }
 
 }  // namespace
 
-std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
-                                            const ModelPaths& paths) {
+std::vector<CheckRow> FlatRackTransportRows(const Layout& working, const ModelPaths& paths) {
   // On "rover_lane" a thing on the lane floor travels on its platform
   // (layout/layout_rover.h, "The lane floor"): every row sees it there.
   const Layout layout = InTransit(working);
@@ -746,10 +734,8 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
   LayoutState stow;
   stow.stowed = true;
   if (!Build(layout, stow, paths, &s, &error)) {
-    for (const char* item : {"stowed x", "stowed y", "stowed top",
-                             "stowed bottom"}) {
-      rows.push_back(Row(kind, item, "", 0.0, "m", 0.0, false,
-                         "no stowed model: " + error));
+    for (const char* item : {"stowed x", "stowed y", "stowed top", "stowed bottom"}) {
+      rows.push_back(Row(kind, item, "", 0.0, "m", 0.0, false, "no stowed model: " + error));
     }
   } else {
     TwoRackEnvelopeRows(layout, s, &rows);
@@ -764,28 +750,24 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
   for (const ArmUse& a : layout.arms) {
     if (!a.track) continue;
     const double in = std::min(a.stow_track - a.track->lo, a.track->hi - a.stow_track);
-    rows.push_back(Row(kind, "stow track " + a.name, a.name, in, "m", 0.0,
-                       in >= -1e-9,
-                       Fmt("stow_track %.3f on the track's %.3f..%.3f",
-                           a.stow_track, a.track->lo, a.track->hi)));
+    rows.push_back(Row(
+        kind, "stow track " + a.name, a.name, in, "m", 0.0, in >= -1e-9,
+        Fmt("stow_track %.3f on the track's %.3f..%.3f", a.stow_track, a.track->lo, a.track->hi)));
   }
 
   // What travels and does not move stands on the deck.
   auto on_deck = [&](const std::string& thing, const std::vector<Box>& boxes,
                      const std::string& rack) {
     if (boxes.empty()) {
-      rows.push_back(Row(kind, "on the deck " + thing, "", 0.0, "boxes", 0.0,
-                         true, "no box"));
+      rows.push_back(Row(kind, "on the deck " + thing, "", 0.0, "boxes", 0.0, true, "no box"));
       return;
     }
     std::string first;
     const int missing = NotCarried(boxes, deck, RackFoot(layout, rack), &first);
-    rows.push_back(Row(kind, "on the deck " + thing, "", missing, "boxes", 0.0,
-                       missing == 0,
-                       missing == 0
-                           ? Fmt("all %zu stand on the deck", boxes.size())
-                           : Fmt("%d of %zu not carried, first %s", missing,
-                                 boxes.size(), first.c_str())));
+    rows.push_back(Row(kind, "on the deck " + thing, "", missing, "boxes", 0.0, missing == 0,
+                       missing == 0 ? Fmt("all %zu stand on the deck", boxes.size())
+                                    : Fmt("%d of %zu not carried, first %s", missing, boxes.size(),
+                                          first.c_str())));
   };
   for (const ArmUse& a : layout.arms) {
     if (a.track) on_deck("beam " + a.name, {a.track->beam}, a.rack);
@@ -800,7 +782,8 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
       // on the deck under the base, its top at most 0.08 m below it.
       for (const Item& it : layout.items) {
         std::string none;
-        if (it.rack != a.rack || NotCarried(it.boxes, deck, RackFoot(layout, it.rack), &none)) continue;
+        if (it.rack != a.rack || NotCarried(it.boxes, deck, RackFoot(layout, it.rack), &none))
+          continue;
         for (const Box& x : it.boxes) {
           const BoxLoHi b = LayoutBox(x);
           const double below = a.base_pos[2] - b.hi.z();
@@ -828,32 +811,36 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
         const Vec base = V(a.base_pos) + sv * V(t.direction);
         const double cx = base.x() + c * t.carriage.pos[0] - sn * t.carriage.pos[1];
         const double cy = base.y() + sn * t.carriage.pos[0] + c * t.carriage.pos[1];
-        const double hx = (std::abs(c) * t.carriage.size[0] + std::abs(sn) * t.carriage.size[1]) / 2.0;
-        const double hy = (std::abs(sn) * t.carriage.size[0] + std::abs(c) * t.carriage.size[1]) / 2.0;
+        const double hx =
+            (std::abs(c) * t.carriage.size[0] + std::abs(sn) * t.carriage.size[1]) / 2.0;
+        const double hy =
+            (std::abs(sn) * t.carriage.size[0] + std::abs(c) * t.carriage.size[1]) / 2.0;
         const double ctr[2] = {cx, cy}, half[2] = {hx, hy};
         const double under = base.z() + t.carriage.pos[2] - t.carriage.size[2] / 2.0;
         const double top = base.z() + t.carriage.pos[2] + t.carriage.size[2] / 2.0;
         const double g_under = std::abs(under - beam.hi.z());
         const double g_past = std::max({0.0, beam.lo[along] - (ctr[along] - half[along]),
                                         (ctr[along] + half[along]) - beam.hi[along]});
-        const double g_across = std::max(0.0, std::max(beam.lo[across] - (ctr[across] + half[across]),
-                                                       (ctr[across] - half[across]) - beam.hi[across]));
+        const double g_across =
+            std::max(0.0, std::max(beam.lo[across] - (ctr[across] + half[across]),
+                                   (ctr[across] - half[across]) - beam.hi[across]));
         const double g_base = std::abs(base.z() - top);
         const double g = std::max({g_under, g_past, g_across, g_base});
         if (g > worst) {
           worst = g;
           worst_end = end == 0 ? "lo" : "hi";
-          worst_detail = Fmt("carriage %.4f m from the beam's top, %.4f m "
-                             "past the beam's end, %.4f m off the beam "
-                             "across, base %.4f m from the carriage's top",
-                             g_under, g_past, g_across, g_base);
+          worst_detail =
+              Fmt("carriage %.4f m from the beam's top, %.4f m "
+                  "past the beam's end, %.4f m off the beam "
+                  "across, base %.4f m from the carriage's top",
+                  g_under, g_past, g_across, g_base);
         }
       }
       gap = worst;
       detail = "worst at " + worst_end + ": " + worst_detail;
     }
-    rows.push_back(Row(kind, "on the deck arm " + a.name, a.name, gap, "m",
-                       kDeckTol, gap <= kDeckTol, detail));
+    rows.push_back(Row(kind, "on the deck arm " + a.name, a.name, gap, "m", kDeckTol,
+                       gap <= kDeckTol, detail));
   }
   for (const Stock& st : layout.stocks) {
     if (!st.outside) on_deck("stock " + st.name, st.boxes, st.rack);
@@ -899,7 +886,9 @@ std::vector<MassPart> TransportMassParts(const Layout& layout) {
   }
   for (size_t p = 0; p < layout.pallets.size(); ++p) {  // Task 490: what the dock adds, ours.
     const Pallet& pl = layout.pallets[p];
-    if (pl.dock) parts.push_back({"items inside", "pallet " + std::to_string(p) + " dock", pl.dock->mass_kg, pl.dock->rack});
+    if (pl.dock)
+      parts.push_back({"items inside", "pallet " + std::to_string(p) + " dock", pl.dock->mass_kg,
+                       pl.dock->rack});
   }
   return parts;
 }

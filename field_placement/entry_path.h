@@ -47,8 +47,8 @@ struct EntryFigures {
   // criterion, 1.33, as 162 computes it), the bay's raise over its seated
   // height while it drives (140: 0.319 m) and at the hand-over
   // (placement_model.h kArrivalRise, 0.190 m since task 236; 162's 0.180 m).
-  double start_offset = 1.075;  // m
-  double lateral_accel = 0.578;  // m/s^2
+  double start_offset = 1.075;                  // m
+  double lateral_accel = 0.578;                 // m/s^2
   double raise = 0.319, handover_rise = 0.190;  // m over the seated axis
   // The masts as 162 lowered (run 158's 0.20 m/s, 1 m/s^2: rover_machine.h
   // kSlowMastSpeed/kSlowMastAccel). The envelope's masts since task 217
@@ -68,9 +68,9 @@ struct EntryFigures {
 EntryFigures DesignEntryFigures();
 
 struct EntryPose {
-  double x = 0, y = 0, yaw = 0;  // m, m, rad (scene frame, from the hand-over pose)
+  double x = 0, y = 0, yaw = 0;     // m, m, rad (scene frame, from the hand-over pose)
   double dx = 0, dy = 0, dyaw = 0;  // their derivatives along the path (per m)
-  double curvature = 0;            // 1/m
+  double curvature = 0;             // 1/m
 };
 
 // The stop error a draw sets (placement_model.h's Draw: rover_x, rover_y,
@@ -87,9 +87,9 @@ class EntryPlan {
  public:
   explicit EntryPlan(const EntryFigures& figures, double heading = 0, int direction = 1);
   const EntryFigures& figures() const { return f_; }
-  double length() const { return s_.back(); }   // m along the path
+  double length() const { return s_.back(); }        // m along the path
   double drive_seconds() const { return t_drive_; }  // unshaped drive
-  double seconds() const { return t_end_; }     // to the end of every command
+  double seconds() const { return t_end_; }          // to the end of every command
   double lower_start() const { return t_lower_; }
   double lower_seconds() const { return lower_s_; }
   double peak_steer() const { return delta_p_; }

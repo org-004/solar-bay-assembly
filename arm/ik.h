@@ -144,8 +144,8 @@ struct IkReport {
 // Where the tool tip is with the arm at `angles` (six entries, arm order).
 // Writes them into scratch's qpos at the arm's joints and runs
 // mj_kinematics; nothing else in scratch is read or written by us.
-Eigen::Isometry3d TipPoseAt(const mjModel& model, mjData* scratch,
-                            const Arm& arm, const Eigen::VectorXd& angles);
+Eigen::Isometry3d TipPoseAt(const mjModel& model, mjData* scratch, const Arm& arm,
+                            const Eigen::VectorXd& angles);
 
 // Joint angles (six entries, arm order) that put tool_tip at `target`, the
 // solution reached from `seed` by small steps. A seed outside the joint
@@ -159,12 +159,9 @@ Eigen::Isometry3d TipPoseAt(const mjModel& model, mjData* scratch,
 //
 // Deterministic: the same model, target, seed and options give the same
 // answer, whatever was in scratch before.
-std::optional<Eigen::VectorXd> SolveIk(const mjModel& model, mjData* scratch,
-                                       const Arm& arm,
-                                       const Eigen::Isometry3d& target,
-                                       const Eigen::VectorXd& seed,
-                                       const IkOptions& options = {},
-                                       IkReport* report = nullptr);
+std::optional<Eigen::VectorXd> SolveIk(const mjModel& model, mjData* scratch, const Arm& arm,
+                                       const Eigen::Isometry3d& target, const Eigen::VectorXd& seed,
+                                       const IkOptions& options = {}, IkReport* report = nullptr);
 
 struct IkPathReport {
   // The first waypoint that failed, or -1 if none did.
@@ -196,10 +193,9 @@ struct IkPathReport {
 //
 // options.max_distance_from_seed is lowered to max_joint_step if larger.
 std::optional<std::vector<Eigen::VectorXd>> SolveIkPath(
-    const mjModel& model, mjData* scratch, const Arm& arm,
-    const Eigen::VectorXd& start, const std::vector<Eigen::Isometry3d>& poses,
-    double max_joint_step, const IkOptions& options = {},
-    IkPathReport* report = nullptr);
+    const mjModel& model, mjData* scratch, const Arm& arm, const Eigen::VectorXd& start,
+    const std::vector<Eigen::Isometry3d>& poses, double max_joint_step,
+    const IkOptions& options = {}, IkPathReport* report = nullptr);
 
 // ------------------------------------------------------- poses to solve for
 
@@ -240,9 +236,9 @@ std::optional<Eigen::Isometry3d> GripPose(const Eigen::Vector3d& face_centre,
 //
 // Returns an empty list if `spacing` or `angle_spacing` is not positive or
 // a pose is not finite.
-std::vector<Eigen::Isometry3d> StraightLine(
-    const Eigen::Isometry3d& from, const Eigen::Isometry3d& to,
-    double spacing, double angle_spacing = std::numbers::pi / 180.0);
+std::vector<Eigen::Isometry3d> StraightLine(const Eigen::Isometry3d& from,
+                                            const Eigen::Isometry3d& to, double spacing,
+                                            double angle_spacing = std::numbers::pi / 180.0);
 
 }  // namespace cell
 

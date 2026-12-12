@@ -143,8 +143,8 @@ int main(int argc, char** argv) {
     return 1;
   }
   const cell::layout::ModelPaths paths = cell::layout::ModelPaths::FromEnvironment();
-  const std::unique_ptr<cell::layout::LayoutScene> scene = cell::layout::LayoutScene::Load(
-      *layout, paths, plan->figures.joint_margin_deg, &error);
+  const std::unique_ptr<cell::layout::LayoutScene> scene =
+      cell::layout::LayoutScene::Load(*layout, paths, plan->figures.joint_margin_deg, &error);
   if (!scene) {
     std::fprintf(stderr, "base_wrench: %s\n", error.c_str());
     return 1;

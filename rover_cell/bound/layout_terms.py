@@ -40,13 +40,13 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-PITCH = 1.134 + 0.010           # bay/bay_hardware.h kModulePitch
-FIRST_RAIL_Y = 0.100 + 0.060    # kJointLength + kRailEndMargin
-RAIL_TOP = 0.124                # kRailTopHeight
-MODULE_Z = RAIL_TOP + 0.015     # module centre: rail top + half its thickness
-HOLE_X = 0.200                  # kHolePairSpacing / 2
-HOLE_INSET = 0.005 + 0.019      # kModuleGap / 2 + kHoleFromLongEdge
-BOLT = (0.010, -0.080)          # strap bolt: kStrapEarHalfWidth, kStrapBoltHeight
+PITCH = 1.134 + 0.010  # bay/bay_hardware.h kModulePitch
+FIRST_RAIL_Y = 0.100 + 0.060  # kJointLength + kRailEndMargin
+RAIL_TOP = 0.124  # kRailTopHeight
+MODULE_Z = RAIL_TOP + 0.015  # module centre: rail top + half its thickness
+HOLE_X = 0.200  # kHolePairSpacing / 2
+HOLE_INSET = 0.005 + 0.019  # kModuleGap / 2 + kHoleFromLongEdge
+BOLT = (0.010, -0.080)  # strap bolt: kStrapEarHalfWidth, kStrapBoltHeight
 MODULE_WIDTH, MODULE_THICK = 1.134, 0.030
 MODELS = {"kr210_r2700_2": "models/arm.xml"}
 # The tool's z axis at a work point (bay/bay_hardware.h, Fastenings: a pin
@@ -76,8 +76,12 @@ def bay_points(kind, rails, modules):
     if kind == "module_set":
         return [(0.0, rail_y(m) + PITCH / 2, MODULE_Z) for m in modules]
     if kind == "locate":
-        return [(sx * HOLE_X, rail_y(m + i) + (HOLE_INSET if i == 0 else -HOLE_INSET), RAIL_TOP)
-                for m in modules for i in (0, 1) for sx in (-1, 1)]
+        return [
+            (sx * HOLE_X, rail_y(m + i) + (HOLE_INSET if i == 0 else -HOLE_INSET), RAIL_TOP)
+            for m in modules
+            for i in (0, 1)
+            for sx in (-1, 1)
+        ]
     return []
 
 
@@ -93,7 +97,11 @@ def levers(model, tool_length):
         body = kids[0]
         pos = [float(x) for x in (body.get("pos") or "0 0 0").split()]
         joint = body.find("joint")
-        axis = [float(x) for x in (joint.get("axis") or "0 0 1").split()] if joint is not None else None
+        axis = (
+            [float(x) for x in (joint.get("axis") or "0 0 1").split()]
+            if joint is not None
+            else None
+        )
         chain.append((body.get("name"), pos, axis))
     # chain: link_1 .. link_6 (each with its joint), then the flange.
     norms = [math.sqrt(sum(c * c for c in p)) for _, p, _ in chain]
@@ -108,10 +116,10 @@ def levers(model, tool_length):
             p = chain[j + 1][1]
             along = sum(x * y for x, y in zip(p, a))
             perp = math.sqrt(max(0.0, sum(c * c for c in p) - along * along))
-            rest = sum(norms[j + 2:])
+            rest = sum(norms[j + 2 :])
         else:
             perp, rest = 0.0, 0.0
-        last_joint = all(c[2] is None for c in chain[j + 1:])
+        last_joint = all(c[2] is None for c in chain[j + 1 :])
         out.append(0.0 if last_joint else perp + rest + tool_length)
     return out
 
@@ -209,8 +217,10 @@ def main(argv):
             pts = []
             for k in ("rail_set", "strap_bolt", "module_set", "locate"):
                 if kinds.get(k) == g:
-                    pts += [(k, world(p, off))
-                            for p in bay_points(k, rails, holes if k == "locate" else modules)]
+                    pts += [
+                        (k, world(p, off))
+                        for p in bay_points(k, rails, holes if k == "locate" else modules)
+                    ]
             n, why = 0, []
             for arm in arms:
                 b, tr = arm["base_pos"], arm.get("track")
@@ -226,12 +236,15 @@ def main(argv):
                 if best <= r1:
                     n += 1
                 why.append("%s %.3f m of %.3f" % (arm["name"], best, r1))
-            reach[g] = {"value": n, "basis": "layout_terms.py: least horizontal distance from the "
-                        "base's line to a point of the stage against the lever of joint 1: "
-                        + "; ".join(why)}
+            reach[g] = {
+                "value": n,
+                "basis": "layout_terms.py: least horizontal distance from the "
+                "base's line to a point of the stage against the lever of joint 1: "
+                + "; ".join(why),
+            }
             # Distances between visits of this stage.
             for i, (k1, p1) in enumerate(pts):
-                for k2, p2 in pts[i + 1:]:
+                for k2, p2 in pts[i + 1 :]:
                     if p1 == p2:
                         continue
                     least_bb[g] = min(least_bb[g], gap(k1, p1, k2, p2), gap(k2, p2, k1, p1))
@@ -240,11 +253,19 @@ def main(argv):
                     continue
                 for k, p in pts:
                     least_sb[g] = min(least_sb[g], gap(kt, sp, k, p), gap(k, p, kt, sp))
-        stage = {"name": st["name"],
-                 "rails": {"value": rails, "basis": "layout: staging.stages[%s].rails" % st["name"]},
-                 "modules": {"value": modules, "basis": "layout: staging.stages[%s].modules" % st["name"]}}
+        stage = {
+            "name": st["name"],
+            "rails": {"value": rails, "basis": "layout: staging.stages[%s].rails" % st["name"]},
+            "modules": {
+                "value": modules,
+                "basis": "layout: staging.stages[%s].modules" % st["name"],
+            },
+        }
         if "holes" in st:
-            stage["holes"] = {"value": holes, "basis": "layout: staging.stages[%s].holes" % st["name"]}
+            stage["holes"] = {
+                "value": holes,
+                "basis": "layout: staging.stages[%s].holes" % st["name"],
+            }
         stage["reach"] = reach
         stages.append(stage)
 
@@ -263,22 +284,35 @@ def main(argv):
         bb = max(0.0, least_bb[g]) if least_bb[g] < math.inf else 0.0
         sb = max(0.0, least_sb[g]) if least_sb[g] < math.inf else 0.0
         motion[g] = {
-            "tool_speed_m_s": {"value": round(v, 4), "basis": "layout_terms.py: %s (%s), the sum of "
-                               "datasheet joint speed x lever, levers %s m (models), speeds %s deg/s "
-                               "(arm/arm_catalog.h)" % (arm["name"], arm["model"],
-                                                        [round(x, 4) for x in lv], sp)},
-            "to_full_speed_s": {"value": plan["figures"].get("to_full_speed_s", 0.3),
-                                "basis": "plan.figures.to_full_speed_s (layout/layout_plan_data.h): a joint's "
-                                "acceleration limit is its speed / this (layout/layout_motion.cc MotionOf)"},
+            "tool_speed_m_s": {
+                "value": round(v, 4),
+                "basis": "layout_terms.py: %s (%s), the sum of "
+                "datasheet joint speed x lever, levers %s m (models), speeds %s deg/s "
+                "(arm/arm_catalog.h)" % (arm["name"], arm["model"], [round(x, 4) for x in lv], sp),
+            },
+            "to_full_speed_s": {
+                "value": plan["figures"].get("to_full_speed_s", 0.3),
+                "basis": "plan.figures.to_full_speed_s (layout/layout_plan_data.h): a joint's "
+                "acceleration limit is its speed / this (layout/layout_motion.cc MotionOf)",
+            },
             "track_speed_m_s": {"value": ts, "basis": "layout: the group's tracks' largest speed"},
-            "track_accel_m_s2": {"value": ta if ts > 0 else 1.0,
-                                 "basis": "layout: the group's tracks' largest accel"},
-            "bay_bay_m": {"value": round(bb, 4), "basis": "layout_terms.py: least distance from the end "
-                          "of one visit's retreat to the start of the next's approach over two "
-                          "distinct points of the group in one stage"},
-            "stock_bay_m": {"value": round(sb, 4), "basis": "layout_terms.py: least distance between "
-                            "the legs' ends of a stock point (rail rack, pallet places) and a bay point"
-                            if sb > 0 else "layout_terms.py: the group takes nothing"},
+            "track_accel_m_s2": {
+                "value": ta if ts > 0 else 1.0,
+                "basis": "layout: the group's tracks' largest accel",
+            },
+            "bay_bay_m": {
+                "value": round(bb, 4),
+                "basis": "layout_terms.py: least distance from the end "
+                "of one visit's retreat to the start of the next's approach over two "
+                "distinct points of the group in one stage",
+            },
+            "stock_bay_m": {
+                "value": round(sb, 4),
+                "basis": "layout_terms.py: least distance between "
+                "the legs' ends of a stock point (rail rack, pallet places) and a bay point"
+                if sb > 0
+                else "layout_terms.py: the group takes nothing",
+            },
         }
 
     # leg_time_optimal (task 268): a group with one arm that sets it has its
@@ -287,16 +321,24 @@ def main(argv):
     for g, arms in groups.items():
         on = [(a["name"], a["leg_time_optimal"]) for a in arms if a.get("leg_time_optimal", 0) > 0]
         if on:
-            topp[g] = {"value": max(v for _, v in on),
-                       "basis": "layout: leg_time_optimal of " + ", ".join(
-                           "arms[%s] %s" % (n, v) for n, v in on) + "; its legs may be timed by "
-                       "TOPP within approach_legs and retreat_legs, floored bang-bang (task 273)"}
+            topp[g] = {
+                "value": max(v for _, v in on),
+                "basis": "layout: leg_time_optimal of "
+                + ", ".join("arms[%s] %s" % (n, v) for n, v in on)
+                + "; its legs may be timed by "
+                "TOPP within approach_legs and retreat_legs, floored bang-bang (task 273)",
+            }
 
-    out = {"staging": {"transfer_s": {"value": round(min(transfers), 6),
-                                      "basis": "plan: the least of the %d transfer events (%s)" %
-                                      (len(transfers), lname)},
-                       "stages": stages},
-           "motion": motion}
+    out = {
+        "staging": {
+            "transfer_s": {
+                "value": round(min(transfers), 6),
+                "basis": "plan: the least of the %d transfer events (%s)" % (len(transfers), lname),
+            },
+            "stages": stages,
+        },
+        "motion": motion,
+    }
     if topp:
         out["leg_time_optimal"] = topp
     if len(argv) > 4 and argv[4] == "--write":

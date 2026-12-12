@@ -5,6 +5,8 @@
 // passes on the layout and fails when its figure is pushed past its limit.
 // Only the kinds each test needs are made.
 
+#include "layout/layout_rover.h"
+
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -18,7 +20,6 @@
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
-#include "layout/layout_rover.h"
 #include "layout/layout_rover_rows.h"
 
 namespace cell::layout {
@@ -33,8 +34,7 @@ std::string Dir() {
 
 Layout LoadRover() {
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/" + kRover + ".json", &error);
+  const std::optional<Layout> layout = LoadLayout(Dir() + "/" + kRover + ".json", &error);
   EXPECT_TRUE(layout.has_value()) << error;
   return layout.value_or(Layout{});
 }
@@ -54,8 +54,7 @@ std::string LoadEdited(const std::string& from, const std::string& to) {
   EXPECT_NE(at, std::string::npos) << from;
   if (at != std::string::npos) text.replace(at, from.size(), to);
   const char* tmp = std::getenv("TEST_TMPDIR");
-  const std::string path =
-      std::string(tmp != nullptr ? tmp : "/tmp") + "/" + kRover + ".json";
+  const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/" + kRover + ".json";
   std::ofstream(path) << text;
   std::string error;
   const std::optional<Layout> l = LoadLayout(path, &error);
@@ -128,8 +127,7 @@ TEST(RoverLane, ReadsTheLayout) {
   // The rover drives the tube: at a stage its boxes move with the tube.
   const Stage last = StagesOf(l).back();
   const Layout at = AtStage(l, last);
-  EXPECT_NEAR(at.holder.boxes[0].pos[1] - l.holder.boxes[0].pos[1],
-              last.tube_offset_m, 1e-12);
+  EXPECT_NEAR(at.holder.boxes[0].pos[1] - l.holder.boxes[0].pos[1], last.tube_offset_m, 1e-12);
   const Layout moved = MovedRover(l, 0.02, -0.03);
   EXPECT_NEAR(moved.tube.axis_x - l.tube.axis_x, 0.02, 1e-12);
   EXPECT_NEAR(moved.holder.boxes[3].pos[1] - l.holder.boxes[3].pos[1], -0.03, 1e-12);
@@ -140,7 +138,7 @@ TEST(RoverLane, ReadsTheLayout) {
 
 TEST(RoverLane, DriveSeconds) {
   EXPECT_DOUBLE_EQ(DriveSeconds(0.0, 1.0, 0.5), 0.0);
-  EXPECT_DOUBLE_EQ(DriveSeconds(4.0, 1.0, 0.5), 4.0 + 2.0);  // Top speed reached.
+  EXPECT_DOUBLE_EQ(DriveSeconds(4.0, 1.0, 0.5), 4.0 + 2.0);             // Top speed reached.
   EXPECT_DOUBLE_EQ(DriveSeconds(1.0, 1.0, 0.5), 2.0 * std::sqrt(2.0));  // Not.
 }
 
@@ -154,17 +152,14 @@ TEST(RoverLane, RefusesMalformed) {
       {"\"rover\": {", "\"roverx\": {", "rover: missing field"},
       {"\"width_lo_m\": 1.475", "\"width_lo_m\": 1.6", "rover_lane.width_m"},
       {"\"width_m\": {", "\"widthx_m\": {", "rover.figures.widthx_m: unknown field"},
-      {"\"value\": 450.0", "\"value\": -1.0",
-       "rover.figures.payload_kg.value: must be above zero"},
-      {"\"basis\": \"provisional: run 088's proposal, row 6",
-       "\"basis\": \"guessed, row 6", "rover.figures.payload_kg.basis"},
+      {"\"value\": 450.0", "\"value\": -1.0", "rover.figures.payload_kg.value: must be above zero"},
+      {"\"basis\": \"provisional: run 088's proposal, row 6", "\"basis\": \"guessed, row 6",
+       "rover.figures.payload_kg.basis"},
       {"\"value\": 4.8", "\"value\": 4.0", "shorter than the spread of its masts"},
       {"\"grips\": [3, 7]", "\"grips\": [3, 11]", "rover.grips[1]"},
       {"\"grips\": [3, 7]", "\"grips\": [3, 3]", "bay_hold_3 twice"},
-      {"\"angle_pin_hold\": 3", "\"angle_pin_hold\": 5",
-       "rover.angle_pin_hold"},
-      {"\"grip_length_m\": 0.3", "\"grip_length_m\": 0.0",
-       "rover.grip_length_m"},
+      {"\"angle_pin_hold\": 3", "\"angle_pin_hold\": 5", "rover.angle_pin_hold"},
+      {"\"grip_length_m\": 0.3", "\"grip_length_m\": 0.0", "rover.grip_length_m"},
       {"\"tube_in_path\": [[0.0, 5.75, 0.0], [0.0, 0.0, 0.0]]",
        "\"tube_in_path\": [[0.0, 5.75, 0.0], [0.0, 0.1, 0.0]]",
        "rover.tube_in_path: does not end at [0, 0, 0]"},
@@ -172,8 +167,7 @@ TEST(RoverLane, RefusesMalformed) {
        "rover.bay_out_path: does not start at [0, 0, 0]"},
       {"\"bay_out_path\": [[0.0, 0.0, 0.0], [0.0, -5.75, 0.0]]",
        "\"bay_out_path\": [[0.0, 0.0, 0.0]]", "at least two points"},
-      {"\"stages\": [", "\"transfer_s\": 30.0, \"stages\": [",
-       "staging.transfer_s: unknown field"},
+      {"\"stages\": [", "\"transfer_s\": 30.0, \"stages\": [", "staging.transfer_s: unknown field"},
       {"\"name\": \"1\",", "\"name\": \"1\", \"grips\": [],",
        "staging.stages[0].grips: unknown field"},
   };
@@ -219,12 +213,13 @@ TEST(RoverLane, AnglePinIsTheRoversRollLock) {
   int pins = 0;
   for (const CheckRow& r : ok.rows) {
     EXPECT_TRUE(r.pass) << r.item << ": " << r.detail;
-    if (r.item.find(": angle pin") != std::string::npos && r.item.find("bay_hold") == std::string::npos) {
+    if (r.item.find(": angle pin") != std::string::npos &&
+        r.item.find("bay_hold") == std::string::npos) {
       ++pins;
       EXPECT_NE(r.detail.find("roll lock"), std::string::npos);
     }
   }
-  EXPECT_EQ(pins, 3);  // One a stage.
+  EXPECT_EQ(pins, 3);                                       // One a stage.
   for (Stage& s : l.staging->stages) s.angle_pin_hold = 5;  // No cradle there.
   const CheckReport bad = Checked(l, {"hold"});
   EXPECT_FALSE(bad.pass);
@@ -236,10 +231,9 @@ TEST(RoverLane, AnglePinIsTheRoversRollLock) {
 TEST(RoverLane, WaysAreTheRoversMoves) {
   const Layout l = LoadRover();
   const CheckReport ok = Checked(l, {"ways"});
-  for (const char* item :
-       {"tube in", "stage 1: rover at rest", "stage 1 to 2", "stage 2: rover at rest",
-        "stage 2 to 3", "stage 3: rover at rest", "bay out", "rover back",
-        "stage 1: tube at rest"}) {
+  for (const char* item : {"tube in", "stage 1: rover at rest", "stage 1 to 2",
+                           "stage 2: rover at rest", "stage 2 to 3", "stage 3: rover at rest",
+                           "bay out", "rover back", "stage 1: tube at rest"}) {
     const CheckRow* r = Find(ok.rows, "ways", item);
     ASSERT_NE(r, nullptr) << item;
     EXPECT_TRUE(r->pass) << item << ": " << r->detail;

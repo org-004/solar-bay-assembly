@@ -5,7 +5,8 @@
 //   bazel run --config=opt //layout:viewer_layout -- below --rails 4 --modules 0
 //   bazel run --config=opt //layout:viewer_layout -- below --at rail_set:3
 //   bazel run --config=opt //layout:viewer_layout -- flat_rack_3_pin_arms --play
-//   bazel run --config=opt //layout:viewer_layout -- flat_rack_3_pin_arms --play --speed 8 --from-time 300
+//   bazel run --config=opt //layout:viewer_layout -- flat_rack_3_pin_arms --play --speed 8
+//   --from-time 300
 //   tools/video/shot_viewer.sh //layout:viewer_layout out.png 1600x1000 below \
 //       --state finished --lookat 0,0,1.2 --distance 16 --azimuth 130 \
 //       --elevation -25 --no-overlay --quit-at 0
@@ -95,6 +96,7 @@
 
 #include <mujoco/mujoco.h>
 
+#include "core/mj_handles.h"
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_line.h"
@@ -103,10 +105,9 @@
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_scene.h"
 #include "layout/view_dress.h"
+#include "layout/view_line_motion.h"
 #include "layout/view_platform.h"
 #include "layout/view_rover.h"
-#include "layout/view_line_motion.h"
-#include "core/mj_handles.h"
 #include "physics/physics_run.h"
 #include "viewer/viewer_lib.h"
 
@@ -144,8 +145,8 @@ std::optional<cell::layout::Plan> LoadCommittedPlan(const std::string& name) {
       std::string(layout_dir != nullptr ? layout_dir : "rover_cell/layouts") + "/" + name + ".json";
   std::ifstream in(plan_path);
   if (!in) {
-    std::fprintf(stderr, "there is no plan for layout %s (%s is missing)\n",
-                 name.c_str(), plan_path.c_str());
+    std::fprintf(stderr, "there is no plan for layout %s (%s is missing)\n", name.c_str(),
+                 plan_path.c_str());
     return std::nullopt;
   }
   std::stringstream text;
@@ -174,9 +175,9 @@ struct PlayOptions {
 };
 
 // Plays the committed plan of the layout in the viewer. Returns the exit code.
-int Play(const cell::layout::Layout& layout, const std::string& name,
-         const PlayOptions& play, const cell::ViewerOptions& options,
-         const cell::ViewerRun& run, const cell::layout::Dressing* dressing) {
+int Play(const cell::layout::Layout& layout, const std::string& name, const PlayOptions& play,
+         const cell::ViewerOptions& options, const cell::ViewerRun& run,
+         const cell::layout::Dressing* dressing) {
   using namespace cell::layout;
   std::optional<Plan> plan = LoadCommittedPlan(name);
   if (!plan) return 1;
@@ -259,13 +260,11 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
   double start = 0.0;
   // A recording steps the clock by one frame before it draws the first, so
   // the clock of the first frame is that far ahead: the schedule starts then.
-  const double lead =
-      options.record_path.empty() ? 0.0 : options.speed / options.record_fps;
+  const double lead = options.record_path.empty() ? 0.0 : options.speed / options.record_fps;
   std::vector<std::string> lines;
   // Puts the cell at the schedule time that the viewer's clock says.
   auto apply = [&]() {
-    const double t =
-        std::clamp(from + play.speed * (data->time - start - lead), from, to);
+    const double t = std::clamp(from + play.speed * (data->time - start - lead), from, to);
     const WorldAt w = player.At(t);
     player.SetPoses(w, data.get());
     mj_kinematics(model.get(), data.get());
@@ -331,8 +330,7 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
       const ArmAt& at = w.arms[a];
       const auto it = step_of.find(at.step);
       lines.push_back(h.arms[a].name + ": step " + std::to_string(at.step) + " " +
-                      (it != step_of.end() ? it->second->what : std::string("")) +
-                      ", " + at.kind);
+                      (it != step_of.end() ? it->second->what : std::string("")) + ", " + at.kind);
     }
     if (!w.event.empty()) lines.push_back("bay: " + w.event);
   };
@@ -413,8 +411,7 @@ int Physics(const cell::layout::Layout& layout, const std::string& name, int tak
     return recording && physics->Ended();
   };
   const std::string title = "layout " + name + " (physics)";
-  return cell::RunViewer(&physics->model(), physics->data(), hooks,
-                         title.c_str(), options);
+  return cell::RunViewer(&physics->model(), physics->data(), hooks, title.c_str(), options);
 }
 
 }  // namespace
@@ -482,8 +479,7 @@ int main(int argc, char** argv) {
     } else if (name.empty()) {
       name = arg;
     } else {
-      std::fprintf(stderr, "more than one layout name: %s and %s\n", name.c_str(),
-                   arg.c_str());
+      std::fprintf(stderr, "more than one layout name: %s and %s\n", name.c_str(), arg.c_str());
       return usage(), 1;
     }
   }
@@ -499,14 +495,15 @@ int main(int argc, char** argv) {
   cell::ViewerOptions options;
   cell::ViewerRun run;
   std::string error;
-  if (!cell::ParseViewerArgs(static_cast<int>(rest.size()), rest.data(), 1, &options,
-                             &run, &error)) {
+  if (!cell::ParseViewerArgs(static_cast<int>(rest.size()), rest.data(), 1, &options, &run,
+                             &error)) {
     std::fprintf(stderr, "%s\n", error.c_str());
     return usage(), 1;
   }
 
   const char* dir = std::getenv("LAYOUT_DIR");
-  const std::string path = std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json";
+  const std::string path =
+      std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json";
   std::optional<Layout> layout = LoadLayout(path, &error);
   if (!layout) {
     std::fprintf(stderr, "%s\n", error.c_str());
@@ -587,13 +584,14 @@ int main(int argc, char** argv) {
     const auto& items = platform_picture.unchecked();
     for (size_t i = 0; i < items.size(); ++i) {
       const auto& u = items[i];
-      std::printf("  {\"name\": \"%s\", \"does\": \"picture only (layout/view_platform.h)\", "
-                  "\"travels_inside\": false, \"mass_kg\": 0.0, \"boxes\": [{\"name\": \"box\", "
-                  "\"size\": [%.4f, %.4f, %.4f], \"pos\": [%.4f, %.4f, %.4f]}], \"basis\": \"ours\", "
-                  "\"source\": \"view_platform\"}%s\n",
-                  u.name.c_str(), u.hi[0] - u.lo[0], u.hi[1] - u.lo[1], u.hi[2] - u.lo[2],
-                  (u.lo[0] + u.hi[0]) / 2, (u.lo[1] + u.hi[1]) / 2, (u.lo[2] + u.hi[2]) / 2,
-                  i + 1 < items.size() ? "," : "");
+      std::printf(
+          "  {\"name\": \"%s\", \"does\": \"picture only (layout/view_platform.h)\", "
+          "\"travels_inside\": false, \"mass_kg\": 0.0, \"boxes\": [{\"name\": \"box\", "
+          "\"size\": [%.4f, %.4f, %.4f], \"pos\": [%.4f, %.4f, %.4f]}], \"basis\": \"ours\", "
+          "\"source\": \"view_platform\"}%s\n",
+          u.name.c_str(), u.hi[0] - u.lo[0], u.hi[1] - u.lo[1], u.hi[2] - u.lo[2],
+          (u.lo[0] + u.hi[0]) / 2, (u.lo[1] + u.hi[1]) / 2, (u.lo[2] + u.hi[2]) / 2,
+          i + 1 < items.size() ? "," : "");
     }
     std::printf("]\n");
     return 0;

@@ -25,8 +25,8 @@ namespace cell::layout {
 // The least friction coefficient at which cups at `cups` (m) with holding
 // forces `capacity` (N, each >= 0) hold the in-plane force (fx, fy) (N) and
 // the moment mz (N m) about the cups' origin; 1e9 when the cups hold nothing.
-double GripFrictionNeeded(const std::vector<std::array<double, 2>>& cups, const std::vector<double>& capacity,
-                          double fx, double fy, double mz);
+double GripFrictionNeeded(const std::vector<std::array<double, 2>>& cups,
+                          const std::vector<double>& capacity, double fx, double fy, double mz);
 
 // GripFrictionNeeded for one set of cups asked many times (a run judges its
 // grip every 2 ms; task 473): the cups' distances to the search's grid points
@@ -44,8 +44,8 @@ class GripLimit {
 
 // Task 419's figure for the same cups and load (kept for the comparison of
 // docs/rover-cell-wet-grip/): (|F| + |mz| sum r / sum r^2) / sum capacity.
-double GripFrictionSum(const std::vector<std::array<double, 2>>& cups, const std::vector<double>& capacity,
-                       double fx, double fy, double mz);
+double GripFrictionSum(const std::vector<std::array<double, 2>>& cups,
+                       const std::vector<double>& capacity, double fx, double fy, double mz);
 
 }  // namespace cell::layout
 

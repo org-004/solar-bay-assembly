@@ -5,14 +5,14 @@
 // A plain test without googletest (P4.googletest may not grow): it prints
 // each failed check and exits 1.
 
+#include "rover_cell/bound/bound.h"
+
 #include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
-
-#include "rover_cell/bound/bound.h"
 
 namespace {
 
@@ -43,24 +43,24 @@ double TermCycle(const bound::Result& r, const std::string& name) {
 std::string Small(int stations) {
   auto v = [](double x) { return "{\"value\": " + std::to_string(x) + ", \"basis\": \"test\"}"; };
   auto kind = [&](const char* name, double process_s, bool legs) {
-    std::string k = std::string("\"") + name + "\": {\"station\": \"all\", \"process_s\": " +
-                    v(process_s);
+    std::string k =
+        std::string("\"") + name + "\": {\"station\": \"all\", \"process_s\": " + v(process_s);
     if (legs) k += ", \"approach_m\": " + v(0) + ", \"retreat_m\": " + v(0);
     return k + "}";
   };
   return "{\"name\": \"small\", \"bay\": {\"bays\": " + v(2) + ", \"rails\": " + v(2) +
-         ", \"modules\": " + v(1) + ", \"pins_per_module\": " + v(1) +
-         ", \"rails_held\": " + v(2) + ", \"modules_held\": " + v(1) +
-         ", \"pins_per_magazine\": " + v(36) + "}, \"time_model\": {\"settle_s\": " + v(0) +
-         ", \"leg_speed\": " + v(0.25) + ", \"leg_accel\": " + v(1) +
-         ", \"retreat_speed\": " + v(0.5) + ", \"retreat_accel\": " + v(3) +
-         "}, \"exchange\": {\"first_in_s\": " + v(10) + ", \"between_s\": " + v(5) +
-         ", \"last_out_s\": " + v(10) + "}, \"stations\": {\"all\": {\"count\": " +
-         v(stations) + "}}, \"kinds\": {" + kind("rail_take", 2, true) + ", " +
-         kind("rail_set", 3, true) + ", " + kind("strap_bolt", 6, true) + ", " +
-         kind("module_take", 2, true) + ", " + kind("module_set", 3, true) + ", " +
-         kind("locate", 3, true) + ", " + kind("pin", 2, false) + ", " +
-         kind("swage", 3, false) + ", " + kind("pins_take", 4, true) + "}}";
+         ", \"modules\": " + v(1) + ", \"pins_per_module\": " + v(1) + ", \"rails_held\": " + v(2) +
+         ", \"modules_held\": " + v(1) + ", \"pins_per_magazine\": " + v(36) +
+         "}, \"time_model\": {\"settle_s\": " + v(0) + ", \"leg_speed\": " + v(0.25) +
+         ", \"leg_accel\": " + v(1) + ", \"retreat_speed\": " + v(0.5) +
+         ", \"retreat_accel\": " + v(3) + "}, \"exchange\": {\"first_in_s\": " + v(10) +
+         ", \"between_s\": " + v(5) + ", \"last_out_s\": " + v(10) +
+         "}, \"stations\": {\"all\": {\"count\": " + v(stations) + "}}, \"kinds\": {" +
+         kind("rail_take", 2, true) + ", " + kind("rail_set", 3, true) + ", " +
+         kind("strap_bolt", 6, true) + ", " + kind("module_take", 2, true) + ", " +
+         kind("module_set", 3, true) + ", " + kind("locate", 3, true) + ", " +
+         kind("pin", 2, false) + ", " + kind("swage", 3, false) + ", " +
+         kind("pins_take", 4, true) + "}}";
 }
 
 void TestLegLaw() {
@@ -104,7 +104,8 @@ void TestLegTopp() {
   // v44 (rover_cell_v15_legs, leg_time_optimal on every arm) and its twin: 171.657 and 162.277
   // by the law, 168.067 and 159.163 floored bang-bang; v43 (rover_cell_v15) unchanged.
   const auto b = [](const char* n) {
-    return bound::Compute(bound::ReadParams(std::string("rover_cell/bound/") + n + ".json")).bound_s;
+    return bound::Compute(bound::ReadParams(std::string("rover_cell/bound/") + n + ".json"))
+        .bound_s;
   };
   Near(b("rover_cell_v15_legs"), 168.067, "v44: the bound");
   Near(b("rover_cell_v15_legs_m8"), 159.163, "v44_m8: the bound");
@@ -161,30 +162,29 @@ std::string Staged(bool module_before_rail) {
     if (legs) k += ", \"approach_m\": " + v(0) + ", \"retreat_m\": " + v(0);
     return k + "}";
   };
-  const std::string reach = "\"reach\": {\"placer\": " + v(1) + ", \"pinner\": " + v(1) +
-                            ", \"bolter\": " + v(1) + "}";
+  const std::string reach =
+      "\"reach\": {\"placer\": " + v(1) + ", \"pinner\": " + v(1) + ", \"bolter\": " + v(1) + "}";
   return "{\"name\": \"staged\", \"bay\": {\"bays\": " + v(2) + ", \"rails\": " + v(4) +
-         ", \"modules\": " + v(3) + ", \"pins_per_module\": " + v(1) +
-         ", \"rails_held\": " + v(1) + ", \"modules_held\": " + v(1) +
-         ", \"pins_per_magazine\": " + v(36) + "}, \"time_model\": {\"settle_s\": " + v(0) +
-         ", \"leg_speed\": " + v(0.25) + ", \"leg_accel\": " + v(1) +
-         ", \"retreat_speed\": " + v(0.25) + ", \"retreat_accel\": " + v(1) +
-         "}, \"exchange\": {\"first_in_s\": " + v(10) + ", \"between_s\": " + v(5) +
-         ", \"last_out_s\": " + v(10) + "}, \"stations\": {\"placer\": {\"count\": " + v(1) +
+         ", \"modules\": " + v(3) + ", \"pins_per_module\": " + v(1) + ", \"rails_held\": " + v(1) +
+         ", \"modules_held\": " + v(1) + ", \"pins_per_magazine\": " + v(36) +
+         "}, \"time_model\": {\"settle_s\": " + v(0) + ", \"leg_speed\": " + v(0.25) +
+         ", \"leg_accel\": " + v(1) + ", \"retreat_speed\": " + v(0.25) +
+         ", \"retreat_accel\": " + v(1) + "}, \"exchange\": {\"first_in_s\": " + v(10) +
+         ", \"between_s\": " + v(5) + ", \"last_out_s\": " + v(10) +
+         "}, \"stations\": {\"placer\": {\"count\": " + v(1) +
          ", \"motion\": {\"tool_speed_m_s\": " + v(1) + ", \"to_full_speed_s\": " + v(0) +
          ", \"track_speed_m_s\": " + v(0) + ", \"bay_bay_m\": " + v(0.5) +
          ", \"stock_bay_m\": " + v(2) + "}}, \"pinner\": {\"count\": " + v(1) +
          "}, \"bolter\": {\"count\": " + v(1) + "}}, \"staging\": {\"transfer_s\": " + v(4) +
          ", \"stages\": [{\"name\": \"A\", \"rails\": " + list("0, 1, 2") +
          ", \"modules\": " + list(module_before_rail ? "0, 1, 2" : "0, 1") + ", " + reach +
-         "}, {\"name\": \"B\", \"rails\": " + list("3") + ", \"modules\": " +
-         list(module_before_rail ? "" : "2") + ", " + reach + "}]}, \"kinds\": {" +
-         kind("rail_take", "placer", 2, true) + ", " + kind("rail_set", "placer", 3, true) +
-         ", " + kind("strap_bolt", "bolter", 6, true) + ", " +
+         "}, {\"name\": \"B\", \"rails\": " + list("3") +
+         ", \"modules\": " + list(module_before_rail ? "" : "2") + ", " + reach +
+         "}]}, \"kinds\": {" + kind("rail_take", "placer", 2, true) + ", " +
+         kind("rail_set", "placer", 3, true) + ", " + kind("strap_bolt", "bolter", 6, true) + ", " +
          kind("module_take", "placer", 2, true) + ", " + kind("module_set", "placer", 3, true) +
-         ", " + kind("locate", "pinner", 3, true) + ", " + kind("pin", "pinner", 2, false) +
-         ", " + kind("swage", "pinner", 3, false) + ", " + kind("pins_take", "pinner", 4, true) +
-         "}}";
+         ", " + kind("locate", "pinner", 3, true) + ", " + kind("pin", "pinner", 2, false) + ", " +
+         kind("swage", "pinner", 3, false) + ", " + kind("pins_take", "pinner", 4, true) + "}}";
 }
 
 void TestStagedByHand() {
@@ -244,20 +244,19 @@ std::string Chain(int pinners) {
     return k + "}";
   };
   return "{\"name\": \"chain\", \"bay\": {\"bays\": " + v(2) + ", \"rails\": " + v(2) +
-         ", \"modules\": " + v(1) + ", \"pins_per_module\": " + v(4) +
-         ", \"rails_held\": " + v(2) + ", \"modules_held\": " + v(1) +
-         ", \"pins_per_magazine\": " + v(36) + "}, \"time_model\": {\"settle_s\": " + v(0) +
-         ", \"leg_speed\": " + v(0.25) + ", \"leg_accel\": " + v(1) +
-         ", \"retreat_speed\": " + v(0.5) + ", \"retreat_accel\": " + v(3) +
-         "}, \"exchange\": {\"first_in_s\": " + v(10) + ", \"between_s\": " + v(5) +
-         ", \"last_out_s\": " + v(10) + "}, \"stations\": {\"placer\": {\"count\": " + v(1) +
+         ", \"modules\": " + v(1) + ", \"pins_per_module\": " + v(4) + ", \"rails_held\": " + v(2) +
+         ", \"modules_held\": " + v(1) + ", \"pins_per_magazine\": " + v(36) +
+         "}, \"time_model\": {\"settle_s\": " + v(0) + ", \"leg_speed\": " + v(0.25) +
+         ", \"leg_accel\": " + v(1) + ", \"retreat_speed\": " + v(0.5) +
+         ", \"retreat_accel\": " + v(3) + "}, \"exchange\": {\"first_in_s\": " + v(10) +
+         ", \"between_s\": " + v(5) + ", \"last_out_s\": " + v(10) +
+         "}, \"stations\": {\"placer\": {\"count\": " + v(1) +
          "}, \"bolter\": {\"count\": " + v(1) + "}, \"pinner\": {\"count\": " + v(pinners) +
          "}}, \"kinds\": {" + kind("rail_take", "placer", 2, true) + ", " +
-         kind("rail_set", "placer", 3, true) + ", " + kind("strap_bolt", "bolter", 1, true) +
-         ", " + kind("module_take", "placer", 2, true) + ", " +
-         kind("module_set", "placer", 3, true) + ", " + kind("locate", "pinner", 3, true) +
-         ", " + kind("pin", "pinner", 2, false) + ", " + kind("swage", "pinner", 3, false) +
-         ", " + kind("pins_take", "bolter", 4, true) + "}}";
+         kind("rail_set", "placer", 3, true) + ", " + kind("strap_bolt", "bolter", 1, true) + ", " +
+         kind("module_take", "placer", 2, true) + ", " + kind("module_set", "placer", 3, true) +
+         ", " + kind("locate", "pinner", 3, true) + ", " + kind("pin", "pinner", 2, false) + ", " +
+         kind("swage", "pinner", 3, false) + ", " + kind("pins_take", "bolter", 4, true) + "}}";
 }
 
 void TestChainByHand() {
@@ -418,7 +417,8 @@ void TestV6() {
   // give v5's terms (the same arms, process times and stages; the bound reads no geometry but
   // reach and moves); one rover's exchange is the plan's, as v5's: the floor is v5's. With a
   // second rover following in (run 163's case (b)) the exchange share falls 29.073 -> 9.556 s.
-  const bound::Result one = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v6.json"));
+  const bound::Result one =
+      bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v6.json"));
   Near(one.bound_s, 234.873, "v6: the bound");
   Check(one.bound_s <= 569.64, "v6: the bound exceeds 569.64 s");
   Check(one.binding == "stages", "v6: binding is stages, got " + one.binding);
@@ -430,14 +430,18 @@ void TestV6() {
 }
 
 void TestV4ModuleCounts() {
-  // Run 141: v4 with a bay of 8 and of 10 modules (rover_cell/layouts/rover_cell_v4_m8.json, _m10.json):
-  // the third stage has one module fewer or more, and so does the pin arms' window there.
+  // Run 141: v4 with a bay of 8 and of 10 modules (rover_cell/layouts/rover_cell_v4_m8.json,
+  // _m10.json): the third stage has one module fewer or more, and so does the pin arms' window
+  // there.
   const bound::Result v4 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4.json"));
-  const bound::Result m8 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4_m8.json"));
-  const bound::Result m10 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4_m10.json"));
+  const bound::Result m8 =
+      bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4_m8.json"));
+  const bound::Result m10 =
+      bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4_m10.json"));
   Near(m8.bound_s, 216.217, "v4_m8: the bound");
   Near(m10.bound_s, 253.528, "v4_m10: the bound");
-  Check(m8.bound_s < v4.bound_s && v4.bound_s < m10.bound_s, "v4: the bound grows with the modules");
+  Check(m8.bound_s < v4.bound_s && v4.bound_s < m10.bound_s,
+        "v4: the bound grows with the modules");
   Check(m8.binding == "stages" && m10.binding == "stages", "v4_m8, v4_m10: binding is stages");
   Check(m8.stages.size() == 3 && m10.stages.size() == 3, "v4_m8, v4_m10: three stages");
 }
@@ -446,7 +450,8 @@ void TestV8ModuleCounts() {
   // Task 196: the chosen cell (rover_cell_v8) and its 8-module variant (rover_cell_v8_m8, made by
   // rover_cell/bay_count/make_m8.py): the third stage loses a module, its pin arms' window shrinks.
   const bound::Result v8 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v8.json"));
-  const bound::Result m8 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v8_m8.json"));
+  const bound::Result m8 =
+      bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v8_m8.json"));
   Near(v8.bound_s, 215.355, "v8: the bound");
   Near(m8.bound_s, 196.700, "v8_m8: the bound");
   Check(v8.binding == "stages" && m8.binding == "stages", "v8, v8_m8: binding is stages");

@@ -13,6 +13,8 @@
 // Measured numbers are printed as they are found, so a run shows them:
 //   bazel test //arm:arm_follower_test --test_output=all
 
+#include "arm/arm_follower.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -29,7 +31,6 @@
 #include <mujoco/mujoco.h>
 
 #include "arm/arm.h"
-#include "arm/arm_follower.h"
 #include "core/joint_move.h"
 #include "core/mj_handles.h"
 
@@ -38,8 +39,8 @@ namespace {
 using cell::Arm;
 using cell::ArmFollower;
 using cell::JointLimits;
-using cell::JointSample;
 using cell::JointMove;
+using cell::JointSample;
 using cell::MoveOptions;
 using cell::ProfileShape;
 using cell::TimedPath;
@@ -121,8 +122,7 @@ cell::ModelPtr LoadScene(bool module, std::string* error) {
     }
     mjsBody* plate = mjs_addBody(tool, nullptr);
     mjs_setName(plate->element, "held_module");
-    const double m = kModuleMass, a = kModuleLength, b = kModuleWidth,
-                 t = kModuleThickness;
+    const double m = kModuleMass, a = kModuleLength, b = kModuleWidth, t = kModuleThickness;
     plate->mass = m;
     plate->ipos[0] = 0.0;
     plate->ipos[1] = 0.0;
@@ -157,8 +157,7 @@ std::string Format(const VectorXd& v, double scale = 1.0) {
 }
 
 // Distance from point p to the segment from a to b.
-double DistanceToSegment(const Vector3d& p, const Vector3d& a,
-                         const Vector3d& b) {
+double DistanceToSegment(const Vector3d& p, const Vector3d& a, const Vector3d& b) {
   const Vector3d ab = b - a;
   const double s = std::clamp((p - a).dot(ab) / ab.squaredNorm(), 0.0, 1.0);
   return (p - (a + s * ab)).norm();
@@ -211,13 +210,12 @@ class ArmFollowerTest : public ::testing::Test {
   void Tick(ArmFollower& follower, Watch& watch) {
     const VectorXd before = Speeds();
     const bool had_command = follower.Commanded().size() == kJoints;
-    const VectorXd last_command =
-        had_command ? follower.Commanded() : VectorXd::Zero(kJoints);
+    const VectorXd last_command = had_command ? follower.Commanded() : VectorXd::Zero(kJoints);
 
     follower.Update(*model_, data_.get());
     if (had_command) {
-      watch.command_step = watch.command_step.cwiseMax(
-          (follower.Commanded() - last_command).cwiseAbs());
+      watch.command_step =
+          watch.command_step.cwiseMax((follower.Commanded() - last_command).cwiseAbs());
     }
     mj_step(model_.get(), data_.get());
 
@@ -227,21 +225,17 @@ class ArmFollowerTest : public ::testing::Test {
     // qacc is the explicit acceleration, before the implicit integrator
     // accounts for the stiff servo's damping, and overstates it.)
     const VectorXd a = (v - before) / model_->opt.timestep;
-    watch.speed = watch.speed.cwiseMax(
-        v.cwiseAbs().cwiseQuotient(arm_.limits.velocity));
-    watch.acceleration = watch.acceleration.cwiseMax(
-        a.cwiseAbs().cwiseQuotient(arm_.limits.acceleration));
+    watch.speed = watch.speed.cwiseMax(v.cwiseAbs().cwiseQuotient(arm_.limits.velocity));
+    watch.acceleration =
+        watch.acceleration.cwiseMax(a.cwiseAbs().cwiseQuotient(arm_.limits.acceleration));
     for (int i = 0; i < kJoints; ++i) {
-      watch.torque[i] =
-          std::max(watch.torque[i],
-                   std::abs(data_->actuator_force[arm_.motor[i]]) /
-                       arm_.torque_limit[i]);
-      watch.range_margin = std::min(
-          {watch.range_margin, q[i] - arm_.lower[i], arm_.upper[i] - q[i]});
+      watch.torque[i] = std::max(
+          watch.torque[i], std::abs(data_->actuator_force[arm_.motor[i]]) / arm_.torque_limit[i]);
+      watch.range_margin =
+          std::min({watch.range_margin, q[i] - arm_.lower[i], arm_.upper[i] - q[i]});
     }
     if (follower.TimeLeft(*data_) > 0.0) {
-      watch.tracking = watch.tracking.cwiseMax(
-          follower.TrackingError(*data_).cwiseAbs());
+      watch.tracking = watch.tracking.cwiseMax(follower.TrackingError(*data_).cwiseAbs());
     }
     const bool done = follower.Done(*data_);
     if (done && follower.TimeLeft(*data_) > 0.0) watch.done_while_moving = true;
@@ -275,10 +269,8 @@ class ArmFollowerTest : public ::testing::Test {
 TEST_F(ArmFollowerTest, FindArmNamesTheArmsEntries) {
   for (int i = 0; i < kJoints; ++i) {
     const std::string n = std::to_string(i + 1);
-    const int joint =
-        mj_name2id(model_.get(), mjOBJ_JOINT, ("arm_joint_" + n).c_str());
-    const int motor =
-        mj_name2id(model_.get(), mjOBJ_ACTUATOR, ("arm_motor_" + n).c_str());
+    const int joint = mj_name2id(model_.get(), mjOBJ_JOINT, ("arm_joint_" + n).c_str());
+    const int motor = mj_name2id(model_.get(), mjOBJ_ACTUATOR, ("arm_motor_" + n).c_str());
     ASSERT_GE(joint, 0);
     ASSERT_GE(motor, 0);
     EXPECT_EQ(arm_.qpos[i], model_->jnt_qposadr[joint]);
@@ -286,16 +278,14 @@ TEST_F(ArmFollowerTest, FindArmNamesTheArmsEntries) {
     EXPECT_EQ(arm_.motor[i], motor);
     EXPECT_EQ(arm_.lower[i], model_->jnt_range[2 * joint]);
     EXPECT_EQ(arm_.upper[i], model_->jnt_range[2 * joint + 1]);
-    EXPECT_EQ(arm_.torque_limit[i],
-              model_->actuator_forcerange[2 * motor + 1]);
+    EXPECT_EQ(arm_.torque_limit[i], model_->actuator_forcerange[2 * motor + 1]);
 
     // lag = (servo damping kv + joint damping) / kp. In MuJoCo's arrays a
     // position servo stores kp as gainprm[0] and -kv as biasprm[2].
     const double kp = model_->actuator_gainprm[mjNGAIN * motor];
     const double kv = -model_->actuator_biasprm[mjNBIAS * motor + 2];
     EXPECT_GT(kv, 0.0);
-    EXPECT_NEAR(arm_.lag[i], (kv + model_->dof_damping[arm_.dof[i]]) / kp,
-                1e-15);
+    EXPECT_NEAR(arm_.lag[i], (kv + model_->dof_damping[arm_.dof[i]]) / kp, 1e-15);
   }
   EXPECT_EQ(arm_.tool_body, mj_name2id(model_.get(), mjOBJ_BODY, "tool"));
   EXPECT_EQ(arm_.tip_site, mj_name2id(model_.get(), mjOBJ_SITE, "tool_tip"));
@@ -329,16 +319,13 @@ TEST_F(ArmFollowerTest, TipPoseIsTheToolTipSite) {
   for (int r = 0; r < 3; ++r) {
     EXPECT_EQ(tip.translation()[r], data_->site_xpos[3 * arm_.tip_site + r]);
     for (int c = 0; c < 3; ++c) {
-      EXPECT_EQ(tip.linear()(r, c),
-                data_->site_xmat[9 * arm_.tip_site + 3 * r + c]);
+      EXPECT_EQ(tip.linear()(r, c), data_->site_xmat[9 * arm_.tip_site + 3 * r + c]);
     }
   }
   // At home the flange faces the floor at (1.550, 0, 1.695) (arm_test), so
   // the tip is 0.30 m below it, pointing down.
-  EXPECT_TRUE(tip.translation().isApprox(Vector3d(1.55, 0, 1.695 - kTipOut),
-                                         1e-9));
-  EXPECT_TRUE(
-      (tip.linear() * Vector3d::UnitZ()).isApprox(-Vector3d::UnitZ(), 1e-9));
+  EXPECT_TRUE(tip.translation().isApprox(Vector3d(1.55, 0, 1.695 - kTipOut), 1e-9));
+  EXPECT_TRUE((tip.linear() * Vector3d::UnitZ()).isApprox(-Vector3d::UnitZ(), 1e-9));
 }
 
 // ------------------------------------------------------- the follower
@@ -398,12 +385,10 @@ TEST_F(ArmFollowerTest, LagCompensationMatters) {
   // The same move with the lead term switched off. A joint then runs `lag`
   // seconds behind the plan, so at joint 1's peak planned speed it trails
   // by about lag * speed.
-  const JointMove move =
-      *JointMove::Plan(kHome, kBigMove, arm_.limits, ProfileShape::kSCurve);
+  const JointMove move = *JointMove::Plan(kHome, kBigMove, arm_.limits, ProfileShape::kSCurve);
   double peak_speed = 0.0;
   for (int k = 0; k <= 1000; ++k) {
-    peak_speed = std::max(
-        peak_speed, std::abs(move.At(move.duration() * k / 1000).velocity[0]));
+    peak_speed = std::max(peak_speed, std::abs(move.At(move.duration() * k / 1000).velocity[0]));
   }
 
   Watch with, without;
@@ -413,13 +398,11 @@ TEST_F(ArmFollowerTest, LagCompensationMatters) {
     ASSERT_TRUE(follower.MoveTo(kBigMove, *data_, {.speed = 1.0}));
     (compensate ? with : without) = RunPast(follower, 0.5);
   }
-  std::printf("tracking with lag compensation, mrad:   %s\n",
-              Format(with.tracking, 1e3).c_str());
+  std::printf("tracking with lag compensation, mrad:   %s\n", Format(with.tracking, 1e3).c_str());
   std::printf("tracking without lag compensation, mrad:%s\n",
               Format(without.tracking, 1e3).c_str());
 
-  EXPECT_NEAR(without.tracking[0], arm_.lag[0] * peak_speed,
-              0.2 * arm_.lag[0] * peak_speed);
+  EXPECT_NEAR(without.tracking[0], arm_.lag[0] * peak_speed, 0.2 * arm_.lag[0] * peak_speed);
   for (int i = 0; i < kJoints; ++i) {
     EXPECT_GT(without.tracking[i], 20 * with.tracking[i]) << "joint " << i + 1;
   }
@@ -437,8 +420,7 @@ TEST_F(ArmFollowerTest, ModelFeedforwardRemovesMostTrackingErrorAndTheSag) {
     ArmFollower follower(arm_, {.model_feedforward = feedforward});
     ASSERT_TRUE(follower.MoveTo(kBigMove, *data_, {.speed = 1.0}));
     (feedforward ? with : without) = RunPast(follower, 1.0);
-    (feedforward ? sag_with : sag_without) =
-        (Angles() - kBigMove).cwiseAbs().maxCoeff();
+    (feedforward ? sag_with : sag_without) = (Angles() - kBigMove).cwiseAbs().maxCoeff();
   }
   std::printf("tracking with model feedforward, mrad:   %s; sag %.1e rad\n",
               Format(with.tracking, 1e3).c_str(), sag_with);
@@ -450,8 +432,7 @@ TEST_F(ArmFollowerTest, ModelFeedforwardRemovesMostTrackingErrorAndTheSag) {
 }
 
 // Large moves, each from a settled start, with and without a module held.
-class LimitsTest : public ArmFollowerTest,
-                   public ::testing::WithParamInterface<bool> {
+class LimitsTest : public ArmFollowerTest, public ::testing::WithParamInterface<bool> {
  protected:
   void SetUp() override { Load(GetParam()); }
 };
@@ -489,8 +470,7 @@ TEST_P(LimitsTest, SpeedsAccelerationsAndTorquesStayWithinLimits) {
           "speed/limit: %s\n  accel/limit: %s\n  tracking, mrad:%s\n",
           GetParam() ? "with module" : "no module", speed, c.name, duration,
           Format(watch.torque).c_str(), Format(watch.speed).c_str(),
-          Format(watch.acceleration).c_str(),
-          Format(watch.tracking, 1e3).c_str());
+          Format(watch.acceleration).c_str(), Format(watch.tracking, 1e3).c_str());
 
       EXPECT_FALSE(watch.touched);
       EXPECT_GT(watch.range_margin, 0.0);
@@ -499,8 +479,7 @@ TEST_P(LimitsTest, SpeedsAccelerationsAndTorquesStayWithinLimits) {
       for (int i = 0; i < kJoints; ++i) {
         SCOPED_TRACE("joint " + std::to_string(i + 1));
         EXPECT_LE(watch.speed[i], speed * (1 + kLimitAllowance));
-        EXPECT_LE(watch.acceleration[i],
-                  speed * speed * (1 + kLimitAllowance));
+        EXPECT_LE(watch.acceleration[i], speed * speed * (1 + kLimitAllowance));
         EXPECT_LT(watch.tracking[i], kTrackingTolerance);
         EXPECT_LT(watch.torque[i], kTorqueCeiling);
       }
@@ -552,10 +531,8 @@ TEST_F(ArmFollowerTest, SuccessiveMovesJoinWithoutAJump) {
 
   const double dt = model_->opt.timestep;
   for (int i = 0; i < kJoints; ++i) {
-    const double bound = (arm_.limits.velocity[i] +
-                          arm_.lag[i] * arm_.limits.acceleration[i]) *
-                             dt * 1.1 +
-                         1e-5;
+    const double bound =
+        (arm_.limits.velocity[i] + arm_.lag[i] * arm_.limits.acceleration[i]) * dt * 1.1 + 1e-5;
     EXPECT_LT(watch.command_step[i], bound) << "joint " << i + 1;
   }
   std::printf("largest command change per tick, mrad:%s\n",
@@ -632,8 +609,7 @@ TEST_F(ArmFollowerTest, BadGoalsAreRefused) {
 
   std::vector<VectorXd> bad = {VectorXd::Zero(5), VectorXd::Zero(7)};
   for (int i = 0; i < kJoints; ++i) {
-    for (double value :
-         {nan, inf, -inf, arm_.lower[i] - 1e-6, arm_.upper[i] + 1e-6}) {
+    for (double value : {nan, inf, -inf, arm_.lower[i] - 1e-6, arm_.upper[i] + 1e-6}) {
       VectorXd goal = kHome;
       goal[i] = value;
       bad.push_back(goal);
@@ -646,15 +622,13 @@ TEST_F(ArmFollowerTest, BadGoalsAreRefused) {
   }
   for (double speed : {0.0, -0.5, 1.01, nan}) {
     std::string why;
-    EXPECT_FALSE(follower.MoveTo(kBigMove, *data_, {.speed = speed}, &why))
-        << speed;
+    EXPECT_FALSE(follower.MoveTo(kBigMove, *data_, {.speed = speed}, &why)) << speed;
     EXPECT_FALSE(why.empty());
   }
   std::string why;
   EXPECT_FALSE(follower.MoveThrough({}, *data_, {}, &why));
   // One bad waypoint refuses them all.
-  EXPECT_FALSE(follower.MoveThrough({kBigMove, bad.back(), kTurned}, *data_,
-                                    {}, &why));
+  EXPECT_FALSE(follower.MoveThrough({kBigMove, bad.back(), kTurned}, *data_, {}, &why));
   std::printf("for example: %s\n", why.c_str());
 
   // Nothing was planned; the arm stays at home.
@@ -679,8 +653,7 @@ TEST_F(ArmFollowerTest, DoneOnlyOnceArrivedAndHoldingStaysPut) {
     Tick(follower, watch);
   }
   ASSERT_TRUE(follower.Done(*data_));
-  std::printf("Done %.3f s after the plan ended, %.1e rad from the goal\n",
-              data_->time - end,
+  std::printf("Done %.3f s after the plan ended, %.1e rad from the goal\n", data_->time - end,
               (Angles() - kReachLeft).cwiseAbs().maxCoeff());
 
   // Done allows up to kArrivedAngle; the arm goes on settling to far less
@@ -731,8 +704,7 @@ TEST_F(ArmFollowerTest, WaypointsAreVisitedInTurn) {
   double total = 0.0;
   VectorXd from = kHome;
   for (const VectorXd& to : waypoints) {
-    total += JointMove::Plan(from, to, limits, ProfileShape::kSCurve)
-                 ->duration();
+    total += JointMove::Plan(from, to, limits, ProfileShape::kSCurve)->duration();
     from = to;
   }
   EXPECT_NEAR(follower.TimeLeft(*data_), total, 1e-9);
@@ -745,8 +717,7 @@ TEST_F(ArmFollowerTest, WaypointsAreVisitedInTurn) {
   while (follower.TimeLeft(*data_) > 0.0) {
     Tick(follower, watch);
     for (size_t k = next; k < waypoints.size(); ++k) {
-      closest[k] = std::min(
-          closest[k], (Angles() - waypoints[k]).cwiseAbs().maxCoeff());
+      closest[k] = std::min(closest[k], (Angles() - waypoints[k]).cwiseAbs().maxCoeff());
     }
     if (next < waypoints.size() && closest[next] < 1e-4) ++next;
   }
@@ -762,24 +733,21 @@ TEST_F(ArmFollowerTest, WorksWhenTheArmIsNotFirstInTheModel) {
   // must touch only the arm's entries.
   const std::string path = std::getenv("MODEL_PATH");
   const std::string models_dir = path.substr(0, path.rfind('/') + 1);
-  const std::string xml =
-      "<mujoco><compiler angle='radian' autolimits='true' meshdir='" +
-      models_dir +
-      "'/><option timestep='0.002' integrator='implicitfast'/>"
-      "<worldbody><body name='spinner' pos='5 5 1'><joint name='spin'/>"
-      "<geom size='0.1' mass='1'/></body>"
-      "<frame name='arm_mount'/></worldbody>"
-      "<actuator><position name='spinner_motor' joint='spin' kp='10'/>"
-      "</actuator></mujoco>";
+  const std::string xml = "<mujoco><compiler angle='radian' autolimits='true' meshdir='" +
+                          models_dir +
+                          "'/><option timestep='0.002' integrator='implicitfast'/>"
+                          "<worldbody><body name='spinner' pos='5 5 1'><joint name='spin'/>"
+                          "<geom size='0.1' mass='1'/></body>"
+                          "<frame name='arm_mount'/></worldbody>"
+                          "<actuator><position name='spinner_motor' joint='spin' kp='10'/>"
+                          "</actuator></mujoco>";
   char error[1000] = "";
-  mjSpec* parent =
-      mj_parseXMLString(xml.c_str(), nullptr, error, sizeof(error));
+  mjSpec* parent = mj_parseXMLString(xml.c_str(), nullptr, error, sizeof(error));
   ASSERT_NE(parent, nullptr) << error;
   mjSpec* child = mj_parseXML(path.c_str(), nullptr, error, sizeof(error));
   ASSERT_NE(child, nullptr) << error;
-  mjsElement* attached =
-      mjs_attach(mjs_findFrame(parent, "arm_mount")->element,
-                 mjs_findBody(child, "arm_base")->element, "", "");
+  mjsElement* attached = mjs_attach(mjs_findFrame(parent, "arm_mount")->element,
+                                    mjs_findBody(child, "arm_base")->element, "", "");
   ASSERT_NE(attached, nullptr) << mjs_getError(parent);
   cell::ModelPtr model(mj_compile(parent, nullptr));
   const std::string compile_error = mjs_getError(parent);
@@ -808,8 +776,7 @@ TEST_F(ArmFollowerTest, WorksWhenTheArmIsNotFirstInTheModel) {
     mj_step(model.get(), data.get());
   }
   EXPECT_TRUE(follower.Done(*data));
-  EXPECT_LT((cell::JointAngles(*arm, *data) - kBigMove).cwiseAbs().maxCoeff(),
-            1e-6);
+  EXPECT_LT((cell::JointAngles(*arm, *data) - kBigMove).cwiseAbs().maxCoeff(), 1e-6);
   EXPECT_EQ(data->ctrl[0], 0.7);
 }
 
@@ -818,8 +785,8 @@ TEST_F(ArmFollowerTest, WorksWhenTheArmIsNotFirstInTheModel) {
 // Joint angles near `q` that put the tool tip at `target`, by Newton's
 // method on the tip's Jacobian. Good enough for nearby targets; for the
 // test only.
-VectorXd SolveNear(const mjModel& model, mjData* data, const Arm& arm,
-                   VectorXd q, const Isometry3d& target) {
+VectorXd SolveNear(const mjModel& model, mjData* data, const Arm& arm, VectorXd q,
+                   const Isometry3d& target) {
   std::vector<mjtNum> jacp(3 * model.nv), jacr(3 * model.nv);
   for (int iteration = 0; iteration < 200; ++iteration) {
     for (int i = 0; i < kJoints; ++i) data->qpos[arm.qpos[i]] = q[i];
@@ -856,19 +823,17 @@ TEST_F(ArmFollowerTest, ShortJointMovesKeepTheTipNearTheStraightLine) {
   // arm really moves, at full speed.
   cell::DataPtr scratch = cell::MakeData(*model_);
   const std::vector<VectorXd> starts = {
-      kHome,                             // tool down
+      kHome,  // tool down
       // Tool near level toward +X, the wrist bent a little to keep clear of
       // the wrist's straight-through singularity.
       VectorXd{{0, -1.2, 1.5, 0, -0.3, 0}},
       // Out to the side (+Y), upper arm leaning forward, tool down.
       VectorXd{{-1.5, -0.8, 0.8, 0, kHalfPi, 0}},
   };
-  const std::vector<Vector3d> directions = {
-      Vector3d::UnitX(), Vector3d::UnitY(), Vector3d::UnitZ(),
-      Vector3d(1, 1, 1).normalized()};
+  const std::vector<Vector3d> directions = {Vector3d::UnitX(), Vector3d::UnitY(), Vector3d::UnitZ(),
+                                            Vector3d(1, 1, 1).normalized()};
 
-  const char* names[] = {"home, tool down", "tool near level",
-                         "out to the side"};
+  const char* names[] = {"home, tool down", "tool near level", "out to the side"};
   for (double length : {0.01, 0.03, 0.10}) {
     double worst_plan = 0.0, worst_real = 0.0, worst_turn = 0.0;
     double longest = 0.0;
@@ -883,17 +848,13 @@ TEST_F(ArmFollowerTest, ShortJointMovesKeepTheTipNearTheStraightLine) {
         b.translation() += length * direction;
         const VectorXd qb = SolveNear(*model_, scratch.get(), arm_, qa, b);
         mj_kinematics(model_.get(), scratch.get());
-        ASSERT_LT((cell::TipPose(arm_, *scratch).translation() -
-                   b.translation())
-                      .norm(),
-                  1e-9)
-            << "no solution for " << length << " m along"
-            << Format(direction) << " from" << Format(qa);
+        ASSERT_LT((cell::TipPose(arm_, *scratch).translation() - b.translation()).norm(), 1e-9)
+            << "no solution for " << length << " m along" << Format(direction) << " from"
+            << Format(qa);
 
         // On the plan: how far off the line, and how far the tool turns
         // away from its orientation at both ends.
-        const JointMove move =
-            *JointMove::Plan(qa, qb, arm_.limits, ProfileShape::kSCurve);
+        const JointMove move = *JointMove::Plan(qa, qb, arm_.limits, ProfileShape::kSCurve);
         longest = std::max(longest, move.duration());
         for (int k = 0; k <= 200; ++k) {
           const VectorXd q = move.At(move.duration() * k / 200).position;
@@ -901,11 +862,9 @@ TEST_F(ArmFollowerTest, ShortJointMovesKeepTheTipNearTheStraightLine) {
           mj_kinematics(model_.get(), scratch.get());
           const Isometry3d tip = cell::TipPose(arm_, *scratch);
           plan_here = std::max(
-              plan_here, DistanceToSegment(tip.translation(), a.translation(),
-                                           b.translation()));
-          worst_turn = std::max(
-              worst_turn,
-              Eigen::AngleAxisd(tip.linear() * a.linear().transpose()).angle());
+              plan_here, DistanceToSegment(tip.translation(), a.translation(), b.translation()));
+          worst_turn = std::max(worst_turn,
+                                Eigen::AngleAxisd(tip.linear() * a.linear().transpose()).angle());
         }
 
         // As the arm moves.
@@ -919,22 +878,20 @@ TEST_F(ArmFollowerTest, ShortJointMovesKeepTheTipNearTheStraightLine) {
         while (data_->time < end) {
           Tick(follower, watch);
           mj_kinematics(model_.get(), data_.get());
-          worst_real = std::max(
-              worst_real,
-              DistanceToSegment(cell::TipPose(arm_, *data_).translation(),
-                                a.translation(), b.translation()));
+          worst_real =
+              std::max(worst_real, DistanceToSegment(cell::TipPose(arm_, *data_).translation(),
+                                                     a.translation(), b.translation()));
         }
       }
-      std::printf("  %3.0f mm from %s: up to %.3f mm off the line\n",
-                  length * 1e3, names[n], plan_here * 1e3);
+      std::printf("  %3.0f mm from %s: up to %.3f mm off the line\n", length * 1e3, names[n],
+                  plan_here * 1e3);
       worst_plan = std::max(worst_plan, plan_here);
     }
     std::printf(
         "joint move over %.0f mm: tip strays from the straight line by up to "
         "%.3f mm on the plan, %.3f mm as the arm moves; the tool turns by up "
         "to %.3f mrad; each move takes up to %.2f s at full speed\n",
-        length * 1e3, worst_plan * 1e3, worst_real * 1e3, worst_turn * 1e3,
-        longest);
+        length * 1e3, worst_plan * 1e3, worst_real * 1e3, worst_turn * 1e3, longest);
     if (length == 0.03) {
       EXPECT_LT(worst_plan, 3e-4);
       EXPECT_LT(worst_real, 3e-4);

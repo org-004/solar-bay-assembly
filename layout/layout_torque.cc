@@ -27,8 +27,8 @@ std::string ModuleArm(const Layout& layout) {
   return arms.empty() ? std::string() : arms.front();
 }
 
-std::optional<Trajectory> MoveTrajectory(const std::vector<Config>& path,
-                                         const ArmMotion& motion, const PlanFigures& f) {
+std::optional<Trajectory> MoveTrajectory(const std::vector<Config>& path, const ArmMotion& motion,
+                                         const PlanFigures& f) {
   if (path.empty()) return std::nullopt;
   std::vector<Eigen::VectorXd> waypoints;
   waypoints.reserve(path.size());
@@ -264,8 +264,8 @@ void ArmDynamics::AddServo(const Model& m, const Config& a, std::array<double, 7
   for (int j = 0; j < 7; ++j) (*force)[j] += m.servo[j] * a[j];
 }
 
-bool ArmDynamics::AlongMove(const Trajectory& trajectory, const std::string& tool, const std::string& held,
-                            TorqueDemand* demand, std::string* error) {
+bool ArmDynamics::AlongMove(const Trajectory& trajectory, const std::string& tool,
+                            const std::string& held, TorqueDemand* demand, std::string* error) {
   *demand = TorqueDemand{};
   const double total = trajectory.duration();
   const int n = std::max(1, static_cast<int>(std::ceil(total / kTorqueSampleS)));
@@ -383,7 +383,8 @@ bool ArmDynamics::LargestScale(const std::vector<Config>& path, const std::strin
                                TorqueDemand* demand, std::string* error) {
   const int k = LargestTorqueK(
       [&](int k, TorqueDemand* d) -> std::optional<bool> {
-        const std::optional<Trajectory> t = MoveTrajectory(path, ScaledMotion(motion, ScaleOf(k)), f);
+        const std::optional<Trajectory> t =
+            MoveTrajectory(path, ScaledMotion(motion, ScaleOf(k)), f);
         if (!t) {
           if (error != nullptr) *error = "a move that cannot be timed";
           return std::nullopt;
@@ -436,8 +437,7 @@ ArmDynamics* MoveTorqueTimer::Of(const std::string& arm, double* limit, std::str
 bool MoveTorqueTimer::Time(const std::string& arm, const std::vector<Config>& path,
                            const std::string& tool, const std::string& held,
                            const ArmMotion& motion, const PlanFigures& f, double* scale,
-                           double* duration, std::string* error,
-                           std::vector<double>* path_speed) {
+                           double* duration, std::string* error, std::vector<double>* path_speed) {
   double limit = 0.0;
   std::string why;
   ArmDynamics* dynamics = Of(arm, &limit, &why);
@@ -450,7 +450,8 @@ bool MoveTorqueTimer::Time(const std::string& arm, const std::vector<Config>& pa
   OffAxis(UseOf(layout_, arm), held, &limit, &optimal);
   if (optimal > 0.0 && path_speed != nullptr) {
     std::string not_optimal;
-    if (ToppTime(*dynamics, path, tool, held, motion, f, optimal, path_speed, duration, &not_optimal)) {
+    if (ToppTime(*dynamics, path, tool, held, motion, f, optimal, path_speed, duration,
+                 &not_optimal)) {
       *scale = 1.0;
       return true;
     }
@@ -469,11 +470,10 @@ bool MoveTorqueTimer::Time(const std::string& arm, const std::vector<Config>& pa
   return true;
 }
 
-bool MoveTorqueTimer::Leg(const std::string& arm, const std::vector<Config>& path,
-                          double length_m, bool retreat, const std::string& tool,
-                          const std::string& held, const ArmMotion& motion,
-                          const PlanFigures& f, double* scale, double* duration,
-                          std::string* error, std::vector<double>* path_speed) {
+bool MoveTorqueTimer::Leg(const std::string& arm, const std::vector<Config>& path, double length_m,
+                          bool retreat, const std::string& tool, const std::string& held,
+                          const ArmMotion& motion, const PlanFigures& f, double* scale,
+                          double* duration, std::string* error, std::vector<double>* path_speed) {
   if (path_speed != nullptr) path_speed->clear();
   double limit = 0.0;
   std::string why;

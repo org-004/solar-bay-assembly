@@ -46,8 +46,7 @@ std::pair<double, double> ModuleError(const Frame& a, const Frame& b) {
 
 // Moves every geom of `geoms` by the motion that takes body frame `from`
 // to `to`, in the data's world poses (after kinematics).
-void MoveGeoms(mjData* d, const std::vector<int>& geoms, const Frame& from,
-               const Frame& to) {
+void MoveGeoms(mjData* d, const std::vector<int>& geoms, const Frame& from, const Frame& to) {
   const Eigen::Matrix3d r = to.r * from.r.transpose();
   const Eigen::Vector3d t = to.p - r * from.p;
   for (int g : geoms) {

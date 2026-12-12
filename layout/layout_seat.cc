@@ -30,9 +30,10 @@ bool WaitBeforeItsWork(const std::vector<Segment>& segs, int g) {
   while (before >= 0 && segs[before].kind == "wait") --before;
   int after = g + 1;
   while (after < n && segs[after].kind == "wait") ++after;
-  return before >= 0 && after < n && segs[before].kind == "approach" && segs[after].kind == "work" &&
-         segs[before].step == segs[after].step && !segs[before].path.empty() &&
-         !segs[after].path.empty() && SameConfig(segs[before].path.back(), segs[g].path.front()) &&
+  return before >= 0 && after < n && segs[before].kind == "approach" &&
+         segs[after].kind == "work" && segs[before].step == segs[after].step &&
+         !segs[before].path.empty() && !segs[after].path.empty() &&
+         SameConfig(segs[before].path.back(), segs[g].path.front()) &&
          SameConfig(segs[after].path.front(), segs[g].path.back());
 }
 
@@ -47,7 +48,8 @@ SeatArm SeatArmOf(const std::vector<Segment>& segs, int g, bool standing,
   if (at < 0) return out;
   const Segment& s = segs[at];
   auto it = index.find(s.step);
-  if (it == index.end() || it->second < 0 || it->second >= static_cast<int>(steps.size())) return out;
+  if (it == index.end() || it->second < 0 || it->second >= static_cast<int>(steps.size()))
+    return out;
   out.step = &steps[static_cast<size_t>(it->second)];
   if (standing || at != g) {
     // Still, where the segment before ended: at the work pose only after an

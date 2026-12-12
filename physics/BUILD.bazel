@@ -1,12 +1,12 @@
-load("//bazel:check_reports.bzl", "no_weekly_report_on_push", "report_files")
-load("//bazel:test_of.bzl", "cc_test_of")
-load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
-load("//bazel:cpus.bzl", "TAKES_2_CPUS")
-load("//bazel:lto.bzl", "mujoco_lto_binary")
-load("//bazel:memory.bzl", "takes_mib")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
+load("//bazel:check_reports.bzl", "no_weekly_report_on_push", "report_files")
+load("//bazel:cpus.bzl", "TAKES_2_CPUS")
+load("//bazel:lto.bzl", "mujoco_lto_binary")
+load("//bazel:memory.bzl", "takes_mib")
+load("//bazel:test_of.bzl", "cc_test_of")
 
 # The arm used until the KUKA model exists: MuJoCo Menagerie's UR10e, fetched
 # as the external repository @menagerie_ur10e (declared in MODULE.bazel).
@@ -75,10 +75,9 @@ CHECK_REPORT_ENV = {"CHECK_REPORT_DIR": "layout/check_reports"}
 # release, and the figures (physics/physics_run.h).
 cc_library(
     name = "physics_run",
-    visibility = [
-        "//layout:__pkg__",
-    ],
     srcs = [
+        "grip_limit.cc",
+        "grip_limit.h",
         "physics_arm.cc",
         "physics_arm_text.cc",
         "physics_bay.cc",
@@ -86,28 +85,29 @@ cc_library(
         "physics_held.cc",
         "physics_pair.cc",
         "physics_run.cc",
-        "physics_wind.cc",
         "physics_run_impl.h",
-        "grip_limit.h",
-        "grip_limit.cc",
         "physics_text.cc",
+        "physics_wind.cc",
     ],
     hdrs = [
         "physics_arm.h",
         "physics_frames.h",
         "physics_run.h",
     ],
+    visibility = [
+        "//layout:__pkg__",
+    ],
     deps = [
-        "//arm:arm",
+        ":physics_record",
+        "//arm",
         "//arm:arm_follower",
+        "//arm:suction",
         "//bay:bay_hardware",
-        "//layout:layout",
+        "//core:mj_handles",
+        "//layout",
         "//layout:layout_check",
         "//layout:layout_model",
         "//layout:layout_player",
-        "//core:mj_handles",
-        ":physics_record",
-        "//arm:suction",
         "@eigen",
         "@mujoco",
     ],
@@ -156,12 +156,12 @@ cc_binary(
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
-        "//core:heavy_lock",
-        "//layout:layout",
-        "//layout:layout_model",
-        "//layout:layout_player",
         ":physics_record",
         ":physics_run",
+        "//core:heavy_lock",
+        "//layout",
+        "//layout:layout_model",
+        "//layout:layout_player",
     ],
 )
 
@@ -240,15 +240,15 @@ cc_library(
         "fault_tack.h",
     ],
     deps = [
-        "//bay:bay_hardware",
-        "//core:portable_random",
-        "//layout:layout",
-        "//layout:layout_model",
-        ":physics_record",
         ":pallet_stack",
+        ":physics_record",
         ":physics_run",
         ":physics_tack",
         ":rail_hold",
+        "//bay:bay_hardware",
+        "//core:portable_random",
+        "//layout",
+        "//layout:layout_model",
         "@nlohmann_json//:json",
     ],
 )
@@ -268,9 +268,9 @@ mujoco_lto_binary(
         "SCORES_DIR": "rover_cell/scores",
     },
     deps = [
+        ":fault_count",
         "//core:heavy_lock",
         "//layout:layout_model",
-        ":fault_count",
     ],
 )
 
@@ -364,13 +364,13 @@ PHYSICS_RUN_TEST = dict(
         "PHYSICS_DIR": "rover_cell/physics",
     },
     deps = [
-        "//layout:layout",
-        "//layout:layout_check",
-        "//layout:layout_model",
-        "//layout:layout_player",
         ":physics_record",
         ":physics_run",
         ":rail_hold",
+        "//layout",
+        "//layout:layout_check",
+        "//layout:layout_model",
+        "//layout:layout_player",
         "@googletest//:gtest_main",
     ],
 )
@@ -380,12 +380,12 @@ PHYSICS_RUN_WEEKLY = "PhysicsRun.ATakeWhileAnotherArmHoldsARailOnV8"
 cc_test_of(
     name = "physics_run_test",
     args = ["--gtest_filter=-" + PHYSICS_RUN_WEEKLY],
+    common = PHYSICS_RUN_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + [
         "//layout:check_report_rover_cell_v17_legs",
     ],
     shard_count = 2,
     tags = TAKES_2_CPUS + takes_mib(1400),
-    common = PHYSICS_RUN_TEST,
 )
 
 # A physics run of a rounded plan (a layout's move_rounding, task 442)
@@ -400,12 +400,12 @@ cc_test(
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = TAKES_2_CPUS + takes_mib(1400),
     deps = [
-        "//arm:arm",
-        "//layout:layout",
+        ":physics_run",
+        "//arm",
+        "//layout",
         "//layout:layout_check",
         "//layout:layout_model",
         "//layout:layout_player",
-        ":physics_run",
         "@eigen",
         "@googletest//:gtest_main",
     ],
@@ -415,22 +415,22 @@ cc_test(
 cc_test_of(
     name = "physics_run_weekly_test",
     args = ["--gtest_filter=" + PHYSICS_RUN_WEEKLY],
+    common = PHYSICS_RUN_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + report_files([
         "rover_cell_v13_r12",
     ]) + ["//layout:testdata/rover_cell_v13_r12.json"],
     tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1400),
-    common = PHYSICS_RUN_TEST,
 )
 
 # The committed record of a run in physics, rover_cell/physics/<layout>.json, and the
 # rule by which its steps count (physics/physics_record.h).
 cc_library(
     name = "physics_record",
+    srcs = ["physics_record.cc"],
+    hdrs = ["physics_record.h"],
     visibility = [
         "//layout:__pkg__",
     ],
-    srcs = ["physics_record.cc"],
-    hdrs = ["physics_record.h"],
     deps = [
         "//bay:bay_hardware",
         "//layout:layout_player",
@@ -458,10 +458,10 @@ PHYSICS_RECORD_TEST = dict(
         "PHYSICS_DIR": "rover_cell/physics",
     },
     deps = [
-        "//layout:layout",
+        ":physics_record",
+        "//layout",
         "//layout:layout_model",
         "//layout:layout_plan",
-        ":physics_record",
         "//layout:scorecard",
         "@googletest//:gtest_main",
     ],
@@ -478,9 +478,9 @@ cc_test(
     data = PLAN_FILES,
     env = {"PLAN_DIR": "rover_cell/plans"},
     deps = [
+        ":physics_run",
         "//layout:layout_plan_data",
         "//layout:layout_player",
-        ":physics_run",
         "@googletest//:gtest_main",
     ],
 )
@@ -490,19 +490,19 @@ PHYSICS_RECORD_WEEKLY = "PhysicsRecord.ThePhysicsShareOfTheScorecard"
 cc_test_of(
     name = "physics_record_test",
     args = ["--gtest_filter=-" + PHYSICS_RECORD_WEEKLY],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES,
     common = PHYSICS_RECORD_TEST,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES,
 )
 
 #   bazel test --config=opt //physics:physics_record_weekly_test
 cc_test_of(
     name = "physics_record_weekly_test",
     args = ["--gtest_filter=" + PHYSICS_RECORD_WEEKLY],
+    common = PHYSICS_RECORD_TEST,
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + report_files([
         "rover_cell_v4",
     ]),
     tags = WEEKLY_TAGS,
-    common = PHYSICS_RECORD_TEST,
 )
 
 # Run 225 R4: fails if a target a push builds here takes a weekly-only report.
@@ -520,12 +520,12 @@ cc_test(
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = takes_mib(1400),
     deps = [
-        "//layout:layout",
+        ":physics_record",
+        ":physics_run",
+        "//layout",
         "//layout:layout_check",
         "//layout:layout_model",
         "//layout:layout_player",
-        ":physics_record",
-        ":physics_run",
         "@googletest//:gtest_main",
     ],
 )
@@ -542,12 +542,12 @@ cc_test(
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = takes_mib(1400),
     deps = [
-        "//layout:layout",
+        ":physics_record",
+        ":physics_run",
+        "//layout",
         "//layout:layout_check",
         "//layout:layout_model",
         "//layout:layout_player",
-        ":physics_record",
-        ":physics_run",
         "@eigen",
         "@googletest//:gtest_main",
         "@mujoco",

@@ -88,16 +88,16 @@ inline constexpr double kPairHalfLength = kLength / 2.0;
 
 // The middle of a rack's footprint on the ground at the nominal gap, rack
 // "a" (side < 0) or "b" (side > 0), moved by (shift_x, shift_y).
-inline Eigen::Vector2d RackCentre(bool b, double gap = kNominalGap,
-                                  double shift_x = 0.0, double shift_y = 0.0) {
+inline Eigen::Vector2d RackCentre(bool b, double gap = kNominalGap, double shift_x = 0.0,
+                                  double shift_y = 0.0) {
   const double x = gap / 2.0 + kWidth / 2.0;
   return b ? Eigen::Vector2d(x + shift_x, shift_y) : Eigen::Vector2d(-x, 0.0);
 }
 
 // The stow envelope of a rack and the part of it above the deck, at its
 // place.
-inline Box TransportEnvelope(bool b, double gap = kNominalGap,
-                             double shift_x = 0.0, double shift_y = 0.0) {
+inline Box TransportEnvelope(bool b, double gap = kNominalGap, double shift_x = 0.0,
+                             double shift_y = 0.0) {
   const Eigen::Vector2d c = RackCentre(b, gap, shift_x, shift_y);
   return {std::string("flat_rack_") + (b ? "b" : "a") + "_transport_envelope",
           {c.x(), c.y(), kHeight / 2.0},
@@ -113,8 +113,8 @@ inline Box CellEnvelope(bool b, double gap = kNominalGap, double shift_x = 0.0,
 
 // One rack's members at its place, named flat_rack_<a|b>_side_rail_0 and so
 // on.
-inline std::vector<Box> Members(bool b, double gap = kNominalGap,
-                                double shift_x = 0.0, double shift_y = 0.0) {
+inline std::vector<Box> Members(bool b, double gap = kNominalGap, double shift_x = 0.0,
+                                double shift_y = 0.0) {
   const Eigen::Vector2d c = RackCentre(b, gap, shift_x, shift_y);
   const std::string p = std::string("flat_rack_") + (b ? "b" : "a") + "_";
   const double hx = kWidth / 2.0;
@@ -125,15 +125,13 @@ inline std::vector<Box> Members(bool b, double gap = kNominalGap,
   int side = 0;
   for (double sx : {-1.0, 1.0}) {
     all.push_back({p + "side_rail_" + std::to_string(side++),
-                   {c.x() + sx * (hx - kSideRailWidth / 2.0), c.y(),
-                    kDeckHeight / 2.0},
+                   {c.x() + sx * (hx - kSideRailWidth / 2.0), c.y(), kDeckHeight / 2.0},
                    {kSideRailWidth / 2.0, hy, kDeckHeight / 2.0}});
   }
   for (int e = 0; e < 2; ++e) {
     const double sy = e == 0 ? -1.0 : 1.0;
     all.push_back({p + "end_sill_" + (e == 0 ? "front" : "rear"),
-                   {c.x(), c.y() + sy * (hy - kEndSillLength / 2.0),
-                    kDeckHeight / 2.0},
+                   {c.x(), c.y() + sy * (hy - kEndSillLength / 2.0), kDeckHeight / 2.0},
                    {between_x, kEndSillLength / 2.0, kDeckHeight / 2.0}});
   }
   all.push_back({p + "deck",

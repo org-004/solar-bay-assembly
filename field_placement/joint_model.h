@@ -36,14 +36,14 @@
 
 namespace cell::field_placement {
 
-inline constexpr double kTubeRadius = 0.062;      // 124 x 3.0 (parts.md)
-inline constexpr double kBoreRadius = 0.059;      // ID 118
-inline constexpr double kNeckLength = 0.100;      // overlap to the shoulder
-inline constexpr double kBoreLength = 0.160;      // the staves' length (ours)
+inline constexpr double kTubeRadius = 0.062;                    // 124 x 3.0 (parts.md)
+inline constexpr double kBoreRadius = 0.059;                    // ID 118
+inline constexpr double kNeckLength = 0.100;                    // overlap to the shoulder
+inline constexpr double kBoreLength = 0.160;                    // the staves' length (ours)
 inline constexpr double kLeadInHalfAngle = 0.5235987755982988;  // 30 deg (ours)
-inline constexpr double kJointFriction = 0.3;     // mu (spec, ours)
-inline constexpr int kStaves = 24;                // bore polygon (ours)
-inline constexpr double kLeadInRidge = 0.00005;   // m, run 127 (ours)
+inline constexpr double kJointFriction = 0.3;                   // mu (spec, ours)
+inline constexpr int kStaves = 24;                              // bore polygon (ours)
+inline constexpr double kLeadInRidge = 0.00005;                 // m, run 127 (ours)
 inline constexpr char kJointSolref[] = "0.001 1";
 inline constexpr char kJointSolimp[] = "0.95 0.99 0.0005";
 
@@ -56,8 +56,8 @@ std::string NeckAssetXml(const std::string& name, double clearance, double w);
 // Geoms of the neck and the shoulder, in a body whose frame has the tube's
 // axis along +Y and the shoulder (end face) at y = y_shoulder; the neck stands
 // out toward +Y. contype/conaffinity bits are `bits` (two numbers).
-std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double clearance,
-                         double w, const std::string& mesh, const std::string& bits);
+std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double clearance, double w,
+                         const std::string& mesh, const std::string& bits);
 
 // Geoms of the plain end's bore: kStaves boxes from y = y_face (the end face)
 // toward +Y over kBoreLength, in a body whose frame has the axis along +Y.

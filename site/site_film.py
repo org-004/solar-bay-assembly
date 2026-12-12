@@ -58,17 +58,27 @@ CELL = (225, 45, 35)
 LADEN = (255, 150, 25)
 EMPTY = (250, 250, 250)
 DARK = (10, 10, 10)
-NIGHT = (0.70, 0.62, 0.42)   # how much each of R, G, B falls at full night
-TRACK = (55, 62, 72)         # the bar the share of bays set fills
+NIGHT = (0.70, 0.62, 0.42)  # how much each of R, G, B falls at full night
+TRACK = (55, 62, 72)  # the bar the share of bays set fills
 # The other palettes, by name (--palette): each replaces colours above. "blueprint" is the
 # landing page's (tools/landing/style.css): its paper and sheet, navy ink, the blue of its bays
 # and the amber of its sun; night is a dusk on paper, not a dark field.
 PALETTES = {
     "blueprint": {
-        "PANEL": (251, 253, 255), "INK": (12, 42, 77), "DIM": (77, 106, 140), "AMBER": (176, 100, 0),
-        "GROUND": (241, 246, 251), "GRAVEL": (222, 233, 245), "PILES": (168, 194, 226),
-        "MODULE": (29, 95, 174), "FRESH": (86, 160, 240), "CELL": (214, 108, 0), "LADEN": (240, 150, 20),
-        "EMPTY": (255, 255, 255), "DARK": (12, 42, 77), "NIGHT": (0.20, 0.15, 0.07),
+        "PANEL": (251, 253, 255),
+        "INK": (12, 42, 77),
+        "DIM": (77, 106, 140),
+        "AMBER": (176, 100, 0),
+        "GROUND": (241, 246, 251),
+        "GRAVEL": (222, 233, 245),
+        "PILES": (168, 194, 226),
+        "MODULE": (29, 95, 174),
+        "FRESH": (86, 160, 240),
+        "CELL": (214, 108, 0),
+        "LADEN": (240, 150, 20),
+        "EMPTY": (255, 255, 255),
+        "DARK": (12, 42, 77),
+        "NIGHT": (0.20, 0.15, 0.07),
         "TRACK": (216, 229, 242),
     },
 }
@@ -79,6 +89,7 @@ def fmt_int(n):
 
 
 # ------------------------------------------------------------------ the record
+
 
 class Record:
     """A site record (site/README.md, "The record") as the film reads it."""
@@ -111,7 +122,9 @@ class Record:
         if self.header is None or self.summary is None:
             raise ValueError("not a whole site record: no header or no summary")
         if not self.days or "commit" not in self.header or "site" not in self.header:
-            raise ValueError("a record of site-record 1 before task 334: no day lines, commit or site; remake it")
+            raise ValueError(
+                "a record of site-record 1 before task 334: no day lines, commit or site; remake it"
+            )
         self.bays.sort(key=lambda b: (b["set"], b["row"], b["k"]))
         self.set_times = [b["set"] for b in self.bays]
         self.cum_modules = []
@@ -125,7 +138,9 @@ class Record:
         self.wait_t0 = [w["t0"] for w in self.cell_waits]
         p = self.header["params"]
         self.hours, self.starts = p["hours_a_day"], p["work_starts_h"]
-        self.window = max(self.hours, p.get("window_h", self.hours))   # the working window (task 375)
+        self.window = max(
+            self.hours, p.get("window_h", self.hours)
+        )  # the working window (task 375)
         self.module_w = self.header["site"]["module_w"]
         self.t_first = 0.0
         self.t_last = self.set_times[-1]
@@ -153,7 +168,7 @@ class Record:
 
     def cell_state(self, t):
         i = bisect.bisect_right(self.wait_t0, t) - 1
-        for w in self.cell_waits[max(0, i - 3):i + 1]:
+        for w in self.cell_waits[max(0, i - 3) : i + 1]:
             if w["t0"] <= t < w["t1"]:
                 return w["cause"]
         return "building"
@@ -163,7 +178,7 @@ class Record:
         d = min(int(c // 86400.0), len(self.days) - 1)
         line = self.days[d]
         h = self.starts + (c - int(c // 86400.0) * 86400.0) / 3600.0
-        if h >= 24.0:   # after midnight: the next date's morning
+        if h >= 24.0:  # after midnight: the next date's morning
             line = self.days[min(d + 1, len(self.days) - 1)]
             h -= 24.0
         rise, down = line["sunrise_h"], line["sunset_h"]
@@ -173,14 +188,17 @@ class Record:
     def case(self):
         """The case in words: the reference, or what differs from it and what limits it."""
         c = self.header["case"]
-        second = self.header["site"].get("case")   # task 380: a second site names its case itself
+        second = self.header["site"].get("case")  # task 380: a second site names its case itself
         if not c:
             return second or "the reference case"
         s = self.summary
         outside = sum(s["waits"][k] for k in ("fleet", "moves", "deliveries")) / s["working_s"]
         names = {"fleet": "fleet %d", "speed": "%.1f m/s", "uptime": "uptime %.2f"}
-        return (second + ", " if second else "") + ", ".join(names.get(k, k + " %s") % c[k] for k in sorted(c)) + (
-            ": the cell limits" if outside < 0.02 else "")
+        return (
+            (second + ", " if second else "")
+            + ", ".join(names.get(k, k + " %s") % c[k] for k in sorted(c))
+            + (": the cell limits" if outside < 0.02 else "")
+        )
 
 
 def along(path, f):
@@ -205,7 +223,7 @@ class Track:
     def at(self, t):
         """(x, y, laden, heading east-west, modules of the bay carried) at working time t."""
         trips = self.trips
-        if t < self.starts[self.i]:   # a film that starts earlier than the last one ended
+        if t < self.starts[self.i]:  # a film that starts earlier than the last one ended
             self.i = max(0, bisect.bisect_right(self.starts, t) - 1)
         while self.i + 1 < len(trips) and trips[self.i + 1]["points"][0][0] <= t:
             self.i += 1
@@ -218,7 +236,13 @@ class Track:
         (ta, xa, ya), (tb, xb, yb) = pts[j - 1], pts[j]
         f = 0.0 if tb <= ta else (t - ta) / (tb - ta)
         tr = trips[self.i]
-        return xa + (xb - xa) * f, ya + (yb - ya) * f, tr["laden"], heading(pts, j), tr.get("modules", 0)
+        return (
+            xa + (xb - xa) * f,
+            ya + (yb - ya) * f,
+            tr["laden"],
+            heading(pts, j),
+            tr.get("modules", 0),
+        )
 
 
 def heading(pts, j):
@@ -230,6 +254,7 @@ def heading(pts, j):
 
 # ------------------------------------------------------------------ what a frame says
 
+
 def labels(rec, c, video_s_per_clock_s):
     """The text of the frame at clock seconds c: every figure from the record."""
     t = site_clock.working_of(c, rec.hours)
@@ -238,17 +263,28 @@ def labels(rec, c, video_s_per_clock_s):
     s = rec.summary
     h_in_day = (c - int(c // 86400.0) * 86400.0) / 3600.0
     stopped = h_in_day >= rec.hours
-    state = {"building": "building bays", "fault": "stopped by a fault", "move": "moving to its next pad",
-             "fleet": "waiting for a rover", "deliveries": "waiting for parts"}
+    state = {
+        "building": "building bays",
+        "fault": "stopped by a fault",
+        "move": "moving to its next pad",
+        "fleet": "waiting for a rover",
+        "deliveries": "waiting for parts",
+    }
     if not stopped:
         cell = state.get(rec.cell_state(t), rec.cell_state(t))
-    elif h_in_day < rec.window:   # task 375: the weather's and the public holidays' stop, averaged, ends the window
+    elif (
+        h_in_day < rec.window
+    ):  # task 375: the weather's and the public holidays' stop, averaged, ends the window
         cell = "stopped %s-%s: %s" % (
-            site_clock.label(rec.hours * 3600.0, rec.starts)[1], site_clock.label(rec.window * 3600.0, rec.starts)[1],
-            rec.header["site"].get("stop", "weather, mud days, holidays (averaged)"))
+            site_clock.label(rec.hours * 3600.0, rec.starts)[1],
+            site_clock.label(rec.window * 3600.0, rec.starts)[1],
+            rec.header["site"].get("stop", "weather, mud days, holidays (averaged)"),
+        )
     else:
         cell = "site closed %s-%s (working window)" % (
-            site_clock.label(rec.window * 3600.0, rec.starts)[1], site_clock.label(0.0, rec.starts)[1])
+            site_clock.label(rec.window * 3600.0, rec.starts)[1],
+            site_clock.label(0.0, rec.starts)[1],
+        )
     if rec.cell_at(t)[2] and not stopped:
         cell = "moving to its next pad"
     speedup = 1.0 / video_s_per_clock_s
@@ -259,8 +295,13 @@ def labels(rec, c, video_s_per_clock_s):
         "mw": "%.1f of %.1f MWdc" % (modules * rec.module_w / 1e6, s["site_mw"]),
         "bays": "%s bays of %s" % (fmt_int(bays), fmt_int(s["bays"])),
         "cell": "the cell: " + cell,
-        "speed": "speed ×%s: 1 s = %s" % (fmt_int(speedup), ("%.1f days" % (speedup / 86400.0)) if speedup >= 86400
-                                          else ("%.0f min" % (speedup / 60.0))),
+        "speed": "speed ×%s: 1 s = %s"
+        % (
+            fmt_int(speedup),
+            ("%.1f days" % (speedup / 86400.0))
+            if speedup >= 86400
+            else ("%.0f min" % (speedup / 60.0)),
+        ),
         "share": modules / float(s["site_modules"]),
     }
 
@@ -269,13 +310,27 @@ def last_counters(rec, video_s_per_clock_s):
     """The counters of the film's last frame and the record's totals they must equal."""
     lab = labels(rec, rec.c_last, video_s_per_clock_s)
     s = rec.summary
-    day, hhmm = site_clock.label(site_clock.clock_of(s["working_s"], rec.hours, rec.starts), rec.starts)
-    return ({"modules": lab["modules"], "mw": lab["mw"], "bays": lab["bays"], "day": lab["day"].split("  ")[0]},
-            {"modules": fmt_int(s["modules"]), "mw": "%.1f of %.1f MWdc" % (s["site_mw"], s["site_mw"]),
-             "bays": "%s bays of %s" % (fmt_int(s["bays"]), fmt_int(s["bays"])), "day": "Day %d" % day})
+    day, hhmm = site_clock.label(
+        site_clock.clock_of(s["working_s"], rec.hours, rec.starts), rec.starts
+    )
+    return (
+        {
+            "modules": lab["modules"],
+            "mw": lab["mw"],
+            "bays": lab["bays"],
+            "day": lab["day"].split("  ")[0],
+        },
+        {
+            "modules": fmt_int(s["modules"]),
+            "mw": "%.1f of %.1f MWdc" % (s["site_mw"], s["site_mw"]),
+            "bays": "%s bays of %s" % (fmt_int(s["bays"]), fmt_int(s["bays"])),
+            "day": "Day %d" % day,
+        },
+    )
 
 
 # ------------------------------------------------------------------ drawing
+
 
 class Fonts:
     """Glyphs of DejaVu Sans Mono rasterised once by ffmpeg's drawtext, kept as grey levels."""
@@ -288,7 +343,9 @@ class Fonts:
     def glyphs(self, size, bold=False):
         key = (size, bold)
         if key not in self.atlas:
-            font = os.path.join(FONT_DIR, "DejaVuSansMono-Bold.ttf" if bold else "DejaVuSansMono.ttf")
+            font = os.path.join(
+                FONT_DIR, "DejaVuSansMono-Bold.ttf" if bold else "DejaVuSansMono.ttf"
+            )
             adv = int(math.ceil(size * 0.6021))
             h = int(math.ceil(size * 1.25))
             d = os.path.join(self.workdir, "glyphs_%d_%d" % key)
@@ -298,16 +355,36 @@ class Fonts:
                 p = os.path.join(d, "%d.txt" % i)
                 with open(p, "w", encoding="utf-8") as f:
                     f.write(ch)
-                chain.append("drawtext=fontfile=%s:textfile=%s:expansion=none:fontsize=%d:fontcolor=white:"
-                             "x=%d:y=0:y_align=font" % (font, p, size, i * adv))
+                chain.append(
+                    "drawtext=fontfile=%s:textfile=%s:expansion=none:fontsize=%d:fontcolor=white:"
+                    "x=%d:y=0:y_align=font" % (font, p, size, i * adv)
+                )
             script = os.path.join(d, "graph.txt")
             with open(script, "w", encoding="utf-8") as f:
                 f.write(",".join(chain))
             W = adv * len(CHARS)
             out = subprocess.run(
-                ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=black:s=%dx%d:d=1" % (W, h),
-                 "-filter_script:v", script, "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"],
-                capture_output=True, check=True).stdout
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=black:s=%dx%d:d=1" % (W, h),
+                    "-filter_script:v",
+                    script,
+                    "-frames:v",
+                    "1",
+                    "-pix_fmt",
+                    "gray",
+                    "-f",
+                    "rawvideo",
+                    "-",
+                ],
+                capture_output=True,
+                check=True,
+            ).stdout
             self.atlas[key] = (adv, h, W, out)
         return self.atlas[key]
 
@@ -319,18 +396,25 @@ class Fonts:
             i = CHARS.index(ch) if ch in CHARS else CHARS.index("?")
             out = []
             for y in range(h):
-                line = a[y * W + i * adv:y * W + (i + 1) * adv]
+                line = a[y * W + i * adv : y * W + (i + 1) * adv]
                 if not any(line):
                     continue
-                out.append((y,) + tuple(bytes(int(bg[c] + (fg[c] - bg[c]) * v / 255.0 + 0.5) for v in line)
-                                         for c in range(3)))
+                out.append(
+                    (y,)
+                    + tuple(
+                        bytes(int(bg[c] + (fg[c] - bg[c]) * v / 255.0 + 0.5) for v in line)
+                        for c in range(3)
+                    )
+                )
             self.cache[key] = (adv, out)
         return self.cache[key]
 
 
 class Canvas:
     def __init__(self, W, H, fonts, bg=None):
-        bg = PANEL if bg is None else bg   # read when called: --palette sets it after this is defined
+        bg = (
+            PANEL if bg is None else bg
+        )  # read when called: --palette sets it after this is defined
         self.W, self.H, self.fonts = W, H, fonts
         self.p = [bytearray(bytes([bg[c]]) * (W * H)) for c in range(3)]
 
@@ -351,7 +435,7 @@ class Canvas:
             p = self.p[c]
             for y in range(y0, y1):
                 o = y * self.W + x0
-                p[o:o + n] = run
+                p[o : o + n] = run
 
     def text(self, x, y, s, size, fg=None, bg=None, bold=False):
         """Draws s with its top at y; returns the x after it."""
@@ -365,9 +449,9 @@ class Canvas:
                 yy = int(y) + dy
                 if 0 <= yy < self.H:
                     o = yy * self.W + x
-                    self.p[0][o:o + adv] = r
-                    self.p[1][o:o + adv] = g
-                    self.p[2][o:o + adv] = b
+                    self.p[0][o : o + adv] = r
+                    self.p[1][o : o + adv] = g
+                    self.p[2][o : o + adv] = b
             x += adv
         return x
 
@@ -379,7 +463,7 @@ class Canvas:
             p = self.p[c]
             for y in range(y0, y1):
                 o = y * self.W
-                p[o + x0:o + x1] = p[o + x0:o + x1].translate(tables[c])
+                p[o + x0 : o + x1] = p[o + x0 : o + x1].translate(tables[c])
 
     def gbrp(self):
         return bytes(self.p[1]) + bytes(self.p[2]) + bytes(self.p[0])
@@ -405,7 +489,10 @@ class View:
         a, b = self.x(x0), self.x(x1)
         c, d = self.y(y1), self.y(y0)
         ia, ic = int(math.floor(a + 0.5)), int(math.floor(c + 0.5))
-        ib, id_ = max(ia + min_px, int(math.floor(b + 0.5))), max(ic + min_px, int(math.floor(d + 0.5)))
+        ib, id_ = (
+            max(ia + min_px, int(math.floor(b + 0.5))),
+            max(ic + min_px, int(math.floor(d + 0.5))),
+        )
         return ia, ic, ib, id_
 
 
@@ -416,8 +503,13 @@ class Film:
         self.rec, self.W, self.H, self.close = rec, W, H, close
         # Rows closer than 3 pixels apart are drawn as solid strips their pitch wide: thinner
         # stripes alias into bands (moire), worst after a GIF's palette.
-        self.solid = not close and rec.header["geometry"]["pitch_m"] * (H - 24.0 * H / 1080.0) / max(
-            box[2] - box[0], box[3] - box[1]) < 3.0
+        self.solid = (
+            not close
+            and rec.header["geometry"]["pitch_m"]
+            * (H - 24.0 * H / 1080.0)
+            / max(box[2] - box[0], box[3] - box[1])
+            < 3.0
+        )
         self.night_levels = night_levels
         self.u = H / 1080.0
         m = int(round(12 * self.u))
@@ -438,9 +530,11 @@ class Film:
 
     def draw_tracks(self):
         g, v = self.rec.header["geometry"], self.view
-        widths = g.get("corridor_widths_m") or [g["corridor_width_m"]] * len(g["corridors_y"])   # task 482
+        widths = g.get("corridor_widths_m") or [g["corridor_width_m"]] * len(
+            g["corridors_y"]
+        )  # task 482
         for cy, w in zip(g["corridors_y"], widths):
-            if w <= 0:                       # no corridor (the reference's outer two since task 482)
+            if w <= 0:  # no corridor (the reference's outer two since task 482)
                 continue
             half = w / 2.0
             self.clip(*v.box(-50.0, cy - half, g["width_m"] + 50.0, cy + half), GRAVEL)
@@ -448,9 +542,9 @@ class Film:
             half = g["road_width_m"] / 2.0
             self.clip(*v.box(rx - half, -50.0, rx + half, g["height_m"] + 50.0), GRAVEL)
         for r in self.rec.rows:
-            if self.close:   # each bay's place: its piles, a line along the row
+            if self.close:  # each bay's place: its piles, a line along the row
                 self.clip(*v.box(r["x"] - 0.15, r["y0"], r["x"] + 0.15, r["y1"]), PILES)
-            elif not self.solid:   # a line of piles is narrower than a pixel: half its colour
+            elif not self.solid:  # a line of piles is narrower than a pixel: half its colour
                 self.columns(r["x"] - 0.5 / v.s, r["x"] + 0.5 / v.s, r["y0"], r["y1"], PILES, 0.5)
 
     def bay_px(self, b, rgb, canvas=None):
@@ -459,10 +553,14 @@ class Film:
         hw = g["module_m"][0] / 2.0
         if self.solid:
             p = g["pitch_m"] / 2.0
-            self.clip(*v.box(b["x"] - p, b["y"] - L / 2.0, b["x"] + p, b["y"] + L / 2.0), rgb, canvas)
+            self.clip(
+                *v.box(b["x"] - p, b["y"] - L / 2.0, b["x"] + p, b["y"] + L / 2.0), rgb, canvas
+            )
             return
         if not self.close:
-            self.columns(b["x"] - hw, b["x"] + hw, b["y"] - L / 2.0, b["y"] + L / 2.0, rgb, 1.0, canvas)
+            self.columns(
+                b["x"] - hw, b["x"] + hw, b["y"] - L / 2.0, b["y"] + L / 2.0, rgb, 1.0, canvas
+            )
             return
         self.modules(b["x"], b["y"], L, b["modules"], False, rgb, canvas)
 
@@ -476,7 +574,9 @@ class Film:
             cov = weight * (min(b, col + 1.0) - max(a, float(col)))
             if cov <= 0.0:
                 continue
-            mix = tuple(int(GROUND[c] + (rgb[c] - GROUND[c]) * min(1.0, cov) + 0.5) for c in range(3))
+            mix = tuple(
+                int(GROUND[c] + (rgb[c] - GROUND[c]) * min(1.0, cov) + 0.5) for c in range(3)
+            )
             self.clip(col, ya, col + 1, max(yb, ya + 1), mix, canvas)
 
     def modules(self, x, y, L, n, east_west, rgb, canvas=None):
@@ -546,9 +646,20 @@ class Film:
         pad = self.rec.header["geometry"]["cell_pad_m"]
         if moving:
             for a, b in zip(path, path[1:]):
-                self.clip(*v.box(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]),
-                                 max(1, int(2 * u))), CELL, f)
-        x0, y0, x1, y1 = v.box(cx - pad[0] / 2.0, cy - pad[1] / 2.0, cx + pad[0] / 2.0, cy + pad[1] / 2.0)
+                self.clip(
+                    *v.box(
+                        min(a[0], b[0]),
+                        min(a[1], b[1]),
+                        max(a[0], b[0]),
+                        max(a[1], b[1]),
+                        max(1, int(2 * u)),
+                    ),
+                    CELL,
+                    f,
+                )
+        x0, y0, x1, y1 = v.box(
+            cx - pad[0] / 2.0, cy - pad[1] / 2.0, cx + pad[0] / 2.0, cy + pad[1] / 2.0
+        )
         grow_x = max(0, max(10, int(18 * u)) - (x1 - x0)) // 2 + max(1, int(2 * u))
         grow_y = max(0, max(6, int(10 * u)) - (y1 - y0)) // 2 + max(1, int(2 * u))
         self.clip(x0 - grow_x, y0 - grow_y, x1 + grow_x, y1 + grow_y, EMPTY, f)
@@ -565,13 +676,22 @@ class Film:
         x0, y0, x1, y1 = self.view.box(*box)
         self.clip(x0 - 1, y0 - 1, x1 + 1, y1 + 1, DARK, f)
         self.clip(x0, y0, x1, y1, LADEN if laden else EMPTY, f)
-        if laden:   # the bay it carries, along its way, over it
+        if laden:  # the bay it carries, along its way, over it
             L = g["bay_length_m"][str(n)]
             self.modules(x, y, L, n, ew, MODULE, f)
-            ex0, ey0, ex1, ey1 = self.view.box(*((x - L / 2, y - 1.3, x + L / 2, y + 1.3) if ew
-                                                  else (x - 1.3, y - L / 2, x + 1.3, y + L / 2)))
-            for a in ((ex0 - 1, ey0 - 1, ex1 + 1, ey0), (ex0 - 1, ey1, ex1 + 1, ey1 + 1),
-                      (ex0 - 1, ey0, ex0, ey1), (ex1, ey0, ex1 + 1, ey1)):
+            ex0, ey0, ex1, ey1 = self.view.box(
+                *(
+                    (x - L / 2, y - 1.3, x + L / 2, y + 1.3)
+                    if ew
+                    else (x - 1.3, y - L / 2, x + 1.3, y + L / 2)
+                )
+            )
+            for a in (
+                (ex0 - 1, ey0 - 1, ex1 + 1, ey0),
+                (ex0 - 1, ey1, ex1 + 1, ey1 + 1),
+                (ex0 - 1, ey0, ex0, ey1),
+                (ex1, ey0, ex1 + 1, ey1),
+            ):
                 self.clip(*a, LADEN, f)
 
     def site_label(self, f):
@@ -623,7 +743,13 @@ class Film:
         y += line
         f.text(x, y, "%s, %.1f MWdc" % (h["site"]["name"].split(",")[0], s["site_mw"]), s2)
         y += line
-        f.text(x, y, "%d rovers at %.1f m/s, %g h a day" % (s["fleet"], s["speed"], s["hours_a_day"]), s2, DIM)
+        f.text(
+            x,
+            y,
+            "%d rovers at %.1f m/s, %g h a day" % (s["fleet"], s["speed"], s["hours_a_day"]),
+            s2,
+            DIM,
+        )
         y += line
         f.text(x, y, rec.case(), s2, DIM)
         y += line
@@ -650,17 +776,26 @@ class Film:
         f.text(x, y, "this run: %s modules a day," % fmt_int(s["modules_per_day"]), s2, AMBER)
         y += line
         f.text(x, y, "the site in %.1f days" % s["days"], s2, AMBER)
-        if s.get("ramp_days_lost"):   # task 408: the first weeks' days are in the build's, not on the clock
+        if s.get(
+            "ramp_days_lost"
+        ):  # task 408: the first weeks' days are in the build's, not on the clock
             y += line
-            f.text(x, y, "%.1f of them the first weeks' slower start" % s["ramp_days_lost"], s2, DIM)
+            f.text(
+                x, y, "%.1f of them the first weeks' slower start" % s["ramp_days_lost"], s2, DIM
+            )
         y += line + int(14 * u)
         f.text(x, y, lab["speed"], s2, DIM)
         y += line
         sw = int(s2 * 0.8)
-        for rgb, what in ((MODULE, "modules set"), (FRESH, "set this frame" if not self.close else "just set"),
-                          (CELL, "the cell (its pad)"), (LADEN, "rover with a bay"), (EMPTY, "rover, empty")):
+        for rgb, what in (
+            (MODULE, "modules set"),
+            (FRESH, "set this frame" if not self.close else "just set"),
+            (CELL, "the cell (its pad)"),
+            (LADEN, "rover with a bay"),
+            (EMPTY, "rover, empty"),
+        ):
             top = y + int(s2 * 0.15)
-            if max(abs(rgb[c] - PANEL[c]) for c in range(3)) < 24:   # a swatch the panel would hide
+            if max(abs(rgb[c] - PANEL[c]) for c in range(3)) < 24:  # a swatch the panel would hide
                 f.rect(x - 1, top - 1, x + sw + 1, top + sw + 1, DARK)
             f.rect(x, top, x + sw, top + sw, rgb)
             f.text(x + sw + int(10 * u), y, what, s2, DIM)
@@ -668,10 +803,13 @@ class Film:
         if not self.close:
             f.text(x, y, "markers enlarged; rows to scale", s2, DIM)
         else:
-            f.text(x, y, "to scale; %d m across" % int(round(self.view.side / self.view.s)), s2, DIM)
+            f.text(
+                x, y, "to scale; %d m across" % int(round(self.view.side / self.view.s)), s2, DIM
+            )
 
 
 # ------------------------------------------------------------------ making the films
+
 
 def overview_box(rec):
     g = rec.header["geometry"]
@@ -740,10 +878,40 @@ def mp4_timing(rec, seconds, fps, hold_s=2.0):
 def encode_mp4(film, path, seconds, fps, max_bytes, hold_s=2.0):
     cs, hold, vs = mp4_timing(film.rec, seconds, fps, hold_s)
     kbps = int(max_bytes * 8 * 0.9 / seconds / 1000)
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gbrp", "-s",
-                          "%dx%d" % (film.W, film.H), "-r", str(fps), "-i", "-", "-c:v", "libx264",
-                          "-preset", "slow", "-crf", "22", "-maxrate", "%dk" % kbps, "-bufsize", "%dk" % (2 * kbps),
-                          "-pix_fmt", "yuv420p", "-movflags", "+faststart", path], stdin=subprocess.PIPE)
+    p = subprocess.Popen(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "gbrp",
+            "-s",
+            "%dx%d" % (film.W, film.H),
+            "-r",
+            str(fps),
+            "-i",
+            "-",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "slow",
+            "-crf",
+            "22",
+            "-maxrate",
+            "%dk" % kbps,
+            "-bufsize",
+            "%dk" % (2 * kbps),
+            "-pix_fmt",
+            "yuv420p",
+            "-movflags",
+            "+faststart",
+            path,
+        ],
+        stdin=subprocess.PIPE,
+    )
     lab = render(film, cs, hold, vs, p.stdin.write, 1.0 / fps)
     p.stdin.close()
     if p.wait() != 0:
@@ -756,11 +924,31 @@ def encode_gif(film, path, cs, fps, hold, vs, raw_dir, colors, fresh_s):
     try:
         with open(raw, "wb") as out:
             lab = render(film, cs, hold, vs, out.write, fresh_s)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gbrp", "-s",
-                        "%dx%d" % (film.W, film.H), "-r", str(fps), "-i", raw, "-vf",
-                        "split[a][b];[a]palettegen=max_colors=%d:stats_mode=full[p];"
-                        "[b][p]paletteuse=dither=none:diff_mode=rectangle" % colors,
-                        "-loop", "0", path], check=True)
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-y",
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "gbrp",
+                "-s",
+                "%dx%d" % (film.W, film.H),
+                "-r",
+                str(fps),
+                "-i",
+                raw,
+                "-vf",
+                "split[a][b];[a]palettegen=max_colors=%d:stats_mode=full[p];"
+                "[b][p]paletteuse=dither=none:diff_mode=rectangle" % colors,
+                "-loop",
+                "0",
+                path,
+            ],
+            check=True,
+        )
     finally:
         if os.path.exists(raw):
             os.remove(raw)
@@ -777,22 +965,62 @@ def stills(rec, fonts, path, raw_dir, vs, fps):
             if share == 0.0:
                 c = 0.0
             else:
-                i = min(len(rec.cum_modules) - 1, bisect.bisect_left(rec.cum_modules, share * rec.cum_modules[-1]))
+                i = min(
+                    len(rec.cum_modules) - 1,
+                    bisect.bisect_left(rec.cum_modules, share * rec.cum_modules[-1]),
+                )
                 c = site_clock.clock_of(rec.set_times[i], rec.hours, rec.starts)
             f, _ = film.frame(c, vs, 1.0 / fps / vs)
             out.write(f.gbrp())
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gbrp", "-s", "1920x1080",
-                    "-i", raw, "-vf", "scale=960:540:flags=area,tile=2x2", "-frames:v", "1", path], check=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "gbrp",
+            "-s",
+            "1920x1080",
+            "-i",
+            raw,
+            "-vf",
+            "scale=960:540:flags=area,tile=2x2",
+            "-frames:v",
+            "1",
+            path,
+        ],
+        check=True,
+    )
     os.remove(raw)
 
 
 def probe(path):
-    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=width,height,nb_frames",
-                          "-of", "json", path], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration:stream=width,height,nb_frames",
+            "-of",
+            "json",
+            path,
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
     j = json.loads(out)
     st = j["streams"][0]
-    return {"width": st["width"], "height": st["height"], "seconds": round(float(j["format"]["duration"]), 2),
-            "bytes": os.path.getsize(path)}
+    return {
+        "width": st["width"],
+        "height": st["height"],
+        "seconds": round(float(j["format"]["duration"]), 2),
+        "bytes": os.path.getsize(path),
+    }
 
 
 def crew_json(s):
@@ -800,16 +1028,27 @@ def crew_json(s):
     from site/reference_site.json at this checkout (site_film.sh runs on a clean commit)."""
     import site_crew
     import site_inputs
+
     inp = {"site": site_inputs.site(os.path.dirname(HERE))}
     if "crew" not in inp["site"]:
         return None
     cases = {k: site_crew.crew(inp, s, k) for k in site_crew.CASES}
     ref = cases["reference"]
-    return {"trades": [{"trade": t, "id": i, "part": part, "scales_with": sw, "people": n}
-                       for t, i, part, sw, n, _ in ref["rows"]],
-            "cases": {k: {"shift": c["shift"], "per_day": {p: round(v, 1) for p, v in c["per_day"].items()},
-                          "mph": {p: round(v, 1) for p, v in c["mph"].items()}} for k, c in cases.items()},
-            "bar": inp["site"]["crew"]["bar"]}
+    return {
+        "trades": [
+            {"trade": t, "id": i, "part": part, "scales_with": sw, "people": n}
+            for t, i, part, sw, n, _ in ref["rows"]
+        ],
+        "cases": {
+            k: {
+                "shift": c["shift"],
+                "per_day": {p: round(v, 1) for p, v in c["per_day"].items()},
+                "mph": {p: round(v, 1) for p, v in c["mph"].items()},
+            }
+            for k, c in cases.items()
+        },
+        "bar": inp["site"]["crew"]["bar"],
+    }
 
 
 def main(argv):
@@ -821,15 +1060,25 @@ def main(argv):
     ap.add_argument("--stills")
     ap.add_argument("--json")
     ap.add_argument("--seconds", type=float, default=36.0)
-    ap.add_argument("--command", default="tools/video/site_film.sh", help="the command named in --json")
-    ap.add_argument("--best", help="--json of another case, whose figure the README gives below this one")
+    ap.add_argument(
+        "--command", default="tools/video/site_film.sh", help="the command named in --json"
+    )
+    ap.add_argument(
+        "--best", help="--json of another case, whose figure the README gives below this one"
+    )
     ap.add_argument("--gif-seconds", type=float, default=24.0)
     ap.add_argument("--gif-fps", type=int, default=10)
     ap.add_argument("--close-hours", type=float, default=2.0)
     ap.add_argument("--close-seconds", type=float, default=80.0)
     ap.add_argument("--raw", default=os.path.join(os.path.expanduser("~"), "video"))
-    ap.add_argument("--palette", choices=sorted(PALETTES), help="the colours by name (default: the dark film's)")
-    ap.add_argument("--hold", type=float, help="seconds the last frame is held (default: the MP4 2, the GIF 2.5)")
+    ap.add_argument(
+        "--palette", choices=sorted(PALETTES), help="the colours by name (default: the dark film's)"
+    )
+    ap.add_argument(
+        "--hold",
+        type=float,
+        help="seconds the last frame is held (default: the MP4 2, the GIF 2.5)",
+    )
     a = ap.parse_args(argv)
     if a.palette:
         globals().update(PALETTES[a.palette])
@@ -841,7 +1090,9 @@ def main(argv):
     shown = {}
     if a.mp4:
         film = Film(rec, 1920, 1080, fonts, overview_box(rec))
-        lab, vs = encode_mp4(film, a.mp4, a.seconds, 30, 12_000_000, 2.0 if a.hold is None else a.hold)
+        lab, vs = encode_mp4(
+            film, a.mp4, a.seconds, 30, 12_000_000, 2.0 if a.hold is None else a.hold
+        )
         shown["mp4"] = dict(probe(a.mp4), speedup=round(1.0 / vs), path=a.mp4)
         print("site_film: %s %s" % (a.mp4, shown["mp4"]))
     if a.gif:
@@ -865,8 +1116,15 @@ def main(argv):
         vs = (n / float(fps)) / (c1 - c0)
         encode_gif(film, a.close, clocks(c0, c1, n), fps, hold, vs, a.raw, 48, fresh_s=2.0)
         day, hhmm = site_clock.label(c0, rec.starts)
-        shown["close"] = dict(probe(a.close), speedup=round(1.0 / vs), day=day, starts=hhmm, path=a.close,
-                              hours=a.close_hours, across_m=round(box[2] - box[0]))
+        shown["close"] = dict(
+            probe(a.close),
+            speedup=round(1.0 / vs),
+            day=day,
+            starts=hhmm,
+            path=a.close,
+            hours=a.close_hours,
+            across_m=round(box[2] - box[0]),
+        )
         print("site_film: %s %s" % (a.close, shown["close"]))
     if a.stills:
         stills(rec, fonts, a.stills, a.raw, mp4_timing(rec, a.seconds, 30)[2], 30)
@@ -874,32 +1132,60 @@ def main(argv):
     if a.json:
         got, want = last_counters(rec, 1.0)
         if got != want:
-            print("site_film: the last frame's counters %s are not the record's totals %s" % (got, want),
-                  file=sys.stderr)
+            print(
+                "site_film: the last frame's counters %s are not the record's totals %s"
+                % (got, want),
+                file=sys.stderr,
+            )
             return 1
         s = rec.summary
-        out = {"commit": rec.header["commit"], "case": rec.case(), "version": rec.header["version"],
-               "site": rec.header["site"]["name"], "site_mw": round(s["site_mw"], 1),
-               "modules": s["modules"], "bays": s["bays"], "fleet": s["fleet"], "speed": s["speed"],
-               "uptime": s["uptime"], "hours_a_day": s["hours_a_day"], "moves": s["moves"],
-               "modules_per_day": round(s["modules_per_day"], 1),
-               # task 462: the whole number the film burns and site_run.py prints (1285.46 is 1,285, not the
-               # 1,286 of rounding the 1285.5 above again); pages.py shows it
-               "modules_per_day_whole": int(round(s["modules_per_day"])), "mw_per_day": round(s["mw_per_day"], 3),
-               "days": round(s["days"], 1), "days_1gw": round(s["days_1gw"], 1),
-               "systems_1gw_90d": s["systems_1gw_90d"], "cell_alone_per_day": round(s["cell_alone_per_day"], 1),
-               "row_end_share": round(s["row_end_share"], 6), "last_frame": got, "totals": want,
-               "films": shown, "command": a.command,
-               "window": [site_clock.label(0.0, rec.starts)[1], site_clock.label(rec.window * 3600.0, rec.starts)[1]]}
-        if "rover_modules" in s:   # records since task 339: the figure counts the rovers' modules only
+        out = {
+            "commit": rec.header["commit"],
+            "case": rec.case(),
+            "version": rec.header["version"],
+            "site": rec.header["site"]["name"],
+            "site_mw": round(s["site_mw"], 1),
+            "modules": s["modules"],
+            "bays": s["bays"],
+            "fleet": s["fleet"],
+            "speed": s["speed"],
+            "uptime": s["uptime"],
+            "hours_a_day": s["hours_a_day"],
+            "moves": s["moves"],
+            "modules_per_day": round(s["modules_per_day"], 1),
+            # task 462: the whole number the film burns and site_run.py prints (1285.46 is 1,285, not the
+            # 1,286 of rounding the 1285.5 above again); pages.py shows it
+            "modules_per_day_whole": int(round(s["modules_per_day"])),
+            "mw_per_day": round(s["mw_per_day"], 3),
+            "days": round(s["days"], 1),
+            "days_1gw": round(s["days_1gw"], 1),
+            "systems_1gw_90d": s["systems_1gw_90d"],
+            "cell_alone_per_day": round(s["cell_alone_per_day"], 1),
+            "row_end_share": round(s["row_end_share"], 6),
+            "last_frame": got,
+            "totals": want,
+            "films": shown,
+            "command": a.command,
+            "window": [
+                site_clock.label(0.0, rec.starts)[1],
+                site_clock.label(rec.window * 3600.0, rec.starts)[1],
+            ],
+        }
+        if (
+            "rover_modules" in s
+        ):  # records since task 339: the figure counts the rovers' modules only
             out["others_per_day"] = round(s["others_modules"] / s["days"], 1)
             out["crew"] = crew_json(s)
         if a.best:
             with open(a.best, encoding="utf-8") as f:
                 b = json.load(f)
-            out["best"] = {"case": b["case"], "modules_per_day": b["modules_per_day"], "days": b["days"],
-                           "modules_per_day_whole": b.get("modules_per_day_whole"),
-                           "commit": b["commit"]}
+            out["best"] = {
+                "case": b["case"],
+                "modules_per_day": b["modules_per_day"],
+                "days": b["days"],
+                "modules_per_day_whole": b.get("modules_per_day_whole"),
+                "commit": b["commit"],
+            }
         with open(a.json, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(out, indent=2, sort_keys=True) + "\n")
     return 0

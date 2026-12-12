@@ -30,8 +30,8 @@
 #include "arm/arm.h"
 #include "arm/arm_follower.h"
 #include "arm/ik.h"
-#include "core/mj_handles.h"
 #include "arm/path_timing.h"
+#include "core/mj_handles.h"
 
 namespace {
 
@@ -103,8 +103,7 @@ cell::ModelPtr LoadScene(bool module, std::string* error) {
     }
     mjsBody* plate = mjs_addBody(tool, nullptr);
     mjs_setName(plate->element, "held_module");
-    const double m = kModuleMass, a = kModuleLength, b = kModuleWidth,
-                 t = kModuleThickness;
+    const double m = kModuleMass, a = kModuleLength, b = kModuleWidth, t = kModuleThickness;
     plate->mass = m;
     plate->ipos[0] = 0.0;
     plate->ipos[1] = 0.0;
@@ -131,8 +130,7 @@ std::string Format(const VectorXd& v, double scale = 1.0) {
 }
 
 // Distance from point p to the segment from a to b.
-double DistanceToSegment(const Vector3d& p, const Vector3d& a,
-                         const Vector3d& b) {
+double DistanceToSegment(const Vector3d& p, const Vector3d& a, const Vector3d& b) {
   const Vector3d ab = b - a;
   const double s = std::clamp((p - a).dot(ab) / ab.squaredNorm(), 0.0, 1.0);
   return (p - (a + s * ab)).norm();
@@ -183,12 +181,11 @@ class PathFollowTest : public ::testing::Test {
   void Tick(ArmFollower& follower, Watch& watch) {
     const VectorXd before = Speeds();
     const bool had_command = follower.Commanded().size() == kJoints;
-    const VectorXd last_command =
-        had_command ? follower.Commanded() : VectorXd::Zero(kJoints);
+    const VectorXd last_command = had_command ? follower.Commanded() : VectorXd::Zero(kJoints);
     follower.Update(*model_, data_.get());
     if (had_command) {
-      watch.command_step = watch.command_step.cwiseMax(
-          (follower.Commanded() - last_command).cwiseAbs());
+      watch.command_step =
+          watch.command_step.cwiseMax((follower.Commanded() - last_command).cwiseAbs());
     }
     mj_step(model_.get(), data_.get());
 
@@ -197,21 +194,17 @@ class PathFollowTest : public ::testing::Test {
     // The acceleration over the step, from the change of speed (MuJoCo's
     // qacc overstates it; see arm/arm_follower_test.cc).
     const VectorXd a = (v - before) / model_->opt.timestep;
-    watch.speed = watch.speed.cwiseMax(
-        v.cwiseAbs().cwiseQuotient(arm_.limits.velocity));
-    watch.acceleration = watch.acceleration.cwiseMax(
-        a.cwiseAbs().cwiseQuotient(arm_.limits.acceleration));
+    watch.speed = watch.speed.cwiseMax(v.cwiseAbs().cwiseQuotient(arm_.limits.velocity));
+    watch.acceleration =
+        watch.acceleration.cwiseMax(a.cwiseAbs().cwiseQuotient(arm_.limits.acceleration));
     for (int i = 0; i < kJoints; ++i) {
-      watch.torque[i] =
-          std::max(watch.torque[i],
-                   std::abs(data_->actuator_force[arm_.motor[i]]) /
-                       arm_.torque_limit[i]);
-      watch.range_margin = std::min(
-          {watch.range_margin, q[i] - arm_.lower[i], arm_.upper[i] - q[i]});
+      watch.torque[i] = std::max(
+          watch.torque[i], std::abs(data_->actuator_force[arm_.motor[i]]) / arm_.torque_limit[i]);
+      watch.range_margin =
+          std::min({watch.range_margin, q[i] - arm_.lower[i], arm_.upper[i] - q[i]});
     }
     if (follower.TimeLeft(*data_) > 0.0) {
-      watch.tracking = watch.tracking.cwiseMax(
-          follower.TrackingError(*data_).cwiseAbs());
+      watch.tracking = watch.tracking.cwiseMax(follower.TrackingError(*data_).cwiseAbs());
     }
     if (follower.Done(*data_) && watch.done_at < 0.0) {
       watch.done_at = data_->time;
@@ -244,8 +237,8 @@ class PathFollowTest : public ::testing::Test {
 
   // Checks a run against the bounds of arm/arm_follower_test.cc at
   // `speed`, and that it ended on `goal`.
-  void ExpectWithinBounds(const Watch& watch, const ArmFollower& follower,
-                          const VectorXd& goal, double speed) {
+  void ExpectWithinBounds(const Watch& watch, const ArmFollower& follower, const VectorXd& goal,
+                          double speed) {
     EXPECT_FALSE(watch.touched);
     EXPECT_GT(watch.range_margin, 0.0);
     EXPECT_TRUE(follower.Done(*data_));
@@ -260,11 +253,9 @@ class PathFollowTest : public ::testing::Test {
       // The command never jumps, from the move before to this one or along
       // it: per tick no more than the fastest the joint moves plus the
       // lead term's change (the bound of SuccessiveMovesJoinWithoutAJump).
-      EXPECT_LT(watch.command_step[i],
-                (arm_.limits.velocity[i] +
-                 arm_.lag[i] * arm_.limits.acceleration[i]) *
-                        dt * 1.1 +
-                    1e-5);
+      EXPECT_LT(
+          watch.command_step[i],
+          (arm_.limits.velocity[i] + arm_.lag[i] * arm_.limits.acceleration[i]) * dt * 1.1 + 1e-5);
     }
   }
 
@@ -277,8 +268,7 @@ class PathFollowTest : public ::testing::Test {
 };
 
 // Several waypoints in one motion, with and without a module held.
-class PayloadTest : public PathFollowTest,
-                    public ::testing::WithParamInterface<bool> {
+class PayloadTest : public PathFollowTest, public ::testing::WithParamInterface<bool> {
  protected:
   void SetUp() override { Load(GetParam()); }
 };
@@ -289,8 +279,7 @@ std::vector<VectorXd> Resampled(double spacing) {
   std::vector<VectorXd> out;
   VectorXd from = kHome;
   for (const VectorXd& to : kSweep) {
-    const int parts =
-        static_cast<int>(std::ceil((to - from).norm() / spacing));
+    const int parts = static_cast<int>(std::ceil((to - from).norm() / spacing));
     for (int k = 1; k <= parts; ++k) {
       out.push_back(from + (to - from) * (static_cast<double>(k) / parts));
     }
@@ -308,17 +297,14 @@ TEST_P(PayloadTest, MoveAlongIsWithinTheLimitsAndQuickerThanStopping) {
     Watch watch;
   };
   // From home through `waypoints`, stopping at each or in one motion.
-  auto run = [&](const std::vector<VectorXd>& waypoints, bool blended,
-                 double deviation) {
+  auto run = [&](const std::vector<VectorXd>& waypoints, bool blended, double deviation) {
     Run result;
     Reset();
     ArmFollower follower(arm_);
     std::string why;
     const double start = data_->time;
     if (blended) {
-      EXPECT_TRUE(follower.MoveAlong(waypoints, *data_,
-                                     {.max_deviation = deviation}, &why))
-          << why;
+      EXPECT_TRUE(follower.MoveAlong(waypoints, *data_, {.max_deviation = deviation}, &why)) << why;
     } else {
       EXPECT_TRUE(follower.MoveThrough(waypoints, *data_, {}, &why)) << why;
     }
@@ -330,8 +316,7 @@ TEST_P(PayloadTest, MoveAlongIsWithinTheLimitsAndQuickerThanStopping) {
       VectorXd from = kHome;
       for (const VectorXd& to : waypoints) {
         const VectorXd ab = to - from;
-        const double x =
-            std::clamp((planned - from).dot(ab) / ab.squaredNorm(), 0.0, 1.0);
+        const double x = std::clamp((planned - from).dot(ab) / ab.squaredNorm(), 0.0, 1.0);
         closest = std::min(closest, (planned - from - x * ab).norm());
         from = to;
       }
@@ -348,10 +333,9 @@ TEST_P(PayloadTest, MoveAlongIsWithinTheLimitsAndQuickerThanStopping) {
         "%s, %s: planned %.2f s, Done after %.2f s, %.2e rad off the lines\n"
         "  torque/limit:%s\n  speed/limit: %s\n  accel/limit: %s\n"
         "  tracking, mrad:%s\n",
-        GetParam() ? "with module" : "no module", name, r.planned, r.done,
-        r.off, Format(r.watch.torque).c_str(), Format(r.watch.speed).c_str(),
-        Format(r.watch.acceleration).c_str(),
-        Format(r.watch.tracking, 1e3).c_str());
+        GetParam() ? "with module" : "no module", name, r.planned, r.done, r.off,
+        Format(r.watch.torque).c_str(), Format(r.watch.speed).c_str(),
+        Format(r.watch.acceleration).c_str(), Format(r.watch.tracking, 1e3).c_str());
   };
 
   // The corners alone. Within the default 2 mrad a corner of 10 to 25
@@ -371,8 +355,7 @@ TEST_P(PayloadTest, MoveAlongIsWithinTheLimitsAndQuickerThanStopping) {
   // point, MoveAlong only slows at the corners.
   const std::vector<VectorXd> dense = Resampled(0.1);
   const Run dense_through = run(dense, false, 0.0);
-  const Run dense_along =
-      run(dense, true, PathTimingOptions::kDefaultMaxDeviation);
+  const Run dense_along = run(dense, true, PathTimingOptions::kDefaultMaxDeviation);
   std::printf("resampled to %zu waypoints:\n", dense.size());
   print("resampled, MoveThrough", dense_through);
   print("resampled, MoveAlong 0.002 rad", dense_along);
@@ -388,8 +371,7 @@ INSTANTIATE_TEST_SUITE_P(Payload, PayloadTest, ::testing::Bool(),
 TEST_F(PathFollowTest, FollowRunsATrajectoryFromTheCommandedPose) {
   std::vector<VectorXd> path = {kHome};
   path.insert(path.end(), kSweep.begin(), kSweep.end());
-  const Trajectory trajectory =
-      *Trajectory::Plan(path, arm_.limits, {.speed = 0.9});
+  const Trajectory trajectory = *Trajectory::Plan(path, arm_.limits, {.speed = 0.9});
   ArmFollower follower(arm_);
   std::string why;
   ASSERT_TRUE(follower.Follow(trajectory, *data_, &why)) << why;
@@ -435,8 +417,7 @@ TEST_F(PathFollowTest, MoveAlongRefusesWhatMoveThroughRefuses) {
     EXPECT_FALSE(follower.MoveAlong(kSweep, *data_, {.speed = speed}, &why));
   }
   for (double deviation : {-0.001, nan}) {
-    EXPECT_FALSE(follower.MoveAlong(kSweep, *data_,
-                                    {.max_deviation = deviation}, &why));
+    EXPECT_FALSE(follower.MoveAlong(kSweep, *data_, {.max_deviation = deviation}, &why));
   }
   std::printf("for example: %s\n", why.c_str());
   // Nothing was planned; the arm stays at home.
@@ -446,18 +427,17 @@ TEST_F(PathFollowTest, MoveAlongRefusesWhatMoveThroughRefuses) {
   EXPECT_TRUE(follower.MoveAlong({kSweep[2]}, *data_, {}, &why)) << why;
   ArmFollower other(arm_);
   ASSERT_TRUE(other.MoveTo(kSweep[2], *data_));
-  EXPECT_NEAR(follower.TimeLeft(*data_), other.TimeLeft(*data_),
-              1e-9 * other.TimeLeft(*data_));
+  EXPECT_NEAR(follower.TimeLeft(*data_), other.TimeLeft(*data_), 1e-9 * other.TimeLeft(*data_));
 }
 
 // ------------------------------------------------- a straight tool-tip line
 
 // What one way of running a line did.
 struct LineRun {
-  double planned = 0.0;      // s
-  double done = 0.0;         // s, until Done()
-  double plan_off = 0.0;     // m, the planned tip's farthest from the line
-  double real_off = 0.0;     // m, the measured tip's
+  double planned = 0.0;   // s
+  double done = 0.0;      // s, until Done()
+  double plan_off = 0.0;  // m, the planned tip's farthest from the line
+  double real_off = 0.0;  // m, the measured tip's
   Watch watch;
 };
 
@@ -476,8 +456,7 @@ TEST_F(PathFollowTest, StraightToolLineAsOneMotion) {
   const std::vector<Line> lines = {
       // Tool near level toward +X, pulled straight back 0.3 m toward the
       // base, as from the face of a module.
-      {"pull back, tool level", VectorXd{{0, -1.2, 1.5, 0, -0.3, 0}},
-       Vector3d(-0.3, 0, 0)},
+      {"pull back, tool level", VectorXd{{0, -1.2, 1.5, 0, -0.3, 0}}, Vector3d(-0.3, 0, 0)},
       // From home, tool down, straight up 0.3 m.
       {"lift, tool down", kHome, Vector3d(0, 0, 0.3)},
   };
@@ -486,15 +465,14 @@ TEST_F(PathFollowTest, StraightToolLineAsOneMotion) {
     Load(module);
     for (const Line& line : lines) {
       SCOPED_TRACE(line.name);
-      const Isometry3d from =
-          cell::TipPoseAt(*model_, scratch_.get(), arm_, line.start);
+      const Isometry3d from = cell::TipPoseAt(*model_, scratch_.get(), arm_, line.start);
       Isometry3d to = from;
       to.translation() += line.along;
       const std::vector<Isometry3d> poses = cell::StraightLine(from, to, 0.01);
       ASSERT_EQ(poses.size(), 31u);
       cell::IkPathReport report;
-      const std::optional<std::vector<VectorXd>> path = cell::SolveIkPath(
-          *model_, scratch_.get(), arm_, line.start, poses, 0.05, {}, &report);
+      const std::optional<std::vector<VectorXd>> path =
+          cell::SolveIkPath(*model_, scratch_.get(), arm_, line.start, poses, 0.05, {}, &report);
       ASSERT_TRUE(path) << "waypoint " << report.failed_waypoint;
 
       // Runs one way of doing it from a settled start.
@@ -514,8 +492,7 @@ TEST_F(PathFollowTest, StraightToolLineAsOneMotion) {
             ok = follower.MoveAlong(*path, *data_, {}, &why);
             break;
           case Way::kAlongTight:
-            ok = follower.MoveAlong(*path, *data_, {.max_deviation = tight},
-                                    &why);
+            ok = follower.MoveAlong(*path, *data_, {.max_deviation = tight}, &why);
             break;
           case Way::kOneMove:
             ok = follower.MoveTo(path->back(), *data_, {}, &why);
@@ -526,21 +503,18 @@ TEST_F(PathFollowTest, StraightToolLineAsOneMotion) {
         result.planned = follower.TimeLeft(*data_);
         result.watch = RunPast(follower, 0.5, [&] {
           const VectorXd planned = follower.Planned(*data_).position;
-          result.plan_off = std::max(
-              result.plan_off,
-              DistanceToSegment(
-                  cell::TipPoseAt(*model_, scratch_.get(), arm_, planned)
-                      .translation(),
-                  from.translation(), to.translation()));
+          result.plan_off =
+              std::max(result.plan_off,
+                       DistanceToSegment(
+                           cell::TipPoseAt(*model_, scratch_.get(), arm_, planned).translation(),
+                           from.translation(), to.translation()));
           mj_kinematics(model_.get(), data_.get());
           result.real_off = std::max(
               result.real_off,
-              DistanceToSegment(Tip().translation(), from.translation(),
-                                to.translation()));
+              DistanceToSegment(Tip().translation(), from.translation(), to.translation()));
         });
         result.done = result.watch.done_at - start;
-        ExpectWithinBounds(result.watch, follower, path->back(),
-                           MoveOptions::kDefaultSpeed);
+        ExpectWithinBounds(result.watch, follower, path->back(), MoveOptions::kDefaultSpeed);
         return result;
       };
       const LineRun through = run(Way::kThrough);
@@ -551,8 +525,7 @@ TEST_F(PathFollowTest, StraightToolLineAsOneMotion) {
       std::printf("%s, %s, 0.3 m in 31 waypoints:\n", line.name,
                   module ? "with module" : "no module");
       for (const auto& [name, r] :
-           {std::pair<const char*, const LineRun&>{
-                "stop every cm (MoveThrough)  ", through},
+           {std::pair<const char*, const LineRun&>{"stop every cm (MoveThrough)  ", through},
             {"MoveAlong, 0.002 rad         ", along},
             {"MoveAlong, 0.0002 rad        ", along_tight},
             {"one joint move, end to end   ", one}}) {
@@ -560,8 +533,8 @@ TEST_F(PathFollowTest, StraightToolLineAsOneMotion) {
             "  %s planned %.2f s, Done %.2f s; tip off the line %.3f mm "
             "planned, %.3f mm measured; torque/limit up to %.2f, tracking up "
             "to %.3f mrad\n",
-            name, r.planned, r.done, r.plan_off * 1e3, r.real_off * 1e3,
-            r.watch.torque.maxCoeff(), r.watch.tracking.maxCoeff() * 1e3);
+            name, r.planned, r.done, r.plan_off * 1e3, r.real_off * 1e3, r.watch.torque.maxCoeff(),
+            r.watch.tracking.maxCoeff() * 1e3);
       }
       EXPECT_LT(along.done, 0.3 * through.done);
       EXPECT_LT(along_tight.done, 0.4 * through.done);
