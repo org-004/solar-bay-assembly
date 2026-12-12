@@ -1,4 +1,5 @@
 """Fast budget selection and coverage regressions, without nested Bazel."""
+
 import json
 import unittest
 from unittest.mock import patch
@@ -19,10 +20,12 @@ class FastBudgetsTest(unittest.TestCase):
             inventory(rule(None))
 
     def test_deleting_last_covered_test_skips_bazel_test(self):
-        with patch("sys.argv", ["fast_budgets"]), \
-             patch("fast_budgets.Path.read_text", return_value=""), \
-             patch("fast_budgets.subprocess.check_output", return_value="<query/>"), \
-             patch("fast_budgets.subprocess.run") as run:
+        with (
+            patch("sys.argv", ["fast_budgets"]),
+            patch("fast_budgets.Path.read_text", return_value=""),
+            patch("fast_budgets.subprocess.check_output", return_value="<query/>"),
+            patch("fast_budgets.subprocess.run") as run,
+        ):
             main()
             run.assert_not_called()
 
@@ -43,7 +46,9 @@ class FastBudgetsTest(unittest.TestCase):
 
     def test_sandbox_bypass_and_resource_overrides(self):
         for tag in ("no-sandbox", "local", "cpu:2", "resources:memory:900", "manual"):
-            selected, reasons = inventory(rule(extra=f'<list name="tags"><string value="{tag}"/></list>'))
+            selected, reasons = inventory(
+                rule(extra=f'<list name="tags"><string value="{tag}"/></list>')
+            )
             self.assertFalse(selected)
             with self.assertRaisesRegex(ValueError, "unapproved"):
                 check(reasons, set(), set())
@@ -60,10 +65,14 @@ class FastBudgetsTest(unittest.TestCase):
 
     def test_missing_or_failed_observer(self):
         targets = {"//pkg:test"}
-        output = 'BUDGET ' + json.dumps(dict(target="//pkg:test", size="small", outcome="PASS"))
+        output = "BUDGET " + json.dumps(dict(target="//pkg:test", size="small", outcome="PASS"))
         verify_reports(targets, output)
-        for bad in ("", output.replace("PASS", "CPU"), output.replace("small", "medium"),
-                    output.replace("//pkg:test", "//pkg:other")):
+        for bad in (
+            "",
+            output.replace("PASS", "CPU"),
+            output.replace("small", "medium"),
+            output.replace("//pkg:test", "//pkg:other"),
+        ):
             with self.assertRaises(ValueError):
                 verify_reports(targets, bad)
 
