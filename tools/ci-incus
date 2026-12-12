@@ -26,8 +26,15 @@ if [[ $1 == setup ]]; then
     # Include history for the exception ratchet and tidy. Checkout credentials
     # are disabled. Keep the workspace private to the guest.
     tar -cf - . | sudo incus exec build -T -- tar --no-same-owner -C /src -xf -
-    mkdir -p "$HOME/.cache/sba-incus"
-    sudo incus config device add build cache disk source="$HOME/.cache/sba-incus" path=/cache shift=true
+    # Hosted runner filesystems may lack idmapped mounts. Give the restored
+    # cache to the guest's mapped root and let sandbox UIDs traverse it.
+    cache="$HOME/.cache/sba-incus"
+    mkdir -p "$cache"
+    chmod 755 "$cache"
+    uid=$(sudo incus exec build -- cat /proc/self/uid_map | awk '$1 == 0 {print $2}')
+    gid=$(sudo incus exec build -- cat /proc/self/gid_map | awk '$1 == 0 {print $2}')
+    sudo chown -R "${uid:?}:${gid:?}" "$cache"
+    sudo incus config device add build cache disk source="$cache" path=/cache
     exit
 fi
 
