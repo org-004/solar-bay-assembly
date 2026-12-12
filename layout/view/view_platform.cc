@@ -230,114 +230,40 @@ void DrawUnit(Sketch* s, double xb, double inward, double y0, double z0, const U
   }
 }
 
-}  // namespace
-
-PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
-  cell::DataPtr data = cell::MakeData(model);
-  mj_kinematics(&model, data.get());
-  const mjData& d = *data;
-  auto name_of = [&](int g) {
-    const char* n = mj_id2name(&model, mjOBJ_GEOM, g);
-    return n != nullptr ? std::string(n) : std::string();
-  };
-  auto centre = [&](int g) {
-    return P3{d.geom_xpos[3 * g], d.geom_xpos[3 * g + 1], d.geom_xpos[3 * g + 2]};
-  };
-  // A box's half extents along the world's axes, as it is turned.
-  auto half = [&](int g) {
-    const mjtNum* m = d.geom_xmat + 9 * g;
-    const mjtNum* h = model.geom_size + 3 * g;
-    P3 out{};
-    for (int i = 0; i < 3; ++i) {
-      out[i] =
-          std::abs(m[3 * i]) * h[0] + std::abs(m[3 * i + 1]) * h[1] + std::abs(m[3 * i + 2]) * h[2];
-    }
-    return out;
-  };
-
-  // The platforms, from the racks' members.
+struct PlatformParts {
   std::map<std::string, Platform> racks;
-  for (int g = 0; g < model.ngeom; ++g) {
-    const std::string n = name_of(g);
-    if (!StartsWith(n, "flat_rack_") || n.size() < 12) continue;
-    Platform& p = racks[n.substr(10, 1)];
-    const P3 c = centre(g), h = half(g);
-    if (p.rack.empty()) {
-      p.rack = n.substr(10, 1);
-      p.x0 = c[0] - h[0], p.x1 = c[0] + h[0], p.y0 = c[1] - h[1], p.y1 = c[1] + h[1];
-    }
-    p.x0 = std::min(p.x0, c[0] - h[0]), p.x1 = std::max(p.x1, c[0] + h[0]);
-    p.y0 = std::min(p.y0, c[1] - h[1]), p.y1 = std::max(p.y1, c[1] + h[1]);
-    p.top = std::max(p.top, c[2] + h[2]);
-    if (n.size() > 5 && n.compare(n.size() - 5, 5, "_deck") == 0) p.deck = g;
-    hidden_.push_back(g);
-  }
-  if (racks.empty()) {
-    hidden_.clear();
-    return;
-  }
-  double mid = 0.0;
-  for (const auto& [k, p] : racks) mid += (p.x0 + p.x1) / 2 / static_cast<double>(racks.size());
-  for (auto& [k, p] : racks) p.inward = (p.x0 + p.x1) / 2 < mid ? 1.0 : -1.0;
-  auto platform_at = [&](double x) -> Platform* {
-    for (auto& [k, p] : racks) {
+  std::vector<Pedestal> pedestals;
+  std::vector<std::pair<P3, P3>> presenters, magazines, others;
+
+  const Platform* PlatformAt(double x) const {
+    for (const auto& [key, p] : racks) {
       if (x >= p.x0 && x <= p.x1) return &p;
     }
     return nullptr;
-  };
-
-  // The pedestals and presenters, from the items' boxes; the other checked
-  // boxes the controls must not overlap.
-  std::vector<Pedestal> pedestals;
-  std::vector<std::pair<P3, P3>> presenters, magazines, others;
-  for (int g = 0; g < model.ngeom; ++g) {
-    const std::string n = name_of(g);
-    const P3 c = centre(g), h = half(g);
-    if (StartsWith(n, "item_pedestal_") && model.geom_type[g] == mjGEOM_BOX) {
-      Pedestal ped;
-      ped.geom = g, ped.c = c, ped.h = h;
-      for (const ArmUse& arm : layout.arms) {
-        if (arm.track) continue;
-        if (std::abs(arm.base_pos[0] - c[0]) <= h[0] && std::abs(arm.base_pos[1] - c[1]) <= h[1]) {
-          ped.arm = &arm;
-          ped.kind = KindOf(arm.model);
-          ped.mount_z = arm.base_pos[2];
-        }
-      }
-      if (ped.kind != nullptr && platform_at(c[0]) != nullptr) {
-        pedestals.push_back(ped);
-        hidden_.push_back(g);
-        continue;
-      }
-    }
-    if (StartsWith(n, "item_rivet_presenter_") && model.geom_type[g] == mjGEOM_BOX) {
-      presenters.push_back({c, h});
-      hidden_.push_back(g);
-      continue;
-    }
-    if (StartsWith(n, "stock_rails_") && model.geom_type[g] == mjGEOM_BOX) {
-      magazines.push_back({c, h});
-      hidden_.push_back(g);
-    }
-    if (StartsWith(n, "item_") || StartsWith(n, "stock_") || StartsWith(n, "pallet")) {
-      others.push_back({c, h});
-    }
   }
 
-  Sketch s(&fixed_);
+  void DrawPad(Sketch& s) const;
+  void DrawSkids(Sketch& s) const;
+  void DrawPedestals(Sketch& s) const;
+  void DrawPresenters(Sketch& s) const;
+  void DrawMagazines(Sketch& s) const;
+  void DrawControls(Sketch& s, std::vector<PlatformPicture::Unchecked>& unchecked) const;
+};
+
+void PlatformParts::DrawPad(Sketch& s) const {
   // The pad: crushed aggregate under both platforms and the lane, drawn 1 mm
   // over the floor.
-  {
-    double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const auto& [k, p] : racks) {
-      x0 = std::min(x0, p.x0), x1 = std::max(x1, p.x1);
-      y0 = std::min(y0, p.y0), y1 = std::max(y1, p.y1);
-    }
-    s.Mark(racks.begin()->second.deck);
-    s.Box({x0 - 2.4, y0 - 1.0, -0.02}, {x1 + 2.4, y1 + 1.0, 0.001}, kPad, 0.0f);
+  double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const auto& [k, p] : racks) {
+    x0 = std::min(x0, p.x0), x1 = std::max(x1, p.x1);
+    y0 = std::min(y0, p.y0), y1 = std::max(y1, p.y1);
   }
+  s.Mark(racks.begin()->second.deck);
+  s.Box({x0 - 2.4, y0 - 1.0, -0.02}, {x1 + 2.4, y1 + 1.0, 0.001}, kPad, 0.0f);
+}
 
-  for (auto& [key, p] : racks) {
+void PlatformParts::DrawSkids(Sketch& s) const {
+  for (const auto& [key, p] : racks) {
     s.Mark(p.deck);
     const double xc = (p.x0 + p.x1) / 2, top = p.top;
     const Section& r = kW14x26;
@@ -379,7 +305,7 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     // 0.10 m inside its edges (325); end headers; grating supports.
     std::vector<std::pair<double, const Section*>> members;
     for (const Pedestal& ped : pedestals) {
-      if (platform_at(ped.c[0]) != &p) continue;
+      if (PlatformAt(ped.c[0]) != &p) continue;
       const double plate = std::min(ped.kind->base_plate, 2.0 * std::min(ped.h[0], ped.h[1]));
       const double off = std::max(plate / 2 - 0.10, ped.kind->member.bf / 2 + 0.005);
       members.push_back({ped.c[1] - off, &ped.kind->member});
@@ -442,14 +368,16 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
       }
     }
   }
+}
 
+void PlatformParts::DrawPedestals(Sketch& s) const {
   // The pedestals: base plate on the cross members, the square hollow
   // section, gussets below and above, anchor bolts, the top plate at the
   // arm's base.
   for (const Pedestal& ped : pedestals) {
     s.Mark(ped.geom);
     const ArmKind& k = *ped.kind;
-    const Platform& p = *platform_at(ped.c[0]);
+    const Platform& p = *PlatformAt(ped.c[0]);
     const double cx = ped.c[0], cy = ped.c[1], zb = p.top, t = k.plate;
     const double room = 2.0 * std::min(ped.h[0], ped.h[1]);
     const double plate = std::min(k.base_plate, room), top_plate = std::min(k.top_plate, room);
@@ -504,11 +432,13 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
       s.Post(bx, by, r, zb + t, zb + t + 0.6 * r + 0.01, kShim, 0.5f);
     }
   }
+}
 
+void PlatformParts::DrawPresenters(Sketch& s) const {
   // The rivet presenters: a grey box in the checked box, bolted to the skid
   // by a base flange, a lid on top.
   for (const auto& [c, h] : presenters) {
-    Platform* p = platform_at(c[0]);
+    const Platform* p = PlatformAt(c[0]);
     if (p == nullptr) continue;
     s.Mark(p->deck);
     const double z0 = c[2] - h[2], z1 = c[2] + h[2];
@@ -522,13 +452,15 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
              c[1] + (i < 2 ? -1 : 1) * (h[1] - 0.007), 0.006, z0 + 0.012, z0 + 0.022, kShim, 0.5f);
     }
   }
+}
 
+void PlatformParts::DrawMagazines(Sketch& s) const {
   // The rail magazine's lanes: a box in the stock's colour, walls to the
   // checked box's top, open at the top, where it presents the top rail at
   // the stock's pick place (layout: the lane keeps it there; how is not
   // modelled).
   for (const auto& [c, h] : magazines) {
-    Platform* p = platform_at(c[0]);
+    const Platform* p = PlatformAt(c[0]);
     if (p == nullptr) continue;
     s.Mark(p->deck);
     const double z0 = c[2] - h[2], z1 = c[2] + h[2], t = 0.012;
@@ -541,9 +473,12 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     s.Box({lo[0] + t, lo[1] + t, z1 - 0.10}, {hi[0] - t, hi[1] - t, z1 - 0.09}, kPanel,
           0.1f);  // the stack's top, inside
   }
+}
 
+void PlatformParts::DrawControls(Sketch& s,
+                                 std::vector<PlatformPicture::Unchecked>& unchecked) const {
   // The controls on each platform.
-  for (auto& [key, p] : racks) {
+  for (const auto& [key, p] : racks) {
     const ControlsSpot* spot = nullptr;
     for (const ControlsSpot& c : kControls) {
       if (key == c.rack) spot = &c;
@@ -556,7 +491,7 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     std::vector<const Pedestal*> mine;
     int micros = 0, nutrunners = 0;
     for (const Pedestal& ped : pedestals) {
-      if (platform_at(ped.c[0]) != &p) continue;
+      if (PlatformAt(ped.c[0]) != &p) continue;
       mine.push_back(&ped);
       const std::string& m = ped.arm->model;
       if (m == "kr210_r2700_2") floor.insert(floor.begin(), {0.60, 0.45, 0.95, kController});
@@ -649,10 +584,106 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
     for (int i = 0; i < 3; ++i)
       s.Post(xl, yl, 0.035, zt + 0.12 + i * 0.07, zt + 0.185 + i * 0.07, lights[i], 0.5f);
 
-    unchecked_.push_back({"controls_stand_" + key,
-                          {std::min(xb - p.inward * 0.08, xf), y0, top},
-                          {std::max(xb - p.inward * 0.08, xf), y1, zt + 0.33}});
+    unchecked.push_back({"controls_stand_" + key,
+                         {std::min(xb - p.inward * 0.08, xf), y0, top},
+                         {std::max(xb - p.inward * 0.08, xf), y1, zt + 0.33}});
   }
+}
+
+}  // namespace
+
+PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
+  cell::DataPtr data = cell::MakeData(model);
+  mj_kinematics(&model, data.get());
+  const mjData& d = *data;
+  auto name_of = [&](int g) {
+    const char* n = mj_id2name(&model, mjOBJ_GEOM, g);
+    return n != nullptr ? std::string(n) : std::string();
+  };
+  auto centre = [&](int g) {
+    return P3{d.geom_xpos[3 * g], d.geom_xpos[3 * g + 1], d.geom_xpos[3 * g + 2]};
+  };
+  // A box's half extents along the world's axes, as it is turned.
+  auto half = [&](int g) {
+    const mjtNum* m = d.geom_xmat + 9 * g;
+    const mjtNum* h = model.geom_size + 3 * g;
+    P3 out{};
+    for (int i = 0; i < 3; ++i) {
+      out[i] =
+          std::abs(m[3 * i]) * h[0] + std::abs(m[3 * i + 1]) * h[1] + std::abs(m[3 * i + 2]) * h[2];
+    }
+    return out;
+  };
+
+  PlatformParts parts;
+  auto& racks = parts.racks;
+  // The platforms, from the racks' members.
+  for (int g = 0; g < model.ngeom; ++g) {
+    const std::string n = name_of(g);
+    if (!StartsWith(n, "flat_rack_") || n.size() < 12) continue;
+    Platform& p = racks[n.substr(10, 1)];
+    const P3 c = centre(g), h = half(g);
+    if (p.rack.empty()) {
+      p.rack = n.substr(10, 1);
+      p.x0 = c[0] - h[0], p.x1 = c[0] + h[0], p.y0 = c[1] - h[1], p.y1 = c[1] + h[1];
+    }
+    p.x0 = std::min(p.x0, c[0] - h[0]), p.x1 = std::max(p.x1, c[0] + h[0]);
+    p.y0 = std::min(p.y0, c[1] - h[1]), p.y1 = std::max(p.y1, c[1] + h[1]);
+    p.top = std::max(p.top, c[2] + h[2]);
+    if (n.size() > 5 && n.compare(n.size() - 5, 5, "_deck") == 0) p.deck = g;
+    hidden_.push_back(g);
+  }
+  if (racks.empty()) {
+    hidden_.clear();
+    return;
+  }
+  double mid = 0.0;
+  for (const auto& [k, p] : racks) mid += (p.x0 + p.x1) / 2 / static_cast<double>(racks.size());
+  for (auto& [k, p] : racks) p.inward = (p.x0 + p.x1) / 2 < mid ? 1.0 : -1.0;
+
+  // The pedestals and presenters, from the items' boxes; the other checked
+  // boxes the controls must not overlap.
+  for (int g = 0; g < model.ngeom; ++g) {
+    const std::string n = name_of(g);
+    const P3 c = centre(g), h = half(g);
+    if (StartsWith(n, "item_pedestal_") && model.geom_type[g] == mjGEOM_BOX) {
+      Pedestal ped;
+      ped.geom = g, ped.c = c, ped.h = h;
+      for (const ArmUse& arm : layout.arms) {
+        if (arm.track) continue;
+        if (std::abs(arm.base_pos[0] - c[0]) <= h[0] && std::abs(arm.base_pos[1] - c[1]) <= h[1]) {
+          ped.arm = &arm;
+          ped.kind = KindOf(arm.model);
+          ped.mount_z = arm.base_pos[2];
+        }
+      }
+      if (ped.kind != nullptr && parts.PlatformAt(c[0]) != nullptr) {
+        parts.pedestals.push_back(ped);
+        hidden_.push_back(g);
+        continue;
+      }
+    }
+    if (StartsWith(n, "item_rivet_presenter_") && model.geom_type[g] == mjGEOM_BOX) {
+      parts.presenters.push_back({c, h});
+      hidden_.push_back(g);
+      continue;
+    }
+    if (StartsWith(n, "stock_rails_") && model.geom_type[g] == mjGEOM_BOX) {
+      parts.magazines.push_back({c, h});
+      hidden_.push_back(g);
+    }
+    if (StartsWith(n, "item_") || StartsWith(n, "stock_") || StartsWith(n, "pallet")) {
+      parts.others.push_back({c, h});
+    }
+  }
+
+  Sketch s(&fixed_);
+  parts.DrawPad(s);
+  parts.DrawSkids(s);
+  parts.DrawPedestals(s);
+  parts.DrawPresenters(s);
+  parts.DrawMagazines(s);
+  parts.DrawControls(s, unchecked_);
 }
 
 void PlatformPicture::Draw(const mjModel& model, const mjData& /*data*/, mjvScene* scene) const {
