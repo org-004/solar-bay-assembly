@@ -1,4 +1,6 @@
-// A window that draws a MuJoCo simulation and steps it in real time.
+// Purpose: Provide an interactive window for a MuJoCo simulation. The viewer manages
+// rendering, camera input and playback while the calling program supplies the model and
+// controls how it advances.
 //
 // Programs that want to watch a simulation call RunViewer with their model
 // and state, and optionally say how to step it, how to reset it, and what

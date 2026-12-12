@@ -1,3 +1,6 @@
+# Purpose: Build the simulations that replay assembly plans under physical loads. The analysis
+# tools turn the recorded motion and contacts into measurements and fault reports.
+
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")

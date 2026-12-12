@@ -1,11 +1,8 @@
 # The bay: its parts, figures and sources
 
-What one bay of a real single-axis tracker is made of, and what a 40 ft shipping container
-is to a truck, a ship and a crane, written down so that models and code can be built from
-it. The models are `models/bay.xml` and `models/container.xml`; the same figures are in
-`bay/bay_hardware.h` and `src/container.h`; `bay/bay_hardware_test.cc` and
-`tests/container_test.cc` hold the three together. The cell (`models/cell.xml`) still uses
-its old square tube and does not load either model.
+This document collects the dimensions, masses and assembly tolerances used to model
+one solar tracker bay and its shipping container. It explains where each figure came
+from and how the design leaves room for tools to align and fasten the parts.
 
 **How to read the tables.** Every figure stands in a table row, and the row's last cell
 says where the figure comes from:

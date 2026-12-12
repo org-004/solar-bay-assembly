@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The close-ups of a registered version: a rail held at its place while its strap is tightened from
-below, and a module set on its rails and riveted from below, each from the committed plan at its
-own speed.
+"""Purpose: Record close-up views of rail fastening and module installation from a registered
+assembly plan. Choose the framing from the cell geometry so different layouts can be compared
+at their planned speed.
 
 Nothing here is chosen per layout. The framing rule:
 

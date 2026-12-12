@@ -1,3 +1,7 @@
+# Purpose: Build and test the cell layouts, from reading a proposed arrangement through
+# planning, replay and scoring. Supply the model files and plans that the command-line tools
+# and viewer need at runtime.
+
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")

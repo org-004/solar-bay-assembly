@@ -1,4 +1,7 @@
-// The platforms drawn as they are to be built; see layout/view/view_platform.h.
+// Purpose: Find the support structures and equipment in a cell model and draw the steel
+// platforms, fixtures and control stands in their place. Keep the drawing separate from the
+// geometry used for collision checks.
+
 #include "layout/view/view_platform.h"
 
 #include <algorithm>

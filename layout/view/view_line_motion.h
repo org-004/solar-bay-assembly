@@ -1,3 +1,6 @@
+// Purpose: Describe how playback animates the equipment that holds rails and sets rivets. The
+// viewer uses the plan to position parts that stay parked in the checked layout.
+
 // The line's hold-downs and rivet heads in the viewer's playback:
 // drawing only. A line's layout (layout/layout_line.h) draws them as fixed
 // items, parked: each hold-down's beam lifted hold_down_lift_m above a rail's

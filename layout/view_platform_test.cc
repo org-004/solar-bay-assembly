@@ -1,8 +1,6 @@
-// The cell's viewer draws the platforms as built (layout/view/view_platform.h) in
-// place of the flat racks' members and the boxes of the pedestals,
-// presenters and rail magazine, which stay in the model unchanged; what it
-// draws outside every checked box (the controls stands) keeps clear of every
-// checked box.
+// Purpose: Check that detailed platforms replace the intended boxes in the viewer and that
+// the control stands stay clear of equipment in representative cell layouts.
+
 #include "layout/view/view_platform.h"
 
 #include <cmath>

@@ -1,7 +1,6 @@
-// The cell's two platforms in the layout viewer drawn as they are to be built
-// (picture only): the steel skid as the mass rows count it
-// (rover_cell/mass/rows.csv, category "skid"), each arm's fabricated pedestal,
-// the rivet presenters, the rail magazine and the controls on each platform.
+// Purpose: Define the platform drawing used by the layout viewer. It tracks which model
+// shapes to hide, which details to draw and which control stands extend beyond the checked
+// boxes.
 //
 // The layout's model keeps its checked shapes (the flat racks'
 // flat_rack_<a|b>_* members, the items' boxes) untouched, so every check, row

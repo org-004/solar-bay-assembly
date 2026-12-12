@@ -1,5 +1,5 @@
-// The cell's rover in the layout viewer drawn with the rover's look
-// (viewer/rover_look.h): the same drawing as the field's scene.
+// Purpose: Describe how the cell viewer replaces the rover’s collision boxes with a detailed
+// drawing that follows the tube as it moves. The simulation keeps using the original boxes.
 //
 // The layout's model keeps its checked rover boxes (rover_body,
 // rover_mast_<k>, rover_saddle_<k>, rover_cheek_<k>_*, rover_wheel_*; layout/layout_rover.h;

@@ -1,5 +1,5 @@
-// Dressing for a picture of a layout: what the viewer draws besides the
-// layout's own geometry, and where it draws the layout.
+// Purpose: Describe the scene changes a picture can request, from moving the layout in the
+// frame to adding nearby vehicles. These changes affect only the rendered view.
 //
 // The layout's model is not changed: the dressing acts on the viewer's scene
 // after each update (cell::ViewerHooks::decorate), so every check, row and

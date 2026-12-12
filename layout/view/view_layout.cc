@@ -1,4 +1,6 @@
-// Draws a layout of the cell (rover_cell/layouts/<name>.json) in a window.
+// Purpose: Open a cell layout in the interactive viewer. Interpret camera and playback
+// options, load the selected assembly state or plan and coordinate the drawings with planned
+// or simulated motion.
 //
 //   bazel run --config=opt //layout:viewer_layout -- below
 //   bazel run --config=opt //layout:viewer_layout -- below --state bare

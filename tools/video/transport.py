@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""The working system on its trucks: the chosen cell stowed on its rollbacks, the reference
-fleet of rovers on its rigs, and the whole system in a row, counted and drawn.
+"""Purpose: Count the trucks needed to move a stowed assembly cell and its rover fleet. Check
+the loaded dimensions and draw the vehicles individually and together for the transport
+report.
 
     tools/video/transport.sh                # remake the pictures and the record (one command)
     python3 -I tools/video/transport.py --figures   # print the counts from the tree (needs the

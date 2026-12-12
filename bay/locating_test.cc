@@ -1,4 +1,7 @@
-// Check capture across the placement gate, pin clearance and lift forces.
+// Purpose: Check the alignment calculations across the allowed range of module positions and
+// angles. Verify that pins fit, the tool clears nearby parts and the required force leaves
+// the module seated. Deliberately poor fits check that the limits catch failures.
+
 #include "bay/locating.h"
 
 #include <algorithm>

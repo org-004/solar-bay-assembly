@@ -1,4 +1,7 @@
-// Capture and forces as a tapered nose aligns a module with the rail slots.
+// Purpose: Predict whether a tapered tool can align the slots in a module and its rails
+// before the pins go in. Relate placement error and slot tolerances to the available opening,
+// required force and risk of lifting the module.
+
 // Each obround slot is a line segment swept by a disc. A pin passes through
 // both slots when the gap between segments plus the pin diameter fits within
 // the sum of the disc radii. Offsets are in the tube frame, in metres and radians.

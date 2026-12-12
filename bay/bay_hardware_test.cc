@@ -1,5 +1,6 @@
-// Checks that the model of one bay, models/bay.xml, and bay/bay_hardware.h
-// describe the same bay:
+// Purpose: Check that the simulated bay matches the hardware design. Compare the parts,
+// masses and fastening points and look for overlaps in the assembled model.
+
 //   - every site of Fastenings(), Locators() and Holds() is in the model, on
 //     the body the header names, at the header's position and orientation in
 //     the tube's frame (body "bay_frame"), and there are no other such sites;

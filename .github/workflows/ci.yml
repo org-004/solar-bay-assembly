@@ -1,3 +1,6 @@
+# Purpose: Check proposed changes and the main branch for source quality, test failures and
+# resource budget regressions. Manual runs also exercise the weekly suite.
+
 name: CI
 
 on:
@@ -55,6 +58,11 @@ jobs:
         with:
           fetch-depth: 0  # Compare the fast test exceptions with the PR base or previous push.
           persist-credentials: false
+
+      - name: Check file descriptions
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        run: python3 -B tools/file_purpose.py --base "$BASE"
 
       - uses: actions/cache/restore@v6
         with:

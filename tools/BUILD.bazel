@@ -1,5 +1,6 @@
-# The repository's own checks that Bazel runs. tools/check.sh runs them with
-# the rest before landing.
+# Purpose: Register repository checks as Bazel tests so local runs and CI exercise the same
+# rules for source files, build settings and maintenance scripts.
+
 load("//tools:py3_test.bzl", "py3_test")
 
 # Every tracked .cc at most 1,000 lines, every .h at most 600 and opening with
@@ -141,4 +142,11 @@ py3_test(
     size = "small",
     srcs = ["fast_budgets.py"],
     main = "fast_budgets_test.py",
+)
+
+py3_test(
+    name = "file_purpose_test",
+    size = "small",
+    srcs = ["file_purpose.py"],
+    main = "file_purpose_test.py",
 )

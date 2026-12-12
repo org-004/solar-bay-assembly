@@ -1,4 +1,5 @@
-// A bay's shared rail under two modules set on unclamped rails.
+// Purpose: Check whether aligning a second module disturbs the first when both rest on a
+// shared rail. Simulate how the rail moves under different pin and clamp conditions.
 //
 // UnclampedRailsTest (bay/locate_physics_test.cc) sets one module
 // on two rails held only by their tabs and saddles and locates it. In a bay

@@ -1,6 +1,6 @@
-// One bay of a single-axis solar tracker as it really is: a round torque
-// tube section, the rails across it, the modules on the rails, and every
-// point where one part is fastened to another.
+// Purpose: Define the dimensions and relative positions of the tube, rails, modules and
+// fasteners in one solar tracker bay. The model generator and assembly checks use this
+// geometry as their common reference.
 //
 // bay/sources.md is the source of every figure here: it says which are
 // published, which are derived and which were designed in this project, and

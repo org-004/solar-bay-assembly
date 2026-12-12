@@ -1,4 +1,7 @@
 #!/bin/bash
+# Purpose: Record a simulated module installation as a GIF so reviewers can inspect the motion
+# and settling of the parts during a planned assembly cycle.
+
 # physics_gif.sh NAME OUT.gif [SIZE(WxH) SPEED COLORS] [viewer camera options...]
 #
 # A GIF of one module's take and set of the committed plan of a layout, run in
