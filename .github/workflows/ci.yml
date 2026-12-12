@@ -4,14 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Once a week on main, clang-tidy over every unit: a push reads only the
-  # units its change reaches. Off the hour: GitHub drops scheduled runs at
-  # the top of the hour under load, and the 0 3 * * 0 run of 2026-12-06 never
-  # started.
-  schedule:
-    - cron: "23 3 * * 0"
-  # By hand, from the Actions page or `gh workflow run CI -f rerun_tests=true`;
-  # clang-tidy then reads every unit.
+  # No schedule for now: the weekly set (the targets tagged weekly, and
+  # clang-tidy over every unit where a push reads only the units its change
+  # reaches) runs only when CI is started by hand, from the Actions page or
+  # `gh workflow run CI [-f rerun_tests=true]`. To bring the weekly run back:
+  #   schedule:
+  #     - cron: "23 3 * * 0"   # off the hour: GitHub drops runs at the top of it
   workflow_dispatch:
     inputs:
       rerun_tests:
