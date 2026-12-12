@@ -134,8 +134,8 @@ TEST(ScoreLayout, AllListsEveryScoredLayout) {
   }
 }
 
-// Task 509: an existing card is computed again on main after a change lands
-// (.github/workflows/scores.yml), but a new layout's first card is its
+// Task 509: an existing card is computed again on main by the Scores workflow,
+// run by hand (.github/workflows/scores.yml), but a new layout's first card is its
 // branch's: every committed plan has its committed card.
 TEST(ScoreLayout, EveryPlanHasItsCard) {
   const char* plans = std::getenv("PLAN_DIR");

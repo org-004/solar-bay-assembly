@@ -52,7 +52,7 @@ TEST(Mix, TheChosenLayoutAndItsTwin) {
   ASSERT_TRUE(mix.has_value()) << error;
   EXPECT_TRUE(error.empty()) << error;
   // The committed card holds a mix. Task 509: a branch that edits a bound file, the twin's plan or the mix's
-  // code does not compute the card again (main's Scores job does, .github/workflows/scores.yml), so a card
+  // code does not compute the card again (the Scores workflow does on main when run by hand), so a card
   // whose mix is not the one computed now is named, not failed; the figures below are the mix computed now.
   ASSERT_TRUE(card->mix.has_value()) << "rover_cell/scores/" << *chosen << ".json has no mix";
   if (ScorecardToJson(*card) != [&] {
@@ -60,8 +60,8 @@ TEST(Mix, TheChosenLayoutAndItsTwin) {
         c.mix = mix;
         return ScorecardToJson(c);
       }()) {
-    std::printf("rover_cell/scores/%s.json: its mix predates a file it is computed from; main's Scores job "
-                "computes it again after landing\n", chosen->c_str());
+    std::printf("rover_cell/scores/%s.json: its mix predates a file it is computed from; the Scores workflow "
+                "computes it again when run\n", chosen->c_str());
   }
   // Five measures, and three of the changeover when a mixed run is committed (run 206).
   ASSERT_EQ(mix->measures.size(), mix->plan_mix_sha256.empty() ? 5u : 8u);
