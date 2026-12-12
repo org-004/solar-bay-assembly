@@ -26,7 +26,7 @@
 //tools/landing:landing_test timeout=long
 //tools:file_size_test local
 
-# Measured OOM at 256 MiB. Recheck with tools/fast_budgets --probe-memory.
+# Measured OOM at 256 MiB. Recheck with python3 -B tools/fast_budgets.py --probe-memory.
 //arm:arm_follower_test MEMORY
 //arm:arm_test MEMORY
 //arm:ik_test MEMORY

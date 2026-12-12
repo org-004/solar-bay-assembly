@@ -94,7 +94,7 @@ test:ubsan --test_env=UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
 # command and absent on CI and where there is no memory limit (task 233).
 try-import %workspace%/bazel-memory.bazelrc
 
-# tools/fast_budgets runs the eligible small tests under delegated cgroups v2.
+# tools/fast_budgets.py runs the eligible small tests under delegated cgroups v2.
 test:fast-budgets --test_size_filters=small
 test:fast-budgets --strategy=TestRunner=linux-sandbox
 test:fast-budgets --experimental_sandbox_enforce_resources_regexp=^TestRunner$
