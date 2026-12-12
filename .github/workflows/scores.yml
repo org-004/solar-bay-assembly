@@ -1,7 +1,7 @@
 name: Scores
 
 # Task 509 (the owner's rule C8): the committed score cards (rover_cell/scores/<layout>.json) are computed again
-# here, after a change lands, never on an engineer's branch. On each push to main, tools/publish/scores.py finds
+# here, on main, never on an engineer's branch. It is started by hand only: tools/publish/scores.py finds
 # the kept cards (those //layout:scorecard_test compared on every push before 509: the lines and the reference
 # v17_legs pair) whose inputs moved since the computation their stamp names (rover_cell/scores_stamps.json:
 # every file the computation reads, by hash); only then is Bazel set up (the CI's disk cache, read only) and
@@ -12,14 +12,10 @@ name: Scores
 # workflow's token starts no other workflow (the next push's CI tests what it wrote). A frozen card (the weekly
 # layouts') is left as its branch wrote it; scorecard_weekly_test holds it to the program each Sunday.
 on:
-  push:
-    branches: [main]
-  # Sunday, after CI's weekly run starts: every kept card computed again whatever its stamp says, so that a
-  # file a card reads that its stamp does not name cannot leave it behind the code for more than a week.
-  schedule:
-    - cron: "47 5 * * 0"
-  # By hand: gh workflow run Scores [--ref BRANCH] [-f force=true] [-f all=true]
+  # By hand only: gh workflow run Scores [--ref BRANCH] [-f force=true] [-f all=true]
   # (force: every kept card again; all: every card, the frozen ones too, e.g. when scorecard_weekly_test is red).
+  # No push or schedule starts it: a kept card stays stale (kpi/rover_cell.py's notes say STALE) until someone
+  # runs this, and only force catches a file a card reads that its stamp does not name.
   workflow_dispatch:
     inputs:
       force:
@@ -31,7 +27,7 @@ on:
         type: boolean
         default: false
 
-# One at a time, never cancelled midway: a push while a run computes waits (a newer push replaces a waiting
+# One at a time, never cancelled midway: a run started while one computes waits (a newer one replaces a waiting
 # one, which is harmless: each run computes at the branch's head as it finds it).
 concurrency:
   group: scores-${{ github.ref }}
@@ -63,7 +59,7 @@ jobs:
           echo "names=$names" >> "$GITHUB_OUTPUT"
 
       - uses: bazel-contrib/setup-bazel@0.19.2
-        if: ${{ steps.stale.outputs.names != '' || inputs.force || inputs.all || github.event_name == 'schedule' }}
+        if: ${{ steps.stale.outputs.names != '' || inputs.force || inputs.all }}
         with:
           bazelisk-cache: true
           repository-cache: true
@@ -72,7 +68,7 @@ jobs:
 
       # The CI's cache of //... at --config=opt (ci.yml), read only.
       - uses: actions/cache/restore@v6
-        if: ${{ steps.stale.outputs.names != '' || inputs.force || inputs.all || github.event_name == 'schedule' }}
+        if: ${{ steps.stale.outputs.names != '' || inputs.force || inputs.all }}
         with:
           path: /home/runner/.cache/bazel-disk
           key: bazel-disk-arm64-${{ github.run_id }}-${{ github.run_attempt }}
@@ -82,7 +78,7 @@ jobs:
 
       - name: Compute the stale kept cards again
         env:
-          FORCE: ${{ (inputs.force || github.event_name == 'schedule') && '--force' || '' }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
           ALL: ${{ inputs.all && '--all' || '' }}
         shell: bash
         run: |

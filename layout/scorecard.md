@@ -28,8 +28,8 @@ program prints the figures.
   a committed plan, an unknown layout or a usage error.
 - **An existing card is main's (task 509, the owner's rule C8).** A branch that moves cards (a planner,
   checker, verifier, torque, motor, mass-row, bound, physics-record or rates edit) does not write them again:
-  `.github/workflows/scores.yml` computes each kept card again with `--write` on `main` after the change
-  lands, and commits it only when its bytes changed, with a stamp (`rover_cell/scores_stamps.json`) naming the
+  `.github/workflows/scores.yml` computes each kept card again with `--write` on `main` when it is started by
+  hand (`gh workflow run Scores`), and commits it only when its bytes changed, with a stamp (`rover_cell/scores_stamps.json`) naming the
   commit it was computed at. Kept: the cards `//layout:scorecard_test` compared on every push before 509 (the
   lines and the reference v17_legs pair); frozen: the weekly layouts', held by `scorecard_weekly_test`.
   `python3 tools/publish/scores.py status` says which card is stale and why. A new layout's first card is

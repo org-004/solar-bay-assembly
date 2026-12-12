@@ -1,7 +1,7 @@
 name: Faults
 
 # Task 506 (the owner's rule C8): the committed fault records (rover_cell/faults/<layout>.json) are counted again
-# here, after a change lands, never on an engineer's branch. On each push to main, tools/publish/faults.py finds
+# here, on main, never on an engineer's branch. It is started by hand only: tools/publish/faults.py finds
 # the kept records (the chosen version's) whose inputs moved since the count its stamp names
 # (rover_cell/faults/stamps.json: every file the count reads, by hash); only then is Bazel set up (the CI's disk
 # cache, read only) and each stale record counted again with its own command. tools/publish/push.sh commits the
@@ -10,9 +10,9 @@ name: Faults
 # Publish run, and a push made with this workflow's token starts no other workflow. A frozen record (every
 # other) is left as its branch counted it.
 on:
-  push:
-    branches: [main]
-  # By hand: gh workflow run Faults [--ref BRANCH] [-f force=true] (force: count every kept record again).
+  # By hand only: gh workflow run Faults [--ref BRANCH] [-f force=true] (force: count every kept record again).
+  # No push starts it: the count is a lagging figure, and a kept record stays stale (kpi/rover_cell.py's note
+  # says STALE) until someone runs this. Run Scores first when cards are stale too: a card is an input here.
   workflow_dispatch:
     inputs:
       force:
@@ -20,7 +20,7 @@ on:
         type: boolean
         default: false
 
-# One at a time, never cancelled midway: a push while a count runs waits (a newer push replaces a waiting one,
+# One at a time, never cancelled midway: a run started while a count runs waits (a newer one replaces a waiting one,
 # which is harmless: each run counts at the branch's head as it finds it).
 concurrency:
   group: faults-${{ github.ref }}

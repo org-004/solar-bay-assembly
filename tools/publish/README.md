@@ -97,7 +97,8 @@ manager's render container): `promote.sh` remakes the transport record and, sinc
 
 **A branch that changes the fault count's code, its tables (`rover_cell/faults/*.csv`) or a counted layout's plan
 does not count the existing records again.** `.github/workflows/faults.yml` (workflow "Faults", its own
-concurrency group: it never waits for or holds a Publish run) does it on `main` after the change lands:
+concurrency group: it never waits for or holds a Publish run) does it on `main` when someone starts it
+(`gh workflow run Faults`; no push does: the count is a lagging figure, not a check of every change):
 
 - `python3 tools/publish/faults.py status` (seconds, no Bazel) holds each **kept** record to its stamp in
   `rover_cell/faults/stamps.json`: the hash of every file it was counted from (the source closure of
@@ -128,7 +129,8 @@ concurrency group: it never waits for or holds a Publish run) does it on `main` 
 **A branch that moves cards (a planner, checker, verifier, torque, motor, mass-row, bound, physics-record or
 rates edit) does not compute the existing cards again** (`score_layout --all --refresh`, `<name> --write`).
 `.github/workflows/scores.yml` (workflow "Scores", its own concurrency group, never cancelled) does it on
-`main` after the change lands, the shape of the faults job above:
+`main` when someone starts it (`gh workflow run Scores`; no push or schedule does), the shape of the faults job
+above:
 
 - `python3 tools/publish/scores.py status` (seconds, no Bazel) holds each **kept** card to its stamp in
   `rover_cell/scores_stamps.json`: the hash of every file it was computed from (the source closure of
@@ -141,8 +143,8 @@ rates edit) does not compute the existing cards again** (`score_layout --all --r
   again with `score_layout <name> --write`, the runner's 4 cores side by side, the bays of 8 first (a
   9-module card's mix holds its twin's torque gate). `push.sh ... rover_cell/scores rover_cell/scores_stamps.json`
   commits only the cards whose bytes changed, and the stamp, as `Publish: scores <layouts> at <short sha>`,
-  rebasing onto `main` when it moved (never forced). Sunday 05:47 UTC it computes every kept card whatever
-  the stamps say (a file a card reads that the stamp misses cannot hold it back longer than a week).
+  rebasing onto `main` when it moved (never forced). `-f force=true` computes every kept card whatever
+  the stamps say (the only way a file a card reads that the stamp misses is caught).
 - **Kept** (44 when task 509 landed): the cards `//layout:scorecard_test` compared on every push before 509, every
   layout's but the weekly ones (`rover_cell_v1`, `WEEKLY_ONE_POSTURE_LAYOUTS`, `SCORECARD_CANDIDATE_LAYOUTS`):
   the lines and the reference v17_legs pair. **Frozen** (30): the weekly layouts' cards, superseded versions
@@ -154,6 +156,6 @@ rates edit) does not compute the existing cards again** (`score_layout --all --r
 - While a chosen version's card predates a file it was computed from, `kpi/rover_cell.py`'s notes on
   `s_per_module`, `assumed_s` and `torque_ratio` open `STALE <layout> computed at <commit> before <file>
   changed`, until the job's computation lands. A card the job writes is an input of the chosen version's
-  fault record and of the pages: the Faults and Publish runs of the next push take it up.
+  fault record and of the pages: start Faults after it, and the Publish run of the next push takes the pages up.
 - Still the branch's: a new layout's first card (`score_layout <layout> --write`, `tools/evolution/add.sh`);
   `score_layout_test` fails a committed plan without one.

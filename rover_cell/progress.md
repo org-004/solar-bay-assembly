@@ -1010,9 +1010,9 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
-| check_rows_failed | 0 rows | <= 0 rows | pass |
-| least_clearance_m | 0.053 m | >= 0.05 m | pass |
-| least_work_clearance_m | 0.0188 m | >= 0.015 m | pass |
+| check_rows_failed | 2 rows | <= 0 rows | FAIL |
+| least_clearance_m | 0 m | >= 0.05 m | FAIL |
+| least_work_clearance_m | 0 m | >= 0.015 m | FAIL |
 | transit_load_a_kg | 10417.2 kg | <= 10700.0 kg | pass |
 | transit_load_b_kg | 9577.7 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
