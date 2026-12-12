@@ -59,10 +59,10 @@ jobs:
       - uses: actions/cache/restore@v6
         with:
           path: ~/.cache/sba-incus
-          key: sba-incus-ubuntu2404-arm64-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: sba-incus-ubuntu2404-arm64-
+          key: sba-incus-debian13-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sba-incus-debian13-arm64-
 
-      - name: Provision Ubuntu 24.04 build container
+      - name: Provision Debian 13 build container
         id: container
         run: tools/ci-incus setup
 
@@ -79,6 +79,8 @@ jobs:
       # Keep the ordinary tests above, including all legacy exceptions.
       # Reuse their compiled objects but require fresh observer reports.
       - name: Enforce fast test budgets
+        # A failure in the ordinary suite must not hide budget results.
+        if: ${{ !cancelled() && steps.container.outcome == 'success' }}
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
         shell: bash
@@ -98,7 +100,7 @@ jobs:
         if: ${{ !cancelled() && steps.container.outcome == 'success' }}
         with:
           path: ~/.cache/sba-incus
-          key: sba-incus-ubuntu2404-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          key: sba-incus-debian13-arm64-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Links of the READMEs
         if: ${{ !cancelled() }}
@@ -136,10 +138,10 @@ jobs:
       - uses: actions/cache/restore@v6
         with:
           path: ~/.cache/sba-incus
-          key: sba-incus-ubuntu2404-arm64-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: sba-incus-ubuntu2404-arm64-
+          key: sba-incus-debian13-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sba-incus-debian13-arm64-
 
-      - name: Provision Ubuntu 24.04 build container
+      - name: Provision Debian 13 build container
         id: container
         run: tools/ci-incus setup
 

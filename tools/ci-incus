@@ -1,6 +1,6 @@
 #!/bin/bash
-# GitHub's disposable ARM runner. Keep the Ubuntu 24.04 simulation environment
-# and org/transport.py's delegated session, without installing agent software.
+# GitHub's disposable ARM runner. Match org/incus/up.sh's engineer image and
+# org/transport.py's delegated session, without installing agent software.
 set -euo pipefail
 
 if [[ $1 == setup ]]; then
@@ -10,9 +10,9 @@ if [[ $1 == setup ]]; then
     # Docker on hosted runners can set the forwarding policy to DROP.
     sudo iptables -I FORWARD -i incusbr0 -j ACCEPT
     sudo iptables -I FORWARD -o incusbr0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-    sudo incus launch images:ubuntu/24.04 build -c security.nesting=true
+    sudo incus launch images:debian/13 build -c security.nesting=true
     sudo incus exec build -- bash -ec '
-        for i in {1..60}; do getent hosts ports.ubuntu.com && break; sleep 1; done
+        for i in {1..60}; do getent hosts deb.debian.org && break; sleep 1; done
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
         apt-get install -y --no-install-recommends build-essential git python3 curl ca-certificates \
