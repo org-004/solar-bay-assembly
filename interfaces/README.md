@@ -52,6 +52,30 @@ metres, kilograms, seconds, radians, newtons.
 
 ## Changes
 
+### 2026-12-11, task 523 (`523-take-the-sun-shrouds-off`): J and F off the rover; the drive and battery kept
+
+**What.** The owner decided on 2026-12-11 that the field rover carries no sun structure, as the cell carries no
+canopy: the joint is assumed readable (`directives/objectives.md`, Program 3); a bench test (the owner's) is what
+would reopen it. Task 486's J and F (task 441's design) come off the rover, the scene and this envelope. The drive
+and battery stay as 486 sized them for the rover with J and F, so they keep a margin
+(`docs/rover-drive/envelope523.py`, `--check` passes):
+
+| Field | Before | After | Basis |
+|---|---|---|---|
+| `shroud_joint_mass`, `shroud_far_mass`, `shroud_added_mass`, `shroud_close_time` | 38.8, 18.8, 57.6 kg, 0.45 s | **removed** | the owner's decision |
+| `mass_counted` | 2,533.9 kg | **2,476.3 kg** | der: the sum without J and F; gate 2,600 kg, **margin 123.7 kg** |
+| `tyre_deflection_ratio` | 0.209 | 0.205 | der: 2,888.7 kg laden over 215 kN/m |
+| `snapshot_camera` | inside J's trough, after J's skirts | on the near cradle at the same pose; P1 is its 0.6 s capture alone | the PRO S's rating (80 klux, pub) against the joint's shade (3.4-20 klux) |
+| `drive_*`, `battery_*` | 486's | **unchanged** (bases note the margin) | kept: the 9,520 N start gives **1.064 m/s^2** on the 2,888.7 kg laden rover (1.0 needed); a shift needs **10.46 of 13.96 kWh** usable (margin 3.50) |
+
+**Effect on each program.**
+
+| Program | What changes |
+|---|---|
+| Rover cell | Reads no changed field. **Task 486's R6 probe no longer applies**: it found rivet_arm_0a's link 4 151.4 mm into J's floor and nut_arm_0 98.1 mm into F's far wall (v67: 151.1 mm, and nut_arm_1's M12 nutrunner 148.3 mm into J's wall), and asked for J and F to be folded clear of the lane or the cell re-planned. With nothing on the rover's carriage for the sun, the chosen line's plan stands as it was planned; nothing is queued for the cell's manager. |
+| Field placement | The scene carries no J or F: their bodies, their C16 rows (`c16_shroud_j`, `c16_shroud_f`), P1's wait for J's skirts and `--shrouds` are gone; P1 is the PRO S's 0.6 s capture. The fault record is back to 17 limit rows (`fault_count` still refuses a mismatch; 486's 19-row cache lines are still read, without those two rows). `placement_sweep --mix` 12.075 -> **MIXFIG s** a bay; the mass gate's margin 66.1 -> 123.7 kg. **The count (500 bays a type, 414's seeds, judged as 513 judges): COUNTFIG.** Sweeps and the count: `docs/field-placement-without-shrouds/README.md`. |
+| Site | -57.6 kg a rover; reads no changed field. `tools/video/transport.py --check` passes (the rig's trailer 20,368.6 of 25,900 lb). |
+
 ### 2026-12-11, task 486 (`486-make-the-placement-scene-s`): the shrouds J and F and the Mech-Eye PRO S on the rover, the drive and battery re-sized, the AF302's width in service
 
 **What.** The field program's adopted sun fix (task 441's shrouds, task 439's F1, turn 497) goes on the rover, and

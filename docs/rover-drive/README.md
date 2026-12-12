@@ -42,3 +42,16 @@
   exits 0 only if the envelope holds every field it prints. `envelope374.py --check` now reports the changed fields
   as differing.
 - Entry in `interfaces/README.md`, "Changes", 2026-12-09 (task 379).
+
+# The drive and battery of task 486, kept for the rover without J and F (task 523)
+
+- `envelope486.py` (task 486; no section above): the drive and battery re-sized for task 441's sun structures J
+  and F, the PRO S and the lashing eyes, 2,946.3 kg laden. Its `--check` held at `cdf40043`; since task 523 it
+  reports the four withdrawn fields, `mass_counted` and `tyre_deflection_ratio` as differing.
+- `envelope523.py` (`python3 -I docs/rover-drive/envelope523.py [--check]` from the repository's root; numpy and
+  scipy): the owner withdrew J and F on 2026-12-11; the drive and battery stay as 486 sized them. It prints
+  `mass_counted` 2,476.3 kg (gate 2,600, margin 123.7), the kept 9,520 N's start up 15 % on the 2,888.7 kg laden
+  rover (1.064 m/s^2 against `accel_travel` 1.0) and the kept 21s17p battery's shift need (10.46 of 13.96 kWh
+  usable, margin 3.50). `--check` exits 0 only if the envelope holds 486's fields less J's and F's, with these, and
+  the margins hold. Output in `envelope523_output.txt`.
+- Entry in `interfaces/README.md`, "Changes", 2026-12-11 (task 523).

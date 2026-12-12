@@ -4,6 +4,7 @@ and the AF302's width in service, into interfaces/rover_envelope.json.
 
 python3 -I docs/rover-drive/envelope486.py           # prints the before / after table and every field (~3 s)
 python3 -I docs/rover-drive/envelope486.py --check   # exit 0 only if the envelope holds every field printed
+                                                     # (held at cdf40043; task 523 withdrew J and F: envelope523.py)
 
 Run from the repository's root, as envelope379.py (numpy, scipy; the same fetched commits). The drive and battery are task
 362's envelope362.py re-converged as envelope379.py does it (`drive_at`), on 379's rover plus the eyes, the shrouds and the
