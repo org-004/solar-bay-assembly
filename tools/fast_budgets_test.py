@@ -1,8 +1,9 @@
 """Fast budget selection and coverage regressions, without nested Bazel."""
 import json
 import unittest
+from unittest.mock import patch
 
-from fast_budgets import check, inventory, select, verify_reports
+from fast_budgets import check, inventory, main, select, verify_reports
 
 
 def rule(size="small", extra=""):
@@ -16,6 +17,18 @@ class FastBudgetsTest(unittest.TestCase):
         self.assertEqual(inventory(rule("large")), (set(), set()))
         with self.assertRaisesRegex(ValueError, "declare size"):
             inventory(rule(None))
+
+    def test_deleting_last_covered_test_skips_bazel_test(self):
+        with patch("sys.argv", ["fast_budgets"]), \
+             patch("fast_budgets.Path.read_text", return_value=""), \
+             patch("fast_budgets.subprocess.check_output", return_value="<query/>"), \
+             patch("fast_budgets.subprocess.run") as run:
+            main()
+            run.assert_not_called()
+
+    def test_cannot_trade_one_exception_for_another(self):
+        with self.assertRaisesRegex(ValueError, "new exception"):
+            select(rule("medium"), {"//pkg:test medium"}, {"//pkg:deleted medium"})
 
     def test_legacy_reasons_only_shrink(self):
         selected, reasons = inventory(rule("medium", '<string name="timeout" value="long"/>'))
