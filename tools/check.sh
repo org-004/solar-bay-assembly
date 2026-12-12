@@ -124,7 +124,7 @@ step derived python3 -B tools/publish/publish.py check$all
 
 # Said before Bazel starts, and kept for --failed should the call be stopped there.
 bazel_steps=no
-for s in bazel-test tidy plan-replay-weekly; do wants "$s" && bazel_steps=yes; done
+for s in fast-inventory bazel-test tidy plan-replay-weekly; do wants "$s" && bazel_steps=yes; done
 if [ "$bazel_steps" = yes ]; then
   if [ -n "$failed" ]; then
     printf '%s\n' "$failed" > "$state"
@@ -133,6 +133,9 @@ if [ "$bazel_steps" = yes ]; then
     rm -f "$state"
   fi
 fi
+
+# Validate the exception list even on machines without delegated cgroups.
+step fast-inventory python3 -B tools/fast_budgets.py --check-only --base origin/main
 
 # The steps that build with Bazel. The fast tier is the tests of size small or
 # medium; a --test_size_filters given after -- wins.

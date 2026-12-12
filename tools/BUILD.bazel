@@ -129,3 +129,10 @@ py3_test(
     ],
     main = "publish/films_test.py",
 )
+
+py3_test(
+    name = "fast_budgets_test",
+    size = "small",
+    srcs = ["fast_budgets.py"],
+    main = "fast_budgets_test.py",
+)

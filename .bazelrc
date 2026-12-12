@@ -93,3 +93,14 @@ test:ubsan --test_env=UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
 # The slot's memory budget, written by tools/bazel (run by Bazelisk) before each
 # command and absent on CI and where there is no memory limit (task 233).
 try-import %workspace%/bazel-memory.bazelrc
+
+# tools/fast_budgets runs the eligible small tests under delegated cgroups v2.
+test:fast-budgets --test_size_filters=small
+test:fast-budgets --strategy=TestRunner=linux-sandbox
+test:fast-budgets --experimental_sandbox_enforce_resources_regexp=^TestRunner$
+test:fast-budgets --default_test_resources=memory=256,1024,4096,16384
+test:fast-budgets --default_test_resources=cpu=1,2,3,4
+test:fast-budgets --run_under=@test_budgets//:observer
+test:fast-budgets --nocache_test_results
+test:fast-budgets --test_output=all
+test:fast-budgets --keep_going

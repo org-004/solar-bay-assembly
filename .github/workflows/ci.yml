@@ -43,6 +43,8 @@ jobs:
     timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 150 || 90 }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # Compare the fast test exceptions with the PR base or previous push.
 
       # Installs Bazelisk, which reads .bazelversion, and keeps its download
       # and the repository cache between runs.
@@ -76,6 +78,18 @@ jobs:
         env:
           RERUN: ${{ inputs.rerun_tests && '--nocache_test_results' || '' }}
         run: bazel test --config=opt $RERUN //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
+
+      # Keep the ordinary tests above, including all legacy exceptions.
+      # Reuse their compiled objects but require fresh observer reports.
+      - name: Enforce fast test budgets
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        shell: bash
+        run: tools/fast_budgets --base "$BASE" 2>&1 | tee -a "$RUNNER_TEMP/bazel-test.log"
+
+      - name: Recheck legacy memory exceptions
+        if: github.event_name == 'schedule'
+        run: tools/fast_budgets --probe-memory
 
       # Kept even when a test fails: Bazel does not cache a failed result,
       # and what did pass need not run again on the fix.
