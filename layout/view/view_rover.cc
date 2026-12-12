@@ -1,5 +1,5 @@
-// The cell's rover drawn with the rover's look; see layout/view_rover.h.
-#include "layout/view_rover.h"
+// The cell's rover drawn with the rover's look; see layout/view/view_rover.h.
+#include "layout/view/view_rover.h"
 
 #include <cmath>
 #include <cstdlib>

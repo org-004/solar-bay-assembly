@@ -1,7 +1,7 @@
 // The line's hold-downs and rivet heads in the viewer's playback
-// (layout/view_line_motion.h).
+// (layout/view/view_line_motion.h).
 
-#include "layout/view_line_motion.h"
+#include "layout/view/view_line_motion.h"
 
 #include <algorithm>
 #include <cmath>

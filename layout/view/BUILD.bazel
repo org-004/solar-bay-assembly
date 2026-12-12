@@ -1,0 +1,58 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+package(default_visibility = ["//layout:__pkg__"])
+
+# The cell's rover in the viewer is drawn with the rover's look
+# (viewer/rover_look.h), the drawing the field's scene uses too; the model's
+# checked rover boxes are not changed (layout/view/view_rover.h).
+cc_library(
+    name = "view_rover",
+    srcs = ["view_rover.cc"],
+    hdrs = ["view_rover.h"],
+    deps = [
+        "//interfaces:rover_envelope",
+        "//layout",
+        "//viewer:rover_look",
+        "@mujoco",
+    ],
+)
+
+# The platforms as built in the viewer (skid, pedestals, presenters, rail
+# magazine, controls), drawn over the checked boxes, which are not changed
+# (layout/view/view_platform.h).
+cc_library(
+    name = "view_platform",
+    srcs = ["view_platform.cc"],
+    hdrs = ["view_platform.h"],
+    deps = [
+        "//core:mj_handles",
+        "//layout",
+        "@mujoco",
+    ],
+)
+
+# The binary in //layout supplies the model, plan and layout runfiles.
+cc_library(
+    name = "viewer_main",
+    srcs = [
+        "view_dress.cc",
+        "view_dress.h",
+        "view_layout.cc",
+        "view_line_motion.cc",
+        "view_line_motion.h",
+    ],
+    deps = [
+        ":view_platform",
+        ":view_rover",
+        "//core:mj_handles",
+        "//layout",
+        "//layout:layout_check",
+        "//layout:layout_model",
+        "//layout:layout_plan",
+        "//layout:layout_player",
+        "//physics:physics_run",
+        "//viewer:viewer_lib",
+        "@mujoco",
+        "@nlohmann_json//:json",
+    ],
+)

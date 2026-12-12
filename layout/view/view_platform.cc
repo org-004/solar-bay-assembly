@@ -1,5 +1,5 @@
-// The platforms drawn as they are to be built; see layout/view_platform.h.
-#include "layout/view_platform.h"
+// The platforms drawn as they are to be built; see layout/view/view_platform.h.
+#include "layout/view/view_platform.h"
 
 #include <algorithm>
 #include <array>

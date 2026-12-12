@@ -16,7 +16,7 @@ Nothing here is chosen per layout. The framing rule:
           base and outward along the line, AZ_OFF_DEG off the line's cross direction, at the kind's distance and
           elevation (CAMERA).
   shade   every body of the layout's canopy (layout/layout_model.cc: canopy_<part>, canopy_ceiling) is hidden
-          in the scene with viewer_layout --dress (layout/view_dress.h): the cell is assumed shaded by the site
+          in the scene with viewer_layout --dress (layout/view/view_dress.h): the cell is assumed shaded by the site
           (the owner), and no shade structure is drawn in a close-up.
 
 A layout or plan it cannot frame (no such steps, arms or tube) is refused with what is missing.

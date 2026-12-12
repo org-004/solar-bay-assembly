@@ -27,7 +27,7 @@
 //
 // Each added geom is marked as one of the model's geoms (objtype mjOBJ_GEOM):
 // a skid's or a stand's shapes as its rack's deck, a pedestal's as its item
-// box, so that a dressing (layout/view_dress.h) hides or moves them with what
+// box, so that a dressing (layout/view/view_dress.h) hides or moves them with what
 // they stand on.
 #ifndef LAYOUT_VIEW_PLATFORM_H_
 #define LAYOUT_VIEW_PLATFORM_H_

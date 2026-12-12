@@ -50,7 +50,7 @@ struct ViewerHooks {
   std::function<bool()> quit;
   // Called each frame after the scene is updated from the model and before
   // it is drawn: it may hide, move or add the scene's geoms (a picture's
-  // dressing, layout/view_dress.h). If empty, the scene is drawn as updated.
+  // dressing, layout/view/view_dress.h). If empty, the scene is drawn as updated.
   std::function<void(mjvScene*)> decorate;
 };
 

@@ -137,6 +137,7 @@ cc_library(
         "torque_limits.h",
     ],
     visibility = [
+        "//layout/view:__pkg__",
         "//physics:__pkg__",
     ],
     deps = [
@@ -156,6 +157,7 @@ cc_library(
     ],
     hdrs = ["layout_model.h"],
     visibility = [
+        "//layout/view:__pkg__",
         "//physics:__pkg__",
     ],
     deps = [
@@ -209,23 +211,6 @@ cc_test(
     ],
 )
 
-# Draws a layout in a window, in a state of the bay or at a work point.
-#   bazel run --config=opt //layout:viewer_layout -- below --state finished
-# The cell's rover in the viewer is drawn with the rover's look
-# (viewer/rover_look.h), the drawing the field's scene uses too; the model's
-# checked rover boxes are not changed (layout/view_rover.h).
-cc_library(
-    name = "view_rover",
-    srcs = ["view_rover.cc"],
-    hdrs = ["view_rover.h"],
-    deps = [
-        ":layout",
-        "//interfaces:rover_envelope",
-        "//viewer:rover_look",
-        "@mujoco",
-    ],
-)
-
 cc_test(
     name = "view_rover_test",
     size = "small",
@@ -235,24 +220,10 @@ cc_test(
     deps = [
         ":layout",
         ":layout_model",
-        ":view_rover",
         "//core:mj_handles",
+        "//layout/view:view_rover",
         "//viewer:rover_look",
         "@googletest//:gtest_main",
-        "@mujoco",
-    ],
-)
-
-# The platforms as built in the viewer (skid, pedestals, presenters, rail
-# magazine, controls), drawn over the checked boxes, which are not changed
-# (layout/view_platform.h).
-cc_library(
-    name = "view_platform",
-    srcs = ["view_platform.cc"],
-    hdrs = ["view_platform.h"],
-    deps = [
-        ":layout",
-        "//core:mj_handles",
         "@mujoco",
     ],
 )
@@ -266,38 +237,20 @@ cc_test(
     deps = [
         ":layout",
         ":layout_model",
-        ":view_platform",
         "//core:mj_handles",
+        "//layout/view:view_platform",
         "@googletest//:gtest_main",
         "@mujoco",
     ],
 )
 
+# Draws a layout in a window, in a state of the bay or at a work point.
+#   bazel run --config=opt //layout:viewer_layout -- below --state finished
 cc_binary(
     name = "viewer_layout",
-    srcs = [
-        "view_dress.cc",
-        "view_dress.h",
-        "view_layout.cc",
-        "view_line_motion.cc",
-        "view_line_motion.h",
-    ],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
-    deps = [
-        ":layout",
-        ":layout_check",
-        ":layout_model",
-        ":layout_plan",
-        ":view_platform",
-        ":view_rover",
-        "//core:mj_handles",
-        "//physics:physics_run",
-        "//viewer:rover_look",
-        "//viewer:viewer_lib",
-        "@mujoco",
-        "@nlohmann_json//:json",
-    ],
+    deps = ["//layout/view:viewer_main"],
 )
 
 # The checks on a layout (layout/layout_check.h) and the program that prints
@@ -334,6 +287,7 @@ cc_library(
         "pair_query_cache.h",
     ],
     visibility = [
+        "//layout/view:__pkg__",
         "//physics:__pkg__",
     ],
     deps = [
@@ -886,6 +840,7 @@ cc_library(
         "layout_ways.h",
     ],
     visibility = [
+        "//layout/view:__pkg__",
         "//physics:__pkg__",
     ],
     deps = [
@@ -926,6 +881,7 @@ cc_library(
         "layout_plan_tries.h",
     ],
     visibility = [
+        "//layout/view:__pkg__",
         "//physics:__pkg__",
     ],
     deps = [

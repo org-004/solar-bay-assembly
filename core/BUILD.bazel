@@ -11,6 +11,7 @@ cc_library(
         "//bay:__pkg__",
         "//field_placement:__pkg__",
         "//layout:__pkg__",
+        "//layout/view:__pkg__",
         "//physics:__pkg__",
         "//viewer:__pkg__",
     ],

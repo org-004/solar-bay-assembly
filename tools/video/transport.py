@@ -29,7 +29,7 @@ tilted deck, and height (`rover_rig`). A truck over any limit is not legal: `--c
 fail. Each truck's margins are its limit less its figure (or its figure less a least limit); the
 tightest is the least as a share of its limit.
 
-What it draws (layout/view_dress.h, through //layout:viewer_layout --dress): the cell is the
+What it draws (layout/view/view_dress.h, through //layout:viewer_layout --dress): the cell is the
 layout's own stowed model (`--state stowed`: everything that travels, the arms at their stow
 poses), each platform moved onto its trailer's deck; its flat-rack outline is replaced by the
 skid drawn from dimensions. Tractors, trailers, skids, the rovers and the person are drawn

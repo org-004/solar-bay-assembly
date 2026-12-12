@@ -2,7 +2,7 @@
 // (viewer/rover_look.h) in place of its checked boxes, which stay in the
 // model unchanged: the look's shapes in its order and its colours, the
 // chassis on rover_body's footprint, a cradle at each saddle.
-#include "layout/view_rover.h"
+#include "layout/view/view_rover.h"
 
 #include <cmath>
 #include <cstdlib>

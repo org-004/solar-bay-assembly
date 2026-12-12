@@ -1,5 +1,5 @@
 // The rover's look: the one drawing of the rover beneath the modules that the
-// cell's viewer (layout/view_rover.h) and the field's scene
+// cell's viewer (layout/view/view_rover.h) and the field's scene
 // (field_placement/placement_visual.cc) both draw, each at the dimensions it
 // uses. Picture only: nothing here is a body, a contact, a mass or a checked
 // box.
