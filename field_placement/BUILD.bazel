@@ -19,14 +19,14 @@ cc_library(
 )
 
 # The program's tests in one target (P4.googletest may not grow): row travel,
-# and run 104's R1 capture, R2 modes and R4 baseline placement in physics
-# (task 178: on 150, 300 and 500 kN/m tyres and three draws).
+# and the capture, the modes and the baseline placement in physics
+# (on 150, 300 and 500 kN/m tyres and three draws).
 cc_test(
     name = "row_drive_test",
     size = "large",
     srcs = ["row_drive_test.cc"],
     data = ["//interfaces:rover_envelope.json"],
-    # Task 418: four placements on threads (about 2 min of two cores).
+    # Four placements on threads (about 2 min of two cores).
     tags = TAKES_2_CPUS,
     deps = [
         ":placement_model",
@@ -37,8 +37,7 @@ cc_test(
 
 cc_test(
     name = "field_placement_test",
-    # Run 119: medium (300 s); about 35 s alone, small's 60 s timed out beside a sweep.
-    # Task 178: large (900 s); six placements on threads, 174 s beside a 4-thread sweep.
+    # Large (900 s): six placements on threads, 174 s beside a 4-thread sweep.
     size = "large",
     srcs = [
         "p1_imu_test.cc",
@@ -57,7 +56,7 @@ cc_test(
     ],
 )
 
-# Task 432: the scene's rover is the rover's look (viewer/rover_look.h).
+# The scene's rover is the rover's look (viewer/rover_look.h).
 cc_test(
     name = "placement_visual_test",
     size = "small",
@@ -79,7 +78,7 @@ cc_library(
     hdrs = ["joint_model.h"],
 )
 
-# Task 146: the rover beneath the modules, its figures read from
+# The rover beneath the modules, its figures read from
 # interfaces/rover_envelope.json (a binary or test that uses it lists the
 # file in its data). Include as "field_placement/rover_machine.h".
 cc_library(
@@ -91,7 +90,7 @@ cc_library(
 
 cc_library(
     name = "placement_model",
-    # Task 189: placement_visual.* is the picture's geometry (ModelSettings::visual).
+    # placement_visual.* is the picture's geometry (ModelSettings::visual).
     srcs = [
         "placement_model.cc",
         "placement_visual.cc",
@@ -125,7 +124,7 @@ cc_library(
 
 cc_library(
     name = "placement_control",
-    # Task 185: mode_sense.* is the rover's modes from its inclinometer after a release.
+    # mode_sense.* is the rover's modes from its inclinometer after a release.
     srcs = [
         "mode_sense.cc",
         "placement_control.cc",
@@ -145,7 +144,7 @@ cc_library(
 
 cc_library(
     name = "placement_sim",
-    # Task 215: entry_* is the parallel-park entry planned (162) and driven in the scene.
+    # entry_* is the parallel-park entry, planned and driven in the scene.
     srcs = [
         "entry_drive.cc",
         "entry_path.cc",
@@ -179,12 +178,12 @@ cc_library(
     ],
 )
 
-# R1, R2, R4 and the sweeps of R5 to R7 (field_placement/placement_sweep.cc).
-# Task 200: --mix, the measure over bays of 8 and 9 modules by one controller,
+# The capture, the modes, the baseline and the sweeps (field_placement/placement_sweep.cc).
+# --mix is the measure over bays of 8 and 9 modules by one controller,
 # which kpi/field_placement.py runs (//kpi:field_placement_test).
-# Linked with MuJoCo's LTO and tagged manual (bazel/lto.bzl, task 485): a sweep
+# Linked with MuJoCo's LTO and tagged manual (bazel/lto.bzl): a sweep
 # costs less CPU, the same lines byte for byte. //field_placement:placement_sweep_nolto
-# is the same program linked as before, which //... builds. A variant copy run for
+# is the same program linked without it, which //... builds. A variant copy run for
 # hours gets the saving by being declared with mujoco_lto_binary too.
 mujoco_lto_binary(
     name = "placement_sweep",
@@ -201,7 +200,7 @@ mujoco_lto_binary(
     ],
 )
 
-# Task 414: the limits a placement is judged against (placement_sweep's
+# The limits a placement is judged against (placement_sweep's
 # margins, fault_count's faults).
 cc_library(
     name = "placement_limits",
@@ -215,7 +214,7 @@ cc_library(
     ],
 )
 
-# Task 414: the count of faults in placing a bay as a site leaves it: the
+# The count of faults in placing a bay as a site leaves it: the
 # spreads' table (faults/spreads.csv), its draws, the records, and the count
 # (field_placement/fault_count.cc). The count of record is a manual run:
 #   bazel run --config=opt //field_placement:fault_count -- --bays 1000 \
@@ -253,7 +252,7 @@ cc_binary(
     ],
 )
 
-# Task 414: the table reads, its draws are the scene's at zero spread, and
+# The table reads, its draws are the scene's at zero spread, and
 # the committed count's record holds its own totals (no placement is run).
 cc_test(
     name = "fault_count_test",
@@ -271,13 +270,13 @@ cc_test(
     ],
 )
 
-# Task 341: the placement's recording record, which the landing page shows.
+# The placement's recording record, which the landing page shows.
 exports_files(
     ["recording.json"],
     visibility = ["//tools/landing:__pkg__"],
 )
 
-# Task 200: what kpi/field_placement.py reads of this package besides the
+# What kpi/field_placement.py reads of this package besides the
 # binary: its source (whether it has --mix) and the committed sweep record.
 filegroup(
     name = "kpi_field_placement_files",
@@ -292,8 +291,8 @@ filegroup(
     ],
 )
 
-# Task 501 (R5): a count split into shards (--shard A:B --cache FILE) and merged (--merge FILE ...)
-# writes the record one run writes, byte for byte: two bays of two sites at 0.1 ms. Task 513: the
+# A count split into shards (--shard A:B --cache FILE) and merged (--merge FILE ...)
+# writes the record one run writes, byte for byte: two bays of two sites at 0.1 ms. The
 # shards judged again with --judge raw give the record of a raw run byte for byte.
 py3_test(
     name = "fault_count_shard_test",
@@ -307,7 +306,7 @@ py3_test(
     tags = TAKES_2_CPUS,
 )
 
-# Task 513 (R3): two counts' rates and their difference with its 95 % interval, over sites.
+# Two counts' rates and their difference with its 95 % interval, over sites.
 py3_test(
     name = "count_rates_test",
     size = "small",
@@ -315,11 +314,11 @@ py3_test(
     main = "count_rates_test.py",
 )
 
-# Task 200: records/mix_sweep.txt (placement_sweep --mix --sweep 100, read by
+# records/mix_sweep.txt (placement_sweep --mix --sweep 100, read by
 # the KPI placed_ok) equal to a fresh run, weekly (bazel/weekly.bzl), or by hand:
 #   bazel test --config=opt //field_placement:mix_sweep_weekly_test
-# Run 245: the whole sweep is about 8,200 CPU s (200 placements at 41 CPU s), more
-# than the 3600 s of one test on 4 vCPUs (it timed out in run 47645978568), so it
+# The whole sweep is about 8,200 CPU s (200 placements at 41 CPU s), more
+# than the 3600 s of one test on 4 vCPUs, so it
 # is 10 Bazel shards of 10 draws, one thread each (about 14 min, and 4 shards at a
 # time on 4 cores): every draw is compared with its line of records/mix_sweep_draws.txt.
 py3_test(
@@ -336,7 +335,7 @@ py3_test(
     tags = WEEKLY_TAGS,
 )
 
-# Task 189: the GIF of a placement in 3D from placement_sweep --baseline
+# The GIF of a placement in 3D from placement_sweep --baseline
 # --poses FILE (the scene with its visual geometry and the state every 20 ms):
 # tools/video/placement_record.sh. Needs a display (Xvfb).
 cc_binary(

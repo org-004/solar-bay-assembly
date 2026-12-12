@@ -5,7 +5,7 @@
 // here changes its plan: every function below gives the plain answer for
 // it, and the plan file has no field of stages.
 //
-// The rules (R1), which the planner follows and the verifier holds:
+// The rules, which the planner follows and the verifier holds:
 //   - places: at stage s the tube, and the part of the bay built so far,
 //     stand at the stage's place (StageLayout(layout, s) of
 //     layout/layout_stages.h, the tube moved by its tube_offset_m along +Y);
@@ -31,11 +31,11 @@
 //     transfer, where the checker's ways rows ("stage <a> to <b>") hold
 //     it; an arm that is not there is a fault, and the schedule's samples
 //     measure it against the tube where it is on its way. Two opt-in
-//     fields of run 222 relax this (layout/layout_ways.h):
-//     first_rail_early lets each stage's first rail take start with its
-//     transfer and hold the rail through it, and ways_when_clear lets a
-//     transfer start while an arm's "back to wait" step still runs, once
-//     that arm is clear of the moving bay.
+//     fields relax this (layout/layout_ways.h): first_rail_early lets each
+//     stage's first rail take start with its transfer and hold the rail
+//     through it, and ways_when_clear lets a transfer start while an arm's
+//     "back to wait" step still runs, once that arm is clear of the moving
+//     bay.
 //   - the ways: tube_in brings the tube to the first stage's place; release
 //     and bay_out are after the last transfer and the bay leaves from the
 //     last stage's place. Between bays the next tube comes in once the bay
@@ -44,9 +44,9 @@
 //     strap bolt (the plain rule within the stage), unless the layout's
 //     order has modules_start "after_their_rails": then each take waits
 //     for the bolts of its module's two rails, in the planner and the
-//     verifier alike (run 032); or "take_ahead": no take waits for a bolt,
-//     and each module set waits for its two rails' bolts (run 192).
-//   - the magazine (the planner's finding of run 022): in staged work an
+//     verifier alike; or "take_ahead": no take waits for a bolt, and each
+//     module set waits for its two rails' bolts.
+//   - the magazine: in staged work an
 //     arm takes its pin magazine before its stage's first module set and
 //     then parks at its wait pose (a move of its next step, as the parking
 //     of layout/layout_plan.h); every module set of the stage starts only when
@@ -57,9 +57,9 @@
 //   - a move between the holes of module m (an arm that follows another)
 //     that is not found in its world, which holds the modules that may be
 //     set after m while m's holes are worked (the checker's next module and
-//     the leaders' parts), is planned once more without them (run 022: in
-//     stages 2 and 3 a pin arm's swing from hole 2 to hole 3 passes where
-//     module m+1 would be). The set of each module that world lacks then
+//     the leaders' parts), is planned once more without them (in stages 2
+//     and 3 a pin arm's swing from hole 2 to hole 3 passes where module
+//     m+1 would be). The set of each module that world lacks then
 //     starts only when that move has ended; the verifier holds it as it
 //     holds every move's world (what is there while it runs).
 //   - budgets: a staged layout's moves are planned with a fourth RRT budget,
@@ -109,7 +109,7 @@ int StageIndexOf(const Layout& layout, const BayStep& step);
 // rails of the module it takes (ModuleOrder(layout)[k] and the next);
 // "take_ahead": a module_set m, rails m and m + 1; otherwise none.
 std::vector<int> RailsBoltedBefore(const Layout& layout, const BayStep& step);
-// order.module_set_after (layout/layout.h, task 262): the kind of step of
+// order.module_set_after (layout/layout.h): the kind of step of
 // each of those rails that must end first: "strap_bolt", or with
 // "rail_sets" "rail_set".
 std::string RailStepBefore(const Layout& layout);

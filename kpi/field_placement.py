@@ -1,27 +1,29 @@
-"""The field-placement program's KPIs (task 200) for a checkout TREE:
+"""The field-placement program's KPIs for a checkout TREE:
 
     python3 kpi/field_placement.py [--kpi placed_s|placed_ok|placement_faults_per_1000|...] TREE
 
 placed_s (P0): seconds per bay placed, from the rover stopped in the aisle beside the
-bay's position (the entry, driven in the scene since task 215) to its release of the bay, simulated at TREE by
-`placement_sweep --mix`: one bay of each size of SIZES (today 8 and 9 modules) placed
+bay's position (the entry, driven in the scene) to its release of the bay, simulated at
+TREE by `placement_sweep --mix`: one bay of each size of SIZES (8 and 9 modules) placed
 by one controller on the baseline draw (zero errors, 300 kN/m tyres), the mean of
 their seconds; the note gives it without the entry. Every KPI is one number (the
-owner, 2026-12-07): placing every size is a requirement, not a figure, so a size
-whose placement fails a gate or a limit leaves no line. TREE's placement_sweep is built with Bazel
+owner): placing every size is a requirement, not a figure, so a size whose placement
+fails a gate or a limit leaves no line. TREE's placement_sweep is built with Bazel
 (about 15 s with the shared build cache) and both placements take about 30 s on two
-cores (task 215: about 130 s on four, the entries driven and the replayed comparison beside them). A tree from before task 200 (no --mix) is measured with `--baseline` and
-`--baseline --bay 8` (task 181 on; before it the 9-module bay alone), counted by
-the gates alone.
+cores (about 130 s on four with the entries driven and the replayed comparison beside
+them). A tree without --mix is measured with `--baseline` and `--baseline --bay 8`
+(the 9-module bay alone where --bay is absent), counted by the gates alone.
 
 placed_ok (P0, beside it): the share of draws placed within every gate and every
 limit, over all the draws of every size, from the committed sweep record
 field_placement/records/mix_sweep.txt (`placement_sweep --mix --sweep 100` at
 300 kN/m, seed 1; the weekly //field_placement:mix_sweep_weekly_test holds it equal
-to a fresh run). A size missing from the record leaves no line.
+to a fresh run). A size missing from the record leaves no line. It is not in the
+manifest: placement_faults_per_1000 judges the same gates and limits over one
+population of sourced spreads, and the 100-draw sweep stays in the tree as a record.
 
-placement_faults_per_1000 (P0, the measure since 2026-12-09; task 414): faults per 1,000
-bays placed over the mix, from the committed count field_placement/records/fault_count.txt
+placement_faults_per_1000 (P0): faults per 1,000 bays placed over the mix, from the
+committed count field_placement/records/fault_count.txt
 (`fault_count --bays N`: both types on every draw of one population of sites, the spreads
 of field_placement/faults/spreads.csv; a fault is a bay not placed within every gate and
 limit); the note gives the bays counted of each type and the share needing a person, or
@@ -32,9 +34,7 @@ the envelope: placement_gate_s, the mean seconds a bay over the mix over the cou
 (interfaces/rover_envelope.json mass_counted, gate <= 2,600 kg); rover_sets_share, the
 share of the count's bays the rover sets without a person (%); and (P1)
 placement_assumed_spreads, the table's drawn rows whose basis is ours, the note naming
-what the simulation leaves out. placed_ok (task 200) is retired by task 414: the count
-judges the same gates and limits over one population of sourced spreads; placed_ok's
-100-draw sweep at 300 kN/m stays in the tree as a record (read for old trees).
+what the simulation leaves out.
 
 Prints one JSON object a line ({"kpi", "series", "value", "note"}, kpi/README.md);
 nothing for a KPI TREE has no value for. Exit 0, or 1 when a command failed.
@@ -63,7 +63,7 @@ GATE_S, GATE_KG = 15.0, 2600.0
 LEFT_OUT = "wind, mud, damaged tubes, sun, drive post lean, rover leaving, grip slip"
 SOURCE = os.path.join("field_placement", "placement_sweep.cc")
 SIZES = ("9", "8")  # the bay sizes the controller must place, in modules
-ENTRY_S = 5.60  # only to read a tree from before task 200, whose --baseline prints it too
+ENTRY_S = 5.60  # the entry's seconds, added when --baseline prints no TOTAL line
 
 
 def log(msg):

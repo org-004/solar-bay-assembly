@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Task 196 R2: a layout and its _m8 variant are one cell.
+"""A layout and its _m8 variant are one cell.
 
 For each pair (a 9-module layout, its committed _m8 variant):
   1. the variant is exactly what make_m8.py makes of the 9-module file;
@@ -12,9 +12,9 @@ For each pair (a 9-module layout, its committed _m8 variant):
      speeds, legs, the rover's figures and paths) must be equal;
   3. the check of 2 itself fails on a copy of the variant with one station
      moved by 0.1 m, with a process time changed, and with a leg's speed changed.
-And in rover_cell/versions.json (task 197 R1): the chosen rover-cell version
-carries its 8-module type ("m8"), held as the pairs of PAIRS are (listed there or not,
-task 452) and gripping the 9-module bay's holds (task 464), and every recorded m8
+And in rover_cell/versions.json: the chosen rover-cell version
+carries its 8-module type ("m8"), held as the pairs of PAIRS are (listed there or not)
+and gripping the 9-module bay's holds, and every recorded m8
 layout and plan file has the sha256 its version records.
 Exit 0 when all hold.
 """
@@ -66,9 +66,10 @@ PAIRS = [
 ]
 LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
-# Task 464: the registry's sources (task 452, one file a version), which a branch edits and versions.json
-# follows on main; the sha256s are read from them where they exist, so that a version rehashed on a branch
-# (its "rehashed" list) is held to its new files before the publish job rewrites versions.json.
+# The registry's sources (one file a version), which a branch edits and versions.json
+# follows on main; the sha256s are read from them where they exist, so that a version rehashed on a
+# branch (its "rehashed" list) is held to its new files before the publish job rewrites
+# versions.json.
 SOURCES = os.environ.get("VERSIONS_SOURCES", "rover_cell/versions")
 
 # Paths (dotted, list indices as [i]) where the two files may differ.
@@ -119,7 +120,7 @@ def diffs(a, b, path=""):
 def faults(l9, l8):
     """What makes l8 more than l9 with a bay of 8 modules; empty when nothing."""
     line = "line" in l9
-    # A line (run 284): each arm takes from its own pallet in the bay's order
+    # A line: each arm takes from its own pallet in the bay's order
     # of takes, so a bay of 8 deals the pallets' points anew (make_m8.py).
     out = [
         "%s differs" % p
@@ -188,9 +189,9 @@ def faults(l9, l8):
 
 
 def entries():
-    """The registry's versions, each as its source file holds it where one exists (task 452: a promotion
-    or a rehash reaches versions.json on main after landing); a source versions.json has not numbered yet
-    is named by its file."""
+    """The registry's versions, each as its source file holds it where one exists (a promotion
+    or a rehash reaches versions.json on main after landing); a source versions.json has not
+    numbered yet is named by its file."""
     with open(VERSIONS) as f:
         versions = json.load(f)["versions"]
     if not os.path.isdir(SOURCES):
@@ -217,7 +218,7 @@ def chosen_version():
 
 
 def registry_faults():
-    """Task 197 R1 on the registry: the chosen rover-cell version carries both types."""
+    """The chosen rover-cell version carries both types."""
     import hashlib
 
     out = []
@@ -247,7 +248,7 @@ def registry_faults():
 
 
 def chosen_pair():
-    """Task 452: the chosen rover-cell version's pair, held as PAIRS' are without being listed there, so a
+    """The chosen rover-cell version's pair, held as PAIRS' are without being listed there, so a
     promotion (tools/evolution/promote.sh) needs no edit here."""
     v = chosen_version()
     name = lambda e: os.path.splitext(os.path.basename(e["layout"]["path"]))[0]
@@ -280,7 +281,7 @@ def main():
         if "rail_set" in t["arms"][0].get("stops", {}):
             t["arms"][0]["stops"]["rail_set"][0] += 0.2
             tampers.append(("a stop moved", t))
-        else:  # A line's arms stand fixed (run 284): its index is the stop.
+        else:  # A line's arms stand fixed: its index is the stop.
             t["line"]["pitch_m"] += 0.1
             tampers.append(("the line's index changed", t))
         for what, t in tampers:

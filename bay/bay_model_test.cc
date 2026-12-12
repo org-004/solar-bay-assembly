@@ -6,7 +6,7 @@
 //     loads, with the bodies and the sites the options promise, and the
 //     tube's sites stay whatever is on it;
 //   - the default place of the bay's frame is x = -1.219 m, half a
-//     container's outside width (a record of run 011; a layout places its
+//     container's outside width (a layout places its
 //     own bay);
 //   - the pieces: a module and a rail under names of their own load, with
 //     geoms named after the body and without sites.
@@ -238,7 +238,7 @@ TEST(BayModelTest, PiecesTakeTheNameAndPositionGiven) {
   EXPECT_NEAR(model->body_mass[rail_body], bay::kRailMass, 1e-5);
 }
 
-// Run 290: run 287's rail (850 mm, 2.5 mm sheet, 5.12 kg with its strap) as
+// The 790 rail (850 mm, 2.5 mm sheet, 5.12 kg with its strap) as
 // a RailShape, the strap with its pins and bolt 0.45 kg of it: its mass is the shape's and its yaw
 // inertia about its centre of mass, strap closed, at least the design's 0.281 kg m2
 // (docs/rover-cell-rail-790/) and within 10 % of it: 0.301, since the boxes

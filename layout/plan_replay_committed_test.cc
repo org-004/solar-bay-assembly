@@ -1,5 +1,5 @@
 // The committed plan of the chosen layout, verified whole without planning
-// anything (R20), broken and tampered with in ways the verifier must find,
+// anything, broken and tampered with in ways the verifier must find,
 // and, once it is a plan of several bays (layout/layout_bays.h), doctored
 // between its bays. The tests fail until rover_cell/plans/<chosen>.json exists for a
 // chosen layout of the rover cell: passing only with a real plan is what they
@@ -8,7 +8,7 @@
 // committed plan has one bay. The replay's pieces are
 // layout/plan_replay_test.cc's. The checker's report the verifier needs is
 // read once from the file the layout's check_report rule in BUILD.bazel made
-// (layout/layout_report_file.h, run 039), as VerifyPlan would compute it; only
+// (layout/layout_report_file.h), as VerifyPlan would compute it; only
 // the plan made for another version of the layout goes to VerifyPlan itself.
 
 #include <algorithm>
@@ -156,9 +156,9 @@ TEST(Committed, PassesTheVerifier) {
 // //:clearance_dips (docs/layout.md, sample_s), with every distance the
 // verifier measures at every sample looked at. No sample of a pair not near
 // by design may be below the plan's clearance (clearance_m; a pair in a
-// working zone, Closest::zone, below work_clearance_m, run 173): the test above holds
-// the plan at its own samples, this one between them, from `from_s` to
-// `to_s` (to_s < 0: to the end).
+// working zone, Closest::zone, below work_clearance_m): the test above holds the
+// plan at its own samples, this one between them, from `from_s` to `to_s` (to_s < 0: to the
+// end).
 void HoldsItsClearanceBetweenItsSamples(const Committed& c, double from_s, double to_s) {
   constexpr double kReferenceS = 0.002;
   ASSERT_LT(kReferenceS, c.plan.figures.sample_s);
@@ -205,7 +205,7 @@ void HoldsItsClearanceBetweenItsSamples(const Committed& c, double from_s, doubl
 
 // On every push, the middle bay: from the first start to the last end of its
 // steps, which takes in the bay before it going out and the bay after it
-// coming in (run 177: the whole plan took 348.5 s of the suite after a change
+// coming in (the whole plan takes 348.5 s of the suite after a change
 // to layout/; this about a third of it).
 TEST(Committed, HoldsItsClearanceBetweenItsSamplesInTheMiddleBay) {
   NEED_COMMITTED(c);
@@ -320,7 +320,7 @@ TEST(Committed, BreakagesAreFound) {
     // segments of the rail phase moved earlier together, to 1 s before the
     // set's end. The steps are found by their names in the plan's step times;
     // the bolt is the first one whose wait before it is long enough for the
-    // move (run 043: in v17's plan the first bolt waits only 0.25 s).
+    // move.
     Plan p = c.plan;
     const StepTime* bolt = nullptr;
     int rail = -1;
@@ -490,12 +490,12 @@ TEST(Committed, TamperingIsFound) {
     const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_TRUE(AnyFault(r, {"arm " + arm, "its wait", "stands neither"})) << Faults(r);
   }
-  // R22 along the schedule, in a short stretch of it.
+  // The clearances along the schedule, in a short stretch of it.
   {
     // A pin arm's longest wait before a locate put at that locate's work pose: the
     // tool's nose then stands 5 to 10 mm from the rail outside its work. Measured
     // in the wait's last second, when its module is set and its rails are on
-    // (run 142: rover_cell_v7's longest such wait begins before them).
+    // (rover_cell_v7's longest such wait begins before them).
     Plan p = c.plan;
     int pa = -1, g = -1, w = -1;
     double longest = 0.0;
@@ -582,9 +582,8 @@ BayEvent* EventOf(Plan& p, int bay, const std::string& kind) {
 
 // One rover takes both ways, which share their zone: bay 1's tube comes in
 // once bay 0's bay out has ended, so a tube_in moved 10 s earlier starts
-// before it ends. With two rovers (run 173; the chosen layout since run 193)
-// the second follows the first in: the tube_in then starts before the bay
-// out does.
+// before it ends. With two rovers (the chosen layout) the second follows the first in: the
+// tube_in then starts before the bay out does.
 TEST(Bays, TheNextTubeBeforeTheBayIsOutIsFound) {
   const Committed& c = TheCommitted();
   ASSERT_TRUE(c.error.empty()) << c.error;
@@ -615,7 +614,7 @@ TEST(Bays, AnArmOffItsWaitPoseDuringABayOutIsFound) {
   ASSERT_NE(out, nullptr);
   ASSERT_NE(release, nullptr);
   const double mid = 0.5 * (out->t0 + out->t1);
-  // The last arm that waits through it (task 248: under ways_when_clear an
+  // The last arm that waits through it (under ways_when_clear an
   // arm may still be on its way back to wait while the bay goes out).
   ArmPlan* arm = nullptr;
   Segment* held = nullptr;
@@ -639,8 +638,8 @@ TEST(Bays, AnArmOfTheNextBayBeforeItsClampEndsIsFound) {
   const Committed& c = TheCommitted();
   ASSERT_TRUE(c.error.empty()) << c.error;
   if (c.plan.bays < 2) GTEST_SKIP() << "the committed plan has one bay";
-  // Bay 1's tube and clamp 30 s later: its arms now start before its clamp
-  // has ended.
+  // Bay 1's tube and clamp 30 s later: its arms start before its clamp has
+  // ended.
   Plan p = c.plan;
   for (const char* kind : {"tube_in", "clamp"}) {
     BayEvent* e = EventOf(p, 1, kind);

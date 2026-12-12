@@ -436,7 +436,7 @@ std::string RailBodyXml(const std::string& name, const std::array<double, 3>& po
                         bool strap_open, int bay_modules, const RailShape& shape) {
   const std::vector<Box> boxes = RailBoxes(strap_open, shape);
   // With a strap_mass the strap's boxes share it and the rail's the rest;
-  // without, every box its share of the volume (today's rail).
+  // without, every box its share of the volume (the default rail).
   const bool split = shape.strap_mass >= 0.0;
   auto strap = [](const Box& b) { return b.suffix.rfind("_strap", 0) == 0; };
   double volume = 0.0, strap_volume = 0.0;

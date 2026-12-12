@@ -1,5 +1,5 @@
 // Dressing for a picture of a layout: what the viewer draws besides the
-// layout's own geometry, and where it draws the layout (run 338).
+// layout's own geometry, and where it draws the layout.
 //
 // The layout's model is not changed: the dressing acts on the viewer's scene
 // after each update (cell::ViewerHooks::decorate), so every check, row and
@@ -17,12 +17,12 @@
 //    "geoms": [{"type": "box", "size": [hx, hy, hz], "pos": [x, y, z],
 //               "axis": "z", "rgba": [r, g, b, a]}],
 //    "rovers": [{"pos": [x, y, z],              a rover drawn with the rover's
-//                "width": w, "length": l,       look (viewer/rover_look.h, task
-//                "body_bottom": b,              432) at these dimensions, its
+//                "width": w, "length": l,       look (viewer/rover_look.h)
+//                "body_bottom": b,              at these dimensions, its
 //                "body_top": t, "track": tr,    centre on the ground (or deck)
 //                "wheelbase": wb,               at pos, +Y along it; each
 //                "steer_lock": rad,             cradle's tube axis tube_axis
-//                "mast_y": [y0, y1],            over pos (task 434)
+//                "mast_y": [y0, y1],            over pos
 //                "tube_axis": h,
 //                "tube_radius": r}]}
 //

@@ -1,9 +1,9 @@
-// Task 265: the strap's clamp on a rail, as the force its tightened bolt puts
+// The strap's clamp on a rail, as the force its tightened bolt puts
 // on the rail through the strap (bay/shared_rail_physics_test.cc's
 // StrapClamp cases; bay/sources.md, "Holding the tube").
 //
-// The bolt's preload is F = T / (K d): 84 N m on an M12 (d = 12 mm; task 510,
-// docs/rover-cell-strap-hold/; 17.6 N m on an M8, 11.0 kN, before) with the
+// The bolt's preload is F = T / (K d): 84 N m on an M12 (d = 12 mm;
+// docs/rover-cell-strap-hold/) with the
 // nut factor K = 0.20 of a zinc-plated steel bolt (Shigley's Mechanical
 // Engineering Design, table 8-15) is 35.0 kN, 72% of an 8.8 M12's 48.9 kN
 // proof load (ISO 898-1: 580 MPa on 84.3 mm2). The bolt draws the strap's

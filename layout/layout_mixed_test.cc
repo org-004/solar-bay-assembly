@@ -1,4 +1,4 @@
-// A mixed run of bays (run 206; layout/layout_bays.h, PlanBays; layout/
+// A mixed run of bays (layout/layout_bays.h, PlanBays; layout/
 // layout_plan.h, BayRun): bays of 9 and 8 modules back to back on one cell,
 // rover_cell_v8_ta and its twin rover_cell_v8_ta_m8. PlanBays plans a short
 // mixed sequence with each bay's own layout and report, here with a planner

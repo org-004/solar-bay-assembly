@@ -1,4 +1,4 @@
-// Small rotation helpers for run 104's placement: 3-vectors, 3x3 rotation
+// Small rotation helpers for the placement: 3-vectors, 3x3 rotation
 // matrices and unit quaternions (w, x, y, z, MuJoCo's order), so that the
 // model builder and the controller share one convention without an outside
 // library. Angles in radians; Rz(a) Rx(b) Ry(c) is the carriage's order

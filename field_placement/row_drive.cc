@@ -60,7 +60,7 @@ std::string DriveXml(const Draw& draw, const ModelSettings& settings, double sea
            "<site name=\"end_face\" pos=\"0 0 0\" size=\"0.005\"/>\n</body>\n"
            "<site name=\"target\" pos=\"0 0 0\" size=\"0.005\"/>\n";
   } else {
-    // 416's way B (the undo): a male adapter, a neck standing out of the mouth.
+    // A male adapter, a neck standing out of the mouth.
     xml += NeckGeomsXml("placed", 0.0, settings.clearance, settings.lead_in, "leadin",
                         "contype=\"1\" conaffinity=\"2\"");
     xml +=

@@ -6,8 +6,8 @@
 //
 // CheckLayout (layout/layout_check.h) is defined in layout/layout_stages.cc. A
 // layout with no staging on a base other than "rover_lane" goes straight
-// to CheckAtOnePlace, the checks of one place of the tube, which are what
-// CheckLayout was before stages; its output is unchanged. Otherwise each
+// to CheckAtOnePlace, the checks of one place of the tube, whose output is
+// the whole of CheckLayout's. Otherwise each
 // stage s is checked by CheckAtOnePlace on StageLayout(layout, s) with
 // CheckOptions::stage = ScopeOfStage(layout, s); on two racks each variant of
 // the gap again, on MovedRackB of the layout. The runs are independent, each
@@ -89,7 +89,7 @@ struct GapVariant {
   // rover's position error (layout/layout_rover_rows.h), whose arguments are
   // MovedRover's.
   std::string check = "gap";
-  double yaw = 0.0;  // MovedRover's yaw_rad (the heading variants, run 173).
+  double yaw = 0.0;  // MovedRover's yaw_rad (the heading variants).
   // The kinds the variant makes again; empty: every kind of GapKinds().
   std::vector<std::string> kinds;
 };

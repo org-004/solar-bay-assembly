@@ -25,7 +25,7 @@ py3_test(
 )
 
 # tools/memory_budget.sh's rule and tools/bazel's use of it, with a fake
-# memory.max and a fake Bazel (task 233).
+# memory.max and a fake Bazel.
 py3_test(
     name = "memory_budget_test",
     size = "small",
@@ -36,7 +36,7 @@ py3_test(
     main = "memory_budget_test.py",
 )
 
-# The registry's tools, for //rover_cell:bay_count_register_test (tasks 197, 452).
+# The registry's tools, for //rover_cell:bay_count_register_test.
 exports_files([
     "evolution/bay_types.py",
     "evolution/gates.py",
@@ -45,20 +45,20 @@ exports_files([
     "evolution/registry.py",
 ])
 
-# Task 338: the transport pictures' counting, for //docs/transport:transport_test.
+# The transport pictures' counting, for //docs/transport:transport_test.
 exports_files(
     ["video/transport.py"],
     visibility = ["//docs/transport:__pkg__"],
 )
 
-# Task 494: the close-ups' framing and record, for //docs/closeups:closeups_test.
+# The close-ups' framing and record, for //docs/closeups:closeups_test.
 exports_files(
     ["video/closeups.py"],
     visibility = ["//docs/closeups:__pkg__"],
 )
 
 # The heavy-process lock of tools/bazel, with a fake Bazel and a fake holder
-# (task 286; core:heavy_lock_test is the C++ half).
+# (core:heavy_lock_test is the C++ half).
 py3_test(
     name = "heavy_lock_test",
     size = "small",
@@ -69,7 +69,7 @@ py3_test(
     main = "heavy_lock_test.py",
 )
 
-# Task 451: CI's report of a red run names the failed tests from Bazel's output (tools/ci_red.py).
+# CI's report of a red run names the failed tests from Bazel's output (tools/ci_red.py).
 py3_test(
     name = "ci_red_test",
     size = "small",
@@ -77,8 +77,9 @@ py3_test(
     main = "ci_red_test.py",
 )
 
-# Task 450: tools/publish/README.md's inventory names every file and block the publish job's generators
-# (tools/publish/publish.py GENERATORS) write; the marked blocks are found and spliced as they should be.
+# tools/publish/README.md's inventory names every file and block the publish job's generators
+# (tools/publish/publish.py GENERATORS) write; the marked blocks are found and spliced as they
+# should be.
 py3_test(
     name = "publish_test",
     size = "small",
@@ -90,8 +91,9 @@ py3_test(
     main = "publish/publish_test.py",
 )
 
-# Task 506: the faults job (tools/publish/faults.py) keeps the chosen version's fault record and freezes the
-# others; a record is stale when, and only when, a file it was counted from moved; kpi/rover_cell.py's note says so.
+# The faults job (tools/publish/faults.py) keeps the chosen version's fault record and freezes the
+# others; a record is stale when, and only when, a file it was counted from moved;
+# kpi/rover_cell.py's note says so.
 py3_test(
     name = "faults_test",
     size = "small",
@@ -102,9 +104,9 @@ py3_test(
     main = "publish/faults_test.py",
 )
 
-# Task 509: the scores job (tools/publish/scores.py) keeps the cards scorecard_test compared on each push and
-# freezes the weekly layouts'; a card is stale when, and only when, a file it was computed from moved;
-# kpi/rover_cell.py's notes say so.
+# The scores job (tools/publish/scores.py) keeps the cards scorecard_test compared on each push and
+# freezes the weekly layouts'; a card is stale when, and only when, a file it was computed from
+# moved; kpi/rover_cell.py's notes say so.
 py3_test(
     name = "scores_test",
     size = "small",
@@ -115,8 +117,9 @@ py3_test(
     main = "publish/scores_test.py",
 )
 
-# Task 462: the site films' generator (tools/publish/films.py) is stale when, and only when, what their records
-# read moved: a docs-only change keeps them fresh, a change to the site or a film's script does not.
+# The site films' generator (tools/publish/films.py) is stale when, and only when, what their
+# records read moved: a docs-only change keeps them fresh, a change to the site or a film's script
+# does not.
 py3_test(
     name = "films_test",
     size = "small",

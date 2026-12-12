@@ -1,10 +1,9 @@
 // The margins of layout/layout_margins.h on rover_cell_v4's committed plan
-// (three bays; the tests keep v19's names, the retired cell's whose plan
-// they were written on): every arm on a track has a track_end for lo and
-// for hi, no two carriages share a beam, and the module arm's torque by bay
-// is pinned to its figures: v4's plan drives it over its motors' limits. The
-// chosen layout's plan drives no KUKA KR 210 over its motors' limits in any
-// bay (run 154). Part of //:plan_replay_test.
+// (three bays): every arm on a track has a track_end for lo and for hi, no
+// two carriages share a beam, and the module arm's torque by bay is pinned
+// to its figures: v4's plan drives it over its motors' limits. The chosen
+// layout's plan drives no KUKA KR 210 over its motors' limits in any bay.
+// Part of //:plan_replay_test.
 
 #include "layout/layout_margins.h"
 
@@ -32,7 +31,7 @@
 namespace cell::layout {
 namespace {
 
-constexpr char kName[] = "rover_cell_v4";  // The chosen layout until run 154 (v29).
+constexpr char kName[] = "rover_cell_v4";
 constexpr double kTol = 1e-6;
 
 std::string Env(const char* name, const char* fallback) {
@@ -108,7 +107,7 @@ TEST(LayoutMargins, TrackEndsAndCarriageGapsOfV19) {
     const char* arm;
     double lo, hi;
   };
-  // The figures of this test's run on rover_cell_v4's committed plan.
+  // The figures on rover_cell_v4's committed plan.
   const Want want[] = {
       {"module_arm", 0.056, 0.0}, {"pin_arm_a", 0.0, 0.0},     {"pin_arm_b", 0.0, 0.0},
       {"bolt_arm", 0.286, 0.0},   {"module_arm_a", 0.0, 0.68},
@@ -129,14 +128,10 @@ TEST(LayoutMargins, TrackEndsAndCarriageGapsOfV19) {
 }
 
 // The module arm's torque by bay. On v4 ModuleArm is module_arm_a; its plan
-// was not made under a torque bound (torque_limit_scale is retired), and 12,
-// 10 and 10 of each bay's 21 moves are over the motors' limits (worst 1.85,
-// 1.89, 1.81 of the limit, joint 1): v4 is not torque-feasible, which is why
-// rover_cell_v5 replaced it (ChosenLayoutsKukasStayWithinTheirMotors below).
-// Run 245: the counts were 8, 5, 6 (worst 1.38, 1.42, 1.34) until 3bb4d61
-// (run 227) gave the KUKA arms their own motor data (armature and torque
-// limits in models/arm.xml): the same plan asks the same joint at the same
-// steps, a third more of a lower limit.
+// was not made under a torque bound, and 12, 10 and 10 of each bay's 21
+// moves are over the motors' limits (worst 1.85, 1.89, 1.81 of the limit,
+// joint 1): v4 is not torque-feasible. The KUKA arms' motor data (armature
+// and torque limits) are in models/arm.xml.
 TEST(LayoutMargins, TorqueByBayOfV19) {
   const V19& v = TheV19();
   ASSERT_TRUE(v.scene) << v.error;
@@ -205,7 +200,7 @@ TEST(LayoutMargins, ChosenLayoutsKukasStayWithinTheirMotors) {
       EXPECT_LT(b.worst.Worst(), 1.0) << arm.name << " bay " << b.bay;
     }
   }
-  EXPECT_GE(modelled, 1);  // K's line had two KR 210s; line L has one.
+  EXPECT_GE(modelled, 1);
 }
 
 }  // namespace

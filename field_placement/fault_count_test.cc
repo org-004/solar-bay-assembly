@@ -1,5 +1,5 @@
-// Task 414: fault_count's table, draws and committed record, without a
-// placement: the table reads with every row R1 names; a reference row's
+// fault_count's table, draws and committed record, without a
+// placement: the table reads, every row with its source and basis; a reference row's
 // cases are its shares; at zero spread a draw is the scene's (Draw{}, flat
 // ground, the 1.47 m pile top, the envelope's 215 kN/m tyre on rigid ground,
 // noiseless sensors); draws repeat with their seed, site rows are the site's;
@@ -128,8 +128,8 @@ TEST(FaultCount, TheUndulationKeepsItsPublishedShares) {
   EXPECT_NEAR(dips / double(n), 0.5, 0.04);
 }
 
-// Task 486: the record keeps every limit row placement_limits.h has (two
-// were added for the shrouds; a fixed 17 dropped them from the count).
+// The record keeps every limit row placement_limits.h has (a fixed count
+// would drop rows added later).
 TEST(FaultCount, TheRecordKeepsEveryLimitRow) {
   EXPECT_EQ(LimitRows(NineModuleBay()).size(), static_cast<size_t>(kLimitCount));
   EXPECT_EQ(LimitRows(EightModuleBay()).size(), static_cast<size_t>(kLimitCount));
@@ -152,8 +152,7 @@ TEST(FaultCount, TheCommittedRecordAddsUp) {
                              std::to_string(got[t][0]) + " faulted " + std::to_string(got[t][1]) +
                              " ";
     EXPECT_NE(text.find(want), std::string::npos) << want;
-    // 414's R3 asked 1,000 bays of each type; task 486's spec (R5) re-counts
-    // the first 500 of each on 414's seeds, paired bay by bay with 414's.
+    // The record counts at least the first 500 bays of each type.
     EXPECT_GE(got[t][0], 500) << "at least 500 bays of each type (task 486)";
   }
   EXPECT_NE(text.find("measure faults zero 0 scaled 0"), std::string::npos);

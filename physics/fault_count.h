@@ -1,4 +1,4 @@
-// The fault count (task 410): a layout's bays of both types run in physics
+// The fault count: a layout's bays of both types run in physics
 // with the world disturbed, and every fault physics shows, counted and named.
 //
 // The bays. A layout <name> and its 8-module twin <name>_m8 (when its file
@@ -15,8 +15,8 @@
 //   - every rail take and set with the rail arm's base turned the same way;
 //   - every other step of every arm (the chains: rivets, strap bolts, ways
 //     back) once a type, as planned: no row of the table enters them, so
-//     every bay shares that run (R6: only the phases a disturbance touches).
-// The looks are 3D cameras (run 398: Zivid 2+ M60 on every arm) that see a
+//     every bay shares that run (only the phases a disturbance touches).
+// The looks are 3D cameras (Zivid 2+ M60 on every arm) that see a
 // part's whole pose before the arm works it, so what they see is taken out:
 // the rover's stop, the platforms' place, settlement and tilt, the pallets'
 // place and tilt, where and how a module lies. Those rows are listed in the
@@ -32,7 +32,7 @@
 // The faults (rover_cell/faults/fault_kinds.csv), each at most once a step,
 // a joint, a hole, a rail or a module:
 //   grip_failed      a run's grip refused (arm/suction.h's rules);
-//   grip_slip        a held module's cups slipping (task 419): the friction
+//   grip_slip        a held module's cups slipping: the friction
 //                    its load needs (the weld's force on it in physics,
 //                    wind included) over the cups' force less their pull, at
 //                    least the glass's (dry, or wet in a bay drawn wet), or
@@ -41,7 +41,7 @@
 //   motor_clip       a step's peak force over a motor's limit at least 1;
 //   collision        a step's least clearance in physics below 0;
 //   clearance_c16    below clearance_m (a working zone's pairs with relief);
-//   seat_clearance   (task 476) a fastener waiting at its work point below
+//   seat_clearance   a fastener waiting at its work point below
 //                    work_clearance_m of the part coming down (fault_step.h);
 //   joint_closed     a hole row more than the joint's capture along the tube
 //                    from its rail's slot (the rail's slots: the layout's
@@ -54,30 +54,30 @@
 //   rail_tab_unseated the rail's tab outside its hole's play (the rule's
 //                    tab: physics/rail_hold.h), or turned round the tube
 //                    against its hole by more than that play;
-//   pins_across      (task 428) a module's pins off their rail's slots across
-//                    the tube by more than bay::kModuleJointAcrossTube (task
-//                    438's 1.95 mm), the module fitted
-//                    across to its two rails' tops as its set look sees them;
-//   rail_roll        (task 428) a module's two rails turned round the tube
-//                    more than rail_relative_roll apart (task 427's rule);
+//   pins_across      a module's pins off their rail's slots across the tube
+//                    by more than bay::kModuleJointAcrossTube (1.95 mm), the
+//                    module fitted across to its two rails' tops as its set
+//                    look sees them;
+//   rail_roll        a module's two rails turned round the tube more than
+//                    rail_relative_roll apart;
 //   modules_touching two neighbours' gap below 0;
 //   module_gate      the set-down outside the gate (3 mm, 0.15 deg) of a
 //                    module whose every rivet still goes in.
 // A module whose take or set did not run (its run's grip failed) has no
 // later faults: the line has stopped.
 //
-// Task 454 adds the tacked stage: each module from its arm's release to its
+// The tacked stage: each module from its arm's release to its
 // last rivet in a model of its own (physics/physics_tack.h; TackFaults below),
 // with three kinds: tack_corner_lift, tack_hole_moved and tack_pulled.
 //
-// Task 419 adds the wind (a gust on every take's run, on the held modules
+// The wind (a gust on every take's run, on the held modules
 // and the released ones: physics/physics_run.h, wind_*), the suction grip's
 // limit (above) and a bowed tube (an outcome: the turn of the tube between a
-// module's centre and its rails at each joint, BayFaults), each a row of
+// module's centre and its rails at each joint, BayFaults) are each a row of
 // the table with its captures.
 //
-// Task 428 adds the tube's holes: tube_hole_round and tube_hole_along (EN
-// 1090-2 class 2 as the proxy task 424 found; class 1 with --scale ...=2) and
+// The tube's holes: tube_hole_round and tube_hole_along (EN
+// 1090-2 class 2 as the proxy; class 1 with --scale ...=2) and
 // tube_roll_held enter each rail's set in physics through the rail station's
 // hold (physics/rail_hold.h): level (the default) holds the rail level and at
 // its place inside its tab's play and turns it only by what its hole lies
@@ -127,9 +127,9 @@ struct FaultCountOptions {
   bool sensitivity = false;  // Every drawn row at 0, half and twice its spread.
   // Only these rows' sensitivity (none: every row's).
   std::vector<std::string> sensitivity_rows;
-  // A row's draw fixed to this value, in its unit (task 419: a case, not a count).
+  // A row's draw fixed to this value, in its unit (a case, not a count).
   std::map<std::string, double> fixed;
-  // A capture of captures.csv set to this value (task 471: a way of holding
+  // A capture of captures.csv set to this value (a way of holding
   // the module compared, not a count); an id not in the table is an error.
   std::map<std::string, double> captures;
   // Each bay's runs in physics serve this many bays of outcome draws (bays
@@ -137,27 +137,27 @@ struct FaultCountOptions {
   // only as far as the rows entering physics move the count little.
   int reuse = 1;
   std::string tables_dir = "rover_cell/faults";
-  // The pallets' modules as free bodies (task 487, physics/pallet_stack.h):
+  // The pallets' modules as free bodies (physics/pallet_stack.h):
   // on unless `pallet` is false; `pallet_only` runs nothing else (a
   // screening of holds and gusts: the other faults are not counted).
   bool pallet = true;
   bool pallet_only = false;
-  std::string pallet_hold = "layout";  // ParsePalletHold; "layout": each pallet's dock (task 490).
+  std::string pallet_hold = "layout";  // ParsePalletHold; "layout": each pallet's dock.
   // With pallet_only: the pallets again for each hold and each gust at 10 m
   // fixed (below 0: drawn, as the count), a table of each (FaultCount::sweep).
   std::vector<std::string> pallet_holds;
   std::vector<double> pallet_gusts;
   std::string command;  // For the record.
-  // The rail station's hold against its tube's hole (task 428,
-  // physics/rail_hold.h): level (the default) or follow, and the tab's width.
+  // The rail station's hold against its tube's hole
+  // (physics/rail_hold.h): level (the default) or follow, and the tab's width.
   RailHoldPolicy rail_hold = RailHoldPolicy::kLevel;
-  double tab_mm = bay::kTabWidth * 1e3;  // 10 mm since task 489; --tab 12 the variant.
-  // The looks' miss rates the count is also given at (task 431), every look
+  double tab_mm = bay::kTabWidth * 1e3;  // 10 mm; --tab 12 the variant.
+  // The looks' miss rates the count is also given at, every look
   // kind at each rate, beside the record's (the table's); and the sensing
   // faults per 1,000 modules each kind's target rate is found for (R4).
   std::vector<double> look_miss = {0.0, 0.001, 0.01, 0.05};
   double look_target_per_1000 = 1.0;
-  // Task 499: looks not made ("rivet", "nut"; physics/fault_blind.h), and the
+  // Looks not made ("rivet", "nut"; physics/fault_blind.h), and the
   // chance a try after a miss misses again whatever the rate (0: each on its own).
   std::set<std::string> skip_looks;
   double look_retry_repeat = 0.0;
@@ -204,11 +204,11 @@ struct BayType {
   std::vector<ArmChainResult> chain_results;
   std::map<int, double> work_error_mm;  // Step number: worst work-segment error.
   std::vector<FaultRun> nominal;        // Bay 0 as planned: every spread 0.
-  RailHoldRule hold;                    // The rail station's (task 428).
-  std::vector<TackPlan> tack_plans;     // Task 454.
+  RailHoldRule hold;                    // The rail station's.
+  std::vector<TackPlan> tack_plans;     // The tacked stage's plans.
 };
 
-// The joint along the tube nearest to closing over the count (task 438): a
+// The joint along the tube nearest to closing over the count: a
 // hole row's distance from its rail's slot, its capture and its terms in mm.
 struct JointClosure {
   int bay = -1;
@@ -227,10 +227,10 @@ struct Sensitivity {
   std::string row;
   bool physics = false;                    // The row enters physics: rerun.
   std::map<std::string, int> half, twice;  // By kind.
-  std::map<std::string, int> zero;         // The row at 0 (task 419): its share by removal.
+  std::map<std::string, int> zero;         // The row at 0: its share by removal.
 };
 
-// How near the count came to each fault's limit (task 442): for each check,
+// How near the count came to each fault's limit: for each check,
 // the value with the least room left over every bay, module, step and arm,
 // faulted or not. Text only (FaultText): the record's bytes do not change.
 struct FaultMargin {
@@ -244,7 +244,7 @@ using FaultMargins = std::map<std::string, FaultMargin>;
 void NoteMargin(FaultMargins* margins, const std::string& check, double value, double limit,
                 double room, const std::string& unit, const std::string& where);
 
-// The joints' figures over a count (task 419): the worst joint's error along
+// The joints' figures over a count: the worst joint's error along
 // the tube against its capture, where it was, and the largest term a bowed
 // tube gave any joint.
 struct JointFigures {
@@ -259,7 +259,7 @@ struct LookTally {
   int looks = 0, retried = 0, missed = 0, coarse_off = 0, camera = 0, retries = 0;
 };
 
-// A count's looks at one rate (task 431, physics/fault_looks.cc).
+// A count's looks at one rate (physics/fault_looks.cc).
 struct LookSweep {
   double rate = -1.0;  // Every kind's try at this rate; below 0: the table's.
   int faults = 0, line_stops = 0, recovered = 0, spoilt = 0;
@@ -286,11 +286,11 @@ struct FaultCount {
   double joint_capture_mm = 0.0;
   int seed = 0, bays = 0, modules = 0, reuse = 1;
   bool zero = false;
-  RailHoldRule hold;  // The rail station's hold and the tab (task 428).
+  RailHoldRule hold;  // The rail station's hold and the tab.
   std::map<std::string, double> scale;
   std::map<std::string, double> fixed;
   std::vector<Fault> faults;
-  // Every take's grip (task 419): the most friction its cups needed, the
+  // Every take's grip: the most friction its cups needed, the
   // most pull on one cup over its force, and the run's gust at 10 m.
   struct GripRow {
     int bay = 0, module = -1;
@@ -301,21 +301,21 @@ struct FaultCount {
   std::vector<GripRow> grips;
   JointFigures joints;
   JointClosure closure;  // The largest closure of the count's draws.
-  // The same across the tube, against bay::kModuleJointAcrossTube (R4).
+  // The same across the tube, against bay::kModuleJointAcrossTube.
   JointClosure closure_across;
   std::map<std::string, int> by_kind;
   // Zero spreads: whether bay 0 of each type matches the committed record.
   std::string agreement;
   // Zero spreads: each type's bay 0 set-down along the tube by module, as
-  // planned (task 438), one line a type.
+  // planned, one line a type.
   std::vector<std::string> set_down_along;
   std::vector<Sensitivity> sensitivity;
   std::string command, tables_sha256;
-  std::set<std::string> skip_looks;  // Task 499: as the options.
+  std::set<std::string> skip_looks;  // As the options.
   double look_retry_repeat = 0.0;
   FaultMargins margins;          // Of the count itself (not of the sensitivity's reruns).
-  std::vector<TackFigure> tack;  // Each module's tacked stage (task 454).
-  // The pallets (task 487): every take's stack, by pallet place and life.
+  std::vector<TackFigure> tack;  // Each module's tacked stage.
+  // The pallets: every take's stack, by pallet place and life.
   struct PalletRow {
     int bay = 0, module = -1, pallet = 0, life = 0, left = 0, faults = 0;
     std::string type;
@@ -333,7 +333,7 @@ struct FaultCount {
     double take_turn_deg = 0.0;           // The next module's most turn after a retreat.
   };
   std::vector<SweepRow> sweep;
-  // The looks (task 431): at the table's rates (the record's), and at each
+  // The looks: at the table's rates (the record's), and at each
   // rate of look_miss; each type's scored cycle_s (0 when unscored) for the
   // seconds a module over the mix; each look kind's target rate (R4).
   LookSweep looks;
@@ -354,11 +354,11 @@ std::unique_ptr<BayType> LoadBayType(const std::string& name, const ModelPaths& 
 // The captures' value of `id`, or `fallback`.
 double CaptureOr(const FaultTables& tables, const std::string& id, double fallback);
 
-// The wind on a take's run and the grip's cups (task 419,
-// physics/fault_wind.cc): the gust at 10 m of wind_gust taken to the
+// The wind on a take's run and the grip's cups
+// (physics/fault_wind.cc): the gust at 10 m of wind_gust taken to the
 // module's height, its direction (wind_direction, and its second draw for
 // whether a flat module is pushed down or lifted), the coefficients and the
-// cups: the gripper's own (a tool's "cups", task 484) when `gripper` has
+// cups: the gripper's own (a tool's "cups") when `gripper` has
 // them, else those of captures.csv; the gust drawn is added to *used.
 void WindAndCups(const Draws& draws, int bay, const std::string& op, const Tool* gripper,
                  PhysicsOptions* o, std::vector<std::pair<std::string, double>>* used);
@@ -370,19 +370,19 @@ const Tool* GripperCups(const Layout& layout, const std::string& arm);
 bool LayoutHasCups(const Layout& layout);
 
 // A hold of the pallets' stacks from its words (physics/fault_pallet.cc):
-// "none", "layout" (each pallet's own dock, task 490), or a comma list of backstop:DEG (the deck
+// "none", "layout" (each pallet's own dock), or a comma list of backstop:DEG (the deck
 // leaned back DEG against a plate behind the stack), tilt:DEG (leaned back, no plate), plate:M (the
 // plate's height), screen:K (the pressure from behind and the ends times K)
 // and turn:DEG (the pallet turned about z: the wind's direction to the stack).
 bool ParsePalletHold(const std::string& spec, StackHold* hold, std::string* error);
 
-// The hold of a pallet as its layout docks it (task 490; "layout" above):
+// The hold of a pallet as its layout docks it ("layout" above):
 // backstop:<lean_deg>,plate:<plate_m>, or none without a dock; and its words
 // for every pallet of `layout`.
 StackHold LayoutHold(const Pallet& p);
 std::string LayoutHoldText(const Layout& layout);
 
-// The count's pallets (task 487, physics/fault_pallet.cc): every pallet
+// The count's pallets (physics/fault_pallet.cc): every pallet
 // place's modules taken by the count's takes in order (bay after bay, a
 // fresh pallet every `modules` takes), each pallet's life run in physics
 // with its stack's lean and the deck's tilt drawn from module_lean and
@@ -421,7 +421,7 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
 
 // Runs every take and rail of the bays given (bay index, type index) in
 // physics on `threads` threads, in order. With `takes_of` (runs of the same
-// bays), its takes' runs are kept and only the rails run (task 428).
+// bays), its takes' runs are kept and only the rails run.
 std::vector<std::vector<FaultRun>> RunBays(
     const std::vector<const BayType*>& types, const std::vector<std::pair<int, int>>& bays,
     const Draws& draws, const ModelPaths& paths, int threads,
@@ -431,8 +431,8 @@ std::vector<std::vector<FaultRun>> RunBays(
 // With `margins`, each check's room is noted there too (NoteMargin); with
 // `joints`, its joints' figures widened into it; with `largest`, its joint
 // nearest to closing along the tube replaces *largest when nearer, and with
-// `across` the same across the tube (task 438).
-// With `tack`, each module's tacked stage (task 454) is kept there.
+// `across` the same across the tube.
+// With `tack`, each module's tacked stage is kept there.
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm,
                              FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
@@ -440,7 +440,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
                              std::vector<TackFigure>* tack = nullptr,
                              const std::set<std::string>& skip_looks = {});
 
-// The tacked stage's faults of a bay (task 454, physics/fault_tack.cc): each
+// The tacked stage's faults of a bay (physics/fault_tack.cc): each
 // module not in `skip` (its line stopped before) run from its release to its
 // last rivet in physics (physics/physics_tack.h) with the bay's draws and
 // its set-down, and held against its checks:
@@ -472,8 +472,8 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
 std::string FaultRecordJson(const FaultCount& count, const FaultTables& tables);
 std::string FaultText(const FaultCount& count, const FaultTables& tables);
 
-// The rails of a bay against their tube's holes (task 428,
-// physics/fault_rails.cc). A rail's hole: the draws of the rows entering
+// The rails of a bay against their tube's holes
+// (physics/fault_rails.cc). A rail's hole: the draws of the rows entering
 // physics:tube_hole_round (its arc off the tube's top line, mm, + towards
 // the rail's +x: the hole's own error and the tube's roll in its holder) and
 // physics:tube_hole_along, each with its terms.
@@ -498,11 +498,10 @@ RailOutcome RailFaults(const BayType& type, int bay, const Draws& draws,
                        const std::map<int, std::string>& arms, std::vector<Fault>* out,
                        FaultMargins* margins);
 
-// Each module against its two rails (task 428): pins_across, the module
+// Each module against its two rails: pins_across, the module
 // fitted across to its rails as its set look sees them, each side's pins at
 // most bay::kModuleJointAcrossTube (1.95 mm) from its rail's top; rail_roll,
-// its two rails' turns round the tube apart by more than rail_relative_roll
-// (427's rule).
+// its two rails' turns round the tube apart by more than rail_relative_roll.
 void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const RailOutcome& rails,
                       const std::map<int, SetDown>& set_down,
                       const std::map<int, std::string>& module_arm, const std::set<int>& skip,
@@ -516,7 +515,7 @@ double Sum(const std::vector<std::pair<std::string, double>>& terms);
 void Add(const FaultTables& tables, Fault f, std::vector<Fault>* out);
 }  // namespace fault_internal
 
-// The looks (task 431, physics/fault_looks.cc). Every look the cell makes
+// The looks (physics/fault_looks.cc). Every look the cell makes
 // is rows of the table: its camera's error at the canopy's light (the rail,
 // module, rivet and nut looks' trueness and fit rows, entering rail_xy,
 // set_xy, rivet_xy and nut_xy; the pallet's and the rover stop's coarse
@@ -557,8 +556,8 @@ struct BayLooks {
 // The looks of a bay of a type (its checker report's steps, `modules` a
 // bay) after the bay's other faults. `rates`: a look kind's rate in place
 // of the table's (its row's spread times its scale). `skip`: kinds not
-// looked at (task 499); `repeat`: a try after a miss misses with this
-// chance whatever the rate (task 499, R3; 0: every try on its own).
+// looked at; `repeat`: a try after a miss misses with this
+// chance whatever the rate (0: every try on its own).
 BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const std::string& type,
                     int modules, int bay, const Draws& draws, const std::vector<Fault>& faults,
                     const std::map<std::string, double>& rates, FaultMargins* margins = nullptr,

@@ -1,6 +1,6 @@
-// shade_envelope (task 493): what the site's shade must clear over a layout's
+// shade_envelope: what the site's shade must clear over a layout's
 // committed plan. The cell is assumed to work in shade set up on site, which is
-// not part of the product (the owner, 2026-12-10); this gives the highest point
+// not part of the product (the owner); this gives the highest point
 // any arm reaches (its links, carriage, the tool on its flange and the part it
 // holds) and the plan-view extent of the arms' sweeps, as a whole, by platform
 // (rack) and by arm. Each geom is bounded by its world box: a box or an

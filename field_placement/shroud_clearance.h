@@ -1,15 +1,12 @@
-// Task 486: C16 of the sun shrouds' rigid parts (shrouds.h) as the scene
-// moves them on the carriage, against the piles (A, B and the next bay's C,
-// plumb), saddles A and B, the placed bay's end (its tube's last 2 m and its
-// modules' first 3 m) or the drive (its adapter, body and motor, and the
-// first bay on its other side): 441's obstacles (shroud.py `obstacles`), as
-// the scene's own C16 (entry_drive.cc) sizes them. The least distance
-// between two convex solids by alternating projections (441's method).
-// Limits (directives/constraints.md, as 441 R2 reads them): 50 mm while the
-// rover drives or the carriage moves the bay (the entry's motion, P2-P8),
-// 15 mm with the rover and the bay still (from the end of the entry's
-// motion through P1, with J's skirts and tray out; from release on).
-// The carried bay is not an obstacle here (441: 15 mm, on one carriage).
+// C16 of the sun shrouds' rigid parts (shrouds.h) as the scene moves them on the carriage,
+// against the piles (A, B and the next bay's C, plumb), saddles A and B, the placed bay's end (its
+// tube's last 2 m and its modules' first 3 m) or the drive (its adapter, body and motor, and the
+// first bay on its other side), sized as the scene's own C16 (entry_drive.cc) sizes them. The
+// least distance between two convex solids by alternating projections.
+// Limits: 50 mm while the rover drives or the carriage moves the bay (the entry's motion, P2-P8),
+// 15 mm with the rover and the bay still (from the end of the entry's motion through P1, with
+// J's skirts and tray out; from release on).
+// The carried bay is not an obstacle here (15 mm, on one carriage).
 #ifndef FIELD_PLACEMENT_SHROUD_CLEARANCE_H_
 #define FIELD_PLACEMENT_SHROUD_CLEARANCE_H_
 
@@ -36,7 +33,7 @@ struct ShroudC16 {
 struct ShroudReport {
   bool on = false;
   ShroudC16 j, f;
-  // The entry's own (R7): each shroud's least clearance while the rover
+  // The entry's own: each shroud's least clearance while the rover
   // drives in (50 mm), and the carriage's offset then in the rover's frame
   // from where it stood as the entry began (m, x across, y along, z up: the
   // bay's sway on the masts, and in z the masts' planned lowering too).

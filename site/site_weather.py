@@ -1,11 +1,11 @@
-"""site_weather.py: the weather tables at a tree (task 358), as the site model's users read them.
+"""site_weather.py: the weather tables at a tree, as the site model's users read them.
 
-site/weather/weather.sh writes site/weather/tables.md (task 356's study, tables A1-A3) and
+site/weather/weather.sh writes site/weather/tables.md (tables A1-A3) and
 site/weather/start_month.csv from the fetched records; this module reads those committed files and
 never the raw data:
   - limits(tree): table A2's hours lost a day over the year at each limit set ("stricter",
     "proposed", "looser"), and by month (lost(tree)[set][month]);
-  - windows(tree): table A4 (task 375), each working window of site/reference_site.json
+  - windows(tree): table A4, each working window of site/reference_site.json
     (hours_a_day windows: reference, consent, night) with its hours a week, window hours a
     calendar day, weather share lost and hours worked a day (the reference row is the model's
     hours_a_day, held to it by //site:weather_test);
@@ -71,7 +71,8 @@ def windows(tree):
 
 
 def mud(tree):
-    """Task 408: {window: {rule: share of the hours worked lost to post-rain mud days}} from table A5 of tables.md."""
+    """{window: {rule: share of the hours worked lost to post-rain mud days}} from table A5 of
+    tables.md."""
     with open(os.path.join(_dir(tree), "tables.md")) as f:
         text = f.read()
     out = {}
@@ -109,7 +110,7 @@ def calendar_days(tree, need_h):
 
 
 def site_windows(md_path):
-    """Task 380: table B3 of a second site's weather (site/weather/era5_site.sh writes <site>.weather.md):
+    """Table B3 of a second site's weather (site/weather/era5_site.sh writes <site>.weather.md):
     {name: {label, week_h, open_h, lost_h: {heat, gust, rain, thunder}, lost_share, hours}}."""
     with open(md_path) as f:
         text = f.read()
@@ -133,7 +134,8 @@ def site_windows(md_path):
 
 
 def site_mud(md_path):
-    """Task 408: table B4 of a second site's weather: {window: {rule: share of the hours worked lost to mud days}}."""
+    """Table B4 of a second site's weather: {window: {rule: share of the hours worked lost to mud
+    days}}."""
     with open(md_path) as f:
         text = f.read()
     out = {}

@@ -1,8 +1,8 @@
-"""kpi/field_placement.py on the current tree and on fixtures (task 200): every line it
+"""kpi/field_placement.py on the current tree and on fixtures: every line it
 prints keeps the interface of kpi/README.md and the manifest's ids and series; each KPI
-is one number (the owner, 2026-12-07): placed_s the mean seconds of the bays of every
-size placed; task 414: placement_faults_per_1000 and the gates and shares beside it from
-the committed fault count and the envelope (placed_ok retired).
+is one number (the owner): placed_s the mean seconds of the bays of every size placed;
+placement_faults_per_1000 and the gates and shares beside it from the committed fault
+count and the envelope (placed_ok is not a KPI).
 
 Run by Bazel (//kpi:field_placement_test) in the runfiles tree, which holds
 placement_sweep built from this tree, its source, the envelope and the record; or by
@@ -114,10 +114,10 @@ def main():
         s = lines[0]["value"]
         check(5.60 < s < 60, "seconds a bay %r" % s)
         r = float(re.match(r"([0-9.]+) s without the entry", lines[0]["note"]).group(1))
-        # Task 215: the entry driven in the scene, at least its planned motion (5.41 s).
+        # The entry is driven in the scene: at least its planned motion (5.41 s).
         check(5.40 < s - r < 40, "placed_s: %r with, %r without the entry" % (s, r))
 
-    # Task 414: the committed fault count, as its measure lines say.
+    # The committed fault count, as its measure lines say.
     with open(
         os.path.join(ROOT, "field_placement", "records", "fault_count.txt"), encoding="utf-8"
     ) as f:
@@ -140,7 +140,7 @@ def main():
             abs(float(per) - 1000.0 * int(faulted) / int(bays)) < 1e-3,
             "per 1,000 %s of %s/%s" % (per, faulted, bays),
         )
-        # 414's R3 asked 1,000 of each type; task 486's spec (R5) re-counts the first 500 of each.
+        # The count holds at least 500 bays of each type.
         check(int(bays) >= 1000, "at least 500 bays of each type (task 486), %s" % bays)
         got = run(kpis, ROOT, "placement_gate_s")
         check(

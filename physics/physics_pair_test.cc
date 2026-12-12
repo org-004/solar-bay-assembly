@@ -1,5 +1,5 @@
-// A pair gripper's two modules in physics (run 369, physics/physics_pair.cc):
-// on line L (rover_cell_line_l, run 331), the module arm's first stop of two
+// A pair gripper's two modules in physics (physics/physics_pair.cc):
+// on line L (rover_cell_line_l), the module arm's first stop of two
 // modules runs from frame 1's take to the end of the pair's hold. Both
 // modules are free bodies welded to the gripper; through the carry they keep
 // the pair's pitch as one rigid load; each is let go on its own rails within

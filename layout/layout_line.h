@@ -1,4 +1,4 @@
-// A line of fixed stations (run 284): the optional block "line" of a staged
+// A line of fixed stations: the optional block "line" of a staged
 // rover_lane layout, and what it changes.
 //
 // The line (docs/rover-cell-line/README.md): the rover indexes the tube past
@@ -28,22 +28,22 @@
 //                             first stage runs during that stage
 //                             (layout/layout_bays.h, NextTubeStart);
 //   head_span_m, heads_park_x_m, head_size, heads_drop_m, hold_down_lift_m
-//                             the geometry the line's rows hold
-//                             (layout/layout_line_rows.h);
-//   rail (optional, run 290)  the rail's length, sheet and mass with its
-//                             strap where it is not today's: the model
-//                             draws every rail so (held, on the tube; the
+//                             the geometry the line's rows hold;
+//   rail (optional)           the rail's length, sheet and mass with its
+//                             strap, where they differ from the bay's
+//                             defaults: the model draws every rail so
+//                             (held, on the tube; the
 //                             strap's share of the mass on its boxes) and
 //                             the checker's load rows weigh it; its yaw
 //                             inertia and rivet span are the design's,
 //                             stated (layout_model_test holds the inertia);
-//   takes_early (optional, run 290)
+//   takes_early (optional)
 //                             each arm's first take (rail_take,
 //                             module_take) of each stage may start with the
 //                             transfer to the stage and hold its part through
 //                             it, as first_rail_early does for the stage's
 //                             first rail (layout/layout_ways.h);
-//   rails_held (optional, run 303)
+//   rails_held (optional)
 //                             no hold-downs (hold_down_s and
 //                             hold_down_lift_m then absent or 0): the arm
 //                             that sets a rail stays at its work pose,
@@ -51,7 +51,7 @@
 //                             work, then retreats (the planner splits the
 //                             rail_set; the wait between its work and its
 //                             retreat has the work's near pairs);
-//   rivet_arms (optional, run 304)
+//   rivet_arms (optional)
 //                             no rivet units (the heads' fields absent):
 //                             arms below set the rivets, work of kind
 //                             "rivet" at the module's four holes (x at the
@@ -59,13 +59,13 @@
 //                             has ended its work; the module's setting arm
 //                             holds it at its work pose until its rivets'
 //                             work has ended, as rails_held does a rail.
-//   rivets_held (optional, run 319; with rivet_arms)
+//   rivets_held (optional; with rivet_arms)
 //                             the holes (0-3) whose rivets the hold waits
 //                             for (tack); the others are set after the
 //                             module arm lets go (finish). A list of holes,
 //                             or a list of them a module place (module m at
 //                             place m % pitches_a_stop). Absent: all four.
-//   fasten_at_seat (optional, the owner 2026-12-08)
+//   fasten_at_seat (optional)
 //                             a strap bolt's arm and a rivet's arm are at
 //                             their work poses before the rail or the module
 //                             is set down, and their work starts when it is
@@ -74,11 +74,11 @@
 //                             (layout/layout_seat.h: the order, the wait at
 //                             the work pose, and the tool's pairs against
 //                             the part that comes down onto it).
-//   wait_at_approach (optional, the owner 2026-12-09)
+//   wait_at_approach (optional)
 //                             an arm that carries a rail or a module to its
 //                             set may wait at the set's approach pose until
-//                             its way down is clear, where before it could
-//                             wait only before the carry
+//                             its way down is clear (otherwise it waits only
+//                             before the carry)
 //                             (layout/layout_hover.h: the scheduler's choice
 //                             and the verifier's rule).
 // With a line the bay has no locate, pin or swage and no pin magazines: a
@@ -98,7 +98,7 @@
 
 #include "bay/bay_hardware.h"
 #include "layout/layout.h"
-#include "layout/layout_pair.h"  // Run 331: a module arm that sets a stop's two modules at once.
+#include "layout/layout_pair.h"  // A module arm that sets a stop's two modules at once.
 
 namespace cell::layout {
 
@@ -111,14 +111,14 @@ void ApplyLine(Layout* l);
 
 inline bool IsLine(const Layout& l) { return l.line.has_value(); }
 inline bool BackToBack(const Layout& l) { return l.line && l.line->back_to_back; }
-// A line's "takes_early" (run 290).
+// A line's "takes_early".
 inline bool TakesEarly(const Layout& l) { return l.line && l.line->takes_early; }
 // Whether a take may start with its stage's transfer: first_rail_early or
 // takes_early (layout/layout_ways.h).
 inline bool RailsHeld(const Layout& l) { return l.line && l.line->rails_held; }
 inline bool ModulesHeld(const Layout& l) { return l.line && l.line->rivet_arms; }
 // Whether a step of `kind` may move to its approach pose while its module's
-// set is under way (line.rivet_move_early, task 368): rivets only.
+// set is under way (line.rivet_move_early): rivets only.
 inline bool MovesEarly(const Layout& l, const std::string& kind) {
   return kind == "rivet" && l.line && l.line->rivet_move_early;
 }
@@ -150,7 +150,7 @@ inline std::vector<int> RivetOrder(const Layout& l, int module) {
   return out;
 }
 inline bool AnyEarlyTake(const Layout& l) { return l.first_rail_early || TakesEarly(l); }
-// The mass of a rail with its strap: the line's "rail", else today's.
+// The mass of a rail with its strap: the line's "rail", else the bay's default.
 inline double RailMassOf(const Layout& l) {
   return l.line && l.line->rail_mass_kg > 0.0 ? l.line->rail_mass_kg : bay::kRailMass;
 }
@@ -164,14 +164,13 @@ double IndexDistance(const Line& line);
 // The module_take point `index` of the layout: its pallet and its place on
 // it (0 taken first). Without points the pallets follow in order.
 void PalletPlaceOf(const Layout& l, int index, int* pallet, int* slot);
-// A take's leg given in its pallet's own frame (approach rule frame "pallet",
-// task 387): `dir` turned about z by the yaw_deg of the pallet module_take
-// point `index` is on, as the scene places the pallet (layout_model.cc). A
-// pallet of modules on edge stacks them along its +y, the glass of each
-// toward -y, so [0, -0.7071, 0.7071] draws the module out of the stack and
-// up at 45 degrees at any yaw; a "world" leg written for yaw 90 drags it
-// through the stack of a pallet at yaw 180 (task 382's probe). Zero when
-// `kind` is not "module_take" or the point is on no pallet.
+// A take's leg given in its pallet's own frame (approach rule frame "pallet"):
+// `dir` turned about z by the yaw_deg of the pallet module_take point `index` is on, as the
+// scene places the pallet (layout_model.cc). A pallet of modules on edge stacks them along
+// its +y, the glass of each toward -y, so [0, -0.7071, 0.7071] draws the module out of the
+// stack and up at 45 degrees at any yaw; a "world" leg written for yaw 90 drags it through
+// the stack of a pallet at yaw 180. Zero when `kind` is not "module_take" or the point is
+// on no pallet.
 Vec3 PalletLegDirection(const Layout& l, const std::string& kind, int index, const Vec3& dir);
 // The module_take point behind `index` on its pallet (index + 1 without
 // points); -1 when it is the pallet's last.
@@ -182,7 +181,7 @@ int NextOnPallet(const Layout& l, int index);
 // yet: they are kept too (far from the arm, they only make the world larger).
 int LineOnPallets(const Layout& l, const ArmUse& arm, int on_pallets, int total);
 
-// A mixed run of a line (run 295, `counts` each bay's modules): each arm
+// A mixed run of a line (`counts` each bay's modules): each arm
 // takes from its own pallet, so after bays of one count a pallet holds what
 // its own takes left, not what the other count's numbering of the points
 // assumes. The pallets' points and the module_take work's of both layouts

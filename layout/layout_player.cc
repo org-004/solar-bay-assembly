@@ -1,8 +1,8 @@
 // The player half of the replay (layout/layout_player.h): how an arm moves on
-// a segment and the player that says where everything is at an instant. Moved
-// out of layout_replay.cc (run 214) so that what only plays a plan does not
-// depend on the planner, and an edit to the verifier or the planner does not
-// rebuild or rerun what plays.
+// a segment and the player that says where everything is at an instant. It is
+// apart from layout_replay.cc so that what only plays a plan does not depend
+// on the planner, and an edit to the verifier or the planner does not rebuild
+// or rerun what plays.
 
 #include "layout/layout_player.h"
 
@@ -150,7 +150,7 @@ double LegAt(const std::vector<Config>& path, double length_m, const ArmMotion& 
     for (size_t i = 1; i < path.size(); ++i) {
       const double share = PieceNorm(path[i - 1], path[i]) / total;
       if (share <= 0.0) continue;
-      for (int j = 0; j < 7; ++j) {  // Peak speed 1.5 / t, acceleration 6 / t^2 (run 193).
+      for (int j = 0; j < 7; ++j) {  // Peak speed 1.5 / t, acceleration 6 / t^2.
         const double c = std::abs(path[i][j] - path[i - 1][j]) / share;
         t = std::max({t, 1.5 * c / motion.limits.velocity[j],
                       std::sqrt(6 * c / motion.limits.acceleration[j])});
@@ -272,7 +272,7 @@ Config ConfigAt(const Segment& segment, const ArmMotion& motion, const PlanFigur
     const double span = segment.t1 - segment.t0;
     if (t >= segment.t1) return segment.path.back();
     if (span <= 0.0 || t <= segment.t0) return segment.path.front();
-    if (!segment.path_speed.empty()) {  // Timed time-optimally (task 268).
+    if (!segment.path_speed.empty()) {  // Timed time-optimally.
       return AlongPath(segment.path, LegToppFraction(segment.path_speed, t - segment.t0));
     }
     return AlongPath(segment.path, LegFraction((t - segment.t0) / span));
@@ -302,7 +302,7 @@ struct PlanPlayer::Cache {
   int takes = 0;
   double duration = 0.0;
   // On "rover_lane": the rover's moves and its offset at the start of a
-  // tube_in, made once rather than at every At (task 473).
+  // tube_in, made once rather than at every At.
   std::optional<RoverMoves> rover_moves;
   Eigen::Vector3d rover_at_start = Eigen::Vector3d::Zero();
 };
@@ -451,7 +451,7 @@ WorldAt PlanPlayer::At(double t, int forced) const {
   w.stage = place.stage;
   w.stage_offset = place.offset;
   // On "rover_lane" the rover moves with the tube and the bay; before the
-  // first tube_in it is where it drives back from (run 107).
+  // first tube_in it is where it drives back from.
   const bool rover = OnRoverLane(L);
   // The rover's moves of the cache: the values RoverOffsetInTubeIn(L, u) and
   // the path fractions give, without making them again at every instant.

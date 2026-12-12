@@ -1,4 +1,4 @@
-// Tasks 285 and 296: two limits on the turns the controller commands on a crest
+// Two limits on the turns the controller commands on a crest
 // at the joint pile (placement_control.cc), apart so that the controller stays
 // within its size cap.
 #ifndef FIELD_PLACEMENT_TURN_LIMITS_H_
@@ -9,11 +9,11 @@
 
 namespace cell::field_placement {
 
-// Task 285: P7's turn onto the saddles past kEdgeTurn (a crest at pile A)
+// P7's turn onto the saddles past kEdgeTurn (a crest at pile A)
 // pivots toward the face's rim that it presses into the seated shoulder (below
 // for a turn down), ramped in over kEdgeRamp: about the face's centre a 3.4 deg
 // turn drove the rim r sin 3.4 deg = 3.7 mm in, 1.6 kN axial. Flat ground's
-// turns reach 2.3 deg and are as before. Returns the pivot's offset (m) along
+// turns reach 2.3 deg and are unaffected. Returns the pivot's offset (m) along
 // the bay's vertical, signed with the turn.
 inline double EdgePivot(double pitch, double tube_radius) {
   constexpr double kDegree = 3.14159265358979323846 / 180.0;
@@ -22,7 +22,7 @@ inline double EdgePivot(double pitch, double tube_radius) {
   return std::copysign(tube_radius * edge, pitch);
 }
 
-// Task 296 (R4): P2's coarse move pitches the bay on the masts' trapezoid; its
+// P2's coarse move pitches the bay on the masts' trapezoid; its
 // pitch acceleration loads the heavier cradle on top of its static share.
 // Measured in the scene (8 modules, +2 deg crest at pile A, 1.47 m, the 300
 // kN/m shapers, draw 18: the static hold_6 2,228 N, a 3.75 deg turn at 0.56

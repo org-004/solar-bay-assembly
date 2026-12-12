@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Where a bay's planned time goes, from a committed plan (run 032; restored
-from 23931d1^ by run 142, unchanged but for this docstring's paths).
+"""Where a bay's planned time goes, from a committed plan.
 
     python3 -B tools/time/account.py rover_cell/plans/<name>.json [--bay N]
 

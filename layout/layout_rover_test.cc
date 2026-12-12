@@ -83,8 +83,8 @@ TEST(RoverLane, ReadsTheLayout) {
   EXPECT_TRUE(OnTwoPlatforms(l));
   const Rover& r = *l.rover;
   // Every figure, each with a basis and a source; a provisional one names
-  // run 088's proposal.
-  // A cell before the lines: no wheels from the envelope (task 436).
+  // its proposal.
+  // A cell not of a line: no wheels from the envelope.
   EXPECT_FALSE(r.wheels);
   ASSERT_EQ(r.figures.size(), RoverFigureNames().size());
   for (const auto& [name, f] : r.figures) {

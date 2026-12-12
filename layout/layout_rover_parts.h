@@ -44,9 +44,9 @@ struct LaneState {
 // bay out. Its figures by name (RoverFigureNames(), layout/layout_rover.h).
 struct Rover {
   // "" (absent in the file): a body under the tube with a mast to each
-  // cradle (run 093). "portal": run 105's straddle portal, form (b'), whose
-  // figures are read from interfaces/rover_envelope_105_portal.json
-  // (superseded by run 145; layout/layout_rover.h, "The portal").
+  // cradle. "portal": a straddle portal whose figures are read from
+  // interfaces/rover_envelope_105_portal.json (layout/layout_rover.h, "The
+  // portal").
   std::string form;
   std::string does;
   std::map<std::string, RoverFigure> figures;
@@ -62,10 +62,9 @@ struct Rover {
   // (field "rovers", layout/layout_rover.h), with the basis of that choice.
   int rovers = 1;
   std::string rovers_basis;
-  // Whether its checked shape has the envelope's four wheels (task 436): the
-  // body form of a line (a layout with "line", layout/layout_line.h). The
-  // cells before the lines keep the body alone, as they were registered on
-  // run 140's 0.58 m wheel, inside the body.
+  // Whether its checked shape has the envelope's four wheels: the body form
+  // of a line (a layout with "line", layout/layout_line.h). Otherwise the
+  // shape is the body alone, the wheels being inside it.
   bool wheels = false;
   std::string feeder;    // In words: where it takes a tube.
   std::string drop_off;  // In words: where it leaves a bay.

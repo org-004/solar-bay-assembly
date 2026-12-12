@@ -1,5 +1,5 @@
-// The spring latch of run 112 (docs/fastening on its branch) as a force
-// element between the new bay's plain end and the placed bay's neck (run 119).
+// The spring latch as a force element between the new bay's plain end and the
+// placed bay's neck.
 //
 // An indexing plunger is banded on the plain end, its pin pointing up through
 // the plain end's bottom hole into the bore. As the neck slides in (P6), its
@@ -7,7 +7,7 @@
 // hole comes under it and its spring snaps it up into the hole; from then on
 // it holds the bays in roll and along the axis within the hole's play.
 //
-// The pin is massless and quasi-static (112's snap is 2.8 ms, under one
+// The pin is massless and quasi-static (its snap is 2.8 ms, under one
 // camera frame): each step its depression from its stop is what the geometry
 // asks, and the force it passes between the bodies is the force balance of a
 // spring-loaded slider in a guide against a slope with friction:
@@ -23,11 +23,11 @@
 // bears on it hard (bearing_k, bearing_c, ours); where only its chamfer does,
 // the hole's edge cams it out as above.
 //
-// Ours: the pin's tip a 45 deg chamfer from Ø8 to Ø12 (112's), both holes
-// 50 mm from the face and the shoulder (112's mid-overlap), bearing stiffness
-// 2e7 N/m and damping 1e4 N s/m, the slip speed 0.5 mm/s. Published (112):
-// Ø12 pin, spring 45 N preload and 110 N at 10 mm (GN 617-10), the BOM ½ in
-// hole 13.87 to 14.76 mm. 112's free projection into the bore, 3.0 mm.
+// Ours: the pin's tip a 45 deg chamfer from Ø8 to Ø12, both holes 50 mm from
+// the face and the shoulder (mid-overlap), bearing stiffness 2e7 N/m and
+// damping 1e4 N s/m, the slip speed 0.5 mm/s. Published: Ø12 pin, spring 45 N
+// preload and 110 N at 10 mm (GN 617-10), the BOM ½ in hole 13.87 to
+// 14.76 mm; the pin's free projection into the bore, 3.0 mm.
 #ifndef FIELD_PLACEMENT_LATCH_MODEL_H_
 #define FIELD_PLACEMENT_LATCH_MODEL_H_
 
@@ -44,7 +44,7 @@ struct LatchDesign {
   double hole_y = 0.050;                // m, both holes from the face / the shoulder
   double mu = 0.3, mu_guide = 0.3;
   double bearing_k = 2e7, bearing_c = 1e4;  // N/m, N s/m (ours)
-  double allowable = 11500;                 // N, 112's allowable in bearing at 2 mm engagement
+  double allowable = 11500;                 // N, the allowable in bearing at 2 mm engagement
   // The chamfer's length along the pin.
   double ChamferLength() const;
   // The lateral load at which a hole's edge on the chamfer pushes the pin

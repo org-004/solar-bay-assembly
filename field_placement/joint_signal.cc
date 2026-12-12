@@ -1,4 +1,4 @@
-// Task 501: the joint's forces as signals (joint_signal.h).
+// The joint's forces as signals (joint_signal.h).
 #include "field_placement/joint_signal.h"
 
 #include <algorithm>
@@ -119,7 +119,7 @@ std::vector<double> JointSignals::Values() const {
     v.insert(v.end(), s->lowpass_peak().begin(), s->lowpass_peak().end());
     v.insert(v.end(), {s->cfc_peak(), s->cfc_longest_over_s()});
   }
-  v.insert(v.end(), {axial.frame_peak(), drive.frame_peak()});  // task 513, after 501's
+  v.insert(v.end(), {axial.frame_peak(), drive.frame_peak()});
   return v;
 }
 
@@ -135,7 +135,7 @@ std::vector<std::string> JointSignals::Names() {
     n.push_back(std::string(s) + "_cfc60");
     n.push_back(std::string(s) + "_cfc60_longest_s");
   }
-  for (const char* s : {"axial", "drive"}) n.push_back(std::string(s) + "_frame");  // task 513
+  for (const char* s : {"axial", "drive"}) n.push_back(std::string(s) + "_frame");
   return n;
 }
 

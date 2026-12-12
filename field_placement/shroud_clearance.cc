@@ -1,4 +1,4 @@
-// Task 486: C16 of the sun shrouds; see shroud_clearance.h.
+// C16 of the sun shrouds; see shroud_clearance.h.
 #include "field_placement/shroud_clearance.h"
 
 #include <algorithm>
@@ -13,11 +13,11 @@
 namespace cell::field_placement {
 namespace {
 
-// entry_drive.cc's C16 figures (162, der 140 unless said there).
+// entry_drive.cc's C16 figures (der unless said there).
 constexpr double kPileHalf = 0.075, kSaddleHalf = 0.125, kSaddleTop = 0.038;
 constexpr double kModuleUnder = 0.124, kModuleTop = 0.154, kBayHalfWidth = 1.191;
-// 441 (der, bay_figures.h): the placed end's first module edge from its plain
-// end (first rail 0.160 m, edges 5 mm inside it, ours); the lengths taken.
+// (der, bay_figures.h): the placed end's first module edge from its plain end (first rail
+// 0.160 m, edges 5 mm inside it, ours); the lengths taken.
 constexpr double kPlainModuleEdge = 0.155, kPlacedTube = 2.0, kPlacedModules = 3.0;
 
 double Dot(Vec3 a, Vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
@@ -161,8 +161,8 @@ void ShroudClearance::CheckEntry(const mjData* d, bool skirts, bool still) {
 
 void ShroudClearance::Check(const mjData* d, bool skirts, bool still, int stage) {
   if (!report_.on) return;
-  // The piles stand along the world's z (441's; the scene's piles lean with
-  // a graded site's gravity: not counted here, ours).
+  // The piles stand along the world's z (the scene's piles lean with a graded site's gravity: not
+  // counted here, ours).
   std::vector<Solid> obs;
   obs.reserve(10);
   const Vec3 ex{1, 0, 0}, ey{0, 1, 0}, ez{0, 0, 1};

@@ -68,7 +68,7 @@ void PrintFull(const bound::Params& p, const bound::Result& r) {
         b.moves_s, b.tail_s, b.tail_by.c_str());
   }
   if (!r.stages.empty()) {
-    // The stage term split as run 107 split the plan: the rover (exchange
+    // The stage term split like the planned cycle: the rover (exchange
     // and transfers), each binding group's own work and moves, and the
     // waits on other groups before (head) and after (tail).
     std::map<std::string, double> split;
@@ -233,7 +233,7 @@ int main(int argc, char** argv) {
   const char* ws = std::getenv("BUILD_WORKSPACE_DIRECTORY");
   if (!path.empty() && path[0] != '/' && ws != nullptr) path = std::string(ws) + "/" + path;
   try {
-    // A line's file (line_bound.h, run 291): its own floor; no sweeps.
+    // A line's file (line_bound.h): its own floor; no sweeps.
     std::ifstream in(path);
     std::stringstream text;
     text << in.rdbuf();

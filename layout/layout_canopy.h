@@ -1,4 +1,4 @@
-// A layout's shade canopy against a plan (task 430): the least distance over
+// A layout's shade canopy against a plan: the least distance over
 // the plan from every arm (its links, carriage, the tool on its flange and the
 // part it holds) to the canopy's deployed boxes (layout/layout_parts.h,
 // Canopy), and the highest point any arm reaches, with the roof's underside

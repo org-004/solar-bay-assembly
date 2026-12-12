@@ -1,5 +1,5 @@
 // The verifier half of the replay of layout/layout_plan.h: the verifier of a
-// whole plan, a mixed run's too (run 206). The player that says where
+// whole plan, a mixed run's too. The player that says where
 // everything is at an instant is layout/layout_player.cc's, the distances at
 // an instant layout/layout_measure.cc's, the plan as a file
 // layout/layout_plan_file.cc's.
@@ -105,7 +105,7 @@ using Scenes = std::vector<std::unique_ptr<LayoutScene>>;  // A layout's, by sta
 
 class Verifier {
  public:
-  // `scenes`: each bay's stage scenes (its layout's, run 206).
+  // `scenes`: each bay's stage scenes (its layout's).
   Verifier(const Layout& layout, const Plan& plan, const BayRun& run,
            const std::vector<const Scenes*>& scenes, const PlanPlayer& player,
            const VerifyOptions& options, VerifyReport* r)
@@ -181,7 +181,7 @@ class Verifier {
     auto it = events_[bay].find(kind);
     return it == events_[bay].end() ? nullptr : it->second;
   }
-  // "" for a plan of one bay, so that its faults read as they always have.
+  // "" for a plan of one bay.
   std::string Of(int bay) const { return bays_ > 1 ? Fmt("bay %d: ", bay) : ""; }
 
   void Events(int b) {
@@ -357,9 +357,8 @@ class Verifier {
       if (s.kind == "wait") {
         if (s.reason.empty()) Fault(where + " is a wait with no reason");
         // R21: an arm waits at its wait pose, where its last retreat ended, at the tool-change
-        // pose, at its work pose between two work steps (run 029), before a held step's retreat
-        // (303), a seat fastening's work (layout_seat.h), or at a set's approach pose
-        // (layout_hover.h).
+        // pose, at its work pose between two work steps, before a held step's retreat, a seat
+        // fastening's work (layout_seat.h), or at a set's approach pose (layout_hover.h).
         int before = static_cast<int>(g) - 1;
         while (before >= 0 && segs[before].kind == "wait") --before;
         const bool after_retreat = before >= 0 && segs[before].kind == "retreat" &&
@@ -953,7 +952,7 @@ class Verifier {
         before(end_of_work("rail_set", s.index, seat),
                Fmt(seat ? "rail %d is seated" : "rail %d's set has ended", s.index));
       }
-      if (IsHoleKind(s.kind)) {  // A rivet (run 304) waits for its module's set alone.
+      if (IsHoleKind(s.kind)) {  // A rivet waits for its module's set alone.
         const int m = s.index / 4;
         before(end_of_work("module_set", m, seat),
                Fmt(seat ? "module %d is seated" : "module %d's set has ended", m));
@@ -971,7 +970,7 @@ class Verifier {
         if (s.kind == "pin") last_pin[m] = n;
       }
       // modules_start (layout/layout.h, WorkOrder; layout_plan_stages.h): a take, or with
-      // "take_ahead" a set, of module m after the bolts (or sets, 262) of rails m and m+1.
+      // "take_ahead" a set, of module m after the bolts (or sets) of rails m and m+1.
       const bool sets = RailStepBefore(L) == "rail_set";
       for (int rail : RailsBoltedBefore(L, s)) {
         auto it = number.find({RailStepBefore(L), rail});
@@ -1095,7 +1094,7 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin, cons
     }
   }
   if (!plan.complete) r.faults.push_back("the plan is not complete");
-  // Every figure but the margins, the budgets and the seed (--seed, run 173)
+  // Every figure but the margins, the budgets and the seed (--seed)
   // is ours and fixed: a plan that brings its own cannot loosen what is checked.
   {
     const PlanFigures d;
@@ -1138,7 +1137,7 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin, cons
     r.faults.push_back("the plan is of layout " + plan.layout + ", not " + layout.name);
   }
   std::string error;
-  Layout named = layout, named_twin = mixed ? *twin : Layout{};  // NameLineRunPoints, run 295.
+  Layout named = layout, named_twin = mixed ? *twin : Layout{};  // NameLineRunPoints.
   if (mixed) NameLineRunPoints(plan.bay_modules, &named, &named_twin);
   // One scene for each stage (layout/layout_plan_stages.h) of each layout; bay 0's first plays.
   std::vector<const Layout*> layouts;

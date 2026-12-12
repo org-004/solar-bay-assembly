@@ -1,4 +1,4 @@
-// The whole bay in physics and its text (physics/physics_arm.h, run 204):
+// The whole bay in physics and its text (physics/physics_arm.h):
 // RunPhysicsAll and PhysicsAllText.
 
 #include <algorithm>
@@ -205,7 +205,7 @@ std::string PhysicsAllText(const PhysicsAllResult& r, const Layout& layout, cons
              ArmStepCounts(rec, s) ? "yes" : "no", s.least_clearance_pair.c_str());
   }
 
-  // Each arm's worst over every step run (R4 of task 204).
+  // Each arm's worst over every step run.
   const std::vector<Judged> all = AllSteps(rec);
   struct Worst {
     int steps = 0;
@@ -261,7 +261,7 @@ std::string PhysicsAllText(const PhysicsAllResult& r, const Layout& layout, cons
   }
 
   // Each track's peak following error and force over every segment run, the
-  // takes', sets' (their settling included) and chains' (task 255).
+  // takes', sets' (their settling included) and chains'.
   struct TrackPeak {
     double error_mm = 0.0, ratio = 0.0;
     int error_step = 0, ratio_step = 0;
@@ -311,7 +311,7 @@ std::string PhysicsAllText(const PhysicsAllResult& r, const Layout& layout, cons
   }
   t += Fmt("\nsteps run that physics finds infeasible: %d of %zu\n", bad, all.size()) + lines;
 
-  // Bay 0's seconds that do not count, by kind (R6 of task 204).
+  // Bay 0's seconds that do not count, by kind.
   std::vector<std::pair<double, double>> counted, transfers, ways, failed;
   for (const Judged& j : all) {
     const std::vector<std::pair<double, double>> spans = SpansOf(*j.step);

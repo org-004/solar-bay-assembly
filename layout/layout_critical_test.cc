@@ -222,7 +222,7 @@ TEST(LayoutCritical, StagedChainsRunThroughTheTransfers) {
   }
 }
 
-// modules_start "take_ahead" (run 192, rover_cell_v8_ta): the
+// modules_start "take_ahead" (rover_cell_v8_ta): the
 // chains still join and agree with the scheduler's needs, and a module set
 // whose motion waits for a strap bolt is on a chain by that need (the time
 // model's rule is the planner's: the set, not the take, after its two rails'

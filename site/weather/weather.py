@@ -1,15 +1,14 @@
 """Weather at Bomen / Wagga Wagga and the working hours it takes. Stdlib only.
 
-Task 356's weather study (docs/site-weather/report.md, Appendix B), committed by task 358. Its tables
-(A1 weather by month, A2 working hours lost a day by month and over the year at the stricter, proposed
-and looser limits, A3 start month) are the study's, unchanged. Task 358 adds only where they go: with
-OUT_DIR, OUT_DIR/tables.md (the tables) and OUT_DIR/start_month.csv (the mean working hours banked
-by each calendar day from the 1st of each month), which site/site_weather.py reads; and
-weather_summary.json beside hours.json rather than in the current directory.
-Task 375: the working window is no longer hard-coded. It is read from site/reference_site.json (operations
-hours_a_day 'windows': the hours worked on each day of the week, and whether the 11 NSW public holidays are
-off); tables A2 and A3 are at the reference window, and table A4 gives each window's hours a calendar day,
-its weather loss at the proposed limits and the hours worked a day (the model's hours_a_day).
+The weather study (docs/site-weather/report.md, Appendix B). Its tables (A1 weather by month, A2
+working hours lost a day by month and over the year at the stricter, proposed and looser limits, A3
+start month) are the study's. With OUT_DIR it writes OUT_DIR/tables.md (the tables) and
+OUT_DIR/start_month.csv (the mean working hours banked by each calendar day from the 1st of each
+month), which site/site_weather.py reads; and weather_summary.json beside hours.json.
+The working window is read from site/reference_site.json (operations hours_a_day 'windows': the
+hours worked on each day of the week, and whether the 11 NSW public holidays are off); tables A2
+and A3 are at the reference window, and table A4 gives each window's hours a calendar day, its
+weather loss at the proposed limits and the hours worked a day (the model's hours_a_day).
 Usage: python3 -I weather.py hours.json [OUT_DIR]   (hours.json from load.py; weather.sh runs both)"""
 
 import os
@@ -26,7 +25,7 @@ OPS = json.load(
 )["operations"]
 WINDOWS = OPS["hours_a_day"][
     "windows"
-]  # task 375: {name: {days: [[start, end] or null, Mon..Sun], holidays_off}}
+]  # {name: {days: [[start, end] or null, Mon..Sun], holidays_off}}
 REF = WINDOWS["reference"]
 WDAYS = "Mon Tue Wed Thu Fri Sat Sun".split()
 
@@ -278,12 +277,12 @@ P(
 P(
     f"Sensitivity: proposed with ERA5 gusts only (no METAR gusts): {sum(1 for r in W if (r['gust_e'] or 0) > 12 or (r['rain'] or 0) > 1 or (r['temp'] or 0) > 35) / len(W) * WIN_H:.2f} h a day before the thunder/dust increment."
 )
-# A5 (task 467; 408's rain rule removed): an hour of a window is lost to mud when ERA5-Land's 0-7 cm soil moisture at
-# the site's cell (sm.json beside hours.json, fetched by weather.sh) is above the threshold at that hour, unless the
-# proposed limits already stop it (no hour counted twice). Thresholds in m3/m3 (volumetric water content), task 469's:
-# the rover's laden NRMM vehicle cone index VCI50 75.7 psi (WES TM 3-240 18th Supp.) -> CL remoulded moisture limit
-# 23.7 % by weight (CRREL SR04-1 T5.2.1) -> theta at the 9 SLGA points of Bomen (task 466) on ERA5-Land's scale;
-# low-loss and high-loss are the chain's +/-0.026 against OzNet K14/K12 (task 466).
+# A5: an hour of a window is lost to mud when ERA5-Land's 0-7 cm soil moisture at the site's cell
+# (sm.json beside hours.json, fetched by weather.sh) is above the threshold at that hour, unless the
+# proposed limits already stop it (no hour counted twice). Thresholds in m3/m3 (volumetric water
+# content): the rover's laden NRMM vehicle cone index VCI50 75.7 psi (WES TM 3-240 18th Supp.) -> CL
+# remoulded moisture limit 23.7 % by weight (CRREL SR04-1 T5.2.1) -> theta at the 9 SLGA points of
+# Bomen on ERA5-Land's scale; low-loss and high-loss are the chain's +/-0.026 against OzNet K14/K12.
 MUD_RULES = {"low": 0.313, "mid": 0.293, "high": 0.271}  # m3/m3, ERA5-Land soil_moisture_0_to_7cm
 _sm = json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "sm.json")))[
     "hourly"
@@ -299,14 +298,17 @@ NEED = 54.5 * 20
 avail = defaultdict(float)
 for r in rows:
     avail[r["wd"]] += 0  # every calendar day, a day off included
-for r in W:  # task 467: an hour lost to mud (A5's mid threshold) banks nothing either
+for r in W:  # an hour lost to mud (A5's mid threshold) banks nothing either
     st = base_stop(r, TIERS["proposed"]) or (r["cov"] and ts_stop(r, TIERS["proposed"]))
     avail[r["wd"]] += 0 if (st or r["sm"] > MUD_RULES["mid"]) else 1
 days = sorted(avail)
-# Task 467: with mud the years differ far more (a wet winter holds a start for months), so the mean of the years' days
-# is not the day the years' mean banked hours reach the need; the first column is the latter (start_month.csv, what
-# the site model reads), the second the former. A start that has not banked the need by the record's end is left out.
-DAYS = 395  # with mud a start may take over a year to bank its hours; 2023-12-01 + 395 days is the record's end
+# With mud the years differ far more (a wet winter holds a start for months), so the mean of the
+# years' days is not the day the years' mean banked hours reach the need; the first column is the
+# latter (start_month.csv, what the site model reads), the second the former. A start that has not
+# banked the need by the record's end is left out.
+DAYS = (
+    395  # with mud a start may take over a year to bank its hours (395 days reach the record's end)
+)
 cum = {}
 for m in range(12):
     tot = [0.0] * DAYS
@@ -347,7 +349,7 @@ for m in range(12):
     r5[m] = curve_days(cum[m], NEED)
     P(f"| {MON[m]} | {r5[m]:.1f} | {sum(ds) / len(ds):.1f} | {min(ds)} | {max(ds)} | {len(ds)} |")
 P(f"\nWithout weather or mud: {NEED / WIN_H:.1f} working days.")
-# A4 (task 375): each window of reference_site.json, at the proposed limits, over 2015-2024
+# A4: each window of reference_site.json, at the proposed limits, over 2015-2024
 P("\n## R6 working windows (proposed limits; 2015-2024; public holidays the 11 of NSW)\n")
 P(
     "| Window | case | hours a week | public holidays off | window hours a calendar day | lost to the weather | hours worked a day |"
@@ -428,9 +430,7 @@ json.dump(
     indent=1,
 )
 print("\n".join(out))
-if (
-    len(sys.argv) > 2
-):  # task 358: the committed tables, and the hours banked by day from each start month
+if len(sys.argv) > 2:  # the committed tables, and the hours banked by day from each start month
     with open(os.path.join(sys.argv[2], "tables.md"), "w") as f:
         f.write(
             "# Weather at the reference site: the tables of task 356's study\n\n"
@@ -448,8 +448,9 @@ if (
             .replace("## R7 ", "## A5 ")
             + "\n"
         )
-    # Task 478: each calendar day's hours worked (the reference window at the proposed limits, less A5's mid-threshold
-    # mud), the bank of each start year on its own; site/site_start_years.py reads it for the years' days by start month.
+    # Each calendar day's hours worked (the reference window at the proposed limits, less A5's
+    # mid-threshold mud), the bank of each start year on its own; site/site_start_years.py reads it
+    # for the years' days by start month.
     with open(os.path.join(sys.argv[2], "day_hours.csv"), "w") as f:
         f.write("day,hours\n" + "".join("%s,%g\n" % (d.isoformat(), avail[d]) for d in days))
     with open(os.path.join(sys.argv[2], "start_month.csv"), "w") as f:

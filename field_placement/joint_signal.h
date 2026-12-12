@@ -1,4 +1,4 @@
-// Task 501: the joint's judged forces as signals, not as one physics step's
+// The joint's judged forces as signals, not as one physics step's
 // value. Each physics step before release gives the net axial joint force
 // (the sum of the joint's contact forces along the neck's axis and the
 // latch's, placement_run.cc) and the drive's force net of the grade (its
@@ -20,12 +20,12 @@
 // Every one of them is a function of time, not of the step: halving the step
 // changes them only as much as the simulated force itself changes.
 //
-// Task 513: the count judges the net axial force as the part it is limited
-// for carries it. The 1,500 N (kInsertForce, ours since run 104) protects the
+// The count judges the net axial force as the part it is limited
+// for carries it. The 1,500 N (kInsertForce, ours) protects the
 // rover's insertion path: the masts' along frame, its guide and the drive
 // behind it, which take the joint's force only through the gripped bay's mass
-// on the frame's along spring (rover_machine.h's kMastAlongK: run 160's
-// 6.96 Hz with 450 kg at the grips; the scene's held masses, 555-600 kg, are
+// on the frame's along spring (rover_machine.h's kMastAlongK: 6.96 Hz
+// with 450 kg at the grips; the scene's held masses, 555-600 kg, are
 // slower). Undamped and at rest, such a frame struck by a pulse shorter than
 // 1/omega carries omega times its impulse; held longer, the force itself. The
 // mean over T = 1/omega (22.9 ms) reads both ends exactly, so the count judges
@@ -51,11 +51,11 @@ inline constexpr std::array<double, 5> kSignalWindows = {0.001, 0.002, 0.005, 0.
 inline constexpr std::array<double, 4> kSignalCorners = {1000.0, 300.0, 100.0, 30.0};
 inline constexpr double kCfc = 60;          // SAE J211-1's class of a barrier face's force (pub)
 inline constexpr double kCfcPeriod = 5e-5;  // s, the bins the force is sampled in for it (20 kHz)
-// Task 513: the masts' along frame's mode (Hz, run 160, der) and the window
+// The masts' along frame's mode (Hz, der) and the window
 // the net axial force is judged over: 1/omega.
 inline constexpr double kFrameHz = 6.96;
 inline constexpr double kFrameWindow = 1.0 / (2 * 3.14159265358979323846 * kFrameHz);
-// Task 513: a forcerange is written to this resolution (N): a force within it
+// A forcerange is written to this resolution (N): a force within it
 // of its limit is at the limit, not past it.
 inline constexpr double kForceRangeWrite = 0.1;
 inline double AtLimit(double f, double limit) {
@@ -95,7 +95,7 @@ class ForceSignal {
   // The peak |force| through CFC 60, and the longest stretch it spends past the limit (s).
   double cfc_peak() const;
   double cfc_longest_over_s() const;
-  // Task 513: the peak |mean| over kFrameWindow, what the masts' along frame carries.
+  // The peak |mean| over kFrameWindow, what the masts' along frame carries.
   double frame_peak() const { return frame_.peak(); }
 
  private:
@@ -118,7 +118,7 @@ struct JointSignals {
   ForceSignal axial{1500.0}, drive{2500.0};
   // The values a record line keeps: for each signal, its raw peak, time past
   // its limit, longest stretch, impulse past it, the window peaks and the
-  // low-pass peaks; then (task 513) each one's frame_peak.
+  // low-pass peaks; then each one's frame_peak.
   std::vector<double> Values() const;
   static std::vector<std::string> Names();
 };

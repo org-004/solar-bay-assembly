@@ -1,4 +1,4 @@
-// Task 432: the cell's viewer draws the rover with the rover's look
+// The cell's viewer draws the rover with the rover's look
 // (viewer/rover_look.h) in place of its checked boxes, which stay in the
 // model unchanged: the look's shapes in its order and its colours, the
 // chassis on rover_body's footprint, a cradle at each saddle.
@@ -77,7 +77,7 @@ TEST(ViewRover, TheChosenCellsRoverIsTheLooks) {
   const rover_look::Dims& d = picture.dims();
   EXPECT_NEAR(d.width, 2.0 * m.geom_size[3 * body], 1e-12);
   EXPECT_NEAR(d.length, 2.0 * m.geom_size[3 * body + 1], 1e-12);
-  // The drawn wheel is the checked one (task 436): the envelope's 0.728 m tyre.
+  // The drawn wheel is the checked one: the envelope's 0.728 m tyre.
   const int wheel = Named(m, "holder_rover_wheel_ylo_neg");
   ASSERT_GE(wheel, 0);
   EXPECT_NEAR(d.wheel_radius, m.geom_size[3 * wheel + 2], 1e-12);

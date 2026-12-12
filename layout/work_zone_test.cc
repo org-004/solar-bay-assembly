@@ -1,7 +1,7 @@
 // C16's working zone (layout/layout_parts.h, Margins; layout/layout_scene.h):
 // a pair in a zone is held to work_clearance_m, so it passes between 15 and
 // 50 mm; the same pair outside a zone is held to clearance_m and fails; a
-// layout without the field has no zone, so every distance is today's.
+// layout without the field has no zone, so every distance is the unzoned one.
 
 #include <algorithm>
 #include <cmath>
@@ -46,7 +46,7 @@ std::unique_ptr<LayoutScene> Scene(const Layout& layout) {
   return scene;
 }
 
-// rover_cell_v5 under C16 (it checks clean and does not plan, run 149) and
+// rover_cell_v5 under C16 (it checks clean and does not plan) and
 // rover_cell_v5 itself.
 constexpr const char* kZoned = "rover_cell_v5_c16";
 constexpr const char* kPlain = "rover_cell_v5";

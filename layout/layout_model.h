@@ -51,9 +51,9 @@
 //
 // Physics. A state whose physics_arm names an arm gives the model a run in
 // physics needs (physics/physics_run.h), and changes nothing else; with
-// physics_arm empty, the default, the text is what it has always been, so
-// that every check, plan and scorecard figure stays as it is (the test of
-// the model holds both). With physics_arm set:
+// physics_arm empty, the default, the text is that of a model without
+// physics, so that every check, plan and scorecard figure is unaffected (the
+// test of the model holds both). With physics_arm set:
 //   - that arm keeps its model file's motors: for a KUKA the six position
 //     servos of its model file (models/arm.xml, kr20_r1810_2.xml,
 //     kr10_r1100_2.xml) with their gains, damping ratio and torque limits,
@@ -126,15 +126,15 @@ struct LayoutState {
   // With physics_arm set, rail carried_rail (not on the tube) is also a free
   // body "carried_rail" (strap open on the flat racks), at its designed
   // place, with a weld "rail_grip", off, from "<arm>_tool_mount" to it, and
-  // its pose after the carried module's in the keyframe (run 074). -1: none.
+  // its pose after the carried module's in the keyframe. -1: none.
   int carried_rail = -1;
-  // With physics_arm set and carried_box_kg > 0 (run 204: a pin magazine,
-  // which has no geoms), a free body "carried_box" of that mass, a sphere
+  // With physics_arm set and carried_box_kg > 0 (a pin magazine, which has
+  // no geoms), a free body "carried_box" of that mass, a sphere
   // that touches nothing, with a weld "box_grip", off, from
   // "<arm>_tool_mount" to it; its pose (at the origin) last in the keyframe.
   double carried_box_kg = 0.0;
-  // With physics_arm set and pair_take >= 0 (run 369, a pair gripper's
-  // frame 2, layout/layout_pair.h): that module_take's module is a second
+  // With physics_arm set and pair_take >= 0 (a pair gripper's frame 2,
+  // layout/layout_pair.h): that module_take's module is a second
   // free body "pair_module" where it stands on its pallet, with welds
   // "pair_hold", on, and "pair_suction", off, from "<arm>_tool_mount" to it,
   // as the carried module's; its pose right after the carried module's in
@@ -159,7 +159,7 @@ inline constexpr double kTrackKp = 7.7e6;      // N/m
 inline constexpr double kTrackKv = 2.45e5;     // N s/m
 inline constexpr double kTrackForce = 6000.0;  // N
 
-// A track's force limit, N: its optional force_n (task 255; a maker's drive
+// A track's force limit, N: its optional force_n (a maker's drive
 // force), else kTrackForce. Its carriage's mass, kg: its optional
 // carriage_kg, else half its mass_kg (the rest is the beam's).
 inline double TrackForce(const Track& t) { return t.force_n > 0.0 ? t.force_n : kTrackForce; }
@@ -213,7 +213,7 @@ struct LayoutHandles {
   std::vector<std::vector<int>> rail_geoms;    // [rail], strap included.
   std::vector<std::vector<int>> module_geoms;  // [module]
   std::vector<int> pallet_base_geoms;          // The decks of all pallets, in order.
-  // [p]: pallet p's dock (task 490, layout/pallet_dock.h): its leaned top and
+  // [p]: pallet p's dock (layout/pallet_dock.h): its leaned top and
   // plate, or, stowed, its stowed boxes; empty without one.
   std::vector<std::vector<int>> pallet_dock_geoms;
   // Indexed as the points of module_take (layout/layout.h, Pallets): module j of

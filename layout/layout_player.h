@@ -1,8 +1,8 @@
 // The player of a plan: where everything is at an instant, and the distances
-// there. Split out of layout/layout_plan.h (run 214) so that what only plays
-// a plan (layout/layout_critical.h, the physics run, the viewer's playback)
-// depends on //layout:layout_player and not on the planner or the verifier
-// (layout/layout_plan.h, which includes this). Sources: layout/layout_player.cc
+// there. What only plays a plan (layout/layout_critical.h, the physics run,
+// the viewer's playback) depends on //layout:layout_player and not on the
+// planner or the verifier (layout/layout_plan.h, which includes this).
+// Sources: layout/layout_player.cc
 // (the player) and layout/layout_measure.cc (InstantDistances).
 
 #ifndef LAYOUT_LAYOUT_PLAYER_H_
@@ -35,7 +35,7 @@ namespace cell::layout {
 
 // A move segment's trajectory as the plan plays it: Trajectory::Plan through
 // its path with the arm's motion at its speed_scale and, for a time-optimal
-// move (Segment::path_speed, task 240), that path at its path speeds on the
+// move (Segment::path_speed), that path at its path speeds on the
 // knots Trajectory::Knots(kToppLineStep, kToppBlendIntervals) gives.
 // Nothing if it cannot be timed or the speeds do not fit the knots.
 inline constexpr double kToppLineStep = 0.004;  // rad (m on the track)
@@ -81,11 +81,10 @@ struct WorldAt {
 
 // The bays of a plan, each with its layout and the checker's report of it
 // (layout/layout_bays.cc): every bay of one layout (SameBays), or, in a
-// mixed run (run 206), each bay of the layout of its count, a layout and
-// its twin of one cell (rover_cell/bay_count/). Step n of bay b is numbered
-// n + b * stride in the plan; stride is the most steps of a bay, so a plan
-// of one layout is numbered as it always was. Bay b takes the pallet points
-// from taken[b] on: the modules the bays before took, or 0 when fewer are
+// mixed run, each bay of the layout of its count, a layout and its
+// twin of one cell (rover_cell/bay_count/). Step n of bay b is numbered
+// n + b * stride in the plan; stride is the most steps of a bay. Bay b takes
+// the pallet points from taken[b] on: the modules the bays before took, or 0 when fewer are
 // left than the bay takes (a full set of pallets comes in between the bays;
 // its exchange is not planned). The pointers are the caller's.
 struct BayRun {
@@ -119,7 +118,7 @@ class PlanPlayer {
   WorldAt At(double t, int bay) const;
   // Arm i of At(t), the same, without the rest of the world (the bay, its
   // parts, the rover): for a caller that follows one arm at every tick
-  // (SmoothReference, task 473).
+  // (SmoothReference).
   ArmAt ArmAtTime(double t, int i) const;
   // Puts every arm's pose of `w` into the data (no kinematics).
   void SetPoses(const WorldAt& w, mjData* d) const;
@@ -151,7 +150,7 @@ struct Closest {
   // work_clearance_m, and `distance` is its own.
   bool zone = false;
   // A pair of a fastener at its work point and the part coming down onto it
-  // (fasten_at_seat, layout/layout_seat.h; task 476: counted on its own).
+  // (fasten_at_seat, layout/layout_seat.h; counted on its own).
   bool seat = false;
 };
 
@@ -169,12 +168,12 @@ std::vector<Closest> InstantDistances(const LayoutScene& scene, const CheckRepor
                                       const PlanPlayer& player, const WorldAt& w, mjData* d,
                                       const std::function<void(mjData*)>& adjust = {});
 
-// InstantDistances at many instants of one plan (run 252): keeps the moving
+// InstantDistances at many instants of one plan: keeps the moving
 // sets and the obstacle lists from one call to the next while nothing they
 // depend on changes, as the schedule's samples do, so a walk over many
 // instants (layout/layout_critical.cc) does not rebuild them at each.
 // Measures what InstantDistances does. `scene` and `player` outlive it.
-// `exact` (task 473, physics): each call gives exactly InstantDistances' result
+// `exact` (physics): each call gives exactly InstantDistances' result
 // at the same arguments, byte for byte (its queries start afresh at every
 // call; the lists are kept only while all they are made of is the same).
 class InstantMeasurer {

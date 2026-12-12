@@ -28,12 +28,10 @@ namespace {
 
 constexpr long long kRecordingMaxBytes = 2500000;
 // docs/evolution/ grows by one recording a registered version, so its bound
-// grows with the registry (task 516): at most 750,000 bytes a version (the
-// 9-11 s recordings since v47 are 0.41-0.52 MB, v26-v46's 22-42 s ones
-// 0.65-0.98 MB) plus room for 60 versions more. The fixed 20,000,000 bytes of
-// 11-26, raised to 30,000,000 at v22 (11-28), would have turned red near v77.
-// This bound fails when the recordings grow longer or larger on average, not
-// because versions keep coming.
+// grows with the registry: at most 750,000 bytes a version (the
+// 9-11 s recordings of v47 on are 0.41-0.52 MB, v26-v46's 22-42 s ones
+// 0.65-0.98 MB) plus room for 60 versions more. This bound fails when the recordings grow
+// longer or larger on average, not because versions keep coming.
 constexpr long long kEvolutionBytesPerVersion = 750000;
 constexpr long long kEvolutionRoomVersions = 60;
 
@@ -75,8 +73,8 @@ TEST(Versions, ARegisteredVersionDoesNotChange) {
 TEST(Versions, TheChosenLayoutIsTheNewestChosenVersions) {
   const std::string dir = Env("LAYOUT_DIR", "rover_cell/layouts");
   const std::vector<Version> versions = Versions();
-  // Each direction's newest chosen version that records a layout (run 115:
-  // ChosenLayout is per direction).
+  // Each direction's newest chosen version that records a layout (ChosenLayout is per
+  // direction).
   std::map<std::string, const Version*> newest;
   std::map<std::string, int> chosen_in;
   for (const Version& v : versions) {
@@ -126,8 +124,7 @@ TEST(Versions, IdsStatusesAndDirections) {
   ASSERT_FALSE(versions.empty());
   const std::set<std::string> statuses = {"chosen", "superseded", "candidate"};
   const std::set<std::string> directions = {"rover-cell"};
-  // The retired cells' versions v01 to v25 are in git history (e95c63d);
-  // the registry goes on from the first one it keeps, one number at a time.
+  // The registry goes on from the first version it keeps, one number at a time.
   const int first = std::atoi(versions[0].id.c_str() + 1);
   for (size_t i = 0; i < versions.size(); ++i) {
     char id[32];

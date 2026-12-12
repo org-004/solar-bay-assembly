@@ -90,7 +90,7 @@ Staging ReadStaging(const Json& j, const std::string& path, const Layout& l) {
     const std::string p = Index(sp, i);
     const Json& o = stages[i];
     Json required = o;
-    if (required.is_object()) required.erase("holes");  // Optional (run 131).
+    if (required.is_object()) required.erase("holes");  // Optional.
     Known(required, p,
           {"name", "tube_offset_m", "rails", "modules", "grips", "angle_pin_hold", "angle_pin_by",
            "held_by", "note"});
@@ -298,7 +298,7 @@ Layout MovedRackB(const Layout& layout, double dx, double dy) {
       for (Box& b : p.stowed) move(&b.pos);
     }
   }
-  for (Pallet& p : l.pallets) {  // Task 490: a dock stowed on rack b.
+  for (Pallet& p : l.pallets) {  // A dock stowed on rack b.
     if (p.dock && p.dock->rack == "b")
       for (Box& b : p.dock->stowed) move(&b.pos);
   }

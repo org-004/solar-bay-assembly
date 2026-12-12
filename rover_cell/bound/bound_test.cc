@@ -72,8 +72,8 @@ void TestLegLaw() {
 }
 
 void TestLegTopp() {
-  // Task 273: a leg timed by TOPP within the law's caps (leg_time_optimal, task 268) is floored
-  // bang-bang. Speed cap reached: sqrt(0.2 x 3) = 0.775 > 0.5, 0.2 / 0.5 + 0.5 / 3; the law
+  // A leg timed by TOPP within the law's caps (leg_time_optimal) is floored bang-bang.
+  // Speed cap reached: sqrt(0.2 x 3) = 0.775 > 0.5, 0.2 / 0.5 + 0.5 / 3; the law
   // gives sqrt(0.4) = 0.632. Not reached: sqrt(0.05 x 3) = 0.387 <= 0.5, 2 sqrt(0.05 / 3);
   // the law sqrt(0.1) = 0.316.
   Near(bound::LegToppS(0.2, 0.5, 3.0), 0.4 + 0.5 / 3.0, "TOPP leg, speed cap reached");
@@ -230,7 +230,7 @@ void TestStagedByHand() {
   Check(threw, "staged: a module before its rail is refused");
 }
 
-// A bay of two rails and one module with four holes (run 138): "placer"
+// A bay of two rails and one module with four holes: "placer"
 // (one station) takes and sets the rails and the module, "bolter" (one)
 // bolts the straps and takes the pins, "pinner" (`pinners` stations)
 // locates, pins and swages. Legs and settle zero; the placer holds both
@@ -309,7 +309,7 @@ void TestMoveLaw() {
 }
 
 void TestV1() {
-  // Run 116: v1 with its stages and moves, at most its planned 651.09 s.
+  // v1 with its stages and moves, at most its planned 651.09 s.
   const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v1.json"));
   Check(r.bound_s <= 651.09, "v1: the bound exceeds 651.09 s");
   Near(r.bound_s, 306.275, "v1: the bound with the module's chain (run 138)");
@@ -318,7 +318,7 @@ void TestV1() {
 }
 
 void TestV2() {
-  // Run 115: the portal's v2 with its stages and moves, at most its planned 647.58 s.
+  // The portal's v2 with its stages and moves, at most its planned 647.58 s.
   const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2.json"));
   Check(r.bound_s <= 647.58, "v2: the bound exceeds 647.58 s");
   Near(r.bound_s, 306.108, "v2: the bound with the module's chain (run 138)");
@@ -334,7 +334,7 @@ std::string ReadFile(const std::string& path) {
 }
 
 void TestPinLevers() {
-  // Run 131: the two pin-arm levers on v2_ma2. Pin arms that follow the
+  // The two pin-arm levers on v2_ma2. Pin arms that follow the
   // tube work module 2's holes in stage 2 and module 5's in stage 3
   // (stages' "holes"): only the pin arms' heads of stages 2 and 3 go.
   const bound::Result f =
@@ -346,8 +346,8 @@ void TestPinLevers() {
   // A third pin arm: each stage's holes over three.
   const bound::Result t =
       bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2_ma2_pin3.json"));
-  // Run 138: with the module's chain the rail arm binds stages 1 and 2
-  // (its tail is the chain after its last rail's module), 211.849 before.
+  // With the module's chain the rail arm binds stages 1 and 2
+  // (its tail is the chain after its last rail's module).
   Near(t.bound_s, 232.211, "v2_ma2_pin3: the bound (stage 3 by two)");
   Check(t.binding == "stages", "v2_ma2_pin3: binding is stages, got " + t.binding);
   // A hole before its module's stage is refused.
@@ -366,7 +366,7 @@ void TestPinLevers() {
 }
 
 void TestV2Ma2() {
-  // Run 125: v2 with a second module arm (rails by one KR 210, modules by
+  // v2 with a second module arm (rails by one KR 210, modules by
   // the other): below v2's 291.243 s, the pin arms binding every stage.
   const bound::Result r =
       bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2_ma2.json"));
@@ -376,12 +376,12 @@ void TestV2Ma2() {
 }
 
 void TestV3() {
-  // Run 118: v2 with its legs at 0.5 m/s and 3.0 m/s^2, at most its planned 556.67 s; the
-  // quicker legs lower the floor below v2's, and the pin arms now bind each stage.
+  // v2 with its legs at 0.5 m/s and 3.0 m/s^2, at most its planned 556.67 s; the
+  // quicker legs lower the floor below v2's, and the pin arms bind each stage.
   const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v3.json"));
   Check(r.bound_s <= 556.67, "v3: the bound exceeds 556.67 s");
-  // Run 138: the module's chain makes the module arm's tail 22.452 s (the
-  // chain after its last module set): it binds each stage, 255.439 before.
+  // The module's chain makes the module arm's tail 22.452 s (the
+  // chain after its last module set): it binds each stage.
   Near(r.bound_s, 267.242, "v3: the bound with the module's chain");
   const bound::Result v2 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2.json"));
   Check(r.bound_s < v2.bound_s, "v3: the bound is not below v2's");
@@ -390,8 +390,8 @@ void TestV3() {
 }
 
 void TestV4() {
-  // Run 130: v2_ma2's file with v3's legs and v4's plan: at most its planned 536.72 s, below
-  // v3's, the pin arms' own work binding every stage (run 138's chain binds none).
+  // v2_ma2's file with v3's legs and v4's plan: at most its planned 536.72 s, below
+  // v3's, the pin arms' own work binding every stage (the module's chain binds none).
   const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4.json"));
   Near(r.bound_s, 234.873, "v4: the bound");
   Check(r.bound_s <= 536.72, "v4: the bound exceeds 536.72 s");
@@ -402,7 +402,7 @@ void TestV4() {
 }
 
 void TestV5() {
-  // Run 154: v4's file with v5's layout and plan. v5 keeps v4's arms, stations and stages and
+  // v4's file with v5's layout and plan. v5 keeps v4's arms, stations and stages and
   // only slows the module arms, whose terms take the datasheet's speeds: the bound is v4's, at
   // most v5's planned 553.98 s.
   const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v5.json"));
@@ -413,10 +413,10 @@ void TestV5() {
 }
 
 void TestV6() {
-  // Run 173: the rover beneath the modules (rover_cell_r1h under C16). Its stations and stages
+  // The rover beneath the modules (rover_cell_r1h under C16). Its stations and stages
   // give v5's terms (the same arms, process times and stages; the bound reads no geometry but
   // reach and moves); one rover's exchange is the plan's, as v5's: the floor is v5's. With a
-  // second rover following in (run 163's case (b)) the exchange share falls 29.073 -> 9.556 s.
+  // second rover following in (rover_cell_v6_two) the exchange share falls 29.073 -> 9.556 s.
   const bound::Result one =
       bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v6.json"));
   Near(one.bound_s, 234.873, "v6: the bound");
@@ -430,7 +430,7 @@ void TestV6() {
 }
 
 void TestV4ModuleCounts() {
-  // Run 141: v4 with a bay of 8 and of 10 modules (rover_cell/layouts/rover_cell_v4_m8.json,
+  // v4 with a bay of 8 and of 10 modules (rover_cell/layouts/rover_cell_v4_m8.json,
   // _m10.json): the third stage has one module fewer or more, and so does the pin arms' window
   // there.
   const bound::Result v4 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4.json"));
@@ -447,7 +447,7 @@ void TestV4ModuleCounts() {
 }
 
 void TestV8ModuleCounts() {
-  // Task 196: the chosen cell (rover_cell_v8) and its 8-module variant (rover_cell_v8_m8, made by
+  // rover_cell_v8 and its 8-module variant (rover_cell_v8_m8, made by
   // rover_cell/bay_count/make_m8.py): the third stage loses a module, its pin arms' window shrinks.
   const bound::Result v8 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v8.json"));
   const bound::Result m8 =
@@ -461,10 +461,9 @@ void TestV8ModuleCounts() {
 void TestV25() {
   const bound::Params p = bound::ReadParams("rover_cell/bound/v25.json");
   const bound::Result r = bound::Compute(p);
-  // R3: the bound may not exceed v25's committed cycle_s, 375.27 s.
+  // The bound may not exceed v25's committed cycle_s, 375.27 s.
   Check(r.bound_s <= 375.27, "v25: the bound exceeds 375.27 s");
-  // Run 138: with the module's chain the module arm's tail binds (207.052
-  // and group:pin_arms before).
+  // With the module's chain the module arm's tail binds.
   Near(r.bound_s, 216.080, "v25: bound_s");
   Check(r.binding == "group:module_arm", "v25: binding is group:module_arm, got " + r.binding);
   Near(r.exchange_s, (45.0 + 45.0 + 2.0 * (50.0 + 40.0 * 0.12 / 3.02)) / 3.0,
@@ -483,7 +482,6 @@ void TestRover() {
     Check(b <= last, "rover: more fastening stations never raise the bound");
     last = b;
   }
-  // Run 138: 229.326 before the module's chain.
   Near(bound::Compute(p).bound_s, 238.353, "rover: bound_s at three fastening stations");
 }
 

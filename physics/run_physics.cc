@@ -6,19 +6,19 @@
 // <name> is a layout with a committed plan, rover_cell/plans/<name>.json; without it,
 // the chosen layout (rover_cell/versions.json). --take K runs module_take K
 // and the set that follows it; without it, the take before the plan's
-// hardest carry in its first stage. --take given more than once runs each of those takes, and
-// --bay 0 every module take of bay 0 (the only bay the record counts: the
-// later bays repeat its modules), each on its own from the plan's state at
-// its start, and joins them as one record of several takes; since run 074
-// --bay 0 also runs every rail set of the module arm in bay 0, or of the arms
-// that set the rails when the module arm sets none (run 187) (rail_set k,
-// the rail carried at the gripper and set on the tube) and the record holds
-// them beside the takes; since run 204 every rail set starts at its rail's take, every step
-// runs in the model of its stage (the tube and the bay at that stage's place), and every
-// other step of every arm of bay 0 runs too, in chains (physics/physics_arm.h), the record's
-// arm_steps. The text then ends with each arm's worst figures, the steps that do not count
-// and why, and bay 0's seconds that do not count by kind. --rail K runs the set of rail K
-// (with its take) alone. It prints the figures of every segment and step, the
+// hardest carry in its first stage. --take given more than once runs each of
+// those takes, and --bay 0 every module take of bay 0 (the only bay the record
+// counts: the later bays repeat its modules), each on its own from the plan's
+// state at its start, and joins them as one record of several takes. --bay 0
+// also runs every rail set of the module arm in bay 0, or of the arms that set
+// the rails when the module arm sets none (rail_set k, the rail carried at the
+// gripper and set on the tube) and the record holds them beside the takes; every
+// rail set starts at its rail's take, every step runs in the model of its stage
+// (the tube and the bay at that stage's place), and every other step of every arm
+// of bay 0 runs too, in chains (physics/physics_arm.h), the record's arm_steps.
+// The text then ends with each arm's worst figures, the steps that do not count
+// and why, and bay 0's seconds that do not count by kind. --rail K runs the set of
+// rail K (with its take) alone. It prints the figures of every segment and step, the
 // set-down and which steps count by the rule of layout/scorecard.md. --json
 // prints the record instead; --write also writes it as rover_cell/physics/<name>.json
 // into the source tree (BUILD_WORKSPACE_DIRECTORY), where //layout:score_layout

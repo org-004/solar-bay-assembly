@@ -31,7 +31,7 @@ double SwayDamper::Step(const std::array<double, 3>& rate, const std::array<doub
   for (int i = 0; i < 3; ++i) f[i] = force[i] + force_sigma_ * unit_(rng_);
   rate_ = w;
   force_read_ = f;
-  if (s_.along_less_plan) f[1] -= planned_along;  // the bound's along part only (R5)
+  if (s_.along_less_plan) f[1] -= planned_along;  // the bound's along part only
   if (!started_) {                                // the filters start at the first reading
     started_ = true;
     slow_ = {w[2] - planned_rate, w[0], 0};

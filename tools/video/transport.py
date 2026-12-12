@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The working system on its trucks (task 338): the chosen cell stowed on its rollbacks, the reference
+"""The working system on its trucks: the chosen cell stowed on its rollbacks, the reference
 fleet of rovers on its rigs, and the whole system in a row, counted and drawn.
 
     tools/video/transport.sh                # remake the pictures and the record (one command)
@@ -14,25 +14,25 @@ everything counted and its lashing eyes), site/reference_site.json (the referenc
 checker's transport rows of the chosen layout (the stowed height; `check_layout <layout> --checks
 transport`, run by the full remake).
 
-What it counts: since task 422 each platform goes on its own truck (the owner, 2026-12-09), a tandem
-low-deck (LCG) rollback (run 413, `docs/transport/two-trucks/`), and is checked for its mass on the deck
-against the 10,700 kg gate (bay/flat_rack.h), its drive tandem's load against 34,000 lb (23 CFR 658.17)
-by run 413's statics with the platform's own centre of mass along the skid (from the mass rows,
-rover_cell/mass/rows.csv, each row placed by the layout where it names an arm or an item; see `along`),
-its stowed top on the 47.25 in deck against 13 ft 6 in and its width against 102 in. The winch pull to
-load it is reported beside (not a road limit). Since task 434 the rovers go as run 429's way W2 (adopted,
-C15): two in single file on a Horizon 40 ft full-tilt gooseneck behind a Ford F-450 DRW pickup, each rig
-checked for C16's 50 mm along (between rovers, after both rovers' stop errors) and to the deck's ends and
-sides, a person's reach from the ground to every lashing eye, the eyes' rating, the pickup's payload,
-GCWR and gooseneck rating, the trailer's GVWR and axles, the rover's climb onto the tilted deck, and
-height (`rover_rig`). A truck over any limit is not legal: `--check` and docs/transport/transport_test.py
+What it counts: each platform goes on its own truck (the owner), a tandem low-deck (LCG) rollback
+(`docs/transport/two-trucks/`), and is checked for its mass on the deck against the 10,700 kg gate
+(bay/flat_rack.h), its drive tandem's load against 34,000 lb (23 CFR 658.17) by the statics of
+`rollback_loads` with the platform's own centre of mass along the skid (from the mass rows,
+rover_cell/mass/rows.csv, each row placed by the layout where it names an arm or an item; see
+`along`), its stowed top on the 47.25 in deck against 13 ft 6 in and its width against 102 in. The
+winch pull to load it is reported beside (not a road limit). The rovers go as way W2: two in single
+file on a Horizon 40 ft full-tilt gooseneck behind a Ford F-450 DRW pickup, each rig checked for
+C16's 50 mm along (between rovers, after both rovers' stop errors) and to the deck's ends and
+sides, a person's reach from the ground to every lashing eye, the eyes' rating, the pickup's
+payload, GCWR and gooseneck rating, the trailer's GVWR and axles, the rover's climb onto the
+tilted deck, and height (`rover_rig`). A truck over any limit is not legal: `--check` and docs/transport/transport_test.py
 fail. Each truck's margins are its limit less its figure (or its figure less a least limit); the
 tightest is the least as a share of its limit.
 
 What it draws (layout/view_dress.h, through //layout:viewer_layout --dress): the cell is the
 layout's own stowed model (`--state stowed`: everything that travels, the arms at their stow
-poses), each platform moved onto its trailer's deck; its flat-rack outline is replaced by run
-325's skid drawn from dimensions. Tractors, trailers, skids, the rovers and the person are drawn
+poses), each platform moved onto its trailer's deck; its flat-rack outline is replaced by the
+skid drawn from dimensions. Tractors, trailers, skids, the rovers and the person are drawn
 from the dimensions in the data files, not from any model of the repository.
 """
 
@@ -72,9 +72,10 @@ def val(d):
 
 
 def chosen(root=ROOT):
-    """The chosen version: (id, layout name, scorecard). Task 452: its status is read from the version files
-    (rover_cell/versions/<layout>.json, which tools/evolution/promote.sh flips and which promote.sh commits
-    with this record), its number from rover_cell/versions.json, which the publish job writes after."""
+    """The chosen version: (id, layout name, scorecard). Its status is read from the version files
+    (rover_cell/versions/<layout>.json, which tools/evolution/promote.sh flips and which promote.sh
+    commits with this record), its number from rover_cell/versions.json, which the publish job
+    writes after."""
     reg = load("rover_cell/versions.json", root)
     ids = {v["layout"]["path"]: v["id"] for v in reg["versions"] if v.get("layout")}
     src = os.path.join(root, "rover_cell", "versions")
@@ -107,7 +108,7 @@ def card_measure(card, name):
 
 
 def envelope(root=ROOT):
-    """The rover from the envelope: dimensions, its lashing eyes (task 434) and its mass everything counted
+    """The rover from the envelope: dimensions, its lashing eyes and its mass everything counted
     (`mass_counted`, which the envelope's test holds equal to mass and every addition: steering, drive,
     sensors, suspension, battery, the frame's masts, carriages and wheels, the eyes)."""
     f = {x["name"]: x["value"] for x in load(ENVELOPE, root)["fields"]}
@@ -206,13 +207,13 @@ def mass_rows(root, layout):
 
 
 def along(root, layout, half_length):
-    """Each platform's centre of mass along the skid (task 422, R3): every mass row placed at a y with its
+    """Each platform's centre of mass along the skid: every mass row placed at a y with its
     basis. A row naming arms, items or presenters in parentheses stands at their mean y in the layout
     (basis "layout"); a pedestal row likewise by its arms; the skid's cross members under the arms at the
     platform's arms' mean y weighted by arm mass (ours: the rows do not say which pair is under which
     arm); the skid's other members and fittings, both ends alike, at its middle (derived: symmetric);
-    a row naming the +Y or -Y end 0.3 m inside it (ours); anything else at the middle (ours: no place in
-    the layout, as run 413 assumed for the whole platform)."""
+    a row naming the +Y or -Y end 0.3 m inside it (ours); anything else at the middle (ours: no place
+    in the layout)."""
     lay, places = layout_places(root, layout)
     arm_kg = {}
     for r in mass_rows(root, layout):
@@ -260,8 +261,8 @@ def along(root, layout, half_length):
 
 
 def rollback_loads(rb, load_kg, behind_m):
-    """Run 413's statics (two_trucks.py, RB26): the truck a beam on its steer axle and drive tandem, every
-    mass at its place, x inches behind the front axle; the platform's centre of mass `behind_m` behind its
+    """The rollback's statics (docs/transport/two-trucks/two_trucks.py): the truck a beam on its steer
+    axle and drive tandem, every mass at its place, x inches behind the front axle; the platform's centre of mass `behind_m` behind its
     skid's middle. Returns (steer lb, drive tandem lb, gross lb)."""
     fs = val(rb["chassis_front_share"])
     c0 = val(rb["cab_back_in"])
@@ -338,7 +339,7 @@ def platform_truck(data, s, load_kg, com_m, stowed_top):
 
 
 def cell_trucks(data, loads, stowed_top, com):
-    """One platform a truck, a then b (the owner, 2026-12-09; task 422)."""
+    """One platform a truck, a then b (the owner)."""
     return [platform_truck(data, s, loads[s], com[s], stowed_top[s]) for s in sorted(loads)]
 
 
@@ -364,7 +365,7 @@ def limit_margins(figures):
 
 
 def climb_deg(rover, grip):
-    """The steepest deck the rover drives up unladen (run 429): by its drive's start force against its weight
+    """The steepest deck the rover drives up unladen: by its drive's start force against its weight
     and rolling resistance, and by grip; the lesser."""
     w = rover["mass_kg"] * G
     crr = rover["rolling_resistance"]
@@ -412,13 +413,14 @@ RIG_BASIS = {
 
 
 def rover_rig(data, rover, k):
-    """One rig of run 429's way W2 with k rovers in single file: each limit, its figure and margin, and
-    whether all hold. The deck's free length is shared evenly by the k + 1 spaces (ends and gaps); each rover
-    stops within stop_error of its mark, so two rovers may close by twice it and a rover and a deck end or
-    side by once; C16 must be left after that. A person on the ground reaches every lashing eye (the
-    envelope's tie_down_*), no higher and no farther in than run 429's rule. The pickup's payload carries the
-    crew and the pin's share of the loaded trailer; the trailer's GVWR, axles, the pickup's gooseneck rating
-    and GCWR are its makers'. The rover must climb the tilted deck under its own power."""
+    """One rig of way W2 with k rovers in single file: each limit, its figure and margin, and
+    whether all hold. The deck's free length is shared evenly by the k + 1 spaces (ends and gaps);
+    each rover stops within stop_error of its mark, so two rovers may close by twice it and a rover
+    and a deck end or side by once; C16 must be left after that. A person on the ground reaches
+    every lashing eye (the envelope's tie_down_*), no higher and no farther in than the reach
+    rule. The pickup's payload carries the crew and the pin's share of the loaded trailer; the
+    trailer's GVWR, axles, the pickup's gooseneck rating and GCWR are its makers'. The rover must
+    climb the tilted deck under its own power."""
     pu, gn, ld, lim = data["pickup"], data["gooseneck"], data["loading"], data["limits"]
     deck_len = val(gn["deck_ft"]) * FT
     deck_w = val(gn["width_in"]) * IN
@@ -485,9 +487,9 @@ def rover_rig(data, rover, k):
 
 
 def rover_rigs(data, rover, fleet):
-    """The fleet on run 429's way W2 (task 434): rovers_a_rig in single file on each full-tilt gooseneck behind
-    a pickup, as many rigs as the fleet needs. A rig over any limit is not legal, and transport.py --check and
-    docs/transport/transport_test.py fail."""
+    """The fleet on way W2: rovers_a_rig in single file on each full-tilt gooseneck behind a
+    pickup, as many rigs as the fleet needs. A rig over any limit is not legal, and transport.py
+    --check and docs/transport/transport_test.py fail."""
     ld, gn = data["loading"], data["gooseneck"]
     per = int(val(ld["rovers_a_rig"]))
     rigs, left = [], fleet
@@ -601,7 +603,7 @@ MAST = [0.3, 0.32, 0.36, 1]
 def rollback(data, xc):
     """The tandem LCG rollback from its dimensions: the deck's front (headboard) at y = 0, its deck behind
     (-y), the cab ahead (+y); the front axle cab_back_in ahead of the cab's back, the drive tandem's
-    centre ca_in behind it, its axles 52 in apart (run 413)."""
+    centre ca_in behind it, its axles 52 in apart."""
     rb = data["rollback"]
     dh, W = val(rb["deck_height_in"]) * IN, val(rb["width_in"]) * IN
     deck_len = val(rb["deck_ft"]) * 12.0 * IN
@@ -642,7 +644,7 @@ def rollback(data, xc):
 
 
 def skid(data, xc, yc, z0):
-    """Run 325's skid from its dimensions, its underside at z0."""
+    """The skid from its dimensions, its underside at z0."""
     s = data["skid"]
     L, W, deck = val(s["length_m"]), val(s["width_m"]), val(s["deck_m"])
     d, bf, off = val(s["runner_depth_m"]), val(s["runner_flange_m"]), val(s["runner_offset_m"])
@@ -721,7 +723,7 @@ def pickup_rig(data, xc):
 
 
 def rover_dress(data, rover, x, y, z):
-    """A rover with the rover's look (viewer/rover_look.h, task 432), drawn by the viewer from the
+    """A rover with the rover's look (viewer/rover_look.h), drawn by the viewer from the
     envelope's dimensions: its centre on the deck at (x, y, z), masts down."""
     ld = data["loading"]
     return {
@@ -874,7 +876,7 @@ def dressings(root, data, fig):
             "elevation": c["elevation"],
         },
     }
-    # 3. The fleet on its rigs (W2, task 434): side by side, the model hidden.
+    # 3. The fleet on its rigs (W2): side by side, the model hidden.
     n = fig["rovers"]["count"]
     g, rv = rovers_on_rigs(data, fig, 0.0)
     g += person(data, (n - 1) * TRUCK_PITCH_M + 2.2, -4.0)

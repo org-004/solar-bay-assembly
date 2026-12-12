@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""The close-ups of a registered version (task 494): a rail held at its place while its strap is tightened from
-below, and a module set on its rails and riveted from below, each from the committed plan at its own speed.
+"""The close-ups of a registered version: a rail held at its place while its strap is tightened from
+below, and a module set on its rails and riveted from below, each from the committed plan at its
+own speed.
 
 Nothing here is chosen per layout. The framing rule:
 
@@ -16,7 +17,7 @@ Nothing here is chosen per layout. The framing rule:
           elevation (CAMERA).
   shade   every body of the layout's canopy (layout/layout_model.cc: canopy_<part>, canopy_ceiling) is hidden
           in the scene with viewer_layout --dress (layout/view_dress.h): the cell is assumed shaded by the site
-          (the owner, 2026-12-10), and no shade structure is drawn in a close-up.
+          (the owner), and no shade structure is drawn in a close-up.
 
 A layout or plan it cannot frame (no such steps, arms or tube) is refused with what is missing.
 

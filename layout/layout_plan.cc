@@ -108,7 +108,7 @@ struct MoveJob {
   std::int64_t queries = 0;
   std::vector<Config> path;
   double planned_s = 0.0, speed_scale = 1.0, rounding = 0.0;  // Segment's speed_scale and rounding.
-  std::vector<double> path_speed;  // Segment::path_speed (move_time_optimal, task 240).
+  std::vector<double> path_speed;  // Segment::path_speed (move_time_optimal).
   double model_s = 0.0;
   std::string note;
   std::vector<std::string> log;  // Each budget's RRT report.
@@ -126,7 +126,7 @@ struct Block {
   bool magazine = false;  // Staged: that move follows a magazine take.
   int stage = 0;          // Staged work: its step's stage.
   int after = -1;         // A block it gave way to, placed before it.
-  // Line rails_held (run 303) or rivet_arms (304): a rail_set (module_set) ends at its work,
+  // Line rails_held or rivet_arms: a rail_set (module_set) ends at its work,
   // still gripping its part (`release` its block's index); its block that `lets_go` waits at
   // the work pose for the rail's strap bolt (the module's rivets), then retreats.
   int release = -1;
@@ -230,7 +230,7 @@ class Planner {
 
   const Layout& layout_;
   const ModelPaths& paths_;
-  MoveTorqueTimer timer_{layout_, paths_};  // move_torque_limit (layout/layout_torque.h, run 187).
+  MoveTorqueTimer timer_{layout_, paths_};  // move_torque_limit (layout/layout_torque.h).
   const std::string sha_;
   const PlanOptions options_;
   const int bay_;
@@ -1747,7 +1747,7 @@ PlanResult Planner::Run(bool plan, bool verify) {
   // The verifier holds an incomplete plan as a fault: the plan is complete
   // as planned here, and is not if the verifier finds a fault.
   result_.plan.complete = true;  // The checker's report made above, not made again.
-  timer_.Release();              // Its models are not needed by the verifier (run 304: memory).
+  timer_.Release();              // Its models are not needed by the verifier (it frees memory).
   result_.verify = VerifyPlanWithReport(layout_, paths_, result_.plan, sha_, report_);
   for (const std::string& v : result_.verify.faults) {
     Fault("verify: " + v);

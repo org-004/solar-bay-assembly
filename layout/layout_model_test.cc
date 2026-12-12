@@ -124,7 +124,7 @@ TEST(Layouts, OrderOfWork) {
   EXPECT_EQ(order, ordered->order.modules);
   EXPECT_NE(order, ModuleOrder(*plain));
   for (int k = 0; k < 9; ++k) EXPECT_EQ(pos[order[k]], k);
-  EXPECT_NE(ordered->order.modules_start, plain->order.modules_start);  // Run 192: take_ahead.
+  EXPECT_NE(ordered->order.modules_start, plain->order.modules_start);  // take_ahead.
   EXPECT_EQ(ordered->order.pin_tools, "just_in_time");
 }
 
@@ -555,7 +555,7 @@ TEST(ChosenLayout, FlangeZPointsOut) {
 // fixed axes: R = Rz(yaw) Ry(pitch) Rx(roll)), copied from the origin of
 // <joint name="joint_N"> (and of link6-tool0 for the flange) of the vendor's
 // urdf/<arm>_macro.xacro at the commit pinned in MODULE.bazel
-// (kroshu/kuka_robot_descriptions d2fa4377b77b7370cdcf6e52b430fc514a0eef19).
+// (kroshu/kuka_robot_descriptions).
 // Every joint turns about the z axis of its own frame. Nothing here is read
 // from models/*.xml, so a mistake in a model file shows up as a difference.
 struct UrdfJoint {
@@ -827,7 +827,7 @@ std::string TouchesByDesign(const mjModel* m, const Layout& layout, const Thing&
       return "beams and stands stand on the deck";
     }
     // The deck's side rails and end sills are flush with its top (the lane's
-    // platforms are base geoms since the rewrite): a beam or item across them too.
+    // platforms are base geoms): a beam or item across them too.
     if ((either("beam", "base") || either("item", "base")) &&
         (n.find("_side_rail_") != std::string::npos || n.find("_end_sill_") != std::string::npos)) {
       return "a beam or item stands on the deck's side rail or end sill";
@@ -1245,7 +1245,7 @@ TEST(LayoutForm, DividedWorkAndTheLookups) {
   EXPECT_EQ(PointCount(*l, "pin"), 36);
   EXPECT_EQ(PointCount(*l, "module_take"), 36);
   // Three stocks of pins, "pins", "pins_1" and "pins_2": one magazine for
-  // each pin arm (since task 227 the chosen layout has run 216's pin_arm_c).
+  // each pin arm (the chosen layout has pin_arm_c).
   EXPECT_EQ(PointCount(*l, "pins_take"), 3);
   ASSERT_EQ(PinStocks(*l).size(), 3u);
   for (int i = 0; i < 3; ++i)
@@ -1303,7 +1303,7 @@ TEST(LayoutForm, ASecondPalletPlaceAndThePortsBuild) {
   ASSERT_TRUE(b.model);
   const mjModel* m = b.model.get();
   const LayoutHandles& h = b.handles;
-  // Both pallets: the first keeps its old names, the second has its own.
+  // Both pallets: the first has the plain names, the second its own.
   EXPECT_EQ(h.pallet_base_geoms.size(), 2u);
   EXPECT_GE(mj_name2id(m, mjOBJ_GEOM, "pallet_base"), 0);
   EXPECT_GE(mj_name2id(m, mjOBJ_GEOM, "pallet1_base"), 0);
@@ -1485,7 +1485,7 @@ TEST(LayoutForm, RefusesWhatThePlatformsAndStagesForbid) {
   }
   {
     nlohmann::json j = good;
-    ASSERT_EQ(j["staging"]["stages"][0]["rails"], "0-4");  // Rail 4 a stage early (task 227).
+    ASSERT_EQ(j["staging"]["stages"][0]["rails"], "0-4");  // Rail 4 a stage early.
     j["staging"]["stages"][1]["rails"] = "4-7";            // Rail 4 is also in stage 1.
     const std::string e = LoadBroken(j, name, "rail_twice");
     EXPECT_NE(e.find("rail 4"), std::string::npos) << e;

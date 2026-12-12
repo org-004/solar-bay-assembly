@@ -83,7 +83,7 @@ std::optional<Scorecard> ComputeUncached(const std::string& name) {
   if (!in) return std::nullopt;
   std::string error;
   // A one-posture layout's checker report is the file its check_report rule
-  // made once (layout/layout_report_file.h, run 039); the others' are computed.
+  // made once (layout/layout_report_file.h); the others' are computed.
   const std::optional<CheckReport> report =
       CheckReportOf(in->layout, in->layout_sha, ModelPaths::FromEnvironment(), ReportDir(), &error);
   EXPECT_TRUE(report.has_value()) << name << ": " << error;
@@ -130,16 +130,15 @@ TEST_P(CommittedFile, IsWhatTheProgramComputes) {
   const std::optional<Scorecard> card = Compute(name);
   ASSERT_TRUE(card.has_value());
   std::string committed = ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + name + ".json");
-  // rover_cell_v1's plan meets the lane's platforms since the rewrite made
-  // them obstacles (plan_replay_staged_test, V1Plan, run 154): its card,
-  // which a registered version keeps, is of the plan before.
+  // rover_cell_v1's plan meets the lane's platforms, which are obstacles (plan_replay_staged_test,
+  // V1Plan): its card, which a registered version keeps, is of a plan that does not verify.
   if (name == "rover_cell_v1") {
     for (const Gate& g : card->gates) {
       if (g.name == "least_clearance_m") EXPECT_FALSE(g.pass) << g.basis;
     }
     GTEST_SKIP() << name << ": its plan no longer verifies; its committed card is kept";
   }
-  // Cards written before the rewrite name the rule's place then.
+  // A card may name the rule's file as docs/scorecard.md; it is read as layout/scorecard.md.
   for (size_t at = committed.find("docs/scorecard.md"); at != std::string::npos;
        at = committed.find("docs/scorecard.md", at)) {
     committed.replace(at, 4, "layout");
@@ -231,7 +230,7 @@ TEST(Scorecard, TheOperationsAreOneBays) {
       if (c.kind == "tube_in" || c.kind == "clamp" || c.kind == "unclamp") {
         EXPECT_EQ(c.count, 1 + transfers) << name << " " << c.kind;
       }
-      // Four a module: 36 in a bay of nine ("bay_modules", run 141).
+      // Four a module: 36 in a bay of nine ("bay_modules").
       if (c.kind == "locate") EXPECT_EQ(c.count, PointCount(in->layout, "locate")) << name;
     }
   }
@@ -291,17 +290,15 @@ TEST(Scorecard, TheChosenLayoutsCard) {
   EXPECT_FALSE(value("placement_mm").has_value());
   EXPECT_FALSE(value("input_tolerance").has_value());
   EXPECT_FALSE(value("plan_s").has_value());
-  // v4 was chosen on 2026-12-03 although its KR 210s asked up to 1.42 and
-  // 1.29 of a joint motor's limit (run 154): since task 199 the motor torque
-  // gate fails it, and only it.
+  // v4's KR 210s ask up to 1.42 and 1.29 of a joint motor's limit: the motor torque gate fails
+  // it, and only it.
   ASSERT_EQ(card->gates.size(), 4u);
   for (const Gate& g : card->gates) {
     EXPECT_EQ(g.pass, g.name != kTorqueGateName) << g.name << ": " << g.basis;
   }
   EXPECT_EQ(card->gates.back().name, kTorqueGateName);
-  // Since task 220 every arm is gated; on KUKA's motors (task 227) the worst
-  // against its limit is module_arm_a's KR 210, 1.89 against 0.88 (1.42 on
-  // our armature).
+  // Every arm is gated; on KUKA's motors the worst against its limit is module_arm_a's KR 210,
+  // 1.89 against 0.88 (1.42 on our armature).
   EXPECT_NEAR(card->gates.back().figure, 1.89, 0.01);
   for (const ArmTorque& t : card->torque) {
     if (t.arm == "module_arm_a") EXPECT_NEAR(t.ratio, 1.89, 0.01);
@@ -309,8 +306,8 @@ TEST(Scorecard, TheChosenLayoutsCard) {
   EXPECT_FALSE(card->pass);
   const std::optional<double> mass = value("mass_in_transit_kg");
   ASSERT_TRUE(mass.has_value());
-  // Within the gate's limit, the owner's for one platform (10,700 kg, run
-  // 413), and v29's figure as score_layout computes it.
+  // Within the gate's limit, the owner's for one platform (10,700 kg), and v29's figure as
+  // score_layout computes it.
   EXPECT_LE(*mass, 10700.0);
   EXPECT_NEAR(*mass, 6260.0, 0.05);
   double sum = 0.0;

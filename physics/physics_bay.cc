@@ -1,7 +1,7 @@
 // The bay's runs in physics, several takes and rail sets of one bay, and
 // the text of a rail set (physics/physics_run.h). BayTakes, RunPhysicsTakes and
-// PhysicsBayText moved here from physics/physics_run.cc (run 074), which keeps
-// the run itself.
+// PhysicsBayText are here, not in physics/physics_run.cc, which keeps the run
+// itself.
 
 #include <algorithm>
 #include <array>
@@ -110,7 +110,7 @@ std::vector<int> BayRails(const CheckReport& report, std::string* error) {
     if (s.kind == "rail_set" && s.arm == arm) rails.push_back(s.index);
   }
   if (!rails.empty()) return rails;
-  for (const BayStep& s : report.steps) {  // Another arm sets the rails (run 187).
+  for (const BayStep& s : report.steps) {  // Another arm sets the rails.
     if (s.kind == "rail_set") rails.push_back(s.index);
   }
   return rails;
@@ -137,7 +137,7 @@ PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan, const P
   PhysicsBayResult out;
   std::vector<PhysicsRecord> records;
   for (const int k : takes) {
-    // A pair gripper's frame 2 take runs with its pair's first (run 369).
+    // A pair gripper's frame 2 take runs with its pair's first.
     if (PairToolFor(layout, "module_take", k) != nullptr && PairFrameOfTake(layout, k) == 2)
       continue;
     PhysicsOptions one = options;
@@ -191,7 +191,7 @@ std::string PhysicsBayText(const PhysicsBayResult& r) {
                                       : "none");
   }
   if (!rec.rails.empty()) t += RailTable(rec);
-  // Each arm's peak torque over its limit (run 187): over the segments of
+  // Each arm's peak torque over its limit: over the segments of
   // the steps that count and every planned move (free motion, which the
   // missing stage transfers leave as planned), and over everything run. A
   // step that does not count on a staged plan may meet the tube where it

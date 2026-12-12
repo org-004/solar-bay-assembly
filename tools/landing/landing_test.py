@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""landing_test.py: the landing page's figures against their sources (task 341, R5).
+"""landing_test.py: the landing page's figures against their sources.
 
     python3 tools/landing/landing_test.py        (or bazel test //tools/landing:landing_test)
 
@@ -21,7 +21,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "evolution"))
-import gates as gate_rules  # noqa: E402  (task 453: a gate's limit and verdict from layout/gate_rules.json)
+import gates as gate_rules  # noqa: E402  (a gate's limit and verdict from layout/gate_rules.json)
 
 TREE = os.path.dirname(os.path.dirname(HERE))
 MAX_BYTES = 8 * 1000 * 1000
@@ -292,7 +292,7 @@ CLAIM_WORDS = (
 
 
 def crew_claims(text, mph_system, bar):
-    """Task 371: sentences that put the system level with or above a published robot crew while its
+    """Sentences that put the system level with or above a published robot crew while its
     modules a person-hour (the system's own work, simulated) are below that crew's claimed figure.
     bar: {name: modules a person-hour}; a sentence naming no crew is held to the lowest robot crew's."""
     bad = []
@@ -369,7 +369,7 @@ def check_figures(page, want, figures_json, commit):
                     "the page shows %s, a recording of %s, beside version %s without naming it"
                     % (f["video"], f["version"], want["version"])
                 )
-        # C18 (the owner, 2026-12-10): the page shows each of its four films and posters whatever the tree's
+        # C18 (the owner): the page shows each of its four films and posters whatever the tree's
         # version, placement recording or site figures; nothing in build.py swaps one for another recording.
         for key in ("cell", "module", "placement", "site"):
             f = films.get(key)

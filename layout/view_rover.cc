@@ -65,8 +65,8 @@ RoverPicture::RoverPicture(const mjModel& model) {
   dims_.track = env.value("track");
   dims_.wheelbase = env.value("wheelbase");
   dims_.steer_lock = env.value("steering_lock");
-  // The wheel the checker checks (rover_wheel_*: the envelope's tyre, task
-  // 436), else, for a cell before the lines, the look's.
+  // The wheel the checker checks (rover_wheel_*: the envelope's tyre),
+  // else, for a cell without them, the look's.
   dims_.wheel_radius = wheel >= 0 ? model.geom_size[3 * wheel + 2] : rover_look::kWheelRadius;
   dims_.wheel_half_width = wheel >= 0 ? model.geom_size[3 * wheel] : rover_look::kWheelHalfWidth;
   // The saddles and the body are in one body (the holder): their Y apart.

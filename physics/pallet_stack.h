@@ -1,6 +1,5 @@
-// The modules standing on an opened pallet as free bodies in physics (task
-// 487): wind on the stack's exposed faces and the takes that empty it, module
-// by module, from full to empty.
+// The modules standing on an opened pallet as free bodies in physics: wind on the stack's exposed
+// faces and the takes that empty it, module by module, from full to empty.
 //
 // The model is the pallet's own (layout/layout_parts.h, Pallet): x along the
 // modules' long side, y along the stack (+y away from the arm: module 0, the
@@ -44,7 +43,7 @@
 
 namespace cell::layout {
 
-// A way of holding the stack (task 487, R4).
+// A way of holding the stack.
 struct StackHold {
   std::string name = "none";
   // The deck leaned back (the stack's tops toward +y) by this, in degrees.
@@ -60,7 +59,7 @@ struct StackHold {
   // The pallet turned about z by this from the layout's yaw (the count's
   // mapping of the wind's direction only: the take is the same).
   double turn_deg = 0.0;
-  // "layout" (task 490): each pallet as its layout docks it (a pallet's
+  // "layout": each pallet as its layout docks it (a pallet's
   // "dock", layout/pallet_dock.h: backstop at its lean, its plate's height),
   // else none; the other fields are then unused.
   bool from_layout = false;
@@ -118,7 +117,7 @@ struct StackResult {
   // Per take: the most any module left had turned (deg) and moved (mm) when
   // it was measured, and the next module's turn the take's retreat gave.
   std::vector<double> worst_turn_deg, worst_slide_mm, take_turn_deg;
-  // With a backstop (task 490): the most force its plate took, the contacts'
+  // With a backstop: the most force its plate took, the contacts'
   // normal forces on it summed and averaged over each 0.05 s, N.
   double plate_n = 0.0;
   long steps = 0;

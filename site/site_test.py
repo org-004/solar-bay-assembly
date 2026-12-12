@@ -10,20 +10,22 @@
   - the traffic rules catch two rovers meeting head on in an aisle;
   - the picture is drawn from a record and says it is a simulation;
   - the record carries its commit, its case, the clock and a day line (sunrise, sunset) for
-    every working day (task 334);
+    every working day;
   - the film's last frame shows the record's totals: its counters of modules, MWdc and bays,
-    and its day, are the summary's (task 334, R6);
+    and its day, are the summary's;
   - the figure counts the modules the rovers set; the row-end crew sets each row's first bay, and
-    the two together are the site's modules (task 339, R1);
+    the two together are the site's modules;
   - a move's unpowered steps go on through the daily stop, and timing the zones to the stop builds
-    the site no later than the plain rule; its record passes site_check (task 339, R3);
-  - the crew (task 347): every trade the task names, each with people, low, high, basis and what it
-    scales with; the trades sum to the crew; its person-hours are the record's working hours, the
-    weather's stop added as paid (task 371), times the shift crews plus the record's moves times the move crew; the feeders cover the model's busy
-    shares; the low case gives more modules a person-hour than the reference, the high fewer;
-  - task 408: the hours worked are the weather's less the mud days; the staggered breaks lengthen each stop by
-    the arithmetic of the site file; uncovered the cell stands through them; the first weeks add their days;
-  - task 481: the start-month banks (weather/day_hours.csv and the US case's day file) average the model's own
+    the site no later than the plain rule; its record passes site_check;
+  - the crew: every trade, each with people, low, high, basis and what it scales with; the trades
+    sum to the crew; its person-hours are the record's working hours, the weather's stop added as
+    paid, times the shift crews plus the record's moves times the move crew; the feeders cover the
+    model's busy shares; the low case gives more modules a person-hour than the reference, the
+    high fewer;
+  - the hours worked are the weather's less the mud days; the staggered breaks lengthen each stop by
+    the arithmetic of the site file; uncovered the cell stands through them; the first weeks add
+    their days;
+  - the start-month banks (weather/day_hours.csv and the US case's day file) average the model's own
     hours a calendar day, the award's breaks counted as the model counts them, within 1 %.
 
 Run by Bazel in the runfiles tree (the inputs at the current commit), or by hand from the
@@ -70,7 +72,7 @@ def small(inp, cols=2, bands=3, rows=6, bays=(9, 8, 9, 8)):
     lay["rows_per_block"]["value"] = rows
     lay["row_bays"]["value"] = list(bays)
     i2["site"]["operations"]["ramp_days"]["value"] = (
-        0  # task 408: a whole site's first weeks; none on a small one
+        0  # a whole site's first weeks; none on a small one
     )
     return i2
 
@@ -114,7 +116,7 @@ def main():
     check(not found, "site_check on the small site: %s" % found[:3])
     check(a["moves"] == len(site_model.zones(site, 6)) - 1, "the cell moves between its stations")
 
-    # Task 339, R1: the figure counts the modules the rovers set; each row's first bay is set by the
+    # The figure counts the modules the rovers set; each row's first bay is set by the
     # row-end crew, and the two together are the site's modules.
     check(
         a["rover_modules"] + a["others_modules"] == a["site_modules"],
@@ -148,7 +150,7 @@ def main():
         "every bay of a zone once",
     )
 
-    # Task 339, R3: a move's unpowered steps go on through the daily stop; the rule that times the
+    # A move's unpowered steps go on through the daily stop; the rule that times the
     # zones to the stop builds the site no later than the plain rule, and its record keeps the rules.
     hr, H, S = 3600.0, 20 * 3600.0, 4 * 3600.0
     st = [(0.25 * hr, True), (3.42 * hr, False), (0.5 * hr, True)]
@@ -203,9 +205,7 @@ def main():
         )
 
     # The 200 m rule on the reference site.
-    ref = site_model.site_for(
-        inp, moving=True
-    )  # task 482: the corridors a moving cell stands in widened
+    ref = site_model.site_for(inp, moving=True)  # the corridors a moving cell stands in widened
     n200 = site_model.max200_rows(ref)
     longest, _ = site_model.drives(ref, site_model.zones(ref, n200))
     check(longest <= 200.0, "the 200 m rule's longest drive %.1f m" % longest)
@@ -252,7 +252,7 @@ def main():
         except site_inputs.InputError:
             pass
 
-    # Task 361: the cell's uptime is derived from its stops' reset time and its hardware, not given;
+    # The cell's uptime is derived from its stops' reset time and its hardware, not given;
     # the rovers keep their own; a shorter reset raises the figure; --uptime still sets one uptime.
     p0 = site_model.params(s)
     c9 = s["cell"][9]
@@ -326,7 +326,7 @@ def main():
 
 
 def stock_check(s):
-    """Task 389: a cell window without a stock changes nothing; with a stock and the cell's own hours the
+    """A cell window without a stock changes nothing; with a stock and the cell's own hours the
     site is built sooner, every module still placed once, the stock never over its limit, and the rovers
     lift no bay outside the placing window (the record's bay 'set' times are placing time)."""
     base, rec0 = record(s, None)
@@ -355,9 +355,10 @@ def stock_check(s):
 
 
 def layout_check(inp):
-    """Task 482: the reference's corridors (task 479's widths): the cell never moved stands in the widest, which its
-    door needs (19.8 m, task 479), every band is served from a corridor with lanes, the outer two serve none; the
-    geometry states the widths; a moving cell's corridors are widened to the cell's; other band counts keep the roles."""
+    """The reference's corridors: the cell never moved stands in the widest, which its door needs
+    (19.8 m), every band is served from a corridor with lanes, the outer two serve none; the
+    geometry states the widths; a moving cell's corridors are widened to the cell's; other band
+    counts keep the roles."""
     ref = site_geometry.Site(inp["site"], inp["rover"]["bay_length"])
     j = site_model.never_station(ref)[1]
     check(
@@ -375,9 +376,10 @@ def layout_check(inp):
         g.get("corridor_widths_m") == ref.cws and len(g["lane_offsets_m"]) == ref.bands + 1,
         "the record states each corridor's width and its lanes' offset",
     )
-    # Task 491: bands paired back to back, each band from the corridor the site file names (not the nearer end): a
-    # corridor serving two bands at least the two-lane turn into both (19.48 m), one band the turn into one (15.03 m),
-    # the corridors between pairs gaps without lanes; the file gives each corridor's basis; the record names them.
+    # Bands paired back to back, each band from the corridor the site file names (not the nearer
+    # end): a corridor serving two bands at least the two-lane turn into both (19.48 m), one band
+    # the turn into one (15.03 m), the corridors between pairs gaps without lanes; the file gives
+    # each corridor's basis; the record names them.
     lay = inp["site"]["layout"]
     bc = lay["band_corridors"]["value"]
     check(
@@ -402,7 +404,7 @@ def layout_check(inp):
         "the paired corridors take %.1f m north to south (159.5 m before), the cell still in corridor 5"
         % sum(ref.cws),
     )
-    # A road lane holds the edge aisle beside it over the bands it passes (task 491).
+    # A road lane holds the edge aisle beside it over the bands it passes.
     k = 1
     x = ref.road_lane_x(k, "S")
     us = site_traffic.usages(
@@ -426,7 +428,7 @@ def layout_check(inp):
 
 
 def losses_check(inp):
-    """Task 408: the mud days, the award's breaks and the first weeks, as the site file gives them."""
+    """The mud days, the award's breaks and the first weeks, as the site file gives them."""
     ops = inp["site"]["operations"]
     p = site_model.params(inp)
     mud = ops["mud_days"]["value"]
@@ -500,10 +502,11 @@ def losses_check(inp):
 
 
 def start_banks_check(inp):
-    """Task 481: each day file the start-month views bank (site_start_years.py, and start_month.csv from the same
-    hours) holds over the model's years the hours a calendar day the model works, breaks counted as it counts them
-    (covered: no hour lost, break_lost_share 0; were they taken out of the model's hours, so must they be from the
-    day files'), within 1 %; the US case at its default window and the mud's mid rule, as site_start_years.py."""
+    """Each day file the start-month views bank (site_start_years.py, and start_month.csv from the
+    same hours) holds over the model's years the hours a calendar day the model works, breaks
+    counted as it counts them (covered: no hour lost, break_lost_share 0; were they taken out of the
+    model's hours, so must they be from the day files'), within 1 %; the US case at its default
+    window and the mud's mid rule, as site_start_years.py."""
     import site_case
     import site_start_years
 
@@ -607,7 +610,7 @@ def films(inp, text):
 
 
 def crew_check(inp, res, rec):
-    """Task 347: the crew by trade and its person-hours, against the record."""
+    """The crew by trade and its person-hours, against the record."""
     import math
 
     trades = site_crew.trades(inp)

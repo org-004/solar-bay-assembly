@@ -4,13 +4,14 @@
 load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("//tools:py3_test.bzl", "py3_test")
 
-# Task 341: the landing page's test holds its modules a day to this KPI.
+# The landing page's test holds its modules a day to this KPI.
 exports_files(
     ["site.py"],
     visibility = ["//tools/landing:__pkg__"],
 )
 
-# Task 506: //tools:faults_test holds the fault record's STALE note to tools/publish/faults.py's stamp.
+# //tools:faults_test holds the fault record's STALE note to tools/publish/faults.py's
+# stamp.
 exports_files(
     ["rover_cell.py"],
     visibility = ["//tools:__pkg__"],
@@ -34,10 +35,10 @@ py3_test(
     main = "rover_cell_test.py",
 )
 
-# Task 200: field_placement.py on the current tree (placement_sweep built from
-# it places both bays, about 30 s on two cores; the committed sweep record) and
-# on the fixtures testdata/fp_record and testdata/none. Task 215: large, the
-# entries driven in the scene and the replayed comparison (about 130 s alone).
+# field_placement.py on the current tree (placement_sweep built from it places both
+# bays, about 30 s on two cores; the committed sweep record) and on the fixtures
+# testdata/fp_record and testdata/none. Large: the entries driven in the scene and
+# the replayed comparison (about 130 s alone).
 py3_test(
     name = "field_placement_test",
     size = "large",
@@ -54,9 +55,9 @@ py3_test(
     tags = TAKES_2_CPUS,
 )
 
-# Task 333: site.py on the current tree (the site model builds the reference site at each
-# move rule and keeps the best, about 30 s) and on an empty tree. Task 393: 20 s alone, 71-74 s on
-# CI, up to 203 s beside the suite (task 375), past two thirds of medium's 300 s: timeout long (900 s).
+# site.py on the current tree (the site model builds the reference site at each move
+# rule and keeps the best, about 30 s) and on an empty tree. 20 s alone, 71-74 s on CI,
+# up to 203 s beside the suite, past two thirds of medium's 300 s: timeout long (900 s).
 py3_test(
     name = "site_test",
     size = "medium",

@@ -6,38 +6,38 @@ r"""rover_cell.py: rover-cell's KPIs at a commit (kpi/README.md).
 TREE is a checkout of the commit to measure. Reads TREE's rover_cell/versions.json,
 takes the chosen version of direction rover-cell (the newest with status
 "chosen", as ChosenLayout does) and the bays of the test set it is measured on:
-three bays back to back of each bay type of TEST_SET, today 8 and 9 modules (the
-9-module layout is the version's "layout" and "scores"; the 8-module one, from
-task 197 on, its "m8": {"layout", "plan", "scores"}). Every KPI is one number over
-the whole test set (the owner, 2026-12-07): building every type is a requirement
-of the design, not a figure. A version that lacks a type of the test set has no
-value. Prints JSON lines {"kpi", "series": "mix", "value", "note"}:
+three bays back to back of each bay type of TEST_SET, 8 and 9 modules (the
+9-module layout is the version's "layout" and "scores"; the 8-module one, its
+"m8": {"layout", "plan", "scores"}). Every KPI is one number over the whole test
+set (the owner): building every type is a requirement of the design, not a figure. A
+version that lacks a type of the test set has no value. Prints JSON lines
+{"kpi", "series": "mix", "value", "note"}:
 
   s_per_module      all the seconds over all the modules of the test set:
                     sum of cycle_s over the types / sum of their modules
-  assumed_s         P1 (task 205): seconds of bay 0's critical path that rest on a
+  assumed_s         P1: seconds of bay 0's critical path that rest on a
                     process time with no source but our estimate, the scores file's
                     process.critical_assumed_s (layout/scorecard.md, "Process
                     seconds"), a module as s_per_module counts it: their sum over
                     the types / the sum of the modules
-  torque_ratio      P1 (task 199): the scores file's gate motor_torque_ratio, the
+  torque_ratio      P1: the scores file's gate motor_torque_ratio, the
                     worst demand of torque over a motor's limit by inverse dynamics
                     over every gated arm, joint and segment (layout/scorecard.md,
                     "The motor torque gate"), the worst over the types
-  faults_per_1000   P0 (task 410): the committed fault count of the chosen
+  faults_per_1000   P0: the committed fault count of the chosen
                     layout, rover_cell/faults/<layout>.json (physics/fault_count.h:
                     both types in physics with the world disturbed), its
                     faults_per_1000 and, in the note, the modules it was counted
                     over ("fewer than 3 in N" when it found none); nothing when
                     the record is not of the chosen version's layout file.
-                    Task 506: the note opens "STALE counted at <commit> before
+                    The note opens "STALE counted at <commit> before
                     <file> changed" while the record predates a file it was
                     counted from (rover_cell/faults/stamps.json), until the
                     faults job on main has counted it again
-  assumed_spreads   P1 (task 410): the same record's disturbance rows whose
+  assumed_spreads   P1: the same record's disturbance rows whose
                     basis is ours, and in the note what physics leaves out
 
-Task 509: the notes of s_per_module, assumed_s and torque_ratio open "STALE
+The notes of s_per_module, assumed_s and torque_ratio open "STALE
 <layout> computed at <commit> before <file> changed" while one of the chosen
 version's cards predates a file it was computed from (rover_cell/scores_stamps.json),
 until the scores job on main has computed it again.
@@ -213,9 +213,10 @@ def lines(tree, want):
 
 
 def fault_stale(tree, name):
-    """Task 506: "counted at <commit>, before <file> changed" when the chosen record predates a file it was
-    counted from (rover_cell/faults/stamps.json, written by the faults job on main, tools/publish/faults.py),
-    until the job's re-count lands; None when it does not, or when no stamp or input can tell."""
+    """ "counted at <commit> before <file> changed" when the chosen record predates a file it
+    was counted from (rover_cell/faults/stamps.json, written by the faults job on main,
+    tools/publish/faults.py), until the job's re-count lands; None when it does not, or
+    when no stamp or input can tell."""
     return stamp_stale(
         tree,
         "rover_cell/faults/stamps.json",
@@ -228,9 +229,10 @@ def fault_stale(tree, name):
 
 
 def card_stale(tree, names):
-    """Task 509: "computed at <commit> before <file> changed" when one of the chosen version's cards predates a
-    file it was computed from (rover_cell/scores_stamps.json, written by the scores job on main,
-    tools/publish/scores.py), until the job's computation lands; None when none does or nothing can tell."""
+    """ "computed at <commit> before <file> changed" when one of the chosen version's cards
+    predates a file it was computed from (rover_cell/scores_stamps.json, written by the
+    scores job on main, tools/publish/scores.py), until the job's computation lands; None
+    when none does or nothing can tell."""
     for name in names:
         why = stamp_stale(
             tree,
@@ -289,9 +291,9 @@ def fault_record(tree, version):
         return None
     if record.get("zero") or record.get("scale") or record.get("fixed"):
         return None
-    # Task 428: a variant of the rail station's hold or of the rail's tab. Task
-    # 489 made the 10 mm tab the rail's; a record counted before it, at the
-    # then default 12 mm (no `--tab` in its command), still stands for its line.
+    # A variant of the rail station's hold or of the rail's tab does not stand for the
+    # line. The rail's tab is 10 mm; a record counted at 12 mm with no `--tab` in its
+    # command (the default) stands too.
     if record.get("rail_hold", "level") != "level":
         return None
     tab = record.get("tab_mm", 12)

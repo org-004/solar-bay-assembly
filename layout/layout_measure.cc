@@ -51,7 +51,7 @@ bool WaitAtItsWork(const std::vector<Segment>& segs, int g, bool retreat_held) {
   while (before >= 0 && segs[before].kind == "wait") --before;
   int after = g + 1;
   while (after < n && segs[after].kind == "wait") ++after;
-  // Or, where the step holds its part at its work (HeldAtWork; runs 303, 304),
+  // Or, where the step holds its part at its work (HeldAtWork),
   // between its work and its retreat: `retreat_held`.
   return before >= 0 && after < n && segs[before].kind == "work" &&
          (segs[after].kind == "work" || (retreat_held && segs[after].kind == "retreat")) &&
@@ -66,7 +66,7 @@ namespace {
 // lists while nothing they depend on changes.
 class Measurer {
  public:
-  // `exact` (task 473): every Measure gives what a new Measurer's first
+  // `exact`: every Measure gives what a new Measurer's first
   // would (InstantDistances): the obstacle lists are kept only while
   // everything they are made from is the same (the bay's parts by index, not
   // their counts), and the queries forget their last answers and boxes.
@@ -130,7 +130,7 @@ class Measurer {
         for (Obstacle& o : c.plain) o.near = 0;
         c.as_obstacle.clear();
         for (const MovingGeom& g : c.moving) c.as_obstacle.push_back({g.geom, 0u, 0u});
-        c.q.Clear();  // Kept from instant to instant until here (run 186).
+        c.q.Clear();  // Kept from instant to instant until here.
         between_.Clear();
       }
     }
@@ -146,7 +146,7 @@ class Measurer {
         for (int k = 0; k < 3; ++k) d->geom_xpos[3 * g + k] += shift[k];
       }
     }
-    // The rover where it is (run 107): with the tube at every stage, on
+    // The rover where it is: with the tube at every stage, on
     // the ways and driving back between bays.
     if (w.rover_offset != Eigen::Vector3d::Zero()) {
       for (int g : scene_.handles().holder_geoms) {

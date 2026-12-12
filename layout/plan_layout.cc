@@ -16,12 +16,13 @@
 // collision queries, and the faults. --pretty lines the CSV's columns up.
 // --summary prints `key: value` lines instead, with each bay's events and
 // the cycle's figures (CycleFiguresOf). --bays N plans N bays back to back
-// (default 3; 1 gives the plan of one bay as before; a part of the bay,
+// (default 3; 1 gives the plan of one bay; a part of the bay,
 // --first-step, is always one bay). --bays 9,9,9,8,8,8,9 plans one bay of
-// each count in turn, a mixed run (run 206): a bay of another count than
+// each count in turn, a mixed run: a bay of another count than
 // the layout's is its twin's, <name>_m<count> (one cell); --summary then
-// also prints each bay's interval and the changeover (ChangeoverOf). --no-early-steps keeps every
-// step of a later bay after its clamp (without R10, layout/layout_bays.h, TouchesTheBay).
+// also prints each bay's interval and the changeover (ChangeoverOf). --no-early-steps keeps
+// every step of a later bay after its clamp (without R10, layout/layout_bays.h,
+// TouchesTheBay).
 // --out PATH writes the plan as JSON
 // (PlanToJson). --budgets sets the RRT iteration budgets (default
 // the figures' 5000,40000,160000). --seed N (default 1) draws every move's
@@ -39,8 +40,8 @@
 // and hi over the plan (limit 0); carriage_gap is, for each pair of arms on
 // one beam, the least distance between their carriages along it, against
 // the distance at which the carriage boxes touch (layout/layout_margins.h).
-// After the table it prints the critical section (run 055,
-// layout/layout_critical.h): for each bay the chain of steps that ends at its
+// After the table it prints the critical section
+// (layout/layout_critical.h): for each bay the chain of steps that ends at its
 // release, one `critical` row per link from the chain's root (its start,
 // end, the wait before it and what it waited for, its motion, work and
 // torque slowdown, and why it starts then), one `critical_arm` row per arm
@@ -49,7 +50,7 @@
 // exits 0 when the plan verifies and every checker row passes.
 //
 // Exit status: 0 when the plan is complete; 1 when a move was not found,
-// a move or leg cannot be timed (task 255), the schedule is blocked or the
+// a move or leg cannot be timed, the schedule is blocked or the
 // verifier found a fault; 2 on a usage or loading error.
 
 #include <algorithm>
@@ -352,7 +353,7 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths, const std::strin
                          Num(g.distance - g.contact, 4) + " m apart"});
   }
   PrintTable(table, pretty);
-  // Run 055: each bay's critical chain (layout/layout_critical.h), from the
+  // Each bay's critical chain (layout/layout_critical.h), from the
   // plan's times and the scheduler's rules.
   std::string chain_error;
   const std::vector<CriticalChain> chains =
@@ -418,7 +419,7 @@ int main(int argc, char** argv) {
     } else if (a == "--no-early-steps") {
       options.early_steps = false;
     } else if (a == "--bays") {
-      // N, or each bay's count of modules in turn (a mixed run, run 206).
+      // N, or each bay's count of modules in turn (a mixed run).
       if (!value(&v)) return Usage();
       std::vector<long> counts;
       for (const char* at = v.c_str();; ++at) {
@@ -492,8 +493,8 @@ int main(int argc, char** argv) {
   }
   const std::string sha = Sha256OfFile(path);
   const ModelPaths paths = ModelPaths::FromEnvironment();
-  // An arm timed over its physics-safe limit is not planned (task 385:
-  // layout/torque_limits.h, the KR 210 with a two-module gripper).
+  // An arm timed over its physics-safe limit is not planned (layout/torque_limits.h,
+  // the KR 210 with a two-module gripper).
   if (!margins && RefusedTiming(*layout)) return 1;
   if (margins) return PrintMargins(*layout, paths, path, sha, name, pretty);
   // --why STEP: explain the moves that lead to the steps, planning nothing
@@ -600,7 +601,7 @@ int main(int argc, char** argv) {
       std::printf("bay_%d_out_bay_%d_in_overlap_s: %s\n", b, b + 1,
                   Num(std::max(0.0, out - in)).c_str());
     }
-    // Each bay's interval and the changeover (run 206, ChangeoverOf).
+    // Each bay's interval and the changeover (ChangeoverOf).
     const Changeover change = ChangeoverOf(*layout, plan);
     for (size_t b = 0; plan.bays > 1 && b < change.interval_s.size(); ++b) {
       std::printf("bay_%zu_modules: %d\nbay_%zu_interval_s: %s\n", b, change.modules[b], b,

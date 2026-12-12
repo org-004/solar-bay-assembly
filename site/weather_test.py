@@ -1,6 +1,6 @@
-"""//site:weather_test: the site model's hours a day are the weather table's (task 358, R1; task 375).
+"""//site:weather_test: the site model's hours a day are the weather table's.
 
-  - site/reference_site.json's mud_days is table A5's reference rows (task 408; soil moisture thresholds since 467);
+  - site/reference_site.json's mud_days is table A5's reference rows (soil moisture thresholds);
   - site/reference_site.json's hours_a_day is table A4's reference row (the reference window's
     hours a calendar day, public holidays off, less the weather's share at the proposed limits),
     read from the committed site/weather/tables.md (written by site/weather/weather.sh from the
@@ -13,7 +13,7 @@
   - start_month.csv agrees with table A3: the days to work A3's 1,090 h from each start month are
     within 1.5 days of A3's (A3 is the mean of each start year's whole days, the csv the days of the
     years' mean banked hours, interpolated; at 11 h a day the build spans about four months and the
-    two means part by up to 1.1 days, task 375).
+    two means part by up to 1.1 days).
 
 Run by Bazel in the runfiles tree, or by hand from the repository's root: python3 site/weather_test.py.
 """
@@ -89,7 +89,7 @@ for m in site_weather.MONTHS:
         abs(a3[m] - days[m]) < 1.5,
         "%s start: %.1f days by start_month.csv, %.1f by A3" % (m, days[m], a3[m]),
     )
-# task 408: the post-rain mud days are table A5's reference rows (mid the value, low and high its range)
+# the post-rain mud days are table A5's reference rows (mid the value, low and high its range)
 md = site_weather.mud(ROOT)["reference"]
 m = ops["mud_days"]
 check(

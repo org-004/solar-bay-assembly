@@ -1,6 +1,6 @@
-// first_rail_early and ways_when_clear (layout/layout_ways.h, run 222): the
+// first_rail_early and ways_when_clear (layout/layout_ways.h): the
 // fields read and refused, the rules' steps, ClearWays refusing a way while an
-// arm stands in it, and a plan the planner made with both fields on v41's
+// arm stands in it, and a plan the planner made with both fields on
 // rover_cell_v13 (layout/testdata/rover_cell_v13_r12.json, seed 1, three bays
 // of 9; docs/rover-cell-transfer-rules/) verified with them, refused without
 // each, refused tampered, and walked by the critical chain.
@@ -48,7 +48,7 @@ std::string LayoutPath(const std::string& name) {
   return Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
 }
 
-// v41's layout at 9, its checker's report, and the plan made with both
+// rover_cell_v13 at 9, its checker's report, and the plan made with both
 // fields; loaded once.
 struct Loaded {
   std::string error;
@@ -146,7 +146,7 @@ TEST(Rules, TheFirstRailOfEachStageAndTheWayBack) {
     back += BackThroughWay(on, s) ? 1 : 0;
     EXPECT_EQ(BackThroughWay(on, s), s.kind == "to_wait") << s.what;
   }
-  // Stages 1, 2 and 3 of v13 open with rails 0, 5 and 8 (run 221 sets 4 and 7 a stage early).
+  // Stages 1, 2 and 3 of v13 open with rails 0, 5 and 8 (rails 4 and 7 are set a stage early).
   EXPECT_EQ(early, (std::vector<std::string>{"take rail 0", "take rail 5", "take rail 8"}));
   EXPECT_GT(back, 5);
 }

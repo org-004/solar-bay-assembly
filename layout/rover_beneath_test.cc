@@ -1,7 +1,6 @@
-// The rover beneath the modules on main (run 173, rover_cell_v6 from runs
-// 163 and 166's rover_cell_r1h): the heading error in the checker's rover
-// rows and variants (layout/layout_rover_rows.h), and a second rover in the
-// time model (layout/layout_rover.h, "Two rovers"; layout/layout_bays.h,
+// The rover beneath the modules (rover_cell_v6, from rover_cell_r1h): the heading error
+// in the checker's rover rows and variants (layout/layout_rover_rows.h), and a second rover
+// in the time model (layout/layout_rover.h, "Two rovers"; layout/layout_bays.h,
 // NextTubeStart). No MuJoCo: the rows and times here are arithmetic.
 
 #include <cmath>
@@ -78,12 +77,12 @@ TEST(Heading, CheckedOnlyOnTheBodyFormUnderC16) {
   EXPECT_TRUE(HeadingChecked(Named(kOne)));
   EXPECT_FALSE(HeadingChecked(Named("rover_cell_v5_c16")));  // The portal.
   EXPECT_FALSE(HeadingChecked(Named("rover_cell_first")));   // 15 mm everywhere.
-  EXPECT_FALSE(HeadingChecked(Named("rover_cell_r1h")));     // As run 166 left it.
+  EXPECT_FALSE(HeadingChecked(Named("rover_cell_r1h")));     // No work clearance.
 }
 
 // r1h's lane (1.841 m) holds the turned body 0.050 m or more from both
 // platforms; r1's 1.750 m, which counted the across error alone, passes the
-// lane row and fails the heading row (run 166: 0.0047 m to platform b).
+// lane row and fails the heading row (0.0047 m to platform b).
 TEST(Heading, ALaneThatLeavesOutTheHeadingFails) {
   const Layout l = Named(kOne);
   const std::vector<CheckRow> rows = RoverRows(l, l.margins.clearance_m);
@@ -113,7 +112,7 @@ TEST(Heading, ALaneThatLeavesOutTheHeadingFails) {
   EXPECT_NEAR(Find(r1, "lane, heading")->figure, 0.0047, 0.0005);
 }
 
-// The variants: the across and along ends as before, then the heading
+// The variants: the across and along ends, then the heading
 // alone with every kind and at the ends of the across error with the ways.
 TEST(Heading, VariantsTurnTheRover) {
   const std::vector<GapVariant> v = RoverVariants(Named(kOne));
@@ -175,7 +174,7 @@ double Exchange(const Layout& l) {
   return NextTubeStart(l, out) + l.tube_in.time_s + l.holder.clamp_s - out.t0;
 }
 
-// Run 163's derivation (docs/rover-cell-r1/bound_r1.py, case (b), from
+// The derivation (docs/rover-cell-r1/bound_r1.py, case (b), from
 // the layout's figures: 3.0 m/s and 2.0 m/s^2 on the cell floor,
 // interfaces/rover_envelope.json's speed_cell and accel_cell; grip, release
 // and align 5 s each, ours; 5.75 m paths; stages at 0 and -5.72 m): the
@@ -225,7 +224,7 @@ TEST(TwoRovers, JoinedBaysFollowIn) {
 
 // The second rover's row: the next tube trails the bay going out by the
 // derivation's 0.854 m all the way (equal paths, equal speeds), so the row
-// passes at C16's 0.050 m; with one rover there is no such row.
+// passes at 0.050 m; with one rover there is no such row.
 TEST(TwoRovers, TheSecondRoverTrailsTheBay) {
   const Layout two = Named(kTwo);
   const CheckRow* r = Find(RoverRows(two, two.margins.clearance_m), "second rover");

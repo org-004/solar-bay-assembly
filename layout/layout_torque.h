@@ -1,4 +1,4 @@
-// The torque a timed move of the module arm demands of its motors (run 045).
+// The torque a timed move of the module arm demands of its motors.
 //
 // The planner times every move from the datasheet's joint speeds and
 // accelerations (arm/path_timing.h, ArmMotion) and knows neither the payload
@@ -53,7 +53,7 @@ inline constexpr double kTorqueSampleS = 0.005;  // s of a move's own time.
 // holds them equal): an arm's move_servo_inertia (layout/layout_parts.h)
 // counts h (kv + damping) qdd on each axis, what MuJoCo's implicitfast
 // integrator asks of a position servo with velocity gain kv besides the
-// inverse dynamics (task 264).
+// inverse dynamics.
 inline constexpr double kServoTimestep = 0.0005;   // s
 inline constexpr double kTorqueDifference = 1e-3;  // s, as physics_run's kDifference.
 
@@ -101,8 +101,7 @@ class ArmDynamics {
   // Along any segment of a plan (a move at its own speed_scale).
   // With smooth legs (opt-in, off by default: the gate and the planner's
   // move_torque_limit read ConfigAt, so that no plan changes) a leg is read
-  // on the reference a physics run plays since task 228
-  // (layout/layout_leg_spline.h, SmoothLegAt).
+  // on the reference a physics run plays (layout/layout_leg_spline.h, SmoothLegAt).
   void set_smooth_legs(bool on) { smooth_legs_ = on; }
   bool AlongSegment(const Segment& segment, const ArmMotion& motion, const PlanFigures& f,
                     TorqueDemand* demand, std::string* error);
@@ -147,7 +146,7 @@ int LargestTorqueK(const std::function<std::optional<bool>(int, TorqueDemand*)>&
                    TorqueDemand* demand);
 
 // The planner's timing of a move under an arm's move_torque_limit
-// (layout/layout_parts.h, run 187): one ArmDynamics for each arm that has one,
+// (layout/layout_parts.h): one ArmDynamics for each arm that has one,
 // made when first asked. Not thread-safe; the planner asks in move order.
 class MoveTorqueTimer {
  public:
@@ -155,7 +154,7 @@ class MoveTorqueTimer {
   // For a found move of arm `arm` timed with the arm's `motion`: *scale, and
   // *duration (MoveDuration, without the settle) at it. An arm without
   // move_torque_limit leaves both. False with *error on a fault.
-  // An arm with move_time_optimal (layout/layout_parts.h, task 240) has the
+  // An arm with move_time_optimal (layout/layout_parts.h) has the
   // move timed time-optimally (layout/layout_topp.h, ToppTime): *scale 1 and
   // its path speeds in *path_speed; a move it cannot so time (ToppTime fails)
   // is timed by one scale as without it.
@@ -164,10 +163,10 @@ class MoveTorqueTimer {
             double* duration, std::string* error, std::vector<double>* path_speed = nullptr);
   // The same for a leg (an approach, or with `retreat` a retreat) of
   // length_m: its law (LegDuration, RetreatDuration) with the arm's motion
-  // at the scale, whose joint terms grow as the scale falls (run 193 holds
-  // a leg to the arm's joint speeds and accelerations), the largest scale
+  // at the scale, whose joint terms grow as the scale falls (a leg is held
+  // to the arm's joint speeds and accelerations), the largest scale
   // at which the leg as the plan plays it asks at most the limit.
-  // An arm with leg_time_optimal (layout/layout_parts.h, task 268) has the
+  // An arm with leg_time_optimal (layout/layout_parts.h) has the
   // leg also timed time-optimally (layout/layout_topp.h, LegToppTime) and,
   // where that is quicker than the law at its scale, *scale 1 and its path
   // speeds in *path_speed (else *path_speed is left empty).
@@ -176,8 +175,8 @@ class MoveTorqueTimer {
            const PlanFigures& f, double* scale, double* duration, std::string* error,
            std::vector<double>* path_speed = nullptr);
   // Frees every arm's models (a whole layout's each, ~0.16 GB for line J's), as
-  // the planner does once its moves are timed (run 304: 14 arms ran out of memory
-  // in the verifier); a later Time or Leg makes them again.
+  // the planner does once its moves are timed (14 arms ran out of memory in the
+  // verifier otherwise); a later Time or Leg makes them again.
   void Release() { dynamics_.clear(); }
 
  private:

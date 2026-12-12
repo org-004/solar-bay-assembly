@@ -1,4 +1,4 @@
-// R1: the joint alone; see joint_capture.h.
+// The joint alone; see joint_capture.h.
 #include "field_placement/joint_capture.h"
 
 #include <algorithm>

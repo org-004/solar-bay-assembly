@@ -1,5 +1,4 @@
-// Task 414: the placement's limits (placement_limits.h), moved from
-// placement_sweep.cc with a short id and the stage of each peak added.
+// The placement's limits (placement_limits.h), each with a short id and the stage of its peak.
 #include "field_placement/placement_limits.h"
 
 #include <algorithm>
@@ -13,7 +12,7 @@
 namespace cell::field_placement {
 namespace {
 
-// Task 215: C16 while the entry drives, as a use of it: 50 mm / least (100 % at 50 mm).
+// C16 while the entry drives, as a use of it: 50 mm / least (100 % at 50 mm).
 double EntryUse(double least_mm) {
   return least_mm >= 1e8 ? 0.0 : least_mm <= 0 ? 1e9 : 100.0 * 50.0 / least_mm;
 }
@@ -31,8 +30,8 @@ std::vector<LimitRow> LimitRows(const BayFigures& bay, Judged judged) {
   auto none = [](P) { return -1; };
   auto entry = [](P) { return -2; };
   const bool cfc = judged == Judged::kCfc60, frame = judged == Judged::kFrame;
-  // Task 501: CFC 60's peak is kept at the raw peak's stage (the phase the force was largest in);
-  // so is the frame's mean (task 513).
+  // CFC 60's peak is kept at the raw peak's stage (the phase the force was largest in);
+  // so is the frame's mean.
   std::vector<LimitRow> rows = {
       {cfc     ? "net axial joint force, CFC 60 (N)"
        : frame ? "net axial joint force, mean over 22.9 ms (N)"
@@ -53,7 +52,7 @@ std::vector<LimitRow> LimitRows(const BayFigures& bay, Judged judged) {
       {"cradle " + ax('Z', true) + " force (N)", "Z_far", 3000.0,
        [](P p) { return p.peak_force[3]; }, at(3)},
       {cfc ? "drive force, CFC 60 (N)" : "drive force (N)", "drive", kDriveForce,
-       [cfc](P p) {  // task 513: a drive held at its rating is at it (AtLimit)
+       [cfc](P p) {  // a drive held at its rating is at it (AtLimit)
          return AtLimit(
              cfc ? std::max(p.entry.traction_n, p.joint.drive.cfc_peak()) : p.peak_force[4],
              kDriveForce);
@@ -83,7 +82,7 @@ std::vector<LimitRow> LimitRows(const BayFigures& bay, Judged judged) {
        [](P p) { return EntryUse(p.entry.pile_mm); }, entry},
       {"C16 entry to placed bay or drive, 50 mm / least (%)", "c16_placed", 100.0,
        [](P p) { return EntryUse(p.entry.placed_mm); }, entry},
-      // Task 486: the sun shrouds' rigid parts, entry to release and after (shroud_clearance.h):
+      // The sun shrouds' rigid parts, entry to release and after (shroud_clearance.h):
       // 50 mm driving or moving the bay, 15 mm still, as a use of the limit then.
       {"C16 shroud J (joint) to piles, placed bay or drive, limit / least (%)", "c16_shroud_j",
        100.0, [](P p) { return p.shroud.j.use; }, [](P p) { return p.shroud.j.stage; }},

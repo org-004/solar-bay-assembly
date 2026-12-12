@@ -15,12 +15,10 @@
 // assumption, not a structural calculation. Each rack travels on its own:
 // its stow envelope is a 20 ft high cube's outside, 6.058 x 2.438 x 2.896 m
 // from the ground, the rack included, and the owner limits what it carries
-// in transit to kTransitMassLimitKg, 10,700 kg a platform (since 2026-12-09;
-// 13,608 kg, 30,000 lb, before): the robotics as it travels, without parts fed
-// in and without the rack itself, counted as layout/scorecard.md counts the
-// mass. Where each figure comes from is in
-// bay/sources.md, "The 20 ft flat racks this project assumes".
-// There is no model file: layout/layout_model.cc draws both racks from Members().
+// in transit to kTransitMassLimitKg, 10,700 kg a platform: the robotics as it travels, without
+// parts fed in and without the rack itself, counted as layout/scorecard.md counts the mass. Where
+// each figure comes from is in bay/sources.md, "The 20 ft flat racks this project assumes". There
+// is no model file: layout/layout_model.cc draws both racks from Members().
 
 #ifndef BAY_FLAT_RACK_H_
 #define BAY_FLAT_RACK_H_
@@ -39,17 +37,15 @@ struct Box {
 };
 
 // What one platform may weigh in transit with all it carries: 10,700 kg, the
-// owner's gate since 2026-12-09 (directives/objectives.md, Program 1). Its
-// basis is run 413 (branch org/413-find-the-truck-that-carries, c47189e,
-// docs/transport/two-trucks/, two_trucks.py): each platform travels on its own
+// owner's gate (directives/objectives.md, Program 1). Its
+// basis is docs/transport/two-trucks/ (two_trucks.py): each platform travels on its own
 // tandem (6x4) low-deck (LCG) rollback, whose 30,000 lb deck rating is
 // structural only; the drive tandem's federal 34,000 lb (23 CFR 658.17) binds
 // first, at 10,808 kg a platform on a 26 ft deck (12,052 on 30 ft) with the
 // platform's centre of mass mid-skid; the owner rounded it down to 10,700
-// (33,807 lb on the tandem). Before 2026-12-09 it was 13,608 kg (30,000 lb, the
-// deck's rating). The one figure: the checker's transport mass rows, the
+// (33,807 lb on the tandem). The one figure: the checker's transport mass rows, the
 // scorecard's mass gates (layout/cell_mass.h kTransitGateKg) and the truck
-// check (tools/video/transport.py, task 422) take it from here.
+// check (tools/video/transport.py) take it from here.
 inline constexpr double kTransitMassLimitKg = 10700.0;
 
 // The two 20 ft flat racks. Rack "a" stands on -X,
@@ -76,7 +72,7 @@ inline constexpr double kDeckThickness = 0.115;
 // Masses, per rack.
 inline constexpr double kTareMass = 2900.0;  // Hapag-Lloyd's 20' flatrack.
 // What the robotics on one rack may weigh in transit is kTransitMassLimitKg,
-// 10,700 kg (the owner, run 413), the one constant for every base.
+// 10,700 kg (the owner), the one constant for every base.
 
 // The nominal gap between the two racks' long sides.
 inline constexpr double kNominalGap = 0.025;

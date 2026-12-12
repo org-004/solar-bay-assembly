@@ -1,17 +1,17 @@
-"""Task 356's weather study (docs/site-weather/report.md, Appendix B), committed by task 358 unchanged
-but for this header: the wind limits' arithmetic (tip, lift-off, a module on the arm, a crane).
+"""The wind limits' arithmetic (tip, lift-off, a module on the arm, a crane) of the weather study
+(docs/site-weather/report.md, Appendix B).
 Run: python3 -I site/weather/tip.py (no data); its output is the report's "tip.py output".
 
 Wind on a rover carrying a 9-module bay: gust (10 m, 3 s) at which the tip ratio across falls to 1.33.
-Stdlib only. Inputs from interfaces/rover_envelope.json (main b814f0b) unless marked ours."""
+Stdlib only. Inputs from interfaces/rover_envelope.json unless marked ours."""
 
 import math
 
 g = 9.81
-M_R, M_B = 1500 + 120, 450.0  # rover + drive max (327), bay at the grip (objectives) kg
+M_R, M_B = 1500 + 120, 450.0  # rover + drive max, bay at the grip (objectives) kg
 TRACK = 1.10
-B2 = TRACK / 2  # track (140)
-SHIFT = 0.245  # side-shift toward the low side (140)
+B2 = TRACK / 2  # track
+SHIFT = 0.245  # side-shift toward the low side
 L, W = 10.616, 2.382  # bay plan (envelope 'bays')
 A = L * W  # 25.29 m2 plan area
 E = 0.25 * W  # centre of pressure off the tube axis, flat plate (quarter chord), ours
@@ -40,7 +40,8 @@ def ratio(v10, cross, acc, zb, cn, h_r, z0=0.03):
     return restore / over if over > 0 else 99.0
 
 
-# calibrate the rover's own CoG height so that the design case (15 % cross, 2 m/s2, no wind, cradle 2.145 m) gives 1.62 (run 140)
+# calibrate the rover's own CoG height so that the design case (15 % cross, 2 m/s2, no wind, cradle
+# 2.145 m) gives 1.62
 zb_entry = 2.145 + 0.062
 lo, hi = 0.1, 2.0
 for _ in range(60):

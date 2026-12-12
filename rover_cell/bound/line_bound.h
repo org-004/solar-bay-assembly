@@ -1,7 +1,7 @@
 // line_bound.h
 //
-// A lower bound on cycle_s for a line of fixed stations (run 291; the line:
-// layout/layout_line.h, run 284). The rover indexes the tube past the
+// A lower bound on cycle_s for a line of fixed stations (the line:
+// layout/layout_line.h). The rover indexes the tube past the
 // stations, one stage a stop; rovers run back to back. The derivation is in
 // rover_cell/bound/bound.md ("A line of fixed stations"); this header is its
 // program. A bound file with "form": "line" is read by ReadLineParams;

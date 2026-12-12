@@ -6,7 +6,7 @@
 // prints them with the rest. They are in a file of their own because they
 // read only the layout and its model at rest.
 //
-//   allowed    the limits the owner set on 2026-11-24 for the first cell, one
+//   allowed    the limits the owner set for the first cell, one
 //              row each: that each arm that takes or sets modules is an arm
 //              of arm/arm_catalog.h of at most the KR 210 R2700-2's rated
 //              payload (210 kg) and reach (2.701 m), of any maker, and that
@@ -16,9 +16,7 @@
 //              and the stow envelope. One row per arm, in the layout's order,
 //              "maker <arm>": the arm's maker, a row without a limit that
 //              passes for every arm of the catalogue, of any make, and fails
-//              for an arm whose model the catalogue does not know. (From
-//              2026-11-26 every arm had to be KUKA; the owner withdrew that
-//              rule on 2026-12-02.)
+//              for an arm whose model the catalogue does not know.
 //   port       a separate unit stands against the cell only at a port. Rows:
 //              that tubes and bays are two ports; for each port, that its
 //              frame is on the outline of the base's footprint (at the deck's

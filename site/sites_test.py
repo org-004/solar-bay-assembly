@@ -1,6 +1,6 @@
-"""//site:sites_test: a second site file is whole and its hours are its weather table's (task 380).
+"""//site:sites_test: a second site file is whole and its hours are its weather table's.
 
-For each site file under site/sites/ (site/sites/benban_16_2.json, Benban plot 16-2, Egypt; since task 472
+For each site file under site/sites/ (site/sites/benban_16_2.json, Benban plot 16-2, Egypt;
 site/sites/fifth_standard.json, Fifth Standard Solar, California):
   - every value carries its basis (published, derived or ours); a published one names its source, and every
     source named has a 'what' and a URL or path;
@@ -10,9 +10,9 @@ site/sites/fifth_standard.json, Fifth Standard Solar, California):
   - hours_a_day, window_h, work_starts_h and move_in_stop are the default window's;
   - the file carries its label, which says it is simulated and that no public record shows anyone installing
     modules at night;
-  - its mud_days is its weather's: table B5 (task 472: ERA5-Land soil moisture over the threshold of the site's own
-    topsoil) where the file has a 'soil' block, and B5's threshold is the chain's at that soil; else table B4
-    (task 408's rain rule);
+  - its mud_days is its weather's: table B5 (ERA5-Land soil moisture over the threshold of the
+    site's own topsoil) where the file has a 'soil' block, and B5's threshold is the chain's at that
+    soil; else table B4 (the rain rule);
   - the reference stays the model's default site (site_inputs.SITE is site/reference_site.json).
 Run by Bazel in the runfiles tree, or by hand from the repository's root: python3 site/sites_test.py.
 """
@@ -42,7 +42,8 @@ def check(ok, what):
 
 
 def site_mud_theta(md_path):
-    """Task 472: table B5 of a second site's weather: {window: {rule: (share of the hours worked lost to mud, threshold)}}."""
+    """Table B5 of a second site's weather: {window: {rule: (share of the hours worked lost to mud,
+    threshold)}}."""
     text = open(md_path).read()
     out = {}
     if "## B5 " not in text:
@@ -129,7 +130,8 @@ for path in files:
     )
     m = data["operations"].get("mud_days")
     if "soil" in data:
-        # task 472: the mud hours are the site's own weather's by the reference's method (table B5), the default window's
+        # the mud hours are the site's own weather's by the reference's method (table B5), the
+        # default window's
         b5 = site_mud_theta(path[: -len(".json")] + ".weather.md")
         dw = b5.get(h["default_window"], {})
         chain = era5_site.mud_threshold(data["soil"])
@@ -148,7 +150,7 @@ for path in files:
             % (name, h["default_window"], dw, thr),
         )
         continue
-    # task 408: the post-rain mud days are the site's own weather's (table B4), the default window's mid rule
+    # the post-rain mud days are the site's own weather's (table B4), the default window's mid rule
     md = site_weather.site_mud(path[: -len(".json")] + ".weather.md")
     dw = md.get(h["default_window"], {})
     check(

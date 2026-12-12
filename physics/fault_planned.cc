@@ -1,5 +1,4 @@
-// The fault count's figures of bay 0 as planned (task 438, moved out of
-// physics/fault_count.cc at its 1,000 lines): whether its runs give the
+// The fault count's figures of bay 0 as planned: whether its runs give the
 // committed physics record's set-downs and rail poses, and each module's
 // set-down along the tube. See physics/fault_count.h.
 
@@ -63,7 +62,7 @@ std::string Agreement(const BayType& type, const std::vector<FaultRun>& runs) {
       }
     }
   }
-  // The count holds a rails_held line's rails by their straps (task 428):
+  // The count holds a rails_held line's rails by their straps:
   // the committed record lets them go free, so their poses are not compared.
   for (const PhysicsRailSet& c :
        RailsHeld(type.layout) ? std::vector<PhysicsRailSet>{} : committed->rails) {
@@ -104,7 +103,6 @@ std::string SetDownAlong(const BayType& type, const std::vector<FaultRun>& runs)
   return s + end;
 }
 
-// Moved from physics/fault_count.cc (task 499, its file at the size cap).
 std::string LayoutSlots(const std::string& layout_path) {
   std::ifstream in(layout_path);
   if (!in) return "";

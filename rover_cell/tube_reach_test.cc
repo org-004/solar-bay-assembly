@@ -1,7 +1,7 @@
 // The rover cell's first use of the shared envelope: an answer with set
 // figures, a refusal while the figures are not set, and the answer of the
-// committed envelope (run 145, the rover beneath the modules: 0.912 to
-// 2.262 m; run 105's portal held 1.40 to 2.10 m).
+// committed envelope (the rover beneath the modules: 0.912 to
+// 2.262 m).
 #include "rover_cell/tube_reach.h"
 
 #include <cstdlib>
@@ -34,7 +34,7 @@ TEST(TubeReach, RefusesWhileTheEnvelopeIsNotSet) {
   EXPECT_THROW(TubeAxisReachable(envelope, 1.2), interfaces::NotSet);
 }
 
-// The committed envelope holds rover_cell_first's tube axis, 1.85 m (run 093).
+// The committed envelope holds rover_cell_first's tube axis, 1.85 m.
 TEST(TubeReach, TheCommittedEnvelopeHoldsTheCellsAxis) {
   const char* path = std::getenv("ENVELOPE_PATH");
   const interfaces::RoverEnvelope envelope =

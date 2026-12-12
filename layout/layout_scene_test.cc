@@ -1,6 +1,6 @@
 // What moves and what is there (layout/layout_scene.h), on the rover layouts:
 // the one distance function reports a capsule whose axis passes through a
-// box as overlapping (R15), the other arms can be left out, the legs of a take and a set
+// box as overlapping, the other arms can be left out, the legs of a take and a set
 // change what is held and what is there, and carriages on a shared beam
 // (Track::shares_beam_with) pass where carriage to carriage and links to the
 // beam still count.
@@ -70,7 +70,7 @@ int Forearm(const LayoutScene& scene, int arm) {
   return best;
 }
 
-// R15: a capsule of Menagerie's UR10e (the forearm) with its axis through a
+// A capsule of Menagerie's UR10e (the forearm) with its axis through a
 // thin plate among the obstacles is reported as overlapping, by the
 // function the planner uses, in the model LoadLayoutModel makes. No rover
 // layout has a UR10e: the reference's bolt arm is made one in memory.
@@ -339,8 +339,8 @@ Nearest CarriageOrLinks(const LayoutScene& scene, int a, int b, double ta, doubl
   return scene.LeastDistance(d.get(), moving, obstacles);
 }
 
-// R1 of run 035: two carriages on one shared beam pass; without the field
-// the second carriage counts against the first arm's beam (034's k3a);
+// Two carriages on one shared beam pass; without the field the second
+// carriage counts against the first arm's beam;
 // carriages into each other fail, and a link against the shared beam
 // still fails. A layout without the field rides its own beam only. The
 // carriages stand at the track's low end and 3 m (or 0.3 m) along it.

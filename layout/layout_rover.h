@@ -19,8 +19,9 @@
 //     {"value", "basis", "source"}; the unit ends the name. A basis is
 //     "published", "derived", "ours" or starts with "provisional" (a figure
 //     of a proposal the owner has not approved, which the basis names).
-//     The body form (run 093) reads nothing from interfaces/; the portal
-//     (below) reads its figures of the shared envelope there.
+//     The body form writes all its figures in the layout except its wheels
+//     (BodyWheelFigures); the portal (below) reads its figures of the shared
+//     envelope.
 //   - In "staging" the stages have no grips, angle_pin_hold or angle_pin_by
 //     and the block no transfer_s: the rover's grips hold the tube at every
 //     stage and the rover drives it from stage to stage.
@@ -31,10 +32,9 @@
 // body width_m x length_m x height_m from the ground; at each grip a mast
 // from the body's top to a cradle under the tube (a saddle grip_length_m
 // long and two cheeks beside the tube, as the holder stands of the
-// two-rack layouts); and, for a line's rover (Rover::wheels; the cells
-// before the lines keep the body alone), four wheels at the corners (task
-// 436), each a box
-// tyre_width_m across and tyre_diameter_m along and high, wheelbase_m /
+// two-rack layouts); and, for a line's rover (Rover::wheels; a cell not of a
+// line keeps the body alone), four wheels at the corners, each a
+// box tyre_width_m across and tyre_diameter_m along and high, wheelbase_m /
 // 2 along and wheel_track_m / 2 across from the body's centre: read from
 // the envelope (BodyWheelFigures), they stand beyond the body's ends and
 // above its top. Its figures give the holder the layout is checked
@@ -64,14 +64,14 @@
 // across the lane and position_error_along_m along it of its place; the
 // checker reruns reach, clearance, ways, port and approach with the rover and
 // the tube moved to the ends of it (MovedRover; layout/layout_rover_rows.h).
-// The heading (runs 166, 173): on a layout of the body form under C16
+// The heading: on a layout of the body form under C16
 // (margins.work_clearance_m set; HeadingChecked) the checker also turns the
 // rover and what it carries by +/-heading_error_deg about the centre of its
 // body (MovedRover's yaw_rad), in the lane row "lane, heading" and in the
 // heading variants (layout/layout_rover_rows.h). Elsewhere heading_error_deg
 // is a figure of the form, not checked.
 //
-// Two rovers (field "rovers": {"count": 2, "basis"}, run 173; absent: one).
+// Two rovers (field "rovers": {"count": 2, "basis"}; absent: one).
 // A second rover grips the next tube at the feeder while the bay is built
 // and follows the first in on the drive-through lane: the next tube_in
 // starts with the bay_out (NextTubeStart, layout/layout_bays.h) and both
@@ -81,14 +81,12 @@
 // tube_in_s is tube_in_path's time and bay_out_s bay_out_path's. The
 // exchange from the bay out's start to the next clamp's end is then
 // tube_in_path + align_s, against bay_out_path + grip_release_s + the drive
-// back + grip_close_s + tube_in_path + align_s with one rover (run 163's
-// derivation, docs/rover-cell-r1/bound_r1.py, case (b)). The checker's row
+// back + grip_close_s + tube_in_path + align_s with one rover (derived in
+// docs/rover-cell-r1/bound_r1.py, case (b)). The checker's row
 // "second rover" holds the two loads and bodies apart along the lane.
 //
-// The portal (rover "form": "portal", run 115). The shared rover of run 105,
-// form (b'), now interfaces/rover_envelope_105_portal.json (superseded by
-// run 145's rover beneath the modules; the portal cells stay on it until the
-// rover cell re-lays them): a straddle portal whose
+// The portal (rover "form": "portal"): a straddle portal, its envelope in
+// interfaces/rover_envelope_105_portal.json, whose
 // crossbeams stand beyond the bay's ends, nothing of it over the bay or
 // under the tube. Its figures of size, mass, payload, speed, tube height and
 // roll are read from that file (PortalEnvelopeFigures; the file at
@@ -112,8 +110,8 @@
 // beyond the bay and the modules between the legs, and leave out the deck
 // below the tube (there is none).
 //
-// The lane floor (field "lane_floor" of an arm, a stock or an item; run
-// 115). On this base an arm with its track, a stock or an item may stand on
+// The lane floor (field "lane_floor" of an arm, a stock or an item).
+// On this base an arm with its track, a stock or an item may stand on
 // the lane's floor (z from 0) rather than on a platform: inside the portal,
 // between its legs. It still names the platform it travels on ("rack") and
 // gives {"transit_shift_m": [dx, dy, dz], "basis"}: in transit it stands on
@@ -167,12 +165,11 @@ const std::vector<std::string>& PortalOwnFigureNames();
 const std::vector<std::pair<std::string, std::string>>& PortalEnvelopeFigures();
 
 // The portal's envelope file: $ROVER_ENVELOPE, else
-// interfaces/rover_envelope_105_portal.json (run 105's portal, superseded by
-// the rover beneath the modules in run 145 and kept for the portal cells)
-// from the working directory (a program's runfiles, a test's).
+// interfaces/rover_envelope_105_portal.json from the working directory (a program's runfiles, a
+// test's).
 std::string RoverEnvelopePath();
 
-// The body form's wheels (task 436): figures read from the rover's envelope,
+// The body form's wheels: figures read from the rover's envelope,
 // never written in the layout, each {figure, envelope field}. RoverBoxes
 // draws a box at each corner from them: tyre_width_m across, tyre_diameter_m
 // along and high, centred wheelbase_m / 2 along from the body's centre and
@@ -225,7 +222,7 @@ Layout InTransit(const Layout& layout);
 // The layout with the rover and the tube it holds moved (dx, dy) from their
 // place: the tube's place and the holder's boxes. Only for "rover_lane".
 // With yaw_rad, also turned by it about +Z through the centre of the
-// rover's body box: the tube's yaw_rad and yaw_centre_y (runs 166, 173).
+// rover's body box: the tube's yaw_rad and yaw_centre_y.
 Layout MovedRover(const Layout& layout, double dx, double dy, double yaw_rad = 0.0);
 
 }  // namespace cell::layout

@@ -42,7 +42,7 @@
 // stands at y = 0.100, 17 mm inside the arm: wrist_3's collision cylinder
 // reaches y = 0.117, and the datasheet's d6 (wrist 2's axis to the flange
 // face) is 0.1166. So the mount stands at y = 0.117, on the collision
-// geom's face; a tool there no longer reaches into the wrist. The test checks
+// geom's face; a tool there does not reach into the wrist. The test checks
 // both by forward kinematics (layout/layout_model_test.cc, FlangeZPointsOut):
 // z lies along the last joint's axis, the flange's centre lies beyond that
 // joint along z, and the last link's collision geoms lie behind the flange's
@@ -78,7 +78,7 @@
 namespace cell::layout {
 namespace {
 
-// The rails' shape: a line's "rail" (layout/layout_line.h), else today's.
+// The rails' shape: a line's "rail" (layout/layout_line.h), else the bay's default.
 bay::RailShape RailShapeOf(const Layout& l) {
   bay::RailShape r;
   if (l.line && l.line->rail_length_m > 0.0) {
@@ -86,14 +86,14 @@ bay::RailShape RailShapeOf(const Layout& l) {
     r.sheet = l.line->rail_sheet_m;
     r.mass = l.line->rail_mass_kg;
     r.strap_mass = l.line->rail_strap_mass_kg;
-    if (l.line->rail_strap_width_m > 0.0) r.strap_width = l.line->rail_strap_width_m;  // Task 510.
+    if (l.line->rail_strap_width_m > 0.0) r.strap_width = l.line->rail_strap_width_m;
     if (l.line->rail_strap_width_m > 0.0) r.strap_thickness = l.line->rail_strap_thickness_m;
   }
   return r;
 }
 
-// A track's stops beyond its stroke, in a physics model only (task 264,
-// layout/layout_parts.h): the checker and the planner keep the stroke.
+// A track's stops beyond its stroke, in a physics model only (layout/layout_parts.h): the
+// checker and the planner keep the stroke.
 double Overtravel(const Track& t, const LayoutState& state) {
   return state.physics_arm.empty() ? 0.0 : t.overtravel_m;
 }
@@ -116,9 +116,9 @@ std::string V3(const Eigen::Vector3d& v) {
 }
 std::string V3(const Vec3& v) { return V3(Eigen::Vector3d(v[0], v[1], v[2])); }
 
-// Run 166's heading variant: a body's quat attribute for a turn about +Z
-// (empty when there is none), and the holder's pos and quat (its boxes are in
-// the layout's frame) for the turn about the tube's yaw centre.
+// A body's quat attribute for a turn about +Z (empty when there is none), and the
+// holder's pos and quat (its boxes are in the layout's frame) for the turn about the
+// tube's yaw centre.
 std::string YawQuat(double yaw) {
   if (yaw == 0.0) return "";
   return " quat=\"" + Num(std::cos(yaw / 2.0)) + " 0 0 " + Num(std::sin(yaw / 2.0)) + "\"";
@@ -364,7 +364,7 @@ std::string ToolMountContents(const Layout& layout, const ArmUse& arm, const Arm
   }
   for (const std::string& part : setup.held) {
     const Tool& tool = *FindTool(arm, HoldingTool(layout, arm, part));
-    // A pair gripper (run 331): frame 1 at the tool's y -pitch/2 (the
+    // A pair gripper: frame 1 at the tool's y -pitch/2 (the
     // mount's +y, half a turn about x), frame 2 at +pitch/2 (+open).
     const double half = tool.pair_pitch_m / 2.0;
     const bool pair = part == kHeldPair || part == kHeldPairOpen;
@@ -469,8 +469,8 @@ bool ArmPartXml(const Layout& layout, const ArmUse& arm, const ArmModel& model,
     return fail("no way to build the model \"" + model.source + "\"");
   }
   // A physics arm keeps its motors (layout/layout_model.h, Physics); only the
-  // KUKAs' are a controller's to drive (models/arm.xml, and since run 204
-  // kr10_r1100_2.xml and kr20_r1810_2.xml).
+  // KUKAs' are a controller's to drive (models/arm.xml, kr10_r1100_2.xml and
+  // kr20_r1810_2.xml).
   if (motors && kuka == nullptr) {
     return fail("only a KUKA can be the physics arm");
   }
@@ -548,7 +548,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state, const
   }
   const bool physics = !state.physics_arm.empty();
   // The carried module's pallet and place: by the pallets' points when they
-  // have them (a line's pallet each arm, run 291), else the first pallet's.
+  // have them (a line's pallet each arm), else the first pallet's.
   bool line_points = false;
   for (const Pallet& p : layout.pallets) line_points = line_points || !p.points.empty();
   int carried_pallet = 0, carried_slot = state.carried_take;
@@ -580,7 +580,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state, const
   std::string carried;
   Eigen::Vector3d carried_pos = Eigen::Vector3d::Zero();
   Eigen::Quaterniond carried_quat = Eigen::Quaterniond::Identity();
-  // A pair gripper's frame 2 module (run 369): the same, by its own take.
+  // A pair gripper's frame 2 module: the same, by its own take.
   int pair_pallet = -1, pair_slot = -1;
   if (physics && state.pair_take >= 0) {
     if (!line_points) return fail("pair_take needs a line's pallets");
@@ -645,7 +645,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state, const
     for (size_t pi = 0; pi < layout.pallets.size(); ++pi) {
       const Pallet& p = layout.pallets[pi];
       const std::string prefix = PalletPrefix(pi);
-      if (inside_only && p.dock) {  // Task 490: the dock travels stowed on its platform.
+      if (inside_only && p.dock) {  // The dock travels stowed on its platform.
         t += "    <body name=\"" + prefix + "_dock\">\n" +
              BoxGeoms(p.dock->stowed, prefix + "_dock_", "layout_item", p.dock->mass_kg) +
              "    </body>\n";
@@ -664,8 +664,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state, const
            Quat(Rpy({0.0, 0.0, p.yaw_deg})) + "\">\n";
       t += "      <geom name=\"" + prefix + "_base\" class=\"layout_pallet\" pos=\"0 0 " +
            Num(p.base_height / 2.0) + "\" size=\"" + V3(deck) + "\"/>\n";
-      if (p.dock) {  // Task 490: the leaned top, its plate and the stack on it
-                     // (layout/pallet_dock.h).
+      if (p.dock) {  // The leaned top, its plate and the stack on it (layout/pallet_dock.h).
         const Eigen::Isometry3d dock = DeckTurn(p);
         const Eigen::Quaterniond q(dock.linear());
         t += "    <body name=\"" + prefix + "_top\" pos=\"" +
@@ -696,7 +695,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state, const
           Eigen::Vector3d& pos = carries ? carried_pos : pair_pos;
           Eigen::Quaterniond& quat = carries ? carried_quat : pair_quat;
           std::string& body = carries ? carried : pair_body;
-          const Eigen::Isometry3d dock = DeckTurn(p);  // Identity without a dock (task 490).
+          const Eigen::Isometry3d dock = DeckTurn(p);  // Identity without a dock.
           pos = Eigen::Vector3d(p.pos[0], p.pos[1], p.pos[2]) +
                 pallet * (p.dock ? Eigen::Vector3d(dock * at) : at);
           quat =
@@ -738,7 +737,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state, const
     t += BoxGeoms(item.boxes, "item_" + item.name + "_", "layout_item", item.mass_kg);
     t += "    </body>\n";
   }
-  // The canopy (task 430): deployed where the cell works, stowed in transit.
+  // The canopy: deployed where the cell works, stowed in transit.
   for (const CanopyPart& part : layout.canopy ? layout.canopy->parts : std::vector<CanopyPart>{}) {
     t += "    <body name=\"canopy_" + part.name + "\">\n";
     t += BoxGeoms(inside_only ? part.stowed : part.deployed, "canopy_" + part.name + "_",
@@ -964,7 +963,7 @@ ModelPtr LoadLayoutModel(const Layout& layout, const LayoutState& state, const M
   // passes through a box (a capsule of radius 0.05 standing through a plate
   // 5 mm thick measured +0.1975 m), while a cylinder in the same place
   // measures as it should (-0.2525 m). Menagerie's UR10e is made of
-  // capsules, so without this an arm reaching through a module was "clear".
+  // capsules, so without this an arm reaching through a module would read as clear.
   // The cylinder is a little larger than the capsule at its ends, which is
   // the safe side, and it has the same bounding box.
   for (int g = 0; g < model->ngeom; ++g) {

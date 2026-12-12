@@ -77,7 +77,7 @@ class Rng:
 
 
 def site_case(data):
-    """Task 380: what a second site's record says of itself (nothing for the reference): its label, the window
+    """What a second site's record says of itself (nothing for the reference): its label, the window
     worked and what the averaged stop at the end of a window is."""
     out = {}
     if data.get("label"):
@@ -109,18 +109,19 @@ def params(inp, fleet=None, speed=None, uptime=None, overrides=None):
         p["speed"] = speed
     p["cell_hardware_q"] = inp["hardware"]["q"]
     p["uptime"] = None  # the cell's uptime is derived (cell_uptime) unless given
-    if uptime is not None:  # --uptime: one uptime for the cell and each rover, as before 361
+    if uptime is not None:  # --uptime: one uptime for the cell and each rover
         p["uptime"] = uptime
         p["rover_uptime"] = uptime
     p["move_case"] = "hours"
     p["window_h"] = ops["hours_a_day"][
         "window_h"
-    ]  # the clock's window (task 375): the site stands still after it
+    ]  # the clock's window: the site stands still after it
     p.update(overrides or {})
     p["fleet"] = int(p["fleet"])
-    # Task 408: the hours a day the model works are the weather's (hours_a_day, the input) less the post-rain mud
-    # days and, uncovered (break_cover 0), the cell standing through its people's breaks; covered (1, the
-    # reference) the breaks lengthen each stop instead (cell_down_s). A site file without them loses nothing.
+    # The hours a day the model works are the weather's (hours_a_day, the input) less the post-rain
+    # mud days and, uncovered (break_cover 0), the cell standing through its people's breaks;
+    # covered (1, the reference) the breaks lengthen each stop instead (cell_down_s). A site file
+    # without them loses nothing.
     p["hours_weather"] = p["hours_a_day"]
     if "break_reset_extra_min" not in (
         overrides or {}
@@ -138,10 +139,11 @@ def params(inp, fleet=None, speed=None, uptime=None, overrides=None):
 
 
 def break_reset_extra_min(ops, p):
-    """Task 408: minutes a stop of the cell lasts longer on average with the award's breaks staggered (operations
-    breaks): for each break one of the attendant and the technician is away. The attendant away: the technician
-    reaches the stop and makes the try (+ response, and an escalation is then the technician's work less the
-    response). The technician away: an escalation waits for the break's end, sum(b^2) / (2 sum(b)) on average."""
+    """Minutes a stop of the cell lasts longer on average with the award's breaks staggered
+    (operations breaks): for each break one of the attendant and the technician is away. The
+    attendant away: the technician reaches the stop and makes the try (+ response, and an escalation
+    is then the technician's work less the response). The technician away: an escalation waits for
+    the break's end, sum(b^2) / (2 sum(b)) on average."""
     b = ops.get("breaks")
     if not b:
         return 0.0
@@ -156,7 +158,7 @@ def break_reset_extra_min(ops, p):
 
 
 def break_lost_share(ops, p, cell):
-    """Task 408, the uncovered case: nobody at the cell through each break; it builds until its first stop
+    """The uncovered case: nobody at the cell through each break; it builds until its first stop
     (lambda an hour from the bay of 9's failures a bay and cycle) and stands to the break's end. The share of the
     window's hours (so of the hours worked) lost: sum(b - (1 - exp(-lambda b)) / lambda) / window."""
     b = ops.get("breaks")
@@ -171,7 +173,7 @@ def break_lost_share(ops, p, cell):
 
 
 def ramp_days_lost(p):
-    """Task 408: working days the build loses to its slower first weeks, the rate rising linearly from
+    """Working days the build loses to its slower first weeks, the rate rising linearly from
     ramp_start_rate to 1 over ramp_days: ramp_days x (1 - ramp_start_rate) / 2. 0 without a ramp."""
     return p.get("ramp_days", 0.0) * (1.0 - p.get("ramp_start_rate", 1.0)) / 2.0
 
@@ -200,7 +202,7 @@ def cell_uptime(p, c_m):
 
 
 def cell_extra_s(p):
-    """Seconds a placing day of the cell's own hours outside the placing window (task 389): the cell window's
+    """Seconds a placing day of the cell's own hours outside the placing window: the cell window's
     hours beyond the placing window's (cell_window_h - window_h), lost to the weather and the public holidays
     in the placing window's share (hours_a_day / window_h), times the share of the cell's days at stands
     where it may lawfully work them (cell_stand_share, site/cell_noise.json). 0 at the reference."""
@@ -287,12 +289,12 @@ def timed_sizes(inp, p, rows_per_zone, passes=3):
 
 
 def site_for(inp, moving=False):
-    """Task 482: the site a move rule works on. A layout whose corridors differ in width (the reference's since task
-    482, task 479's widths) is laid out for the cell that never moves: only the corridor where it stands is wide
-    enough for its pad and door. A rule that moves the cell stands it in each strip's corridor (zones: 2m + 1), so
-    those are widened to the widest (the cell's): the land that rule would need; the rest are kept. Task 491: such a
-    rule serves each band from the corridor the cell stands in (its end nearer the cell), not the site file's
-    band_corridors, which are the never-moved cell's."""
+    """The site a move rule works on. A layout whose corridors differ in width (the reference's) is
+    laid out for the cell that never moves: only the corridor where it stands is wide enough for its
+    pad and door. A rule that moves the cell stands it in each strip's corridor (zones: 2m + 1), so
+    those are widened to the widest (the cell's): the land that rule would need; the rest are kept.
+    Such a rule serves each band from the corridor the cell stands in (its end nearer the cell), not
+    the site file's band_corridors, which are the never-moved cell's."""
     data = inp["site"]
     ws = data["layout"].get("corridor_widths_m")
     if moving and ws:
@@ -306,8 +308,9 @@ def site_for(inp, moving=False):
 
 
 def never_station(site):
-    """The one station that never moves: the corridor and x nearest the site's centre, of the widest corridors (task
-    491: a paired layout's gap may lie nearer the centre than the cell's corridor; every corridor at one width: any)."""
+    """The one station that never moves: the corridor and x nearest the site's centre, of the widest
+    corridors (a paired layout's gap may lie nearer the centre than the cell's corridor; every
+    corridor at one width: any)."""
     widest = max(site.cws)
     j = min(
         (j for j in range(site.bands + 1) if site.cws[j] == widest),
@@ -396,7 +399,7 @@ def run(
 ):
     """Build the whole site; return the figures. rows_per_zone None: the cell never moves.
     in_stop: the move steps that need no cell power go on through the daily stop; only where the window
-    allows work outside it (move_in_stop 1). At the reference (move_in_stop 0, task 375) no work of the
+    allows work outside it (move_in_stop 1). At the reference (move_in_stop 0) no work of the
     model, a move's steps included, falls outside the window."""
     if in_stop and not p.get("move_in_stop", 0):
         raise ValueError(
@@ -412,8 +415,8 @@ def run(
     laden_half = {m: max(L, inp["rover"]["length"]) / 2 for m, L in site.bay_length.items()}
     H = p["hours_a_day"] * 3600.0
     stop_s = (24.0 - p["hours_a_day"]) * 3600.0
-    # Task 389: a cell window beyond the placing window and a stock of bays on stands. Off at the reference
-    # (stock_bays 0): every line below behaves as before. On: the cell builds every bay onto a stand in a
+    # A cell window beyond the placing window and a stock of bays on stands. Off at the reference
+    # (stock_bays 0). On: the cell builds every bay onto a stand in a
     # stock beside it, on its own clock (each placing day of H followed by X of the cell's hours alone), and
     # a rover lifts the bays off the stands in order, by day only (stock_pick).
     stock_cap = int(p.get("stock_bays", 0))
@@ -845,7 +848,7 @@ def run(
             break
 
     T = t_end
-    ramp = ramp_days_lost(p)  # task 408: the first weeks' slower start, added to the build's days
+    ramp = ramp_days_lost(p)  # the first weeks' slower start, added to the build's days
     days = T / H + ramp
     rating = value(inp["site"]["module"], "rating_w")
     site_mw = site.modules() * rating / 1e6

@@ -1,4 +1,4 @@
-// Task 499's options of the fault count, without physics: --skip-look (the
+// The fault count's blind-look options, without physics: --skip-look (the
 // rivet and nut looks not made, the tip's and socket's stack without them,
 // physics/fault_blind.h) and --look-retry-repeat (a try after a miss missing
 // again), and that neither changes the count when not given.

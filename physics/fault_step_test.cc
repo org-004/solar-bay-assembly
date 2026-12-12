@@ -1,5 +1,5 @@
 // The fault count's row of a fastener waiting at its work point while its
-// part comes down (task 476, physics/fault_step.h): a seat_clearance fault
+// part comes down (physics/fault_step.h): a seat_clearance fault
 // below C16's working clearance, its margin, and the step's clearance not
 // counted again for the same pair.
 

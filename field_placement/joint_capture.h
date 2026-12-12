@@ -1,5 +1,5 @@
-// R1 of run 104: the joint's contact alone in MuJoCo, and the lateral offset at
-// which an insertion still succeeds (its capture).
+// The joint's contact alone in MuJoCo, and the lateral offset at which an
+// insertion still succeeds (its capture).
 //
 // The scene: the neck and shoulder of joint_model.h fixed to the world, axis
 // along +Y. The plain end (its bore of staves, 20 kg, ours) on three slides: X
@@ -11,14 +11,14 @@
 // and is driven at 0.1 m/s to 5 mm past the shoulder, then held 0.3 s.
 //
 // An insertion succeeds when the end's face ends within kAxialGate (0.43 mm,
-// the rivet holes' axial play, field.md) of the shoulder. Penetration is the
+// the rivet holes' axial play) of the shoulder. Penetration is the
 // deepest contact (minus MuJoCo's contact distance) of any step.
 #ifndef FIELD_PLACEMENT_JOINT_CAPTURE_H_
 #define FIELD_PLACEMENT_JOINT_CAPTURE_H_
 
 namespace cell::field_placement {
 
-inline constexpr double kAxialGate = 0.00043;      // rivet holes, axially (field.md)
+inline constexpr double kAxialGate = 0.00043;      // rivet holes, axially
 inline constexpr double kInsertForceLimit = 1500;  // N, the Y axis's limit (ours)
 
 struct Insertion {

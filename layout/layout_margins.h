@@ -1,6 +1,6 @@
 // Margins of a committed plan that the verifier does not report, worked out
 // from the plan's timed paths and the layout's tracks without planning or
-// measuring anything (run 051):
+// measuring anything:
 //
 //   - track ends: for each arm on a track, the least slack of its track
 //     value to the track's lo and to its hi over the whole plan;
@@ -20,7 +20,7 @@
 // Both are sampled from the plan's player (layout/layout_plan.h, PlanPlayer) on
 // a grid of sample_s and at every segment's start and end, where an arm
 // comes to rest. The torque demand of the module arm bay by bay, which
-// //layout:torque_moves prints move by move (run 187), is TorqueByBay below.
+// //layout:torque_moves prints move by move, is TorqueByBay below.
 
 #ifndef LAYOUT_LAYOUT_MARGINS_H_
 #define LAYOUT_LAYOUT_MARGINS_H_

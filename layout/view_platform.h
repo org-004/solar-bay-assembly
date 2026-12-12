@@ -1,5 +1,5 @@
 // The cell's two platforms in the layout viewer drawn as they are to be built
-// (picture only): run 325's steel skid as the mass rows count it
+// (picture only): the steel skid as the mass rows count it
 // (rover_cell/mass/rows.csv, category "skid"), each arm's fabricated pedestal,
 // the rivet presenters, the rail magazine and the controls on each platform.
 //
@@ -9,7 +9,7 @@
 // the flat racks' members and the boxes of the items drawn here are not drawn,
 // and the shapes of this file are drawn in their place:
 //
-// - The skid (325, the rows' members): two W14x26 runners on shim packs, the
+// - The skid (the rows' members): two W14x26 runners on shim packs, the
 //   deck at the racks' deck height (0.370 m); a pair of cross members under
 //   each pedestal (W14x30 under a KR 210, W8x10 under a KR 20, W6x9 under a
 //   KR 10), W12x26 end headers, a W6x9 grating support wherever members are

@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""Registering a candidate and promoting it (task 452; task 197 R1: a chosen version needs both bay types).
+"""Registering a candidate and promoting it; a chosen version needs both bay types.
 
-On scratch copies of the registry's files (rover_cell/versions/, the chosen layout and its 8-module twin with
-their plans, scores and physics records, and summaries of the seed-2 plans and mixed runs written here):
-  1. tools/evolution/registry.py add writes rover_cell/versions/NAME.json, a candidate with no number, and
-     changes no other file; a second add of the same layout is refused; write numbers the new versions after
-     the last one, keeps every given number (v26-v59's carried in their files), and refuses a source that
-     would change a number rover_cell/versions.json gives;
-  2. tools/evolution/promote.py refuses a candidate, naming the gate: without its _m8 files ("bay types":
-     "no 8-module type"); with the twin's card failing a gate ("fails a gate") or a station of the twin moved
-     ("not one cell"); with a physics record that clips; with a mixed run that did not exit 0; with seed 2's
-     mix at 18.0 s a module; and one not numbered yet ("landed");
-  3. promote.py flip of the chosen layout made a candidate again, with another version chosen, passes every
-     gate and changes two files only: the candidate's (status "chosen" and the "m8" entry the committed
-     registry holds) and the other's (status "superseded"). When a committed card fails its motor torque gate
-     the promotion is refused for that gate, and is checked with that gate marked passing. A chosen layout
-     that carries a canopy (v61) is refused for the "no canopy" gate alone, naming the canopy and the owner's
-     rule (task 493); the flip is then checked on the newest version with an 8-module twin and no canopy.
+On scratch copies of the registry's files (rover_cell/versions/, the chosen layout and its
+8-module twin with their plans, scores and physics records, and summaries of the seed-2 plans and
+mixed runs written here):
+  1. tools/evolution/registry.py add writes rover_cell/versions/NAME.json, a candidate with no
+     number, and changes no other file; a second add of the same layout is refused; write numbers
+     the new versions after the last one, keeps every given number (v26-v59's carried in their
+     files), and refuses a source that would change a number rover_cell/versions.json gives;
+  2. tools/evolution/promote.py refuses a candidate, naming the gate: without its _m8 files ("bay
+     types": "no 8-module type"); with the twin's card failing a gate ("fails a gate") or a station
+     of the twin moved ("not one cell"); with a physics record that clips; with a mixed run that did
+     not exit 0; with seed 2's mix at 18.0 s a module; and one not numbered yet ("landed");
+  3. promote.py flip of the chosen layout made a candidate again, with another version chosen,
+     passes every gate and changes two files only: the candidate's (status "chosen" and the "m8"
+     entry the committed registry holds) and the other's (status "superseded"). When a committed
+     card fails its motor torque gate the promotion is refused for that gate, and is checked with
+     that gate marked passing. A chosen layout that carries a canopy (v61) is refused for the "no
+     canopy" gate alone, naming the canopy and the owner's rule; the flip is then checked on the
+     newest version with an 8-module twin and no canopy.
 Exit 0 when all hold.
 """
 
@@ -80,9 +82,7 @@ def scratch(name, other):
     shutil.copytree("rover_cell/physics_check", os.path.join(root, "rover_cell", "physics_check"))
     shutil.copytree("rover_cell/versions", os.path.join(root, "rover_cell", "versions"))
     os.makedirs(os.path.join(root, "layout"))
-    shutil.copy(
-        "layout/gate_rules.json", os.path.join(root, "layout")
-    )  # the gates' rules (task 453)
+    shutil.copy("layout/gate_rules.json", os.path.join(root, "layout"))  # the gates' rules
     for n in (name, name + "_m8"):
         for d in ("layouts", "plans", "scores", "physics"):
             os.makedirs(os.path.join(root, "rover_cell", d), exist_ok=True)
@@ -135,7 +135,7 @@ def main():
     other = os.path.splitext(
         os.path.basename([v for v in rc if v is not chosen and v.get("m8")][-1]["layout"]["path"])
     )[0]
-    # The source file, not the derived registry: a rehash (task 464) reaches versions.json on main.
+    # The source file, not the derived registry: a rehash reaches versions.json on main.
     committed_m8 = load(os.path.join("rover_cell", "versions", name + ".json")).get("m8")
     check(committed_m8 is not None, "the chosen version %s has no m8" % chosen["id"])
 
@@ -187,7 +187,7 @@ def main():
         f.write(b"GIF89a")  # Its uncaptioned recording (add.sh); only its being there is read here.
     reg = load(os.path.join(root, "rover_cell", "versions.json"))
     top = max(int(v["id"][1:]) for v in reg["versions"])
-    # A branch's own candidates, registered and not yet numbered (task 490), are numbered beside it.
+    # A branch's own candidates, registered and not yet numbered, are numbered beside it.
     given = {v["layout"]["path"] for v in reg["versions"]}
     vdir = os.path.join(root, "rover_cell", "versions")
     pending = sum(
@@ -266,9 +266,7 @@ def main():
             )
             gate, want = "mixed runs", "exit 1"
         elif what == "seed 2 mix":
-            limit = json.load(open("layout/gate_rules.json"))["gates"]["s_per_module"][
-                "limit"
-            ]  # task 453
+            limit = json.load(open("layout/gate_rules.json"))["gates"]["s_per_module"]["limit"]
             summary(
                 os.path.join(root, "docs", "study", "seed2_%s.txt" % name),
                 name,
@@ -300,8 +298,9 @@ def main():
         )
         shutil.rmtree(root)
 
-    # 3a. Task 493: a layout with a canopy (the chosen one, and v61 line Q with SAXM cups), a candidate on a tree
-    # where another version is chosen, is refused for that gate alone, naming the canopy and the owner's rule.
+    # 3a. A layout with a canopy (the chosen one, and v61 line Q with SAXM cups), a candidate on a
+    # tree where another version is chosen, is refused for that gate alone, naming the canopy and
+    # the owner's rule.
     names = [
         n
         for n in dict.fromkeys((name, "rover_cell_line_q_saxm"))

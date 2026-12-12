@@ -1,4 +1,4 @@
-// Task 189: a placement drawn in 3D from the simulation's own state, as raw
+// A placement drawn in 3D from the simulation's own state, as raw
 // RGB24 frames for tools/video/gif.sh (tools/video/placement_record.sh runs
 // it all).
 //
@@ -17,8 +17,9 @@
 // POSES.xml, the same scene with its visual-only geometry (placement_visual.h:
 // the same bodies and joints, so the same qpos). Each frame sets the scene's
 // qpos from the row at its time and draws it (mj_kinematics only; nothing is
-// stepped here; mj_camlight places the lights). Frames are 1440 x 900, one every 1/F s of simulated
-// time (default 10 a second: played at F frames a second it is real time), top row first.
+// stepped here; mj_camlight places the lights). Frames are 1440 x 900, one
+// every 1/F s of simulated time (default 10 a second: played at F frames a
+// second it is real time), top row first.
 //
 // Burned in, lower left: the caption's line (--caption), the phase and the
 // simulated time from the hand-over and from the aisle. An inset in the upper
@@ -27,11 +28,11 @@
 // --entry S (default 5.60, 0 for none): S seconds before the hand-over drawn
 // as the parallel-park entry, replayed, not simulated (as the measure takes
 // it, placement_run.h's kEntrySeconds): the rover and the bay at the
-// hand-over's first state carried rigidly along run 140/161's path (an S of
+// hand-over's first state carried rigidly along the entry's path (an S of
 // two arcs of 3.29 m radius from the aisle 1.075 m to the side, then 0.40 m
 // straight home, ending in line), the carriage and the bay lowered 0.319 m
-// over it (overlapped, 162). The path's speed profile is ours: a trapezoid at
-// most 1.0 m/s (rover-speed.md's laden field speed) filling S seconds.
+// over it (overlapped). The path's speed profile is ours: a trapezoid at
+// most 1.0 m/s (the laden field speed) filling S seconds.
 // Exit 0, 1 on a failure, 2 on a wrong argument.
 #include <algorithm>
 #include <cmath>
@@ -49,7 +50,7 @@ namespace {
 
 constexpr int kWidth = 1440, kHeight = 900;
 constexpr double kPi = 3.14159265358979;
-// The entry's path (runs 140, 161; library rover.md) and its lowering (162).
+// The entry's path and its lowering.
 constexpr double kTurnRadius = 3.29, kAisleOffset = 1.075, kHome = 0.40, kLowering = 0.319;
 constexpr double kEntrySpeed = 1.0;
 

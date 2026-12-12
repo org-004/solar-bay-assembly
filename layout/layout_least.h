@@ -1,7 +1,7 @@
 // LeastDistance (layout/layout_scene.h) asked again and again of one moving
 // set against one obstacle list, as the replay measures a plan at its
 // instants (layout/layout_replay.cc): the same answers, bit for bit, with
-// far fewer boxes made and far fewer pairs boxed (run 186).
+// far fewer boxes made and far fewer pairs boxed.
 
 #ifndef LAYOUT_LAYOUT_LEAST_H_
 #define LAYOUT_LAYOUT_LEAST_H_
@@ -47,7 +47,7 @@ class LeastQuery {
                 double far = kSceneFar);
   // Back to the state of a query just made from its lists: the next Least
   // boxes everything again and starts from no last answer, so it gives what
-  // a new LeastQuery would, without making the pairs' kinds again (task 473).
+  // a new LeastQuery would, without making the pairs' kinds again.
   void Forget();
 
   // A box as LeastDistanceIn makes it; a plane has none.

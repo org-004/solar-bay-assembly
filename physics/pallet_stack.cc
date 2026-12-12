@@ -1,4 +1,4 @@
-// The modules standing on an opened pallet as free bodies (task 487). See
+// The modules standing on an opened pallet as free bodies. See
 // physics/pallet_stack.h.
 
 #include "physics/pallet_stack.h"
@@ -280,7 +280,7 @@ StackResult RunPalletStack(const StackOptions& o, const std::vector<StackTake>& 
       mj_step(m, d);
       ++r.steps;
       if (plate < 0) continue;
-      for (int c = 0; c < d->ncon; ++c) {  // Task 490: the force on the plate.
+      for (int c = 0; c < d->ncon; ++c) {  // The force on the plate.
         if (d->contact[c].geom1 != plate && d->contact[c].geom2 != plate) continue;
         mjtNum f[6];
         mj_contactForce(m, d, c, f);

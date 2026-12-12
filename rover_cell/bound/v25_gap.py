@@ -11,7 +11,7 @@ module and rail takes, other steps, and waiting. Prints seconds per arm,
 averaged over the arms of the group and the bays, and the exchanges.
 
     python3 -I rover_cell/bound/v25_gap.py
-    python3 -I rover_cell/bound/v25_gap.py rover_cell/plans/rover_cell_v1.json   # another plan (run 107)
+    python3 -I rover_cell/bound/v25_gap.py rover_cell/plans/rover_cell_v1.json   # another plan
 With a plan named, the groups are its arms: every pin_arm* one group, each other
 arm a group of its own.
 Standard library only; run from the repository's root.

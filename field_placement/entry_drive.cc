@@ -23,19 +23,19 @@ namespace {
 
 constexpr double kControlStep = 0.0005;   // s, as the placement's controller
 constexpr double kClearanceStep = 0.010;  // s between C16's checks
-// C16's geometry (162's figures, der 140 unless said): the body's plan
+// C16's geometry: the body's plan
 // swept with its wheels at lock (1.60 m wide; the envelope's 1.40 m body),
-// a pile's section (0.150 m square), saddle B's plan (0.250 m square, ours
-// in 162) and its top 0.038 m over the seated axis, the modules' underside
-// 0.124 m and top 0.154 m over the tube's axis, the bay 2.382 m wide
-// (parts.md), the neck's radius at most the bore's.
+// a pile's section (0.150 m square), saddle B's plan (0.250 m square, ours)
+// and its top 0.038 m over the seated axis, the modules' underside
+// 0.124 m and top 0.154 m over the tube's axis, the bay 2.382 m wide,
+// the neck's radius at most the bore's.
 constexpr double kSweptWidth = 1.60;
 constexpr double kPileHalf = 0.075;
 constexpr double kSaddleHalf = 0.125;
 constexpr double kSaddleTop = 0.038;
 constexpr double kModuleUnder = 0.124, kModuleTop = 0.154;
 constexpr double kBayHalfWidth = 1.191;
-// Task 418: a mast's section with its cradle (0.20 m square, ours), which
+// A mast's section with its cradle (0.20 m square, ours), which
 // stands through the placed modules' plane while the bay it holds is raised.
 constexpr double kMastHalf = 0.10;
 
@@ -71,7 +71,7 @@ double PointSegment(P2 p, P2 a, P2 b) {
   const double t = l == 0 ? 0 : std::clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l, 0.0, 1.0);
   return std::hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
-// 162's pdist: the least distance between two convex quads in plan, -1 when they overlap.
+// The least distance between two convex quads in plan, -1 when they overlap.
 double QuadDistance(const Quad& p, const Quad& q) {
   bool apart = false;
   for (const Quad* poly : {&p, &q}) {
@@ -98,12 +98,12 @@ double QuadDistance(const Quad& p, const Quad& q) {
 
 struct Ids {
   int end_face, far_point, shoulder, neck_tip, saddle_a, saddle_b, rover;
-  // Task 418 (-1 where the scene has none): the placed end's leading point,
+  // (-1 where the scene has none): the placed end's leading point,
   // the next bay's pile, the drive's centre, its motor and its other mouth.
   int target = -1, pile_c = -1, drive = -1, motor = -1, other = -1;
 };
 
-// Task 418: C16 of a carried strip (from `from` along the unit `axis` over
+// C16 of a carried strip (from `from` along the unit `axis` over
 // `length`, `half` either side, its underside `under` over the axis) to an
 // obstacle's plan `q` whose top stands at `top`: in plan when apart, else
 // the least height of the underside over the obstacle (pieces of 50 mm).
@@ -127,7 +127,7 @@ Vec3 SiteY(const mjData* d, int s) {
   return {d->site_xmat[9 * s + 1], d->site_xmat[9 * s + 4], d->site_xmat[9 * s + 7]};
 }
 
-// Task 418: the masts' sections (at the masts' midpoint +-HoldHalfSpan()
+// The masts' sections (at the masts' midpoint +-HoldHalfSpan()
 // along the rover's heading) to a plan, the least of the two.
 double MastsTo(const mjData* d, const Ids& id, const Quad& q) {
   const double* rm = d->xmat + 9 * id.rover;
@@ -141,7 +141,7 @@ double MastsTo(const mjData* d, const Ids& id, const Quad& q) {
   return least;
 }
 
-// Task 418: C16 to the placed end when the new bay's neck leads (the placed
+// C16 to the placed end when the new bay's neck leads (the placed
 // bay's plain end, its tube's last metre and its modules) or to the drive
 // (its adapter, body and motor, and the first bay already on its other
 // side), from the carried bay (its leading point `end`, `axis` toward its
@@ -201,7 +201,7 @@ void PlacedEnd(const mjData* d, const Ids& id, const BayFigures& bay, Vec3 end, 
   placed(1e3 * MastsTo(d, id, theirs), "mast to the other side's modules");
 }
 
-// Task 254: `lean` the plumb piles' offset in plan per metre down (gravity's
+// `lean` is the plumb piles' offset in plan per metre down (gravity's
 // plan part over its normal part; zero on flat ground).
 void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, EntryReport* r) {
   const double t = d->time;
@@ -218,7 +218,7 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, 
   const double half_l = Rover().length / 2;
   const Quad body = Rect(cx, cy, hx / hn, hy / hn, half_l, half_l, kSweptWidth / 2);
   const Vec3 sa = Site(d, id.saddle_a), sb = Site(d, id.saddle_b);
-  // Task 254: a plumb pile on sloped ground leans in the ground's frame:
+  // A plumb pile on sloped ground leans in the ground's frame:
   // its section at the body's bottom and at its top.
   for (const double z : {Rover().ground_clearance, Rover().height}) {
     const double da = sa.z - z, db = sb.z - z;
@@ -226,7 +226,7 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, 
          "body to pile A");
     pile(1e3 * QuadDistance(body, Square(sb.x + db * lean[0], sb.y + db * lean[1], kPileHalf)),
          "body to pile B");
-    if (id.pile_c >= 0) {  // task 418: the next bay's pile, but at a row's end
+    if (id.pile_c >= 0) {  // the next bay's pile, but at a row's end
       const Vec3 sc = Site(d, id.pile_c);
       const double dc = sc.z - z;
       pile(1e3 * QuadDistance(body, Square(sc.x + dc * lean[0], sc.y + dc * lean[1], kPileHalf)),
@@ -247,7 +247,7 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, 
     const double vertical = over.z - kTubeRadius - (sb.z + kSaddleTop);
     pile(1e3 * std::max(plan, vertical), "tube to saddle B");
   }
-  if (bay.neck_leads || id.drive >= 0) {  // task 418: the neck leads, or the drive (row_drive.h)
+  if (bay.neck_leads || id.drive >= 0) {  // the neck leads, or the drive (row_drive.h)
     PlacedEnd(d, id, bay, end, axis, reach, r);
     return;
   }
@@ -256,7 +256,7 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, 
   const Vec3 placed_axis = Unit(tip - sh);
   const double qx = placed_axis.x / std::hypot(placed_axis.x, placed_axis.y);
   const double qy = placed_axis.y / std::hypot(placed_axis.x, placed_axis.y);
-  // 162's form: in plan, or the tube's bottom over the neck's (or the placed tube's) top.
+  // In plan, or the tube's bottom over the neck's (or the placed tube's) top.
   {
     const Quad tube = Rect(end.x, end.y, ux, uy, 0, 1.0, kTubeRadius);
     const double neck_plan =
@@ -274,15 +274,15 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, 
         Rect(sh.x, sh.y, placed_axis.x / qh, placed_axis.y / qh, bay.length, 0, kBayHalfWidth);
     const double vertical = (end.z + kModuleUnder) - (sh.z + kModuleTop);
     placed(1e3 * std::max(QuadDistance(mine, theirs), vertical), "modules to placed modules");
-    // Task 418: the carried tube over the placed modules and the masts through their plane (an
-    // entry heading away).
+    // The carried tube over the placed modules and the masts through their plane (an entry
+    // heading away).
     placed(1e3 * Over(end, axis, reach, kTubeRadius, -kTubeRadius, theirs, sh.z + kModuleTop),
            "tube to placed modules");
     placed(1e3 * MastsTo(d, id, theirs), "mast to placed modules");
   }
 }
 
-// Task 236, the report only: the bay's ends (plain end's face, far point)
+// For the report only: the bay's ends (plain end's face, far point)
 // over the last `window` control steps, and their largest half-range (mm).
 using Ends = std::array<double, 6>;
 void TruthWindow(const mjData* d, const Ids& id, int window, std::deque<Ends>* w) {
@@ -368,7 +368,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
                mass_z = ServoOf(2, bay).inertia / ServoOf(2, bay).kp;
   const int substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
   const int check_every = static_cast<int>(std::lround(kClearanceStep / kControlStep));
-  // Task 236: the swivel damps the yaw sway from the grip's gyro (entry_sway.h).
+  // The swivel damps the yaw sway from the grip's gyro (entry_sway.h).
   const int gyro = m->sensor_adr[Id(m, mjOBJ_SENSOR, "grip_gyro")];
   const int acc = m->sensor_adr[Id(m, mjOBJ_SENSOR, "grip_acc")];
   auto Rates = [&](const mjData* dd) {
@@ -383,13 +383,13 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   const int window = static_cast<int>(std::lround(1.0 / (damping.across_hz * kControlStep)));
   std::deque<Ends> truth;                                        // the report's
   double* range = const_cast<mjModel*>(m)->actuator_forcerange;  // a0's, restored after the motion
-  // Task 254: a0's range is centred on the grade's static load (DriveGradeForce);
+  // a0's range is centred on the grade's static load (DriveGradeForce);
   // the traction counts net of it, the piles lean with gravity.
   const double grade_n = (range[0] + range[1]) / 2, range_lo = range[0], range_hi = range[1];
   const double* g = m->opt.gravity;
   const P2 lean{g[0] / -g[2], g[1] / -g[2]};
   const double end = plan.seconds();
-  // Task 311: the entry's trace (ENTRY_TRACE=path, off unless set) and a hand-over a fixed time
+  // The entry's trace (ENTRY_TRACE=path, off unless set) and a hand-over a fixed time
   // after the motion (ENTRY_SETTLE_FIXED=s, a probe; off unless set).
   const char* trace_path = std::getenv("ENTRY_TRACE");
   std::FILE* trace =
@@ -412,9 +412,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
     trace_row(step, 0);
     {  // The planned heading rate where the drive is (its odometry), then the swivel's command.
       const EntryPose at = plan.PoseAt(plan.PathAtY(d->qpos[q_y]));
-      auto y_plan = [&](double u) {
-        return plan.PoseAt(plan.PathAt(u)).y;
-      };  // task 388 (R5): its acceleration
+      auto y_plan = [&](double u) { return plan.PoseAt(plan.PathAt(u)).y; };  // its acceleration
       const double h = 1e-3,
                    a_plan =
                        (y_plan(d->time + h) - 2 * y_plan(d->time) + y_plan(d->time - h)) / (h * h);
@@ -439,12 +437,12 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       const double s_dot = d->qvel[v_y] / at.dy;
       d->ctrl[6] = at.x + lead_x * at.dx * s_dot;
       d->ctrl[7] = at.yaw + lead_w * at.dyaw * s_dot;
-      // The masts: 162's lowering.
+      // The masts: the planned lowering.
       const double z0 = plan.RiseAt(t), z_p = plan.RiseAt(t + h), z_m = plan.RiseAt(t - h);
       d->ctrl[2] = z0 + lead_z * (z_p - z_m) / (2 * h) + mass_z * (z_p - 2 * z0 + z_m) / (h * h);
       d->ctrl[5] = 0;                // ctrl[3]: the swivel, above
-      d->ctrl[1] = damper.across();  // task 311: the side-shift (0 unless damp_across)
-      d->ctrl[4] = damper.pitch();   // task 311: the carriage's pitch (0 unless damp_pitch)
+      d->ctrl[1] = damper.across();  // the side-shift (0 unless damp_across)
+      d->ctrl[4] = damper.pitch();   // the carriage's pitch (0 unless damp_pitch)
       // The drive's 2.5 kN is its traction along the heading: a0 (along the
       // row) is let carry the share of the cornering force the steering's a6
       // (across the row) does not, at a6's force in this step (its servo's
@@ -454,9 +452,9 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
         const double f6 = m->actuator_gainprm[6 * mjNGAIN] * d->ctrl[6] +
                           m->actuator_biasprm[6 * mjNBIAS + 1] * d->qpos[q_x] +
                           m->actuator_biasprm[6 * mjNBIAS + 2] * d->qvel[v_x];
-        // 1 N under it (task 236; 215 had 1 mN): the cap is set on the state the
-        // step starts from, and the swivel's damping moved the step's traction
-        // to 2,500.01 N in a fifth of the draws.
+        // 1 N under it: the cap is set on the state the step starts from, and
+        // the swivel's damping can move the step's traction past it (to 2,500.01 N
+        // in a fifth of the draws).
         const double share = f6 * sn, limit = kDriveForce - 1.0;
         range[0] = (share - limit) / c + grade_n;
         range[1] = (share + limit) / c + grade_n;
@@ -486,20 +484,20 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
     const std::array<double, 5> parts = damper.SwayParts();
     for (int i = 0; i < 4; ++i) r.motion_parts_mm[i] = 1e3 * parts[i];
   }
-  // Task 236: after the motion the swivel keeps damping the sway and the
+  // After the motion the swivel keeps damping the sway and the
   // entry hands over at the first control step whose sensed bound over the
   // last window (entry_sway.h) is within its limits, or kSettleMax after
   // the motion when none is, or at once when settle is false. Nothing of the
   // scene's truth decides it. For the report only (never for the decision):
   // the bay's ends' largest half-range over the window after the motion and
-  // over the window before the hand-over, as 215 measured it.
+  // over the window before the hand-over.
   const long most = settle ? std::lround(kSettleMax / kControlStep) : 0;
   double last_over[3] = {-1, -1, -1}, yaw_share[3] = {0, 0, 0};
   for (long k = 0;; ++k) {
     TruthWindow(d, id, window, &truth);
     if (k == window) r.sway_mm = HalfRange(truth, &r.sway_where);
     trace_row(k, 1);
-    {  // task 311: the last step each part of the bound was over its limit (ENTRY_BIND, a probe)
+    {  // The last step each part of the bound was over its limit (ENTRY_BIND, a probe)
       const std::array<double, 5> p = damper.SwayParts();
       const double lim[3] = {damping.across_limit, damping.vertical_limit, damping.along_limit};
       for (int i = 0; i < 3; ++i)
@@ -511,7 +509,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       if (trace != nullptr) std::fclose(trace);
       r.settled = met;
       r.sensed_sway_mm = 1e3 * damper.SwayBound();
-      // The report's truth at the hand-over, as 215 measured it: the window
+      // The report's truth at the hand-over: the window
       // after it with every command held, then the scene put back.
       std::vector<double> state(mj_stateSize(m, mjSTATE_INTEGRATION));
       mj_getState(m, d, state.data(), mjSTATE_INTEGRATION);

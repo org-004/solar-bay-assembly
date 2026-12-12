@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""site_windows.py: one site's working windows side by side, the same working system in each (task 380).
+"""site_windows.py: one site's working windows side by side, the same working system in each.
 
     python3 site/site_windows.py [--site FILE] [--tree TREE] [--json OUT]
     (default --site site/sites/benban_16_2.json: the second case, Benban plot 16-2, Egypt)
@@ -10,10 +10,11 @@ site), the hours worked a day and the modules the working system's rovers place 
 model: the fleet, the cell, the reset and the uptimes of the tree; each window's own clock start and move
 rule). The windows are run one after another (each run's move rules use up to 6 processes). The last lines
 compare each window with the first (the daylight window, the reference's hours): the night lever at one site.
---json writes the cases as JSON too (tools/video/site_film_second.sh writes docs/site-benban/benban_cases.json,
-which tools/evolution/pages.py reads for the README; site/site_figures.py --run benban writes it too) with the
-commit and a fingerprint of what the cases read (site_figures.site_fingerprint, task 404: the model's code, the
-site file and its weather), which site_figures.py --check compares with the tree's. About 70 s.
+--json writes the cases as JSON too (tools/video/site_film_second.sh writes
+docs/site-benban/benban_cases.json, which tools/evolution/pages.py reads for the README;
+site/site_figures.py --run benban writes it too) with the commit and a fingerprint of what the cases
+read (site_figures.site_fingerprint: the model's code, the site file and its weather), which
+site_figures.py --check compares with the tree's. About 70 s.
 """
 
 import argparse

@@ -1,6 +1,6 @@
-// Task 414: fault_count's outcomes and its records: a placement's outcome
+// fault_count's outcomes and its records: a placement's outcome
 // (what the record and the cache keep of it), its faults by kind, and the
-// record's text (the count, or R3b's band at another physics step).
+// record's text (the count, or the band at another physics step).
 #ifndef FIELD_PLACEMENT_FAULT_RECORD_H_
 #define FIELD_PLACEMENT_FAULT_RECORD_H_
 
@@ -15,15 +15,14 @@
 
 namespace cell::field_placement {
 
-// placement_limits.h's rows (task 486: 19 with the shrouds' C16; fault_count
-// refuses to count when LimitRows has another number, so that no row goes uncounted).
+// placement_limits.h's rows (19, with the shrouds' C16; fault_count refuses
+// to count when LimitRows has another number, so that no row goes uncounted).
 inline constexpr int kLimitCount = 19;
-// Task 501: the count's step from P6 on, the joint's contacts (ms; 0: the
-// physics step throughout).
-inline constexpr double kContactDtMs = 0;  // task 501 kept 0.05 ms throughout (no step converges)
-// What the net axial joint force is judged on (placement_limits.h's Judged).
-// Task 501 kept each physics step's value (kRawPeak); task 513 judges it as
-// the masts' along frame carries it (kFrame: its mean over 22.9 ms,
+// The count's step from P6 on, the joint's contacts (ms; 0: the physics step
+// throughout, because no step converges).
+inline constexpr double kContactDtMs = 0;
+// What the net axial joint force is judged on (placement_limits.h's Judged):
+// as the masts' along frame carries it (kFrame: its mean over 22.9 ms,
 // joint_signal.h), and every judging holds a drive at its rating within it.
 inline constexpr Judged kJudged = Judged::kFrame;
 
@@ -35,17 +34,17 @@ struct Outcome {
   double placed_s = 0, release_s = 0;
   std::array<double, kLimitCount> value{};
   std::array<int, kLimitCount> stage{};
-  // Task 501: not in the record: the joint's signals (JointSignals::Values)
+  // Not in the record: the joint's signals (JointSignals::Values)
   // and the placement's CPU seconds, kept in the cache for the step's study.
   std::vector<double> signals;
   double cpu_s = -1;
-  // Task 513: the net axial and the drive's values on each of kJudgings
+  // The net axial and the drive's values on each of kJudgings
   // (axial, drive, in its order), so that a cache is judged again on any of
-  // them without placing (Rejudge); empty in older caches.
+  // them without placing (Rejudge); empty when a cache line lacks them.
   std::vector<double> judged;
 };
 
-// Task 513: the outcome's net axial and drive values (rows 0 and 5) set to
+// The outcome's net axial and drive values (rows 0 and 5) set to
 // `judged`'s, from o->judged; false (and o unchanged) when it lacks them.
 bool Rejudge(Outcome* o, Judged judged);
 // The record's header words for a judging.
@@ -66,7 +65,7 @@ struct Fault {
 std::vector<Fault> FaultsOf(const Outcome& o, const std::vector<LimitRow>& rows);
 // Every gate and every limit held (placement_limits.h's WithinLimits).
 bool Within(const Outcome& o, const std::vector<LimitRow>& rows);
-// R3b: the joint's contacts: a bay not inserted or past the net axial
+// The joint's contacts: a bay not inserted or past the net axial
 // force's limit, or a bay within every limit whose tightest (the drive's
 // force left out) is the net axial force, within 500 N of its limit.
 bool AtJoint(const Outcome& o, const std::vector<LimitRow>& rows);
@@ -76,8 +75,8 @@ struct RecordInput {
   unsigned seed = 1;
   int bays = 0, row_bays = 10;
   double dt_ms = 0.05;
-  std::string judged;  // task 501: what the joint's forces are judged on ("": each step's value)
-  double contact_dt_ms = 0;  // task 501: the step from P6 on (0: dt_ms throughout)
+  std::string judged;        // what the joint's forces are judged on ("": each step's value)
+  double contact_dt_ms = 0;  // the step from P6 on (0: dt_ms throughout)
   std::string table_path;
   std::vector<SpreadRow> rows;
   SpreadScale scale;
@@ -90,7 +89,7 @@ struct RecordInput {
 // kpi/field_placement.py reads), the kinds and their causes, the margins.
 std::string CountRecord(const RecordInput& in);
 
-// R3b: the record at in.dt_ms of the draws AtJoint selected in the count
+// The record at in.dt_ms of the draws AtJoint selected in the count
 // `base` (its text), each verdict beside the count's, the draws that differ
 // by kind, and the figure at both steps.
 std::string BandRecord(const RecordInput& in, const std::string& base);

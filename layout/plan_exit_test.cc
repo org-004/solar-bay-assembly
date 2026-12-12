@@ -1,6 +1,5 @@
-// plan_layout's exit status (layout/layout_plan.h, PlanExitStatus; task
-// 255): a move-timing fault leaves the plan complete (run 240), and
-// plan_layout still exits 1 on it.
+// plan_layout's exit status (layout/layout_plan.h, PlanExitStatus): a
+// move-timing fault leaves the plan complete, and plan_layout still exits 1 on it.
 
 #include <gtest/gtest.h>
 

@@ -32,7 +32,7 @@ exports_files([
     "versions.json",
     "bay_count/make_m8.py",
     "bay_count/m8_test.py",
-    # The transport check places each mass row along its skid (task 422).
+    # The transport check places each mass row along its skid.
     "mass/rows.csv",
 ] + glob(["layouts/*.json"]))
 
@@ -63,8 +63,8 @@ filegroup(
 
 filegroup(
     name = "score_files",
-    # mass/rows.csv: the whole cell's mass in transit (layout/cell_mass.h, task 329).
-    # layout/gate_rules.json: the limits of the gates a card holds the figure of (task 453).
+    # mass/rows.csv: the whole cell's mass in transit (layout/cell_mass.h).
+    # layout/gate_rules.json: the limits of the gates a card holds the figure of.
     srcs = glob(
         ["scores/*.json"],
         allow_empty = True,
@@ -90,7 +90,7 @@ filegroup(
     ],
 )
 
-# The fault count's tables and records (physics/fault_count.h, task 410).
+# The fault count's tables and records (physics/fault_count.h).
 filegroup(
     name = "fault_tables",
     srcs = [
@@ -117,7 +117,7 @@ filegroup(
     ],
 )
 
-# Task 452: the version files (rover_cell/versions/), whose statuses promote.sh flips; the transport record
+# The version files (rover_cell/versions/), whose statuses promote.sh flips; the transport record
 # follows them (tools/video/transport.py, chosen).
 filegroup(
     name = "version_files",
@@ -142,17 +142,17 @@ filegroup(
     ],
 )
 
-# Task 196 R2: each 9-module layout and its _m8 variant (bay_count/make_m8.py)
+# Each 9-module layout and its _m8 variant (bay_count/make_m8.py)
 # are one cell: the variant is the command's output, and the two differ only in
 # what the bay's count decides (stages' rails and modules, the pin arms' holes,
 # the per-part stops, the order of module sets, the rover's grips, their text).
-# Task 197: the chosen version in versions.json carries its pair, and every
+# The chosen version in versions.json carries its pair, and every
 # registered 8-module type's files keep the sha256 recorded.
 py3_test(
     name = "bay_count_m8_test",
     size = "small",
     srcs = ["bay_count/make_m8.py"],
-    # Task 452: every layout and plan, so the chosen version's pair is held after a promotion with no edit.
+    # Every layout and plan, so the chosen version's pair is held after a promotion with no edit.
     data = glob([
         "layouts/*.json",
         "plans/*.json",
@@ -161,11 +161,12 @@ py3_test(
     main = "bay_count/m8_test.py",
 )
 
-# Task 452 (and 197 R1): tools/evolution/registry.py add registers a candidate in a file of its own with no
-# number, and write numbers it next, keeping every given number; tools/evolution/promote.py refuses a
-# candidate that fails a gate of a chosen version (both bay types, platforms, seed 2, mixed runs, physics),
-# naming it, and its flip changes the two statuses only. On the chosen version's files, read through
-# versions.json, so the test follows a promotion: the globs, not names.
+# tools/evolution/registry.py add registers a candidate in a file of its own with no
+# number, and write numbers it next, keeping every given number; tools/evolution/promote.py
+# refuses a candidate that fails a gate of a chosen version (both bay types, platforms, seed 2,
+# mixed runs, physics), naming it, and its flip changes the two statuses only. On the chosen
+# version's files, read through versions.json, so the test follows a promotion: the globs, not
+# names.
 py3_test(
     name = "bay_count_register_test",
     size = "small",
@@ -189,7 +190,7 @@ py3_test(
     main = "bay_count/register_test.py",
 )
 
-# Task 385 R5: the chosen version and its 8-module type each have a committed
+# The chosen version and its 8-module type each have a committed
 # physics record of their current plans (run_physics --bay 0 --write), with no
 # clip (torque ratio 1.0). Reads the records; runs no physics.
 py3_test(

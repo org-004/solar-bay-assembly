@@ -1,4 +1,4 @@
-// The tacked stage in the fault count (task 454): BayFaults runs each
+// The tacked stage in the fault count: BayFaults runs each
 // module's tacked stage (physics/fault_tack.cc, physics/physics_tack.h) and
 // counts its faults. A bay of one module, planned by hand: held by its two
 // tacks on its rail at +y (holes 2, 3), its finish rivets (0, 1) set after

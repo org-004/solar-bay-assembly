@@ -1,4 +1,4 @@
-// Every committed mixed run (rover_cell/plans/mixed/<name>_mix.json, run 206: bays
+// Every committed mixed run (rover_cell/plans/mixed/<name>_mix.json: bays
 // of 9 and 8 modules back to back on one cell, layout/scorecard.md, "The
 // changeover") verifies against its layout and its twin, each bay against
 // the layout of its count; each bay holds its own count in its steps (its
@@ -6,7 +6,7 @@
 // of the changeover. The checker's reports are read as the committed plans'
 // test reads them (layout/layout_report_file.h).
 //
-// Run 225: WEEKLY_CHECK_REPORTS names, space-separated, the layouts whose
+// WEEKLY_CHECK_REPORTS names, space-separated, the layouts whose
 // reports are made only in the weekly run (bazel/check_reports.bzl). With
 // MIXED_RUNS=push (the push's target) a run whose layout or twin is one of
 // them is left out; with MIXED_RUNS=weekly (plan_replay_mixed_weekly_test)

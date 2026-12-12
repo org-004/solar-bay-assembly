@@ -1,5 +1,5 @@
 // count_faults: the faults physics shows over a layout's bays of both types
-// with the world disturbed (task 410, physics/fault_count.h), and its record.
+// with the world disturbed (physics/fault_count.h), and its record.
 //
 //   count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... [--fix ROW=V]...
 //                [--sensitivity-rows A,B] [--capture ID=V]... [--rail-hold level|follow] [--tab MM]
@@ -9,42 +9,33 @@
 //
 // <name>: a layout with a committed plan; without it, the chosen layout. Its
 // 8-module twin <name>_m8 is run in turn with it when it is in the tree.
-// --rail-hold: how the rail station holds each rail against its tube's hole
-// (task 428, physics/rail_hold.h): level (the default: level and at its
-// nominal place inside the tab's play) or follow (its tab at the hole's
-// centre, the station before task 428). --tab MM: the rail's tab that wide
-// across the tube (12, the default; 10 is task 424's variant). A record with
-// either not at its default is never the KPI's.
-// --look-miss R,R: the miss rates a try (0 to 1) the count is also given
-// at, every look kind at each, beside the record's table rates (task 431;
-// default 0,0.001,0.01,0.05): no physics again. --look-target N: the sensing
-// faults per 1,000 modules each look kind's target rate is found for
-// (default 1). See physics/fault_count.h, "The looks". --skip-look K (task
-// 499): the rivet look, the nut look or both not made, the tip's (socket's)
-// error the stack without it (physics/fault_blind.h, rows in
-// rover_cell/faults/blind.csv). --look-retry-repeat P (task 499, R3): a try
-// after a miss misses again with chance P whatever the rate (default 0: each
-// try on its own; ISARC 2025's rebar-tying robot gives 0.11-0.27, derived).
-// --modules: at least this many modules (default 150), bay after bay.
-// --zero: every spread 0 (the world as planned): it then says whether bay 0
-// of each type gives the committed physics record's set-downs and rail poses.
-// --scale ROW=K: row ROW of rover_cell/faults/disturbances.csv at K times its
-// spread. --fix ROW=V: row ROW drawn as V (its unit) everywhere (task 419: a
-// case, never the committed count). --sensitivity-rows A,B: the sensitivity
-// of these rows only. --sensitivity: every drawn row at half and twice its spread, one at
-// a time (the rows that enter physics run their runs again). --reuse K: each
-// bay's runs in physics serve K bays of the other rows' draws (K times the
-// modules for the same machine time; sound as far as the rows that enter
-// physics move the count little: see the sensitivity). --threads: runs
-// at once (one model each; the record is the same with any number).
-// --write writes rover_cell/faults/<name>.json into the source tree
-// (BUILD_WORKSPACE_DIRECTORY), which kpi/rover_cell.py reads. Task 506: on a
-// branch only a new layout's first record; counting an existing record again
-// after its code, tables or plan change is main's (the Faults workflow,
-// tools/publish/faults.py and its README section); --out PATH writes
-// the record there; --json prints it instead of the text. Exit 0 when the count
-// was made, 1 when it could not be, 2 on a wrong argument. The same arguments
-// give the same record, byte for byte.
+// --rail-hold: how the rail station holds each rail against its tube's hole (physics/rail_hold.h):
+// level (the default: level and at its nominal place inside the tab's play) or follow (its tab at
+// the hole's centre). --tab MM: the rail's tab that wide across the tube (10, the default; 12 is
+// the wider variant). A record with either not at its default is never the KPI's. --look-miss R,R:
+// the miss rates a try (0 to 1) the count is also given at, every look kind at each, beside the
+// record's table rates (default 0,0.001,0.01,0.05): no physics again. --look-target N: the sensing
+// faults per 1,000 modules each look kind's target rate is found for (default 1). See
+// physics/fault_count.h, "The looks". --skip-look K: the rivet look, the nut look or both not made,
+// the tip's (socket's) error the stack without it (physics/fault_blind.h, rows in
+// rover_cell/faults/blind.csv). --look-retry-repeat P: a try after a miss misses again with chance
+// P whatever the rate (default 0: each try on its own; ISARC 2025's rebar-tying robot gives
+// 0.11-0.27, derived). --modules: at least this many modules (default 150), bay after bay. --zero:
+// every spread 0 (the world as planned): it then says whether bay 0 of each type gives the
+// committed physics record's set-downs and rail poses. --scale ROW=K: row ROW of
+// rover_cell/faults/disturbances.csv at K times its spread. --fix ROW=V: row ROW drawn as V (its
+// unit) everywhere (a case, never the committed count). --sensitivity-rows A,B: the sensitivity of
+// these rows only. --sensitivity: every drawn row at half and twice its spread, one at a time (the
+// rows that enter physics run their runs again). --reuse K: each bay's runs in physics serve K bays
+// of the other rows' draws (K times the modules for the same machine time; sound as far as the rows
+// that enter physics move the count little: see the sensitivity). --threads: runs at once (one
+// model each; the record is the same with any number). --write writes rover_cell/faults/<name>.json
+// into the source tree (BUILD_WORKSPACE_DIRECTORY), which kpi/rover_cell.py reads. On a branch it
+// writes only a new layout's first record; counting an existing record again after its code, tables
+// or plan change is main's (the Faults workflow, tools/publish/faults.py and its README section);
+// --out PATH writes the record there; --json prints it instead of the text. Exit 0 when the count
+// was made, 1 when it could not be, 2 on a wrong argument. The same arguments give the same record,
+// byte for byte.
 //
 //   bazel run --config=opt //physics:count_faults -- --threads 4 --sensitivity --write
 
@@ -275,7 +266,7 @@ int main(int argc, char** argv) {
   }
   std::string error;
   std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
-  // Task 499: a skipped look's stack is rows of blind.csv, as the count read them.
+  // A skipped look's stack is rows of blind.csv, as the count read them.
   if (!tables ||
       (!options.skip_looks.empty() && !AddBlindRows(options.tables_dir, &*tables, &error))) {
     std::fprintf(stderr, "count_faults: %s\n", error.c_str());

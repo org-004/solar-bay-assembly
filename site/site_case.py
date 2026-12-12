@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""site_case.py: a second site's case with its mud and the mud's edges, each working window (task 472).
+"""site_case.py: a second site's case with its mud and the mud's edges, each working window.
 
     python3 site/site_case.py [--site FILE] [--tree TREE] [--json OUT]
     (default --site site/sites/fifth_standard.json: the US case, Fifth Standard Solar, California)
@@ -7,7 +7,7 @@
 For each working window of the site file (operations.hours_a_day.windows) prints the window, its hours a calendar
 day, the weather's loss (table B3 of <site>.weather.md, written by site/weather/era5_site.sh from ERA5 at the site),
 the hours worked after the weather, the mud's share of them at the threshold and at its low and high edges (table
-B5: ERA5-Land soil moisture over the threshold of the site's own topsoil, the reference's method, tasks 467, 469),
+B5: ERA5-Land soil moisture over the threshold of the site's own topsoil, the reference's method),
 the hours worked a day after the mud, and the modules the working system's rovers place a day and the days the site
 takes at each (site_run.py's model: the fleet, the cell, the reset and the uptimes of the tree; each window's own
 clock start and move rule; the window's own mud share, where site_run.py --site applies the default window's).
@@ -15,7 +15,7 @@ The runs go one after another (each run's move rules use up to 6 processes); abo
 windows. --json writes the cases as JSON (site/site_figures.py --run us writes docs/site-us/fifth_standard_cases.json,
 from which it writes the US section of site/README.md) with the commit and a fingerprint of what the cases read
 (site_figures.site_fingerprint: the model's code with this file, the site file and its weather), which
-site_figures.py --check compares with the tree's (as the Benban cases, task 404).
+site_figures.py --check compares with the tree's (as the Benban cases).
 """
 
 import argparse

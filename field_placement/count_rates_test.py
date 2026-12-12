@@ -1,5 +1,5 @@
-"""count_rates.py's rule on made-up records (task 513, R3): the rates, the site-cluster intervals and the
-paired difference, against figures worked by hand."""
+"""count_rates.py's rule on made-up records: the rates, the site-cluster intervals and the paired
+difference, against figures worked by hand."""
 
 import os
 import subprocess

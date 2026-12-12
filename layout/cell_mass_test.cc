@@ -1,4 +1,4 @@
-// The whole cell's mass in transit (layout/cell_mass.h, task 329): the rows,
+// The whole cell's mass in transit (layout/cell_mass.h): the rows,
 // the committed cards of the lines counted whole, the gates.
 #include "layout/cell_mass.h"
 
@@ -53,8 +53,8 @@ const Gate* GateOf(const Scorecard& card, const std::string& name) {
   return nullptr;
 }
 
-// The owner (2026-12-08): the cell runs on the site's power, so no generator
-// (run 321 counted an Atlas Copco QAS 100) and no battery bank is carried.
+// The owner's rule: the cell runs on the site's power, so no generator (such as
+// an Atlas Copco QAS 100) and no battery bank is carried.
 TEST(CellMass, NoGeneratorIsCarried) {
   for (const CellMassRow& r : Rows()) {
     std::string text = r.item + " " + r.category + " " + r.source + " " + r.sizing;
@@ -65,7 +65,7 @@ TEST(CellMass, NoGeneratorIsCarried) {
   }
 }
 
-// Line J on run 325's skids, without the generator: 19,995 kg (325's figure).
+// Line J's skids, without the generator: 19,995 kg.
 TEST(CellMass, LineJIsRun325sFigure) {
   const std::vector<CellMassRow> rows = CellMassOf(Rows(), "rover_cell_line_j");
   EXPECT_NEAR(Sum(rows, ""), 19995.0, 1.0);
@@ -111,8 +111,8 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_q_strap_m8"}) {
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
-    // Task 509: a branch that edits the rows does not compute the cards again (the Scores workflow
-    // does on main when run by hand): the card is held as the rows make it now, a stale one named.
+    // A branch that edits the rows does not compute the cards again (the Scores workflow does
+    // on main when run by hand): the card is held as the rows make it, a stale one named.
     const Scorecard committed = Card(name);
     Scorecard card = committed;
     ApplyCellMass(&card, rows);
@@ -127,7 +127,7 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
     ASSERT_NE(mass, nullptr);
     ASSERT_TRUE(mass->value.has_value()) << name;
     EXPECT_NEAR(*mass->value, Sum(rows, ""), 0.06) << name;
-    // A figure beside the gates since 2026-12-09, not a measure to lower.
+    // A figure beside the gates, not a measure to lower.
     EXPECT_EQ(mass->rank, "beside");
     EXPECT_EQ(mass->better, "gate");
     for (const char* p : {"a", "b"}) {
@@ -176,7 +176,7 @@ TEST(CellMass, SecondsGateAndNoRows) {
 }
 
 // Either platform over 10,700 kg fails the card, as a torque gate does
-// (the owner, 2026-12-09; run 413).
+// (the owner's gate).
 TEST(CellMass, EachPlatformIsGatedAt10700Kg) {
   const Scorecard p = Card("rover_cell_line_p");
   const std::vector<CellMassRow> rows = CellMassOf(Rows(), "rover_cell_line_p");
@@ -202,7 +202,7 @@ TEST(CellMass, EachPlatformIsGatedAt10700Kg) {
   }
 }
 
-// Line Q (task 430) is line P with task 423's canopy C1 on each platform: its
+// Line Q is line P with the canopy C1 on each platform: its
 // rows are P's and the canopy's, 1,550.3 kg a platform, each row with a basis,
 // and both platforms stay under the gate.
 TEST(CellMass, LineQIsLinePWithItsCanopy) {
@@ -219,13 +219,13 @@ TEST(CellMass, LineQIsLinePWithItsCanopy) {
       EXPECT_FALSE(r.basis.empty());
     }
     EXPECT_EQ(rows, 8) << platform;
-    EXPECT_NEAR(canopy, 1550.3, 0.06) << platform;  // 423's rows, each rounded to 0.1 kg.
+    EXPECT_NEAR(canopy, 1550.3, 0.06) << platform;  // The canopy's rows, each rounded to 0.1 kg.
     EXPECT_NEAR(Sum(q, platform), Sum(p, platform) + canopy, 0.06) << platform;
     EXPECT_LE(Sum(q, platform), 10700.0) << platform;
   }
 }
 
-// Task 484: line Q with SAXM cups is line Q with a row of its gripper's own
+// Line Q with SAXM cups is line Q with a row of its gripper's own
 // cups on each platform (16 Schmalz SAXM 100 at Schmalz's 33.8 g), the row's
 // count and mass those of the layout's module_gripper "cups".
 TEST(CellMass, LineQSaxmIsLineQWithItsGrippersCups) {
@@ -259,7 +259,7 @@ TEST(CellMass, LineQSaxmIsLineQWithItsGrippersCups) {
   EXPECT_EQ(grippers[0]->cup_force_n, 412.0);
 }
 
-// Task 490: line Q docked is line Q with SAXM cups with three rows of its
+// Line Q docked is line Q with SAXM cups with three rows of its
 // pallet's dock on each platform (top, jack, plate; ours), summing to the
 // layout's dock's mass_kg on the dock's own platform.
 TEST(CellMass, LineQDockIsLineQSaxmWithItsDocks) {
@@ -287,7 +287,7 @@ TEST(CellMass, LineQDockIsLineQSaxmWithItsDocks) {
   }
 }
 
-// Task 476: the shaded docked line and its levers are line Q docked (v62) less
+// The shaded docked line and its levers are line Q docked less
 // its canopy's rows, every other row the same (the levers move no equipment).
 TEST(CellMass, ShadedDockedLineIsLineQDockWithoutItsCanopy) {
   const std::vector<CellMassRow> q = CellMassOf(Rows(), "rover_cell_line_q_dock");
@@ -308,10 +308,10 @@ TEST(CellMass, ShadedDockedLineIsLineQDockWithoutItsCanopy) {
   }
 }
 
-// Task 510: the chosen line with the M12 strap is that line (v65, task 476)
-// with each nut arm's QST42-20CT (3.4 kg) in place of a QST50-90CT (5.8 kg,
-// published) and a reaction foot with its socket (1.0 kg, ours): +6.8 kg on
-// platform b, 0 on a.
+// The line with the M12 strap is the shaded docked line with seat rails and
+// hover, with each nut arm's QST42-20CT (3.4 kg) in place of a QST50-90CT
+// (5.8 kg, published) and a reaction foot with its socket (1.0 kg, ours):
+// +6.8 kg on platform b, 0 on a.
 TEST(CellMass, LineQStrapIsItsBaseWithItsM12Nutrunners) {
   const std::vector<CellMassRow> d =
       CellMassOf(Rows(), "rover_cell_line_q_shaded_dock_seat_rails_hover");
@@ -322,8 +322,8 @@ TEST(CellMass, LineQStrapIsItsBaseWithItsM12Nutrunners) {
   EXPECT_LE(Sum(s, "b"), 10700.0);
 }
 
-// Task 493: the shaded line is line Q with SAXM cups less its canopy's rows
-// (the canopy C1 of task 430, its rows 1,550.3 kg a platform), every other row the same.
+// The shaded line is line Q with SAXM cups less its canopy's rows
+// (the canopy C1, its rows 1,550.3 kg a platform), every other row the same.
 TEST(CellMass, LineQShadedIsLineQSaxmWithoutItsCanopy) {
   const std::vector<CellMassRow> s = CellMassOf(Rows(), "rover_cell_line_q_saxm");
   const std::vector<CellMassRow> h = CellMassOf(Rows(), "rover_cell_line_q_shaded");

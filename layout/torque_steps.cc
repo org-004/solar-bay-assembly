@@ -5,14 +5,13 @@
 //   torque_steps <name> [--bay B] [--smooth-legs] [--segments]
 //
 // One JSON object a line: {"arm", "step", "bay", "segments", "ratio": [j1..j6,
-// track]}, unrounded to 6 decimals. Task 220 set the gate's limit from these
-// beside a physics record's torque_ratio of the same steps
-// (docs/rover-cell-r1/run220/offset.py). Exit 0 made, 1 could not, 2 wrong
+// track]}, unrounded to 6 decimals. The gate's limit is set from these
+// beside a physics record's torque_ratio of the same steps. Exit 0 made, 1 could not, 2 wrong
 // argument. The files come from LAYOUT_DIR and PLAN_DIR (set by BUILD.bazel).
-// --smooth-legs: legs on the reference physics plays since task 228
+// --smooth-legs: legs as the reference physics plays them
 // (layout/layout_leg_spline.h); without it, as the gate reads them.
 // --segments: one line a segment instead, with "kind", "t0" and "topp_leg"
-// (a leg with path speeds, task 268), beside SBA_SEGMENT_TORQUE's physics.
+// (a leg with path speeds), beside SBA_SEGMENT_TORQUE's physics.
 
 #include <cstdio>
 #include <cstdlib>

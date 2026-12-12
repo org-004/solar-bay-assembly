@@ -1,4 +1,4 @@
-// The fault count's looks (task 431): each look's miss, retries and coarse
+// The fault count's looks: each look's miss, retries and coarse
 // error, and their section of the text and the record. See
 // physics/fault_count.h ("The looks").
 
@@ -149,7 +149,7 @@ BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const 
     for (int a = 0; a <= retries; ++a) {
       const double u = 0.5 * (draws.Uniform(kind->miss_row, bay, inst, a) + 1.0);
       if (a == 0) out.first_try.emplace_back(kind->kind, u);
-      // Task 499 (R3): after a miss, the cause stays with chance `repeat`.
+      // After a miss, the cause stays with chance `repeat`.
       const bool again =
           a > 0 && repeat > 0.0 &&
           0.5 * (draws.Uniform(kind->miss_row, bay, inst + "/repeat", a) + 1.0) < repeat;
@@ -280,7 +280,7 @@ void SweepLooks(const FaultCountOptions& options, const LookEvaluate& evaluate, 
     const std::vector<Fault> f = evaluate(&rates, &looks);
     out->look_sweep.push_back(SumLooks(rate, f, looks));
   }
-  // R4: at rate 0, the looks made and each one's first try; a kind's looks
+  // At rate 0, the looks made and each one's first try; a kind's looks
   // retried or missed at rate p are those whose first try is under p.
   const std::map<std::string, double> none = every(0.0);
   std::vector<BayLooks> looks;
@@ -502,7 +502,7 @@ nlohmann::ordered_json LooksJson(const FaultCount& c) {
         {"sweep", sweep},
         {"target_per_1000", Round(c.look_target_per_1000)},
         {"targets", targets}};
-  if (!c.skip_looks.empty()) out["skip_looks"] = c.skip_looks;  // Task 499, only when given.
+  if (!c.skip_looks.empty()) out["skip_looks"] = c.skip_looks;  // Only when given.
   if (c.look_retry_repeat > 0.0) out["retry_repeat"] = Round(c.look_retry_repeat);
   return out;
 }

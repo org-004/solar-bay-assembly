@@ -28,10 +28,10 @@ MODELS_COMMON = ["//models:common.xml"]
 # (layout/layout_model.h). docs/layout.md explains the layouts.
 # The registry of versions travels with the layouts: which layout is chosen
 # is read there (layout/layout.h, ChosenLayout), not in a layout file.
-# A body rover reads its wheels from the envelope (task 436); a portal rover reads its figures from run 105's portal envelope, superseded
-# by run 145 and kept for the portal cells (layout/layout_rover.h).
+# A body rover reads its wheels from the envelope; a portal rover reads its figures from the
+# portal envelope kept for the portal cells (layout/layout_rover.h).
 #
-# The tests that never open the registry (traced with strace in task 435) take
+# The tests that never open the registry (traced with strace) take
 # LAYOUT_ONLY_FILES instead, so that an edit to rover_cell/versions.json alone
 # reruns none of them (layout/BUILD.bazel says the same). A test that starts to read
 # the registry fails on the missing file (ChosenLayout: "cannot open the file"): give
@@ -113,7 +113,7 @@ cc_library(
     ],
 )
 
-# The tacked stage of a module (task 454, physics/physics_tack.h): from its
+# The tacked stage of a module (physics/physics_tack.h): from its
 # arm's release to its last rivet, held by its tacks, in a model of its own.
 cc_library(
     name = "physics_tack",
@@ -165,8 +165,8 @@ cc_binary(
     ],
 )
 
-# The modules on an opened pallet as free bodies (task 487,
-# physics/pallet_stack.h): wind on the stack and the takes that empty it.
+# The modules on an opened pallet as free bodies (physics/pallet_stack.h): wind on the stack
+# and the takes that empty it.
 cc_library(
     name = "pallet_stack",
     srcs = ["pallet_stack.cc"],
@@ -195,11 +195,11 @@ cc_binary(
     deps = [":pallet_stack"],
 )
 
-# The fault count (task 410, physics/fault_count.h): a layout's bays of both
+# The fault count (physics/fault_count.h): a layout's bays of both
 # types in physics with the world disturbed by rover_cell/faults/'s table.
 #   bazel run --config=opt //physics:count_faults -- [<name>] [--seed S] [--modules N]
 #       [--zero] [--scale ROW=K]... [--slots AxB] [--threads N] [--sensitivity] [--write]
-# The rail station's hold against its tube's hole (task 428): no physics.
+# The rail station's hold against its tube's hole: no physics.
 cc_library(
     name = "rail_hold",
     srcs = ["rail_hold.cc"],
@@ -254,7 +254,7 @@ cc_library(
 )
 
 # Linked with MuJoCo's LTO and tagged manual; //physics:count_faults_nolto is
-# the same program linked as before, which //... builds (bazel/lto.bzl, task 485).
+# the same program linked as before, which //... builds (bazel/lto.bzl).
 mujoco_lto_binary(
     name = "count_faults",
     srcs = ["count_faults.cc"],
@@ -274,7 +274,7 @@ mujoco_lto_binary(
     ],
 )
 
-# The tacked stage in the count (task 454): a bay of one module planned by hand.
+# The tacked stage in the count: a bay of one module planned by hand.
 cc_test(
     name = "fault_tack_test",
     srcs = ["fault_tack_test.cc"],
@@ -285,7 +285,7 @@ cc_test(
     ],
 )
 
-# Task 499's options (no physics): the rivet and nut looks skipped, their
+# The count's blind-look options (no physics): the rivet and nut looks skipped, their
 # stacks without them, and a try after a miss missing again.
 cc_test(
     name = "fault_blind_test",
@@ -298,7 +298,7 @@ cc_test(
     ],
 )
 
-# The looks' misses, retries and stops (task 431, physics/fault_looks.cc) on a
+# The looks' misses, retries and stops (physics/fault_looks.cc) on a
 # made-up bay's steps: seconds, no physics.
 cc_test(
     name = "fault_looks_test",
@@ -311,7 +311,7 @@ cc_test(
 )
 
 # The tables read and drawn as fault_table.h says (seconds, no physics).
-# The cups' exact friction limit (task 471, physics/grip_limit.h).
+# The cups' exact friction limit (physics/grip_limit.h).
 cc_test(
     name = "grip_limit_test",
     size = "small",
@@ -333,7 +333,7 @@ cc_test(
     ],
 )
 
-# The fault count's seat row (task 476, physics/fault_step.h).
+# The fault count's seat row (physics/fault_step.h).
 cc_test(
     name = "fault_step_test",
     size = "small",
@@ -345,15 +345,14 @@ cc_test(
     ],
 )
 
-# The run again, against the committed record (R8 of run 019).
+# The run again, against the committed record.
 #   bazel test --config=opt //physics:physics_run_test --test_output=all
-# A shard a test and eternal's timeout since run 154: one take of
+# A shard is a test with eternal's timeout: one take of
 # rover_cell_v5 runs about 7 min in physics (bay 0, 9 takes: 62 min).
 # The chosen layout's checker report is read from its check_report rule's
-# file (run 177), not computed again in every shard. Run 225: the take while
-# another arm holds a rail, run on rover_cell_v13_r12 when the chosen layout has
-# none (ATakeWhileAnotherArmHoldsARailOnV8), reads its report, made in the
-# weekly run only (bazel/check_reports.bzl): it runs in
+# file, not computed again in every shard. The take while another arm holds a rail, run on
+# rover_cell_v13_r12 when the chosen layout has none (ATakeWhileAnotherArmHoldsARailOnV8),
+# reads its report, made in the weekly run only (bazel/check_reports.bzl): it runs in
 # physics_run_weekly_test.
 PHYSICS_RUN_TEST = dict(
     size = "large",
@@ -388,7 +387,7 @@ cc_test_of(
     tags = TAKES_2_CPUS + takes_mib(1400),
 )
 
-# A physics run of a rounded plan (a layout's move_rounding, task 442)
+# A physics run of a rounded plan (a layout's move_rounding)
 # follows the plan's blend, not the corner it replaces: one take and set of
 # rover_cell_line_p_round, its checker report computed (no one-posture arm).
 cc_test(
@@ -441,12 +440,13 @@ cc_library(
 # The record's text, the rule, what is checked against a plan, the card's
 # physics_share with and without a record, and every committed record.
 #   bazel test --config=opt //physics:physics_record_test
-# Stays on :layout_plan through //layout:scorecard below (run 214): the card
+# Stays on :layout_plan through //layout:scorecard below: the card
 # verifies the plan (VerifyPlan, VerifyRunWithReports), so no player library
 # can cut this test off from layout_replay.cc and layout_plan.cc. Its 1 s of
-# its own is all it costs; physics_run_test, 90 s, is the one that was cut.
-# Size large: 125 s on the engineer's machine (run 022), about 229 s on CI at 1.84x, more than two thirds of medium's 300 s.
-# Run 225: ThePhysicsShareOfTheScorecard reads rover_cell_v4's checker
+# its own is all it costs.
+# Size large: 125 s on the engineer's machine, about 229 s on CI at 1.84x, more than two
+# thirds of medium's 300 s.
+# ThePhysicsShareOfTheScorecard reads rover_cell_v4's checker
 # report, made in the weekly run only, and runs in physics_record_weekly_test;
 # no other case reads a report, so the push's target takes none.
 PHYSICS_RECORD_TEST = dict(
@@ -467,8 +467,8 @@ PHYSICS_RECORD_TEST = dict(
     ],
 )
 
-# The reference a physics run plays on a leg (task 228,
-# layout/layout_leg_spline.h): through the plan's waypoints at the plan's
+# The reference a physics run plays on a leg
+# (layout/layout_leg_spline.h): through the plan's waypoints at the plan's
 # instants, its acceleration without a jump from one tick to the next, on
 # every leg of the chosen version's committed plans.
 #   bazel test --config=agent //physics:physics_reference_test --test_output=all
@@ -505,10 +505,10 @@ cc_test_of(
     tags = WEEKLY_TAGS,
 )
 
-# Run 225 R4: fails if a target a push builds here takes a weekly-only report.
+# Fails if a target a push builds here takes a weekly-only report.
 no_weekly_report_on_push(name = "weekly_report_test")
 
-# The set-down along the tube as planned (task 438): one take of each module
+# The set-down along the tube as planned: one take of each module
 # arm of the chosen version, within the bound; the checker of a line runs once
 # (about 20 s), each take about 15 s.
 #   bazel test --config=agent //physics:set_down_test --test_output=all
@@ -530,7 +530,7 @@ cc_test(
     ],
 )
 
-# A pair gripper's two modules in physics (run 369, physics/physics_pair.cc):
+# A pair gripper's two modules in physics (physics/physics_pair.cc):
 # line L's first stop of two, from frame 1's take to the pair's hold; the
 # checker of rover_cell_line_l runs once (about 20 s), the run about a minute.
 #   bazel test --config=agent //physics:physics_pair_test --test_output=all

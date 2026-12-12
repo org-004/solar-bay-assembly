@@ -3,10 +3,10 @@
 
 The README's generated block (between the lines below) opens with "## Results": a table of each part's
 measure now, read from the same records as its section, then the sections in the order the work goes: the
-rover cell, from the registry; the field placement, from field_placement/recording.json (task 189;
-tools/video/placement_record.sh); the site, from docs/site/site.json (task 334; tools/video/site_film.sh),
+rover cell, from the registry; the field placement, from field_placement/recording.json
+(tools/video/placement_record.sh); the site, from docs/site/site.json (tools/video/site_film.sh),
 its labelled cases one line each, shown in full in site/README.md; the working system on its trucks, from
-docs/transport/transport.json (task 338; tools/video/transport.sh). It ends with "## Run it" on the chosen
+docs/transport/transport.json (tools/video/transport.sh). It ends with "## Run it" on the chosen
 layout. The title, the opening paragraph and the tree are written by hand.
 
 Usage:
@@ -19,7 +19,7 @@ Usage:
                                   the lines burned into the recording of version ID
   (registering a version is tools/evolution/add.sh with registry.py add; making it chosen is
    tools/evolution/promote.sh; rover_cell/versions.json is written from rover_cell/versions/ by
-   registry.py write, on main: task 452)
+   registry.py write, on main)
   pages.py rehash ID --why W [--commit HASH|this]
                                   record, in its file rover_cell/versions/<layout>.json,
                                   the sha256 that the layout and plan files
@@ -45,7 +45,7 @@ import sys
 from xml.sax.saxutils import escape as xml_escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gates as gate_rules  # noqa: E402  (task 453: a gate's limit and verdict from layout/gate_rules.json)
+import gates as gate_rules  # noqa: E402
 
 RULES_NOW = {}  # the tree's gate rules (main sets them from --root)
 
@@ -261,8 +261,8 @@ def cell(reg, v, name):
 
 
 def why_now(why):
-    """A version's recorded why, with run 329's rule marked as retired: since 2026-12-09 the mass
-    in transit is a gate on each platform, not a measure to lower (task 409)."""
+    """A version's recorded why, with the lightest-layout rule marked as retired: the mass in
+    transit is a gate on each platform, not a measure to lower."""
     return why.replace(
         "The lightest layout passing every gate (329's rule)",
         "Then the lightest layout passing every gate (329's rule, retired on 2026-12-09: "
@@ -271,7 +271,7 @@ def why_now(why):
 
 
 def mass_cell(reg, v):
-    """mass_in_transit_kg, said whole (layout/cell_mass.h, task 329) or robotics only."""
+    """mass_in_transit_kg, said whole (layout/cell_mass.h) or robotics only."""
     it = items(reg, v)
     text = cell(reg, v, "mass_in_transit_kg")
     if it.get("mass_in_transit_kg") is None:
@@ -895,9 +895,7 @@ def equipment_lines(reg, vs):
 def results_block(reg):
     L = []
     for d in reg.directions:
-        L += ["### " + d["title"], ""] + (
-            [d["assumed"], ""] if d.get("assumed") else []
-        )  # task 493: one source
+        L += ["### " + d["title"], ""] + ([d["assumed"], ""] if d.get("assumed") else [])
         link = "[%s: progress and versions](%s)" % (d["title"], page_path(d))
         best, chosen = best_version(reg, d)
         candidates = [v for v in reg.of_direction(d) if v["status"] == "candidate"]
@@ -962,7 +960,7 @@ CLOSEUPS_RECORD = "docs/closeups/closeups.json"
 
 
 def closeups_shown(record, v):
-    """Task 494: the close-ups are shown only while their record names version v and v's plan (its sha256)."""
+    """The close-ups are shown only while their record names version v and v's plan (its sha256)."""
     return (
         bool(record)
         and record.get("version") == v["id"]
@@ -971,8 +969,9 @@ def closeups_shown(record, v):
 
 
 def closeup_lines(root, v):
-    """The rover cell's close-ups of a rail and of a module being fastened (task 494), under its recording, from
-    docs/closeups/closeups.json (tools/video/closeups.sh): none unless the record is of version v and its plan."""
+    """The rover cell's close-ups of a rail and of a module being fastened, under its recording,
+    from docs/closeups/closeups.json (tools/video/closeups.sh): none unless the record is of
+    version v and its plan."""
     path = os.path.join(root, CLOSEUPS_RECORD)
     if not os.path.isfile(path):
         return []
@@ -1020,7 +1019,7 @@ SITE_RECORD = "docs/site/site.json"
 
 def site_whole(r):
     """Modules a day of a site film's record as a whole number: the one the film burns and site_run.py prints
-    (site_film.py's modules_per_day_whole, task 462), not 1285.5 rounded again to 1,286."""
+    (site_film.py's modules_per_day_whole), not 1285.5 rounded again to 1,286."""
     w = r.get("modules_per_day_whole")
     return "{:,}".format(int(round(r["modules_per_day"])) if w is None else w)
 
@@ -1029,7 +1028,7 @@ SITE_LIMITS = {"gif": 4_000_000, "close": 4_000_000}
 
 
 def site_lines(root):
-    """The README's site section from docs/site/site.json (task 334; tools/video/site_film.sh
+    """The README's site section from docs/site/site.json (tools/video/site_film.sh
     writes it with the films from a record of the site model)."""
     r = load_json(os.path.join(root, SITE_RECORD))
     films = r.get("films", {})
@@ -1142,7 +1141,7 @@ SECOND_SITE = ("docs/site-benban/benban_night.json", "docs/site-benban/benban_ca
 
 
 def second_site_case(root):
-    """Task 380: a second case at another site, from the labelled film's JSON and site_windows.py's cases
+    """A second case at another site, from the labelled film's JSON and site_windows.py's cases
     (tools/video/site_film_second.sh writes both): (the film's case, the daylight case), or None when the
     files are absent. Never the system's figure; the README lists it under the labelled cases and the site
     model's README shows it in full."""
@@ -1174,7 +1173,7 @@ US_CASE = "docs/site-us/fifth_standard_cases.json"
 
 
 def us_case(root):
-    """Task 472: the labelled US case (Fifth Standard Solar, California, by daylight within its permit), from
+    """The labelled US case (Fifth Standard Solar, California, by daylight within its permit), from
     site_case.py's cases (site/site_figures.py --run us writes them): its default window's case, or None when the
     file is absent. Never the system's figure; the site model's README shows it in full."""
     path = os.path.join(root, US_CASE)
@@ -1191,10 +1190,10 @@ CELL_WINDOW_HOURS = {"cell 07-22": "07:00-22:00", "cell 06-24": "06:00-24:00"}
 
 
 def cell_window_cases(root):
-    """Task 399: the labelled after-hours case at the reference site ("If the Secretary agreed", task 389, landed by
-    393), from site_cell_window.py's committed output read by its own parser: its cases, or None when the output
-    is absent. Never the system's figure; the README lists it under the labelled cases and the site model's
-    README shows it in full."""
+    """The labelled after-hours case at the reference site ("If the Secretary agreed"), from
+    site_cell_window.py's committed output read by its own parser: its cases, or None when the
+    output is absent. Never the system's figure; the README lists it under the labelled cases and
+    the site model's README shows it in full."""
     path = os.path.join(root, CELL_WINDOW)
     if not os.path.exists(path):
         return None
@@ -1273,7 +1272,7 @@ def labelled_cases_lines(root):
 
 
 def row_end_sentence(r):
-    if "others_per_day" not in r:  # a record before task 339
+    if "others_per_day" not in r:  # a record without the row-end crew
         return (
             "The figure still counts each row's first bay (%.1f %% of the modules), which a rover cannot set "
             "yet." % (100.0 * r["row_end_share"])
@@ -1286,7 +1285,7 @@ def row_end_sentence(r):
 
 
 def crew_lines(r):
-    """Output per person (task 347), from site.json's 'crew' (site_film.py, site/site_crew.py, the trades
+    """Output per person, from site.json's 'crew' (site_film.py, site/site_crew.py, the trades
     of site/reference_site.json); the trades themselves are listed in the site model's README."""
     c = r.get("crew")
     if not c:
@@ -1375,9 +1374,9 @@ def transport_margin(t, key=None):
 
 def transport_lines(root):
     """The README's section of the working system on its trucks from docs/transport/transport.json
-    (task 338; tools/video/transport.sh writes the pictures and the record). Its one picture is the whole
-    working system (the owner, 2026-12-09 20:50: the caption counts the whole system, so the picture shows
-    it); the others stay checked and in docs/transport/. Since task 434 the rovers ride run 429's way W2."""
+    (tools/video/transport.sh writes the pictures and the record). Its one picture is the whole
+    working system (the caption counts the whole system, so the picture shows it); the others
+    stay checked and in docs/transport/. The rovers ride way W2."""
     r = load_json(os.path.join(root, TRANSPORT_RECORD))
     pics = r["pictures"]
     for k in ("cell", "working", "fleet", "system"):
@@ -1565,7 +1564,7 @@ PLACEMENT_KEYS = (
 
 
 def placement_lines(root):
-    """The README's field-placement section from field_placement/recording.json (task 189)."""
+    """The README's field-placement section from field_placement/recording.json."""
     r = load_json(os.path.join(root, PLACEMENT_RECORD))
     missing = [k for k in PLACEMENT_KEYS if k not in r]
     if missing:
@@ -1780,9 +1779,7 @@ def do_rehash(args, root):
     )
     if v is None:
         raise Error("no version %s" % args.id)
-    path = os.path.join(
-        root, "rover_cell", "versions", layout_of(v) + ".json"
-    )  # Its source (task 452).
+    path = os.path.join(root, "rover_cell", "versions", layout_of(v) + ".json")
     v = load_json(path)
     keys = [key for key in ("layout", "plan") if v.get(key)]
     if not keys:

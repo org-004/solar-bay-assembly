@@ -33,7 +33,7 @@ FIELDS = {
 }
 failures = []
 # What a dashboard reader should never meet in a KPI's name or description: a path, a file,
-# a code identifier, a task or a run (the owner, 2026-12-07: written for someone outside the
+# a code identifier, a task or a run (the owner: written for someone outside the
 # implementation; the definition for engineers is kpi/README.md and the scripts).
 PLUMBING = re.compile(
     r"/|\.(?:json|py|cc|h|txt|md)\b|\w_\w|\b(?:task|run|turn)s? \d+|\b[0-9a-f]{7,40}\b",
@@ -129,7 +129,7 @@ def main():
         "rover-cell's KPIs: %s" % sorted(kpis),
     )
     for k in kpis.values():
-        # One number a KPI (the owner, 2026-12-07): no series a bay size, no bound beside it.
+        # One number a KPI (the owner): no series a bay size, no bound beside it.
         check(
             [s["id"] for s in k["series"]] == ["mix"], "%s: one series, %r" % (k["id"], k["series"])
         )
@@ -209,7 +209,7 @@ def main():
             all(gates) and got.get("torque_ratio") == max(g[0]["figure"] for g in gates),
             "torque_ratio %r, the scores files' gates %r" % (got.get("torque_ratio"), gates),
         )
-        # Task 410: the fault count's figure and its assumed spreads, as the committed record has them.
+        # The fault count's figure and its assumed spreads, as the committed record has them.
         name = os.path.splitext(os.path.basename(v["layout"]["path"]))[0]
         path = os.path.join(ROOT, "rover_cell", "faults", name + ".json")
         check(
@@ -252,7 +252,7 @@ def main():
         "fixture both: %r" % by_series(lines),
     )
 
-    # A fixture of a version that lacks the 8-module size (every version before task 197):
+    # A fixture of a version that lacks the 8-module size:
     # nothing, since a design that cannot build a size has no value.
     lines, _ = run(kpis, os.path.join(KPI, "testdata", "chosen"))
     check(lines == [], "a version without every size printed %r" % lines)

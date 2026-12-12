@@ -10,7 +10,7 @@ namespace {
 
 using Row = double[kModelTyres];
 
-// placement_sweep --modes at kModelTyreK (task 396; tyres' zeta TyreZetaFor):
+// placement_sweep --modes at kModelTyreK (tyres' zeta TyreZetaFor):
 // the rover's roll (tyre_roll), surge (tyre_y), bounce (tyre_z), the
 // overhangs opposite in the world and the bay's first bending.
 struct ModelRings {

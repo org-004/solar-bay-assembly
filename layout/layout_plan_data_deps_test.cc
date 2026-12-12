@@ -1,5 +1,5 @@
 // layout_check_test does not depend on the planner or the replay
-// (layout/BUILD.bazel, genquery layout_check_test_reaches_plan, run 211). It
+// (layout/BUILD.bazel, genquery layout_check_test_reaches_plan). It
 // reads plans through :layout_plan_data; a path from it to :layout_plan would
 // rerun its four shards, about 200 s, on each edit of layout_replay.cc or
 // layout_plan.cc. The file is the output of

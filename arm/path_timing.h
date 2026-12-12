@@ -209,7 +209,7 @@ class Trajectory {
   double length() const { return length_; }
   void PathAt(double s, Eigen::VectorXd* q, Eigen::VectorXd* d1, Eigen::VectorXd* d2) const;
 
-  // Another timing of the same path (task 240, layout/layout_topp.h).
+  // Another timing of the same path (see layout/layout_topp.h).
   // Knots: path positions cutting every piece into equal intervals, a
   // line's at most line_step long (at least 2), a blend's blend_intervals;
   // *rest (if given) is true at the knots where the path must be at rest:

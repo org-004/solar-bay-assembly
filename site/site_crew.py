@@ -1,11 +1,12 @@
 """site_crew.py: the people one working system needs on the site, by trade, and its output per person
-(task 347; site/README.md, "The crew").
+(site/README.md, "The crew").
 
 Reads the crew of site/reference_site.json ('crew') and a run's figures (site_model.run's result or
 the record's summary line: working_s, days, hours_a_day, moves, move_h, fleet, rover_modules,
 modules). Shift trades are paid every hour of the shift window, the weather's stops included up to the
-award's limit (crew 'paid', task 371) and the public holidays averaged into the window (task 375): the working hours of the build times paid_h_a_day / hours_a_day;
-the move crew works each move's hours and its prep. Standard library only; no wage or cost.
+award's limit (crew 'paid') and the public holidays averaged into the window: the working hours
+of the build times paid_h_a_day / hours_a_day; the move crew works each move's hours and its
+prep. Standard library only; no wage or cost.
 """
 
 import math
@@ -28,7 +29,7 @@ def people(t, case="reference", fleet=10):
 def paid(inp, hours_a_day, hours_weather=None):
     """Hours a shift position is paid a working day: the hours worked, the weather's stop (the window
     less the public holidays averaged in and the reference hours worked) paid up to the award's limit
-    (crew 'paid'), and the public holidays averaged in (paid, not worked; task 375):
+    (crew 'paid'), and the public holidays averaged in (paid, not worked):
     {stop_h, stop_paid_h, holiday_h, limit_h_a_day, lost_h_per_period, paid_h_a_day}."""
     h = inp["site"]["operations"]["hours_a_day"]
     w = h["window_h"]
@@ -41,8 +42,8 @@ def paid(inp, hours_a_day, hours_weather=None):
     a = inp["site"]["crew"]["paid"]
     limit = w * a["limit_h_per_period"] / a["ordinary_h_per_period"]
     stop_paid = min(stop, limit)
-    # task 408: the hours the weather leaves but the mud days (and, uncovered, the breaks) take are paid: the crew is
-    # rostered and on site (ours)
+    # The hours the weather leaves but the mud days (and, uncovered, the breaks) take are paid:
+    # the crew is rostered and on site (ours)
     mud = max(0.0, (hours_a_day if hours_weather is None else hours_weather) - hours_a_day)
     return {
         "window_h": w,
@@ -61,9 +62,7 @@ def crew(inp, r, case="reference"):
     site}, person_hours: {system, others, site} over the build, per_day: the same a day, mph: modules a
     person-hour {system: rover-set over the system's crew, site: all the site's modules over everyone}}."""
     pay = paid(inp, r["hours_a_day"], r.get("hours_weather"))
-    paid_h = (
-        r["days"] * pay["paid_h_a_day"]
-    )  # every day of the build, the ramp's included (task 408)
+    paid_h = r["days"] * pay["paid_h_a_day"]  # every day of the build, the ramp's included
     rows = []
     shift = {"system": 0, "others": 0}
     ph = {"system": 0.0, "others": 0.0}
@@ -112,7 +111,7 @@ def bar_line(inp):
 
 
 def lines(inp, r):
-    """The lines site_run.py prints (none for a site file without a crew, task 380)."""
+    """The lines site_run.py prints (none for a site file without a crew)."""
     if "crew" not in inp["site"]:
         return [
             "people: this site file carries no crew (the reference's crew and pay are Australian; task 380)"

@@ -18,9 +18,9 @@ cc_library(
     ],
 )
 
-# Task 432: the rover's look, the one drawing of the rover that the cell's
-# viewer (layout/view_rover.h) and the field's scene
-# (field_placement/placement_visual.cc) draw. Include as "viewer/rover_look.h".
+# The rover's look, the one drawing of the rover that the cell's viewer
+# (layout/view_rover.h) and the field's scene (field_placement/placement_visual.cc)
+# draw. Include as "viewer/rover_look.h".
 cc_library(
     name = "rover_look",
     srcs = ["rover_look.cc"],

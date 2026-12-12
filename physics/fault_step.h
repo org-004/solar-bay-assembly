@@ -1,6 +1,6 @@
 // The faults of one step's figures in the fault count (physics/fault_count.h):
-// its motors (motor_clip), its clearance (collision, clearance_c16) and,
-// since task 476, a fastener waiting at its work point against the part that
+// its motors (motor_clip), its clearance (collision, clearance_c16) and
+// a fastener waiting at its work point against the part that
 // comes down onto it under line.fasten_at_seat (seat_clearance: the step's
 // PhysicsStep::seat_clearance_m against work_clearance_m, C16's 15 mm; the
 // margin "seat tool"). A seat fault is not counted again as the step's

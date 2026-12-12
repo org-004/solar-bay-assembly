@@ -1,4 +1,4 @@
-// The fault count's pallets (task 487): each module pallet emptied in physics
+// The fault count's pallets: each module pallet emptied in physics
 // by the count's own takes, module by module and pallet after pallet, under
 // each take's gust. See physics/pallet_stack.h and physics/fault_count.h,
 // PalletFaults.
@@ -49,9 +49,9 @@ double PlanStart(const Plan& plan, int take) {
   return 1e9 + take;
 }
 
-// The plate's rating (task 490): LONGi asks a support of at least 660 kg,
-// 6.5 kN, for its modules stood at 75 deg (task 411's row P3); the dock's
-// plate is sized to it (ours).
+// The plate's rating: LONGi asks a support of at least 660 kg,
+// 6.5 kN, for its modules stood at 75 deg; the dock's plate is
+// sized to it (ours).
 constexpr double kPlateRatingKn = 6.5;
 
 }  // namespace
@@ -82,7 +82,7 @@ bool ParsePalletHold(const std::string& spec, StackHold* hold, std::string* erro
   *hold = StackHold();
   hold->name = spec.empty() ? "none" : spec;
   if (spec.empty() || spec == "none") return true;
-  if (spec == "layout") {  // Task 490: each pallet's own dock.
+  if (spec == "layout") {  // Each pallet's own dock.
     hold->from_layout = true;
     return true;
   }
@@ -262,7 +262,7 @@ std::vector<Fault> PalletFaults(const std::vector<const BayType*>& types,
       row.worst_turn_deg = l.result.worst_turn_deg.at(i);
       row.take_turn_deg = l.result.take_turn_deg.at(i);
       out->pallet.push_back(row);
-      if (i == 0 && l.options.hold.backstop) {  // Task 490: the plate's load against its rating.
+      if (i == 0 && l.options.hold.backstop) {  // The plate's load against its rating.
         NoteMargin(&out->margins, "pallet_plate", 1e-3 * l.result.plate_n, kPlateRatingKn,
                    kPlateRatingKn - 1e-3 * l.result.plate_n, "kN",
                    "pallet " + std::to_string(l.pallet) + " life " + std::to_string(l.life) +

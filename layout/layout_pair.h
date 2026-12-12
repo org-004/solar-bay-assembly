@@ -1,4 +1,4 @@
-// A two-module gripper (run 331, line L): one module arm takes both modules
+// A two-module gripper (line L): one module arm takes both modules
 // of a stop, one after the other, and sets them together as one rigid load.
 //
 // The tool's optional "pair" {pitch_m, open_m, note} (layout/layout_parts.h,
@@ -8,9 +8,8 @@
 // spreads by open_m for its take, so that the module frame 1 already holds
 // stands clear of the stack it is taken from, and closes after the take's
 // retreat, in free air. Closed, the two modules lie at the bay's own pitch:
-// their 10 mm gap is the product's design gap, not a clearance (C16, the
-// manager's decision of turn 354); the pair keeps the layout's clearances
-// against everything else.
+// their 10 mm gap is the product's design gap, not a clearance (C16); the
+// pair keeps the layout's clearances against everything else.
 //
 // A pallet's optional "frame" (1 or 2): the frame that takes its modules.
 // Frame 1 takes a stop's first module in the layout's order (or a stop's

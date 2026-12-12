@@ -1,4 +1,4 @@
-// Task 414: the spreads a site leaves a placement under, one table
+// The spreads a site leaves a placement under, one table
 // (field_placement/faults/spreads.csv, a row each with its distribution and
 // basis), and the draws of a site and of a bay on it that fault_count places.
 //

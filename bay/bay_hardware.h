@@ -10,7 +10,7 @@
 // not use these parts yet: it still carries its old square tube.
 //
 // The bay. The tube is a round steel tube 124 mm across. A bay has
-// kModuleCount modules (nine, by the owner's decision of 2026-11-24) and one
+// kModuleCount modules (nine, by the owner's decision) and one
 // rail more than that, ten, and the number of modules is the only count that
 // is set: every other count, and the tube's length, follow from it. The rails
 // sit across the tube 1.144 m apart, and a module lies between each two of
@@ -50,7 +50,7 @@
 // section "Holding the tube" says what a holder must do.
 //
 // The locating move (bay/sources.md, "Locating a module before
-// pinning"). By the owner's decision of 2026-11-24 a module is laid on its
+// pinning"). By the owner's decision a module is laid on its
 // rails within the cell's placement tolerance (the gate: 3 mm in the rails'
 // plane in any direction and 0.15 degrees of yaw, kGateOffset and kGateYaw)
 // and then moved into its holes before it is pinned, because the gate
@@ -105,7 +105,7 @@ inline constexpr double kModuleWidth = 1.134;
 inline constexpr double kModuleThickness = 0.030;
 inline constexpr double kModuleMass = 32.4;
 // The one count that is set; the rails, the fastenings and the length of the
-// tube follow from it. A bay has 8 to 10 modules (the owner, 2026-12-03); nine
+// tube follow from it. A bay has 8 to 10 modules (the owner); nine
 // is the default, and a layout may give another ("bay_modules", layout/layout.h).
 // The functions below that take `modules` give the figures of a bay of that
 // many; the constants are those of the default.
@@ -158,12 +158,12 @@ inline constexpr double kSaddleRadius = 0.0625;
 inline constexpr double kSaddleHalfWidth = 0.044;
 // Rail, strap, the strap's two pins and the bolt together.
 inline constexpr double kRailMass = 2.35;
-// The rail's slots: 7.1 x 13.5 mm over a caged plate (run 292; bay/rivet.h).
+// The rail's slots: 7.1 x 13.5 mm over a caged plate (bay/rivet.h).
 inline constexpr double kRailSlotAcrossTube = 0.0071;
 inline constexpr double kRailSlotAlongTube = 0.0135;
 // The strap, drawn as a square U under the tube with a block for its ears.
-inline constexpr double kStrapWidth = 0.080;         // along the tube (task 510; 40 before)
-inline constexpr double kStrapThickness = 0.0030;    // 2.5 before task 510
+inline constexpr double kStrapWidth = 0.080;  // along the tube
+inline constexpr double kStrapThickness = 0.0030;
 inline constexpr double kStrapEarHalfWidth = 0.010;  // across the tube
 // The lowest point of the bay: the ears' underside, below the tube's axis.
 inline constexpr double kStrapEarBottom = -0.095;
@@ -186,8 +186,8 @@ inline constexpr double TubeMass(int modules) {
 inline constexpr double kTubeMass = TubeMass(kModuleCount);
 
 // ----------------------------------------------- fastening: rail to tube
-// One M12 8.8 bolt through the strap's ears, along X, under the tube (task 510,
-// docs/rover-cell-strap-hold/; M8 at 17.6 N m before). The tool comes from +X.
+// One M12 8.8 bolt through the strap's ears, along X, under the tube (docs/rover-cell-strap-hold/).
+// The tool comes from +X.
 inline constexpr double kStrapBoltHeight = -0.080;
 inline constexpr double kStrapBoltDiameter = 0.012;
 inline constexpr double kStrapBoltHole = 0.013;
@@ -219,8 +219,7 @@ inline constexpr double kModulePlayYaw =
     kModulePlayAcrossTube / ((kModuleWidth - 2.0 * kHoleFromLongEdge) / 2.0);  // 4.0 mrad
 
 // ------------------------------------------------------------- the locator
-// The rail's tab, 10 mm across the tube (12 before task 489,
-// docs/rover-cell-rail-tab/) and 2.5 mm along it (287's plate; 2 before 510),
+// The rail's tab, 10 mm across the tube (docs/rover-cell-rail-tab/) and 2.5 mm along it,
 // in a round hole of 14 mm on top of the tube, nearer the plain end.
 inline constexpr double kLocatingHoleDiameter = 0.014;
 inline constexpr double kTabWidth = 0.010;

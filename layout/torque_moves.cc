@@ -1,7 +1,7 @@
 // torque_moves: what each move of a layout's arms asks of its motors, by
 // inverse dynamics (layout/layout_torque.h: mj_inverse along the timed move,
 // the held part rigid), at the committed plan's timing and at full speed
-// (run 187; the KR 20 and KR 10 arms since task 223).
+// (the KR 210, KR 20 and KR 10 arms).
 //
 //   bazel run --config=opt //layout:torque_moves -- <name> [--bay N] [--limit L] [--plan PATH]
 //

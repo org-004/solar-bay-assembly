@@ -1,12 +1,12 @@
-// The checker's report as a file (layout/layout_report_file.h, run 039): the
+// The checker's report as a file (layout/layout_report_file.h): the
 // report of one one-posture layout, as its check_report rule in
 // BUILD.bazel wrote it, read back equals the one CheckLayout computes here,
 // field by field, every field of CheckReport (the verifier's and the
 // scorecard's among them); a report of another version of the layout, or of
 // another layout, is refused, not used; and every layout with
 // one_posture_per_module has its file. //layout:check_report_file_test and its
-// weekly twin, apart from :layout_plan since run 226 (they were compiled into
-// plan_replay_staged_test, which reran this file's 86 s on every replay edit).
+// weekly twin, kept apart from :layout_plan (compiled in, it would rerun this
+// file's 86 s on every replay edit).
 
 #include <algorithm>
 #include <array>
@@ -32,12 +32,12 @@
 namespace cell::layout {
 namespace {
 
-// The first one-posture layout of the rover cell (v26), whose report is
+// The first one-posture layout of the rover cell, whose report is
 // computed here once more.
 constexpr char kSmallest[] = "rover_cell_v1";
-// The chosen version's layout, whose report a push makes (run 246: the
-// per-push cases read it, the smallest layout's report is weekly). Run 284:
-// the chosen line has no one-posture report; v46's stays the reference.
+// The chosen version's layout, whose report a push makes (the per-push cases
+// read it; the smallest layout's report is weekly). The chosen line has no
+// one-posture report, so this is the newest version that has one.
 constexpr char kChosen[] = "rover_cell_v17_legs";
 
 std::string LayoutDir() {
@@ -246,8 +246,8 @@ TEST(CheckReportFile, AReportOfAnotherVersionOrLayoutIsRefused) {
 }
 
 // WEEKLY_CHECK_REPORTS names, space-separated, the layouts whose reports are
-// made only in the weekly run (bazel/check_reports.bzl, WEEKLY_ONE_POSTURE_LAYOUTS;
-// run 177): a push's target does not have their files, so it leaves them out
+// made only in the weekly run (bazel/check_reports.bzl, WEEKLY_ONE_POSTURE_LAYOUTS):
+// a push's target does not have their files, so it leaves them out
 // here, and the weekly target, without the variable, reads every file.
 TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
   std::vector<std::string> weekly;
@@ -273,7 +273,7 @@ TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
   EXPECT_GE(one_posture, 3);
 }
 
-// Runs 225 and 246: PER_PUSH_CHECK_REPORTS names, space-separated, the layouts
+// PER_PUSH_CHECK_REPORTS names, space-separated, the layouts
 // whose reports a push makes (bazel/check_reports.bzl,
 // PER_PUSH_ONE_POSTURE_LAYOUTS). Every one-posture layout of the chosen
 // version (status "chosen" in rover_cell/versions.json, its bay of 8 included)
@@ -299,8 +299,8 @@ TEST(CheckReportFile, EveryInPlayLayoutIsPerPush) {
     return name.substr(0, name.rfind(".json"));
   };
   std::vector<std::string> in_play;
-  // Run 284: a chosen version with no one-posture layout (a line) keeps the
-  // newest version that has one per push, the reference of the push's cases.
+  // A chosen version with no one-posture layout (a line) keeps the newest
+  // version that has one per push, the reference of the push's cases.
   std::vector<std::string> reference;
   int checked = 0;
   for (const nlohmann::json& v : versions.at("versions")) {

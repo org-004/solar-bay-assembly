@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Each stage of each bay of a staged plan: its span, and how long each pin
-arm waits on module_arm_a in it (run 142).
+arm waits on module_arm_a in it.
 
     python3 -B tools/time/stages.py rover_cell/plans/<name>.json
 

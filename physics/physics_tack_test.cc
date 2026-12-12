@@ -1,7 +1,6 @@
-// The tacked stage in physics (task 454, physics/physics_tack.h) on task
-// 443's cases: a module on its rails at the 790 mm span, a finish rivet's
-// capture at both finish holes at once, the site's 12 m/s gust lifting the
-// untacked edge.
+// The tacked stage in physics (physics/physics_tack.h): a module on its rails at
+// the 790 mm span, a finish rivet's capture at both finish holes at once, the
+// site's 12 m/s gust lifting the untacked edge.
 
 #include "physics/physics_tack.h"
 
@@ -75,7 +74,7 @@ TEST(TackStage, AsPlannedNothingMoves) {
   }
 }
 
-// 443 R3: today's tack tips with the gust and the capture push together; the
+// The outer-rail tack tips with the gust and the capture push together; the
 // diagonal does not tip; one tack is the worst.
 TEST(TackStage, TheGustAndTheCaptureTipTheOuterRailTackNotTheDiagonal) {
   const double gust = 12.0 * 0.781;  // The site's limit at the module's height.
@@ -86,7 +85,7 @@ TEST(TackStage, TheGustAndTheCaptureTipTheOuterRailTackNotTheDiagonal) {
   EXPECT_GT(MostLift(outer), kGateMm);
   EXPECT_LT(MostLift(diagonal), kGateMm);
   EXPECT_GE(MostLift(one), MostLift(outer));
-  // Without the push, today's tack holds the gust (443: 1.51).
+  // Without the push, the outer-rail tack holds the gust.
   EXPECT_LT(MostLift(RunTackStage(Case(kOuter, gust, 0.0))), kGateMm);
 }
 

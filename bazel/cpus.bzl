@@ -1,4 +1,4 @@
-"""cpus: what Bazel is told about a test that runs more than one thread (run 213).
+"""cpus: what Bazel is told about a test that runs more than one thread.
 
 Bazel schedules a test as one CPU unless it is tagged "cpu:N". The layout
 checker (layout/layout_stages.cc RunAll: up to min(runs, hardware_concurrency,

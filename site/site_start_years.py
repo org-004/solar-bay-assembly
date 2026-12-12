@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
-"""site_start_years.py (task 478): the days to build the site from the 1st of each month in each weather year.
+"""site_start_years.py: the days to build the site from the 1st of each month in each weather year.
 
     python3 site/site_start_years.py [--tree TREE] [--site FILE] [--json OUT] [--svg OUT]
 
-The site model keeps the year's average hours (the KPI's definition); the start month is a view of the weather
-record, as site_sensitivity.py --weather's start-month line is (task 358): the reference case's working hours (its
-days at the year's hours a day, the model's run at the proposed limits) banked from the start as the weather, the
-mud and the public holidays allow. That line banks the years' mean (weather/start_month.csv); this one banks each
-start year's own hours (weather/day_hours.csv, each calendar day's hours worked, written by weather/weather.sh):
-for each month and each start year 2015-2023, the calendar days until the bank reaches the hours (the finishing day
-counted, as table A3's years), and from the nine years the median, the shortest and the longest.
+The site model keeps the year's average hours (the KPI's definition); the start month is a view of
+the weather record, as site_sensitivity.py --weather's start-month line is: the reference case's
+working hours (its days at the year's hours a day, the model's run at the proposed limits) banked
+from the start as the weather, the mud and the public holidays allow. That line banks the years'
+mean (weather/start_month.csv); this one banks each start year's own hours (weather/day_hours.csv,
+each calendar day's hours worked, written by weather/weather.sh): for each month and each start year
+2015-2023, the calendar days until the bank reaches the hours (the finishing day counted, as table
+A3's years), and from the nine years the median, the shortest and the longest.
 
-Task 481: the award's breaks are counted here as the model counts them. The day file's hours are window hours the
-weather and the mud leave, a break's minutes among them; the model's hours a day are the same (break_cover 1, the
-reference: staggered and covered breaks take no hour, they lengthen the cell's stops, so their cost is in the
-modules a day and so in the days and the hours banked; site_model.params). The record's year average, AVG_YEARS'
-hours over their calendar days, is printed and written beside the model's hours a day (bank_h_a_day, and
-bank_days: the days the year-average bank takes to the need); //site:site_test holds both day files' year average
-to the model's hours a day within 1 %, so a model that took breaks out of its hours would fail until the day files
-did too.
+The award's breaks are counted here as the model counts them. The day file's hours are window hours
+the weather and the mud leave, a break's minutes among them; the model's hours a day are the same
+(break_cover 1, the reference: staggered and covered breaks take no hour, they lengthen the cell's
+stops, so their cost is in the modules a day and so in the days and the hours banked;
+site_model.params). The record's year average, AVG_YEARS' hours over their calendar days, is printed
+and written beside the model's hours a day (bank_h_a_day, and bank_days: the days the year-average
+bank takes to the need); //site:site_test holds both day files' year average to the model's hours a
+day within 1 %, so a model that took breaks out of its hours would fail until the day files did too.
 
 --json writes the figures with the commit and a fingerprint of what they read (site_figures.fingerprint: the
 model's inputs and code with this file and day_hours.csv), which site_figures.py --check compares with the tree's;
@@ -55,7 +56,7 @@ YEARS = range(
 )  # table A3's start years: the record (2015-2024) holds the slowest 2023 start's end
 AVG_YEARS = range(
     2015, 2025
-)  # task 481: the years the model's hours a day average (reference_site.json, 2015-2024)
+)  # the years the model's hours a day average (reference_site.json, 2015-2024)
 PLAN_YEAR = 2027  # the finish dates are for a start in this year (the median year's days)
 MONTHS = site_weather.MONTHS
 
@@ -80,7 +81,7 @@ def days_to_bank(bank, start, need):
 
 
 def year_average(bank, years=AVG_YEARS):
-    """Task 481: hours banked a calendar day over the whole years given (the model's hours a day are the same
+    """Hours banked a calendar day over the whole years given (the model's hours a day are the same
     average: the window's hours a calendar day, public holidays off, less the weather and the mud)."""
     days = [d for d in bank if d.year in years]
     if len(days) != sum((datetime.date(y + 1, 1, 1) - datetime.date(y, 1, 1)).days for y in years):

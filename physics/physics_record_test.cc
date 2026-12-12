@@ -1,7 +1,7 @@
 // The record of a run in physics (physics/physics_record.h): its text and the
 // rule by which a step counts, what is checked against the committed plan,
 // the scorecard's physics_share with a record, without one and with one that
-// does not agree, and every record committed under rover_cell/physics/ (none yet).
+// does not agree, and every record committed under rover_cell/physics/.
 
 #include "physics/physics_record.h"
 
@@ -31,7 +31,7 @@
 namespace cell::layout {
 namespace {
 
-// The chosen layout (v29), whose plan the made-up records agree with.
+// The layout whose plan the made-up records agree with.
 const char kName[] = "rover_cell_v4";
 
 std::string Dir(const char* variable, const char* fallback) {
@@ -251,8 +251,8 @@ TEST(PhysicsRecord, RailSetsBesideTheTakes) {
   const Plan plan = LoadPlan(kName);
   const std::string sha = Sha256OfFile(PlanPath(kName));
   const PhysicsRecord good = WithRails(plan, sha);
-  // The play of bay/sources.md, Tolerances (the 10 mm tab since task 489).
-  EXPECT_EQ(good.rail_gate.across_mm, 1.8875);  // 2.5 mm tab (510)
+  // The play of bay/sources.md, Tolerances (the 10 mm tab).
+  EXPECT_EQ(good.rail_gate.across_mm, 1.8875);  // 2.5 mm tab
   EXPECT_EQ(good.rail_gate.along_mm, 3.649);
   EXPECT_EQ(good.rail_gate.round_deg, 1.7443);
   EXPECT_EQ(good.rail_gate.yaw_deg, 0.8251);
@@ -344,9 +344,9 @@ TEST(PhysicsRecord, RailSetsBesideTheTakes) {
   EXPECT_FALSE(JoinPhysicsRecords({b, a, c}, good.command, &error).has_value());
 }
 
-// Every arm (run 204): steps beside the takes and rail sets, each with the
-// spans that may count and its motors' peaks; a record without them reads
-// and counts as before.
+// Steps of every arm beside the takes and rail sets, each with the spans that
+// may count and its motors' peaks; a record without them has no arm_steps or
+// spans and counts by the takes' rule.
 TEST(PhysicsRecord, ArmStepsCountTheirSpansAndNeedEveryMotorBelowItsLimit) {
   const Plan plan = LoadPlan(kName);
   const std::string sha = Sha256OfFile(PlanPath(kName));
@@ -375,7 +375,7 @@ TEST(PhysicsRecord, ArmStepsCountTheirSpansAndNeedEveryMotorBelowItsLimit) {
   const std::vector<int> steps = CountedSteps(r);
   EXPECT_NE(std::find(steps.begin(), steps.end(), 3), steps.end());
   EXPECT_EQ(std::find(steps.begin(), steps.end(), 11), steps.end());
-  // The text round trips, the new fields with it.
+  // The text round trips, the arm steps and spans with it.
   std::string error;
   const std::optional<PhysicsRecord> back = PhysicsRecordFromJson(PhysicsRecordToJson(r), &error);
   ASSERT_TRUE(back.has_value()) << error;
@@ -472,7 +472,7 @@ TEST(PhysicsRecord, JoiningRecordsOfOneTakeEach) {
 // report read once from the file its check_report rule made (src/
 // layout_report_file.h): rover_cell_v4 has one_posture_per_module.
 // physics_share does not depend on VerifyPlan, so the five give a layout
-// sha256 that VerifyPlan refuses at once (run 177: each verify took about a
+// sha256 that VerifyPlan refuses at once (each verify takes about a
 // minute); v4's card with its plan verified is held by scorecard_test's
 // TheChosenLayoutsCard and CommittedFile.IsWhatTheProgramComputes/rover_cell_v4.
 TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
@@ -527,7 +527,7 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   const Measure* m = FindMeasure(*with, "physics_share");
   ASSERT_NE(m, nullptr);
   ASSERT_TRUE(m->value.has_value());
-  // The share of one bay (R5): over one_bay_s, not the three bays' cycle_s.
+  // The share of one bay: over one_bay_s, not the three bays' cycle_s.
   EXPECT_EQ(*m->value, Round6(CountedSeconds(record) / CycleFiguresOf(plan).one_bay_s));
   EXPECT_GT(*m->value, 0.0);
   EXPECT_NE(m->basis.find("of one bay's"), std::string::npos) << m->basis;
@@ -600,8 +600,8 @@ TEST(PhysicsRecord, EveryCommittedRecordAgreesWithItsPlanAndItsCard) {
     ASSERT_TRUE(card.has_value()) << "rover_cell/scores/" << name << ".json: " << error;
     const Measure* m = FindMeasure(*card, "physics_share");
     ASSERT_NE(m, nullptr);
-    // Task 509: a branch that writes a new physics record (or a new plan) for a layout with a card
-    // does not compute the card again (the Scores workflow does on main when run by hand): a card
+    // A branch that writes a new physics record (or a new plan) for a layout with a card does
+    // not compute the card again (the Scores workflow does on main when run by hand): a card
     // computed from other files is named, not failed; one computed from these holds their share.
     if (card->physics_sha256 != Sha256OfFile(entry.path().string()) ||
         card->plan_sha256 != Sha256OfFile(PlanPath(name))) {
@@ -617,7 +617,7 @@ TEST(PhysicsRecord, EveryCommittedRecordAgreesWithItsPlanAndItsCard) {
 }
 
 // The chosen layout has a committed record, its scorecard counts it, and so
-// its physics_share is above 0 (R5 of run 019).
+// its physics_share is above 0.
 TEST(PhysicsRecord, TheChosenLayoutHasARecordAndAShareAboveZero) {
   std::string error;
   const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
@@ -635,7 +635,7 @@ TEST(PhysicsRecord, TheChosenLayoutHasARecordAndAShareAboveZero) {
   EXPECT_GT(*m->value, 0.0);
   EXPECT_EQ(m->known, "measured");
   EXPECT_NE(m->basis.find("physics/" + *name + ".json"), std::string::npos) << m->basis;
-  // One module's cycle in physics, 22.068854 s of v10's one bay of
+  // One module's cycle in physics, 22.068854 s of one bay's
   // 560.452329 s: three bays in the plan do not change it.
   if (*name == "flat_rack_3_pin_arms_ordered") EXPECT_EQ(*m->value, 0.039377);
 }

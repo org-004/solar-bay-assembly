@@ -40,7 +40,7 @@
 // CountedSeconds sums over every take, each step judged against its own
 // take's set-down.
 //
-// Every arm and every stage (run 204). A step may hold "spans", the parts of
+// Every arm and every stage. A step may hold "spans", the parts of
 // it that count, and "torque_ratio"; a step with torque_ratio also needs
 // every motor below its limit to count, and a counted step with spans covers
 // its spans, not its whole start_s..end_s. The record's "arm_steps" (after
@@ -55,14 +55,14 @@
 // at its work pose while a process whose force is not modelled runs) nor a
 // wait with nothing held.
 //
-// Rail sets (run 074). A record may also hold rail sets of the same bay
+// Rail sets. A record may also hold rail sets of the same bay
 // (PhysicsRailSet): each with its rail, its one step (the module arm's
 // `set rail k`, from the step's start to its end, the rail held at the
 // gripper by a weld and let go at the end of the step's work segment), the
 // peak torque of each motor over its limit, and the rail's pose on the tube
 // after release and settling against its designed place (RailSetPose). A
 // rail set's step counts by its own rule, the rail gate
-// (docs/flat-rack-physics.md, "The rail gate"), when
+// (layout/scorecard.md), when
 //   1. its least clearance in physics is at least clearance_m,
 //   2. no motor reached its limit (every torque_ratio below 1: a position
 //      servo's force is clipped at its limit, so a ratio of 1 is a motor
@@ -73,9 +73,8 @@
 //      in yaw at most yaw_deg (bay/bay_hardware.h, kTabPlayAcrossTube,
 //      kRailPlayAlongTube, kRailPlayRound, kRailPlayYaw).
 // CountedSeconds sums the rail sets' counted steps with the takes'. One bay
-// is counted once: no rail twice. A record without rail sets is written as
-// it always was: "rail_gate" and "rails" appear only when there are rail
-// sets, after the takes (or the one take's fields):
+// is counted once: no rail twice. "rail_gate" and "rails" appear only when
+// there are rail sets, after the takes (or the one take's fields):
 //   "rail_gate": {"across_mm", "along_mm", "round_deg", "yaw_deg"},
 //   "rails": [{"rail", "step": {as a step above}, "torque_ratio": [7],
 //              "pose": {"across_mm", "along_mm", "round_deg", "yaw_deg",
@@ -94,8 +93,7 @@
 //    "set_down": {"offset_mm", "across_mm", "along_mm", "yaw_deg",
 //                 "height_mm"},
 //    "counted_s"}
-// for a record of one take (as every record written before run 071 is, so
-// that their text and their sha256 stay what they were), and for several
+// for a record of one take, and for several
 //   {"layout", "layout_sha256", "plan_sha256", "command",
 //    "clearance_m", "gate_offset_mm", "gate_yaw_deg",
 //    "takes": [{"module", "take", "steps": [...], "set_down": {...}}],
@@ -132,16 +130,16 @@ struct PhysicsStep {
   double least_clearance_t = 0.0;       // Plan time of the least distance.
   double plan_least_clearance_m = 0.0;  // The plan's, same instants.
   bool counted = false;                 // StepCounts when the record was written.
-  // Since run 204 (absent from older records, which count as they did):
-  // the plan's seconds of the step that may count, within its segments
-  // (which may start before start_s: a take-ahead set holds its module in a
-  // wait of its own before it starts; SpansOfStep in physics/physics_arm.h: its motion and the work
-  // physics carries out, not a fastening's dwell nor a wait with nothing held); and the peak torque
-  // of each motor over its limit (joints 1-6, then the track), whose every value must be below 1
-  // for the step to count.
+  // Absent when the record carries none:
+  // the plan's seconds of the step that may count, within its segments (which may
+  // start before start_s: a take-ahead set holds its module in a wait of its own
+  // before it starts; SpansOfStep in physics/physics_arm.h: its motion and the work
+  // physics carries out, not a fastening's dwell nor a wait with nothing held); and
+  // the peak torque of each motor over its limit (joints 1-6, then the track),
+  // whose every value must be below 1 for the step to count.
   std::optional<std::vector<std::pair<double, double>>> spans;
   std::optional<std::array<double, 7>> torque_ratio;
-  // Task 476, only where a fastener waits at its work point for the step's
+  // Only where a fastener waits at its work point for the step's
   // part (fasten_at_seat): PhysicsFigures::seat_clearance_m and its pair,
   // "seat_clearance_m", "seat_clearance_pair".
   std::optional<double> seat_clearance_m;
@@ -166,11 +164,11 @@ struct PhysicsTake {
   int take = -1;                   // Its module_take index.
   std::vector<PhysicsStep> steps;  // In the plan's order.
   SetDown set_down;
-  // The suction grip while the module was held (task 419, PhysicsOptions::
-  // cups), not written to the record: the most friction the cups needed (the
-  // shear and twist over the cups' force less their pull; 1e9 when the pull
-  // takes all of it) and the most pull on one cup over its force, each
-  // averaged over grip_window_s, with the step where each was largest.
+  // The suction grip while the module was held (PhysicsOptions::cups), not written to
+  // the record: the most friction the cups needed (the shear and twist over the cups'
+  // force less their pull; 1e9 when the pull takes all of it) and the most pull on one
+  // cup over its force, each averaged over grip_window_s, with the step where each was
+  // largest.
   struct Grip {
     bool measured = false;
     double friction = 0.0, peel = 0.0;
@@ -219,14 +217,14 @@ struct PhysicsRecord {
   std::vector<PhysicsTake> takes;     // In the plan's order; one or more.
   RailGate rail_gate;                 // The rail's play; with rail sets only.
   std::vector<PhysicsRailSet> rails;  // In the plan's order; may be empty.
-  // Run 204: every other step of an arm run in physics (a rail's take, the
+  // Every other step of an arm run in physics (a rail's take, the
   // pin arms' and the bolt arm's steps, each arm's way back to its wait
   // pose), with spans and torque_ratio, in the plan's order; may be empty.
   std::vector<PhysicsStep> arm_steps;
   double counted_s = 0.0;  // CountedSeconds when it was written.
 };
 
-// The rule of an arm step (run 204): its least clearance in physics at least
+// The rule of an arm step: its least clearance in physics at least
 // clearance_m, and every motor below its limit.
 bool ArmStepCounts(const PhysicsRecord& record, const PhysicsStep& step);
 // The rail gate's play, from bay/bay_hardware.h, to the record's precision.

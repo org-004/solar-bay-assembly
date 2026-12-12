@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What each generator of the publish job reads, its fingerprint, and the audit that catches a read it does not
-declare (task 453). Imported by tools/publish/publish.py; standard library only.
+declare. Imported by tools/publish/publish.py; standard library only.
 
 A generator's inputs (publish.Gen):
   reads    the files of the tree it reads: glob patterns (relative to the tree), or a snippet run in the tree
@@ -14,9 +14,9 @@ A generator's inputs (publish.Gen):
            then stale (the job reruns it);
   fp       the fingerprint itself (for the site models, their own).
 
-The four generators that ran on every push until task 453 (versions, pages, improvement, new-part) keep their
-fingerprint in tools/publish/stamps.json (written by the job, one entry each: the fingerprint, a hash of the
-outputs it wrote and the commit it ran at); the site models keep theirs in their own stamps (task 440, 462).
+The four generators versions, pages, improvement and new-part keep their fingerprint in
+tools/publish/stamps.json (written by the job, one entry each: the fingerprint, a hash of the
+outputs it wrote and the commit it ran at); the site models keep theirs in their own stamps.
 
 The audit (publish.py audit, and publish.py check for each generator it proves): runs the generator's proof
 in a worktree with tools/publish/audit/sitecustomize.py on PYTHONPATH, which records every file its Python
@@ -261,7 +261,7 @@ def audit(g, tree, gitdir, outputs, prove_cmds, stale, probe=True, after=None):
     for args in gits:
         for path in git_paths(args):
             # A path of its declared history, or one of its declared files (git log -1 and git status on its
-            # inputs: the commit its output names, task 450's C9).
+            # inputs: the commit its output names).
             if not any(
                 path == h or path.startswith(h.rstrip("/") + "/") or fnmatch.fnmatch(path, h)
                 for h in g.history

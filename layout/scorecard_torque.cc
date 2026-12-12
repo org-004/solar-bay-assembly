@@ -41,7 +41,7 @@ std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, c
   std::unique_ptr<LayoutScene> scene;
   std::vector<StepTorque> out;
   for (const ArmUse& arm : layout.arms) {
-    // A line's arms stand fixed (run 291: physics beside them): taken without a track.
+    // A line's arms stand fixed (physics beside them): taken without a track.
     if (!ModelHasTorqueLimits(arm.model) || (!arm.track && !layout.line)) continue;
     std::string why;
     if (!scene) {
@@ -110,7 +110,7 @@ std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, con
       out.push_back(t);
       continue;
     }
-    // A line's arms stand fixed (run 284): ArmDynamics takes them without a track.
+    // A line's arms stand fixed: ArmDynamics takes them without a track.
     if (!arm.track && !layout.line) {
       t.why = "the torque model is of an arm on a track";
       out.push_back(t);
@@ -134,8 +134,8 @@ std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, con
       return std::nullopt;
     }
     const ArmMotion motion = MotionOf(*scene, scene->ArmIndex(arm.name), plan.figures);
-    // Each segment against its own limit (a pair arm's off the flange's axis,
-    // task 385): the arm's figure is the segment with the least margin.
+    // Each segment against its own limit (a pair arm's off the flange's axis):
+    // the arm's figure is the segment with the least margin.
     double worst = -1.0, worst_margin = -2.0, leg_margin = -2.0;
     for (const ArmPlan& ap : plan.arms) {
       if (ap.name != arm.name) continue;
@@ -148,7 +148,7 @@ std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, con
           return std::nullopt;
         }
         if ((s.kind == "approach" || s.kind == "retreat") && !s.path_speed.empty()) {
-          ++t.leg_segments;  // A time-optimal leg (task 268): against its own limit.
+          ++t.leg_segments;  // A time-optimal leg: against its own limit.
           const double leg_limit = LegToppLimitOf(arm, s.held);
           if (t.leg_segments > 1 && d.Worst() - leg_limit <= leg_margin) continue;
           leg_margin = d.Worst() - leg_limit;

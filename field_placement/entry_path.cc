@@ -1,6 +1,6 @@
-// The parallel-park entry's plan (runs 161, 162); see entry_path.h. A port
-// of entry162.py's design_S, sample, time_param, mast_profile and its ZV on
-// the along mode, at the choices its optimiser made at 90 deg/s.
+// The parallel-park entry's plan; see entry_path.h: the S's design (design_S),
+// its sampling, time parameterisation and mast profile, and a ZV on the along
+// mode, at the choices an optimiser made at 90 deg/s.
 #include "field_placement/entry_path.h"
 
 #include <algorithm>
@@ -14,15 +14,15 @@ namespace cell::field_placement {
 namespace {
 
 constexpr double kPi = 3.14159265358979323846;
-constexpr double kSample = 0.005;  // m between the path's samples (162: 0.01)
+constexpr double kSample = 0.005;  // m between the path's samples
 
 struct Piece {
   bool ramp;
   double d0, d1, length;  // steering at its start and end (rad), m
 };
 
-// A piece's local transform (forward, left, heading change), 162's ramp_tf
-// and arc_tf (a ramp in 60 midpoint steps).
+// A piece's local transform (forward, left, heading change); a ramp in 60
+// midpoint steps.
 std::array<double, 3> Transform(const Piece& p, double wheelbase) {
   if (p.length <= 0) return {0, 0, 0};
   const int n = p.ramp ? 60 : 1;
@@ -44,7 +44,7 @@ std::array<double, 3> Transform(const Piece& p, double wheelbase) {
   return {f, side, psi};
 }
 
-// 162's compose: (x, y, psi) in its frame, psi + toward -x.
+// Compose: (x, y, psi) in the path's own frame, psi + toward -x.
 std::array<double, 3> Compose(std::array<double, 3> st, std::array<double, 3> tf) {
   const double p = st[2];
   return {st[0] - tf[0] * std::sin(p) - tf[1] * std::cos(p),
@@ -68,7 +68,7 @@ EntryFigures DesignEntryFigures() {
 
 EntryPlan::EntryPlan(const EntryFigures& figures, double heading, int direction)
     : f_(figures), heading_(heading), dir_(direction < 0 ? -1.0 : 1.0) {
-  // 162's R2 at 90 deg/s: the peak steer at the lock, the ramps driven at the field speed.
+  // At 90 deg/s: the peak steer at the lock, the ramps driven at the field speed.
   delta_p_ = f_.steering_lock;
   const double k = f_.steering_rate / f_.speed;  // rad of steer per m on a ramp
   const double ramp = delta_p_ / k, reversal = 2 * delta_p_ / k;
@@ -123,7 +123,7 @@ EntryPlan::EntryPlan(const EntryFigures& figures, double heading, int direction)
   const double c = std::cos(heading_), sn = std::sin(heading_);
   for (size_t i = 0; i < s_.size(); ++i) {
     const double x_row = x162[i] - xe,
-                 y_row = -dir_ * (y162[i] - ye);  // task 418: mirrored when dir_ < 0
+                 y_row = -dir_ * (y162[i] - ye);  // mirrored when dir_ < 0
     x_.push_back(c * x_row + sn * y_row);  // the row's frame turned back by the heading error
     y_.push_back(-sn * x_row + c * y_row);
     yaw_.push_back(-dir_ * psi162[i]);
@@ -155,7 +155,7 @@ EntryPlan::EntryPlan(const EntryFigures& figures, double heading, int direction)
     ts_[i] = ts_[i - 1] + (v > 1e-9 ? 2 * (s_[i] - s_[i - 1]) / v : 0);
   }
   t_drive_ = ts_.back();
-  // 162's ZV on the along mode (half its undamped period, amplitudes 1/(1+K), K/(1+K)).
+  // The ZV on the along mode (half its undamped period, amplitudes 1/(1+K), K/(1+K)).
   const double z = f_.along_zeta;
   const double kz = std::exp(-z * kPi / std::sqrt(1 - z * z));
   zv_delay_ = 0.5 / f_.along_hz;
@@ -182,7 +182,7 @@ EntryPose EntryPlan::PoseAt(double s) const {
   p.x = x_[a] + u * (x_[b] - x_[a]);
   p.y = y_[a] + u * (y_[b] - y_[a]);
   p.yaw = yaw_[a] + u * (yaw_[b] - yaw_[a]);
-  // 162: dx = -sin(psi) ds, dy = cos(psi) ds; scene x = x, y = -y, yaw = -psi;
+  // dx = -sin(psi) ds, dy = cos(psi) ds; scene x = x, y = -y, yaw = -psi;
   // the positions turned back by the heading error.
   p.dx = dir_ * std::sin(p.yaw - heading_);
   p.dy = -dir_ * std::cos(p.yaw - heading_);
@@ -192,7 +192,7 @@ EntryPose EntryPlan::PoseAt(double s) const {
 }
 
 double EntryPlan::PathAtY(double y) const {
-  // Task 418: in the mirrored path's own sense (dir_ y falls with the index).
+  // In the mirrored path's own sense (dir_ y falls with the index).
   if (dir_ * y >= dir_ * y_.front()) return 0;
   if (dir_ * y <= dir_ * y_.back()) return s_.back();
   size_t lo = 0, hi = y_.size() - 1;

@@ -34,21 +34,21 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
   const std::string& a = args[*i];
   if (*i + 1 >= args.size()) return 0;
   const std::string& v = args[*i + 1];
-  if (a == "--tyre-k") {  // task 146: kN/m per wheel; zeta and shapers follow (128)
+  if (a == "--tyre-k") {  // kN/m per wheel; zeta and shapers follow
     model->tyre_stiffness = RealArg(v) * 1e3;
     model->tyre_zeta = TyreZetaFor(model->tyre_stiffness);
-  } else if (a == "--bay") {  // task 181: 9 (hold_3/hold_7, the default) or 8 (hold_2/hold_6)
+  } else if (a == "--bay") {  // 9 (hold_3/hold_7, the default) or 8 (hold_2/hold_6)
     const long modules = IntegerArg(v);
     if (modules != 8 && modules != 9) {
       std::fprintf(stderr, "placement_sweep: --bay 8 or 9\n");
       return -1;
     }
     model->bay = Leading(modules == 8 ? EightModuleBay() : NineModuleBay(), model->bay);
-  } else if (a == "--ground-ci") {  // task 414: the tyres given (--tyre-k first) on ground of this
+  } else if (a == "--ground-ci") {  // the tyres given (--tyre-k first) on ground of this
                                     // cone index, MPa
     model->tyre_stiffness = OnGround(model->tyre_stiffness, RealArg(v));
     model->tyre_zeta = TyreZetaFor(model->tyre_stiffness);
-  } else if (a == "--shrouds") {  // task 486: on (the default) or off, for the whole process
+  } else if (a == "--shrouds") {  // on (the default) or off, for the whole process
     if (v != "on" && v != "off") {
       std::fprintf(stderr, "placement_sweep: --shrouds on|off\n");
       return -1;
@@ -64,16 +64,16 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     model->cross = RealArg(v) / 100;
   } else if (a == "--crest") {
     model->crest_deg = RealArg(v);
-  } else if (a == "--support") {  // task 305: row (the default) or plain (run 146's hinge at the
+  } else if (a == "--support") {  // row (the default) or plain (the hinge at the
                                   // plain end)
     if (v != "row" && v != "plain") {
       std::fprintf(stderr, "placement_sweep: --support row or plain\n");
       return -1;
     }
     model->row_support = v == "row";
-  } else if (a == "--joint-k") {  // task 305: the row's joint, N m/rad; 0 rigid
+  } else if (a == "--joint-k") {  // the row's joint, N m/rad; 0 rigid
     model->joint_k = RealArg(v);
-  } else if (a == "--grips") {  // task 464: the envelope's grips, or mirrored (the 8 at
+  } else if (a == "--grips") {  // the envelope's grips, or mirrored (the 8 at
                                 // hold_2/hold_6 from its plain end)
     if (v != "envelope" && v != "mirrored") {
       std::fprintf(stderr, "placement_sweep: --grips envelope or mirrored\n");
@@ -82,7 +82,7 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     if (model->bay.grips_mirrored != (v == "mirrored")) model->bay = Mirrored(model->bay);
   } else if (a == "--joint" || a == "--onto" || a == "--drive-side" || a == "--heading" ||
              a == "--row-end") {
-    // Task 418 (placement_model.h): the joint's convention, the placed end, the drive's side, the
+    // (placement_model.h): the joint's convention, the placed end, the drive's side, the
     // heading, the row's end.
     const bool ok = a == "--joint"        ? v == "neck" || v == "plain"
                     : a == "--onto"       ? v == "bay" || v == "drive"
@@ -93,7 +93,7 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
       std::fprintf(stderr, "placement_sweep: %s %s? (--help)\n", a.c_str(), v.c_str());
       return -1;
     }
-    if (a == "--joint") {  // task 464: each convention with its own grips (bay_figures.h); a later
+    if (a == "--joint") {  // each convention with its own grips (bay_figures.h); a later
                            // --grips overrides
       model->bay.neck_leads = v == "neck";
       if (model->bay.grips_mirrored == model->bay.neck_leads) model->bay = Mirrored(model->bay);
@@ -102,16 +102,16 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     if (a == "--drive-side") model->drive_side = v == "north" ? 1 : -1;
     if (a == "--heading") model->heading = v == "toward" ? 1 : v == "away" ? -1 : 0;
     if (a == "--row-end") model->row_end = v == "yes";
-  } else if (a == "--tta-roll") {  // task 418: the drive adapter's roll pinned, deg
+  } else if (a == "--tta-roll") {  // the drive adapter's roll pinned, deg
     model->tta_roll_deg = RealArg(v);
-  } else if (a == "--mouth") {  // task 464 (R5): onto the drive, stop from the sensed mouth or the
-                                // nominal (418's)
+  } else if (a == "--mouth") {  // onto the drive, stop from the sensed mouth or the
+                                // nominal
     if (v != "sensed" && v != "nominal") {
       std::fprintf(stderr, "placement_sweep: --mouth sensed or nominal\n");
       return -1;
     }
     model->sense_mouth = v == "sensed";
-  } else if (a == "--tta-k") {  // task 418: the drive post's bending along the row, N/m (0 rigid)
+  } else if (a == "--tta-k") {  // the drive post's bending along the row, N/m (0 rigid)
     model->tta_along_k = RealArg(v);
   } else {
     return 0;

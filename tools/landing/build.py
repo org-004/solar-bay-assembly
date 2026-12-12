@@ -22,7 +22,7 @@ What it reads at TREE:
                                 each is a recording of; one that is not of the page's figures
                                 says so (C18: they change only on the owner's word,
                                 docs/landing/approved.json)
-  */landing.json                further pictures a later task adds (tools/landing/README.md)
+  */landing.json                further pictures a recording carries (tools/landing/README.md)
 
 Three pictures in the joint's section are not computed from the tree: the rivet that needs no
 clip (drawing.rivet_guide(): the project's concept, marked as not yet calculated) and, beside it
@@ -52,7 +52,7 @@ import drawing  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "evolution"))
-import gates as gate_rules  # noqa: E402  (task 453: a gate's limit and verdict from layout/gate_rules.json)
+import gates as gate_rules  # noqa: E402
 
 REPO = "https://github.com/org-004/solar-bay-assembly"
 ORG = "https://github.com/org-004"
@@ -100,10 +100,10 @@ GATES = (
 EXTRA_ROOTS = ("site", "rover_cell", "field_placement", "docs")
 
 # The assumptions of the reference site shown on the page: (section, key, label, unit, one line of
-# why); the unit "%" shows a share as a percentage. A summary: the ones that move the figure most when halved or doubled (site/README.md,
-# "Assumptions of ours"), the mud days and the first weeks' ramp (task 408), then the fleet and
-# the module. The line is written here for a reader in a hurry and holds no digit; the file's
-# full reason is one link away.
+# why); the unit "%" shows a share as a percentage. A summary: the ones that move the figure most
+# when halved or doubled (site/README.md, "Assumptions of ours"), the mud days and the first weeks'
+# ramp, then the fleet and the module. The line is written here for a reader in a hurry and holds
+# no digit; the file's full reason is one link away.
 SHOWN = (
     (
         "operations",
@@ -268,7 +268,7 @@ def mix_of(card):
 
 
 def extras(tree):
-    """Pictures a later task adds by committing a landing.json beside its recording (README)."""
+    """Pictures added by committing a landing.json beside its recording (README)."""
     out = []
     for root in EXTRA_ROOTS:
         for path in sorted(
@@ -370,7 +370,7 @@ def headline(F, r, inp, mix, cm, site_mw):
         ),
         "Model, counted",
     )
-    if "crew" in inp["site"]:  # task 347: the whole crew by trade and its output per person
+    if "crew" in inp["site"]:  # the whole crew by trade and its output per person
         import site_crew
 
         c = site_crew.crew(inp, r)
@@ -731,7 +731,7 @@ def build(tree, out, commit_given=None):
         return name
 
     film = films(tree)
-    # C18 (the owner, 2026-12-10): the page's films change only on the owner's word
+    # C18 (the owner): the page's films change only on the owner's word
     # (docs/landing/approved.json), so the page shows each of films.json's four whatever version is
     # chosen, whatever recording.json names and whatever the site model's figures are; one that is
     # not of the page's figures says what it is a recording of. Nothing here swaps a film.

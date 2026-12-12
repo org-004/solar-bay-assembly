@@ -1,7 +1,7 @@
 // Where to find everything in a model made by layout/layout_model.cc
 // (LayoutHandles, FindHandles), and the bay's frame in the layout
-// (BayPoint). Moved here from layout/layout_model.cc unchanged (run 074), so
-// that the builder has room; the names it looks for are the builder's.
+// (BayPoint). Kept apart from layout/layout_model.cc so that the
+// builder has room; the names it looks for are the builder's.
 
 #include <string>
 #include <vector>
@@ -90,7 +90,7 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
       std::vector<int> held = geoms_under(body_id(p + "held_" + part));
       if (!held.empty()) a.held_geoms[part] = held;
     }
-    // A pair gripper (run 331, layout/layout_pair.h): frame 1's module and
+    // A pair gripper (layout/layout_pair.h): frame 1's module and
     // frame 2's, closed or spread.
     for (const char* part : {"module_pair", "module_pair_open"}) {
       std::vector<int> two = geoms_under(body_id(p + "held_" + part));
@@ -139,7 +139,7 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
       const int base = geom_id(prefix + "_base");
       push_if(&h.pallet_base_geoms, base);
       push_if(&place, base);
-      std::vector<int> dock = geoms_of_body(body_id(prefix + "_top"));  // Task 490.
+      std::vector<int> dock = geoms_of_body(body_id(prefix + "_top"));
       for (int g : geoms_of_body(body_id(prefix + "_dock"))) dock.push_back(g);
       place.insert(place.end(), dock.begin(), dock.end());
       h.pallet_dock_geoms.push_back(std::move(dock));
@@ -197,7 +197,7 @@ Eigen::Vector3d BayDirection(const Layout& layout, const Eigen::Vector3d& in_bay
 
 Eigen::Vector3d BayPoint(const Layout& layout, const Eigen::Vector3d& in_bay) {
   const Eigen::Vector3d origin(layout.tube.axis_x, layout.tube.plain_end_y, layout.tube.axis_z);
-  if (layout.tube.yaw_rad == 0.0) return origin + in_bay;  // Bit for bit as before.
+  if (layout.tube.yaw_rad == 0.0) return origin + in_bay;  // No yaw: the plain offset.
   const Eigen::Vector3d c(0.0, layout.tube.yaw_centre_y, 0.0);
   return origin + c + BayDirection(layout, in_bay - c);
 }

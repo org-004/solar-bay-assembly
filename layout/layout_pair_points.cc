@@ -1,4 +1,4 @@
-// A pair gripper's work points (layout/layout_pair.h, run 331): where its
+// A pair gripper's work points (layout/layout_pair.h): where its
 // working point stands for each take and set.
 
 #include <map>

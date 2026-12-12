@@ -1,5 +1,5 @@
 // The rules of the scorecard's gates whose limit is the owner's or the
-// program's (layout/gate_rules.json, task 453), compiled in. A card holds each
+// program's (layout/gate_rules.json), compiled in. A card holds each
 // such gate's figure, unit and what it is of; its limit, its sense ("holds")
 // and its verdict are made here wherever a card is computed or read, so a
 // change of a rule rewrites no card (rover_cell/scores/). The gates whose
@@ -18,7 +18,7 @@ struct GateRule {
   std::string name;
   std::string holds;  // "<=", "<" or ">=": the figure holds the limit.
   double limit = 0.0;
-  std::string rule;  // Whose rule and since when, for a reader.
+  std::string rule;  // Whose rule, for a reader.
 };
 
 // The rule of the gate named `name`, or nullptr when its limit is not a rule

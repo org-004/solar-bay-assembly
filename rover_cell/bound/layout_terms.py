@@ -30,8 +30,8 @@ What is derived and what is assumed (bound.md, "Stages" and "Moves"):
   - distances: least over the stage's pairs of distinct visits of the group,
     |P - Q| less the retreat at P and the approach at Q (triangle
     inequality, or exactly from the legs' directions where the layout gives
-    them in the world's frame or the tool's z is known); stock to bay: least over stock points (rail rack, every
-    module place on the pallet, its glass face) and bay points.
+    them in the world's frame or the tool's z is known); stock to bay: least over stock
+    points (rail rack, every module place on the pallet, its glass face) and bay points.
 """
 
 import json
@@ -210,7 +210,7 @@ def main(argv):
     for st in staging["stages"]:
         off = st["tube_offset_m"]
         rails, modules = rng(st["rails"]), rng(st["modules"])
-        # The modules whose holes are worked here (staging.stages[].holes, run 131).
+        # The modules whose holes are worked here (staging.stages[].holes).
         holes = rng(st["holes"]) if "holes" in st else modules
         reach = {}
         for g, arms in groups.items():
@@ -315,8 +315,8 @@ def main(argv):
             },
         }
 
-    # leg_time_optimal (task 268): a group with one arm that sets it has its
-    # legs floored bang-bang within the legs' caps (bound.h LegToppS, task 273).
+    # leg_time_optimal: a group with one arm that sets it has its
+    # legs floored bang-bang within the legs' caps (bound.h LegToppS).
     topp = {}
     for g, arms in groups.items():
         on = [(a["name"], a["leg_time_optimal"]) for a in arms if a.get("leg_time_optimal", 0) > 0]

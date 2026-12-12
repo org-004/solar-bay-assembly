@@ -1,7 +1,6 @@
-// Task 396: the next bay's shapers on a site between the model's tables,
-// from what the rover sensed at its last release there (mode_sense.h), not
-// from both tables of the bracket robustly (task 224's RobustShaperModes,
-// about +0.8 s a bay at 200 and 400 kN/m and +1.5 s at 400 in `--mix`).
+// The next bay's shapers on a site between the model's tables, from what the rover sensed at its
+// last release there (mode_sense.h), not from both tables of the bracket robustly
+// (RobustShaperModes, about +0.8 s a bay at 200 and 400 kN/m and +1.5 s at 400 in `--mix`).
 //
 // The rover's own model, denser: its unladen pitch after a release (the
 // "site:" line of placement_sweep at seed 1) and its laden modes
@@ -13,8 +12,8 @@
 // which no ring-down fits (3.0-7.3 Hz scatter), is the tables' figure
 // interpolated. One ZV a mode, as on a table.
 //
-// The zeta: 224's interpolation failed on it (at 400 kN/m the across mode was
-// shaped for 0.073 where the tyres gave 0.05: ~4 % of the move left ringing).
+// The zeta: interpolating it between the tables fails (at 400 kN/m the across mode would be
+// shaped for 0.073 where the tyres give 0.05: ~4 % of the move left ringing).
 // The roll's ring-down after the release finds the tyres' zeta (unladen, seed
 // 1-3: 0.14-0.15 on 150-224 kN/m tyres of 0.14, 0.10-0.12 on 226-399 of 0.10,
 // 0.05-0.06 on 400-500 of 0.05), so the shapers take it from the sensed roll
@@ -44,7 +43,7 @@ inline constexpr double kModelPitchHz[kModelTyres] = {2.470, 2.605, 2.745, 2.940
 // clamped to the model's 150-500 kN/m.
 double SensedTyreK(const SiteSense& site);
 // The tyres' zeta from the sensed roll's ring-down: 0.05 / 0.105 / 0.15
-// sensed -> 0.05 / 0.10 / 0.14 (128's zetas), linear between, clamped.
+// sensed -> 0.05 / 0.10 / 0.14 (TyreZetaFor's zetas), linear between, clamped.
 double SensedTyreZeta(const SiteSense& site);
 // The model's modes for the bay at tyres k (N/m), one ZV a mode, at zeta.
 ShaperModes ModelShaperModes(double k, double zeta, const BayFigures& bay);

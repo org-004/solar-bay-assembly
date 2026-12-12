@@ -1,4 +1,4 @@
-// The critical path of a committed plan (run 055): for each bay, the chain
+// The critical path of a committed plan: for each bay, the chain
 // of steps that ends at the bay's release, walked back from the release,
 // and for each link why it starts when it does. Worked out from the plan's
 // own times and the scheduler's rules (layout/layout_plan.h, "The schedule";
@@ -35,9 +35,7 @@
 //           clearance_m + plan_pad_m of it; the way is the k 0.25 s back
 //           from the start, without a break, at which one does, and the
 //           arm named is the first found at 0.25 s;
-//   hold    the rest of the wait, which the plan's times do not explain
-//           (its text still names the torque bound's order, which is gone,
-//           so that the printed chains stay as they were).
+//   hold    the rest of the wait, which the plan's times do not explain.
 // The events: the release starts at the end of the bay's last block of
 // phase "modules"; the clamp follows the tube_in; a later bay's tube_in
 // starts once the bay before's bay_out has ended (one rover takes both

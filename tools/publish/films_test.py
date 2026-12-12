@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""films_test (task 462): the site films' generator (tools/publish/films.py) is stale when, and only when, what
+"""films_test: the site films' generator (tools/publish/films.py) is stale when, and only when, what
 its records read moved. In a copy of the files the site model and the films read: a fresh stamp vouches for the
 films; a docs-only change keeps them fresh; a change to the reference site makes the site film stale (not
 Benban's), a change to the Benban site file makes Benban's stale (not the site's), a change to a film's script

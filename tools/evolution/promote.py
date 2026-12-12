@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Promote a landed candidate to chosen (task 452): every gate of a chosen version, then one status flip.
+"""Promote a landed candidate to chosen: every gate of a chosen version, then one status flip.
 
     python3 tools/evolution/promote.py gates NAME [--root DIR]   # print each gate; exit 1 naming the failing ones
     python3 tools/evolution/promote.py flip NAME [--root DIR]    # gates, then the flip; prints the files changed
@@ -10,7 +10,7 @@ tools/evolution/bay_types.py gives) and the direction's chosen version's file "s
 follows on main: the publish job writes rover_cell/versions.json from those files, then the pages, the site
 models and the rest (tools/publish/README.md); the tests read the chosen version from rover_cell/versions.json.
 
-The gates of a chosen rover-cell version (task 409, rover_cell/README.md), each read from a committed record:
+The gates of a chosen rover-cell version (rover_cell/README.md), each read from a committed record:
   landed        NAME is a candidate that rover_cell/versions.json numbers (it landed and the job ran)
   bay types     NAME and NAME_m8, each with its plan and current scorecard, one cell, every scorecard gate
                 passing (checker rows, clearances, platform loads, motor torque, s_per_module < 18.0 at seed 1:
@@ -21,10 +21,10 @@ The gates of a chosen rover-cell version (task 409, rover_cell/README.md), each 
   mixed runs    docs/rover-cell-line-mixed/NAME_{999888,888999}.txt (run_mixed.sh): both of NAME, exit 0
   physics       rover_cell/physics/NAME{,_m8}.json of the current layout and plan, with arm steps and no clip
                 (rover_cell/physics_check/chosen_physics_test.py)
-  no canopy     NAME and NAME_m8 carry no "canopy" (task 493): the owner's rule of 2026-12-10, the cell is assumed
-                to work in shade set up on site, which is not part of the product; no canopy, mast or shade
-                structure on the platforms and no ceiling on the arms for one. Older versions with one (v60, v61)
-                still load, score and replay; they cannot be chosen again.
+  no canopy     NAME and NAME_m8 carry no "canopy" (the owner's rule: the cell is assumed to work
+                in shade set up on site, which is not part of the product; no canopy, mast or
+                shade structure on the platforms and no ceiling on the arms for one). Versions
+                with one (v60, v61) still load, score and replay; they cannot be chosen.
 A version of another direction: landed, and every gate of its scorecard passing. Standard library only.
 """
 
@@ -42,7 +42,7 @@ import bay_types  # noqa: E402
 import gates as gate_rules  # noqa: E402
 import registry  # noqa: E402
 
-# Task 453: the limits are the gates' rules (layout/gate_rules.json), read where they are used.
+# The limits are the gates' rules (layout/gate_rules.json), read where they are used.
 MIX_GATE, PLATFORM_GATE = "s_per_module", "transit_load_a_kg"
 ORDERS = ("999888", "888999")
 
@@ -193,7 +193,7 @@ SHADE_RULE = (
 
 
 def canopy_gate(root, names):
-    """None when no layout of NAMES carries a "canopy"; else which do, with the owner's rule (task 493)."""
+    """None when no layout of NAMES carries a "canopy"; else which do, with the owner's rule."""
     carry = []
     for n in names:
         p = os.path.join(root, "rover_cell", "layouts", n + ".json")

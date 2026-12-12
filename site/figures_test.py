@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""figures_test.py (task 399): site/README.md's figure tables are what site_figures.py writes from the committed
-outputs in docs/site-figures/ (and the Benban table from docs/site-benban/benban_cases.json); every output was
+"""figures_test.py: site/README.md's figure tables are what site_figures.py writes from the
+committed outputs in docs/site-figures/ (and the Benban table from docs/site-benban/benban_cases.json); every output was
 run at the same inputs; the section "The figures at this commit" carries no figure outside its marked blocks.
 Reads the committed outputs and runs no model (under 1 s); `site_figures.py --check` (tools/check.sh) ties the
-outputs, the Benban cases among them (task 404), to the tree."""
+outputs, the Benban cases among them, to the tree."""
 
 import os
 import re
@@ -28,13 +28,13 @@ def main():
     readme = open(os.path.join(root, site_figures.README)).read()
     got = site_figures.load(root)
     bs = site_figures.blocks(got)
-    # Task 478: the start years are written on main by the publish job (site_figures.py --run start); a tree
+    # The start years are written on main by the publish job (site_figures.py --run start); a tree
     # without their output (a branch that adds them) shows no start-years block, any other block missing fails.
     optional = (
         (set() if got["start"] else {"start years", "start years prose"})
         | (set() if got["us start"] else {"us start years"})
         | (set() if got["land"] else {"land"})
-    )  # task 482: land
+    )
     check(
         set(bs) == {n for n, _ in site_figures.BLOCKS} - optional,
         "every block has its output: %s" % sorted(bs),

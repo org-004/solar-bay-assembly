@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the bound file of a line of fixed stations (rover_cell/bound/line_bound.h,
-bound.md "A line of fixed stations", run 291) from the layout and its committed plan.
+bound.md "A line of fixed stations") from the layout and its committed plan.
 Standard library only; run from the repository's root.
 
   python3 -I rover_cell/bound/line_terms.py rover_cell/layouts/rover_cell_line_f.json \
@@ -59,13 +59,15 @@ def main(argv):
     last_out = max(e["t1"] for e in plan["events"] if e["kind"] == "bay_out")
 
     # The line's additions to the work rows' process seconds (layout/layout_line.h).
-    hold = line.get("hold_down_s", 0.0)  # Absent under rails_held (run 303).
+    hold = line.get("hold_down_s", 0.0)  # Absent under rails_held.
     extra = {
         "rail_set": (hold, "+ line.hold_down_s %.3f" % hold),
         "strap_bolt": (hold, "+ line.hold_down_s %.3f" % hold),
     }
-    pair = any("pair" in t for a in layout["arms"] for t in a.get("tools", []))  # Run 331.
-    held = line.get("rivet_arms", False)  # Run 304: arms set the rivets; the module is held.
+    pair = any(
+        "pair" in t for a in layout["arms"] for t in a.get("tools", [])
+    )  # A two-module gripper.
+    held = line.get("rivet_arms", False)  # Arms set the rivets; the module is held.
     if held and line.get("fasten_at_seat", False):
         rivet = min(w["process_s"] for w in layout["work"] if w["kind"] == "rivet")
         over = max(
@@ -125,7 +127,7 @@ def main(argv):
         base = min(w["process_s"] for w in rows)
         add, why = extra.get(k, (0.0, ""))
         process = round(base + add, 6)
-        if k == "module_set" and pair:  # Run 331: one visit sets a stop's two modules.
+        if k == "module_set" and pair:  # One visit sets a stop's two modules.
             process = round((base + add) / 2.0, 6)
             why += (
                 ", halved: a two-module gripper sets a stop's two modules in one visit (task 331)"
@@ -177,7 +179,7 @@ def main(argv):
     for arm in layout["arms"]:
         rows = [w for w in layout["work"] if w["arm"] == arm["name"]]
         if rows and all(w["kind"] == "rivet" for w in rows):
-            continue  # A rivet arm (run 304): its work is in its module's set's process_s.
+            continue  # A rivet arm: its work is in its module's set's process_s.
         sets = [w for w in rows if w["kind"] in ("rail_set", "strap_bolt", "module_set")]
         takes = [w for w in rows if w["kind"] in ("rail_take", "module_take")]
         if len(sets) != 1 or len(takes) > 1:

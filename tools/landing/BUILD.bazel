@@ -1,4 +1,4 @@
-# The public landing page (task 341, tools/landing/README.md): build.py writes it from the tree;
+# The public landing page (tools/landing/README.md): build.py writes it from the tree;
 # landing_test.py holds every figure on it to its source. Python with python3 and the standard
 # library, as under tools/ and kpi/.
 load("//tools:py3_test.bzl", "py3_test")
@@ -6,9 +6,8 @@ load("//tools:py3_test.bzl", "py3_test")
 # Runs build.py on the tree beside the KPI (kpi/site.py) and the site model's printed figures
 # (three processes at once, about 50 s alone) and compares each figure on the page with its
 # source; no digit typed into the page or its template, no outside resource, under 8 MB.
-# Under tools/check.sh beside the whole suite it took 161 s (task 339) and then 273 s (task 358)
-# of medium's 300 s; the timeout is long (900 s) so the machine's load cannot fail it. What it
-# checks is unchanged.
+# Under tools/check.sh beside the whole suite it takes about 270 s of medium's 300 s; the timeout
+# is long (900 s) so the machine's load cannot fail it.
 py3_test(
     name = "landing_test",
     size = "medium",
@@ -41,8 +40,8 @@ py3_test(
     main = "landing_test.py",
 )
 
-# C18 (the owner, 2026-12-10; task 495): the page's films, posters, pictures, template, styling, drawings and
-# fonts are those docs/landing/approved.json records the owner approved; under a second, so in the fast tier.
+# C18 (the owner): the page's films, posters, pictures, template, styling, drawings and fonts are
+# those docs/landing/approved.json records the owner approved; under a second, so in the fast tier.
 py3_test(
     name = "approved_test",
     size = "small",

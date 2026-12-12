@@ -1,8 +1,8 @@
-// An arm's leg_time_optimal (layout/layout_parts.h, task 268): approach and
+// An arm's leg_time_optimal (layout/layout_parts.h): approach and
 // retreat legs timed time-optimally along their own paths (layout/layout_topp.h,
 // LegToppTime), carried as Segment::path_speed on the leg and played by
 // ConfigAt (planner, verifier, gate) and SmoothLegAt (physics). No bay is
-// planned here: the profile's arithmetic, the field's reading, and v43's
+// planned here: the profile's arithmetic, the field's reading, and rover_cell_v15's
 // committed legs timed again within their caps and a torque limit.
 
 #include <cmath>
@@ -92,7 +92,7 @@ TEST(LegTopp, TheFieldIsReadAndRefusedWhereItDoesNotBelong) {
   for (const ArmUse& a : v43->arms) EXPECT_EQ(a.leg_time_optimal, 0.0) << a.name;
 }
 
-// v43's committed legs of bay 0's first 120 s, every arm: each timed
+// rover_cell_v15's committed legs of bay 0's first 120 s, every arm: each timed
 // time-optimally at `limit` holds the limit where the gate reads it
 // (AlongSegment), keeps the leg's caps (LegToppFault), ends where the law
 // ends on both players and survives the plan file. Prints each arm's legs'

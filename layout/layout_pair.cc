@@ -1,4 +1,4 @@
-// A two-module gripper (layout/layout_pair.h, run 331).
+// A two-module gripper (layout/layout_pair.h).
 
 #include "layout/layout_pair.h"
 

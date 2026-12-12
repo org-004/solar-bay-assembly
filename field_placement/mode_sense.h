@@ -1,4 +1,4 @@
-// Task 185: the rover's modes as its own sensors find them. At a bay's
+// The rover's modes as its own sensors find them. At a bay's
 // release the cradles let go of the bay's weight (4 kN) at once and the rover
 // rings on its tyres, free of the bay, while the latch is watched (2 s): its
 // inclinometer's roll and pitch then give its roll and pitch modes unladen,
@@ -50,7 +50,7 @@ inline constexpr double kSenseFrom = 0.6, kSenseTo = 1.95;
 // The bands searched (Hz): the rover unladen on 100-700 kN/m tyres.
 inline constexpr double kRollBand[2] = {0.8, 3.5}, kPitchBand[2] = {1.5, 6.0};
 
-// The rover's model (task 185): its roll and pitch unladen as FitRingDown
+// The rover's model: its roll and pitch unladen as FitRingDown
 // finds them after a release at zero errors on 150, 300 and 500 kN/m tyres
 // (placement_sweep --baseline --tyre-k K, the "site:" line). The roll's
 // ring is an eighth of the pitch's (1-3e-5 rad, against 0.8e-4) and its fit
@@ -63,11 +63,11 @@ inline constexpr double kUnladenPitchHz[3] = {2.470, 3.335, 4.065};
 // kN/m, piecewise linear in the sensed pitch between the model's figures,
 // clamped to [0, 2] (the design range).
 double SiteIndex(const SiteSense& sense);
-// Task 224: the same place, unclamped (below 0 softer than 150 kN/m, above 2
+// The same place, unclamped (below 0 softer than 150 kN/m, above 2
 // stiffer than 500).
 double SitePlace(const SiteSense& sense);
-// Task 224: a release fit the rover trusts: found, and its place within
-// kPlaceBand of the design range [0, 2]. A fit outside it (185's 1.505 Hz on
+// A release fit the rover trusts: found, and its place within
+// kPlaceBand of the design range [0, 2]. A fit outside it (1.505 Hz on
 // 200 kN/m tyres, at the search band's floor: place -1.12) is a failed fit,
 // and the next bay is shaped as a site's first (DesignShaperModes).
 bool SiteTrusted(const SiteSense& sense);

@@ -1,4 +1,4 @@
-"""Weather at a second site from ERA5 alone (task 380), with the reference site's limits. Stdlib only.
+"""Weather at a second site from ERA5 alone, with the reference site's limits. Stdlib only.
 
     python3 -I era5_site.py --url SITE_FILE                 the Open-Meteo archive URL of the site's ERA5
     python3 -I era5_site.py --sm-url SITE_FILE              the ERA5-Land soil moisture URL (a site file with 'soil' only)
@@ -6,10 +6,11 @@
     python3 -I era5_site.py --ssurgo SITE_FILE              the site's NRCS SSURGO map unit and topsoil, read again from
                                                              Soil Data Access (no key) to compare with the site file's
 
-SITE_FILE's 'weather' block gives the grid point (latitude_deg, longitude_deg), the years and the local time
-zone (IANA; the fetch takes a day either side, so that every local hour of the years is in it); its operations.hours_a_day.windows the working windows (as site/reference_site.json's: the hours
-worked each day of the week, Monday first; hours past 24 belong to the day before). A working hour is lost when
-any of the reference's proposed limits (task 356, site/weather/weather.py; tasks 358, 376) is passed in it:
+SITE_FILE's 'weather' block gives the grid point (latitude_deg, longitude_deg), the years and the
+local time zone (IANA; the fetch takes a day either side, so that every local hour of the years is
+in it); its operations.hours_a_day.windows the working windows (as site/reference_site.json's: the
+hours worked each day of the week, Monday first; hours past 24 belong to the day before). A working
+hour is lost when any of the reference's proposed limits (site/weather/weather.py) is passed in it:
   - a gust over 12 m/s at 10 m (ERA5 wind_gusts_10m, the hour's maximum),
   - rain over 1 mm in the hour (ERA5 precipitation),
   - air over 35 degC at 2 m (ERA5 temperature_2m),
@@ -23,18 +24,20 @@ B3 each window's hours a week, its hours a calendar day, the hours lost a day by
 first cause in the order heat, gust, rain, thunder) and the hours worked a day: the site file's hours_a_day of
 that window (site/sites_test.py holds them equal).
 
-Task 472 (a US case): a window may take public holidays off (holidays_off, the dates from the site file's
-operations.hours_a_day.holidays: fixed dates and nth weekdays of a month, the dates themselves, no substitutes) and
-may count an hour only while the sun is up (sun_up: the sun above the horizon at the hour's middle, NOAA's solar
-position; a permit's hours worked by daylight only). A site file with a 'soil' block gets table B5, the reference's
-mud method (task 467 on 469; site/weather/weather.py table A5): an hour of a window is lost to mud when ERA5-Land's
-hourly 0-7 cm soil moisture at the site (SM_JSON, fetched by era5_site.sh) is above the threshold, unless the weather
-already stops it. The threshold is 469's chain at the site's own topsoil: the laden rover's VCI50 75.7 psi -> the
-moisture by weight at which the topsoil's USCS class's remoulded cone index (CRREL SR04-1 T5.2.1) meets it -> a
-volumetric water content by the horizon's bulk density -> ERA5-Land's scale by relative wetness between the
-horizon's wilting point (15 bar) and field capacity (1/3 bar), onto the texture class of ERA5-Land at the cell
-(above field capacity, between it and saturation); low and high loss the chain's +/-0.026 (task 466, OzNet).
-Table B4 (408's rain rule) is still written; where B5 is, the site file's mud_days is B5's.
+A window may take public holidays off (holidays_off, the dates from the site file's
+operations.hours_a_day.holidays: fixed dates and nth weekdays of a month, the dates themselves, no
+substitutes) and may count an hour only while the sun is up (sun_up: the sun above the horizon at
+the hour's middle, NOAA's solar position; a permit's hours worked by daylight only). A site file
+with a 'soil' block gets table B5, the reference's mud method (site/weather/weather.py table A5):
+an hour of a window is lost to mud when ERA5-Land's hourly 0-7 cm soil moisture at the site
+(SM_JSON, fetched by era5_site.sh) is above the threshold, unless the weather already stops it.
+The threshold is the reference's chain at the site's own topsoil: the laden rover's VCI50 75.7 psi
+-> the moisture by weight at which the topsoil's USCS class's remoulded cone index (CRREL SR04-1
+T5.2.1) meets it -> a volumetric water content by the horizon's bulk density -> ERA5-Land's scale
+by relative wetness between the horizon's wilting point (15 bar) and field capacity (1/3 bar), onto
+the texture class of ERA5-Land at the cell (above field capacity, between it and saturation); low
+and high loss the chain's +/-0.026 (the chain against OzNet K14/K12). Table B4 (the rain rule) is
+written too; where B5 is, the site file's mud_days is B5's.
 """
 
 import json
@@ -48,16 +51,17 @@ MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 LIMITS = dict(gust=12.0, rain=1.0, heat=35.0)
 CAUSES = ("heat", "gust", "rain", "thunder")
 VARS = "temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,weather_code"
-# Task 472: 469's chain (site/weather/weather.py MUD_RULES; reference_site.json mud_days, S28, S29).
-VCI50_PSI = 75.7  # the laden rover's 50-pass vehicle cone index (task 469, WES TM 3-240)
+# The reference's mud chain (site/weather/weather.py MUD_RULES; reference_site.json mud_days,
+# S28, S29).
+VCI50_PSI = 75.7  # the laden rover's 50-pass vehicle cone index (WES TM 3-240)
 RCI = {
     "CL": (15.506, 3.530),
     "CH": (13.686, 2.705),
 }  # remoulded RCI = exp(c1 - c2 ln MC) psi (CRREL SR04-1 T5.2.1)
 ERA5_LAND = {
     "medium": (0.151, 0.347, 0.439)
-}  # wilting point, field capacity, saturation (H-TESSEL, as 466, 469)
-CHAIN_ERR = 0.026  # task 466: the chain against OzNet K14/K12
+}  # wilting point, field capacity, saturation (H-TESSEL)
+CHAIN_ERR = 0.026  # the chain against OzNet K14/K12
 
 
 def url(site):
@@ -90,8 +94,8 @@ def sm_url(site):
 
 
 def holidays(rules, years):
-    """Task 472: the dates of the site file's public holidays: fixed [month, day(, first year)] and nth weekdays
-    [month, weekday (Monday 0), n (-1 the last)]."""
+    """The dates of the site file's public holidays: fixed [month, day(, first year)] and nth
+    weekdays [month, weekday (Monday 0), n (-1 the last)]."""
     out = set()
     for y in years:
         for f in rules.get("fixed", []):
@@ -133,9 +137,9 @@ def sun_elevation(t, lat, lon):
 
 
 def in_window(w, lt, hol=frozenset(), sun=None):
-    """Whether local time lt is in window w (hours past 24 belong to the day before); task 472: not on a public
-    holiday of hol where the window takes them off, and only while the sun is up (sun: the elevation at the hour's
-    middle) where it says sun_up."""
+    """Whether local time lt is in window w (hours past 24 belong to the day before); not on a
+    public holiday of hol where the window takes them off, and only while the sun is up (sun: the
+    elevation at the hour's middle) where it says sun_up."""
     if w.get("sun_up") and (sun is None or sun <= 0):
         return False
     for back in (0, 1):
@@ -149,7 +153,8 @@ def in_window(w, lt, hol=frozenset(), sun=None):
 
 
 def mud_threshold(soil):
-    """Task 472: 469's chain at the site's topsoil -> {mc, theta, wp, fc, sat, model, mid, low, high} (m3/m3)."""
+    """The reference's chain at the site's topsoil -> {mc, theta, wp, fc, sat, model, mid, low,
+    high} (m3/m3)."""
     uscs, tex = soil["uscs"]["value"], soil["era5_land_texture"]["value"]
     if uscs not in RCI or tex not in ERA5_LAND:
         raise SystemExit(
@@ -184,7 +189,8 @@ def mud_threshold(soil):
 
 
 def ssurgo(site):
-    """Task 472: the site's map unit and its major component's top horizon from NRCS Soil Data Access (no key)."""
+    """The site's map unit and its major component's top horizon from NRCS Soil Data Access (no
+    key)."""
     import urllib.request
 
     w = site["weather"]
@@ -373,9 +379,10 @@ def main(argv):
                 open_h - lost,
             )
         )
-    # B4 (task 408): post-rain days too wet to drive, as the reference's table A5 (site/weather/weather.py): the
-    # day's rain the sum of the ERA5 hours over the local calendar day; a rule (mm, n) loses the window's hours of
-    # the n days after a day of at least mm that the weather has not already stopped.
+    # B4: post-rain days too wet to drive, as the reference's table A5 (site/weather/weather.py):
+    # the day's rain the sum of the ERA5 hours over the local calendar day; a rule (mm, n) loses the
+    # window's hours of the n days after a day of at least mm that the weather has not already
+    # stopped.
     day_rain = {}
     for r in rows:
         day_rain[r["lt"].date()] = day_rain.get(r["lt"].date(), 0.0) + (r["rain"] or 0.0)
@@ -418,8 +425,9 @@ def main(argv):
     with open(argv[2], "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out) + "\n")
     if day is not None and argv[2].endswith(".weather.md"):
-        # Task 478: each calendar day's hours worked in the site's default window (the weather's causes and B5's mid
-        # mud threshold off; the day a shift starts), from which site/site_start_years.py takes each start year's days.
+        # Each calendar day's hours worked in the site's default window (the weather's causes and
+        # B5's mid mud threshold off; the day a shift starts), from which site/site_start_years.py
+        # takes each start year's days.
         with open(
             argv[2][: -len(".weather.md")] + ".day_hours.csv", "w", encoding="utf-8", newline="\n"
         ) as f:
@@ -432,7 +440,8 @@ def main(argv):
 
 
 def b5(site, rows, sel, wins, ndays, sm_path, P):
-    """Task 472: table B5, hours too wet to drive by the reference's method (site/weather/weather.py table A5)."""
+    """Table B5, hours too wet to drive by the reference's method (site/weather/weather.py table
+    A5)."""
     if not sm_path:
         raise SystemExit(
             "era5_site.py: the site file has a soil block: give the ERA5-Land soil moisture (SM_JSON)"

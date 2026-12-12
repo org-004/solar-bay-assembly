@@ -13,7 +13,7 @@ The model holds no copy of another program's figures. At the tree it is given it
   the rover     interfaces/rover_envelope.json, by field name: speed_travel, accel_travel,
                 turning_radius, length, width; and each bay's length from its 'bays'.
   the site      site/reference_site.json (this program's own data), or another site file given
-                (read(tree, site=PATH), task 380: a second case such as site/sites/benban_16_2.json).
+                (read(tree, site=PATH): a second case such as site/sites/benban_16_2.json).
   hardware      site/cell_parts.csv (this program's own data): the cell's parts in series, each
                 with its count, MTBF (source or ours), repair time with the spares on site;
                 q = sum(count x MTTR / MTBF) is the hardware's downtime a working hour.
@@ -194,9 +194,9 @@ def site_rel(tree, path):
 
 
 def use_window(data, name):
-    """Task 380: the site data with its working window NAME (operations.hours_a_day.windows, each with its
-    'hours' worked a day) as its hours: hours_a_day, window_h, work_starts_h and move_in_stop set from it, and
-    the case named. The data are copied, not changed."""
+    """The site data with its working window NAME (operations.hours_a_day.windows, each with its
+    'hours' worked a day) as its hours: hours_a_day, window_h, work_starts_h and move_in_stop set from
+    it, and the case named. The data are copied, not changed."""
     import copy
 
     data = copy.deepcopy(data)
@@ -239,8 +239,8 @@ def commit_of(tree, files):
 
 
 def read(tree, site_file=None, window=None):
-    """Everything the model reads, with where each came from. site_file: another site than the reference
-    (task 380); window: one of its working windows (use_window), default the file's own hours."""
+    """Everything the model reads, with where each came from. site_file: another site than the
+    reference; window: one of its working windows (use_window), default the file's own hours."""
     vid, c = cell(tree)
     rel = site_rel(tree, site_file)
     data = site(tree, rel)

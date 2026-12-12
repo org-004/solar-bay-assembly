@@ -1,4 +1,4 @@
-// Every arm's other steps of bay 0 in physics (run 204): the steps that are
+// Every arm's other steps of bay 0 in physics: the steps that are
 // not a module's take and set nor a rail's take and set (PhysicsRun runs
 // those), that is the pin arms' magazine takes, locates, pins and swages, the
 // bolt arm's strap bolts and every arm's way back to its wait pose.
@@ -24,8 +24,8 @@
 //     work and let go when the plan's arm stops holding it;
 //   - hold_s at the chain's first pose, the plan's clock stopped, then the
 //     plan's own angles through ArmFollower (its legs on the smooth
-//     reference of layout/layout_leg_spline.h since task 228), its track driven as PhysicsRun
-//     drives the module arm's;
+//     reference of layout/layout_leg_spline.h), its track driven as PhysicsRun drives the
+//     module arm's;
 //   - every tick the joint and track errors and each motor's force over its
 //     limit; every sample_s the tool's working point against the plan and
 //     the least clearance in physics, the verifier's InstantDistances with

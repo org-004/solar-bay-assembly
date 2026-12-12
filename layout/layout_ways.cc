@@ -1,4 +1,4 @@
-// See layout/layout_ways.h: first_rail_early and ways_when_clear (run 222).
+// See layout/layout_ways.h: first_rail_early and ways_when_clear.
 
 #include "layout/layout_ways.h"
 
@@ -94,7 +94,7 @@ std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>&
 void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const ArmUse& arm,
                 size_t si, int pallet_total, int taken, Built* b) {
   if (!layout.line) return;
-  // takes_early (run 290): an arm that takes no module plans beside full
+  // takes_early: an arm that takes no module plans beside full
   // pallets, less what LineTaken counts as gone. The points are read where
   // the bay takes them, `taken` on (BuiltAfter takes `taken` off again).
   const int on = std::max(0, b->on_pallets - taken);
@@ -122,7 +122,7 @@ bool TakesAhead(const Layout& layout, const BayStep& step) {
 
 bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step) {
   const int stage = StageIndexOf(layout, step);
-  // takes_early (run 290): each arm's first take of the stage, rail or module.
+  // takes_early: each arm's first take of the stage, rail or module.
   if (TakesEarly(layout) && (step.kind == "rail_take" || step.kind == "module_take")) {
     for (const BayStep& s : steps) {
       if (s.kind == step.kind && s.arm == step.arm && StageIndexOf(layout, s) == stage) {
@@ -184,7 +184,7 @@ std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& ste
                            const BayStep& step) {
   std::vector<int> out;
   if (!HeldAtWorkStep(layout, step.kind, step.index)) return out;
-  // A pair's second set holds both modules (layout/layout_pair.h, run 331).
+  // A pair's second set holds both modules (layout/layout_pair.h).
   const int other = step.kind == "module_set" ? PairPartner(layout, step.index) : -1;
   for (const BayStep& q : steps) {
     const int qm = q.index / bay::kPinsPerModule;
@@ -367,7 +367,7 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
   // the other bay in the lane is not held to this bay's ways; the verifier
   // measures it against both bays.
   if (BackToBack(*run.layouts[e.bay]) && bay != e.bay) return true;
-  // R2: a to_wait step of the bay going out, through its bay_out and the
+  // ways_when_clear: a to_wait step of the bay going out, through its bay_out and the
   // next bay's tube_in beside it (two rovers).
   if ((e.kind == "bay_out" && bay == e.bay) || (e.kind == "tube_in" && bay == e.bay - 1)) {
     if (BackThroughWay(*run.layouts[bay], *own)) return true;
@@ -381,7 +381,7 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
   }
   if (e.kind == "bay_out") return BackThroughWay(L, *own);
   if (e.bay != 0 || !AnyEarlyTake(L)) return false;
-  // R1 in bay 0: from the start of the first stage's first rail take on.
+  // first_rail_early in bay 0: from the start of the first stage's first rail take on.
   const std::vector<BayStep>& steps = run.reports[0]->steps;
   for (const BayStep& q : steps) {
     if (!FirstRailEarly(L, steps, q) || StageIndexOf(L, q) != 0) continue;
@@ -403,7 +403,7 @@ std::vector<std::string> WaysFaults(
   if (!any || plan.figures.sample_s <= 0.0) return out;
   const PlanPlayer player(scene, run, plan);
   DataPtr data = scene.MakeData();
-  std::map<const LayoutScene*, DataPtr> twin_data;  // A mixed run's other layout (task 267).
+  std::map<const LayoutScene*, DataPtr> twin_data;  // A mixed run's other layout.
   const double floor = plan.figures.clearance_m - options.tolerance_m;
   struct Least {
     double m = 1e300;

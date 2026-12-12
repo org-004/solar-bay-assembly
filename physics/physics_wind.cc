@@ -1,11 +1,10 @@
-// Wind on the run's modules and the load on the suction grip's cups (task
-// 419; the cups' limit since task 471). See PhysicsOptions
-// (physics/physics_run.h): wind_* and cups. With SBA_GRIP_TRACE set to a
-// file, every tick a module is held in free air appends: module, body, plan
-// time, step, segment kind, the averaged force (x, y, z) and moment about the
-// anchor in the module's frame, the friction needed (exact limit, averaged),
-// the peel, task 419's sum on the same load, and the exact limit on the
-// tick's load alone (docs/rover-cell-wet-grip/grip_models.py reads it).
+// Wind on the run's modules and the load on the suction grip's cups. See
+// PhysicsOptions (physics/physics_run.h): wind_* and cups. With SBA_GRIP_TRACE
+// set to a file, every tick a module is held in free air appends: module, body,
+// plan time, step, segment kind, the averaged force (x, y, z) and moment about
+// the anchor in the module's frame, the friction needed (exact limit, averaged),
+// the peel, GripFrictionSum on the same load, and the exact limit on the tick's
+// load alone (docs/rover-cell-wet-grip/grip_models.py reads it).
 
 #include <algorithm>
 #include <cmath>
@@ -100,7 +99,7 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
   }
   std::vector<double> capacity(n);
   // The friction the cups need for a load (force in the module's frame, then
-  // moment about the anchor; task 471): each cup holds its force less its own
+  // moment about the anchor): each cup holds its force less its own
   // pull (a plane's share of the pull and the peel moments), and the cups
   // together the exact limit of physics/grip_limit.h; with the support
   // engaged the hooks take the force across the long side and the twist.
@@ -119,7 +118,7 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
       for (const double c : capacity) total += c;
       return total > 0.0 ? std::abs(a[0]) / total : 1e9;
     }
-    // GripFrictionNeeded's value, the cups' grid distances made once a run (task 473).
+    // GripFrictionNeeded's value, the cups' grid distances made once a run.
     if (!grip_limit) grip_limit = std::make_unique<GripLimit>(options.cups);
     return grip_limit->Needed(capacity, a[0], a[1], a[5]);
   };
@@ -182,7 +181,7 @@ void PhysicsRun::Impl::MeasureGrips(double t) {
     if (!judge) needed_pull(a, &most);
     const double peel = most / options.cup_force_n;
     if (trace != nullptr && judge) {
-      // Task 471's comparison: task 419's sum on the same averaged load, and
+      // The trace's comparison: GripFrictionSum on the same averaged load, and
       // the exact limit on this tick's load alone (no window).
       std::vector<double> plain(n);
       double most_now = 0.0;

@@ -1,5 +1,5 @@
-// The KR 210's physics-safe limit with a two-module gripper (task 385,
-// layout/torque_limits.h): run 369 measured +0.131 of physics over inverse
+// The KR 210's physics-safe limit with a two-module gripper
+// (layout/torque_limits.h): physics measured +0.131 over inverse
 // dynamics on line L's pair arm, so 0.86 in place of the single-module 0.88.
 //
 //   1. The limit is the arm's as equipped: a KR 210 with a pair gripper (lines
@@ -7,12 +7,12 @@
 //      the flange's axis (held "module" or "module pair open"), else 0.88; a
 //      KR 210 with one module (rover_cell_v13's module arms) keeps 0.88
 //      holding anything; KR 20 and KR 10 their own.
-//   2. plan_layout's refusal (TimingOverLimit): M (v54), timed at 0.87, is
+//   2. plan_layout's refusal (TimingOverLimit): M, timed at 0.87, is
 //      refused; N is not; v13's KR 210s timed at 0.90 against 0.88 are not
 //      held by it; with off_axis_torque_limit the rest may be timed to 0.88.
 //   3. The gate: a pair arm at 0.869 (M's figure) fails, at 0.859 passes, and
 //      its basis states the pair's limit; one without a pair does not.
-//   4. The chosen cards' module arm (rover_cell_line_n, line O of task 387,
+//   4. The chosen cards' module arm (rover_cell_line_n, line O,
 //      and their _m8) is held to 0.86 and within it.
 
 #include "layout/torque_limits.h"

@@ -1,6 +1,7 @@
-"""Task 453: loaded only by tools/publish/publish.py audit (this directory on PYTHONPATH). Records, in the file
-$PUBLISH_AUDIT_LOG, every file a generator's Python process opens or lists and every command it starts, so
-that the audit can hold them to the generator's declared inputs (tools/publish/README.md). Standard library."""
+"""Loaded only by tools/publish/publish.py audit (this directory on PYTHONPATH). Records, in the
+file $PUBLISH_AUDIT_LOG, every file a generator's Python process opens or lists and every command it
+starts, so that the audit can hold them to the generator's declared inputs
+(tools/publish/README.md). Standard library."""
 
 import json
 import os

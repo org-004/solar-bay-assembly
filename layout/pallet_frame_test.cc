@@ -1,4 +1,4 @@
-// A take's leg in its pallet's own frame (task 387, layout/layout_line.h,
+// A take's leg in its pallet's own frame (layout/layout_line.h,
 // PalletLegDirection): the retreat draws the module out of its stack at any
 // pallet yaw. A world-frame leg written for yaw 90 does not at yaw 180.
 
@@ -70,7 +70,7 @@ TEST(PalletFrame, AtYawNinetyItIsTheLinesWorldLeg) {
   }
 }
 
-// Task 382's probe: pallet 1 at yaw 180 beyond platform a's -Y end. The old
+// A probe: pallet 1 at yaw 180 beyond platform a's -Y end. A
 // world-frame leg moves along the stack (into the next module), not out of it.
 TEST(PalletFrame, TheWorldLegDragsThroughTheStackAtYaw180) {
   const Layout l = TwoPallets(90.0, 180.0);

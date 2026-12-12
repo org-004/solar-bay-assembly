@@ -12,7 +12,7 @@
 namespace cell::field_placement {
 namespace {
 
-// m/s: the entry's drive speed, the envelope's speed_travel before task 355.
+// m/s: the entry's drive speed (see Load).
 constexpr double kEntryDriveSpeed = 1.0;
 
 const interfaces::RoverEnvelope& Envelope() {
@@ -29,15 +29,14 @@ RoverMachine Load() {
   RoverMachine r{};
   r.mass = env.value("mass");
   r.length = env.value("length");
-  // Task 486: the envelope's width (1.29 m, run 352's body) as the scene's
-  // body; 355 to 464 kept 1.40 m (its roll and yaw inertia move placed_s).
+  // The envelope's width (1.29 m) is the scene's body.
   r.width = env.value("width");
   r.height = env.value("height");
   r.ground_clearance = env.value("ground_clearance");
   r.track = env.value("track");
   r.wheelbase = env.value("wheelbase");
-  // Half the masts' spacing (run 176: mast_y need not be symmetric about
-  // the bay's centre; task 181 places the bay's CoG off the masts' midpoint).
+  // Half the masts' spacing (mast_y need not be symmetric about the bay's centre: the bay's CoG
+  // sits off the masts' midpoint).
   r.hold_half = (env.value("mast_y_max") - env.value("mast_y_min")) / 2.0;
   r.side_shift = env.value("cradle_side_shift_max");
   r.axis_min = env.value("tube_axis_height_min");
@@ -46,10 +45,8 @@ RoverMachine Load() {
   r.end_height_difference = env.value("end_height_difference");
   r.axial_travel = env.value("axial_travel");
   r.accel_travel = env.value("accel_travel");
-  // Task 355: the envelope's speed_travel is 2.0 m/s with the suspension
-  // unlocked; the entry is driven locked, and its speed is a placement
-  // question, so the scene keeps today's 1.0 m/s (run 099) until a placement
-  // task sets it.
+  // The envelope's speed_travel is 2.0 m/s with the suspension unlocked; the entry is driven
+  // locked, and its speed is a placement question, so the scene uses 1.0 m/s.
   r.speed_travel = kEntryDriveSpeed;
   r.grip_force = env.value("grip_force");
   r.steering_lock = env.value("steering_lock");

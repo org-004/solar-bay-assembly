@@ -258,7 +258,7 @@ Layout ReadOnPlatforms(const Json& j) {
                         "is \"after_all_bolts\", \"after_their_rails\" or \"take_ahead\", not \"" +
                             l.order.modules_start + "\"");
     }
-    if (o.contains("module_set_after")) {  // Task 262: absent = "rail_bolts".
+    if (o.contains("module_set_after")) {  // Absent = "rail_bolts".
       l.order.module_set_after = String(o.at("module_set_after"), Sub(op, "module_set_after"));
       if (l.order.module_set_after != "rail_bolts" && l.order.module_set_after != "rail_sets") {
         throw LayoutError(

@@ -1,7 +1,7 @@
-// The planner's cache of move trajectories (task 315). Planner::Check and
+// The planner's cache of move trajectories. Planner::Check and
 // Planner::StateAt (layout/layout_plan.cc) read where an arm is at every
 // sample of the schedule, and ConfigAt (layout/layout_plan_data.h) solves a
-// move's trajectory again at each call: 19% of the planner's CPU (run 313).
+// move's trajectory again at each call: 19% of the planner's CPU.
 // MoveTrajectoryCache keeps each move's trajectory, keyed by everything
 // SegmentTrajectory (layout/layout_player.h) reads of the segment: the arm,
 // the path, speed_scale, rounding and path_speed, compared bit for bit. The arm's

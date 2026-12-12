@@ -1,4 +1,4 @@
-// Task 432: the field's scene draws its rover with the rover's look
+// The field's scene draws its rover with the rover's look
 // (viewer/rover_look.h): the look's colours as its materials, and the look's
 // shapes, in its order, as the geoms that wear them.
 #include "field_placement/placement_visual.h"

@@ -23,17 +23,19 @@ CELL_WIDTH = 7.2  # its pad across the corridor (ours)
 
 
 def role_widths(ws, n):
-    """Task 482: n corridors' widths from a site file's list ws (south to north). Its own count: ws as listed. Another
-    (a caller that changes the number of bands: a test's small site, the sensitivity's columns of blocks) keeps each
-    corridor's role: the outer two as listed, the cell's (the widest, standing at the middle corridor, n - 1) // 2,
-    where never_station puts it) and every other one at the list's commonest width between those."""
+    """n corridors' widths from a site file's list ws (south to north). Its own count: ws as listed.
+    Another (a caller that changes the number of bands: a test's small site, the sensitivity's
+    columns of blocks) keeps each corridor's role: the outer two as listed, the cell's (the widest,
+    standing at the middle corridor, n - 1) // 2, where never_station puts it) and every other one
+    at the list's commonest width between those."""
     if len(ws) == n:
         return list(ws)
     cell = max(ws)
     if n < 3:
         return [cell] * n
-    # Task 491: only corridors with lanes (6 m and wider) are candidates: a paired layout's gaps serve no band, and a
-    # caller that changes the band count serves each band from its nearer end (Site.corridor_of).
+    # Only corridors with lanes (6 m and wider) are candidates: a paired layout's gaps serve no
+    # band, and a caller that changes the band count serves each band from its nearer end
+    # (Site.corridor_of).
     inner = [w for w in ws[1:-1] if w != cell and w >= 6.0] or [cell]
     out = [max(set(inner), key=lambda w: (inner.count(w), w))] * n
     out[0], out[-1], out[(n - 1) // 2] = ws[0], ws[-1], cell
@@ -47,7 +49,7 @@ class Site:
         self.rows_per_block = int(value(lay, "rows_per_block"))
         self.cols = int(value(lay, "blocks_east_west"))
         self.bands = int(value(lay, "blocks_north_south"))
-        # Each corridor's own width, south to north (task 479's study, the reference's since task 482), or one width
+        # Each corridor's own width, south to north (the reference's), or one width
         # for every corridor (corridor_width_m, the second sites'). cw: that one width, None when they differ.
         cws = lay.get("corridor_widths_m")
         self.cws = (
@@ -81,10 +83,11 @@ class Site:
         # Lanes 3 m in from each corridor's edges (none in a corridor under 6 m: no route uses one).
         self.lane_offs = [w / 2 - 3.0 if w >= 6.0 else None for w in self.cws]
         self.lane_off = self.lane_offs[0] if self.cw is not None else None
-        # Task 491: the corridor that serves each band, south to north, as the site file names it (band_corridors: b
-        # from its south end, b + 1 its north end), or None: each band from whichever end is nearer the cell. A caller
-        # that changes the number of bands (a test's small site, the sensitivity's columns) gets None, as role_widths
-        # keeps the corridors' roles.
+        # The corridor that serves each band, south to north, as the site file names it
+        # (band_corridors: b from its south end, b + 1 its north end), or None: each band from
+        # whichever end is nearer the cell. A caller that changes the number of bands (a test's
+        # small site, the sensitivity's columns) gets None, as role_widths keeps the corridors'
+        # roles.
         bc = lay.get("band_corridors")
         self.serve = [int(j) for j in value(bc)] if bc and len(value(bc)) == self.bands else None
         for b, j in enumerate(self.serve or []):
@@ -136,8 +139,8 @@ class Site:
 
     # --- routes ------------------------------------------------------------------
     def corridor_of(self, b, x_from, j_from):
-        """The corridor a row of band b is served from: the site file's (task 491), else the one of its two ends nearer
-        by track."""
+        """The corridor a row of band b is served from: the site file's, else the one of its two
+        ends nearer by track."""
         if self.serve is not None:
             return self.serve[b]
         return min((b, b + 1), key=lambda j: (self._ew_ns(x_from, j_from, x_from, j), j))
@@ -209,7 +212,7 @@ class Site:
         (x1, y1), (x2, y2) = p, q
         if abs(y1 - y2) < 1e-9:
             for j in range(self.bands + 1):
-                if self.lane_offs[j] is None:  # no lanes (task 482)
+                if self.lane_offs[j] is None:  # no lanes
                     continue
                 for d in "EW":
                     if abs(y1 - self.lane_y(j, d)) < 1e-6:
@@ -253,9 +256,7 @@ class Site:
         if abs(x1 - x2) < 1e-9 and abs(y1 - y2) > 1e-9:  # north-south piece: corridor lanes
             lo, hi = min(y1, y2), max(y1, y2)
             for j in range(self.bands + 1):
-                if (
-                    self.lane_offs[j] is None
-                ):  # a corridor with no lanes (task 482): nothing to cross
+                if self.lane_offs[j] is None:  # a corridor with no lanes: nothing to cross
                     continue
                 for d in "EW":
                     y = self.lane_y(j, d)
@@ -290,7 +291,7 @@ class Site:
                 "y0": [round(self.band_y0(b), 3) for b in range(self.bands)],
             },
             "corridors_y": [round(self.corridor_y(j), 3) for j in range(self.bands + 1)],
-            # Task 482: one width (the second sites') as before; widths that differ (the reference's) as a list, each
+            # One width (the second sites'); widths that differ (the reference's) as a list, each
             # corridor's lanes' offset from its centre beside them (null: a corridor with no lanes).
             **(
                 {"corridor_width_m": self.cw, "lane_offset_m": self.lane_off}
@@ -299,7 +300,7 @@ class Site:
             ),
             **(
                 {"band_corridors": self.serve} if self.serve is not None else {}
-            ),  # task 491: each band's corridor
+            ),  # each band's corridor
             "roads_x": [round(self.road_x(k), 3) for k in range(self.cols + 1)],
             "road_width_m": self.rw,
             "cell_pad_m": [2 * CELL_HALF, CELL_WIDTH],

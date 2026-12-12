@@ -32,7 +32,7 @@ void StepFaults(const FaultTables& tables, int bay, const std::string& type, int
     c.unit = "of the motor's limit";
     Add(tables, c, out);
   }
-  // Task 476: a fastener waiting at its work point against the part coming
+  // A fastener waiting at its work point against the part coming
   // down onto it (fasten_at_seat), on its own; the step's clearance is then
   // not counted again for the same pair.
   bool seat_counted = false;

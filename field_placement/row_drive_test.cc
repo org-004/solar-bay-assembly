@@ -1,11 +1,9 @@
-// Task 418: the row built out from its drive (row_drive.h): the neck-leading
-// bay's figures, the mirrored entry, and four placements at zero errors on
-// 300 kN/m: the 9-module bay neck first into a placed bay and onto the
-// drive's adapter within every limit, and the two entries run 416's R2
-// table counted possible that the scene finds blocked (C16): heading away
-// from a placed bay (the near mast stands in its modules at the entry's
-// start) and the neck-leading 8-module bay at the envelope's grips heading
-// toward it (its own pile B in the body's path).
+// The row built out from its drive (row_drive.h): the neck-leading bay's figures, the mirrored
+// entry, and four placements at zero errors on 300 kN/m: the 9-module bay neck first into a
+// placed bay and onto the drive's adapter within every limit, and two entries the scene finds
+// blocked (C16): heading away from a placed bay (the near mast stands in its modules at the
+// entry's start) and the neck-leading 8-module bay at the envelope's grips heading toward it (its
+// own pile B in the body's path).
 #include "field_placement/row_drive.h"
 
 #include <cmath>
@@ -22,15 +20,15 @@ namespace cell::field_placement {
 namespace {
 
 TEST(RowDrive, NeckLeadingFigures) {
-  // Task 464: the default bay leads with its neck, the 8 at the envelope's
-  // hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck).
+  // The default bay leads with its neck, the 8 at the envelope's hold_3/hold_7 from its plain end
+  // (hold_2/hold_6 from its neck).
   BayFigures eight = EightModuleBay();
   EXPECT_TRUE(eight.neck_leads);
   EXPECT_NEAR(eight.CgOffset(), 0.572, 1e-6);  // away from the joint
   EXPECT_NEAR(eight.NearOverhang(), 1.876, 1e-6);
   EXPECT_NEAR(eight.FarOverhang(), 3.020, 1e-6);
   const BayFigures mirrored =
-      Mirrored(eight);  // hold_2/hold_6 from its plain end, neck first: task 418's blocked 8
+      Mirrored(eight);  // hold_2/hold_6 from its plain end, neck first: the blocked 8
   EXPECT_NEAR(mirrored.CgOffset(), -0.572, 1e-6);  // toward the joint
   EXPECT_NEAR(mirrored.NearOverhang(), 3.020, 1e-6);
   EXPECT_EQ(Mirrored(mirrored).near_hold, 3);
@@ -63,8 +61,7 @@ TEST(RowDrive, EntryMirrored) {
 
 TEST(RowDrive, PlacementsAtZeroErrors) {
   RunSettings neck;
-  ASSERT_TRUE(
-      neck.model.bay.neck_leads);  // the 9-module bay, neck first: the default since task 464
+  ASSERT_TRUE(neck.model.bay.neck_leads);  // the 9-module bay, neck first: the default
   {  // the site's first bay (its release senses the modes the others are shaped for), as
      // placement_sweep does
     RunSettings first = neck;
@@ -75,7 +72,7 @@ TEST(RowDrive, PlacementsAtZeroErrors) {
   drive.model.on_drive = true;
   away.model.heading = -1;
   eight.model.bay =
-      Mirrored(EightModuleBay());  // task 418's 8: hold_2/hold_6 from its plain end, neck first
+      Mirrored(EightModuleBay());  // the blocked 8: hold_2/hold_6 from its plain end, neck first
   eight.model.heading = 1;
   const RunSettings* sets[4] = {&neck, &drive, &away, &eight};
   Placement p[4];

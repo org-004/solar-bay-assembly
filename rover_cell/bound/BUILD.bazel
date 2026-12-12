@@ -76,7 +76,7 @@ cc_test(
     deps = [":bound"],
 )
 
-# The line's bound (line_bound.h, run 291): a small line by hand and lines F's, H's, I's and J's files.
+# The line's bound (line_bound.h): a small line by hand and the line layouts' files.
 cc_test(
     name = "line_bound_test",
     size = "small",

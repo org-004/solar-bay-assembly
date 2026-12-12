@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Makes the 8-module variant of a rover-beneath layout from its 9-module file
-(task 196): rover_cell/layouts/<name>.json -> rover_cell/layouts/<name>_m8.json.
+"""Makes the 8-module variant of a rover-beneath layout from its 9-module file:
+rover_cell/layouts/<name>.json -> rover_cell/layouts/<name>_m8.json.
 
 The cell is the same: stations, arms, tracks, tools, stocks, pallets, items,
 ports, margins, process times, speeds, legs, stage offsets and the rover's
@@ -15,7 +15,7 @@ count changes:
   - an arm's stops given one per rail or one per module: the last one dropped
     (they are indexed by the part, so the others stay where they were).
   - order.modules: module 8 dropped, then each stage whose modules changed is
-    ordered by v7's rule (run 142, docs/rover-cell-order/): first a module of
+    ordered by v7's rule (docs/rover-cell-order/): first a module of
     the pin arm that has two of the stage's modules, then the other pin arm's,
     then the first arm's second. The rule's reason is that the arm with more
     of the stage's work should not wait for the module arm; so "has two of the
@@ -25,10 +25,10 @@ count changes:
     module 6 and the swages of holes 28-29, pin_arm_b 10 on module 7: 6, then 7).
     With equal shares, the 9-module file's order of what is left.
   - the rover's grips stay the 9-module bay's, hold_3/hold_7 counted from the
-    plain end (task 464, interfaces/rover_envelope.json): hold_2/hold_6
-    counted from the neck, which leads into the row in the field. Before task
-    464 they moved one hold toward the plain end (hold_2/hold_6, runs 174,
-    176, 181), which the field cannot place neck first (task 418).
+    plain end (interfaces/rover_envelope.json): hold_2/hold_6 counted from the
+    neck, which leads into the row in the field. With --legacy they move one
+    hold toward the plain end (hold_2/hold_6), which the field cannot place
+    neck first.
   - the text that names those (name, title, summary, staging notes, the
     order's notes).
 The tube's plain end stays where it was at every stage, so the stops of the
@@ -42,7 +42,7 @@ import json
 import os
 import sys
 
-HOLE_KINDS = ("locate", "pin", "swage", "rivet")  # rivet: a line's rivet arms (run 304)
+HOLE_KINDS = ("locate", "pin", "swage", "rivet")  # rivet: a line's rivet arms
 RAIL_KINDS = ("rail_take", "rail_set", "strap_bolt")
 MODULE_KINDS = ("module_take", "module_set")
 PIN_KIND = "locate"  # the kind whose points say which pin arm a module is
@@ -97,12 +97,12 @@ def hole_steps(layout, arm, mods):
 
 
 def stage_order(layout, mods, order9):
-    """v7's rule over one stage's modules (run 142): the pin arm with more of the
+    """v7's rule over one stage's modules: the pin arm with more of the
     stage's hole steps first (at 9 modules the arm with two of the stage's three
     modules), then the other pin arm's module, then the first arm's second.
     With equal shares, the 9-module order of what is left."""
     keep = [m for m in order9 if m in mods]
-    if "line" in layout:  # A line fastens as it sets: no pin arms (task 284).
+    if "line" in layout:  # A line fastens as it sets: no pin arms.
         return keep
     by_arm = {}
     for m in keep:
@@ -152,7 +152,7 @@ def retake_line_pallets(L, size=36):
 
 
 def retake_pair_pallets(L, takes, size):
-    """A two-module gripper's pallets (task 331): one take row over both
+    """A two-module gripper's pallets: one take row over both
     pallets; a stop's first module in the order is frame 1's, from the
     pallet of frame 1, its second frame 2's. Points as retake_line_pallets."""
     order = L["order"]["modules"]
@@ -187,9 +187,8 @@ def replace_text(s, pairs):
 
 
 def make_m8(src, legacy=False):
-    """The 8-module twin of src. legacy: as before task 464, the grips one hold
-    nearer the plain end (hold_2/hold_6), the twins of the versions registered
-    before it (rover_cell/bay_count/README.md)."""
+    """The 8-module twin of src. legacy: the grips one hold nearer the plain end
+    (hold_2/hold_6), the twins of the versions registered with that rule."""
     L = copy.deepcopy(src)
     name = L["name"]
     if L.get("bay_modules", N9) != N9:
@@ -197,7 +196,7 @@ def make_m8(src, legacy=False):
     if L.get("base") != "rover_lane" or "form" in L.get("rover", {}):
         raise ValueError("%s: not a rover-beneath layout (base rover_lane, the body form)" % name)
 
-    # The bay's count, written after "base" as run 141 did.
+    # The bay's count, written after "base".
     out = {}
     for k, v in L.items():
         out[k] = v
@@ -293,12 +292,12 @@ def make_m8(src, legacy=False):
             % (name, name, name, src["order"].get("note", ""))
         )
 
-    # A line's pallets (task 284): each module arm's pallet holds its takes,
+    # A line's pallets: each module arm's pallet holds its takes,
     # bay after bay, in the order of module sets at 8 (as make_line.py does).
     if "line" in L:
         retake_line_pallets(L)
 
-    # The rover's grips: the 9-module bay's (task 464), so its text stands;
+    # The rover's grips: the 9-module bay's, so its text stands;
     # legacy, one hold nearer the plain end.
     pairs = []
     if legacy:

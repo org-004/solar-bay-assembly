@@ -1,4 +1,4 @@
-// Task 388: P1's snapshot moved by the grip IMU (p1_imu.h), checked by hand.
+// P1's snapshot moved by the grip IMU (p1_imu.h), checked by hand.
 #include "field_placement/p1_imu.h"
 
 #include <cmath>

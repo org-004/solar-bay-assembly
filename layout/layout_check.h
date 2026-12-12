@@ -201,7 +201,7 @@
 // load's mass. That reading of a payload diagram is ours. A load above the
 // rated payload passes where one of the catalogue's payload_curves (the
 // diagram's curves for heavier loads at shorter centres) holds it: the row's
-// limit is then that curve's mass (CurveHolding, task 332). The detail adds
+// limit is then that curve's mass (CurveHolding). The detail adds
 // "centre of mass <a> m along the flange's axis (rated to <A>|none
 // stated), <l> m across (rated to <L>|none stated)".
 //
@@ -539,7 +539,7 @@ struct WorkPoint {
   int hole = -1;            // The hole of the module, 0..3.
   int pallet = -1;          // module_take: the pallet place.
   int pallet_modules = -1;  // module_take: modules on its pallet, j's included.
-  bool x_signed = false;    // The tool's x is `x` with its sign (a pair gripper, run 331).
+  bool x_signed = false;    // The tool's x is `x` with its sign (a pair gripper).
 };
 // A pair gripper's takes and sets (layout/layout_pair.h): its working point
 // between its frames, the tool's x signed. Called by WorkPoints.

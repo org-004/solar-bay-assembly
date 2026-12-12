@@ -1,4 +1,4 @@
-"""docs/img/bay_placement_rover.gif: one bay placed by the rover beneath the modules (task 146), side view.
+"""docs/img/bay_placement_rover.gif: one bay placed by the rover beneath the modules, side view.
 
 Input: the CSV that `placement_sweep --baseline --frames FILE` writes (the
 bays' bodies, the joint's sites, the saddles and the rover in Y and Z every

@@ -1,11 +1,11 @@
-// A layout's retreat_legs (layout/layout.h, run 036): the figures of a leg that
+// A layout's retreat_legs (layout/layout.h): the figures of a leg that
 // leaves contact into free air. With the field a retreat is timed at its
 // figures and an approach keeps leg_speed and leg_accel; the plan file names
-// them and the verifier holds a plan to the layout's. Without it everything
-// is as before: a retreat is timed as an approach, the plan file names no
-// retreat figure, and a plan that brings one is refused. A layout's
-// approach_legs (run 118) does the same for approaches, within bounds of
-// their own (run 193), and leaves a retreat's figures alone.
+// them and the verifier holds a plan to the layout's. Without it a retreat
+// is timed as an approach, the plan file names no retreat figure, and a plan
+// that brings one is refused. A layout's approach_legs does the same for
+// approaches, within bounds of their own, and leaves a retreat's figures
+// alone.
 
 #include <cmath>
 #include <cstdlib>
@@ -103,7 +103,7 @@ TEST(RetreatLegs, TheFieldIsReadAndBounded) {
     return nlohmann::json{{"speed", speed}, {"accel", accel}, {"basis", "test"}};
   };
   EXPECT_TRUE(WithLegs(kNoLegs, legs(0.25, 1.0), &error).has_value()) << error;
-  // Run 193's caps: 2.0 m/s and 10 m/s^2 for a retreat (layout/layout.h).
+  // The caps: 2.0 m/s and 10 m/s^2 for a retreat (layout/layout.h).
   EXPECT_EQ(kMaxRetreatSpeed, 2.0);
   EXPECT_EQ(kMaxRetreatAccel, 10.0);
   EXPECT_TRUE(WithLegs(kNoLegs, legs(2.0, 10.0), &error).has_value()) << error;
@@ -141,14 +141,14 @@ TEST(RetreatLegs, ARetreatRunsAtItsFiguresAndAnApproachAtTheLegs) {
     EXPECT_NEAR(RetreatDuration({a, b, c}, length, m, f),
                 std::max(1.5 * length / 0.5, std::sqrt(6.0 * length / 3.0)), 1e-12);
   }
-  // A 0.15 m retreat: 0.95 s by acceleration at the legs' figures, 0.55 s now.
+  // A 0.15 m retreat: 0.95 s by acceleration at the approach figures, 0.55 s at the retreat's.
   EXPECT_NEAR(RetreatDuration({a, b, c}, 0.15, m, f), std::sqrt(0.3), 1e-12);
   EXPECT_EQ(RetreatDuration({a, b}, 0.0, m, f), 0.0);
   // A joint's speed still bounds a retreat.
   Config far = a;
   far[0] += 2.0;
   EXPECT_NEAR(RetreatDuration({a, far}, 0.05, m, f), 1.5 * 2.0 / m.limits.velocity[0], 1e-12);
-  // And so does its acceleration (run 193): the law's peak is 6 / t^2 of the
+  // And so does its acceleration: the law's peak is 6 / t^2 of the
   // joint's turn, held to the acceleration its moves are planned with.
   Config turn = a;
   turn[0] += 0.5;
@@ -241,7 +241,7 @@ TEST(RetreatLegs, TheVerifierHoldsThePlanToTheLayout) {
   }
 }
 
-// approach_legs (layout/layout.h, run 118): read within its own bounds (193),
+// approach_legs (layout/layout.h): read within its own bounds,
 // and the verifier holds the plan's leg figures to it.
 TEST(ApproachLegs, TheFieldIsReadBoundedAndHeldByTheVerifier) {
   std::string error;
@@ -263,7 +263,7 @@ TEST(ApproachLegs, TheFieldIsReadBoundedAndHeldByTheVerifier) {
   ASSERT_TRUE(fast->approach_legs.has_value());
   EXPECT_EQ(fast->approach_legs->speed, 0.5);
   EXPECT_FALSE(fast->retreat_legs.has_value());
-  // Run 193's caps: 1.0 m/s and 6 m/s^2 for an approach, below a retreat's.
+  // The caps: 1.0 m/s and 6 m/s^2 for an approach, below a retreat's.
   EXPECT_EQ(kMaxApproachSpeed, 1.0);
   EXPECT_EQ(kMaxApproachAccel, 6.0);
   EXPECT_TRUE(with(legs(1.0, 6.0)).has_value()) << error;
@@ -293,7 +293,7 @@ TEST(ApproachLegs, TheFieldIsReadBoundedAndHeldByTheVerifier) {
   EXPECT_FALSE(r1.ok);
   EXPECT_TRUE(AnyFault(r1, "the plan's figure leg_speed is 0.25, not ours, 0.5")) << Faults(r1);
   EXPECT_TRUE(AnyFault(r1, "the plan's figure leg_accel is 1, not ours, 3")) << Faults(r1);
-  // The plan's figures agree, but its approaches were timed at the old ones;
+  // The plan's figures agree, but its approaches were timed at the default ones;
   // its retreats keep theirs (0.25 and 1, the default) and are not at fault.
   Plan faster = *plan;
   faster.figures.leg_speed = 0.5;
@@ -304,7 +304,7 @@ TEST(ApproachLegs, TheFieldIsReadBoundedAndHeldByTheVerifier) {
   EXPECT_FALSE(AnyFault(r2, "leg_speed")) << Faults(r2);
   EXPECT_FALSE(AnyFault(r2, "retreat")) << Faults(r2);
   EXPECT_TRUE(AnyFault(r2, "approach")) << Faults(r2);
-  // The plan file names the retreat's figures, which now differ from the legs'.
+  // The plan file names the retreat's figures, which differ from the legs'.
   const std::string text = PlanToJson(faster);
   EXPECT_NE(text.find("\"retreat_speed\":0.25,\"retreat_accel\":1,"), std::string::npos);
   const std::optional<Plan> back = PlanFromJson(text, &error);

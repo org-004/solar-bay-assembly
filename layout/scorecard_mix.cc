@@ -108,7 +108,7 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
   mix.layout_m8_sha256 = Sha256OfFile(layout_path);
   mix.plan_m8_sha256 = Sha256OfFile(plan_path);
   // The twin's torque gate from its committed card, when that card is of the
-  // twin's plan as it is (task 199).
+  // twin's plan as it is.
   const std::string twin_card =
       ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + mix.layout_m8 + ".json");
   if (!twin_card.empty()) {
@@ -153,7 +153,7 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
                        Fixed(*mix.bound_s_m8, 2) + " and " + Fixed(*mix.bound_s_m9, 2) + " s"
                  : "a bound file of one of the two layouts is missing"),
   };
-  // The changeover (run 206; layout/scorecard.md, "The changeover"): from the
+  // The changeover (layout/scorecard.md, "The changeover"): from the
   // committed mixed run mixed/<name>_mix of this layout and its twin, when there is one.
   const std::string run_path =
       Dir("PLAN_DIR", "rover_cell/plans") + "/mixed/" + card.layout + "_mix.json";

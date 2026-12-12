@@ -1,6 +1,5 @@
-// The reference a physics run plays on a leg (task 228,
-// layout/layout_leg_spline.h), on every approach and retreat of the chosen
-// version v40's committed plans (rover_cell_v12 and its twin, three bays):
+// The reference a physics run plays on a leg (layout/layout_leg_spline.h), on every approach
+// and retreat of the committed plans of rover_cell_v12 and its twin (three bays):
 //   - at each waypoint, at the instant the plan's law reaches it, the smooth
 //     reference is the waypoint, as ConfigAt has it;
 //   - between the leg's first and last millisecond (the leg law's own start
@@ -8,7 +7,7 @@
 //     acceleration as physics takes it (central differences over kDifference,
 //     1 ms, at every 0.5 ms tick) changes by no more than
 //     kAccelerationJumpBound from one tick to the next on any axis;
-//   - played piecewise-linearly as before (ConfigAt), the same legs break that
+//   - played piecewise-linearly (ConfigAt), the same legs break that
 //     bound: the test tells the two apart.
 
 #include <algorithm>
@@ -32,7 +31,7 @@ namespace cell::layout {
 namespace {
 
 constexpr double kTick = 0.5e-3;  // s, PhysicsOptions' timestep.
-// rad/s^2 (m/s^2 on the track) from one tick to the next. On v40 the smooth
+// rad/s^2 (m/s^2 on the track) from one tick to the next. On these plans the smooth
 // reference's largest is 0.0296 (bolt_arm, a strap bolt's retreat); the
 // piecewise-linear one's 4.04 (pin_arm_b, a retreat).
 constexpr double kAccelerationJumpBound = 0.1;

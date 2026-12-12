@@ -1,4 +1,4 @@
-// The rivet and nut arms without their own looks (task 499): what the tip's
+// The rivet and nut arms without their own looks: what the tip's
 // (the socket's) error is when the rivet look (L3) or the nut look (L4) is
 // skipped, from the poses the cell's other looks already give, and the
 // stack's table for the count's text.

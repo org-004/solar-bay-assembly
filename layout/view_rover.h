@@ -1,5 +1,5 @@
 // The cell's rover in the layout viewer drawn with the rover's look
-// (viewer/rover_look.h, task 432): the same drawing as the field's scene.
+// (viewer/rover_look.h): the same drawing as the field's scene.
 //
 // The layout's model keeps its checked rover boxes (rover_body,
 // rover_mast_<k>, rover_saddle_<k>, rover_cheek_<k>_*, rover_wheel_*; layout/layout_rover.h;
@@ -12,7 +12,7 @@
 // wheelbase, ground clearance and steer lock are the envelope's
 // (interfaces/rover_envelope.json, read from $ENVELOPE_PATH or that path
 // from the working directory); the wheel is the checked wheel boxes' (the
-// envelope's tyre, task 436), or the look's on a cell without them.
+// envelope's tyre), or the look's on a cell without them.
 #ifndef LAYOUT_VIEW_ROVER_H_
 #define LAYOUT_VIEW_ROVER_H_
 

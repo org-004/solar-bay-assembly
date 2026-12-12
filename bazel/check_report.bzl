@@ -2,7 +2,7 @@
 
 The layouts with "one_posture_per_module" take 125 to 180 s each to check, and
 every shard of plan_replay_staged_test and every scorecard of scorecard_test
-made their reports again (run 039). This rule runs
+would make their reports again. This rule runs
 
     check_layout <name> --report-out check_reports/<name>.json
 
@@ -23,7 +23,7 @@ would be (<tree>/_main/models/..., <tree>/<repo>/... for an outside file such
 as Menagerie's UR10e), because MuJoCo finds a model's meshes relative to the
 scene: the generated meshes and the committed scenes must sit in one directory.
 
-Each report declares CHECK_REPORT_MIB of memory (bazel/memory.bzl, run 232),
+Each report declares CHECK_REPORT_MIB of memory (bazel/memory.bzl),
 so that where Bazel's budget is the container's (tools/check.sh) no more
 reports and heavy tests start together than the limit holds.
 """
@@ -31,7 +31,7 @@ reports and heavy tests start together than the limit holds.
 load("//bazel:memory.bzl", "CHECK_REPORT_MIB")
 
 def _check_report_resources(_os, _inputs_size):
-    """One CPU, as before; the memory a report was measured to take."""
+    """One CPU; the memory a report was measured to take."""
     return {"cpu": 1, "memory": CHECK_REPORT_MIB}
 
 def _check_report_impl(ctx):

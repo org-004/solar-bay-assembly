@@ -1,7 +1,7 @@
-// Task 414: the count of faults in placing a bay as a site leaves it. One
+// The count of faults in placing a bay as a site leaves it. One
 // population of sites (fault_spreads.h, the table field_placement/faults/
 // spreads.csv), both bay types placed on every draw by one controller (the
-// scene's default since task 464: neck first, heading toward the placed bay),
+// scene's default: neck first, heading toward the placed bay),
 // and one record (fault_record.h): each fault with its kind, phase, draw and
 // case; whether the controller as written still placed the bay (recovered)
 // or a person is needed; the totals, faults per 1,000 bays and the mean
@@ -18,7 +18,7 @@
 // fastened, or the controller stopped). Recovered: every gate held, so the
 // controller placed and fastened the bay, but a limit was passed on the way.
 //
-// Each site first senses its tyres (task 185), as placement_sweep's
+// Each site first senses its tyres, as placement_sweep's
 // FirstBay does: the 9-module bay placed on draw (seed + 1000, site) at the
 // site's tyres and ground and every other row at its centre, its entry not
 // driven; what it senses shapes every bay of the site; it is not counted.
@@ -32,22 +32,22 @@
 // all=F every row), --fix ID=V (a row held at V in its unit), --case NAME
 // (only bays whose case starts so: drive, interior, row_end), --type 9|8
 // (only that bay type), --dt MS (the
-// physics' step; 461: count at 0.05), --band RECORD (R3b: re-count at --dt
+// physics' step; the count's is 0.05), --band RECORD (re-count at --dt
 // the bays of the count RECORD at the joint's contacts, fault_record.h's
-// AtJoint, and compare). Task 501: --contact-dt MS (the step from P6 on, the
-// joint's contacts; the site's sensing stays at --dt), --judge raw|cfc60 (the
-// net axial joint force and the drive's force judged on each physics step's
-// value, as since 414, or through SAE J211-1's CFC 60, joint_signal.h),
+// AtJoint, and compare), --contact-dt MS (the step from P6 on, the
+// joint's contacts; the site's sensing stays at --dt), --judge raw|cfc60|frame
+// (the net axial joint force and the drive's force judged on each physics
+// step's value (raw), through SAE J211-1's CFC 60 (joint_signal.h), or, the
+// default, as the net axial joint force's mean over 22.9 ms, 1/omega of the
+// masts' along frame (joint_signal.h); on every judging a drive within 0.1 N
+// of its rating is at it),
 // --shard A:B --cache FILE (only the bays of sites A to B-1; their outcomes
 // in FILE, no record) and --merge FILE (repeated: the shards' caches make the
 // record, byte for byte the one run's; nothing is placed, and a bay missing
-// from them is an error). The count's default stays 0.05 ms and raw peaks:
-// task 501 found the joint's verdicts not converged bay by bay at any step to
+// from them is an error). The count's default step is 0.05 ms: the joint's
+// verdicts are not converged bay by bay at any step to
 // 0.00625 ms (docs/field-placement-joint-step/). Each cache line also keeps
-// the joint's signals and the placement's CPU seconds (not in the record).
-// Task 513: --judge frame (the default): the net axial joint force's mean over
-// 22.9 ms, 1/omega of the masts' along frame (joint_signal.h); on every
-// judging a drive within 0.1 N of its rating is at it. Each cache line keeps
+// the joint's signals and the placement's CPU seconds (not in the record), and
 // the net axial and drive values on every judging, so --merge FILE --judge J
 // judges a count's cache again on J without placing.
 // The record does not depend on --threads, --cache or the shards.
@@ -84,11 +84,10 @@ struct Args {
   std::string table = "field_placement/faults/spreads.csv", record, cache, only_case, band;
   fp::SpreadScale scale;
   double dt_ms = 0;
-  double contact_dt_ms =
-      -1;  // task 501: the step from P6 on; < 0: the count's default (kContactDtMs)
-  int shard_from = -1, shard_to = -1;  // task 501: --shard A:B, the sites A to B-1 only
-  std::vector<std::string> merge;      // task 501: --merge FILE, a shard's cache (repeated)
-  std::string judge;    // raw, cfc60 or frame (task 513); "": the count's default (kJudged)
+  double contact_dt_ms = -1;  // the step from P6 on; < 0: the count's default (kContactDtMs)
+  int shard_from = -1, shard_to = -1;  // --shard A:B, the sites A to B-1 only
+  std::vector<std::string> merge;      // --merge FILE, a shard's cache (repeated)
+  std::string judge;                   // raw, cfc60 or frame; "": the count's default (kJudged)
   std::string command;  // as the record states it (without --threads, --cache, --record)
 };
 
@@ -144,13 +143,13 @@ int Run(const Args& a) {
   rec.judged = fp::JudgedText(judged);
   rec.lim9 = fp::LimitRows(ForBay({}, 9).model.bay, judged);
   rec.lim8 = fp::LimitRows(ForBay({}, 8).model.bay, judged);
-  if (rec.lim9.size() != fp::kLimitCount || rec.lim8.size() != fp::kLimitCount) {  // task 486
+  if (rec.lim9.size() != fp::kLimitCount || rec.lim8.size() != fp::kLimitCount) {
     std::fprintf(stderr,
                  "fault_count: placement_limits has %zu rows, the record %d (fault_record.h)\n",
                  rec.lim9.size(), fp::kLimitCount);
     return 2;
   }
-  // Task 513: the rows on every judging, so that each outcome keeps its values on all of them.
+  // The rows on every judging, so that each outcome keeps its values on all of them.
   std::vector<std::vector<fp::LimitRow>> every9, every8;
   for (fp::Judged j : fp::kJudgings) {
     every9.push_back(fp::LimitRows(ForBay({}, 9).model.bay, j));
@@ -216,7 +215,7 @@ int Run(const Args& a) {
         sensed[s] = ss;
     }
   }
-  if (!a.merge.empty()) {  // task 501: the shards' outcomes make the record; nothing is placed
+  if (!a.merge.empty()) {  // the shards' outcomes make the record; nothing is placed
     int missing = 0;
     for (const Job& j : jobs)
       if (j.type != 0 && !out.count({j.site, j.p, j.type})) ++missing;
@@ -248,8 +247,7 @@ int Run(const Args& a) {
           fp::RunSettings rs = fp::SettingsFor(b, ForBay(base, 9));
           rs.site = {};
           rs.drive_entry = false;
-          rs.model.contact_timestep =
-              0;  // task 501: the site's sensing at the count's step throughout
+          rs.model.contact_timestep = 0;  // the site's sensing at the count's step throughout
           const fp::Placement pl = fp::RunPlacement(fp::SampleDraw(a.seed + 1000, j.site), rs);
           std::lock_guard<std::mutex> lock(mu);
           sensed[j.site] = pl.site;
@@ -284,7 +282,7 @@ int Run(const Args& a) {
         clock_gettime(CLOCK_THREAD_CPUTIME_ID, &c1);
         fp::Outcome o;
         o.signals = pl.joint.Values();
-        // Task 501: the insertion's depth and the latch, as the gates judge them.
+        // The insertion's depth and the latch, as the gates judge them.
         o.signals.insert(o.signals.end(),
                          {pl.face_gap_mm, pl.hole_spread_mm, pl.penetration_mm,
                           pl.latch_engaged ? 1.0 : 0.0, pl.latch_held ? 1.0 : 0.0,
@@ -322,13 +320,11 @@ int Run(const Args& a) {
   for (auto& t : pool) t.join();
   if (cache) std::fclose(cache);
 
-  if (a.shard_from >= 0)
-    return 0;  // task 501: a shard's outcomes are its cache; --merge writes the record
+  if (a.shard_from >= 0) return 0;  // a shard's outcomes are its cache; --merge writes the record
   for (const Job& j : jobs)
     if (j.type != 0) {
       rec.outcomes.push_back(out.at({j.site, j.p, j.type}));
-      fp::Rejudge(&rec.outcomes.back(),
-                  judged);  // task 513: a cache judged on another judging (older lines: as kept)
+      fp::Rejudge(&rec.outcomes.back(), judged);  // a cache judged on another judging
     }
   double cpu = 0;
   int timed = 0;

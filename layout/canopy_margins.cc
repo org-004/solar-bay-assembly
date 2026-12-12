@@ -1,4 +1,4 @@
-// canopy_margins (task 430): a layout's committed plan against its shade
+// canopy_margins: a layout's committed plan against its shade
 // canopy (layout/layout_canopy.h): the least distance from any arm to the
 // canopy and the highest arm point under the roof, against the roof's
 // underside less margins.clearance_m. Exit 0 when both hold, 1 when not, 2 on

@@ -3,8 +3,7 @@
 //
 // models/bay.xml is one bay of a single-axis tracker as a MuJoCo model: a
 // round tube, the rails with their straps, the modules, and a site at every
-// fastening, locator and hold. It was once written out by a script that is
-// lost. BayModelXml() is that script again: every position, size and mass in
+// fastening, locator and hold. BayModelXml() writes it out: every position, size and mass in
 // the text follows from the header's constants, so that a change of the
 // header (the number of modules, say) is a change of the model by running
 // //bay:gen_bay and nothing else. bay/bay_model_test.cc fails when the
@@ -16,7 +15,7 @@
 // the sizes of the sites, the names of the classes, and the number of
 // decimals in each kind of figure. Positions and sizes are written with the
 // fewest digits that carry twelve significant ones, masses with six decimals
-// (the tube's with three), as the file always had them.
+// (the tube's with three), as the file has them.
 //
 // The whole bay is the default. A later piece builds the bay as it is at a
 // step of its assembly, so the options say how much of it is on:
@@ -41,7 +40,7 @@
 // placed in the world at `frame_pos`, by default so that the tube lies in the
 // plane x = -1.219 m (half of a container's outside width, 2.438 m, from
 // the origin), the section is centred along Y on the origin, and the tube's
-// axis is 1.2 m above the floor. That is the placing the file has always had.
+// axis is 1.2 m above the floor. That is the file's placing.
 //
 // The comment that opens the file describes the finished bay, whatever the
 // options say; `comment` = false leaves it out, for a model that is only a
@@ -63,20 +62,19 @@ namespace cell::bay {
 inline constexpr double kDefaultFrameX = -1.219;
 inline constexpr double kDefaultFrameHeight = 1.200;
 
-// A rail's shape where a layout's differs from today's (bay/bay_hardware.h):
-// its length across the tube, its sheet and its mass with the strap (run 290:
-// the 850 mm rail of docs/rover-cell-rail-790/). The default is today's rail,
+// A rail's shape where a layout's differs from the default (bay/bay_hardware.h):
+// its length across the tube, its sheet and its mass with the strap (for example
+// the 850 mm rail of docs/rover-cell-rail-790/). The default is the rail of bay_hardware.h,
 // and only a layout that names another shape draws one (layout/layout_line.h).
 struct RailShape {
   double length = kRailLength;
   double sheet = kRailSheet;
   double mass = kRailMass;
   // Of the mass, the strap's with its pins and bolt; negative: every box
-  // takes its share of the volume, as today's rail.
+  // takes its share of the volume, as the default rail.
   double strap_mass = -1.0;
-  // The strap's band as drawn (task 510): the M8 strap's 40 x 2.5 for a layout that names none
-  // (every version before task 510); a line's rail may name O1b's 80 x 3.0 (kStrapWidth,
-  // kStrapThickness).
+  // The strap's band as drawn: 40 x 2.5 for a layout that names none; a line's rail may name
+  // O1b's 80 x 3.0 (kStrapWidth, kStrapThickness).
   double strap_width = 0.040;
   double strap_thickness = 0.0025;
 };
@@ -96,7 +94,7 @@ struct BayModelOptions {
   int modules = kModuleCount;
   // Whether the long comment that opens the file is written.
   bool comment = true;
-  // The rails' shape (today's by default).
+  // The rails' shape (the default shape when not set).
   RailShape rail;
 };
 

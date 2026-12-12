@@ -2,11 +2,11 @@
 
 A change to the checker (layout/layout_check*.cc, anything check_layout links)
 remakes the report of every one-posture layout whose check_report rule a
-build reaches, 125 to 310 s of CPU each (bazel/check_report.bzl). Run 225: a
-push makes the reports of the chosen version's layouts only, those of the
-version whose status in rover_cell/versions.json is "chosen" (its bay of 8
-modules included); run 246: the candidates' reports are weekly too, so a
-candidate added to versions.json costs a push nothing. Every other one-posture layout's rule is
+build reaches, 125 to 310 s of CPU each (bazel/check_report.bzl). A push
+makes the reports of the chosen version's layouts only, those of the version
+whose status in rover_cell/versions.json is "chosen" (its bay of 8 modules
+included); the candidates' reports are weekly, so a candidate added to
+versions.json costs a push nothing. Every other one-posture layout's rule is
 tagged "manual" on a push (WEEKLY_TAGS, bazel/weekly.bzl) and its report, and
 every test case that reads it, runs in the weekly run.
 
@@ -20,10 +20,10 @@ tests' weekly filters any case of it that should run on every push.
 CheckReportFile.EveryInPlayLayoutIsPerPush fails while the chosen version's
 one-posture layout is missing here, and while a layout named here is not a
 chosen version's. When a version is no longer chosen, take its layouts out of
-the list: the cases that read their
-reports must then be in a weekly filter (the push's test fails with "no
-report" otherwise), and no_weekly_report_on_push's test fails if a target a
-push builds still takes a weekly-only report as data.
+the list: the cases that read their reports must then be in a weekly filter
+(the push's test fails with "no report" otherwise), and
+no_weekly_report_on_push's test fails if a target a push builds still takes a
+weekly-only report as data.
 """
 
 load("//tools:py3_test.bzl", "py3_test")
@@ -61,17 +61,17 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v12_m8",
     "rover_cell_v13",
     "rover_cell_v13_m8",
-    "rover_cell_v13_r12",  # run 222, candidate, not registered
-    "rover_cell_v13_m8_r12",  # run 222, candidate, not registered
-    "rover_cell_v13_topp",  # run 240, candidate, not registered
-    "rover_cell_v13_m8_topp",  # run 240, candidate, not registered
+    "rover_cell_v13_r12",  # candidate, not registered
+    "rover_cell_v13_m8_r12",  # candidate, not registered
+    "rover_cell_v13_topp",  # candidate, not registered
+    "rover_cell_v13_m8_topp",  # candidate, not registered
     "rover_cell_v14",
     "rover_cell_v14_m8",
     "rover_cell_v15",
     "rover_cell_v15_m8",
     "rover_cell_v15_legs",
     "rover_cell_v15_legs_m8",
-    "rover_cell_v15_legs_pin_d",  # task 272 candidate, not chosen
+    "rover_cell_v15_legs_pin_d",  # candidate, not chosen
     "rover_cell_v15_legs_pin_d_m8",
     "rover_cell_v16_legs",
     "rover_cell_v16_legs_m8",
@@ -79,12 +79,12 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v17_legs_m8",
 ]
 
-# The chosen version's layouts (rover_cell/versions.json, 12-06): their
-# reports are made on every push. Nothing else is (the candidates' are weekly).
+# The reports made on every push (rover_cell/versions.json). Nothing else is
+# (the candidates' are weekly).
 #
-# Run 284: the chosen version is a line (rover_cell_line_f, no one-posture
-# layout, its report made by the tests themselves); the newest version with a
-# one-posture layout, v46, stays per push as the reference of the push's cases.
+# The chosen version is a line (rover_cell_line_f, no one-posture layout, its
+# report made by the tests themselves); the newest version with a one-posture
+# layout, v46, stays per push as the reference of the push's cases.
 PER_PUSH_ONE_POSTURE_LAYOUTS = [
     "rover_cell_v17_legs",  # v46, the reference while a line is chosen
     "rover_cell_v17_legs_m8",  # v46 (its bay of 8 modules)
@@ -108,7 +108,7 @@ def no_weekly_report_on_push(name):
     admits): every rule of the package so far that a push builds (neither
     "manual" nor "weekly" among its tags) is the scope of a genquery for the
     check_report rules tagged "weekly" in their dependencies, and the test
-    fails unless that list is empty (run 225 R4; the leak 675b803 fixed).
+    fails unless that list is empty.
     """
     scope = []
     for r in native.existing_rules().values():

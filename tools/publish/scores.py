@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The committed score cards computed again on main after a change lands (task 509, the owner's rule C8).
+"""The committed score cards computed again on main after a change lands.
 
     python3 tools/publish/scores.py status [--json]   # each card: kept (fresh or stale, and why) or frozen
     python3 tools/publish/scores.py stale             # the kept cards the job would compute again (one a line)
@@ -10,7 +10,7 @@
 
 A card (rover_cell/scores/<layout>.json, //layout:score_layout <layout> --write) is kept current or frozen:
 
-- kept: every card that //layout:scorecard_test compared on each push before task 509 (the cards of every layout
+- kept: every card that //layout:scorecard_test compares on each push (the cards of every layout
   but the weekly ones: rover_cell_v1, WEEKLY_ONE_POSTURE_LAYOUTS of bazel/check_reports.bzl and
   SCORECARD_CANDIDATE_LAYOUTS of layout/BUILD.bazel; that is the lines and the reference v17_legs pair). The
   job computes it again, at main's head, when any file it was computed from changed (its stamp's `inputs`),
@@ -26,7 +26,7 @@ its BUILD and .bzl files, the models, rover_cell/mass/rows.csv: `bazel query`), 
 .bazelversion, less the layouts' data (rover_cell/{layouts,plans,scores,physics,bound,faults}/*.json,
 rover_cell/versions*), plus the card's own: its layout, plan, physics record and bound file, its bay-of-8
 twin's layout, plan, bound file and card, its mixed run (rover_cell/plans/mixed/<layout>_mix.json) and
-rover_cell/scores/rates.json (what `score_layout <name> --write` opens, by strace, task 509). The stamp
+rover_cell/scores/rates.json (what `score_layout <name> --write` opens, by strace). The stamp
 (rover_cell/scores_stamps.json, written by the job, never by a branch; outside rover_cell/scores/, whose every
 *.json is a card) keeps a hash of each, so whether a card predates its inputs is known without Bazel:
 `status` says so, and kpi/rover_cell.py's notes on the chosen version's figures open STALE until it lands.

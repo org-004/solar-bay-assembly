@@ -1,4 +1,4 @@
-// The tacked stage's plan and figures in the fault count (task 454): what
+// The tacked stage's plan and figures in the fault count: what
 // physics/fault_tack.cc reads from bay 0's plan and keeps for the record.
 // The stage itself is physics/physics_tack.h; TackFaults is in fault_count.h.
 #ifndef PHYSICS_FAULT_TACK_H_
@@ -14,7 +14,7 @@
 
 namespace cell::layout {
 
-// The tacked stage of a module (task 454) as bay 0's plan times it: its
+// The tacked stage of a module as bay 0's plan times it: its
 // arm's release (the start of its set's retreat, once the tacks' work has
 // ended), the neighbours' set coming down (its approach), and each rivet's
 // look (the start of its approach), tip's entry (its work's start) and set
@@ -31,7 +31,7 @@ struct TackPlan {
 };
 std::vector<TackPlan> TackPlans(const Layout& layout, const Plan& plan, const CheckReport& report);
 
-// What the count drew at a finish hole before its tacked stage (task 454):
+// What the count drew at a finish hole before its tacked stage:
 // the joint along the tube (hole row to rail slot, mm) and the rivet's tip
 // against its passage (mm, x and y, and its work point's error).
 struct TackHoleOutcome {

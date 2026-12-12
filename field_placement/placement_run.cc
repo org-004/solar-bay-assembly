@@ -32,7 +32,7 @@ constexpr double kPreRoll = 1.0;
 constexpr double kAfterRelease = 0.5;
 constexpr double kGiveUp = 25.0;
 constexpr double kResidualWindow = 0.5;
-// Run 119, the latch's holes per draw: the BOM 1/2 in hole's range (pub, 109),
+// The latch's holes per draw: the BOM 1/2 in hole's range (published),
 // each hole's centre within +-0.5 mm along the tube and +-0.25 deg around it
 // of nominal (ours: punched or drilled on a CNC line), the pin's axis within
 // +-0.1 mm of its hole's centre as the cell places the plunger (ours).
@@ -40,7 +40,7 @@ constexpr double kLatchHoleMin = 0.546 * 0.0254, kLatchHoleMax = 0.581 * 0.0254;
 constexpr double kLatchHoleAlong = 0.0005;
 constexpr double kLatchHoleAngle = 0.25 * kDeg;
 constexpr double kLatchPinPlace = 0.0001;
-// Run 119: the hold after release (ours; the knob's sigma is SensorSettings').
+// The hold after release (ours; the knob's sigma is SensorSettings').
 constexpr double kLatchHold = 2.0;  // s after release the latch is watched
 
 ModelPtr Compile(const std::string& xml) {
@@ -77,7 +77,7 @@ Mat3 BodyRot(const mjData* d, int body) {
 
 // Settles the scene before the arrival with the servos at their arrival
 // command and the damping raised.
-// Task 215: at `ctrl` when given (the entry's start), else at zero.
+// At `ctrl` when given (the entry's start), else at zero.
 void PreRoll(const mjModel* cm, mjData* d, double seconds = kPreRoll,
              const std::vector<double>* ctrl = nullptr) {
   mjModel* m = const_cast<mjModel*>(cm);
@@ -137,25 +137,23 @@ double CrossingHz(const std::vector<double>& x, double dt) {
 }  // namespace
 
 ShaperModes ShaperModesFor(double k, const BayFigures& bay) {
-  // Task 236: the across mode re-fitted with run 235's masts (640 kN/m,
-  // placement_sweep --modes; it was 0.983 / 1.289 / 1.508 and 1.009 / 1.320 /
-  // 1.510 at 52 kN/m); along, bounce and the overhangs did not move; the yaw
-  // on the masts is kept (its ring-down fit scatters 3.0-7.3 Hz).
-  // placement_sweep --modes at each tyre (task 146): the rover's roll
-  // (tyre_roll), surge (tyre_y), bounce (tyre_z), the bay's yaw on the masts
-  // (mast_yaw), the overhangs opposite in the world and the bay's bending.
+  // placement_sweep --modes at each tyre: the rover's roll (tyre_roll), surge
+  // (tyre_y), bounce (tyre_z), the bay's yaw on the masts (mast_yaw), the
+  // overhangs opposite in the world and the bay's bending. The across mode is
+  // fitted with the masts at 640 kN/m; the yaw on the masts is kept (its
+  // ring-down fit scatters 3.0-7.3 Hz).
   ShaperModes s;
   s.tyre_zeta = TyreZetaFor(k);
   if (bay.CgOffset() != 0.0 || bay.modules != 9) {
-    // Task 181: the 8-module bay at hold_2/hold_6 (placement_sweep --modes
+    // The 8-module bay at hold_2/hold_6 (placement_sweep --modes
     // --bay 8). Its first bending is the 3.020 m overhang's, as the 9-module
     // bay's: the ring-down of the longer tip alone mixes in the bay's pitch on
     // the masts (3.8-4.8 Hz), so the 9-module bay's figure is kept for it.
-    // Task 279: its slide's period is not its surge's ring-down (2.142 /
-    // 2.823 / 3.298 Hz, joint pushed): on that the post-brake ring reopened
-    // P6's seat band and the bay crept at the seat speed for ~0.27 s (54 of
-    // 100 draws at 300 kN/m, task 276). The slide steps on 2.288 / 2.918 /
-    // 3.443 Hz, the surge the scene rings at in P6 (task 276's screen).
+    // Its slide's period is not its surge's ring-down (2.142 / 2.823 / 3.298
+    // Hz, joint pushed): on that the post-brake ring reopens P6's seat band and
+    // the bay creeps at the seat speed for ~0.27 s (54 of 100 draws at 300
+    // kN/m). The slide steps on 2.288 / 2.918 / 3.443 Hz, the surge the scene
+    // rings at in P6.
     if (k < 225e3) {
       s.slide_hz = 2.288;
       s.across_hz = 1.061, s.along_hz = 2.142, s.bounce_hz = 2.734, s.yaw_hz = 1.627;
@@ -171,7 +169,7 @@ ShaperModes ShaperModesFor(double k, const BayFigures& bay) {
     }
     return s;
   }
-  // Task 279: the 9-module bay's slide steps on its surge's ring-down.
+  // The 9-module bay's slide steps on its surge's ring-down.
   if (k < 225e3) {
     s.across_hz = 1.032, s.along_hz = 2.288, s.bounce_hz = 2.737, s.yaw_hz = 1.516;
     s.overhang_hz = 2.547, s.bay_hz = 6.438;
@@ -230,8 +228,7 @@ ShaperModes SiteShaperModes(const SiteSense& site, const BayFigures& bay) {
   const double i = SiteIndex(site);
   const int table = static_cast<int>(std::lround(i));
   if (std::abs(SitePlace(site) - table) <= kOnTable) return ShaperModesFor(kTableTyres[table], bay);
-  if (i > 0 && i < 2)
-    return SensedShaperModes(site, bay);  // task 396: the sensed site, not the bracket
+  if (i > 0 && i < 2) return SensedShaperModes(site, bay);  // the sensed site, not the bracket
   return RobustShaperModes(kTableTyres[i < 1 ? 0 : 1], kTableTyres[i < 1 ? 1 : 2], bay);
 }
 
@@ -239,8 +236,8 @@ Draw SampleDraw(std::uint32_t seed, int index) {
   std::mt19937 rng(seed * 1000003u + static_cast<std::uint32_t>(index) * 7919u + 17u);
   auto u = [&](double half) { return UniformReal(rng, -half, half); };
   Draw d;
-  // Task 146: the rover's stop at the hand-over pose, run 166's design error
-  // driving and stopped (+-0.10 m, +-1.0 deg; run 104's portal +-0.15 m across).
+  // The rover's stop at the hand-over pose, the design error driving and
+  // stopped (+-0.10 m, +-1.0 deg).
   d.rover_x = u(0.10);
   d.rover_y = u(0.10);
   d.heading = u(1.0 * kDeg);
@@ -255,7 +252,7 @@ Draw SampleDraw(std::uint32_t seed, int index) {
   d.pile_b_z = u(0.02);
   d.neck_roll = u(5.0 * kDeg);
   d.end_fixity = UniformReal(rng, 0.0, 0.95);
-  // Run 119 (drawn after the rest, so that run 117's draws are unchanged).
+  // The latch's (drawn after the rest, so that the other draws do not change).
   d.neck_hole_d = UniformReal(rng, kLatchHoleMin, kLatchHoleMax);
   d.neck_hole_x = u(kTubeRadius * kLatchHoleAngle);
   d.neck_hole_y = u(kLatchHoleAlong);
@@ -334,7 +331,7 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.seat_gap_max = settings.seat_gap_max;
   cs.seat_hold = settings.seat_hold;
   cs.window_average = settings.window_average;
-  cs.frame_period = settings.sensor.frame_period;  // task 219
+  cs.frame_period = settings.sensor.frame_period;
   cs.latency = settings.sensor.latency;
   cs.coarse_capture = settings.sensor.coarse_capture > 0;
   cs.fit_window = settings.fit_window;
@@ -350,7 +347,7 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.seat_band = settings.seat_band;
   cs.gap_gain = settings.gap_gain;
   cs.slide_decel = settings.slide_decel < 0 ? DriveAccel(bay) : settings.slide_decel;
-  // Task 279: the slide steps on the surge it rings (ShaperModes::slide_hz).
+  // The slide steps on the surge it rings (ShaperModes::slide_hz).
   cs.slide_period =
       settings.slide_period < 0 ? 1.0 / cs.shaper_modes.SlowestSlide() : settings.slide_period;
   return cs;
@@ -358,7 +355,7 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
 
 Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   Placement out;
-  // Task 215: the scene with the entry's joints when the entry is driven.
+  // The scene with the entry's joints when the entry is driven.
   ModelSettings scene = settings.model;
   scene.entry_joints = settings.drive_entry;
   ModelPtr model = Compile(PlacementXml(draw, scene));
@@ -369,14 +366,14 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const mjModel* m = model.get();
   DataPtr data = MakeData(*m);
   mjData* d = data.get();
-  // Task 215: settled at the entry's start (stopped in the aisle, bay raised) when it is driven,
+  // Settled at the entry's start (stopped in the aisle, bay raised) when it is driven,
   // else at the hand-over pose.
   EntryFigures entry_figures = DesignEntryFigures();
   entry_figures.lower_lead = settings.entry_lower_lead;
-  // Task 296: the entry's ZV on 162's along mode scaled down by the site's shapers' slowest surge
-  // over the 300 kN/m table's (1 there and on stiffer sites: up, 9 @ 500 draw 34 went 1,459 to
-  // 1,487 N axial): 3.05 Hz at 150 kN/m left a surge at the stop that took the tube to 42.9 mm of
-  // the neck (9 modules, -15 %, 5 %, draw 47; 58.6 mm so). The site's first bay: 3.05.
+  // The entry's ZV on the along mode scaled down by the site's shapers' slowest surge over the
+  // 300 kN/m table's (1 there and on stiffer sites: up, 9 @ 500 draw 34 went 1,459 to 1,487 N
+  // axial): 3.05 Hz at 150 kN/m leaves a surge at the stop that takes the tube to 42.9 mm of the
+  // neck (9 modules, -15 %, 5 %, draw 47; 58.6 mm so). The site's first bay: 3.05.
   if (settings.site.known) {
     const int of = settings.shapers_of;
     const BayFigures& t = of == 8   ? EightModuleBay()
@@ -387,19 +384,19 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
                           ShaperModesFor(kTableTyres[1], t).along_hz);
   }
   const EntryPlan entry_plan(entry_figures, draw.heading,
-                             EntryHeading(settings.model));  // task 418: its heading
+                             EntryHeading(settings.model));  // its heading
   if (settings.drive_entry) {
     const std::vector<double> start = SetEntryStart(m, d, entry_plan);
     PreRoll(m, d, kPreRoll, &start);
   } else {
     PreRoll(m, d);
   }
-  // Task 146: the entry's residual sway at the hand-over: the overhangs swing
+  // The entry's residual sway at the hand-over: the overhangs swing
   // across together (the bay's first bending, 6.40 Hz) at entry_sway at
   // their ends, from their roots' yaw hinges.
   const BayFigures& bay = settings.model.bay;
   if (settings.entry_sway > 0 && !settings.drive_entry) {
-    // Task 181: each overhang its own length, both ends at entry_sway.
+    // Each overhang its own length, both ends at entry_sway.
     d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "near0_w")]] =
         2 * kPi * 6.40 * settings.entry_sway / bay.NearOverhang();
     d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "far0_w")]] =
@@ -410,7 +407,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const int s_far = Id(m, mjOBJ_SITE, "far_point"), s_seat = Id(m, mjOBJ_SITE, "saddle_b");
   const int s_shoulder = Id(m, mjOBJ_SITE, "shoulder"), s_lead = Id(m, mjOBJ_SITE, "lead"),
             s_target = Id(m, mjOBJ_SITE, "target");
-  // Task 418: the joint by its parts (b_placed the neck's body, b_tip the plain end's), whichever
+  // The joint by its parts (b_placed the neck's body, b_tip the plain end's), whichever
   // bay each is on.
   const int b_bay = Id(m, mjOBJ_BODY, "bay"), b_placed = m->site_bodyid[s_shoulder],
             b_tip = m->site_bodyid[s_end];
@@ -418,7 +415,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const int g_sl = Id(m, mjOBJ_GEOM, "saddle_b_l"), g_sr = Id(m, mjOBJ_GEOM, "saddle_b_r");
   const int e_clamp = Id(m, mjOBJ_EQUALITY, "clamp"), e_lock = Id(m, mjOBJ_EQUALITY, "roll_lock");
   const int j_roll = Id(m, mjOBJ_JOINT, "bay_roll"), j_tyre = Id(m, mjOBJ_JOINT, "tyre_roll");
-  // Task 146: the masts' along load cell, the carriage's accelerometer, the
+  // The masts' along load cell, the carriage's accelerometer, the
   // drive's heading (the accelerometer reads along it), the axes' joints.
   const int a_mast_q = m->sensor_adr[Id(m, mjOBJ_SENSOR, "mast_y_q")];
   const int a_mast_v = m->sensor_adr[Id(m, mjOBJ_SENSOR, "mast_y_v")];
@@ -449,7 +446,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     const double run =
         settings.model.bay.length - (settings.model.row_support ? 0.0 : kSaddleBeforeEnd);
     out.neck_rise_deg =
-        out.neck_tilt_deg -  // task 305: the bay's own, less its supports' chord
+        out.neck_tilt_deg -  // the bay's own, less its supports' chord
         std::atan2(draw.pile_a_z - draw.prev_z + std::tan(settings.model.crest_deg * kDeg) * run,
                    run) /
             kDeg;
@@ -458,7 +455,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   NormalDraw normal(0.0, 1.0);
   std::mt19937 pin_noise(0x1a7c + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   NormalDraw pin_normal(0.0,
-                        1.0);  // run 119: its own, so that the other sensors read as without it
+                        1.0);  // its own, so that the other sensors read as without it
   const double pitch_arrival = d->sensordata[a_pitch], roll_arrival = d->sensordata[a_roll];
   const ControlSettings cs = ControllerSettings(draw, settings);
   const double grip_height = cs.carriage_height;
@@ -466,14 +463,14 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   Latch latch(settings.latch_design, draw, settings.model.clearance, settings.model.lead_in);
   std::deque<std::pair<double, CameraFrame>> pending;
   // The controller steps every kControlStep; the physics in `substeps` steps
-  // of the model's time step between (run 117: 0.05 ms for the axial chain).
-  const double base_dt = m->opt.timestep;  // task 501: contact_timestep from P6 on
+  // of the model's time step between (0.05 ms for the axial chain).
+  const double base_dt = m->opt.timestep;  // contact_timestep from P6 on
   int substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
   const SensorSettings& sensor = settings.sensor;
   const int frame_steps =
       std::max(1, static_cast<int>(std::lround(sensor.frame_period / kControlStep)));
   const double angle_sigma = sensor.angle_sigma_deg * kDeg;
-  // Task 219: P1's snapshot, its own noise so that the frames read as without it.
+  // P1's snapshot, its own noise so that the frames read as without it.
   std::mt19937 coarse_noise(0xc0a5 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   CameraFrame coarse;
   bool coarse_taken = sensor.coarse_capture <= 0, coarse_sent = coarse_taken;
@@ -491,8 +488,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     coarse.saddle = {s[0] + sc * normal(coarse_noise), s[1] + sc * normal(coarse_noise),
                      s[2] + sc * normal(coarse_noise)};
   };
-  // Task 253: the snapshot's capture on the placement's clock (from the hand-over): taken at its
-  // middle, sent at its end; in the entry's settle (p1_in_settle, task 388's p1_imu: p1_imu.h) back
+  // The snapshot's capture on the placement's clock (from the hand-over): taken at its
+  // middle, sent at its end; in the entry's settle (p1_in_settle, p1_imu: p1_imu.h) back
   // to back from the motion's end.
   double coarse_take = SkirtsDelay(sensor) + sensor.coarse_capture / 2,
          coarse_send = SkirtsDelay(sensor) + sensor.coarse_capture;
@@ -500,11 +497,11 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   SettleCaptures captures(
       settings.drive_entry && (settings.p1_in_settle || imu_fix) && sensor.coarse_capture > 0,
       entry_plan.seconds() + SkirtsDelay(sensor),
-      sensor.coarse_capture);  // task 486: J's skirts first
+      sensor.coarse_capture);  // J's skirts first
   ImuTrack imu;
   ShroudClearance shrouds(
       m, bay,
-      ShroudsOnCarriage());  // task 486: every 10 ms, the entry's settle and P1 with J's skirts
+      ShroudsOnCarriage());  // every 10 ms, the entry's settle and P1 with J's skirts
   SurgeBias bias(sensor.coarse_capture, kForceSigma,
                  0xb1a5 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   long entry_steps = 0;
@@ -516,7 +513,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   bool released_unloaded = true;
   double trace_axial = 0;  // the last net axial joint force, for the trace
   JointState at_fastening;
-  // The gates' state kAfterRelease after release (run 119: the latch's runs
+  // The gates' state kAfterRelease after release (the latch's runs
   // go on to kLatchHold after it).
   JointState after;
   double far_after = 0, saddle_up = 0;
@@ -563,9 +560,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     std::fprintf(frames, "\n");
   }
 
-  // Task 189: the state for a rendering, and the scene with what only the
-  // picture needs (the same bodies and joints, so the same qpos: task 432,
-  // the run's own scene, with the entry's joints when it drives the entry).
+  // The state for a rendering, and the scene with what only the picture needs
+  // (the same bodies and joints, so the same qpos: the run's own scene, with
+  // the entry's joints when it drives the entry).
   std::FILE* poses = settings.poses.empty() ? nullptr : std::fopen(settings.poses.c_str(), "w");
   if (poses != nullptr) {
     ModelSettings shown = scene;
@@ -576,10 +573,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     }
   }
 
-  // Truth: forces and strokes per cradle axis (task 215: in the entry too,
+  // Truth: forces and strokes per cradle axis (in the entry too,
   // stage 0, but for the drive's travel, which counts from the hand-over).
-  const double grade_n =
-      DriveGradeForce(scene);  // task 254: the drive's force counts net of the grade
+  const double grade_n = DriveGradeForce(scene);  // the drive's force counts net of the grade
   auto truth = [&](int stage, bool travel) {
     const double* f = d->actuator_force;
     const double* q = d->qpos;
@@ -588,7 +584,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
                              (f[2] - f[4] / l) / 2,         (f[2] + f[4] / l) / 2,
                              travel ? f[0] - grade_n : 0.0, f[5]};
     const double qx = q[q_axis[1]], qz = q[q_axis[2]], qa = q[q_axis[3]], qb = q[q_axis[4]];
-    // Task 146: the side-shifts from their centres, the masts' cradles as
+    // The side-shifts from their centres, the masts' cradles as
     // heights over the ground (the cradle's top, the tube's axis less its
     // radius, on the rover's frame), the drive's travel, the roll.
     const double stroke[6] = {qx + l * std::cos(qb) * std::sin(qa),
@@ -608,10 +604,10 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       if (k != 4 || travel) out.stroke[k] = std::max(out.stroke[k], std::abs(stroke[k]));
     }
   };
-  // Task 215: the entry, driven from the aisle to the hand-over; the
+  // The entry, driven from the aisle to the hand-over; the
   // placement's clock starts there (t = 0) with whatever the entry left.
   if (settings.drive_entry) {
-    // Task 236: the hand-over's bound on the rover's own modes as the site's shapers take them
+    // The hand-over's bound on the rover's own modes as the site's shapers take them
     // (entry_sway.h).
     SwayDamperSettings damping = settings.entry_damping;
     if (damping.from_site) {
@@ -628,7 +624,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
           captures.Step(d->time, d->sensordata + a_neck, d->sensordata + a_quat,
                         d->sensordata + a_seat);
           if (imu_fix && entry_steps % substeps == 0 &&
-              d->time >= entry_plan.seconds())  // task 388: the surge damper's bias
+              d->time >= entry_plan.seconds())  // the surge damper's bias
             bias.Step(d->time, d->sensordata[a_f[0]], d->sensordata[a_v[0]],
                       -(mast_k * d->sensordata[a_mast_q] + mast_c * d->sensordata[a_mast_v]),
                       kWheelMass, kControlStep);
@@ -639,9 +635,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       out.peak_force[4] = out.entry.traction_n, out.peak_stage[4] = 0;
     if (const SettleCapture* use = captures.Pick(d->time); captures.on() && use != nullptr) {
       snapshot(use->neck, use->quat, use->seat,
-               use->mid - d->time);  // task 253: the latest over by the hand-over, else under way
-      if (imu_fix) {  // task 388: moved to the bay at rest along, as at the hand-over else
-                      // (p1_imu.h)
+               use->mid - d->time);  // the latest over by the hand-over, else under way
+      if (imu_fix) {                 // moved to the bay at rest along, as at the hand-over else
+                                     // (p1_imu.h)
         const ShaperModes& u = cs.shaper_modes;
         const double hz = u.slide_lo_hz > 0 ? std::sqrt(u.slide_lo_hz * u.slide_hz)
                           : u.slide_hz > 0  ? u.slide_hz
@@ -698,7 +694,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       if (settings.latch) f.pin = latch.depression() + sensor.pin_sigma * pin_normal(pin_noise);
       pending.push_back({t + sensor.latency, f});
     }
-    if (!coarse_taken && t >= coarse_take - 1e-9)  // task 219: P1's snapshot
+    if (!coarse_taken && t >= coarse_take - 1e-9)  // P1's snapshot
       snapshot(d->sensordata + a_neck, d->sensordata + a_quat, d->sensordata + a_seat, t);
     std::vector<CameraFrame> delivered;
     while (!pending.empty() && pending.front().first <= t + 1e-9) {
@@ -728,7 +724,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       reading.along_accel = acc[0] * r[1] + acc[1] * r[4] + acc[2] * r[7] + 0.01 * normal(noise);
     }
     const auto ctrl = controller.Step(t, delivered, reading);
-    if (controller.phase() >= 4 && out.aim[0] > 1e8)  // task 388 (R2)
+    if (controller.phase() >= 4 && out.aim[0] > 1e8)
       out.aim = AimError(d->sensordata + a_neck, d->sensordata + a_quat, controller.pitch_offset());
     if (controller.failed()) break;
     for (int a = 0; a < kAxes; ++a) d->ctrl[a] = ctrl[a];
@@ -739,7 +735,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     if (controller.release_requested() && t_release < 0) {
       t_release = t;
       m->eq_data[e_lock * mjNEQDATA] = d->qpos[m->jnt_qposadr[j_roll]];
-      if (!settings.latch) d->eq_active[e_lock] = 1;  // run 119: the latch holds instead
+      if (!settings.latch) d->eq_active[e_lock] = 1;  // the latch holds instead
       out.latch_engaged = latch.engaged(1e-4);
       out.latch_offset_mm = 1e3 * latch.offset();
       out.latch_window_mm = 1e3 * latch.window();
@@ -777,7 +773,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
             1e3 * latch.offset(), 1e3 * latch.depth());
     }
     for (int sub = 0; sub < substeps; ++sub) {
-      // Run 119: the latch's force between the plain end and the neck.
+      // The latch's force between the plain end and the neck.
       double latch_axial = 0;
       if (settings.latch) {
         std::fill(d->qfrc_applied, d->qfrc_applied + m->nv, 0.0);
@@ -822,7 +818,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
 
       // Truth: forces and strokes per cradle axis.
       if (t_release < 0) truth(controller.stage(), true);
-      // Truth: the joint's contacts (and the latch's force, run 119).
+      // Truth: the joint's contacts (and the latch's force).
       double net_axial = t_release < 0 ? latch_axial : 0.0;
       for (int c = 0; c < d->ncon; ++c) {
         const mjContact& con = d->contact[c];
@@ -847,7 +843,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
           net_axial += axial;
           if (controller.phase() == 6)
             out.peak_contact_n = std::max(out.peak_contact_n, std::abs(axial));
-          // Run 127: a contact whose normal lies within 45 deg of the axis.
+          // A contact whose normal lies within 45 deg of the axis.
           const double n_axial =
               con.frame[0] * r[0][1] + con.frame[1] * r[1][1] + con.frame[2] * r[2][1];
           if (controller.phase() == 6 && std::abs(n_axial) > std::sqrt(0.5) &&
@@ -873,7 +869,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
                      "t %.4f P%d axial %.0f n %d face to shoulder %.4f %.4f %.4f est %.0f\n",
                      d->time, controller.stage(), net_axial, d->ncon, sh.x, sh.y, sh.z,
                      controller.insert_force());
-        // Run 127: each joint contact then, in the neck's frame (x across, y
+        // Each joint contact then, in the neck's frame (x across, y
         // along its axis toward the tip, z up), its normal and force.
         const Mat3 rn = SiteRot(d, s_neck);
         for (int c = 0; c < d->ncon; ++c) {
@@ -891,14 +887,14 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
                        con.dist, local[0]);
         }
       }
-      if (controller.phase() == 6) {  // run 127: the tip, the lead-in and the neck
+      if (controller.phase() == 6) {  // the tip, the lead-in and the neck
         const double gap =
             -1e3 * (Transpose(SiteRot(d, s_end)) * (SitePos(d, s_shoulder) - SitePos(d, s_end))).y;
         if (gap > 3.0 && std::abs(net_axial) > out.peak_lead_n) {
           out.peak_lead_n = std::abs(net_axial);
           out.peak_lead_gap_mm = gap;
         }
-      } else if (controller.phase() < 6 && step % 10 == 0) {  // run 127: the tip's clearance
+      } else if (controller.phase() < 6 && step % 10 == 0) {  // the tip's clearance
         const Mat3 rn = SiteRot(d, s_neck), re = SiteRot(d, s_end);
         const Vec3 tip = SitePos(d, s_neck), face = SitePos(d, s_end);
         const Vec3 axis{rn[0][1], rn[1][1], rn[2][1]};  // the neck's axis, toward its tip
@@ -948,7 +944,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   if (frames != nullptr) std::fclose(frames);
   out.phase_s = controller.phase_seconds();
   out.p6_parts = controller.p6_parts();
-  // Task 146: the clock stops with the cradles clear of the tube: P9, the
+  // The clock stops with the cradles clear of the tube: P9, the
   // clamp's opening and the masts' drop, after the release instant.
   if (t_release >= 0)
     out.phase_s[8] = PlacementController::ReleaseSeconds(settings.mast_speed, settings.mast_accel);
@@ -957,17 +953,16 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     std::fprintf(poses, "# release %.4f seconds %.4f\n", t_release, out.seconds);
     std::fclose(poses);
   }
-  // R7 (task 146), run 123's form: P1 and P4 the camera's five frames
-  // and its latency (task 219: of the sensor's settings; P1 the coarse
-  // snapshot's capture when it has one); P2, P5, P7's turn and P6's slide at the
-  // actuators' full limits (the controller's floor_seconds); P3 0 (123);
-  // P6's seat band at the axial limit, 0.012 s (123, der); P7's unload,
-  // 0.066 s at the seated pair's 2.53 Hz (123, der); P8 0 (the latch); P9
-  // as run (a clamp's time and a kinematic drop).
+  // The floor: P1 and P4 the camera's five frames and its latency (of the
+  // sensor's settings; P1 the coarse snapshot's capture when it has one); P2,
+  // P5, P7's turn and P6's slide at the actuators' full limits (the
+  // controller's floor_seconds); P3 0; P6's seat band at the axial limit,
+  // 0.012 s; P7's unload, 0.066 s at the seated pair's 2.53 Hz; P8 0 (the
+  // latch); P9 as run (a clamp's time and a kinematic drop).
   out.floor_s = controller.floor_seconds();
   out.floor_s[0] = out.floor_s[3] = 5 * settings.sensor.frame_period + settings.sensor.latency;
   if (settings.sensor.coarse_capture > 0)
-    out.floor_s[0] = coarse_send;  // task 253: what is left at the hand-over
+    out.floor_s[0] = coarse_send;  // what is left at the hand-over
   out.floor_s[2] = 0;
   out.floor_s[5] += 0.012;
   out.floor_s[6] += 0.066;
@@ -1003,7 +998,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   else if (settings.latch && !out.latch_held)
     out.gate = "latch: lost after release";
   out.counts = out.gate.empty();
-  out.site = controller.SensedSite(), out.shroud = shrouds.report();  // task 486: the shrouds' C16
+  out.site = controller.SensedSite(), out.shroud = shrouds.report();  // the shrouds' C16
   return out;
 }
 
@@ -1039,7 +1034,7 @@ double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings) 
   DataPtr data = MakeData(*m);
   mjData* d = data.get();
   PreRoll(m, d);
-  // Task 181: the longer overhang's tip is read (the near one when equal).
+  // The longer overhang's tip is read (the near one when equal).
   const bool far_longer =
       settings.bay.FarOverhang() > settings.bay.NearOverhang() + 1e-6;  // `far` the shorter
   const int tip = Id(m, mjOBJ_BODY,
@@ -1055,7 +1050,7 @@ double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings) 
     for (int k = 0; k < 6; ++k) d->xfrc_applied[6 * tip + k] = d->xfrc_applied[6 * far + k] = 0;
     if (i < push) {
       d->xfrc_applied[6 * tip + 2] = -2000;
-      // Task 181: unequal overhangs ring the bay's pitch on the masts when
+      // Unequal overhangs ring the bay's pitch on the masts when
       // both tips are pushed down alike; the longer one's alone is pushed.
       d->xfrc_applied[6 * far + 2] = antisymmetric ? 2000 : far_longer ? 0 : -2000;
     }

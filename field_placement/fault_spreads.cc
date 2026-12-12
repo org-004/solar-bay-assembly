@@ -1,4 +1,4 @@
-// Task 414: the spreads' table and the draws of fault_count (fault_spreads.h).
+// The spreads' table and the draws of fault_count (fault_spreads.h).
 #include "field_placement/fault_spreads.h"
 
 #include <algorithm>
@@ -272,7 +272,7 @@ BayDraw DrawBay(const std::vector<SpreadRow>& rows, std::uint32_t seed, int site
   if (!drive) d.pile_a_lean_across = pile("pile_plumb_across", 0) * kDegRad;
   d.pile_b_lean_across = pile("pile_plumb_across", 1) * kDegRad;
   d.neck_roll = one("placed_roll") * kDegRad;
-  d.end_fixity = 0;  // the row's support (task 305) does not read it
+  d.end_fixity = 0;  // the row's support does not read it
   d.neck_hole_d = one("latch_hole_d") / 1e3;
   d.neck_hole_x = one("latch_hole_around") / 1e3;
   d.neck_hole_y = one("latch_hole_along") / 1e3;

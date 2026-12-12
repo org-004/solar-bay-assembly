@@ -1,4 +1,4 @@
-// The shade canopy (task 430; layout/layout_parts.h, Canopy; layout/layout_canopy.h):
+// The shade canopy (layout/layout_parts.h, Canopy; layout/layout_canopy.h):
 // line Q's committed plans of both bay types keep every arm, its tool and its
 // held module C16's 50 mm from the canopy and under the roof less 50 mm, and
 // the same plans against the same layout with its roof lowered 0.5 m fail:

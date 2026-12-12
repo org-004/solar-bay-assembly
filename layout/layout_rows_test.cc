@@ -161,9 +161,8 @@ TEST(AllowedRows, ModuleArmLimitsArePayloadAndReach) {
   }
 }
 
-// Any maker (the owner withdrew the KUKA rule on 2026-12-02): the "maker" row
-// of every arm the catalogue knows passes without a limit and shows the
-// maker, on a layout of any name.
+// Any maker: the "maker" row of every arm the catalogue knows passes without a
+// limit and shows the maker, on a layout of any name.
 TEST(AllowedRows, ArmOfAnyMakerPasses) {
   const Layout chosen = Chosen();
   for (const std::string name : {chosen.name, std::string("a_new_layout")}) {
@@ -263,8 +262,8 @@ TEST(PortRows, ShareNamedByOneOnly) {
 // it is off the outline.
 TEST(PortRows, FrameOffTheOutline) {
   Layout l = Chosen();
-  // Off the outline whichever edge it is on (since task 227 the modules port
-  // is on platform a's -X edge, along Y; before, at the -Y end, along X).
+  // Off the outline whichever edge it is on (the modules port is on platform
+  // a's -X edge, along Y).
   PortOf(l, "modules").frame_pos[0] += 0.1;
   PortOf(l, "modules").frame_pos[1] += 0.1;
   ExpectFails(PortRows(l, Paths()), "frame modules on the outline");
@@ -557,7 +556,7 @@ TEST(PortRows, PortsLieOnThePairsOutline) {
   ExpectFails(PortRows(l, Paths()), "frame tubes_in on the outline");
 }
 
-// Two things stowed on one platform (layout/layout_stowed.h, run 131).
+// Two things stowed on one platform (layout/layout_stowed.h).
 TEST(TransportRows, TwoThingsStowedIntoEachOtherFail) {
   // rover_cell_v2_ma2 as committed: its things on each platform stand apart.
   Layout l = Load("rover_cell_v2_ma2");
@@ -566,8 +565,8 @@ TEST(TransportRows, TwoThingsStowedIntoEachOtherFail) {
   EXPECT_TRUE(Find(rows, "rack a stowed apart")->pass) << Find(rows, "rack a stowed apart")->detail;
   EXPECT_TRUE(Find(rows, "rack b stowed apart")->pass) << Find(rows, "rack b stowed apart")->detail;
   EXPECT_GE(Find(rows, "rack a stowed apart")->figure, 0.0);
-  // Run 125's case: the pin lane carried where rover_cell_v2 carried it
-  // (x = -2.709), inside module_arm_a's beam (x -2.78 .. -1.92).
+  // The pin lane carried where rover_cell_v2 carried it (x = -2.709),
+  // inside module_arm_a's beam (x -2.78 .. -1.92).
   for (Item& it : l.items) {
     if (it.name != "pin_lane") continue;
     ASSERT_TRUE(it.lane_floor.has_value());

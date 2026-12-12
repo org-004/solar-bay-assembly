@@ -1,4 +1,4 @@
-"""site_clock.py: the clock and the daylight of a site record (task 334).
+"""site_clock.py: the clock and the daylight of a site record.
 
 The model counts working seconds only (day d holds [d H, (d+1) H), H = hours_a_day x 3600; the
 site stands still between days). The record's header carries what maps them to a clock: the

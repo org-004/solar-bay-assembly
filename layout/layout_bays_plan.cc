@@ -1,5 +1,5 @@
 // See layout/layout_plan.h (PlanBays, PlanRun): bays planned back to back,
-// split out of layout_bays.cc (run 214) because they call the planner and the
+// split out of layout_bays.cc because they call the planner and the
 // verifier, which the rest of layout_bays.cc, the player's, must not.
 
 #include <algorithm>
@@ -155,16 +155,16 @@ PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& 
 
 namespace {
 
-// A line back to back (run 290): LineShift puts each bay's arms off until
+// A line back to back: LineShift puts each bay's arms off until
 // each arm's own work on the bay before has ended, not until the other arms'
 // work there is clear of them; a bay's first rails may then pass a module arm
 // still at the bay before's last stop. When the verifier finds two arms
 // closer than the clearance at an instant of a later bay's step, that bay and
 // every bay after it are put off by kLineDelayS and joined again (the bays'
 // plans hold: they move by whole samples), at most kLineDelayTries times.
-// 80 since task 500: a module arm that holds its module until all four of its
+// 80 tries: a module arm that holds its module until all four of its
 // rivets are set keeps the next tube waiting 19-20 s (38 tries on seed 1, past
-// 40 on seed 2); a plan that verified within 40 tries is unchanged.
+// 40 on seed 2).
 constexpr double kLineDelayS = 0.5;
 constexpr int kLineDelayTries = 80;
 
@@ -184,7 +184,7 @@ int LineClashBay(const std::vector<std::string>& faults, int steps_per_bay) {
 }
 
 // The later bay (>= 1) whose tube an arm of the bay before comes too near
-// once that tube has started in (run 303: module_arm_b swinging its last
+// once that tube has started in (module_arm_b swinging its last
 // module over the rail station, where the next tube lies), or -1. That bay is
 // put off whole, its tube and its arms, by kLineDelayS.
 int LineTubeBay(const std::vector<std::string>& faults, const Plan& plan, int steps_per_bay) {
@@ -210,7 +210,7 @@ PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& p
                    const PlanOptions& options) {
   const auto t0 = std::chrono::steady_clock::now();
   std::vector<CheckReport> reports;
-  // A line's mixed run (run 295): its bays are planned on the layouts with
+  // A line's mixed run: its bays are planned on the layouts with
   // their pallets' points named in the run's order (NameLineRunPoints). The
   // checker's reports are the layouts' as read (their steps, whose takes are
   // each bay's own), with the work points solved on the named layouts (a
