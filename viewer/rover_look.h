@@ -1,12 +1,12 @@
-// The rover's look (task 432): the one drawing of the rover beneath the
-// modules that the cell's viewer (layout/view_rover.h) and the field's scene
+// The rover's look: the one drawing of the rover beneath the modules that the
+// cell's viewer (layout/view_rover.h) and the field's scene
 // (field_placement/placement_visual.cc) both draw, each at the dimensions it
 // uses. Picture only: nothing here is a body, a contact, a mass or a checked
 // box.
 //
-// The look is the field film's (task 189): an amber body, slate masts of a
-// fixed stage on the body and a moving stage under each cradle that slides
-// in it as the tube rises and falls, dark cradles, black tyres, grey hubs.
+// The look is the field film's: an amber body, slate masts of a fixed stage on
+// the body and a moving stage under each cradle that slides in it as the tube
+// rises and falls, dark cradles, black tyres, grey hubs.
 // The wheels stand at the four corners like a normal vehicle's: the chassis
 // is full width between the axles and narrows beside each wheel, so that a
 // wheel steered to its lock clears it, with an arch over each wheel at the
@@ -60,9 +60,8 @@ struct Dims {
   std::vector<double> mast_y;  // each mast's Y from the centre
 };
 
-// The wheel both scenes draw today (ours, a picture's): run 140's 6.50-10,
-// 0.58 m across and 0.17 m wide, which fits the 5.20 m body at the 4.60 m
-// wheelbase.
+// The wheel both scenes draw (ours, a picture's): a 6.50-10, 0.58 m
+// across and 0.17 m wide, which fits the 5.20 m body at the 4.60 m wheelbase.
 inline constexpr double kWheelRadius = 0.29, kWheelHalfWidth = 0.085;
 // The masts' stages (ours, the field film's): the fixed stage 0.24 x 0.20 m
 // standing kMastFixedTop over the body's top, the moving stage 0.18 x 0.16 m

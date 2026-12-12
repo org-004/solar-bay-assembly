@@ -1,5 +1,5 @@
 // check_layout does not depend on the planner (layout/BUILD.bazel, genquery
-// check_layout_reaches_plan, run 207). Every check_report_* action runs
+// check_layout_reaches_plan). Every check_report_* action runs
 // check_layout, so a path from it to :layout_plan would make every report
 // again on each edit of the planner or the replay, about 75% of tools/check.sh's
 // 1,300 s after such an edit. The file is the output of

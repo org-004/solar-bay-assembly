@@ -696,7 +696,7 @@ TEST(LocatingMove, NoseInLeavesHolesInsidePinPlay) {
   const Eigen::Vector2d play = bay::PinPlay(d);
   EXPECT_NEAR(leaves.x(), 1.95 * kMm, 1e-9);
   EXPECT_NEAR(leaves.y(), 3.65 * kMm, 1e-9);
-  // Run 292's rail (task 409): the rivet ABP-4U8-M9 through both slots leaves
+  // The rivet ABP-4U8-M9 through both slots leaves
   // the module +/-3.65 mm along the tube, as the nose of its diameter does.
   EXPECT_NEAR(bay::kModuleJointAlongTube, 3.65 * kMm, 1e-12);
   EXPECT_NEAR(bay::ErrorLimitFor(bay::kRivetBodyDiameter, d).y(), bay::kModuleJointAlongTube,

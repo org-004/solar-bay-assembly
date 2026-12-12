@@ -1,4 +1,4 @@
-// A leg played on a smooth reference (task 228). See
+// A leg played on a smooth reference. See
 // layout/layout_leg_spline.h.
 
 #include "layout/layout_leg_spline.h"

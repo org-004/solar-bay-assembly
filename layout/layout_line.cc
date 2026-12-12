@@ -27,7 +27,7 @@ void ReadLine(const Json& top, Layout* l) {
           "heads_park_x_m", "head_size", "heads_drop_m"});
   Line line;
   if (j.contains("rivet_arms")) line.rivet_arms = Bool(j.at("rivet_arms"), Sub(p, "rivet_arms"));
-  // The rivet units' fields: all of them without rivet_arms, none with them (run 304).
+  // The rivet units' fields: all of them without rivet_arms, none with them.
   for (const char* k : {"rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m",
                         "heads_park_x_m", "head_size", "heads_drop_m"}) {
     if (j.contains(k) == line.rivet_arms) {
@@ -109,8 +109,7 @@ void ReadLine(const Json& top, Layout* l) {
            {"length_m", "sheet_m", "mass_kg", "strap_mass_kg", "yaw_inertia_kgm2", "rivet_span_m",
             "source", "basis"},
            {"strap_width_m", "strap_thickness_m"});
-    for (const char* k :
-         {"strap_width_m", "strap_thickness_m"}) {  // Task 510: optional, both or neither.
+    for (const char* k : {"strap_width_m", "strap_thickness_m"}) {  // Optional, both or neither.
       if (r.contains(k) != r.contains("strap_width_m") ||
           (r.contains(k) && !(Number(r.at(k), Sub(rp, k)) > 0.0))) {
         throw LayoutError(Sub(rp, k),
@@ -310,7 +309,7 @@ bool NameLineRunPoints(const std::vector<int>& counts, Layout* layout, Layout* t
         int pallet = -1, slot = -1;
         PalletPlaceOf(l, n, &pallet, &slot);
         if (pallet < 0) return false;
-        // A pair's one row over every pallet (run 331, layout/layout_pair.h): -2.
+        // A pair's one row over every pallet (layout/layout_pair.h): -2.
         t->work.back() = t->work.back() == -1 || t->work.back() == pallet ? pallet : -2;
       }
       // One entry a pallet, so that its points are the pallet's.

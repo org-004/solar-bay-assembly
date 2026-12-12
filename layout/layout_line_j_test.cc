@@ -1,4 +1,4 @@
-// Line J's fields (run 304): line.rivet_arms read and refused, the "rivet"
+// Line J's fields: line.rivet_arms read and refused, the "rivet"
 // kind (four holes a module at the rail's span, each given to one arm),
 // HeldUntil, and the committed plan holding each module at its set pose until
 // its four rivets' work has ended.

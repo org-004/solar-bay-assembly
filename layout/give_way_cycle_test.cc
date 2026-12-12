@@ -1,7 +1,7 @@
-// A give-way cycle in the scheduler (layout/layout_give_way.h, task 475).
+// A give-way cycle in the scheduler (layout/layout_give_way.h).
 //
 // StuckGiveWay on a hand-built schedule, then the cycle as the planner meets
-// it: line Q's bay of 8 (rover_cell_line_q_m8, task 430) planned two bays
+// it: line Q's bay of 8 (rover_cell_line_q_m8) planned two bays
 // back to back at seed 2. In bay 1 nut_arm_0 back at its wait pose (step 83)
 // stands 0.0530 m from module_arm_b's held module 6 (step 96) against the
 // schedule's clearance_m + plan_pad_m (0.053); step 83 gives way to step 96,

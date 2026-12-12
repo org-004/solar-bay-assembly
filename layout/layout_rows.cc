@@ -257,8 +257,8 @@ double FootprintGap(const Foot& f, const BoxLoHi& z) {
 }  // namespace
 
 // ------------------------------------------------------------ allowed
-// The KR 210 R2700-2's rated payload and reach (docs/layout.md, [L1]), the
-// arm the owner's limits of 2026-11-24 named for the module arm.
+// The KR 210 R2700-2's rated payload and reach (the KUKA data sheet cited in
+// arm/arm_catalog.h), the arm the owner's limits name for the module arm.
 bool ModuleArmAllowed(const ArmModel& arm) {
   return arm.payload_kg <= 210.0 && arm.reach_m <= 2.701 + 1e-9;
 }
@@ -278,8 +278,7 @@ std::vector<CheckRow> AllowedRows(const Layout& layout) {
     rows.push_back(Row("allowed", "module arm " + name, name, c->payload_kg, "kg", 210, ok,
                        Fmt("%s, reach %.3f m", c->maker.c_str(), c->reach_m)));
   }
-  // Any maker (the owner withdrew the rule that every arm is KUKA on
-  // 2026-12-02): the row shows the maker and passes for every arm the
+  // Any maker: the row shows the maker and passes for every arm the
   // catalogue knows; an arm whose model it does not know fails.
   for (const ArmUse& a : layout.arms) {
     const ArmModel* c = FindArmModel(a.model);
@@ -619,8 +618,7 @@ std::vector<int> RackGeoms(const Layout& layout, const mjModel& m, const LayoutH
       if (p.rack == rack && it != h.canopy_geoms.end()) add(it->second);
     }
   }
-  for (size_t p = 0; p < layout.pallets.size() && p < h.pallet_dock_geoms.size();
-       ++p) {  // Task 490.
+  for (size_t p = 0; p < layout.pallets.size() && p < h.pallet_dock_geoms.size(); ++p) {
     if (layout.pallets[p].dock && layout.pallets[p].dock->rack == rack) add(h.pallet_dock_geoms[p]);
   }
   return out;
@@ -739,7 +737,7 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working, const ModelPa
     }
   } else {
     TwoRackEnvelopeRows(layout, s, &rows);
-    // Two things stowed on one platform (layout/layout_stowed.h, run 131),
+    // Two things stowed on one platform (layout/layout_stowed.h),
     // where the layout asks for it.
     for (const char* rack : {"a", "b"}) {
       if (layout.stowed_apart) {
@@ -778,7 +776,7 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working, const ModelPa
     if (!a.track) {
       gap = std::abs(a.base_pos[2] - deck);
       detail = Fmt("base %.3f m from the deck", gap);
-      // A fixed arm on a pedestal (run 284): an item of its rack that stands
+      // A fixed arm on a pedestal: an item of its rack that stands
       // on the deck under the base, its top at most 0.08 m below it.
       for (const Item& it : layout.items) {
         std::string none;
@@ -851,7 +849,7 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working, const ModelPa
   if (layout.canopy) {
     for (const CanopyPart& p : layout.canopy->parts) on_deck("canopy " + p.name, p.stowed, p.rack);
   }
-  for (size_t p = 0; p < layout.pallets.size(); ++p) {  // Task 490: a pallet's dock travels stowed.
+  for (size_t p = 0; p < layout.pallets.size(); ++p) {  // A pallet's dock travels stowed.
     const Pallet& pl = layout.pallets[p];
     if (pl.dock) on_deck("pallet " + std::to_string(p) + " dock", pl.dock->stowed, pl.dock->rack);
   }
@@ -879,12 +877,12 @@ std::vector<MassPart> TransportMassParts(const Layout& layout) {
   for (const Stock& st : layout.stocks) {
     if (!st.outside) parts.push_back({"stocks inside", st.name, st.mass_kg, st.rack});
   }
-  if (layout.canopy) {  // Task 430: it travels stowed on its platform.
+  if (layout.canopy) {  // It travels stowed on its platform.
     for (const CanopyPart& p : layout.canopy->parts) {
       parts.push_back({"canopy", "canopy " + p.name, p.mass_kg, p.rack});
     }
   }
-  for (size_t p = 0; p < layout.pallets.size(); ++p) {  // Task 490: what the dock adds, ours.
+  for (size_t p = 0; p < layout.pallets.size(); ++p) {  // What the dock adds, ours.
     const Pallet& pl = layout.pallets[p];
     if (pl.dock)
       parts.push_back({"items inside", "pallet " + std::to_string(p) + " dock", pl.dock->mass_kg,

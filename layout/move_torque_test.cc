@@ -1,6 +1,6 @@
-// An arm's move_torque_limit (layout/layout_parts.h, run 187): each move of
-// a KR 210, and since task 223 of a KR 20 or KR 10, timed at its own speed scale, the largest at
-// which its inverse dynamics ask at most that fraction of every motor (layout/layout_torque.h,
+// An arm's move_torque_limit (layout/layout_parts.h): each move of
+// a KR 210, a KR 20 or a KR 10, timed at its own speed scale, the largest at which its
+// inverse dynamics ask at most that fraction of every motor (layout/layout_torque.h,
 // ArmDynamics::LargestScale), carried in the plan as Segment::speed_scale.
 // No bay is planned here: the moves are rover_cell_v6's committed ones, and
 // the committed plans of rover_cell_v9, _v9_two, _v10, _v11 and _v12 (and
@@ -105,7 +105,7 @@ TEST(MoveTorque, ASegmentsScaleStretchesItsMoveAndIsWrittenOnlyWhenNotOne) {
   ASSERT_GT(full, 0.0);
   EXPECT_NEAR(half / full, 2.0, 0.02);
   // The plan file: 1 is not written, so a plan without move_torque_limit is
-  // written byte for byte as before; another scale is, and read back.
+  // written byte for byte as without it; another scale is, and read back.
   const std::string text = PlanToJson(*plan);
   EXPECT_EQ(text.find("speed_scale"), std::string::npos);
   Plan scaled = *plan;
@@ -129,9 +129,9 @@ TEST(MoveTorque, ASegmentsScaleStretchesItsMoveAndIsWrittenOnlyWhenNotOne) {
 }
 
 // rover_cell_v6's step 43, module_arm_a carrying module 2 from its take:
-// 1.400 of joint 1's limit at full speed (run 187, //layout:torque_moves);
-// the largest scale under 0.90 was 0.80 on our armature; on KUKA's (task 227,
-// 2.2 times the KR 210's j1 armature) it is 0.69, and 0.70 asks more.
+// 1.400 of joint 1's limit at full speed (//layout:torque_moves);
+// on KUKA's motors (2.2 times the KR 210's j1 armature) the largest scale under 0.90 is
+// 0.69, and 0.70 asks more.
 TEST(MoveTorque, TheLargestScaleOfAMoveOverItsLimit) {
   std::string error;
   const std::optional<Layout> layout = LoadLayout(LayoutPath("rover_cell_v6"), &error);
@@ -189,8 +189,7 @@ TEST(MoveTorque, TheLargestScaleOfAMoveOverItsLimit) {
 // whose moves all ask little slows none);
 // no other arm's segment is scaled.
 TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
-  // Since task 227 the models carry KUKA's motors: only plans timed on them are held here (the
-  // older plans were timed on the old armature and torque limits).
+  // The models carry KUKA's motors: only plans timed on them are held here.
   for (const std::string name : {"rover_cell_v13", "rover_cell_v13_m8"}) {
     SCOPED_TRACE(name);
     std::string error;
@@ -236,15 +235,14 @@ TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
   }
 }
 
-// The small arms (task 223): rover_cell_v12 is rover_cell_v11 with
+// The small arms: rover_cell_v12 is rover_cell_v11 with
 // move_torque_limit 0.86 on the KR 20 pin arms and 0.85 on the KR 10 bolt
 // arm. v11's pin_arm_b retreat of step 294 (bay 1) asks 1.4499 of joint 2
-// (task 220's worst; 1.3668 on KUKA's motors, task 227); v12 plays the same
+// (the worst; 1.3668 on KUKA's motors); v12 plays the same
 // leg slower and within 0.86. A KR 20 move over its limit at full speed is
 // played at the largest scale under the arm's move_torque_limit, which
-// LargestScale finds again from the datasheet's motion: since task 227 on
-// rover_cell_v13 (0.89), the chosen plan timed on the models as they are
-// (v12's was timed on the old armature).
+// LargestScale finds again from the datasheet's motion on
+// rover_cell_v13 (0.89), the chosen plan timed on the models as they are.
 const Segment* SegmentOf(const Plan& plan, const std::string& arm, int step,
                          const std::string& kind) {
   for (const ArmPlan& a : plan.arms) {

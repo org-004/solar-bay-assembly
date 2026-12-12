@@ -55,10 +55,10 @@ std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double cl
     if (w > 0.0) {
       // Lead-in: the face from (r + ridge, straight) to (r - w, kNeckLength) in
       // (radius, axial) coordinates; its outward normal (taper, w)/len. As
-      // wide as the straight box at the junction (run 108: narrower, it left
+      // wide as the straight box at the junction (narrower, it would leave
       // the corners of the straight boxes' end faces exposed, and the bore's
-      // mouth caught on them with an axial normal).
-      // Run 127: the wide end kLeadInRidge proud of r (see the header).
+      // mouth would catch on them with an axial normal).
+      // The wide end is kLeadInRidge proud of r (see the header).
       const double rise = w + kLeadInRidge;
       const double len = std::hypot(taper, rise);
       const double nr = taper / len, ny = rise / len;   // normal
@@ -77,11 +77,11 @@ std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double cl
 }
 
 std::string BoreGeomsXml(const std::string& prefix, double y_face, const std::string& bits) {
-  // Each stave is 2 mm wider than the polygon's side on either edge (run
-  // 108): the extra lies behind the neighbouring stave's inner face, so the
-  // staves' side faces are buried and the neck's corner cannot enter the
-  // wedge between two staves (it did, with a normal along the ring and kN
-  // of friction along the axis for one time step).
+  // Each stave is 2 mm wider than the polygon's side on either edge: the
+  // extra lies behind the neighbouring stave's inner face, so the staves'
+  // side faces are buried and the neck's corner cannot enter the wedge
+  // between two staves (otherwise it does, with a normal along the ring and
+  // kN of friction along the axis for one time step).
   const double half_width = kBoreRadius * std::tan(kPi / kStaves) + 0.002;
   const double half_wall = (kTubeRadius - kBoreRadius) / 2.0;
   const double centre = kBoreRadius + half_wall;

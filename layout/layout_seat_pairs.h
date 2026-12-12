@@ -3,7 +3,7 @@
 // for the checker (layout/layout_check.h) as well as the planner, the
 // verifier and the measurer (layout/layout_seat.h includes this).
 //
-// The checker's row (task 476, SeatRows). For each fastening at the seat (a
+// The checker's row (SeatRows). For each fastening at the seat (a
 // strap_bolt k under rail_set k, a rivet at hole i under module_set i / 4)
 // whose point and whose part's set are both solved, the fastener stands at
 // its work pose, as it waits there under the rule, and the setter walks its

@@ -1,17 +1,14 @@
-// The transport rows "rack a stowed apart" and "rack b stowed apart" (run
-// 131): no two things stowed on one platform go into each other in transit.
+// The transport rows "rack a stowed apart" and "rack b stowed apart": no two things stowed on
+// one platform go into each other in transit.
 //
 // The other transport rows (layout/layout_rows.h) hold every stowed geom
 // inside its platform's envelope, above its deck and clear of the gap, and
 // each thing that does not move standing on the deck; none of them looks at
-// two things on one platform against each other. Run 125 moved the pin
-// arms' beams and the pin lane on platform a of rover_cell_v2_ma2 by box
-// arithmetic to make room for a second module arm's beam, unchecked. These
-// rows check it, opt-in, on a layout on base "rover_lane" that gives "stowed_apart": true
-// (layout/layout.h), in the stowed model the transport rows build (InTransit: what works on the
-// lane floor moved by its transit_shift_m). Opt-in because the scorecards count the checker's rows
-// (layout/scorecard.md), and a committed scorecard does not change; every committed two-platform
-// layout passes them (run 131).
+// two things on one platform against each other. These rows do, opt-in, on a
+// layout on base "rover_lane" that gives "stowed_apart": true (layout/layout.h), in
+// the stowed model the transport rows build (InTransit: what works on the lane
+// floor moved by its transit_shift_m). Opt-in because the scorecards count the
+// checker's rows (layout/scorecard.md), and a committed scorecard does not change.
 //
 // A thing is one of what the platform carries, each by the platform its
 // layout names (its "rack"): an arm with its links at its stow pose and

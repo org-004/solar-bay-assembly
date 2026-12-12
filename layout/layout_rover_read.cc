@@ -109,7 +109,7 @@ void ReadEnvelopeFigures(const std::string& fp, Rover* r) {
 }
 
 // The body form's wheels from its envelope (layout/layout_rover.h,
-// BodyWheelFigures; task 436).
+// BodyWheelFigures).
 void ReadWheelFigures(const std::string& fp, Rover* r) {
   const std::string file = BodyEnvelopePath();
   try {
@@ -222,7 +222,7 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules, bool li
   // short for a bay of nine is refused; one that takes nine but not a longer
   // bay of the layout's "bay_modules" is left to the check's row "frame
   // beyond the bay" (layout/layout_rover_rows.cc), so that the variant is
-  // checked and the row says by how much (run 141).
+  // checked and the row says by how much.
   const std::vector<bay::Hold> holds = bay::Holds(bay_modules);
   if (IsPortal(r)) {
     const double beyond =

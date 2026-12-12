@@ -1,13 +1,12 @@
-// Each arm's tool at its wait pose against the arm's own links (run 173).
+// Each arm's tool at its wait pose against the arm's own links.
 // The checker measures a held part against its own arm's links, never the
-// tool; run 154 found rover_cell_v4's pin arms waiting with the pin tool
-// 0.034 to 0.138 m inside their base and link 1, and folded them in
-// rover_cell_v5. This test holds that finding: v4's fault is seen, v5 and
-// the rover-beneath cell rover_cell_v6 keep every waiting tool clear of its
-// own arm's links but the wrist that carries it (LayoutScene::LinksForHeld,
-// and link 5, beside the tool at any pose) by kOwnArm: an arm and its tool
-// are one machine, so C16's 0.050 m between two objects is not the limit
-// (the bolt arm's nutrunner waits 0.044 m from its link 4 in v5 and v6).
+// tool. rover_cell_v4's pin arms wait with the pin tool 0.034 to 0.138 m
+// inside their base and link 1; this test sees that fault, and shows that
+// rover_cell_v5 and the rover-beneath cell rover_cell_v6 keep every waiting
+// tool clear of its own arm's links but the wrist that carries it
+// (LayoutScene::LinksForHeld, and link 5, beside the tool at any pose) by
+// kOwnArm: an arm and its tool are one machine, so C16's 0.050 m between two objects is not the
+// limit (the bolt arm's nutrunner waits 0.044 m from its link 4 in v5 and v6).
 
 #include <cstdlib>
 #include <memory>

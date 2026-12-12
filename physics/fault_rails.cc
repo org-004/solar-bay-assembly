@@ -1,4 +1,4 @@
-// The rails of the fault count against their tube's holes (task 428): the
+// The rails of the fault count against their tube's holes: the
 // tab in its hole by the station's hold, and each module against its two
 // rails across the tube and in roll. See physics/fault_count.h.
 
@@ -151,7 +151,7 @@ void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const Ra
                       std::vector<Fault>* out, FaultMargins* margins) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
-  const double pins = bay::kModuleJointAcrossTube * 1e3;  // 1.95 (task 438).
+  const double pins = bay::kModuleJointAcrossTube * 1e3;  // 1.95.
   const double roll = CaptureOr(tables, "rail_relative_roll", 0.5);
   for (const auto& [m, sd] : set_down) {
     if (skip.count(m) || !rails.top_mm.count(m) || !rails.top_mm.count(m + 1)) continue;
@@ -165,7 +165,7 @@ void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const Ra
     const Terms look_yaw = draws.Terms("outcome:set_yaw", bay, inst, 0);
     // Fitted across to its two rails' tops as the set's look sees them: each
     // side's pins are off their rail by the module's own error (its place,
-    // and its yaw at the hole row's distance along: task 438's closure across)
+    // and its yaw at the hole row's distance along)
     // and half the two tops' difference.
     const double x = sd.across_mm + Sum(look_x);
     const double yaw = (sd.yaw_deg + Sum(look_yaw)) * kDeg;

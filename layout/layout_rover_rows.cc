@@ -85,7 +85,7 @@ CheckRow SecondRoverRow(const Layout& layout, double clearance_m) {
     t.plain_end_y = y;
     std::vector<std::pair<double, double>> out = {{y, y + length}};
     for (const Box& b : RoverBoxes(r, t, modules)) {
-      // The body and its wheels, which stand beyond its ends (task 436).
+      // The body and its wheels, which stand beyond its ends.
       if (b.name == "rover_body" || b.name.rfind("rover_wheel_", 0) == 0)
         out.push_back({b.pos[1] - b.size[1] / 2.0, b.pos[1] + b.size[1] / 2.0});
     }
@@ -154,7 +154,7 @@ std::vector<CheckRow> RoverRows(const Layout& layout, double clearance_m) {
   const double lane_least = std::min(side_a, side_b);
   if (HeadingChecked(layout)) {
     // The body turned by the heading error about its centre spans
-    // width cos h + length sin h across (runs 166, 173).
+    // width cos h + length sin h across.
     const double h = v("heading_error_deg") * kPi / 180.0;
     const double turned = v("width_m") * std::cos(h) + v("length_m") * std::sin(h);
     const double half_h = turned / 2.0 + v("position_error_across_m");

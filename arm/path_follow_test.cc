@@ -443,7 +443,7 @@ struct LineRun {
 
 // The tool tip 0.3 m along a straight line, from two starting poses, with
 // and without a module: solved every centimetre by the IK, then run (a) as
-// today, one rest-to-rest joint move per centimetre (MoveThrough), and (b)
+// one rest-to-rest joint move per centimetre (MoveThrough), and (b)
 // as one blended trajectory (MoveAlong) at two deviations. Also (c), one
 // joint move straight from end to end, for reference: quickest, but a
 // straight line in joint space is a curve at the tip.

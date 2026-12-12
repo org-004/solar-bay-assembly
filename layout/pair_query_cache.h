@@ -1,5 +1,5 @@
-// PairQuery objects kept from one call of the checker's leg walk to the next
-// (run 266). A PairQuery keeps the world boxes of the geoms that do not move
+// PairQuery objects kept from one call of the checker's leg walk to the next.
+// A PairQuery keeps the world boxes of the geoms that do not move
 // with its arm from its first Place; it is given again only where nothing
 // that places those bodies has changed since: the same mjData, arm, moving
 // geoms and obstacles, and the same qpos (but for the joints of bodies that

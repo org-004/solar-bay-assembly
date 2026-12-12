@@ -1,4 +1,4 @@
-// The rover's look (task 432); see viewer/rover_look.h.
+// The rover's look; see viewer/rover_look.h.
 #include "viewer/rover_look.h"
 
 #include <algorithm>

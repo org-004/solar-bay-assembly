@@ -117,7 +117,7 @@ std::vector<MostSensitive> MostSensitiveOf(const FaultCount& c) {
   return out;
 }
 
-// The tacked stage (task 454): each module's figures, the worst first; the
+// The tacked stage: each module's figures, the worst first; the
 // record keeps a module a row.
 const char* const kTackColumns[] = {
     "bay",     "layout",        "module",        "tacks",  "gust_mps",  "mu",        "clamp_n",
@@ -224,7 +224,7 @@ std::string ZeroFigure(const FaultCount& c) { return Fmt("fewer than 3 in %d mod
 
 namespace {
 
-// The faults whose largest term is a tube hole's row (task 428), by kind.
+// The faults whose largest term is a tube hole's row, by kind.
 std::map<std::string, int> HoleScatter(const FaultCount& c) {
   std::map<std::string, int> out;
   for (const Fault& f : c.faults) {
@@ -401,7 +401,7 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   return j.dump(1) + "\n";
 }
 
-// The pallets' stacks (task 487): takes and their pallet faults against the
+// The pallets' stacks: takes and their pallet faults against the
 // take's gust at 10 m and against the modules on the pallet at the take.
 std::string PalletText(const FaultCount& c) {
   if (c.pallet.empty()) return "";
@@ -495,7 +495,7 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
              1000.0 * n / std::max(1, c.modules), row != nullptr ? row->outcome.c_str() : "");
   }
   {
-    // Task 428: the faults a tube's hole scatter shows, by kind, and how
+    // The faults a tube's hole scatter shows, by kind, and how
     // many of them a tube hole row is the largest term of.
     const std::map<std::string, int> holes = HoleScatter(c);
     s +=

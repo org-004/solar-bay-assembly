@@ -1,10 +1,10 @@
-// An arm's move_time_optimal (layout/layout_parts.h, task 240): each move
+// An arm's move_time_optimal (layout/layout_parts.h): each move
 // timed time-optimally along its own path (layout/layout_topp.h), carried in
 // the plan as Segment::path_speed and played by every reader through
 // SegmentTrajectory (layout/layout_player.h). No bay is planned here: the
 // solver on a case with a known answer, the profile's round trip through
-// Trajectory and the plan file, the field's reading, and v41's committed
-// moves of module_arm_a timed again under its torque limit.
+// Trajectory and the plan file, the field's reading, and the committed moves
+// of rover_cell_v13's module_arm_a timed again under its torque limit.
 
 #include "layout/layout_topp.h"
 
@@ -165,7 +165,7 @@ TEST(Topp, TheFieldIsReadAndRefusedWhereItDoesNotBelong) {
   for (const ArmUse& a : v41->arms) EXPECT_EQ(a.move_time_optimal, 0.0) << a.name;
 }
 
-// v41's module_arm_a, bay 0 at 9: each move timed time-optimally at 0.87
+// rover_cell_v13's module_arm_a, bay 0 at 9: each move timed time-optimally at 0.87
 // asks at most 0.87 of every motor where the gate reads it (AlongSegment, 5 ms)
 // and is quicker than the plan's one scale; the profile survives the plan file.
 TEST(Topp, V41sModuleArmMovesAreQuickerWithinTheLimit) {

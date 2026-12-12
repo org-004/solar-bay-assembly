@@ -1,4 +1,4 @@
-// A pallet's dock (task 490, layout/pallet_dock.h): without one a take is
+// A pallet's dock (layout/pallet_dock.h): without one a take is
 // where it always was, to the bit; with one the stack leans back on its top,
 // above the deck, against its plate.
 //   bazel test --config=opt //layout:pallet_dock_test

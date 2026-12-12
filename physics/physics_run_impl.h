@@ -1,8 +1,7 @@
 // The inside of PhysicsRun (physics/physics_run.h): its state and the
-// helpers physics/physics_run.cc and physics/physics_pair.cc share. Moved out
-// of physics_run.cc by run 369, when the run of a pair gripper's two modules
-// (physics/physics_pair.cc) needed the same state and physics_run.cc stood at
-// its 1,000 lines. Private to the physics_run library.
+// helpers physics/physics_run.cc and physics/physics_pair.cc share, so that the
+// run of a pair gripper's two modules (physics/physics_pair.cc) has the same state.
+// Private to the physics_run library.
 
 #ifndef PHYSICS_PHYSICS_RUN_IMPL_H_
 #define PHYSICS_PHYSICS_RUN_IMPL_H_
@@ -56,7 +55,7 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f);
 
 }  // namespace run_internal
 
-// A pair gripper's run (run 369, physics/physics_pair.cc; layout/layout_pair.h):
+// A pair gripper's run (physics/physics_pair.cc; layout/layout_pair.h):
 // frame 1's module is "carried_module", frame 2's "pair_module" (layout/
 // layout_model.h, pair_take), each gripped at its frame's centre on the
 // tool's face and held by its own weld; frame 2's weld closes by the tool's
@@ -100,7 +99,7 @@ using run_internal::Widen;
 struct PhysicsRun::Impl {
   const Layout* layout = nullptr;
   const Plan* plan = nullptr;
-  // The layout of the steps' stage (run 204): the tube, the bay built so far
+  // The layout of the steps' stage: the tube, the bay built so far
   // and the rover at that stage's place, which the physics model is built
   // from; and that place's offset from the first stage's, where the
   // checker's scene (the first stage's) has them.
@@ -114,9 +113,9 @@ struct PhysicsRun::Impl {
   const LayoutScene* scene = nullptr;
   std::unique_ptr<PlanPlayer> player;
   DataPtr measure;
-  // GripFrictionNeeded for the run's cups (physics/grip_limit.h, task 473).
+  // GripFrictionNeeded for the run's cups (physics/grip_limit.h).
   std::unique_ptr<GripLimit> grip_limit;
-  // InstantDistances' answers, its lists kept from sample to sample (task 473).
+  // InstantDistances' answers, its lists kept from sample to sample.
   std::unique_ptr<InstantMeasurer> distances;
   int arm = -1;      // Index of the module arm.
   std::string tool;  // On its flange through the two steps.
@@ -168,8 +167,8 @@ struct PhysicsRun::Impl {
   }
 
   // The plan's configuration of the module arm at plan time t, clamped to
-  // the two steps, its legs on the smooth reference (task 228,
-  // layout/layout_leg_spline.h).
+  // the two steps, its legs on the smooth reference
+  // (layout/layout_leg_spline.h).
   std::unique_ptr<SmoothReference> reference;
   Config ConfigOf(double t) const { return reference->At(Clamp(t, start, end)); }
 
@@ -191,7 +190,7 @@ struct PhysicsRun::Impl {
   // Turns the module on its pallet and the arm's base by the options'
   // disturbance (physics/physics_run.h); "" or why not.
   std::string Disturb();
-  // With options.rail_round or rail_along_m (task 428): the rail just welded
+  // With options.rail_round or rail_along_m: the rail just welded
   // to the gripper turned in its grip so that at the release it is turned
   // about the tube's axis and shifted along it by them (the station's hold
   // against its hole, physics/rail_hold.h); the arm keeps the plan's angles.
@@ -209,7 +208,7 @@ struct PhysicsRun::Impl {
     for (int i = 0; i < static_cast<int>(handles.arms.size()); ++i) {
       if (i == arm) continue;
       const ArmHandle& h = handles.arms[i];
-      const ArmAt other = player->ArmAtTime(t, i);  // At(t).arms[i] (task 473).
+      const ArmAt other = player->ArmAtTime(t, i);  // At(t).arms[i].
       for (int j = 0; j < 6; ++j) {
         data->qpos[h.qpos[j]] = other.config[j];
         data->qvel[h.dof[j]] = 0.0;
@@ -224,7 +223,7 @@ struct PhysicsRun::Impl {
   // The track's command at plan time t, with the arm's planned
   // accelerations in the feedforward.
   void DriveTrack(double t, bool moving) {
-    if (track_motor < 0) return;  // A fixed base (a line's arm, run 291).
+    if (track_motor < 0) return;  // A fixed base (a line's arm).
     const ArmHandle& h = handles.arms[arm];
     Eigen::VectorXd q, v, a;
     Sample(t, &q, &v, &a);
@@ -256,7 +255,7 @@ struct PhysicsRun::Impl {
       for (const Closest& c : all) {
         if (c.arm != name && c.other_arm != name) continue;
         // A pair near by design touching within kTouchM is touching, not into each
-        // other: a released rail settling on its tube meets the open jaws by < 0.5 um (291, 303).
+        // other: a released rail settling on its tube meets the open jaws by < 0.5 um.
         if (c.by_design && c.distance > -std::max(kTouchM, options.touch_m)) continue;
         const double d = c.zone ? c.distance + relief : c.distance;
         if (d < best) {
@@ -310,7 +309,7 @@ struct PhysicsRun::Impl {
     auto adjust = [&](mjData* d) {
       if (held) {
         MoveGeoms(d, H.arms[arm].held_geoms.at(part), BodyFrame(*d, scene_held_body), module);
-        // A rail the station turned against its hole (task 428), held while
+        // A rail the station turned against its hole, held while
         // the plan has it on the tube already (rails_held): the bay's rail
         // goes where the held one is, as it does once let go.
         if (set && rail_turned)
@@ -328,7 +327,7 @@ struct PhysicsRun::Impl {
     const std::vector<Closest> physics = distances->Measure(w, measure.get(), adjust);
     f->clearance_m = least(physics, &pair);
     f->clearance_pair = pair;
-    SeatFigures(physics, name, relief, std::max(kTouchM, options.touch_m), f);  // Task 476.
+    SeatFigures(physics, name, relief, std::max(kTouchM, options.touch_m), f);
     f->clearance_t = t;
   }
 
@@ -376,13 +375,13 @@ struct PhysicsRun::Impl {
   // The set-down of a module against its designed place.
   SetDown SetDownOf(int scene_set, int physics_body) const;
   // With SBA_BASE_WRENCH set to a file, a KR 210's wrench on its base at
-  // plan time t, appended in run 349's line format (B and W lines of
-  // docs/rover-cell-rivet-crosstalk/base_wrench.cc), from physics: the
+  // plan time t, appended in the line format of
+  // docs/rover-cell-rivet-crosstalk/base_wrench.cc (B and W lines), from physics: the
   // state now, constraint forces (the welded modules) included.
   void AppendBaseWrench(double t);
   bool wrench_base_printed = false;
   // With SBA_HELD_LOADS set to a file, the held module's motion and the
-  // grip's loads (task 442, physics/physics_held.cc): every tick while a
+  // grip's loads (physics/physics_held.cc): every tick while a
   // module hangs in the suction weld, a line at every sample. Reads the
   // state only: the run is the same with or without the file.
   void HeldLoads(bool sample);
@@ -391,14 +390,14 @@ struct PhysicsRun::Impl {
   } held_peak;
   // The figures, the set-downs and the record of a pair's two modules.
   PhysicsResult FinishPair();
-  // Wind and the grip (task 419, physics/physics_wind.cc): the wind's force
+  // Wind and the grip (physics/physics_wind.cc): the wind's force
   // on the run's modules, put in xfrc_applied before each step; the load on
   // each held module's cups after it ([0] the run's module, frame 1's; [1] a
   // pair's second).
   struct GripLoad {
     int body = -1, weld = -1;
     long window = 1;
-    long ticks = 0;  // Ticks held in free air (task 471: the limit every 4th).
+    long ticks = 0;  // Ticks held in free air (the limit is taken every 4th).
     std::deque<Eigen::Matrix<double, 6, 1>> recent;
     Eigen::Matrix<double, 6, 1> sum = Eigen::Matrix<double, 6, 1>::Zero();
     PhysicsTake::Grip figures;

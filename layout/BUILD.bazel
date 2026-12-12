@@ -16,10 +16,9 @@ load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("//bazel:memory.bzl", "takes_mib")
 load("//bazel:test_of.bzl", "cc_test_of")
 
-# The arm used until the KUKA model exists: MuJoCo Menagerie's UR10e, fetched
-# as the external repository @menagerie_ur10e (declared in MODULE.bazel).
-# ur10e.xml refers to the mesh files in assets/ by relative path, so the
-# meshes have to travel with it.
+# MuJoCo Menagerie's UR10e, fetched as the external repository @menagerie_ur10e
+# (declared in MODULE.bazel). ur10e.xml refers to the mesh files in assets/ by
+# relative path, so the meshes have to travel with it.
 UR10E = "@menagerie_ur10e//:ur10e.xml"
 
 # Listing UR10E by itself as well lets $(rootpath ...) below name that one file.
@@ -31,16 +30,17 @@ UR10E_FILES = [
 # Model files live in models/. A scene includes common.xml and then its parts.
 MODELS_COMMON = ["//models:common.xml"]
 
-# A layout of the new cell as data (rover_cell/layouts/*.json, layout/layout.h), the arms
+# A layout of the cell as data (rover_cell/layouts/*.json, layout/layout.h), the arms
 # it may use (arm/arm_catalog.h), and the MuJoCo model made from a layout
 # (layout/layout_model.h). docs/layout.md explains the layouts.
 # The registry of versions travels with the layouts: which layout is chosen
 # is read there (layout/layout.h, ChosenLayout), not in a layout file.
-# A body rover reads its wheels from the envelope (task 436); a portal rover reads its figures from run 105's portal envelope, superseded
-# by run 145 and kept for the portal cells (layout/layout_rover.h).
+# A body rover reads its wheels from the envelope; a portal rover reads its figures
+# from the portal envelope, kept for the portal cells (layout/layout_rover.h).
 #
-# The tests that never open the registry (each a test that names its layouts; traced
-# with strace in task 435; view_rover, layout_seat, verify_seat and verify_rail_take in 440) take LAYOUT_ONLY_FILES instead, so that an edit to
+# The tests that never open the registry (each a test that names its layouts;
+# view_rover, layout_seat, verify_seat and verify_rail_take among them) take
+# LAYOUT_ONLY_FILES instead, so that an edit to
 # rover_cell/versions.json alone, a new version or its prose, reruns none of them
 # (//layout:scorecard_test, about 17 minutes, among them). A test that starts to read
 # the registry fails on the missing file (ChosenLayout: "cannot open the file"): give
@@ -83,7 +83,7 @@ LAYOUT_ENV = {
 }
 
 # The layouts with "one_posture_per_module": their checker reports take 125
-# to 310 s each (run 039, R1), so each is made once per layout and checker
+# to 310 s each, so each is made once per layout and checker
 # build by a check_report rule (bazel/check_report.bzl), whose action's inputs
 # are the layout's file, the model files and check_layout alone; the disk and
 # remote caches keep it across commits that change neither. The tests that
@@ -93,7 +93,7 @@ LAYOUT_ENV = {
 # CheckReportFile.EveryOnePostureLayoutHasItsFile) and
 # PER_PUSH_ONE_POSTURE_LAYOUTS, the layouts in play.
 #
-# Run 225: a push makes the reports of the layouts in play only, those of the
+# A push makes the reports of the layouts in play only, those of the
 # versions "chosen" or "candidate" in rover_cell/versions.json. Every other
 # layout is weekly-only by default (WEEKLY_ONE_POSTURE_LAYOUTS, derived): its
 # rule is tagged "manual" on a push (WEEKLY_TAGS, bazel/weekly.bzl), and the
@@ -172,8 +172,7 @@ cc_library(
 # Every layout loads; the chosen one's model agrees with its file and
 # nothing in it overlaps.
 #   bazel test --config=opt //layout:layout_model_test --test_output=all
-# Medium since task 430: EveryModelCompiles loads every layout (54 s of 60 under a
-# loaded check.sh with line Q's two files added).
+# Medium: EveryModelCompiles loads every layout (54 s of 60 under a loaded check.sh).
 cc_test(
     name = "layout_model_test",
     size = "medium",
@@ -212,7 +211,7 @@ cc_test(
 
 # Draws a layout in a window, in a state of the bay or at a work point.
 #   bazel run --config=opt //layout:viewer_layout -- below --state finished
-# Task 432: the cell's rover in the viewer drawn with the rover's look
+# The cell's rover in the viewer is drawn with the rover's look
 # (viewer/rover_look.h), the drawing the field's scene uses too; the model's
 # checked rover boxes are not changed (layout/view_rover.h).
 cc_library(
@@ -367,7 +366,7 @@ cc_binary(
 )
 
 # check_layout, and with it every check_report_* action, does not depend on the
-# planner (run 207): an edit to :layout_plan then leaves the checker's binary, and
+# planner: an edit to :layout_plan then leaves the checker's binary, and
 # so every report, as it was. These two queries are read by check_layout_deps_test:
 # the first must be empty, the second (a path that must exist) must not be.
 #   bazel test --config=agent //layout:check_layout_deps_test
@@ -398,7 +397,7 @@ cc_test(
 )
 
 # layout_check_test reads plans (layout/layout_plan_data.h) and replays none: it
-# depends on :layout_plan_data and not on :layout_plan (run 211), so an edit to
+# depends on :layout_plan_data and not on :layout_plan, so an edit to
 # layout_replay.cc or layout_plan.cc leaves its binary, and its 200 s of shards,
 # as they were. layout_plan_data_deps_test reads these queries: the first must be
 # empty, the second (a path that must exist) must not be.
@@ -432,7 +431,7 @@ cc_test(
     deps = ["@googletest//:gtest_main"],
 )
 
-# The tests that only play a plan do not reach the planner (run 214): each
+# The tests that only play a plan do not reach the planner: each
 # depends on :layout_player and not on :layout_plan, so an edit to
 # layout_replay.cc or layout_plan.cc reruns none of layout_critical_test (170 to
 # 250 s), physics_run_test (90 s), work_zone_test (13 s) and, where it can,
@@ -468,7 +467,7 @@ genquery(
     ],
 )
 
-# Run 226: the checker's report as a file is checked apart from the planner too.
+# The checker's report as a file is checked apart from the planner too.
 genquery(
     name = "check_report_file_test_reaches_plan",
     expression = "somepath(//layout:check_report_file_test, //layout:layout_plan)",
@@ -503,24 +502,21 @@ cc_test(
 
 # The reference layout passes; a copy broken in memory fails each check.
 #   bazel test --config=opt //layout:layout_check_test
-# Four shards since run 062: whole, it runs the checker over every committed
-# layout and had grown to 130.1 s of medium's 300 s in run 060's full suite
-# (about 234 s on CI at 1.8x). In run 062's full suite at three jobs the
-# shards took 12.1, 12.9, 20.2 and 19.2 s (10, 10, 10 and 9 of its 39 cases),
-# the slowest 20.2 s of 300 s (about 36 s on CI at 1.8x). Eight shards and
-# eternal's timeout since run 154: on the rover layouts the whole check of the
-# chosen layout and OnePosturePerModule each ran past large's 900 s in a
-# shard of four.
-# Run 177: ReferenceReport and ChosenLayoutPasses read v1's and the chosen
-# layout's reports from their check_report files (225 and 276 s before, the
-# check computed in the test; CheckReportFile.ReadBackEqualsWhatTheCheckerComputes
-# holds the file to the checker), and the checker on bays of 8 and 10 modules
+# Four shards: whole, it runs the checker over every committed layout, 130.1 s of
+# medium's 300 s (about 234 s on CI at 1.8x). At three jobs the shards took
+# 12.1, 12.9, 20.2 and 19.2 s (10, 10, 10 and 9 of its 39 cases), the slowest
+# 20.2 s of 300 s (about 36 s on CI at 1.8x). The timeout is eternal's: on the
+# rover layouts the whole check of the chosen layout and OnePosturePerModule
+# each ran past large's 900 s in a shard of four.
+# ReferenceReport and ChosenLayoutPasses read rover_cell_v1's and the chosen
+# layout's reports from their check_report files
+# (CheckReportFile.ReadBackEqualsWhatTheCheckerComputes holds the file to the
+# checker), and the checker on bays of 8 and 10 modules
 # (BayCount.CheckerPointsAndSteps/0 and /2, 27 s each) runs in the weekly
-# layout_check_weekly_test; 9 modules is checked on every push.
-# Run 225: v1's and the chosen layout's reports are the only ones its cases
-# read. Run 246: a push makes the chosen layout's report only, so it takes that
-# one and starts once it is made; ReferenceReport, which reads v1's, runs in
-# layout_check_weekly_test, which takes v1's report too.
+# layout_check_weekly_test; 9 modules is checked on every push. A push makes
+# the chosen layout's report only, so the test takes that one and starts once
+# it is made; ReferenceReport, which reads rover_cell_v1's, runs in
+# layout_check_weekly_test, which takes rover_cell_v1's report too.
 LAYOUT_CHECK_TEST = dict(
     size = "large",
     timeout = "eternal",
@@ -571,7 +567,7 @@ cc_test_of(
 # The ways rows with the infeed and outfeed units measured, the tube at rest,
 # and the port rows of the gap variants (layout/layout_stage_rows.h); base
 # "rover_lane": its reading, its refusals and its rows (layout/layout_rover.h,
-# layout/layout_rover_rows.h), the portal and the lane floor (run 115).
+# layout/layout_rover_rows.h), the portal and the lane floor.
 #   bazel test --config=opt //layout:layout_stage_rows_test
 cc_test(
     name = "layout_stage_rows_test",
@@ -596,7 +592,7 @@ cc_test(
     ],
 )
 
-# What moves and what is there: the capsule defect worked round (R15), the
+# What moves and what is there: the capsule defect worked round, the
 # other arms left out, the legs of a take and a set.
 #   bazel test --config=opt //layout:layout_scene_test
 cc_test(
@@ -620,8 +616,8 @@ cc_test(
 # C16's working zone (layout/layout_parts.h, Margins): in a zone a pair passes
 # at 15 to 50 mm, outside it the same pair fails, and a layout without
 # work_clearance_m has no zone. It runs the checker at one kind's points twice.
-# Run 225: the verifier's measuring of a zone (TheVerifierMeasuresAZonesPairOnItsOwn)
-# plays rover_cell_v5's plan with v5's report, made in the weekly run only:
+# The verifier's measuring of a zone (TheVerifierMeasuresAZonesPairOnItsOwn)
+# plays rover_cell_v5's plan with its report, made in the weekly run only:
 # it runs in work_zone_weekly_test, and no other case reads a report.
 WORK_ZONE_TEST = dict(
     size = "large",
@@ -657,7 +653,7 @@ cc_test_of(
     tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1700),
 )
 
-# The rover beneath the modules (run 173): the heading in the checker's rover
+# The rover beneath the modules: the heading in the checker's rover
 # rows and variants, and a second rover in the time model, on rover_cell_v6.
 cc_test(
     name = "rover_beneath_test",
@@ -675,7 +671,7 @@ cc_test(
     ],
 )
 
-# The rover cell's layouts against the envelope's bays (run 194): each rover-
+# The rover cell's layouts against the envelope's bays: each rover-
 # beneath layout grips the holds the envelope gives its bay of bay_modules,
 # and those holds are where the envelope's cradles are.
 cc_test(
@@ -696,7 +692,7 @@ cc_test(
     ],
 )
 
-# Each arm's tool at its wait pose against its own links (run 173): v4's
+# Each arm's tool at its wait pose against its own links: rover_cell_v4's
 # pin tool inside its arm is seen, v5 and v6 keep clear by clearance_m.
 cc_test(
     name = "wait_pose_test",
@@ -733,7 +729,7 @@ cc_test(
     ],
 )
 
-# The shade canopy against a plan (task 430, layout/layout_canopy.h): the least
+# The shade canopy against a plan (layout/layout_canopy.h): the least
 # distance from every arm to it and the highest arm point under its roof.
 #   bazel run //layout:canopy_margins -- rover_cell_line_q
 cc_library(
@@ -763,7 +759,7 @@ cc_binary(
     ],
 )
 
-# What the site's shade must clear (task 493): the highest arm point and the
+# What the site's shade must clear: the highest arm point and the
 # plan-view extent of the arms' sweeps over a committed plan.
 #   bazel run //layout:shade_envelope -- rover_cell_line_q_shaded
 cc_binary(
@@ -781,7 +777,7 @@ cc_binary(
 )
 
 # Line Q's plans keep every arm under the canopy and 50 mm from it; a lowered
-# roof fails (task 430).
+# roof fails.
 #   bazel test --config=agent //layout:canopy_test --test_output=all
 cc_test(
     name = "canopy_test",
@@ -803,8 +799,8 @@ cc_test(
 )
 
 # A checker's report as a file and the SHA-256 of a layout's file
-# (layout/layout_report_file.h, layout/layout_sha256.h). Apart from :layout_plan
-# since run 207: check_layout, and with it every check_report_* action, depends on
+# (layout/layout_report_file.h, layout/layout_sha256.h), apart from :layout_plan:
+# check_layout, and with it every check_report_* action, depends on
 # this and not on the planner, so an edit to the planner makes no report again.
 # tools/check.sh fails if check_layout reaches :layout_plan.
 cc_library(
@@ -828,10 +824,10 @@ cc_library(
     ],
 )
 
-# The plan as data and as a file (layout/layout_plan_data.h, run 211): the Plan
+# The plan as data and as a file (layout/layout_plan_data.h): the Plan
 # types, PlanToJson and PlanFromJson, without the planner and the replay. A test
 # that only reads or writes plans depends on this and not on :layout_plan, so an
-# edit to layout_replay.cc or layout_plan.cc no longer reruns it. :layout_plan
+# edit to layout_replay.cc or layout_plan.cc does not rerun it. :layout_plan
 # depends on this library; layout_plan_data_deps_test keeps layout_check_test from
 # reaching the planner.
 cc_library(
@@ -849,12 +845,12 @@ cc_library(
     ],
 )
 
-# The player of a plan (layout/layout_player.h, run 214): PlanPlayer, the
+# The player of a plan (layout/layout_player.h): PlanPlayer, the
 # distances at an instant (InstantDistances, Closest) and what they stand on, the
 # bays, the staged work, the least distances and the arm's torque, without the
 # planner and the verifier. A test that only plays a plan (layout_critical_test,
 # work_zone_test, physics_run_test) depends on this and not on :layout_plan, so
-# an edit to layout_replay.cc or layout_plan.cc no longer reruns it.
+# an edit to layout_replay.cc or layout_plan.cc does not rerun it.
 # :layout_plan depends on this library; the genquery guards below
 # (layout_player_deps_test, layout_critical_test_reaches_plan and the like) keep
 # the planner out of its closure and of those tests'.
@@ -953,9 +949,8 @@ cc_library(
 
 # Margins of a committed plan the verifier does not report: track ends,
 # carriage gaps on a shared beam, and the module arm's torque bay by bay
-# (layout/layout_margins.h, run 051), for plan_layout --margins and
-# //layout:torque_moves (run 187); each bay's critical chain (layout/layout_critical.h,
-# run 055), for plan_layout --margins.
+# (layout/layout_margins.h), for plan_layout --margins and //layout:torque_moves;
+# each bay's critical chain (layout/layout_critical.h), for plan_layout --margins.
 cc_library(
     name = "layout_margins",
     srcs = [
@@ -976,7 +971,7 @@ cc_library(
 # Plans bays of a layout back to back (three unless --bays N says) and prints
 # one row per move.
 #   bazel run --config=opt //layout:plan_layout -- flat_rack_3_pin_arms [--summary]
-# plan_layout's exit status on a fault that leaves the plan complete (task 255).
+# plan_layout's exit status on a fault that leaves the plan complete.
 cc_test(
     name = "plan_exit_test",
     size = "small",
@@ -1004,7 +999,7 @@ cc_binary(
 )
 
 # Prints a committed plan's verifier report, every figure to 17 digits, and
-# the verify's wall time (run 186: the dumps diffed before and after).
+# the verify's wall time.
 #   bazel run --config=agent --config=opt //layout:verify_plan_dump -- rover_cell_v3
 cc_binary(
     name = "verify_plan_dump",
@@ -1013,7 +1008,7 @@ cc_binary(
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     # Built only when named: its data holds the weekly layouts' reports, which
     # `bazel test //...` on a push would otherwise remake after every checker
-    # change (eight layouts, about 1,600 s of CPU on CI at bf808e8).
+    # change (eight layouts, about 1,600 s of CPU on CI).
     tags = ["manual"],
     deps = [
         ":layout",
@@ -1024,7 +1019,7 @@ cc_binary(
 )
 
 # What each move of a layout's KR 210s asks of its motors by inverse dynamics,
-# at the committed plan's timing, at full speed and at a torque limit (run 187).
+# at the committed plan's timing, at full speed and at a torque limit.
 #   bazel run --config=opt //layout:torque_moves -- rover_cell_v6 --bay 0 --limit 0.9
 cc_binary(
     name = "torque_moves",
@@ -1056,11 +1051,11 @@ cc_test(
     ],
 )
 
-# A give-way cycle in the scheduler (layout/layout_give_way.h, task 475):
-# StuckGiveWay on a hand-built schedule, and line Q's bay of 8 planned two bays
-# at seed 2, where the cycle blocked the schedule before (task 430), planned
-# complete and verified. Large: one two-bay plan of line Q (about 3 min on two
-# cores, 4.1 GB at its peak in a slot).
+# A give-way cycle in the scheduler (layout/layout_give_way.h): StuckGiveWay on
+# a hand-built schedule, and line Q's bay of 8 planned two bays at seed 2,
+# where the cycle blocks the schedule unresolved, planned complete and
+# verified. Large: one two-bay plan of line Q (about 3 min on two cores,
+# 4.1 GB at its peak in a slot).
 #   bazel test --config=opt //layout:give_way_cycle_test
 cc_test(
     name = "give_way_cycle_test",
@@ -1079,7 +1074,7 @@ cc_test(
 )
 
 # An arm's move_torque_limit: each KR 210 move at its own speed scale under
-# its motors (run 187); v6's moves and the committed plans of v9, v9_two and
+# its motors; rover_cell_v6's moves and the committed plans of v9, v9_two and
 # v10, no planning.
 #   bazel test --config=opt //layout:move_torque_test
 cc_test(
@@ -1097,7 +1092,7 @@ cc_test(
     ],
 )
 
-# Task 264's opt-in fields: move_servo_inertia (ArmDynamics counts the physics
+# The opt-in fields move_servo_inertia (ArmDynamics counts the physics
 # servo's h (kv + damping) qdd) and a track's overtravel_m (a physics model's
 # stops beyond the stroke); absent, nothing changes.
 cc_test(
@@ -1117,7 +1112,7 @@ cc_test(
     ],
 )
 
-# The motor torque gate of the scorecard (layout/scorecard_torque.h, task 199):
+# The motor torque gate of the scorecard (layout/scorecard_torque.h):
 # the chosen version's two plans pass and their cards hold the figure,
 # rover_cell_v4 fails, and a plan made to fail (module_arm_a's moves at speed
 # scale 1) is refused as chosen by tools/evolution/bay_types.py.
@@ -1162,19 +1157,17 @@ cc_test(
 # The replay's pieces (motion, the plan file, the player) and the committed
 # plans' order of work, without planning anything.
 #   bazel test --config=opt //layout:plan_replay_test
-# Size large since run 037: the verifier over v15's and v16's three bays takes
-# 61 and 56 s, and the test took 207.9 s here in the full suite, more than two
-# thirds of medium's 300 s. Four shards since run 060: whole, it had grown to
-# 444.7 s of large's 900 s in run 057's full suite, about 60 to 160 s more with
-# each three-bay plan. In run 060's full suite at three jobs the shards took
+# Size large: the verifier over v15's and v16's three bays takes 61 and 56 s, and
+# the test took 207.9 s in the full suite, more than two thirds of medium's
+# 300 s. Whole, it would take 444.7 s of large's 900 s, about 60 to 160 s more
+# with each three-bay plan, so it is sharded. At three jobs the shards took
 # 100.1, 86.4, 74.3 and 92.0 s (15, 15, 14 and 14 of its 58 cases), the
 # slowest 100.1 s of 900 s (about 180 s on CI at 1.8x).
 PLAN_REPLAY_TEST = dict(
     size = "large",
     # The rover layouts' checker reports, made once by their check_report
-    # rules below (one_posture_per_module: minutes each). Run 246: on a push
-    # its cases read the chosen layout's only; the weekly twins take every
-    # report.
+    # rules below (one_posture_per_module: minutes each). On a push its cases
+    # read the chosen layout's only; the weekly twins take every report.
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v17_legs"]),
     env = LAYOUT_ENV | {
         "CHECK_REPORT_DIR": "layout/check_reports",
@@ -1192,15 +1185,14 @@ PLAN_REPLAY_TEST = dict(
     ],
 )
 
-# Run 177: the verifier over rover_cell_v2's three bays (40 s) is a repeat of
-# ThreeBaysOfRoverCellV5PassTheVerifier on a superseded layout and runs in
+# The verifier over rover_cell_v2's three bays (40 s) is a repeat of
+# ThreeBaysOfRoverCellV5PassTheVerifier on a layout out of play and runs in
 # the weekly plan_replay_weekly_test.
-# Run 225: the cases that read a superseded layout's report (made in the
-# weekly run only) run there too: v3's borrowed swages and its plan, v4's
-# margins (v29, the chosen layout until run 154), v5's three bays and
+# The cases that read a layout's report made in the weekly run only run there
+# too: v3's borrowed swages and its plan, v4's margins, v5's three bays and
 # v8_ta's early takes.
-# Run 246: the cases that read rover_cell_v1's report (its committed plan and
-# the order's rules, TheOrdered) run there too.
+# The cases that read rover_cell_v1's report (its committed plan and the
+# order's rules, TheOrdered) run there too.
 PLAN_REPLAY_WEEKLY = ":".join([
     "Ordered.PassesTheVerifierWithoutTheSchedule",
     "Ordered.ATakeBeforeItsRailsBoltsIsFound",
@@ -1235,14 +1227,14 @@ PLAN_REPLAY_SRCS = [
 
 cc_test_of(
     name = "plan_replay_test",
-    # layout/retreat_legs_test.cc: a layout's retreat_legs (run 036);
-    # layout/path_tries_test.cc: a layout's path_tries (run 042);
+    # layout/retreat_legs_test.cc: a layout's retreat_legs;
+    # layout/path_tries_test.cc: a layout's path_tries;
     # layout/layout_margins_test.cc: v19's track ends, carriage gaps and
-    # torque by bay (run 051), about 7 s;
+    # torque by bay, about 7 s;
     # layout/swage_after_pins_test.cc: two pin arms swage one module
-    # (swage_after_pins, run 070);
+    # (swage_after_pins);
     # layout/borrowed_last_test.cc: an arm's borrowed hole steps after its own
-    # modules (borrowed_last, run 072); its verify left in run 177.
+    # modules (borrowed_last).
     srcs = PLAN_REPLAY_SRCS,
     args = ["--gtest_filter=-" + PLAN_REPLAY_WEEKLY],
     common = PLAN_REPLAY_TEST,
@@ -1260,7 +1252,7 @@ cc_test_of(
     tags = WEEKLY_TAGS + takes_mib(1300),
 )
 
-# The test's dependencies as a library of their own (run 246): the test is
+# The test's dependencies as a library of their own: the test is
 # weekly, so the queries above, which a push builds, read these and not its
 # data (the weekly reports).
 cc_library(
@@ -1280,24 +1272,22 @@ cc_library(
 )
 
 # layout/layout_critical_test.cc: the critical chains of a small plan and of
-# the chosen layout's (run 055), out of plan_replay_test since run 177 and
-# one shard, so that its cases plan the chosen layout once (about 190 s when
-# they were spread over plan_replay_test's four shards).
+# the chosen layout's, in one shard so that its cases plan the chosen layout
+# once.
 LAYOUT_CRITICAL_TEST = dict(
     size = "large",
     srcs = ["layout_critical_test.cc"],
     env = PLAN_REPLAY_TEST["env"],
-    # Not the planner (run 214): it plays the committed plan and plans nothing,
+    # Not the planner: it plays the committed plan and plans nothing,
     # so an edit to layout_replay.cc or layout_plan.cc leaves its 170 to 250 s
     # as they were (genquery layout_critical_test_reaches_plan below).
     deps = [":layout_critical_deps"],
 )
 
-# Weekly only (run 246): every case reads a report made in the weekly run
-# (rover_cell_v1's small plan, v4's and v8_ta's), none the chosen version's
-# (v13): run 225 had moved the v4 and v8_ta cases out of the push run, run 246
-# moves the small plan's (SmallPlansChainIsKnown, which asserts v1's own links
-# and arms: v13's plan differs) after the candidates' reports.
+# Weekly only: every case reads a report made in the weekly run
+# (rover_cell_v1's small plan, v4's and v8_ta's), none the chosen version's;
+# the small plan's case (SmallPlansChainIsKnown) asserts rover_cell_v1's own
+# links and arms, which the chosen layout's plan does not share.
 #   bazel test --config=opt //layout:layout_critical_test
 cc_test_of(
     name = "layout_critical_test",
@@ -1310,12 +1300,12 @@ cc_test_of(
     tags = WEEKLY_TAGS + takes_mib(500),
 )
 
-# first_rail_early and ways_when_clear (layout/layout_ways.h, run 222): the
+# first_rail_early and ways_when_clear (layout/layout_ways.h): the
 # fields, ClearWays, and a plan of rover_cell_v13 with both verified, refused
-# and walked by the critical chain. Task 248: v13 is no longer chosen and its
-# report is weekly (bazel/check_reports.bzl), so this test is too; on a push
-# the chosen v42 (rover_cell_v14, ways_when_clear) is verified by
-# plan_replay_committed_test and plan_replay_staged_test.
+# and walked by the critical chain. rover_cell_v13's report is weekly
+# (bazel/check_reports.bzl), so this test is too; on a push rover_cell_v14
+# (ways_when_clear) is verified by plan_replay_committed_test and
+# plan_replay_staged_test.
 #   SBA_WEEKLY=1 bazel test --config=opt //layout:layout_ways_weekly_test
 cc_test_of(
     name = "layout_ways_weekly_test",
@@ -1327,7 +1317,7 @@ cc_test_of(
     tags = WEEKLY_TAGS,
 )
 
-# Run 245: physics_run_weekly_test runs this plan's take on its layout.
+# physics_run_weekly_test runs this plan's take on its layout.
 exports_files(
     ["testdata/rover_cell_v13_r12.json"],
     visibility = ["//physics:__pkg__"],
@@ -1354,12 +1344,13 @@ exports_files(
 # checker report is read from CHECK_REPORT_FILES (made above), not computed
 # by every VerifyPlan.
 #   bazel test --config=opt //layout:plan_replay_committed_test
-# Size large: 146 s on the engineer's machine (run 022), about 268 s on CI at 1.84x, more than two thirds of medium's 300 s.
-# Run 177: the clearance between the samples is probed over the middle bay
+# Size large: 146 s on the engineer's machine, about 268 s on CI at 1.84x, more
+# than two thirds of medium's 300 s.
+# The clearance between the samples is probed over the middle bay
 # on every push and over the whole plan (348.5 s) in the weekly
 # plan_replay_committed_weekly_test.
-# Run 225: it reads the chosen layout's report alone, so it takes that one
-# and starts once it is made (the chosen layout is v46's rover_cell_v17_legs).
+# It reads the chosen layout's report alone, so it takes that one
+# and starts once it is made (the chosen layout is rover_cell_v17_legs).
 PLAN_REPLAY_COMMITTED_TEST = dict(
     size = "large",
     srcs = ["plan_replay_committed_test.cc"],
@@ -1391,25 +1382,25 @@ cc_test_of(
     tags = WEEKLY_TAGS + takes_mib(1500),
 )
 
-# The committed plans of the two-rack cell, v11's, the balanced
-# layout's (v12) and the balanced layout's with its order of work (v13), a
-# bay built in stages (layout/layout_plan_stages.h): verified
+# The committed plans of the two-rack cell, rover_cell_v11's, the balanced
+# layout's (rover_cell_v12) and the balanced layout's with its order of work
+# (rover_cell_v13), a bay built in stages (layout/layout_plan_stages.h): verified
 # in pieces, and tampered with between its stages. The one-posture
 # layouts' reports are read from CHECK_REPORT_FILES, made once above, not in
-# every shard: the slowest of four shards took 616.6 s here before (run 039,
-# R1, with scorecard_test beside it at three jobs, the timeout eternal's) and
-# 160.3 s after, the shard that computes v12's report once to compare it with
-# its file (about 295 s on CI at 1.84x), so the size is large again, 900 s.
+# every shard: computed in the test, the slowest of four shards took 616.6 s
+# (with scorecard_test beside it at three jobs, the timeout eternal's), against
+# 160.3 s reading them: the shard that computes v12's report once to compare it
+# with its file (about 295 s on CI at 1.84x), so the size is large, 900 s.
 #   bazel test --config=opt //layout:plan_replay_staged_test
-# Run 226: the checker's report as a file (check_report_file_test.cc) moved to
+# The checker's report as a file (check_report_file_test.cc) is in
 # check_report_file_test, apart from :layout_plan: its
 # ReadBackEqualsWhatTheCheckerComputes, which computes v1's report again (86 s
-# of this test's 170 s summed wall, about 190 of its 274 CPU-seconds), reran
-# here on every edit of layout_replay.cc or layout_plan.cc.
-# Run 177 and 225: the schedule's four pieces are verified on every push for
-# the layouts in play but v9, v9_two and v10 (task 248: rover_cell_v14 and its
-# m8; run 173: v6_two, whose second rover the verifier's rules between bays
-# read), and for the others in the weekly plan_replay_staged_weekly_test.
+# of this test's 170 s summed wall, about 190 of its 274 CPU-seconds), would
+# rerun here on every edit of layout_replay.cc or layout_plan.cc.
+# The schedule's four pieces are verified on every push for the layouts in play
+# but v9, v9_two and v10 (rover_cell_v14 and its m8; v6_two, whose second rover
+# the verifier's rules between bays read), and for the others in the weekly
+# plan_replay_staged_weekly_test.
 PLAN_REPLAY_STAGED_TEST = dict(
     size = "large",
     srcs = ["plan_replay_staged_test.cc"],
@@ -1422,11 +1413,11 @@ PLAN_REPLAY_STAGED_TEST = dict(
     ],
 )
 
-# Run 225: every case parameterized by a weekly-only layout (its committed
+# Every case parameterized by a weekly-only layout (its committed
 # plan whole, its schedule's pieces, the tampering on copies of it) runs in the
 # weekly twin, the filter made from WEEKLY_ONE_POSTURE_LAYOUTS, so a layout
 # that is not in play costs a push nothing here. The schedule's pieces of
-# v9, v9_two and v10, in play, stay weekly as run 177 left them.
+# v9, v9_two and v10, in play, stay weekly.
 PLAN_REPLAY_STAGED_SCHEDULE_WEEKLY = [
     "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
     for v in [
@@ -1445,7 +1436,7 @@ PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS = [
     ]
 ]
 
-# V1Plan reads rover_cell_v1's plan and report (run 246).
+# V1Plan reads rover_cell_v1's plan and report.
 PLAN_REPLAY_STAGED_WEEKLY = ":".join(
     PLAN_REPLAY_STAGED_SCHEDULE_WEEKLY + PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS + [
         "V1Plan.MeetsOnlyThePlatformsSideRails",
@@ -1476,11 +1467,11 @@ cc_test_of(
 # The checker's report as a file (layout/check_report_file_test.cc): v1's
 # report as its check_report rule wrote it equals the one CheckLayout computes
 # here, a report of another version or layout is refused, and every layout in
-# play has its file on a push. Run 226: a test of its own on :layout_report and
+# play has its file on a push. A test of its own on :layout_report and
 # not on :layout_plan (check_report_file_test_reaches_plan, read by
 # layout_player_deps_test), so it reruns when the checker or a report changes,
-# not on an edit of the planner or the verifier; it was compiled into
-# plan_replay_staged_test, where computing v1's report again was 86 s of
+# not on an edit of the planner or the verifier: compiled into
+# plan_replay_staged_test, computing v1's report again would be 86 s of
 # that test's 170 s summed wall after a layout_replay.cc edit.
 # Size large: about 90 s on two threads here, the timeout eternal's under load.
 #   bazel test --config=agent //layout:check_report_file_test
@@ -1497,7 +1488,7 @@ CHECK_REPORT_FILE_TEST = dict(
     ],
 )
 
-# Run 243: the read-back case, which computes v1's report again in the
+# The read-back case, which computes v1's report again in the
 # process (121 s of the test's 121 s wall, 190 CPU-s, after a
 # layout_check.cc edit, while check_report_rover_cell_v1 makes the same
 # report beside it), is held weekly in check_report_file_weekly_test; a push
@@ -1520,8 +1511,7 @@ cc_test_of(
 )
 
 # Every one-posture layout has its report file, weekly-only ones included
-# (it was in plan_replay_staged_weekly_test's filter until run 226), and v1's
-# file read back equals the report computed here (run 243).
+# and v1's file read back equals the report computed here.
 #   bazel test --config=agent //layout:check_report_file_weekly_test
 cc_test_of(
     name = "check_report_file_weekly_test",
@@ -1553,10 +1543,10 @@ cc_test(
     ],
 )
 
-# Every committed mixed run (rover_cell/plans/mixed/*.json, run 206) verifies,
+# Every committed mixed run (rover_cell/plans/mixed/*.json) verifies,
 # each bay against the layout of its count:
 #   bazel test --config=opt //layout:plan_replay_mixed_test
-# Run 225: a run whose layout or twin is weekly-only (v8_ta's, v11's) is
+# A run whose layout or twin is weekly-only (v8_ta's, v11's) is
 # verified in plan_replay_mixed_weekly_test (MIXED_RUNS, WEEKLY_CHECK_REPORTS).
 PLAN_REPLAY_MIXED_TEST = dict(
     size = "large",
@@ -1595,7 +1585,7 @@ cc_test_of(
     tags = WEEKLY_TAGS,
 )
 
-# A mixed run of bays of 9 and 8 modules (run 206, layout/layout_bays.h,
+# A mixed run of bays of 9 and 8 modules (layout/layout_bays.h,
 # PlanBays) with a planner of one bay that times the steps in turn:
 #   bazel test --config=opt //layout:layout_mixed_test
 cc_test(
@@ -1614,8 +1604,9 @@ cc_test(
     ],
 )
 
-# Task 453: the rules of the gates whose limit is the owner's (layout/gate_rules.json), compiled into the
-# scorecard as a raw string: a card holds the figure, the verdict is made where it is read.
+# The rules of the gates whose limit is the owner's (layout/gate_rules.json),
+# compiled into the scorecard as a raw string: a card holds the figure, the
+# verdict is made where it is read.
 exports_files(
     ["gate_rules.json"],
     visibility = ["//visibility:public"],
@@ -1628,7 +1619,7 @@ genrule(
     cmd = "(echo 'R\"json('; cat $<; echo ')json\"') > $@",
 )
 
-# Task 453: a gate's rule is layout/gate_rules.json and this test; a card holds the figure only.
+# A gate's rule is layout/gate_rules.json and this test; a card holds the figure only.
 cc_test(
     name = "gate_rules_test",
     size = "small",
@@ -1677,7 +1668,7 @@ cc_library(
     ],
 )
 
-# Every gated arm's torque demand step by step (task 220's offset):
+# Every gated arm's torque demand step by step:
 #   bazel run //layout:torque_steps -- rover_cell_v11 --bay 0
 cc_binary(
     name = "torque_steps",
@@ -1710,22 +1701,18 @@ cc_binary(
 )
 
 # Every committed scorecard is what the program computes for the files as
-# they are (R5), every step of every plan maps to a kind of operation, and
+# they are, every step of every plan maps to a kind of operation, and
 # the counting rules on the committed layouts.
 #   bazel test --config=opt //layout:scorecard_test
-# Size large: 126 s on the engineer's machine (run 022), about 233 s on CI at 1.84x, more than two thirds of medium's 300 s;
-# 184.8 s here with the balanced layout's scorecard (run 030), about 340 s on CI;
-# 725.1 s here in one process with v13's (run 033), so the committed scorecards are one
-# test per plan (CommittedFile.IsWhatTheProgramComputes/<name>) over three shards.
-# The one-posture layouts' checker reports are read from CHECK_REPORT_FILES
-# (run 039): the slowest shard took 452.2 s before and 61.7 s after, about
+# Size large: 126 s on the engineer's machine, about 233 s on CI at 1.84x, more
+# than two thirds of medium's 300 s; 184.8 s with the balanced layout's
+# scorecard, about 340 s on CI; 725.1 s in one process with rover_cell_v13's,
+# so the committed scorecards are one test per plan
+# (CommittedFile.IsWhatTheProgramComputes/<name>) in one shard, so that each
+# layout's card is computed once in the process (Compute's cache).
+# The one-posture layouts' checker reports are read from CHECK_REPORT_FILES:
+# the slowest shard took 452.2 s computing them and 61.7 s reading them, about
 # 114 s on CI at 1.84x.
-# Run 177: one shard, so that each layout's card is computed once in the
-# process (Compute's cache; over three shards v4's was computed in two), and
-# the committed cards of rover_cell_v1, v2 (the layouts before v3, v4 and v5)
-# and v4_m8 (whose checker report is made only in the weekly run) are held to
-# the program in the weekly scorecard_weekly_test; v3's, v4's and v5's on
-# every push. 587 s summed before, the slowest test 168 s.
 SCORECARD_TEST = dict(
     size = "large",
     srcs = ["scorecard_test.cc"],
@@ -1745,12 +1732,11 @@ SCORECARD_TEST = dict(
     ],
 )
 
-# Run 243: the cards of the candidate versions' layouts (v32's v6_two, v36's
-# v9, v37's v9_two, v38's v10) are held to the program weekly too; a push
-# keeps the chosen version's (v42's v14 and v14_m8). The six in-play cards
-# were 122 of the test's 122 CPU-s after a layout_motion.cc edit and again
-# after a layout_check.cc edit (each card verifies its plan, 62% of a card,
-# and computes its arms' torque, 33%), the largest consumer of both edits.
+# The cards of the candidate versions' layouts (rover_cell_v6_two, v9, v9_two,
+# v10) are held to the program weekly. The in-play cards were 122 of the test's
+# 122 CPU-s after a layout_motion.cc edit and again after a layout_check.cc
+# edit (each card verifies its plan, 62% of a card, and computes its arms'
+# torque, 33%), the largest consumer of both edits.
 SCORECARD_CANDIDATE_LAYOUTS = [
     "rover_cell_v6_two",
     "rover_cell_v9",
@@ -1758,11 +1744,10 @@ SCORECARD_CANDIDATE_LAYOUTS = [
     "rover_cell_v10",
 ]
 
-# Run 225: the committed cards of every weekly-only layout (the filter made
-# from WEEKLY_ONE_POSTURE_LAYOUTS: v3 to v8_ta_m8 joined v2 and v4_m8) and the
-# cases on v3 and v4 (the chosen layout's card until run 154, the fewer arms,
-# the text round trip) read reports made in the weekly run only and run in
-# scorecard_weekly_test; the cards of the layouts in play on every push.
+# The committed cards of every weekly-only layout (the filter made from
+# WEEKLY_ONE_POSTURE_LAYOUTS) and the cases on v3 and v4 (the fewer arms, the
+# text round trip) read reports made in the weekly run only and run in
+# scorecard_weekly_test.
 SCORECARD_WEEKLY = ":".join([
     "EveryPlan/CommittedFile.IsWhatTheProgramComputes/" + n
     for n in ["rover_cell_v1"] + WEEKLY_ONE_POSTURE_LAYOUTS + SCORECARD_CANDIDATE_LAYOUTS
@@ -1772,16 +1757,15 @@ SCORECARD_WEEKLY = ":".join([
     "Scorecard.JsonRoundTrips",
 ])
 
-# Since line M (task 368) the push cards take 771 s on an engineer's machine,
-# about 1,420 s on CI at 1.84x: past large's 900 s on every push (CI on
-# 9d96389 and f50432f), so the timeout is eternal's, as the weekly test's.
-# Task 509 (the owner's rule C8): the push no longer compares any committed
-# card with the program. The cards it compared (every layout's but the weekly
-# ones above: the lines and the reference v17_legs pair) are computed again on
-# main after a change lands, by .github/workflows/scores.yml
-# (tools/publish/scores.py), and committed when they changed; a branch that
-# moves them does not refresh them. The test's other cases run on every push;
-# the weekly layouts' cards stay in scorecard_weekly_test.
+# The timeout is eternal's, as the weekly test's: the push cards take 771 s on
+# an engineer's machine, about 1,420 s on CI at 1.84x, past large's 900 s.
+# The push compares no committed card with the program. The cards it would
+# compare (every layout's but the weekly ones above: the lines and the
+# reference v17_legs pair) are computed again on main after a change lands, by
+# .github/workflows/scores.yml (tools/publish/scores.py), and committed when
+# they changed; a branch that moves them does not refresh them. The test's
+# other cases run on every push; the weekly layouts' cards stay in
+# scorecard_weekly_test.
 cc_test_of(
     name = "scorecard_test",
     timeout = "eternal",
@@ -1801,8 +1785,8 @@ cc_test_of(
     tags = WEEKLY_TAGS + takes_mib(1500),
 )
 
-# Process seconds of a bay and the critical path, assumed and backed (task 205):
-# a hand-made plan, run 198's figures on the chosen layout, a measured row.
+# Process seconds of a bay and the critical path, assumed and backed: a
+# hand-made plan, the figures on the chosen layout, a measured row.
 #   bazel test --config=opt //layout:scorecard_process_test
 cc_test(
     name = "scorecard_process_test",
@@ -1822,7 +1806,7 @@ cc_test(
     ],
 )
 
-# The mix of 8 and 9 module bays on the chosen layout's committed card (task 197).
+# The mix of 8 and 9 module bays on the chosen layout's committed card.
 #   bazel test --config=opt //layout:scorecard_mix_test
 cc_test(
     name = "scorecard_mix_test",
@@ -1845,7 +1829,7 @@ cc_test(
 
 # The program itself: exit codes, the rows it prints, --json and --all.
 #   bazel test --config=opt //layout:score_layout_test
-# Line J (run 304): rivet arms, modules held through their rivets.
+# Line J: rivet arms, modules held through their rivets.
 cc_test(
     name = "layout_line_j_test",
     size = "small",
@@ -1861,7 +1845,7 @@ cc_test(
     ],
 )
 
-# Line K (run 319): four rivet arms, modules held for their tack rivets.
+# Line K: four rivet arms, modules held for their tack rivets.
 cc_test(
     name = "layout_line_k_test",
     size = "small",
@@ -1877,7 +1861,7 @@ cc_test(
     ],
 )
 
-# The KR 210's limit with a two-module gripper (task 385, layout/torque_limits.h):
+# The KR 210's limit with a two-module gripper (layout/torque_limits.h):
 # the arm's limit, plan_layout's refusal, the gate, the chosen card.
 cc_test(
     name = "torque_limits_test",
@@ -1893,7 +1877,7 @@ cc_test(
     ],
 )
 
-# Line M (task 368): KR 10 rivet arms with the twin battery head, the tack move during the set.
+# Line M: KR 10 rivet arms with the twin battery head, the tack move during the set.
 cc_test(
     name = "layout_line_m_test",
     size = "small",
@@ -1908,7 +1892,7 @@ cc_test(
     ],
 )
 
-# Line L (run 331): one module arm setting a stop's two modules as one load.
+# Line L: one module arm setting a stop's two modules as one load.
 cc_test(
     name = "layout_line_l_test",
     size = "small",
@@ -1944,7 +1928,7 @@ cc_test(
     ],
 )
 
-# Line I (run 303): rails held through their bolts, two-lane rail magazine.
+# Line I: rails held through their bolts, two-lane rail magazine.
 cc_test(
     name = "layout_line_i_test",
     size = "small",
@@ -1960,9 +1944,9 @@ cc_test(
     ],
 )
 
-# R21: a wait before the retreat of a held step (a rail set on line I, a
-# module set on line K) verifies and one before any other step's is found
-# (task 343); the checker's report of each line is made here, a few seconds.
+# A wait before the retreat of a held step (a rail set on line I, a
+# module set on line K) verifies and one before any other step's is found;
+# the checker's report of each line is made here, a few seconds.
 cc_test(
     name = "verify_held_wait_test",
     size = "medium",
@@ -1980,7 +1964,7 @@ cc_test(
 )
 
 # wait_at_approach (layout/layout_hover.h): which steps may wait at their
-# approach pose, the block split there, R21's wait before an approach and the
+# approach pose, the block split there, the wait before an approach and the
 # scheduler's choice between the block whole and the block split.
 cc_test(
     name = "layout_hover_test",
@@ -2019,7 +2003,7 @@ cc_test(
     ],
 )
 
-# fasten_at_seat in the checker (task 476, layout/layout_seat_pairs.h): the
+# fasten_at_seat in the checker (layout/layout_seat_pairs.h): the
 # row of a fastener waiting at its work pose while its module comes down,
 # passing on line K's seat candidate and failing a tool inside 15 mm of it.
 cc_test(
@@ -2064,7 +2048,7 @@ cc_test(
 # checker's report is made twice here and each plan verified once.
 cc_test(
     name = "verify_rail_take_test",
-    # 69 s alone in a slot, over 300 s beside the other layout tests (task 451):
+    # 69 s alone in a slot, over 300 s beside the other layout tests:
     # the slow tier, tools/check.sh --slow.
     size = "large",
     srcs = ["verify_rail_take_test.cc"],
@@ -2147,7 +2131,7 @@ cc_test(
     ],
 )
 
-# 15 s alone; over 60 s beside check.sh's other tests once line Q docked's two cards joined (task 490).
+# 15 s alone; over 60 s beside check.sh's other tests.
 cc_test(
     name = "score_layout_test",
     size = "small",
@@ -2166,8 +2150,8 @@ cc_test(
     ],
 )
 
-# A registered version does not change (R10), the chosen layout is the
-# newest chosen version, and every recording exists within its size (R11).
+# A registered version does not change, the chosen layout is the
+# newest chosen version, and every recording exists within its size.
 #   bazel test --config=opt //layout:versions_test
 cc_test(
     name = "versions_test",
@@ -2188,8 +2172,8 @@ cc_test(
 
 no_weekly_report_on_push(name = "weekly_report_test")
 
-# An arm's leg_time_optimal (layout/layout_topp.h, LegToppTime, task 268): the
-# profile, the field, and v43's committed legs re-timed within limit and caps.
+# An arm's leg_time_optimal (layout/layout_topp.h, LegToppTime): the
+# profile, the field, and rover_cell_v15's committed legs re-timed within limit and caps.
 cc_test(
     name = "layout_leg_topp_test",
     size = "medium",
@@ -2206,8 +2190,8 @@ cc_test(
     ],
 )
 
-# An arm's move_time_optimal (layout/layout_topp.h, task 240): the solver, the
-# profile's round trip, the field, and v41's committed module moves re-timed.
+# An arm's move_time_optimal (layout/layout_topp.h): the solver, the
+# profile's round trip, the field, and rover_cell_v13's committed module moves re-timed.
 #   bazel test --config=opt //layout:layout_topp_test
 cc_test(
     name = "layout_topp_test",
@@ -2227,8 +2211,7 @@ cc_test(
     ],
 )
 
-# The whole cell's mass in transit (task 329): rover_cell/mass/rows.csv, the
-# A pallet's dock (task 490): takes as before without one; the leaned stack.
+# A pallet's dock: takes as before without one; the leaned stack.
 #   bazel test --config=opt //layout:pallet_dock_test
 cc_test(
     name = "pallet_dock_test",
@@ -2242,7 +2225,8 @@ cc_test(
     ],
 )
 
-# committed cards of the lines counted whole, the gates.
+# The whole cell's mass in transit (layout/cell_mass.h): rover_cell/mass/rows.csv,
+# the committed cards of the lines counted whole, the gates.
 #   bazel test --config=opt //layout:cell_mass_test
 cc_test(
     name = "cell_mass_test",

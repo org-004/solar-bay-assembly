@@ -1,8 +1,7 @@
-// The rover cell's layouts against the envelope's bays (run 194, R3): every
+// The rover cell's layouts against the envelope's bays: every
 // layout on the rover beneath the modules (not the portal's) grips the holds
-// the envelope gives its bay of `bay_modules` (hold_3/hold_7 at 9 and, since
-// task 464, at 8: hold_2/hold_6 from the neck; hold_2/hold_6 from the plain
-// end before it, task 196's rover_cell_v8_m8 and run 192's rover_cell_v8_ta_m8),
+// the envelope gives its bay of `bay_modules` (hold_3/hold_7 at 9 and at 8;
+// the twins of 8 that grip hold_2/hold_6 from the plain end are set apart),
 // and bay::Holds puts those holds where the envelope's cradles are, from the
 // bay's centre, so the cell's rover body stands between the same cradles as
 // field placement's.
@@ -61,9 +60,8 @@ TEST(EnvelopeBays, EveryRoverBeneathLayoutGripsItsBaysHolds) {
     ASSERT_TRUE(e.has_bay(m)) << name << ": no bay of " << m << " modules in the envelope";
     const std::vector<int> grips = j["rover"]["grips"].get<std::vector<int>>();
     ASSERT_EQ(grips.size(), 2u) << name;
-    // Task 464: the twins of 8 registered before it keep the envelope's grips
-    // of then, hold_2/hold_6 (rover_cell/bay_count/README.md); the chosen
-    // cell's are held below.
+    // The older twins of 8 grip hold_2/hold_6 (rover_cell/bay_count/README.md);
+    // the chosen cell's are held below.
     if (m == 8 && grips == std::vector<int>{2, 6}) {
       ++kept;
       continue;
@@ -79,9 +77,9 @@ TEST(EnvelopeBays, EveryRoverBeneathLayoutGripsItsBaysHolds) {
   EXPECT_GE(layouts - kept, 2);
 }
 
-// Task 464: the chosen rover-cell version grips both its bays where the
+// The chosen rover-cell version grips both its bays where the
 // envelope says: the 8 at hold_3/hold_7. Read from the registry's sources
-// (rover_cell/versions/NAME.json, task 452): a promotion reaches the derived
+// (rover_cell/versions/NAME.json): a promotion reaches the derived
 // rover_cell/versions.json on main only after it lands.
 TEST(EnvelopeBays, TheChosenCellGripsTheEnvelopesHolds) {
   const interfaces::RoverEnvelope e = Envelope();

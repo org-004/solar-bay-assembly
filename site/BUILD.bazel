@@ -1,4 +1,4 @@
-# Program 5, site (task 333): the site model, one working system building the whole
+# Program 5, site: the site model, one working system building the whole
 # reference site (site/README.md). Python with python3 and the standard library, as under
 # tools/ and kpi/; its test is a py3_test (tools/py3_test.bzl) the suite runs.
 load("//tools:py3_test.bzl", "py3_test")
@@ -21,7 +21,7 @@ filegroup(
     ],
 )
 
-# Task 338: the reference fleet, which the transport pictures count trucks for.
+# The reference fleet, which the transport pictures count trucks for.
 exports_files(
     ["reference_site.json"],
     visibility = ["//docs/transport:__pkg__"],
@@ -42,7 +42,7 @@ filegroup(
     ],
 )
 
-# Task 462: what the site films' fingerprints read (tools/publish/films.py), for //tools:films_test.
+# What the site films' fingerprints read (tools/publish/films.py), for //tools:films_test.
 filegroup(
     name = "film_inputs",
     srcs = [
@@ -75,7 +75,7 @@ py3_test(
     main = "site_test.py",
 )
 
-# Task 358: the hours a day of reference_site.json are the committed weather table's (table A2's
+# The hours a day of reference_site.json are the committed weather table's (table A2's
 # year at the proposed limits, written by weather/weather.sh); the start-month table agrees with A3.
 py3_test(
     name = "weather_test",
@@ -91,9 +91,9 @@ py3_test(
     main = "weather_test.py",
 )
 
-# Task 380: a second site file (site/sites/benban_16_2.json, Benban plot 16-2, Egypt) is whole, every value
-# with its basis, and its windows' hours are its committed ERA5 table's (site/weather/era5_site.sh); task 472: the
-# US case's mud is its table B5's at the threshold of its own soil (era5_site.mud_threshold).
+# A second site file (site/sites/benban_16_2.json, Benban plot 16-2, Egypt) is whole, every value
+# with its basis, and its windows' hours are its committed ERA5 table's (site/weather/era5_site.sh);
+# the US case's mud is its table B5's at the threshold of its own soil (era5_site.mud_threshold).
 py3_test(
     name = "sites_test",
     size = "small",
@@ -106,7 +106,7 @@ py3_test(
     main = "sites_test.py",
 )
 
-# Task 393: site/README.md's labelled section "If the Secretary agreed: the cell builds after hours" shows
+# site/README.md's labelled section "If the Secretary agreed: the cell builds after hours" shows
 # the figures site_cell_window.py wrote (docs/site-cell-window/site_cell_window.txt), says it is not the
 # reference, and its cases are 07-22 and 06-24. Reads the committed output, runs no model (under 1 s);
 # site_cell_window.py --check in tools/check.sh ties that output to the tree.
@@ -121,11 +121,11 @@ py3_test(
     main = "cell_window_test.py",
 )
 
-# Task 399: every figure table of site/README.md is what site_figures.py writes from the committed outputs in
+# Every figure table of site/README.md is what site_figures.py writes from the committed outputs in
 # docs/site-figures/ (and docs/site-benban/benban_cases.json); the outputs share one fingerprint of the inputs;
 # "The figures at this commit" has no figure outside its marked blocks. Runs no model (under 1 s);
 # site_figures.py --check in tools/check.sh ties the outputs to the tree, the Benban cases by their own fingerprint
-# (task 404: the model's code, the Benban site file and its weather).
+# (the model's code, the Benban site file and its weather).
 py3_test(
     name = "figures_test",
     size = "small",

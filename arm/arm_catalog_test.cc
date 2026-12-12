@@ -1,4 +1,4 @@
-// The catalogue's payload curves (task 332): the KR 10 R1100-2's diagram holds
+// The catalogue's payload curves: the KR 10 R1100-2's diagram holds
 // line K's 8 kg rivet head at its centre and refuses it where the diagram does.
 //   bazel test //arm:arm_catalog_test
 

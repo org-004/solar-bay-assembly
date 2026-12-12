@@ -5,9 +5,8 @@
 //
 // The units. An item that carries the tube along a way (LayoutScene::
 // WayCarriers: the infeed unit for the tube in, the outfeed unit for the bay
-// out) used to be left out of the way's obstacles, and a transfer left out
-// the carriers of both ways. Now every item is measured, the moving tube
-// with the rails and modules on it against all its boxes, at clearance_m.
+// out): every item is measured, the moving tube with the rails and modules
+// on it against all its boxes, at clearance_m.
 // The exception is only what the unit does to the tube by design: a box of a
 // carrier of the way that lies within clearance_m of the tube in its place or
 // at an end of the path (the bed under it, a jaw that closes on it, a jaw it

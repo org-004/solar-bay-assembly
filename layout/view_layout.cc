@@ -55,7 +55,7 @@
 //                Parts that are not there at the instant are not drawn.
 //                On a line (layout/layout_line.h) the hold-downs' beams and
 //                the rivet units' carriages, items drawn parked, move as the
-//                plan times them (layout/view_line_motion.h, run 302): a
+//                plan times them (layout/view_line_motion.h): a
 //                beam lowers onto its rail at the end of the rail's set and
 //                lifts at the end of its strap's bolt; the heads go across to
 //                the module's span, rise into the rails, set and drop in each
@@ -315,7 +315,7 @@ int Play(const cell::layout::Layout& layout, const std::string& name, const Play
       }
     }
     // On "rover_lane" the rover goes with the tube and the bay, and drives
-    // back empty between bays (layout/layout_bays.h, run 107).
+    // back empty between bays (layout/layout_bays.h).
     if (w.rover_offset != Eigen::Vector3d::Zero()) {
       for (int g : rover) {
         for (int i = 0; i < 3; ++i) data->geom_xpos[3 * g + i] += w.rover_offset[i];
@@ -357,7 +357,7 @@ int Play(const cell::layout::Layout& layout, const std::string& name, const Play
     hooks.quit = [&]() { return data->time - start >= run.quit_at; };
   }
   // The platforms as built, the rover in the look the field's scene draws
-  // too (task 432), then the dressing.
+  // too, then the dressing.
   const PlatformPicture platform_picture(layout, *model);
   const RoverPicture rover_picture(*model);
   hooks.decorate = [&](mjvScene* scene) {

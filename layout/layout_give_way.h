@@ -1,4 +1,4 @@
-// A give-way cycle in the scheduler (task 475; Planner::Schedule,
+// A give-way cycle in the scheduler (Planner::Schedule,
 // layout/layout_plan.cc).
 //
 // When no ready block can be placed and the first one's conflict is with an
@@ -9,7 +9,7 @@
 // through the arm order, its needs or a stage's transfer, for the block that
 // gave way: the schedule then stops with every arm waiting ("the schedule is
 // blocked"), one of them "after another block, not yet placed". Line Q's
-// bay of 8 at seed 2 (task 430) did so in bay 1: nut_arm_0 back at its wait
+// bay of 8 at seed 2 did so in bay 1: nut_arm_0 back at its wait
 // pose (step 83) stood 0.0530 m from module_arm_b's held module 6 (step 96)
 // against the schedule's 0.053 (clearance_m + plan_pad_m); step 83 gave way
 // to step 96, which waits for the tube's move to stage 5, which waits for

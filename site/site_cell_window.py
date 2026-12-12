@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """site_cell_window.py: may the cell build bays after hours into a stock for the rovers to set by day,
-and what that is worth (task 389; docs/site-cell-window/README.md).
+and what that is worth (docs/site-cell-window/README.md).
 
 Prints, from the tree:
   1. the cell's sound power alone after hours (site/cell_noise.json), with and without the cheaper cuts;
@@ -15,14 +15,14 @@ Prints, from the tree:
 
 --quick stops each case after 3,000 bays (a check of the machinery, not the figures). Standard library;
 about 20 s a case on one core, the cases run in parallel (at most 4 processes).
---write (task 393) also writes the output to docs/site-cell-window/site_cell_window.txt and, from it, the
+--write also writes the output to docs/site-cell-window/site_cell_window.txt and, from it, the
 figures of site/README.md's labelled section "If the Secretary agreed" (between its markers); --check fails
 (exit 1) when either differs from what the tree gives now (tools/check.sh, step site-cell-window).
 //site:cell_window_test checks, without running the model, that the README's figures are the committed
 output's (readme_block).
-Task 440: --write also writes docs/site-cell-window/fingerprint.json, a fingerprint of everything the cases read
-(site_figures.fingerprint with INPUT_FILES) and a hash of the output it wrote. --check then passes in a few seconds
-without running the cases when both are the tree's (the README's section is still compared with the committed
+--write also writes docs/site-cell-window/fingerprint.json, a fingerprint of everything the cases
+read (site_figures.fingerprint with INPUT_FILES) and a hash of the output it wrote. --check then
+passes in a few seconds without running the cases when both are the tree's (the README's section is still compared with the committed
 output), and runs them and compares as before when either differs or the stamp is missing; --full always runs
 them (tools/check.sh --all).
 """
@@ -61,7 +61,8 @@ AFTER_CREW = (
         "a quarter pallet change, a tube and the rails a bay at the cell (yard_s_a_bay 45 s), from the kits staged by day",
     ),
 )
-# Task 440: what the cases read beyond site_figures.fingerprint's (site_inputs.read, the model's code, the weather).
+# What the cases read beyond site_figures.fingerprint's (site_inputs.read, the model's code, the
+# weather).
 INPUT_FILES = ("site/site_cell_window.py", "site/cell_noise.json")
 STAMP = os.path.join("docs", "site-cell-window", "fingerprint.json")
 STAND_M = (
@@ -100,9 +101,7 @@ def lp(lw, r):
 
 def stands(inp, rows_per_zone):
     """[(x, y, share of the bays built there)] of the cell's stands under a zone width (None: never moved)."""
-    site = site_model.site_for(
-        inp, rows_per_zone is not None
-    )  # task 482: a moving cell's corridors widened
+    site = site_model.site_for(inp, rows_per_zone is not None)  # a moving cell's corridors widened
     zs = site_model.zones(site, rows_per_zone)
     n = float(sum(len(rows) for _, rows in zs))
     return site, [(st[0], site.corridor_y(st[1]), len(rows) / n) for st, rows in zs]

@@ -1,4 +1,4 @@
-"""The fault count's rates with their scatter, and the rule that says whether two counts differ (task 513, R3).
+"""The fault count's rates with their scatter, and the rule that says whether two counts differ.
 
     python3 field_placement/count_rates.py RECORD [RECORD_B] [--sites A:B]
 
@@ -9,7 +9,7 @@ difference B - A with its 95 % interval; `moved` when the interval excludes zero
 
 The rule, and why (docs/field-placement-fault-count/README.md, "Comparing two counts"):
 
-- Never bay by bay. The joint's verdicts are chaotic in the draw (task 501): a 1e-4 change in one
+- Never bay by bay. The joint's verdicts are chaotic in the draw: a 1e-4 change in one
   sensor's noise flips a bay's verdict as often as halving the step. A count is a sample of bays,
   each faulting with its own probability; the rate is what is compared.
 - The bays of one site are not independent: they share its tyres, ground and sensing, and the 9 and

@@ -1,4 +1,4 @@
-// A pallet's dock (task 490): layout/pallet_dock.h.
+// A pallet's dock: layout/pallet_dock.h.
 #include "layout/pallet_dock.h"
 
 #include <algorithm>
@@ -55,7 +55,7 @@ void UprightTake(const Pallet& p, int j, Eigen::Vector3d* pos, Eigen::Vector3d* 
       py(-std::sin(yaw), std::cos(yaw), 0.0);
   const double y = (j - (p.modules - 1) / 2.0) * p.pitch - bay::kModuleThickness / 2.0;
   const double h = p.base_height + bay::kModuleWidth / 2.0;
-  if (!p.dock) {  // Bit for bit as before task 490.
+  if (!p.dock) {  // Bit for bit as without a dock.
     *pos = Eigen::Vector3d(p.pos[0], p.pos[1], p.pos[2]) + y * py;
     pos->z() = p.pos[2] + p.base_height + bay::kModuleWidth / 2.0;
     *z = py;

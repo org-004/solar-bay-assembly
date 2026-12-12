@@ -1,13 +1,12 @@
-// Two pin arms swage one module ("swage_after_pins", layout/layout.h, run 070).
+// Two pin arms swage one module ("swage_after_pins", layout/layout.h).
 // Without the field each hole step of a module waits for the module's hole
 // step before it in the step list, whichever arm does it, so a swage by one
 // arm waits for the other arm's swage before it. With it a swage waits only
-// for the module's set and its last pin. The flat-rack layout these tests
-// planned parts of is retired (run 154); they now read the committed plan
+// for the module's set and its last pin. These tests read the committed plan
 // of rover_cell_v3 (v28), which has the field and borrowed_last: pin arm B
 // swages modules 1 and 4's holes 3 and 2, which pin arm A locates and pins,
 // and its first of them comes after A's last swage of the module in the
-// step list, so under the old rule it would wait for that swage.
+// step list, so without the field it would wait for that swage.
 
 #include <cstdio>
 #include <cstdlib>

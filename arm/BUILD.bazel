@@ -35,7 +35,7 @@ cc_library(
     ],
 )
 
-# The catalogue's payload curves (task 332).
+# The catalogue's payload curves.
 #   bazel test //arm:arm_catalog_test
 cc_test(
     name = "arm_catalog_test",

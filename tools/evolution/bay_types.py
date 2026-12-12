@@ -1,6 +1,6 @@
-"""Both types of bay of a chosen rover-cell version (task 197 R1).
+"""Both types of bay of a chosen rover-cell version.
 
-The owner's measure (2026-12-04) is seconds a module over three bays of 8
+The owner's measure is seconds a module over three bays of 8
 modules and three of 9, built by one layout. So a version of direction
 rover-cell registered as chosen carries both types: its layout NAME (a bay of
 9 modules) and the 8-module twin NAME_m8 that rover_cell/bay_count/make_m8.py
@@ -11,11 +11,10 @@ naming every reason, when
   - NAME is not of 9 modules or NAME_m8 not of 8;
   - a scores file is not of its layout and plan as they are (write it again);
   - a gate of either scorecard fails, or either has no motor_torque_ratio gate
-    (task 199: every joint of every gated arm within its motor's torque over
-    the bays of each plan; a card written before the gate: score_layout
-    NAME --refresh);
-  - the two layouts are not one cell (rover_cell/bay_count/m8_test.py, task
-    196: the twin is make_m8.py's output, and differs only where the bay's
+    (every joint of every gated arm within its motor's torque over the bays
+    of each plan; a card written without the gate: score_layout NAME --refresh);
+  - the two layouts are not one cell (rover_cell/bay_count/m8_test.py: the
+    twin is make_m8.py's output, and differs only where the bay's
     count decides);
   - NAME's scorecard does not state the mix with this twin (score_layout
     NAME --write after the twin's plan is committed).
@@ -31,9 +30,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gates as gate_rules  # noqa: E402  (task 453)
+import gates as gate_rules  # noqa: E402
 
-TORQUE_GATE = "motor_torque_ratio"  # layout/scorecard_torque.h (task 199).
+TORQUE_GATE = "motor_torque_ratio"  # layout/scorecard_torque.h.
 
 
 def _sha(path):
@@ -100,7 +99,7 @@ def check(root, name):
                 % (n, TORQUE_GATE, n)
             )
     m8 = _m8_test(root)
-    # A twin made before task 464 keeps its grips one hold nearer the plain end (legacy).
+    # Either form of twin passes: legacy=True puts the grips one hold nearer the plain end.
     if l8 not in (m8.make_m8.make_m8(l9), m8.make_m8.make_m8(l9, legacy=True)):
         faults.append("%s is not make_m8.py's output for %s: not one cell" % (n8, name))
     faults.extend("%s and %s are not one cell: %s" % (name, n8, x) for x in m8.faults(l9, l8))
@@ -114,7 +113,7 @@ def check(root, name):
             "%s does not state the mix with %s as it is: bazel run //layout:score_layout -- %s "
             "--write" % (f9["scores"], n8, name)
         )
-    run = "rover_cell/plans/mixed/%s_mix.json" % name  # The mixed run of the changeover (run 206).
+    run = "rover_cell/plans/mixed/%s_mix.json" % name  # The mixed run of the changeover.
     if (
         "plan_mix_sha256" in mix
         and os.path.isfile(os.path.join(root, run))

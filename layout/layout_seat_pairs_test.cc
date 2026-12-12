@@ -1,5 +1,5 @@
 // The checker's row of a fastener waiting at its work pose while its part
-// comes down (task 476, layout/layout_seat_pairs.h, SeatRows): it passes on
+// comes down (layout/layout_seat_pairs.h, SeatRows): it passes on
 // line K's seat candidate and fails when the waiting tool stands inside the
 // working zone's 15 mm of the module coming down to it.
 

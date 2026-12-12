@@ -1,9 +1,9 @@
 // R21 and the steps that hold their part at their work (HeldAtWork; line I,
-// run 303: a rail set under rails_held; lines J and K, run 304: a module set
+// a rail set under rails_held; lines J and K, a module set
 // under rivet_arms): the arm waits at its work pose before the retreat, and
-// the verifier allows such a wait before the retreat of exactly those steps
-// (task 343). The same wait before the retreat of any other step is found
-// (R21, run 029: the measurer's near pairs allow it everywhere, so only the
+// the verifier allows such a wait before the retreat of exactly those steps.
+// The same wait before the retreat of any other step is found
+// (R21: the measurer's near pairs allow it everywhere, so only the
 // verifier tells). The committed plans of lines I and K, with a wait of no
 // length put in before the retreat.
 

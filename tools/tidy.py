@@ -24,12 +24,12 @@ out clang-analyzer-* on test units; --all, and a change to .clang-tidy
 (which reaches every unit), keep every check on every unit.
   A test unit is a .cc that Bazel compiles only for cc_test targets (the same
   set as the *_test.cc names that Bazel compiles).
-  Why: run 269 measured clang-tidy on a 79-unit change at 1,647.6 CPU-s, 62%
-  of it clang-analyzer, and the 34 test units' analyzer work alone 49% (800.1
+  Why: clang-tidy on a 79-unit change measured 1,647.6 CPU-s, 62% of it
+  clang-analyzer, and the 34 test units' analyzer work alone 49% (800.1
   CPU-s); no cut that keeps every finding reached 0.75x of the time. The weekly
   --all pass still runs the analyzer on test code, so a finding there fails
-  within a week. To undo: set ANALYZER_OFF_ON_TESTS = False below (or revert
-  the commit that added it); .clang-tidy's header comment says the same.
+  within a week. To turn it off, set ANALYZER_OFF_ON_TESTS = False below;
+  .clang-tidy's header comment says the same.
 Results are cached per unit under ${XDG_CACHE_HOME:-~/.cache}/sba-tidy, off
 with --no-cache. A cached result is reused only when its key is the same: the
 clang-tidy version, .clang-tidy, the header filter, the check set chosen for

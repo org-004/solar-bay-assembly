@@ -1,6 +1,6 @@
 // Process seconds of a bay of a committed plan, and how many of them are
-// assumed (task 205; layout/scorecard.md, "Process seconds"). Program 1's P1
-// asks how much of the planned figure rests on a process time with no source
+// assumed (layout/scorecard.md, "Process seconds"). The scorecard's P1 asks
+// how much of the planned figure rests on a process time with no source
 // but our own estimate. A source is a vendor's cycle that includes feeding and
 // engaging the part ("vendor_fed") or a measurement ("measured"); "ours" is
 // assumed (layout/layout.h, ProcessBasisWords).
@@ -16,7 +16,7 @@
 // measured or vendor_fed, else assumed. Rows of one kind and arm whose words
 // differ count as assumed.
 //
-// The critical path of bay b (run 198's rule) is walked back from the start
+// The critical path of bay b is walked back from the start
 // of bay b+1's tube_in (the start of bay b's bay_out in the last bay) to the
 // start of bay b's tube_in. At each point it takes a busy activity (a move,
 // approach, work or retreat segment of an arm, or a rover event: tube_in,

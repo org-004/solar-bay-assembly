@@ -1,4 +1,4 @@
-// The tacked stage of a module in physics (task 454): from the moment its
+// The tacked stage of a module in physics: from the moment its
 // module arm lets it go until its last rivet is set, the module is held only
 // by its tack rivets, its own weight and friction on its rails.
 //
@@ -7,10 +7,10 @@
 // the module's designed centre at the rails' top):
 //   - the module, a free rigid body of 32.4 kg, standing on four clips, one
 //     at each hole (the clip's lower leg props the frame off the rail
-//     elsewhere, run 287), each a pad in contact with its rail at the
-//     friction of the cheaper slip path (task 443 R2: the clip on the
-//     galvanised rail top, mu_ss_galv, or the flange in its stainless clip,
-//     mu_al_ss: the lower of the two);
+//     elsewhere), each a pad in contact with its rail at the
+//     friction of the cheaper slip path (the clip on the galvanised rail
+//     top, mu_ss_galv, or the flange in its stainless clip, mu_al_ss: the
+//     lower of the two);
 //   - its two rails, each a body that slides up and down only, seated on the
 //     tube by its strap's preload (strap_preload): a rail lifts only while
 //     an upward force on it exceeds that preload, against the strap's
@@ -18,11 +18,11 @@
 //   - each set rivet (the tacks from the start, a finish rivet from its set)
 //     a joint: its body, a cylinder of the rail's, stands in a slot of the
 //     module's that leaves it tack_room_along along the tube and
-//     tack_room_across across (task 443 R2: the slip before the body bears),
+//     tack_room_across across (the slip before the body bears),
 //     and its bulb, a disk of the rail's, sits on the clip: the bulb's
 //     contact force is the rivet's pull. A retained clamp (tack_clamp, 0 by
 //     default: no maker publishes it) adds friction mu x 2 x clamp at the
-//     rivet (443 R2's slip path), as an elastic-plastic friction force;
+//     rivet, as an elastic-plastic friction force;
 //   - each finish rivet's capture: from its tip's entry (the end of its
 //     approach) to its mandrel's break (the end of its work), the float's
 //     side force and the tip's upward force on the flange at its hole;
@@ -33,7 +33,7 @@
 //     each a body moved as the plan moves it (down its set's approach, then
 //     seated at its own set-down), whose frame touches this module's frame
 //     only when their gap closes;
-//   - the wind of the module's take (task 419's gust, held steady), as
+//   - the wind of the module's take (the gust of PhysicsOptions, held steady), as
 //     physics/physics_wind.cc puts it on a module.
 // The module starts at rest at its set-down from its take's run in physics
 // (physics/physics_run.h) at the plan time its arm lets it go.
@@ -41,12 +41,10 @@
 // The figures, sampled every millisecond: each finish hole's lift (its clip
 // off its rail, rigid, plus the twist the module's corners would take where
 // the rigid body's support asks a pull of an untacked corner: the bilinear
-// reactions over the module's twist stiffness, task 443 R3; the support
-// averaged over pull_window_s) while its rivet
-// is in its hole; its movement in the rails' plane from the rivet's look (the
-// start of its approach) to its tip's entry, and from the entry to the
-// break; each set rivet's pull (averaged over pull_window_s) and its bearing
-// force; the module's slip.
+// reactions over the module's twist stiffness; the support averaged over
+// pull_window_s) while its rivet is in its hole; its movement in the rails' plane from the rivet's
+// look (the start of its approach) to its tip's entry, and from the entry to the break; each set
+// rivet's pull (averaged over pull_window_s) and its bearing force; the module's slip.
 //
 // The same input gives the same result, byte for byte: one thread, fixed steps.
 
@@ -113,9 +111,9 @@ struct TackStageInput {
   PhysicsOptions wind;          // wind_* only.
   double timestep = 1e-4;
   double sample_s = 0.001;
-  // A set rivet's pull is held against its pull-out averaged over this (ours,
-  // as task 419 averages the cups' loads: the flange and the clip, rigid in
-  // this model, spread a break's kick of a millisecond).
+  // A set rivet's pull is held against its pull-out averaged over this (as
+  // the cups' loads are averaged: the flange and the clip, rigid in this model,
+  // spread a break's kick of a millisecond).
   double pull_window_s = 0.02;
   bool trace = false;
 };
@@ -152,7 +150,7 @@ struct TackStageResult {
 
 TackStageResult RunTackStage(const TackStageInput& in);
 
-// The input as one line of JSON and back (task 454's replay,
+// The input as one line of JSON and back (for the replay in
 // physics/tack_stage_replay.cc: SBA_TACK_DUMP on count_faults writes them).
 // With `trace`, RunTackStage prints each millisecond to stderr.
 std::string TackInputToJson(const TackStageInput& in);

@@ -1,4 +1,4 @@
-// Task 453: the gates whose limit is a rule (layout/gate_rules.json) are made
+// The gates whose limit is a rule (layout/gate_rules.json) are made
 // where a card is read, and a card holds none of a rule's limit or verdict.
 // A change of a rule is layout/gate_rules.json and the figures pinned here;
 // no card under rover_cell/scores/ is rewritten.
@@ -57,8 +57,8 @@ TEST(GateRules, HoldsEachSense) {
   EXPECT_FALSE(Holds(*kg, 10700.1));
 }
 
-// A card written before task 453 holds a ruled gate's limit and verdict; they
-// are read, and replaced by the rule's.
+// A card written with a ruled gate's limit and verdict is read, and they are
+// replaced by the rule's.
 constexpr char kOldCard[] = R"({
   "layout": "old", "layout_sha256": "a", "plan_sha256": "b", "rates_sha256": "c",
   "measures": [], "figures": [],

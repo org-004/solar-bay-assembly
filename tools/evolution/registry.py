@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The registry of versions: one file a version, numbered on main (task 452).
+"""The registry of versions: one file a version, numbered on main.
 
     python3 tools/evolution/registry.py add --layout NAME --title T --changed C --why W
             [--commit HASH|this] [--competed-with vNN|LAYOUT] [--direction ID]
@@ -20,10 +20,10 @@ Derived on main by the publish job (tools/publish/README.md), never on a branch:
   docs/evolution/vNN.gif          the recording with its caption (pages.py caption), which carries vNN;
                                   rover_cell/versions/NAME.gif is then removed
 
-A number is given once and never changes: a source that carries an "id" keeps it (v26-v59, migrated from
-versions.json by task 452), a version rover_cell/versions.json already numbers keeps that number, and the rest
-are numbered next, in the order main's first-parent history added their files (landing order; files added by one
-commit in name order; files not yet on HEAD's history last). `write` refuses to change a given number.
+A number is given once and never changes: a source that carries an "id" keeps it, a version
+rover_cell/versions.json already numbers keeps that number, and the rest are numbered next, in the
+order main's first-parent history added their files (landing order; files added by one commit in
+name order; files not yet on HEAD's history last). `write` refuses to change a given number.
 A new version's "commit" of "this" becomes the short hash of the commit that landed its file, and its
 "competed_with" may name a layout, written as that layout's number. Python 3 standard library only.
 """

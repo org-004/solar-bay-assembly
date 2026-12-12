@@ -19,7 +19,7 @@ weekly targets can be named on the command line, e.g.
 
 WEEKLY_TAGS is the tags a weekly-only target takes: "weekly" in the weekly
 run, "manual" and "weekly" otherwise. "weekly" marks the target as such in
-either run (bazel/check_reports.bzl, no_weekly_report_on_push, run 225).
+either run (bazel/check_reports.bzl, no_weekly_report_on_push).
 """
 
 def _weekly_repo_impl(rctx):

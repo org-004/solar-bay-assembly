@@ -1,6 +1,6 @@
 // A checker's report (layout/layout_check.h, CheckReport) as a file, so that a
 // report that takes minutes to make is made once per layout and checker
-// build and read by every test that needs it (run 039).
+// build and read by every test that needs it.
 //
 // The layouts with "one_posture_per_module" take 125 to 180 s each to check
 // (the poses of every module's holes are solved for one posture, which

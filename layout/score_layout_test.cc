@@ -54,10 +54,9 @@ std::string RowOf(const std::string& out, const std::string& name) {
 }
 
 TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
-  // The chosen layout since task 227 (v41, on the motors from KUKA's data):
-  // every arm's moves timed within its torque, so every gate passes, the
-  // torque gate on every arm at its physics-safe limit (task 220, measured
-  // again by tasks 228 and 227: KR 210 0.88, KR 20 0.90, KR 10 0.93).
+  // The chosen layout (v41, on the motors from KUKA's data): every arm's moves
+  // timed within its torque, so every gate passes, the torque gate on every arm
+  // at its physics-safe limit (KR 210 0.88, KR 20 0.90, KR 10 0.93).
   const Result run = Score({"rover_cell_v13"});
   EXPECT_EQ(run.exit_code, 0) << run.out;
   for (const char* name :
@@ -93,13 +92,13 @@ TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
 }
 
 TEST(ScoreLayout, ATorqueInfeasibleVersionFails) {
-  // rover_cell_v4, chosen on 2026-12-03 at 536.72 s with its KR 210s at up to
-  // 1.42 of a motor's limit: the motor torque gate fails it (task 199).
+  // rover_cell_v4, at 536.72 s with its KR 210s at up to 1.42 of a motor's
+  // limit: the motor torque gate fails it.
   const Result run = Score({"rover_cell_v4"});
   EXPECT_EQ(run.exit_code, 1) << run.out;
   const std::string torque = LineFrom(run.out, "motor_torque_ratio");
   EXPECT_NE(torque.find("FAIL"), std::string::npos) << torque;
-  // On KUKA's motors (task 227) the KR 210 module_arm_a asks 1.89 and names it.
+  // On KUKA's motors the KR 210 module_arm_a asks 1.89 and names it.
   EXPECT_NE(torque.find("module_arm_a j1"), std::string::npos) << torque;
 }
 
@@ -111,10 +110,9 @@ TEST(ScoreLayout, NoPlanNoScorecard) {
 
 TEST(ScoreLayout, AllListsEveryScoredLayout) {
   const Result run = Score({"--all"});
-  // v1 to v4 (and v4's twin) fail the motor torque gate (task 199), and
-  // since task 220 every version before v40 (rover_cell_v12, task 223) does,
-  // on its pin and bolt arms; since task 227 (KUKA's motors) v40 does too, on
-  // its KR 210s, and v41 (rover_cell_v13) passes.
+  // v1 to v4 (and v4's twin) fail the motor torque gate, and so does every
+  // version before v40 (rover_cell_v12), on its pin and bolt arms; v40 does too,
+  // on its KR 210s (KUKA's motors), and v41 (rover_cell_v13) passes.
   EXPECT_EQ(run.exit_code, 1) << run.out;
   for (const char* name : {"rover_cell_v4", "rover_cell_v11", "rover_cell_v11_m8", "rover_cell_v12",
                            "rover_cell_v12_m8"}) {
@@ -134,8 +132,8 @@ TEST(ScoreLayout, AllListsEveryScoredLayout) {
   }
 }
 
-// Task 509: an existing card is computed again on main by the Scores workflow,
-// run by hand (.github/workflows/scores.yml), but a new layout's first card is its
+// An existing card is computed again on main by the Scores workflow
+// (.github/workflows/scores.yml), but a new layout's first card is its
 // branch's: every committed plan has its committed card.
 TEST(ScoreLayout, EveryPlanHasItsCard) {
   const char* plans = std::getenv("PLAN_DIR");

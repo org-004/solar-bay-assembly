@@ -122,10 +122,10 @@ inline const std::vector<ArmModel>& ArmCatalog() {
                              "load case must be verified using KUKA.Load.\" The diagram does "
                              "not print what Lz is measured from; the flange is ours.",
        // The data sheet's payload diagram (page 1, \"Payload diagram\"),
-       // rendered at 600 dpi and read by pixel against its axis ticks (task
-       // 332, docs/rover-cell-rivet-arm/): to about 3 mm. Each curve: kg, Lxy
-       // of its flat part, Lz where the flat part ends, Lz on the axis. The
-       // 10.9 kg label points at the flange (Lz 0); the maximum is 11.1 kg.
+       // rendered at 600 dpi and read by pixel against its axis ticks: to
+       // about 3 mm. Each curve: kg, Lxy of its flat part, Lz where the flat
+       // part ends, Lz on the axis. The 10.9 kg label points at the flange
+       // (Lz 0); the maximum is 11.1 kg.
        .payload_curves = {{6.0, 0.158, 0.197, 0.245},
                           {7.0, 0.141, 0.161, 0.196},
                           {8.0, 0.128, 0.126, 0.155},

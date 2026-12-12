@@ -24,7 +24,7 @@ constexpr double kStructuralZeta = 0.02;  // bay bending (ours)
 // The cradles' axes' moving masses (ours; axis 0, the drive, is the wheels).
 constexpr double kCarriageMass[kAxes] = {kWheelMass, 50, 50, 10, 10, 10};
 // Everything above the tyres: the body, the masts' tops, the carriage, the bay.
-// Task 486: the shrouds on the carriage (zero when off), cached a thread.
+// The shrouds on the carriage (zero when off), cached a thread.
 std::atomic<bool> g_shrouds{true};
 ShroudMass CarriedShrouds(const BayFigures& bay) {
   if (!g_shrouds.load()) return {};
@@ -80,7 +80,7 @@ std::string BendHinges(const BayFigures& bay, const std::string& name, double sp
       name.c_str(), k, c, name.c_str(), k, c);
 }
 
-// Run 117: an axial element of the chain, a slide along the tube with EA
+// An axial element of the chain, a slide along the tube with EA
 // over `length` and zeta kAxialZeta on the element's `mass`.
 std::string AxialSlide(const std::string& name, double length, double mass) {
   const double k = kTubeEA / length;
@@ -99,9 +99,8 @@ std::string Tube(const std::string& name, double y0, double y1) {
 }
 
 // A 90 deg V-block whose seat holds a tube's axis at `seat` (world).
-// Task 414: a pile's plumb along the row (lean about X), across it (about Y)
-// and its twist (about Z) turn the saddle about its seat (rad; zero: the
-// saddle as before, the same text).
+// A pile's plumb along the row (lean about X), across it (about Y) and its
+// twist (about Z) turn the saddle about its seat (rad; zero: the plain saddle).
 std::string Saddle(const std::string& name, Vec3 seat, double lean_along = 0,
                    double lean_across = 0, double twist = 0) {
   std::string xml = Fmt("<site name=\"%s\" pos=\"%.6f %.6f %.6f\" size=\"0.01\"/>\n", name.c_str(),
@@ -142,8 +141,8 @@ void SetShroudsOnCarriage(bool on) { g_shrouds.store(on); }
 AxisServo ServoOf(int axis, const BayFigures& bay) {
   const double l = HoldHalfSpan();
   const double lever = 2.0 * l * l;           // two cradles at +-l
-  const double bay_turn = bay.TurnInertia();  // task 181: about the masts' midpoint
-  const ShroudMass sh = CarriedShrouds(bay);  // task 486: the shrouds the carriage carries
+  const double bay_turn = bay.TurnInertia();  // about the masts' midpoint
+  const ShroudMass sh = CarriedShrouds(bay);  // the shrouds the carriage carries
   switch (axis) {
     case 0:
       return {4e6, 6e4, kDriveForce, AboveTyres(bay) + kWheelMass};
@@ -170,8 +169,7 @@ Vec3 GroundGravity(const ModelSettings& settings) {
   // The ground z = a x + b y in a level frame (a the cross slope, rising to
   // +X; b the grade, rising to +Y, so -grade): its normal n, the row's
   // direction ey on it, ex = ey x n; up (0, 0, 1) in that frame.
-  if (settings.cross == 0 && settings.grade == 0)
-    return {0, 0, -kGravity};  // flat: as before, bit for bit
+  if (settings.cross == 0 && settings.grade == 0) return {0, 0, -kGravity};  // flat: exactly -g
   const double a = settings.cross, b = -settings.grade;
   const double nn = std::sqrt(1 + a * a + b * b), yn = std::sqrt(1 + b * b);
   const Vec3 n{-a / nn, -b / nn, 1 / nn}, ey{0, 1 / yn, b / yn};
@@ -194,7 +192,7 @@ int EntryHeading(const ModelSettings& settings) {
 }
 
 double ArrivalGripHeight(const Draw& draw, const ModelSettings& settings) {
-  // Task 181: the far (neck) end's reach from the masts' midpoint.
+  // The far (neck) end's reach from the masts' midpoint.
   const BayFigures& bay = settings.bay;
   return settings.pile_top + kSeatAboveTop + kArrivalRise +
          std::max(0.0, -std::sin(draw.pitch) * (bay.length / 2.0 + bay.CgOffset()));
@@ -205,7 +203,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   bay.Check();
   const double bay_length = bay.length;
   const double mass_per_metre = bay.MassPerMetre();
-  // Task 254: plumb piles on sloped ground (ModelSettings::grade, cross).
+  // Plumb piles on sloped ground (ModelSettings::grade, cross).
   const Vec3 gravity = GroundGravity(settings);
   const double seat_z = (settings.pile_top + kSeatAboveTop) * -gravity.z / kGravity;
   const double c = settings.clearance;
@@ -218,13 +216,13 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
       "<size memory=\"20M\"/>\n" +
       (settings.visual ? VisualHeadXml() : "") + "<asset>" + NeckAssetXml("leadin", c, w) +
       (settings.visual ? VisualAssetXml() : "") + "</asset>\n<worldbody>\n";
-  // Task 189: what only the picture needs (placement_visual.h), at `origin`
+  // What only the picture needs (placement_visual.h), at `origin`
   // metres from a bay's plain end, its part in [lo, hi).
   auto shown = [&](double tube_end, bool neck, double origin, double lo, double hi) {
     return settings.visual ? BayVisualXml(bay, tube_end, neck, origin, lo, hi) : std::string();
   };
 
-  // Saddles. Task 418: the new bay's far end (pile B 0.5 m before it) stands
+  // Saddles. The new bay's far end (pile B 0.5 m before it) stands
   // kNeckLength nearer when its neck leads (seated, the neck is in the
   // placed end, whose mouth is at Y = 0); the next bay's pile one spacing
   // beyond pile B unless this is the row's last bay (a C16 obstacle).
@@ -241,16 +239,16 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
     xml += Fmt("<site name=\"pile_c\" pos=\"0 %.6f %.6f\" size=\"0.01\"/>\n",
                seat_b.y - draw.pile_b_y + bay_length, seat_z);
   if (settings.visual) xml += WorldVisualXml(seat_a, seat_b, kSeatAboveTop);
-  // Task 418: the first bay beside the drive goes onto its adapter (row_drive.h), not a placed bay.
+  // The first bay beside the drive goes onto its adapter (row_drive.h), not a placed bay.
   if (settings.on_drive) xml += DriveXml(draw, settings, seat_z);
 
   // The placed bay: straight from its plain end through saddle A's seat.
-  // Task 254: a crest (or a dip) at pile A drops (raises) the plain end.
+  // A crest (or a dip) at pile A drops (raises) the plain end.
   const double crest_slope = std::tan(settings.crest_deg * 3.14159265358979 / 180.0);
   const double crest = crest_slope * (bay_length - kSaddleBeforeEnd);
   if (settings.on_drive) {
   } else if (settings.row_support) {
-    // Task 305: the row's support. The previous bay's neck end, 0.5 m from
+    // The row's support. The previous bay's neck end, 0.5 m from
     // its own pile (prev_x, prev_z) to the joint, hinged on that pile; the
     // rest of the previous bay (a span of the pile spacing, pinned at its far
     // pile) is the hinge's spring, 3EI/S, whose zero is the span's end slope
@@ -309,9 +307,9 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
     xml += LinkInertial(bay, first / 2.0, first);
     xml += shown(bay_length, false, i * first, i * first, (i + 1) * first);
   }
-  // Last link, 1.0 m: saddle A 0.5 m from its end, then the neck (task 418:
-  // or, when the new bay's neck leads, the placed bay's plain end, its face
-  // at the link's end and its bore open toward the new bay).
+  // Last link, 1.0 m: saddle A 0.5 m from its end, then the neck (or, when the new bay's neck
+  // leads, the placed bay's plain end, its face at the link's end and its bore open toward the new
+  // bay).
   if (!settings.on_drive) {
     xml += Fmt("<body name=\"placed_end\" pos=\"0 %.6f 0\">\n", first);
     xml += BendHinges(bay, "placed_last", (first + 1.0) / 2.0);
@@ -341,25 +339,23 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
     }
     xml += "</body>\n";
     for (int i = 0; i < kPlacedLinks; ++i) xml += "</body>\n";
-    if (settings.row_support) xml += "</body>\n";  // task 305: the previous bay's end
+    if (settings.row_support) xml += "</body>\n";  // the previous bay's end
   }
 
   // The rover (see the header): the bay's centre over its origin.
   const RoverMachine& rover = Rover();
   const double l = HoldHalfSpan();
   const Mat3 rover_rot = Rz(draw.heading) * Rx(draw.pitch);
-  // Task 181: the rover's centre (the masts' midpoint) over the bay's span
-  // centre, SpanCentre() from its plain end.
-  // Task 418: the placed end's leading point (its neck's tip, or the mouth
+  // The rover's centre (the masts' midpoint) over the bay's span centre,
+  // SpanCentre() from its plain end. The placed end's leading point (its neck's tip, or the mouth
   // of its bore when the new bay's neck leads) is the gap's origin.
-  const double centre_y =
-      (bay.neck_leads ? 0.0 : kNeckLength) + kArrivalGap + bay.SpanCentre() +
-      (settings.on_drive && settings.sense_mouth ? draw.pile_a_y : 0.0);  // task 464, R5
+  const double centre_y = (bay.neck_leads ? 0.0 : kNeckLength) + kArrivalGap + bay.SpanCentre() +
+                          (settings.on_drive && settings.sense_mouth ? draw.pile_a_y : 0.0);
   const double grip_h = ArrivalGripHeight(draw, settings);
-  // Task 236: the stop counts the rover's pitch (its inclinometer's): a pitch
-  // p leans the grip, grip_h up, by grip_h sin p along the row (toward the
-  // placed neck when p > 0: up to 34 mm at 1.1 deg, which 162's gap budget,
-  // 0.16 m less the 0.10 m stop error, did not count); the rover stops that
+  // The stop counts the rover's pitch (its inclinometer's): a pitch p leans
+  // the grip, grip_h up, by grip_h sin p along the row (toward the placed neck
+  // when p > 0: up to 34 mm at 1.1 deg, which the gap budget, 0.16 m less the
+  // 0.10 m stop error, does not count); the rover stops that
   // much farther back, so that the bay's end is where the stop error puts it.
   const Vec3 rover_pos{
       draw.rover_x,
@@ -398,7 +394,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
       {"tyre_pitch", "hinge", "1 0 0", 4 * k_tyre * half_base * half_base, i_pitch}};
   xml += Fmt("<body name=\"drive\" pos=\"%.6f %.6f 0\" quat=\"%s\">\n", rover_pos.x, rover_pos.y,
              QuatText(rover_rot).c_str());
-  // Task 215: the entry's joints about the drive (applied in order: across,
+  // The entry's joints about the drive (applied in order: across,
   // along, then the turn about the moved centre).
   if (settings.entry_joints) xml += "<joint name=\"entry_x\" type=\"slide\" axis=\"1 0 0\"/>\n";
   xml += "<joint name=\"car_y\" type=\"slide\" axis=\"0 1 0\"/>\n";
@@ -419,7 +415,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   xml += Fmt("<inertial pos=\"0 0 %.3f\" mass=\"%.1f\" diaginertia=\"%.0f %.0f %.0f\"/>\n", body_cg,
              m_body, box_pitch, box_roll, box_yaw);
   if (settings.visual) xml += RoverBodyXml();
-  // The masts' compliance at the cradles' height (158, 160), then the axes.
+  // The masts' compliance at the cradles' height, then the axes.
   const double k_mast_x = 2 * settings.mast_lateral_k,
                k_mast_yaw = 2 * settings.mast_lateral_k * l * l;
   xml += Fmt("<body name=\"mast\" pos=\"0 0 %.6f\">\n", grip_h);
@@ -442,7 +438,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
             names[a], names[a], types[a], axes[a], kCarriageMass[a]);
   }
   xml += "<site name=\"car_site\" pos=\"0 0 0\" size=\"0.01\"/>\n";
-  if (ShroudsOnCarriage()) xml += ShroudsXml(bay);  // task 486
+  if (ShroudsOnCarriage()) xml += ShroudsXml(bay);
   if (settings.visual) xml += CradlesXml();
   for (int a = 1; a < kAxes; ++a) xml += "</body>\n";
   xml += "</body>\n</body>\n</body>\n";
@@ -459,13 +455,13 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
       "<joint name=\"bay_pitch\" type=\"hinge\" axis=\"1 0 0\"/>\n"
       "<joint name=\"bay_roll\" type=\"hinge\" axis=\"0 1 0\"/>\n";
   xml += LinkInertial(bay, 0.0, 2.0 * l);
-  // Task 236: the entry's rate gyro at the grip (entry_sway.h), the masts' midpoint.
+  // The entry's rate gyro at the grip (entry_sway.h), the masts' midpoint.
   if (settings.entry_joints) xml += "<site name=\"grip_imu\" pos=\"0 0 0\" size=\"0.005\"/>\n";
   // The new bay's tube ends at its shoulder, its neck 0.1 m beyond.
   const double span_centre = bay.SpanCentre(), tube_end = bay_length - kNeckLength;
   xml += shown(tube_end, true, span_centre, span_centre - l, span_centre + l);
   for (int side = -1; side <= 1; side += 2) {
-    // Task 181: each overhang its own length (1.876 and 3.020 m for the
+    // Each overhang its own length (1.876 and 3.020 m for the
     // 8-module bay at hold_2/hold_6; 3.020 both for the 9-module bay).
     const double overhang = side < 0 ? bay.NearOverhang() : bay.FarOverhang();
     const double link = overhang / kOverhangLinks;
@@ -479,7 +475,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
       // Hencky chain: a link's spring spans one link, the clamp's half of one.
       xml += BendHinges(bay, Fmt("%s%d", tag.c_str(), i), i == 0 ? link / 2.0 : link);
       if (chain) {
-        // Run 117: the near link in `split` axial elements (the first here,
+        // The near link in `split` axial elements (the first here,
         // the rest as bodies on slides alone); the far overhang as one.
         if (side < 0) {
           const double e = link / split;
@@ -514,8 +510,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
       xml += shown(tube_end, true, u, side < 0 ? u - link : u, side < 0 ? u : u + link);
     }
     if (side < 0) {
-      const double face =
-          -link / split;  // the end face (task 418: or the neck's tip), in the last body
+      const double face = -link / split;  // the end face (or the neck's tip), in the last body
       if (bay.neck_leads) {
         xml += Fmt("<body name=\"near_neck\" pos=\"0 %.6f 0\" quat=\"0 0 0 1\">\n", face) +
                NeckGeomsXml("carried", -kNeckLength, c, w, "leadin",
@@ -543,7 +538,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   xml += "<actuator>\n";
   for (int a = 0; a < kAxes; ++a) {
     const AxisServo s = ServoOf(a, bay);
-    // Task 254: the drive holds the grade beyond its kDriveForce (DriveGradeForce).
+    // The drive holds the grade beyond its kDriveForce (DriveGradeForce).
     const double centre = a == 0 ? DriveGradeForce(settings) : 0.0;
     xml +=
         Fmt("<general name=\"a%d\" joint=\"%s\" gainprm=\"%.1f\" biastype=\"affine\" "
@@ -551,7 +546,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
             a, names[a], s.kp, -s.kp, -s.kv, centre - s.force_limit, centre + s.force_limit);
   }
   if (settings.entry_joints) {
-    // Task 215: a6 across, a7 yaw (the drive's inertia about its centre is 10 kg m^2).
+    // a6 across, a7 yaw (the drive's inertia about its centre is 10 kg m^2).
     xml +=
         Fmt("<general name=\"a6\" joint=\"entry_x\" gainprm=\"%.1f\" biastype=\"affine\" "
             "biasprm=\"0 %.1f %.1f\"/>\n"
@@ -560,7 +555,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
             kEntryWheelK, -kEntryWheelK, -2 * std::sqrt(kEntryWheelK * kWheelMass), kEntryWheelK,
             -kEntryWheelK, -2 * std::sqrt(kEntryWheelK * 10.0));
   }
-  // Task 418: what the controller senses, the placed end's leading point
+  // What the controller senses, the placed end's leading point
   // (its neck's tip, or its bore's centre at the mouth: centre, axis and the
   // rivet holes' roll) in the frame of the new bay's (its plain end's face,
   // or its neck's tip), both frames along their own tubes.

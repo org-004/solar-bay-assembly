@@ -632,7 +632,7 @@ void Checker::SolveJob(Job& job, int count) {
     }
   }
   if (first_clear) {
-    // Today's choice, the first reached and clear pose; its legs fail.
+    // The first reached and clear pose; its legs fail.
     r = *first_clear;
     job.legs[0] = first_legs[0];
     job.legs[1] = first_legs[1];
@@ -712,7 +712,7 @@ int Checker::Family(int arm) const {
 }
 
 // One posture per module (an arm's "one_posture_per_module", layouts with
-// approach rules; run 029). Holes 0 and 2 of a module can come out of the
+// approach rules). Holes 0 and 2 of a module can come out of the
 // choice above in one pose family and holes 1 and 3 in the other, a swing
 // of the whole arm the planner may not find with the next module on. With
 // the field set, at the first of the arm's holes of a module to be solved
@@ -926,7 +926,7 @@ void Checker::SolvePosture(Job& job, int ai, int site,
   LegResult first_legs[2];
   bool have = false;
   double best_perr = 1e9;
-  // A diagnostic for probing (run 029), off unless the environment asks:
+  // A diagnostic for probing, off unless the environment asks:
   // LAYOUT_CHECK_PROBE=<arm> prints every candidate of every point of that
   // arm, at every track value, to stderr, with its family, margin, clearance
   // and legs. It changes nothing of the choice.
@@ -1344,8 +1344,7 @@ std::vector<std::pair<std::string, int>> Checker::StepOrder() const {
     }
     for (int i : bay::kSwageOrder) out.push_back({"swage", 4 * m + i});
   }
-  for (int i = 0; i < PointCount(L_, "rivet"); ++i)
-    out.push_back({"rivet", i});  // A line's (run 304).
+  for (int i = 0; i < PointCount(L_, "rivet"); ++i) out.push_back({"rivet", i});  // A line's.
   const int takes = PointCount(L_, "module_take");
   for (int j = M; j < takes; ++j) out.push_back({"module_take", j});
   return out;
@@ -1730,7 +1729,7 @@ std::vector<CheckRow> Checker::LoadRows() {
                 axial, ra > 0.0 ? Fmt("%.3f", ra).c_str() : "none stated", lateral,
                 rl > 0.0 ? Fmt("%.3f", rl).c_str() : "none stated");
         const PayloadCurve* curve = pass ? nullptr : CurveHolding(*c, total, axial, lateral);
-        if (curve != nullptr) {  // Above the rated payload, inside the diagram (332).
+        if (curve != nullptr) {  // Above the rated payload, inside the diagram.
           pass = true, payload = curve->kg;
           detail +=
               Fmt("; inside the payload diagram's %.1f kg curve (Lz to %.3f m on the axis, %.3f m "
@@ -2115,7 +2114,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps, double* bay
   }
   for (int u = 0; u < module_units; ++u) {
     const int k = takes_here[u],
-              m = order[k];  // A pair gripper takes a stop's two at once (run 331).
+              m = order[k];  // A pair gripper takes a stop's two at once.
     for (int t : PairTakes(L_, order, k))
       piece(&module_pieces, "module_take", t, u, true, Fmt("take module %d", order[t]),
             Fmt("pallet module %d", t));
@@ -2673,7 +2672,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout, const std::string& kind)
         p.kind = kind;
         p.index = m * bay::kPinsPerModule + i;
         p.item = Fmt("%s %d/%d", kind.c_str(), m, i);
-        Vec at = f.pose_a.translation();  // A line's rivet at its rail's span (run 304).
+        Vec at = f.pose_a.translation();  // A line's rivet at its rail's span.
         if (kind == "rivet" && layout.line->rail_span_m > 0.0)
           at.x() = std::copysign(layout.line->rail_span_m / 2.0, at.x());
         p.pos = BayPoint(layout, at - kShort * f.tool_axis);
@@ -2827,8 +2826,7 @@ CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
   append(ports);
   if (poses) report.points = checker.Points();
   if (want("approach")) append(checker.ApproachRows());
-  if (want("approach"))
-    append(SeatRows(checker.scene(), report.points, opt.clearance_m));  // Task 476.
+  if (want("approach")) append(SeatRows(checker.scene(), report.points, opt.clearance_m));
   report.tool_changes = checker.ToolChanges();
   report.phases = checker.phases();
   report.postures = checker.postures();

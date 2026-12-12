@@ -1,4 +1,4 @@
-// A pair gripper's two modules in physics (run 369; layout/layout_pair.h,
+// A pair gripper's two modules in physics (layout/layout_pair.h,
 // physics/physics_run_impl.h, PairRun).
 //
 // Line L's module arm takes a stop's first module with frame 1, its second

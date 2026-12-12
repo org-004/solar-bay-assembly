@@ -9,7 +9,7 @@
 namespace cell::layout {
 namespace {
 
-std::vector<std::array<double, 2>> Grid() {  // Line P's 4 x 4 cups (task 419).
+std::vector<std::array<double, 2>> Grid() {  // Line P's 4 x 4 cups.
   std::vector<std::array<double, 2>> cups;
   for (int i = 0; i < 4; ++i) {
     for (int j = 0; j < 4; ++j) cups.push_back({(i - 1.5) * 0.297, (j - 1.5) * 0.11});
@@ -30,7 +30,7 @@ TEST(GripLimit, PureTwistTurnsAboutTheCentre) {
   for (const auto& p : cups) sr += std::hypot(p[0], p[1]);
   // All cups at full friction across their radius: Mz = mu sum c r.
   EXPECT_NEAR(GripFrictionNeeded(cups, c, 0.0, 0.0, 100.0), 100.0 / (190.0 * sr), 1e-6);
-  // Task 419's sum holds pure twist to less than that (higher lever).
+  // GripFrictionSum holds pure twist to less than that (higher lever).
   EXPECT_LT(GripFrictionSum(cups, c, 0.0, 0.0, 100.0),
             GripFrictionNeeded(cups, c, 0.0, 0.0, 100.0));
 }
@@ -58,7 +58,7 @@ TEST(GripLimit, NoHoldNoGrip) {
 }
 
 TEST(GripLimit, KeptForARunGivesTheSameBits) {
-  // One GripLimit asked again and again (a run's ticks, task 473) answers as
+  // One GripLimit asked again and again (a run's ticks) answers as
   // a new one each time, to the bit, whatever it was asked before.
   const auto cups = Grid();
   const GripLimit kept(cups);

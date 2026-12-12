@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The site films as a publish job generator (task 462): re-recorded on main when what their records read moved.
+"""The site films as a publish job generator: re-recorded on main when what their records
+read moved.
 
     python3 tools/publish/films.py stale          # prints the films whose stamp is not the tree's ("site",
                                                   # "benban", "us"); exit 1 when any is stale, else 0
@@ -8,16 +9,17 @@
                                                   # site_check.py, no ffmpeg (the tree may have uncommitted changes)
     python3 tools/publish/films.py check          # exit 1 when a film is stale (the job's check after its run)
 
-site:   tools/video/site_film.sh: docs/site/{site.gif,site_close.gif,site.json}, the README's films only. Never the
-        landing page's (docs/landing/site.mp4, site.jpg, films.json): those change only on the owner's word (C18, task
-        495; tools/landing/README.md), so the job neither records nor stamps them, and no film here is stale because
-        of them. Its fingerprint is the site model's (site_figures.fingerprint: what
-        site_inputs.read returns, the model's code, the weather tables) with the film's own code.
+site:   tools/video/site_film.sh: docs/site/{site.gif,site_close.gif,site.json}, the README's films
+        only. Never the landing page's (docs/landing/site.mp4, site.jpg, films.json): those change
+        only on the owner's word (C18; tools/landing/README.md), so the job neither records nor
+        stamps them, and no film here is stale because of them. Its fingerprint is the site model's
+        (site_figures.fingerprint:
+        what site_inputs.read returns, the model's code, the weather tables) with the film's own code.
 benban: tools/video/site_film_second.sh with CASES=0 (benban_cases.json is site-figures'):
         docs/site-benban/{benban_night.gif,benban_night_frames.png,benban_night.json}. Its fingerprint is the
         Benban cases' (site_figures.site_fingerprint: every window of the site file, the model's code, the site
         file and its weather) with the film's own code.
-us:     task 472, the US case by daylight within its permit: tools/video/site_film_second.sh with CASES=0 at
+us:     the US case by daylight within its permit: tools/video/site_film_second.sh with CASES=0 at
         site/sites/fifth_standard.json, window permit (fifth_standard_cases.json is site-figures'):
         docs/site-us/{fifth_standard_permit.gif,fifth_standard_permit_frames.png,fifth_standard_permit.json}. Its
         fingerprint is site_figures.site_fingerprint of the US site file (its windows, the model's code, the site file
@@ -81,10 +83,9 @@ FILMS = {
         ],
     ),
 }
-# The second sites' files and the window each film records (task 472).
+# The second sites' files and the window each film records.
 SECOND = {"benban": (BENBAN_SITE, "night"), "us": (US_SITE, "permit")}
-# The entries of a JSON file the films write: none. docs/landing/films.json is the owner's (C18, task 495): until then
-# the site film wrote its "site" entry and the page's film with it.
+# The entries of a JSON file the films write: none. docs/landing/films.json is the owner's (C18).
 ENTRIES = []
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 

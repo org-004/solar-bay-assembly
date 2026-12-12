@@ -1,4 +1,4 @@
-// Task 486: the sun shrouds on the carriage; see shrouds.h.
+// The sun shrouds on the carriage; see shrouds.h.
 #include "field_placement/shrouds.h"
 
 #include <algorithm>
@@ -16,10 +16,9 @@ struct Lim {
   double x0, x1, y0, y1, z0, z1;
 };
 
-// 441's J (shroud.py, `J`): y from the placed end's face at the hand-over,
-// z from the carried axis at its near end. The cap, its plates and posts
-// stand until the drive-off (after the scene ends) and the far wall stands
-// up from the entry to release: in the scene, with the trough, always.
+// J: y from the placed end's face at the hand-over, z from the carried axis at its near end. The
+// cap, its plates and posts stand until the drive-off (after the scene ends) and the far wall
+// stands up from the entry to release: in the scene, with the trough, always.
 constexpr Lim kJoint[] = {
     {"J floor", ShroudWhen::kAlways, -0.40, 0.65, 0.16, 0.90, -0.62, -0.60},
     {"J aisle wall", ShroudWhen::kAlways, 0.63, 0.65, 0.16, 0.90, -0.60, 0.074},
@@ -43,8 +42,7 @@ constexpr Lim kJoint[] = {
     {"J tray side, aisle (P1)", ShroudWhen::kSkirt, 0.63, 0.65, -0.12, 0.16, -0.60, 0.010},
     {"J tray's end wall (P1)", ShroudWhen::kSkirt, -0.40, 0.65, -0.12, -0.10, -0.60, -0.372},
 };
-// 441's F (shroud.py, `far_parts`): y from the far point (over saddle B once
-// seated), z from the carried axis there.
+// F: y from the far point (over saddle B once seated), z from the carried axis there.
 constexpr Lim kFar[] = {
     {"F aisle wall", ShroudWhen::kAlways, 0.38, 0.40, -0.25, 0.25, -0.075, 0.080},
     {"F far wall", ShroudWhen::kAlways, -0.65, -0.63, -0.25, 0.25, -0.075, 0.080},
@@ -55,9 +53,9 @@ constexpr Lim kFar[] = {
     {"F boom and slide rail", ShroudWhen::kAlways, 0.42, 0.50, -2.6, 1.10, -0.10, -0.02},
 };
 
-// The carried axis at the near end and at the far point over the carriage,
-// as 441's frames have them at the hand-over (215 kN/m; the overhangs'
-// droop): its mounting heights. A bay 441 did not run: the axis (0).
+// The carried axis at the near end and at the far point over the carriage, as the frames have
+// them at the hand-over (215 kN/m; the overhangs' droop): its mounting heights. Any other bay:
+// the axis (0).
 double NearAxisZ(const BayFigures& bay) {
   return bay.modules == 9 ? -0.0101 : bay.modules == 8 ? 0.0059 : 0.0;
 }

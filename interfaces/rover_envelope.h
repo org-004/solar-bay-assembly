@@ -4,10 +4,9 @@
 // placement in the field) agree the rover is and can do:
 // its size, mass, payload, speeds, the heights and turns it gives a tube, its
 // grip and its alignment error. A task sets the figures under the owner's
-// constraint C15 (interfaces/README.md); run 105 set them for the straddle
-// portal, and run 145 replaced that form with the rover beneath the modules
-// (run 140's machine), leaving three null with the reason in each field's
-// "basis". The portal's record stays readable as
+// constraint C15 (interfaces/README.md). The envelope is the rover beneath the
+// modules; a figure may be null, with the reason in the field's "basis". The
+// straddle portal's record stays readable as
 // interfaces/rover_envelope_105_portal.json, status "superseded", for the
 // work landed on it (the portal cells, layout/layout_rover.h).
 //
@@ -17,11 +16,11 @@
 // NotSet, so that no program computes with a guessed or missing figure. A
 // document that is malformed (no status, a field without a name or unit, a
 // name twice, a value that is neither null nor a number) is refused by Parse.
-// Run 194 added the bays the rover carries, each asked for by its module count
-// (bay(), bay_value(), cradle_y_near()/cradle_y_far()); a bay that is
-// malformed (no module count, a count twice, grips that are not two holds
+// The envelope also lists the bays the rover carries, each asked for by its
+// module count (bay(), bay_value(), cradle_y_near()/cradle_y_far()); a bay that
+// is malformed (no module count, a count twice, grips that are not two holds
 // plain end's first, a malformed field) is refused by Parse too.
-// Task 327 added the sensors the placement controller reads, each asked for
+// It lists the sensors the placement controller reads, each asked for
 // by name (sensors(), sensor(), sensor_value()); a sensor without a part,
 // count, place, phases or basis, or one there twice, is refused by Parse.
 // Units are SI and written beside each field; the reader does not convert.
@@ -49,8 +48,8 @@ struct EnvelopeField {
   std::optional<double> value;  // Empty while it is not set.
 };
 
-// One bay the rover carries (run 194): a design case of the mix of bays of 8
-// and of 9 modules (the owner, 2026-12-04), asked for by module count. Its
+// One bay the rover carries: a design case of the mix of bays of 8
+// and of 9 modules (the owner), asked for by module count. Its
 // figures (length, mass, cog_from_plain_end, masts_midpoint_y, pile_top_min,
 // pile_top_max) are fields like the document's, handed out by bay_value().
 struct EnvelopeBay {
@@ -62,7 +61,7 @@ struct EnvelopeBay {
   std::vector<EnvelopeField> fields;
 };
 
-// One sensor the rover carries for the placement controller (task 327): the
+// One sensor the rover carries for the placement controller: the
 // class of part, how many, where it sits, which placement phases read it and
 // its basis. Its figures (mass and power of one unit) are fields like the
 // document's, handed out by sensor_value().
@@ -86,8 +85,8 @@ class RoverEnvelope {
   // read or is malformed.
   static RoverEnvelope Load(const std::string& path);
 
-  // "not set" until a task sets the figures, then "set" (run 105);
-  // "superseded" for a record a later envelope replaced (run 145).
+  // "not set" until a task sets the figures, then "set"; "superseded" for a
+  // record a later envelope replaced.
   const std::string& status() const { return status_; }
 
   // Whether the status lets a figure out: "set" or "superseded".
@@ -125,12 +124,12 @@ class RoverEnvelope {
   // Where the cradles grip the bay of `modules` modules, from the bay's
   // centre, + toward the neck end: the bay's masts_midpoint_y plus
   // mast_y_min (near) or mast_y_max (far). The masts' spacing is the rover's
-  // and is in mast_y_min/mast_y_max only (run 194).
+  // and is in mast_y_min/mast_y_max only.
   double cradle_y_near(int modules) const;
   double cradle_y_far(int modules) const;
 
-  // The sensors the rover carries, in the order of the document (task 327;
-  // none in the portal's record).
+  // The sensors the rover carries, in the order of the document (none
+  // in the portal's record).
   const std::vector<EnvelopeSensor>& sensors() const { return sensors_; }
 
   // The sensor named `name`. Throws std::out_of_range when there is none.

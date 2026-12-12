@@ -1,4 +1,4 @@
-// The tacked stage in the fault count (task 454): each module, from its arm's
+// The tacked stage in the fault count: each module, from its arm's
 // release to its last rivet, run in physics (physics/physics_tack.h) with the
 // plan's times and the count's draws, and its faults. See TackFaults in
 // physics/fault_count.h.
@@ -171,7 +171,7 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
       const std::string ms = mm + "s" + std::to_string(side);
       const double al = CaptureOr(tables, "mu_al_ss", 0.26) + draws.Of("mu_al_ss", bay, ms);
       const double sg = CaptureOr(tables, "mu_ss_galv", 0.25) + draws.Of("mu_ss_galv", bay, ms);
-      in.mu[side] = std::min(al, sg);  // 443 R2: the cheaper slip path.
+      in.mu[side] = std::min(al, sg);  // The cheaper slip path.
       mu_tip = std::max(mu_tip, al);
     }
     in.mu_tip = mu_tip;
@@ -227,7 +227,7 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
       } else {
         f.side_dir = std::numbers::pi * draws.Uniform("tack_capture_side", bay, op, 1);
       }
-      // 443 R1: the 45 deg tip's upward force with it, (1 + mu) / (1 - mu).
+      // The 45 deg tip's upward force with it, (1 + mu) / (1 - mu).
       const double mu = CaptureOr(tables, "mu_al_ss", 0.26) +
                         draws.Of("mu_al_ss", bay, mm + "s" + std::to_string(r.hole / 2));
       f.up_n = f.side_n * (1.0 + mu) / (1.0 - mu);

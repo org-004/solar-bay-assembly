@@ -1,6 +1,5 @@
-// Process seconds of a bay and its critical path (layout/scorecard_process.h,
-// task 205): run 198's count by hand, as code over the committed plan and the
-// layout's work rows.
+// Process seconds of a bay and its critical path (layout/scorecard_process.h),
+// counted by code over the committed plan and the layout's work rows.
 #include "layout/scorecard_process.h"
 
 #include <algorithm>
@@ -173,7 +172,7 @@ std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std
         take = &a;
       }
     }
-    // A rivet arm's move run during its module's set (line.rivet_move_early, task 368) starts
+    // A rivet arm's move run during its module's set (line.rivet_move_early) starts
     // where nothing ends: the walk then goes on from the set's work, which ends here too.
     auto dead_end = [&](const Activity& c) {
       for (const Activity& a : acts) {
@@ -200,7 +199,7 @@ std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std
     for (const Activity& a : acts) {
       if (!a.wait && a.resource == x && a.t0 < t - kEps && a.t1 > t + kEps) take = &a;
     }
-    // The arm to pass may itself be waiting there for another's step (task 510: a rail arm holding
+    // The arm to pass may itself be waiting there for another's step (a rail arm holding
     // its rail while the strap is tightened): the path goes on through the step it waits for.
     for (const Activity& w : acts) {
       if (take != nullptr || !w.wait || x.empty() || w.resource != x || w.t0 >= t - kEps ||
@@ -212,7 +211,7 @@ std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std
           take = &a;
       }
     }
-    // ways_when_clear (layout/layout_ways.h, task 248): a way of the rover
+    // ways_when_clear (layout/layout_ways.h): a way of the rover
     // that starts here started once the arms still going back to wait were
     // clear of it; as the planner's chain (layout_critical.cc), the one of
     // them that ends last.

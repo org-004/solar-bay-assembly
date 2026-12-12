@@ -1,6 +1,6 @@
-// The mix of 8 and 9 module bays on a scorecard (layout/scorecard.h, Mix;
-// task 197 R2): from the committed card of the chosen layout of 9 modules and
-// its twin's plan and bound files, without the checker.
+// The mix of 8 and 9 module bays on a scorecard (layout/scorecard.h, Mix): from the
+// committed card of the chosen layout of 9 modules and its twin's plan and
+// bound files, without the checker.
 
 #include <algorithm>
 #include <cmath>
@@ -52,10 +52,10 @@ TEST(Mix, TheChosenLayoutAndItsTwin) {
   const std::optional<Mix> mix = ComputeMix(*card, 9, &error);
   ASSERT_TRUE(mix.has_value()) << error;
   EXPECT_TRUE(error.empty()) << error;
-  // The committed card holds a mix. Task 509: a branch that edits a bound file, the twin's plan or
-  // the mix's code does not compute the card again (the Scores workflow does on main when run by
-  // hand), so a card whose mix is not the one computed now is named, not failed; the figures below
-  // are the mix computed now.
+  // The committed card holds a mix. A branch that edits a bound file, the twin's plan or the
+  // mix's code does not compute the card again (the Scores workflow does on main), so a card
+  // whose mix is not the one computed here is named, not failed; the figures below are the mix
+  // computed here.
   ASSERT_TRUE(card->mix.has_value()) << "rover_cell/scores/" << *chosen << ".json has no mix";
   if (ScorecardToJson(*card) != [&] {
         Scorecard c = *card;
@@ -67,7 +67,7 @@ TEST(Mix, TheChosenLayoutAndItsTwin) {
         "computes it again when run\n",
         chosen->c_str());
   }
-  // Five measures, and three of the changeover when a mixed run is committed (run 206).
+  // Five measures, and three of the changeover when a mixed run is committed.
   ASSERT_EQ(mix->measures.size(), mix->plan_mix_sha256.empty() ? 5u : 8u);
   EXPECT_EQ(mix->measures[0].name, "s_per_module");
   EXPECT_EQ(mix->measures[0].rank, "P0");

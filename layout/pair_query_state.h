@@ -1,6 +1,6 @@
 // PairQuery's state (layout/layout_scene.h): the boxes and pairs shared by
 // layout/layout_scene.cc (Place, Keep, Least) and layout/pair_query_closer.cc
-// (Closer, run 316). Private to those two files.
+// (Closer). Private to those two files.
 
 #ifndef LAYOUT_PAIR_QUERY_STATE_H_
 #define LAYOUT_PAIR_QUERY_STATE_H_

@@ -1,5 +1,5 @@
 // A physics run of a plan whose moves are rounded (a layout's move_rounding,
-// layout/layout_rounding.h; task 442) follows the blend the plan wrote, not
+// layout/layout_rounding.h) follows the blend the plan wrote, not
 // the corner of the waypoint polyline the blend replaces.
 //
 // On rover_cell_line_p_round's committed plan: of every module carry in bay 0

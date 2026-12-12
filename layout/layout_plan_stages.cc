@@ -58,7 +58,7 @@ std::string StageName(const std::vector<Stage>& stages, int s) {
 }  // namespace
 
 int StageCount(const Layout& layout) {
-  // StagesOf without its copy (task 473): one stage when none are listed.
+  // StagesOf without its copy: one stage when none are listed.
   if (!layout.staging) return 1;
   return layout.staging->stages.empty() ? 1 : static_cast<int>(layout.staging->stages.size());
 }
@@ -94,7 +94,7 @@ bool FirstTakeAfterAllBolts(const Layout& layout) {
 }
 
 Eigen::Vector3d StageOffset(const Layout& layout, int s) {
-  // The listed stages, not StagesOf's copy (task 473); none listed: StagesOf's
+  // The listed stages, not StagesOf's copy; none listed: StagesOf's
   // one stage at offset 0, whose offset from itself is 0.
   if (!layout.staging || layout.staging->stages.empty()) return Eigen::Vector3d::Zero();
   const std::vector<Stage>& stages = layout.staging->stages;

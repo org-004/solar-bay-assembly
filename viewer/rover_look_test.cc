@@ -1,4 +1,4 @@
-// Tests of the rover's look (viewer/rover_look.h, task 432): the field film's
+// Tests of the rover's look (viewer/rover_look.h): the field film's
 // colours, the overall size equal to the scene's rover, and wheels at the
 // corners that clear the chassis at every steer within the lock.
 #include "viewer/rover_look.h"
@@ -13,7 +13,7 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 
-// The two scenes' rovers today: the field's (body 0.20-0.85 m) and the cell's
+// The two scenes' rovers: the field's (body 0.20-0.85 m) and the cell's
 // (its checked box 0.70 m tall); both 1.40 x 5.20 m on the envelope's track,
 // wheelbase and lock.
 std::vector<Dims> Scenes() {

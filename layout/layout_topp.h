@@ -1,4 +1,4 @@
-// The time-optimal timing of a move along its own path (task 240): an arm's
+// The time-optimal timing of a move along its own path: an arm's
 // move_torque_limit times a move by one speed scale of a fixed profile
 // (layout/layout_torque.h, LargestScale), so only the worst instant of the
 // move meets the motors' limit. Here the path speed is as high as the motors
@@ -14,7 +14,7 @@
 // from ArmDynamics' inverse dynamics (mj_inverse, the held part rigid, the
 // track's servo force) at three states per knot. On the knots of
 // Trajectory::Knots(kToppLineStep, kToppBlendIntervals) TOPP-RA's two passes
-// (Pham & Pham 2018; task 238's docs/rover-cell-topp/topp.py, ported) find
+// (Pham & Pham 2018; ported from docs/rover-cell-topp/topp.py) find
 // the fastest x = sd^2 with sdd constant between knots and, at both ends of
 // every interval, every axis within limit x its motor's limit and within its
 // datasheet speed (ArmMotion's velocity), the track within its acceleration, from rest to rest at
@@ -23,7 +23,7 @@
 // again (docs/rover-cell-topp-plan/).
 //
 // The knots' interpolation lets inverse dynamics between knots exceed the
-// limit by a little (238: up to 0.008), so the timed move is read again by
+// limit by a little (by up to 0.008), so the timed move is read again by
 // ArmDynamics::AlongMove (every 5 ms, as the torque gate) and solved again a
 // little lower until it holds the limit.
 
@@ -43,9 +43,9 @@ namespace cell::layout {
 // (seven axes) and the coefficients of eight constraints of the same form:
 // tau above for the six joints and the track, and the track's acceleration
 // q'_7 sdd + q''_7 sd^2 (its layout figure, ArmMotion's, as the plan's own
-// profile keeps: without it the track ran at up to 9 times it and its
-// servo met its 6 kN in physics, docs/rover-cell-topp-plan/). A ninth row
-// holds a leg's working point to its acceleration cap (task 268, LegToppTime);
+// profile keeps: without it the track would run at up to 9 times it and its
+// servo would meet its 6 kN in physics, docs/rover-cell-topp-plan/). A ninth row
+// holds a leg's working point to its acceleration cap (LegToppTime);
 // a move's is zero, within a limit of 1, and binds nothing.
 inline constexpr int kToppRows = 9;
 using ToppRow = std::array<double, kToppRows>;
@@ -63,7 +63,7 @@ bool ToppSolve(const ToppPart& part, const ToppRow& limit, const std::array<doub
                std::vector<double>* x, std::string* error,
                const std::vector<double>* cap = nullptr);
 
-// The torque-rate limit (task 240, docs/rover-cell-topp-plan/): the
+// The torque-rate limit (docs/rover-cell-topp-plan/): the
 // time-optimal profile of a part (x on knots s) averaged over the last
 // `rise` seconds, s_f(t) = mean of s over [t - rise, t]: its path
 // acceleration ramps over `rise` instead of jumping, so each axis's torque
@@ -93,14 +93,14 @@ bool ToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, const std:
               std::vector<double>* path_speed, double* duration, std::string* error);
 
 // A leg's torque ramp (ToppSmoothed's rise): none. On legs of 0.3-0.45 s the
-// moves' 0.1 s ramp costs more than the time-optimal profile gains (task 268:
-// bay 0 at 8, -0.57 s with it, -5.34 s without), and physics' excess over
+// moves' 0.1 s ramp costs more than the time-optimal profile gains (bay 0 at 8:
+// -0.57 s with it, -5.34 s without), and physics' excess over
 // inverse dynamics on legs so timed (KR 20 +0.126, KR 210 +0.055, KR 10 none;
 // docs/rover-cell-v43-legs/) is that of the moves smoothed over 0.1 s.
 inline constexpr double kLegToppRiseS = 0.0;
 
-// A leg (approach or retreat) of length_m timed time-optimally (task 268,
-// arm field leg_time_optimal): the same solver on the leg's own path as
+// A leg (approach or retreat) of length_m timed time-optimally (arm field
+// leg_time_optimal): the same solver on the leg's own path as
 // physics plays it (LegSpline, layout/layout_leg_spline.h: s the fraction of
 // its joint-space length), on kLegToppIntervals equal intervals of s, every
 // motor within `limit` of its limit, every axis within its datasheet speed,

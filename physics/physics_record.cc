@@ -37,7 +37,7 @@ double Round(double v, int decimals) {
 double Seconds(double v) { return Round(v, 6); }
 double Fine(double v) { return Round(v, 4); }
 
-// A step without torque figures (records before run 204) passes this part.
+// A step without torque figures passes this part.
 bool MotorsBelow(const PhysicsStep& step);
 
 constexpr double kSecondsTolerance = 1e-6;
@@ -369,7 +369,7 @@ PhysicsTake TakeFromJson(const nlohmann::json& j) {
 }  // namespace
 
 std::string PhysicsRecordToJson(const PhysicsRecord& record) {
-  // One take: the format of the records before run 071, field for field.
+  // One take: the single-take format, field for field.
   const bool one = record.takes.size() == 1;
   OJson j = OJson::object();
   j["layout"] = record.layout;
@@ -501,7 +501,7 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record, const P
       if (t.number == s.number) bays.insert(t.bay);
     }
   }
-  // One bay counts each step once (run 204).
+  // One bay counts each step once.
   std::set<int> numbers;
   auto once = [&](const PhysicsStep& s) {
     if (!numbers.insert(s.number).second) {
@@ -552,7 +552,7 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record, const P
     }
     if (s.spans) {
       // Within the step's segments (a take-ahead set's step holds the wait
-      // with the module before its start: run 192), else its start to end.
+      // with the module before its start), else its start to end.
       double lo = s.start_s, hi = s.end_s;
       for (const ArmPlan& arm : plan.arms) {
         for (const Segment& g : arm.segments) {

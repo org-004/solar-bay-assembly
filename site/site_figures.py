@@ -1,32 +1,36 @@
 #!/usr/bin/env python3
-"""site_figures.py (task 399): the figure tables of site/README.md, written from the site model's committed
-outputs in docs/site-figures/ (each the stdout of one command at a named commit), never typed by hand.
+"""site_figures.py: the figure tables of site/README.md, written from the site model's committed
+outputs in docs/site-figures/ (each the stdout of one command at a named commit), never typed by
+hand.
 
-  python3 site/site_figures.py --run [NAME ...]   # rerun the commands at the tree (all: about 60-75 min), then --write
-                                                  # (task 472: NAME us reruns the US case, site_case.py, about 4 min;
-                                                  # task 478: NAME start the start years, site_start_years.py, 20 s;
-                                                  # us-start the US case's, about 40 s;
-                                                  # task 482: land the reference's land, site_land.py, under 1 s)
-  python3 site/site_figures.py --write            # rewrite the README's marked blocks from the committed outputs
-  python3 site/site_figures.py --check            # exit 1 when a block or an output is stale (tools/check.sh)
+  python3 site/site_figures.py --run [NAME ...]   # rerun the commands at the tree (all: about 60-75
+                                                  # min), then --write; NAME us reruns the US case
+                                                  # (site_case.py, about 4 min), start the start
+                                                  # years (site_start_years.py, 20 s), us-start the
+                                                  # US case's (about 40 s), land the reference's
+                                                  # land (site_land.py, under 1 s)
+  python3 site/site_figures.py --write            # rewrite the README's marked blocks from outputs
+  python3 site/site_figures.py --check            # exit 1 when stale (tools/check.sh)
 
-The outputs (SOURCES): site_run.py (the reference case), site_sensitivity.py --reset, --move, --weather,
---levers and --losses (task 408), site_run.py --reset 2.0 and 5.0, site_run.py --sweep and site_sensitivity.py (each assumption of ours halved
-and doubled, task 403); inputs.json is what the model read (the
-cell, the placing, the rover, table A2's losses). manifest.json records, for each, its command, the commit
-it ran at and a fingerprint of everything the model reads (site_inputs.read at the tree, the model's code,
-the weather tables). --check fails when an output's fingerprint is not the tree's (a move of the cell, the
-reset, the window ...: rerun --run, machine time only) or when a README block differs from what the
-committed outputs give. //site:figures_test checks the blocks against the committed outputs without
-running the model (under 1 s). The Benban table is read from docs/site-benban/benban_cases.json
-(site_windows.py --json, written by tools/video/site_film_second.sh and by --run benban); since task 404 it
-carries the commit and a fingerprint of what the cases read (site_fingerprint: the model's code, every window's
-inputs, the Benban site file and its weather), and --check fails when that is not the tree's.
+The outputs (SOURCES): site_run.py (the reference case), site_sensitivity.py --reset, --move,
+--weather, --levers and --losses, site_run.py --reset 2.0 and 5.0, site_run.py --sweep and
+site_sensitivity.py (each assumption of ours halved and doubled); inputs.json is what the model read
+(the cell, the placing, the rover, table A2's losses). manifest.json records, for each, its command,
+the commit it ran at and a fingerprint of everything the model reads (site_inputs.read at the tree,
+the model's code, the weather tables). --check fails when an output's fingerprint is not the tree's
+(a move of the cell, the reset, the window ...: rerun --run, machine time only) or when a README
+block differs from what the committed outputs give. //site:figures_test checks the blocks against
+the committed outputs without running the model (under 1 s). The Benban table is read from
+docs/site-benban/benban_cases.json (site_windows.py --json, written by
+tools/video/site_film_second.sh and by --run benban); it carries the commit and a fingerprint of
+what the cases read (site_fingerprint: the model's code, every window's inputs, the Benban site file
+and its weather), and --check fails when that is not the tree's.
 
-Task 403: the prose that repeats these figures is written the same way, each in its own marked block: the crew's
-modules a paid person-hour against the published bar ("The crew"), the Benban comparison with Bomen ("A second
-case"), and the assumptions table halved and doubled ("Assumptions of ours"). No sentence of site/README.md outside
-"History of the figure" and the dated studies should carry a figure that a run gives and no block writes.
+The prose that repeats these figures is written the same way, each in its own marked block: the
+crew's modules a paid person-hour against the published bar ("The crew"), the Benban comparison with
+Bomen ("A second case"), and the assumptions table halved and doubled ("Assumptions of ours"). No
+sentence of site/README.md outside "History of the figure" and the dated studies should carry a
+figure that a run gives and no block writes.
 """
 
 import argparse
@@ -42,12 +46,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join("docs", "site-figures")
 README = os.path.join("site", "README.md")
 BENBAN = os.path.join("docs", "site-benban", "benban_cases.json")
-# Task 404: the Benban cases are an output like the others: `--run benban` reruns them by this command, and
-# benban_cases.json carries the commit and a fingerprint of what they read (site_fingerprint), which --check compares.
+# The Benban cases are an output like the others: `--run benban` reruns them by this command, and
+# benban_cases.json carries the commit and a fingerprint of what they read (site_fingerprint),
+# which --check compares.
 BENBAN_CMD = ["site/site_windows.py", "--json", "docs/site-benban/benban_cases.json"]
-# Task 472: the US case (Fifth Standard Solar, California) is an output the same way: `--run us` reruns it by this
-# command (site_case.py: each window with its mud and the mud's edges), and its JSON carries the commit and a
-# fingerprint of what it read (site_fingerprint with site_case.py's code), which --check compares.
+# The US case (Fifth Standard Solar, California) is an output the same way: `--run us` reruns it by
+# this command (site_case.py: each window with its mud and the mud's edges), and its JSON carries
+# the commit and a fingerprint of what it read (site_fingerprint with site_case.py's code), which
+# --check compares.
 US = os.path.join("docs", "site-us", "fifth_standard_cases.json")
 US_SITE = os.path.join("site", "sites", "fifth_standard.json")
 US_CMD = [
@@ -58,10 +64,11 @@ US_CMD = [
     "docs/site-us/fifth_standard_cases.json",
 ]
 CASE_CODE = ("site/site_case.py",)
-# Task 478: each start year's days by start month (site_start_years.py: the reference case's working hours banked
-# as each year's weather allows, weather/day_hours.csv), an output the same way: `--run start` writes the figures
-# and their SVG figure into docs/site-figures/ with the commit and a fingerprint (fingerprint() with the command's
-# code and day_hours.csv), which --check compares; the README's "start years" blocks are written from them.
+# Each start year's days by start month (site_start_years.py: the reference case's working hours
+# banked as each year's weather allows, weather/day_hours.csv), an output the same way: `--run
+# start` writes the figures and their SVG figure into docs/site-figures/ with the commit and a
+# fingerprint (fingerprint() with the command's code and day_hours.csv), which --check compares; the
+# README's "start years" blocks are written from them.
 START = os.path.join(OUT, "start_years.json")
 START_SVG = os.path.join(OUT, "start_years.svg")
 START_CMD = [
@@ -72,7 +79,7 @@ START_CMD = [
     START_SVG.replace(os.sep, "/"),
 ]
 START_CODE = ("site/site_start_years.py", "site/weather/day_hours.csv")
-# Task 478, R4: the same for the US case (its default window, the permit by daylight), beside the US cases.
+# The same for the US case (its default window, the permit by daylight), beside the US cases.
 US_START = os.path.join("docs", "site-us", "fifth_standard_start_years.json")
 US_START_SVG = os.path.join("docs", "site-us", "fifth_standard_start_years.svg")
 US_START_CMD = [
@@ -86,7 +93,8 @@ US_START_CMD = [
 ]
 
 
-# Task 482: the reference's land against Bomen as built (site_land.py, under 1 s), written on main by the publish job.
+# The reference's land against Bomen as built (site_land.py, under 1 s), written on main by the
+# publish job.
 LAND = os.path.join(OUT, "land.json")
 LAND_CMD = ["site/site_land.py", "--json", LAND.replace(os.sep, "/")]
 LAND_CODE = ("site/site_land.py", "docs/site-layout/bomen_as_built.json")
@@ -116,8 +124,8 @@ SOURCES = (
         "assumptions",
         "assumptions.txt",
         ["site/site_sensitivity.py"],
-    ),  # task 403: 25-43 min on 4 cores
-    ("losses", "losses.txt", ["site/site_sensitivity.py", "--losses"]),  # task 408: about 3 min
+    ),  # 25-43 min on 4 cores
+    ("losses", "losses.txt", ["site/site_sensitivity.py", "--losses"]),  # about 3 min
 )
 FILE = {n: f for n, f, _ in SOURCES}
 CMD = {n: "python3 " + " ".join(c) for n, _, c in SOURCES}
@@ -165,9 +173,9 @@ def model(tree):
 
 def fingerprint(tree, files=(), data=None):
     """A hash of everything the site model reads at the tree: what site_inputs.read returns (but where and
-    at which commit), the model's code and the weather tables. Task 440: files, further files (relative to the
+    at which commit), the model's code and the weather tables. files: further files (relative to the
     tree) a caller's model reads, hashed byte for byte after those; data, further JSON data it reads. With
-    neither, the hash of the outputs in docs/site-figures/, with their commands (SOURCES, task 453)."""
+    neither, the hash of the outputs in docs/site-figures/, with their commands (SOURCES)."""
     site_inputs, _ = model(tree)
     inp = site_inputs.read(tree)
     inp = {k: v for k, v in inp.items() if k not in ("tree", "commit")}
@@ -176,16 +184,17 @@ def fingerprint(tree, files=(), data=None):
         with open(os.path.join(tree, rel), "rb") as f:
             h.update(rel.encode() + b"\0" + f.read())
     if not files and data is None:
-        # Task 453: site-figures' own outputs are its commands' (SOURCES): a changed command reruns its output.
+        # site-figures' own outputs are its commands' (SOURCES): a changed command reruns its
+        # output.
         data = {"sources": SOURCES}
     if data is not None:
         h.update(b"data\0" + json.dumps(data, sort_keys=True, default=str).encode())
     return h.hexdigest()[:16], site_inputs.commit_of(tree, inp["files"] + list(files))
 
 
-# Task 440: a --check step whose model takes a minute (site_cell_window.py, site_cost.py) keeps beside its
+# A --check step whose model takes a minute (site_cell_window.py, site_cost.py) keeps beside its
 # committed output a stamp: the fingerprint of its inputs when --write ran and a hash of the output it wrote.
-# Its --check passes without running the model when both are still the tree's, and runs it as before otherwise
+# Its --check passes without running the model when both are still the tree's, and runs it otherwise
 # (or with --full).
 
 
@@ -222,11 +231,12 @@ def write_stamp(stamp_path, command, fp, commit, output):
 
 
 def site_fingerprint(tree, site_file, code=("site/site_windows.py",)):
-    """Task 404: a hash of everything a second site's cases (site_windows.py) read at the tree: what site_inputs.read
-    returns for each of the site file's working windows (but where and at which commit), the model's code with
-    site_windows.py, the site file and its weather table (<site>.weather.md), byte for byte (task 472: code is the cases' own
-    command, site_windows.py for Benban's, site_case.py for the US case's). The reference's
-    fingerprint does not cover the site file or its weather. Returns (fingerprint, commit)."""
+    """A hash of everything a second site's cases (site_windows.py) read at the tree: what
+    site_inputs.read returns for each of the site file's working windows (but where and at which
+    commit), the model's code with site_windows.py, the site file and its weather table
+    (<site>.weather.md), byte for byte (code is the cases' own command, site_windows.py for
+    Benban's, site_case.py for the US case's). The reference's fingerprint does not cover the site
+    file or its weather. Returns (fingerprint, commit)."""
     site_inputs, _ = model(tree)
     rel = site_inputs.site_rel(tree, site_file)
     path = rel if os.path.isabs(rel) else os.path.join(tree, rel)
@@ -355,7 +365,7 @@ def run(tree, names):
 
 
 def benban_stale(tree, cs):
-    """Task 404: why the committed Benban cases are not the tree's (None when they are)."""
+    """Why the committed Benban cases are not the tree's (None when they are)."""
     if cs is None:
         return None
     if "fingerprint" not in cs:
@@ -373,7 +383,7 @@ def benban_stale(tree, cs):
 
 
 def us_stale(tree, cs):
-    """Task 472: why the committed US cases are not the tree's (None when they are)."""
+    """Why the committed US cases are not the tree's (None when they are)."""
     if cs is None:
         return None
     if "fingerprint" not in cs:
@@ -388,7 +398,7 @@ def us_stale(tree, cs):
 
 
 def start_stale(tree, d, missing=False, us=False):
-    """Task 478: why the committed start years (us: the US case's) are not the tree's (None when they are).
+    """Why the committed start years (us: the US case's) are not the tree's (None when they are).
     missing: whether their absence is a reason (the publish job's: it writes them on main) or not (--check, as the
     US case's)."""
     path, svg, name = (US_START, US_START_SVG, "us-start") if us else (START, START_SVG, "start")
@@ -412,8 +422,9 @@ def start_stale(tree, d, missing=False, us=False):
 
 
 def land_stale(tree, d, missing=False):
-    """Task 482: why the committed land figures are not the tree's (None when they are). missing: whether their
-    absence is a reason (the publish job's: it writes them on main) or not (--check on the branch that adds them)."""
+    """Why the committed land figures are not the tree's (None when they are). missing: whether
+    their absence is a reason (the publish job's: it writes them on main) or not (--check on the
+    branch that adds them)."""
     if d is None:
         return (
             "%s is missing (site_figures.py --run land)" % LAND.replace(os.sep, "/")
@@ -769,7 +780,8 @@ def block_windows(got):
 
 
 def block_land(got):
-    """Task 482: the reference's land against Bomen as built, from docs/site-figures/land.json (site_land.py)."""
+    """The reference's land against Bomen as built, from docs/site-figures/land.json
+    (site_land.py)."""
     d = got["land"]
     r, u, b = d["reference"], d["every_corridor_at_the_cell"], d["bomen"]
     ha = lambda m2: "%.1f ha" % (m2 / 1e4)
@@ -873,8 +885,8 @@ MONTH_NAMES = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "O
 
 
 def block_start_years(got, key="start"):
-    """Task 478: the figure and the table of each start year's days, from docs/site-figures/start_years.json (key
-    "us start": the US case's, docs/site-us/fifth_standard_start_years.json)."""
+    """The figure and the table of each start year's days, from docs/site-figures/start_years.json
+    (key "us start": the US case's, docs/site-us/fifth_standard_start_years.json)."""
     d = got[key]
     y0, y1 = d["years"]
     us = key == "us start"
@@ -955,7 +967,7 @@ def block_start_years(got, key="start"):
                 fdate(m["finish"]),
             )
         )
-    if d.get("bank_days") is not None:  # task 481 (a start years run before it has none)
+    if d.get("bank_days") is not None:  # the banked days, when the output has them
         out += [
             "",
             "The banks count the award's breaks as the model does (worked hours of the window; covered, they "
@@ -978,7 +990,7 @@ def block_start_years(got, key="start"):
 
 
 def block_start_years_prose(got):
-    """Task 478: what a builder takes from the start years, each figure from start_years.json."""
+    """What a builder takes from the start years, each figure from start_years.json."""
     d = got["start"]
     ms = d["months"]
     quick = min(ms, key=lambda m: (m["median"], m["longest"][0]))
@@ -1135,7 +1147,7 @@ LOSS_NAMES = {
 
 
 def block_losses(got):
-    """Task 408: the figure at each loss's low and high, without it, and the uncovered breaks' case."""
+    """The figure at each loss's low and high, without it, and the uncovered breaks' case."""
     rows = []
     for m in re.finditer(
         r"^loss (.+?) +\| (.*?) \| mud ([\d.]+) %, ([\d.]+) h a day, stop \+([\d.]+) min, breaks ([\d.]+) % "
@@ -1261,7 +1273,7 @@ US_NAMES = {
 
 
 def block_us(got):
-    """Task 472: the US case's table, from docs/site-us/fifth_standard_cases.json (site_case.py)."""
+    """The US case's table, from docs/site-us/fifth_standard_cases.json (site_case.py)."""
     cs = got["us"]
     c0 = cs["cases"][0]
     out = [
@@ -1318,7 +1330,7 @@ def block_us(got):
 
 
 def block_us_prose(got):
-    """Task 472: the US case against the reference, each figure from the committed outputs."""
+    """The US case against the reference, each figure from the committed outputs."""
     c = got["us"]["cases"][0]
     r = run_figures(got["run"])
     o = got["manifest"]["outputs"]["run"]
@@ -1366,7 +1378,7 @@ def block_us_prose(got):
     ]
 
 
-# ---------------------------------------------------------------- task 403: the prose that repeats the figures
+# ------------------------------ the prose that repeats the figures
 
 
 def crew_figures(text):
@@ -1614,7 +1626,7 @@ def assumption_rows(text):
     for line in text.splitlines()[2:]:
         m = re.match(r"^(\S+)\s+(\S+)\s+(.*?)\s{2,}(.*)$", line)
         if not m:
-            if line.strip():  # task 491: a row not understood fails, not left out of the table
+            if line.strip():  # a row not understood fails, not left out of the table
                 raise ValueError("site_figures.py: assumptions' line not understood: %s" % line)
             continue
         cells = re.findall(r"\s*(.+?): (\d+) \(([+-][\d.]+) %\)", m.group(4))
@@ -1633,8 +1645,8 @@ PAIRED_WHY = (
 
 
 def paired(v):
-    """Task 491: corridor widths as the sensitivity prints them ("0/19.5/3.8/.../0" or "0/15.5x4/20/..."): a gap
-    between paired bands (narrower than a corridor with lanes, 6 m) in them."""
+    """Corridor widths as the sensitivity prints them ("0/19.5/3.8/.../0" or "0/15.5x4/20/..."): a
+    gap between paired bands (narrower than a corridor with lanes, 6 m) in them."""
     try:
         return any(0 < float(w.split("x")[0]) < 6.0 for w in str(v).split("/"))
     except ValueError:
@@ -1717,9 +1729,7 @@ def blocks(got):
             continue
         if name == "us start years" and got.get("us start") is None:
             continue
-        if (
-            name == "land" and got.get("land") is None
-        ):  # task 482: written on main by the publish job
+        if name == "land" and got.get("land") is None:  # written on main by the publish job
             continue
         out[name] = "\n".join([begin(name), ""] + f(got) + ["", end(name)])
     return out

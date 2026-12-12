@@ -6,9 +6,9 @@ load("@rules_cc//cc:cc_test.bzl", "cc_test")
 
 package(default_visibility = ["//visibility:public"])
 
-# rover_envelope.json is the envelope; rover_envelope_105_portal.json the
-# straddle portal it replaced (run 145), status "superseded", kept for the
-# work landed on it (the portal cells, layout/layout_rover.h).
+# rover_envelope.json is the envelope; rover_envelope_105_portal.json is the
+# straddle portal, status "superseded", kept for the work landed on it (the
+# portal cells, layout/layout_rover.h).
 exports_files([
     "rover_envelope.json",
     "rover_envelope_105_portal.json",

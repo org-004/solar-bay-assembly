@@ -1,4 +1,4 @@
-// tack_stage_replay: runs again the tacked stages a count dumped (task 454).
+// tack_stage_replay: runs again the tacked stages a count dumped.
 //
 //   SBA_TACK_DUMP=/tmp/stages.txt count_faults ...      (one line a module run)
 //   tack_stage_replay /tmp/stages.txt [--clamp N] [--wind-scale K] [--gust V] [--only BAY:MODULE]
@@ -9,7 +9,7 @@
 // hole while its rivet is in it and most pull on a set rivet, and how many
 // modules pass the gate (0.67 mm) or the pull-out (1,000 N): the stage alone,
 // without the count's other checks (the tip's capture, the joint), for a
-// retained clamp's or a gust's sweep (R5). --gust V: every module's gust at
+// retained clamp's or a gust's sweep. --gust V: every module's gust at
 // 10 m V (times wind_height_factor 0.781), in its own drawn direction.
 // --trace prints each millisecond.
 

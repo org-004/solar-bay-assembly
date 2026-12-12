@@ -76,8 +76,8 @@ struct Stage {
   std::string name;
   std::vector<int> rails, modules;
   // The modules whose holes (locate, pin, swage) are worked in this stage's
-  // window: the file's optional "holes" (run 131: pin arms that follow the
-  // tube work an earlier stage's holes at a later stage, as the layout's
+  // window: the file's optional "holes" (pin arms that follow the tube
+  // work an earlier stage's holes at a later stage, as the layout's
   // staging.stages[].holes), else `modules`. Each module's holes in exactly
   // one stage, its own or a later one.
   std::vector<int> holes;
@@ -102,9 +102,9 @@ struct Params {
   std::map<std::string, int> stations;   // Group name -> number of stations.
   std::map<std::string, Kind> kinds;     // Every one of KindNames().
   std::map<std::string, Motion> motion;  // Groups with a floor on their moves.
-  // Groups with an arm whose layout sets leg_time_optimal (task 268): its
+  // Groups with an arm whose layout sets leg_time_optimal: its
   // legs may be timed by TOPP within the same caps, so the bound floors them
-  // by LegToppS, not LegS (task 273). The file's optional
+  // by LegToppS, not LegS. The file's optional
   // stations.<group>.leg_time_optimal, written by layout_terms.py.
   std::map<std::string, bool> leg_time_optimal;
   std::vector<Stage> stages;  // Empty: the bay is built in one place.
@@ -114,7 +114,7 @@ struct Params {
   // never read from a file).
   std::map<std::string, bool> follows;
   // Not used by the bound; printed beside it when the file gives them: the
-  // planned cycle_s and the bound before stages and moves (run 107).
+  // planned cycle_s and the bound before stages and moves.
   double reference_cycle_s = 0, reference_bound_s = 0;
 };
 

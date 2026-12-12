@@ -5,12 +5,12 @@
 // slides the module until a pin can go in, hole by hole in the order 0, 2, 3,
 // 1. This test builds that scene in MuJoCo and runs it from several
 // placements the gate accepts, the worst of R6 among them. A second case
-// (task 256) locates holes 0 and 2 the same way and then holes 3 and 1 at
+// locates holes 0 and 2 the same way and then holes 3 and 1 at
 // once, and with 0.2 s between them either way, beside the sequence.
-// Task 260 sets the module on rails that are not clamped (UnclampedRailsTest
+// Another case sets the module on rails that are not clamped (UnclampedRailsTest
 // at the end of this file says what it models) and locates it in the same
-// sequence. Task 261 sets two modules on three such rails, the middle one
-// shared (bay/shared_rail_physics_test.cc, built into this test).
+// sequence. Two modules on three such rails, the middle one shared, are set
+// in bay/shared_rail_physics_test.cc (built into this test).
 //
 // The scene, made as text here from the parts in bay/locate_scene.h:
 //   - the tube and the two rails of one module from bay/bay_model.h's
@@ -78,7 +78,7 @@ using namespace cell::bay::locate_scene;  // NOLINT(google-build-using-namespace
 // is at the origin: rails at Y = -/+0.572, rail tops at Z = 0.124.
 constexpr double kFrameY = -(bay::kFirstRailY + bay::kModulePitch / 2.0);
 
-// The scene. With `free_rails` (task 260) each rail is a free body on the
+// The scene. With `free_rails` each rail is a free body on the
 // tube, held only by its tab in the tube's hole and its saddle under
 // gravity; the tube stays fixed, as the rover holds it.
 std::string SceneXml(bool free_rails) {
@@ -194,7 +194,7 @@ struct LocateRun {
   std::array<double, 4> nose_z{};      // at the end of its own phase
   double max_force = 0.0, max_lift = 0.0, dz = 0.0;
   double yaw_before = 0.0, yaw_after = 0.0;
-  // Free rails only (task 260): each rail's roll round the tube and yaw
+  // Free rails only: each rail's roll round the tube and yaw
   // after the set and after locating, radians; the largest difference of
   // the two rails' roll from the end of the set on; the least depth of each
   // tab below the tube's surface and its largest distance from the hole's
@@ -489,8 +489,8 @@ TEST_F(LocatePhysicsTest, NosesBringEveryHoleIntoThePinsPlay) {
   }
 }
 
-// Task 256: holes 3 and 1 located at the same time once 0 and 2 have
-// located the module (run 251's V1). Noses 0 and 2 rise in sequence as above,
+// Holes 3 and 1 are located at the same time once 0 and 2 have
+// located the module. Noses 0 and 2 rise in sequence as above,
 // then noses 3 and 1 are commanded in the same step; and again with nose 1
 // 0.2 s after nose 3 and 0.2 s before it (two arms are not synchronised).
 // Each run is held to what the sequential case asserts, and its figures are
@@ -528,19 +528,19 @@ TEST_F(LocatePhysicsTest, NosesAtHoles3And1TogetherBringEveryHoleIntoPlay) {
   }
 }
 
-// Task 260: the module set on rails that are not clamped, then located in
+// The module set on rails that are not clamped, then located in
 // sequence as above. Each rail is a free body on the fixed tube, held only by
 // its tab in the 14 mm hole and its saddle under gravity, both as contacts
 // with the test's settings (FreeRailContacts, TubeContacts): contacts, not
 // joints with limits, because the rail's hold round the tube is friction on
 // its saddle, which grows with the load on it, and the tab's stop and the
 // saddle's yaw then come from bay/sources.md's geometry itself. The rail's
-// top carries the rails' contacts as before, now on the rail. The strap is
+// top carries the rails' contacts, on the rail. The strap is
 // drawn closed and carries nothing: its bolt is not in. The rail starts as a
 // rail setter leaves it, nominal and at rest on the tube's top (0.5 mm below
 // the concentric place, the saddle's play on the radius); the module is let
 // go 0.2 mm above it, as on fixed rails. The noses are aimed and started
-// from the rails' settled pose, 1 mm under each rail's sheet as before. Printed for each placement:
+// from the rails' settled pose, 1 mm under each rail's sheet. Printed for each placement:
 // each rail's roll and yaw after the set and after locating, the largest difference of the two
 // rails' roll (the reference's 1 degree), each hole's final offset against the pin's play, each
 // nose's peak force and whether a tab left its hole.

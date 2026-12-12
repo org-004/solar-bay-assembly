@@ -48,8 +48,8 @@ std::string ReadText(const std::string& path) {
 // The chosen layout's world as LoadPhysicsWorld makes it (its checker report
 // and the scene built from it), the report read from the file its
 // check_report rule made (layout/layout_report_file.h) instead of computed
-// again: on rover_cell_v5 the checker takes minutes, and every shard ran it
-// (run 177). LoadPhysicsWorld itself is held below on a layout whose checker
+// again: on rover_cell_v5 the checker takes minutes, and every shard would run it.
+// LoadPhysicsWorld itself is held below on a layout whose checker
 // takes seconds (TheWorldIsTheCheckersReportAndItsScene).
 std::unique_ptr<PhysicsWorld> WorldOf(const Layout& layout, const std::string& layout_path,
                                       std::string* error) {
@@ -130,21 +130,18 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   }
   EXPECT_TRUE(CheckPhysicsRecord(r.record, *plan, Sha256OfFile(plan_path)).empty());
 
-  // Two parts held at once (run 154): the chosen layout's module_arm sets the
-  // rails while module_arm_a takes the modules, so some take starts while
-  // module_arm holds a rail. That take runs in physics, the rail held at
-  // module_arm's gripper as the plan has it (kinematic, as the other arms),
-  // and both its steps count. Bay 0's takes in order (their module_take
-  // index), the first that starts while another arm holds a rail. When it is
-  // the take run above (rover_cell_v5: take 0) its steps were checked there;
-  // otherwise it is run here on its own. (This was the separate test
-  // AModuleIsTakenWhileAnotherArmHoldsARail, which ran the same take again.)
-  // With modules_start "take_ahead" (run 192, rover_cell_v8_ta) every take
-  // of bay 0 starts as the set before it ends, when module_arm holds no
-  // rail; the case is then run on rover_cell_v13_r12's plan (v13 with its
-  // first rails a stage early; v8's until run 245), in
-  // ATakeWhileAnotherArmHoldsARailOnV8, which reads that layout's checker
-  // report and so runs in the weekly physics_run_weekly_test (run 225).
+  // Two parts held at once: the chosen layout's module_arm sets the rails while
+  // module_arm_a takes the modules, so some take starts while module_arm holds a
+  // rail. That take runs in physics, the rail held at module_arm's gripper as the
+  // plan has it (kinematic, as the other arms), and both its steps count. Bay 0's
+  // takes in order (their module_take index), the first that starts while another
+  // arm holds a rail. When it is the take run above (rover_cell_v5: take 0) its
+  // steps were checked there; otherwise it is run here on its own. With
+  // modules_start "take_ahead" (rover_cell_v8_ta) every take of bay 0 starts as the
+  // set before it ends, when module_arm holds no rail; the case is then run on
+  // rover_cell_v13_r12's plan (v13 with its first rails a stage early), in
+  // ATakeWhileAnotherArmHoldsARailOnV8, which reads that layout's checker report
+  // and so runs in the weekly physics_run_weekly_test.
   {
     std::string holder;
     const int take = RailHeldTake(*plan, &holder);
@@ -210,22 +207,13 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
 
 // The chosen layout's case of a take while another arm holds a rail
 // (TheChosenLayoutsModuleIsCarriedAndSetAsRecorded), when the chosen layout
-// has no such take (modules_start "take_ahead", run 192): run on
-// rover_cell_v13_r12 (run 222's candidate: v13 with its first rails set a
-// stage early) and its plan (layout/testdata, three bays; bay 0's take 0
-// starts while module_arm holds a rail). Run 245: it was rover_cell_v8 (v34,
-// the same cell with its takes after their rails' bolts) until run 227's
-// KUKA motor data (3bb4d61: armature and torque limits) changed the KR 210's: v8's module arm
-// asks 1.00 of joint 1's limit in steps 15 and 16, and the rule counts a step
-// only below 1.0 (MotorsBelow, run 204), so the take counted 0 s although its
-// least clearance was 0.0617 m and 0.0549 m and the set-down 0.98 mm. v10
-// (v8 with move_torque_limit 0.90 of the old motors) asks 1.00 of every joint
-// in step 16, so it is no better; v13_r12 was timed on the new motors, and
-// every step of its take counts. The take is the same case: the rail held
-// while the module is taken, carried and set, and every step counts by the
-// rule. v13_r12 is a candidate, not registered, so its checker report is made
-// in the weekly run only and this case runs in physics_run_weekly_test (run
-// 225).
+// has no such take (modules_start "take_ahead"): run on rover_cell_v13_r12 (v13
+// with its first rails set a stage early) and its plan (layout/testdata, three
+// bays; bay 0's take 0 starts while module_arm holds a rail). The take is the
+// same case: the rail held while the module is taken, carried and set, and every
+// step counts by the rule (MotorsBelow: a step counts only below 1.0 of a motor's
+// limit). v13_r12 is a candidate, not registered, so its checker report is made
+// in the weekly run only and this case runs in physics_run_weekly_test.
 TEST(PhysicsRun, ATakeWhileAnotherArmHoldsARailOnV8) {
   std::string error;
   const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
@@ -265,10 +253,10 @@ TEST(PhysicsRun, ATakeWhileAnotherArmHoldsARailOnV8) {
   }
 }
 
-// The chosen layout's first rail set (run 074): the rail is carried at the
+// The chosen layout's first rail set: the rail is carried at the
 // gripper, let go on the tube and comes to rest there, it counts by the
 // rail gate, and its figures are the committed record's once one is
-// committed (rover_cell/physics/ holds none since the retired v25's).
+// committed.
 TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   std::string error;
   const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
@@ -304,8 +292,7 @@ TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   }
   const std::optional<PhysicsRecord> committed = PhysicsRecordFromJson(text, &error);
   ASSERT_TRUE(committed.has_value()) << error;
-  // A record made while BayRails gave no rail for this layout (before run
-  // 187's fallback to every arm's rail sets) carries none to compare.
+  // A record with no rail set carries none to compare.
   if (committed->rails.empty()) GTEST_SKIP() << record_path << " carries no rail set";
   const PhysicsRailSet* kept = nullptr;
   for (const PhysicsRailSet& s : committed->rails) {
@@ -322,7 +309,7 @@ TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   EXPECT_NEAR(kept->pose.yaw_deg, run.pose.yaw_deg, 0.005);
 }
 
-// Task 428 (AC3): the rail station holds each rail level and at its place
+// The rail station holds each rail level and at its place
 // inside its tab's play, and turns it round the tube only by what its hole
 // lies beyond that; physics releases the rail so held. Each case runs the
 // chosen layout's first rail set with the hold its hole gives (held by its
@@ -353,7 +340,7 @@ TEST(PhysicsRun, TheChosenLayoutsRailIsReleasedAsTheStationHoldsIt) {
     double round_mm, along_mm;
   };
   // Inside the play less what the look keeps (level), beyond it either way,
-  // a class 1 hole's 2 mm, and the station before task 428 (follow).
+  // a class 1 hole's 2 mm, and the station that follows its hole (follow).
   const std::vector<Case> cases = {{RailHoldPolicy::kLevel, 0.0, 0.0},
                                    {RailHoldPolicy::kLevel, 0.45, 0.8},
                                    {RailHoldPolicy::kLevel, 1.30, 0.0},

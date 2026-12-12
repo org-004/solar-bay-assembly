@@ -1,7 +1,7 @@
-"""lto: MuJoCo's link-time optimisation for the programs that run for hours (task 485).
+"""lto: MuJoCo's link-time optimisation for the programs that run for hours.
 
 mujoco_lto_binary(name, ...) takes cc_binary's attributes and makes two targets:
-  NAME_nolto  the cc_binary as it always was: what //... (tools/check.sh, CI's
+  NAME_nolto  the cc_binary itself: what //... (tools/check.sh, CI's
               bazel test //...) and the tests build.
   NAME        the same program built in a configuration of its own
               (_mujoco_lto): MuJoCo's files compiled with -flto (GCC's
@@ -9,14 +9,14 @@ mujoco_lto_binary(name, ...) takes cc_binary's attributes and makes two targets:
               so MuJoCo is compiled again at the link as one program and
               inlined across its files. Tagged manual: //... leaves it out;
               build or run it by name. Its executable, runfiles and env are
-              NAME_nolto's, so `bazel run` and bazel-bin/<pkg>/NAME work as before.
+              NAME_nolto's, so `bazel run` and bazel-bin/<pkg>/NAME work as for any binary.
 
 Why a configuration and not a flag in .bazelrc: GCC (13 and 14) runs LTO at
 every link that meets an object holding intermediate code, -flto given or not,
 and -fno-lto at the link cannot be undone by a later -flto. So MuJoCo's
 objects with intermediate code must reach only the links that want LTO; every
 other target keeps the objects it had. This repository's own files are
-compiled as before (no -flto) in either configuration, so their code is the
+compiled the same way (no -flto) in either configuration, so their code is the
 same: only MuJoCo is optimised across files (LTO of our own code moves plans
 and check reports). The first build of NAME compiles its dependencies again in
 its own output directory; an LTO link costs tens of CPU seconds.

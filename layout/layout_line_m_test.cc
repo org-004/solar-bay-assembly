@@ -1,4 +1,4 @@
-// Line M (task 368, docs/rover-cell-line-m/): line L with four KR 10 R1100-2
+// Line M (docs/rover-cell-line-m/): line L with four KR 10 R1100-2
 // rivet arms carrying a twin battery head with an XY float in its mount
 // (8.28 kg), and line.rivet_move_early: each rivet arm moves to its tack's
 // approach pose while the module arm sets the pair, and rises into the hole

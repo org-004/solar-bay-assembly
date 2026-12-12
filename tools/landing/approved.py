@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the owner last approved of the public page (C18, task 495), and the test that holds the page to it.
+"""What the owner last approved of the public page (C18), and the test that holds the page to it.
 
     python3 tools/landing/approved.py            # the test (//tools/landing:approved_test): exit 1 when a film,
                                                  # poster, picture, the template, the styling, the drawings or
@@ -8,7 +8,7 @@
                                                  # records an approved change: the sha256 of PATH (default:
                                                  # every file that differs) with the date and the owner's words
 
-C18 (the owner, 2026-12-10): the page's films, pictures, animations, layout and styling change only on the
+C18 (the owner): the page's films, pictures, animations, layout and styling change only on the
 owner's word; its figures follow main. docs/landing/approved.json holds the sha256 of each of those files as the
 owner last approved them, and each approval: its date, the owner's words and the files it covered.
 tools/video/landing_films.sh records it when given OWNER_WORDS. Standard library only.

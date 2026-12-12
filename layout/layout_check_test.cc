@@ -169,8 +169,8 @@ TEST(LayoutCheck, SideBySide) {
 }
 
 // A one-posture layout's whole check as its check_report rule wrote it with
-// check_layout (layout_report_file.h); plan_replay_staged_test holds v1's file
-// equal to CheckLayout on every push (run 177: 225 s and 276 s saved here).
+// check_layout (layout_report_file.h); plan_replay_staged_test holds rover_cell_v1's file
+// equal to CheckLayout on every push.
 CheckReport ReportOf(const std::string& name) {
   std::string error;
   const std::string path = Dir() + "/" + name + ".json";
@@ -502,7 +502,7 @@ TEST(LayoutCheck, StateAtModuleEight) {
   EXPECT_EQ(state.modules, 7);
   EXPECT_EQ(state.held.at("module_arm"), "module");
   EXPECT_EQ(state.tool.at("module_arm"), "combined_gripper");
-  // The module arm's stop for module 8 (run of this test at 7ecbed7).
+  // The module arm's stop for module 8.
   EXPECT_NEAR(state.track.at("module_arm"), 1.69, 1e-9);
   EXPECT_FALSE(StateAt(Reference(), Paths(), "module_set", 9, &state, &error));
 }
@@ -678,7 +678,7 @@ TEST(LayoutCheck, NoApproachRulesFailOncePerKind) {
     kinds.insert(Unstaged(r.item));
   }
   EXPECT_EQ(kinds.size(),
-            WorkKinds().size() - 1);  // No rivet off a line with rivet_arms (run 304).
+            WorkKinds().size() - 1);  // No rivet off a line with rivet_arms.
 }
 
 // Rules added in memory: two rows per point; a module set down from above
@@ -927,8 +927,8 @@ std::string ChosenName() {
   return name.value_or("");
 }
 
-// Each platform's transport mass row is held to the owner's 10,700 kg (run
-// 413; 13,608 before), not to the road's gross mass less tare.
+// Each platform's transport mass row is held to the owner's 10,700 kg, not to the road's gross mass
+// less tare.
 TEST(LayoutCheck, TransportMassIsTheOwnersLimit) {
   const Layout layout = FlatRackNamed(ChosenName());
   const CheckReport report = RunChecks(layout, {"transport"});
@@ -937,7 +937,7 @@ TEST(LayoutCheck, TransportMassIsTheOwnersLimit) {
     ASSERT_NE(m, nullptr) << item;
     EXPECT_DOUBLE_EQ(m->limit, 10700.0);
     std::printf("%s: %.4f kg\n", item, m->figure);
-    // Since task 270 (v46): the tracks' maker's carriages (TMF-3 380 kg, TMF-1 78 kg).
+    // The tracks' maker's carriages (TMF-3 380 kg, TMF-1 78 kg).
     EXPECT_NEAR(m->figure, std::string(item) == "rack a mass" ? 3095.0 : 2920.0, 0.05) << m->detail;
     EXPECT_TRUE(m->pass) << m->detail;
   }
@@ -983,7 +983,7 @@ TEST(LayoutCheck, StepsFollowTheOrderOfModules) {
 // the modules set before it are there, with both neighbours near by design
 // when both are, and at its holes also the next set and both neighbours.
 TEST(LayoutCheck, BuiltFollowsTheOrderOfModules) {
-  const Layout layout = FlatRackNamed("rover_cell_v6");  // Its order; v7 (run 142) sets 0,2,1,...
+  const Layout layout = FlatRackNamed("rover_cell_v6");  // Its order; rover_cell_v7 sets 0,2,1,...
   std::string error;
   const auto scene = LayoutScene::Load(layout, Paths(), 5.0, &error);
   ASSERT_NE(scene, nullptr) << error;
@@ -1234,9 +1234,9 @@ TEST(LayoutCheck, PostureKeptAndPosesUnchanged) {
 }
 
 // One posture per module (ArmUse::one_posture_per_module), set for the rover's pin arms, whose
-// holes 0 and 2 otherwise come out in one pose family and 1 and 3 in the other (run 028: joint 1
-// 163 degrees from hole 2 to 3). With it and wrist_turn_deg 90 (as v5; without it A turned joint
-// 6 191.5 degrees, run 154) every move of A between a module's holes stays small and every row
+// holes 0 and 2 otherwise come out in one pose family and 1 and 3 in the other (joint 1
+// 163 degrees from hole 2 to 3). With it and wrist_turn_deg 90 (as rover_cell_v5; without it A
+// turns joint 6 191.5 degrees) every move of A between a module's holes stays small and every row
 // passes; without it the crossing is there (over 150 degrees).
 TEST(LayoutCheck, OnePosturePerModule) {
   std::string error;
@@ -1439,7 +1439,7 @@ TEST(LayoutCheck, SecondStageMovesTheTubeAndKeepsTheFirstStagesModules) {
 }  // namespace
 }  // namespace cell::layout
 
-// A bay of 8 and of 10 modules beside the default of nine (run 141): the
+// A bay of 8 and of 10 modules beside the default of nine: the
 // figures of bay/bay_hardware.h that take a module count, the bay's model
 // (bay/bay_model.h) and a layout's "bay_modules" (layout/layout.h) through the
 // reader, the model of the layout and the checker's points and steps.
@@ -1631,7 +1631,7 @@ TEST_P(BayCount, CheckerPointsAndSteps) {
   std::printf("%d modules: %zu steps, bay %.2f s\n", n, report.steps.size(), report.bay_time_s);
 }
 
-// The committed variants of the chosen layout (tools/r1_141/mk_variants.py).
+// The committed variants of the chosen layout.
 TEST(BayCountLayout, ChosenLayoutsVariantsLoad) {
   for (const auto& [name, n] :
        std::map<std::string, int>{{"rover_cell_v4_m8", 8}, {"rover_cell_v4_m10", 10}}) {

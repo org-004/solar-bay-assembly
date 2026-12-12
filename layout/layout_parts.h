@@ -63,10 +63,10 @@ struct TwoFlatRacksState {
 // The margins the checks and the planner keep for this layout. Never below
 // 0.010 m and 5 degrees.
 //
-// Clearance by constraint C16 (the owner, 2026-12-03). `clearance_m` holds
+// Clearance by constraint C16 (the owner). `clearance_m` holds
 // between every two objects, but for the pairs of a working zone, which are
 // held to `work_clearance_m` instead (optional; 0 when absent, and then
-// there is no zone and every pair is held to clearance_m exactly as before).
+// there is no zone and every pair is held to clearance_m).
 // When present it lies in [0.010, clearance_m].
 //
 // The working zone of a work point (LayoutScene::AtWorkPoint fills
@@ -100,9 +100,8 @@ struct TwoFlatRacksState {
 //     "Directly beside" is the next part of the same row on either side: a
 //     tool working at one place of a row of parts at a 10 mm module gap and a
 //     1.1 m rail pitch cannot but pass its neighbours at less than 50 mm (the
-//     pin nose passes the next module's frame at 26 to 29 mm, runs 097 and
-//     101), and nothing further off is that near by the bay's design. The
-//     rover and its holder, the platforms, the beams, the items and every
+//     pin nose passes the next module's frame at 26 to 29 mm), and nothing further off is that near
+//     by the bay's design. The rover and its holder, the platforms, the beams, the items and every
 //     arm are outside every zone.
 struct Margins {
   double clearance_m = 0.010;
@@ -159,7 +158,7 @@ struct Stage {
   double tube_offset_m = 0.0;  // The tube's place: "tube" moved by this along +Y.
   std::string rails;           // The rails set at this stage: "0-3".
   std::string modules;         // The modules set at this stage: "0-2", or "".
-  // Opt-in (run 131): the modules whose holes (locate, pin, swage) are
+  // Opt-in: the modules whose holes (locate, pin, swage) are
   // worked at this stage, with the tube at this stage's place: "2-4". Absent
   // (""): the stage's own modules. A module's holes are worked at its own
   // stage or a later one, at exactly one; a hole of an earlier stage's
@@ -193,13 +192,13 @@ struct Tool {
   // base (so it rides with a carriage), the centre of a box of wait_size.
   Vec3 waits_at{};
   Vec3 wait_size{};
-  // Optional "pair" (run 331, layout/layout_pair.h): a two-module gripper,
+  // Optional "pair" (layout/layout_pair.h): a two-module gripper,
   // its frames pair_pitch_m apart along the tool's y about the working
   // point; frame 2 spreads by pair_open_m for its take. 0: one module.
   double pair_pitch_m = 0.0;
   double pair_open_m = 0.0;
   std::string pair_note;
-  // Optional "cups" (task 484): a suction gripper's own cups, a grid of
+  // Optional "cups": a suction gripper's own cups, a grid of
   // along x across cups at the given pitches about the working point, each
   // holding force_n at its vacuum. The fault count's grip (physics/fault_wind.cc)
   // reads them in place of captures.csv's cup rows. along 0: none given.
@@ -222,19 +221,19 @@ struct Track {
   double speed = 0.0;    // m/s
   double accel = 0.0;    // m/s^2
   double mass_kg = 0.0;  // Beam and carriage together.
-  // Optional (task 255): the carriage's own mass, kg, of mass_kg (the rest is
-  // the beam's); absent (< 0), half of mass_kg, as before.
+  // Optional: the carriage's own mass, kg, of mass_kg (the rest is
+  // the beam's); absent (< 0), half of mass_kg.
   double carriage_kg = -1.0;
-  // Optional (task 255): the drive's force limit, N: the physics servo's
+  // Optional: the drive's force limit, N: the physics servo's
   // force range and the track row of the torque and TOPP limits. Absent
   // (0), kTrackForce (layout/layout_model.h), 6,000 N.
   double force_n = 0.0;
-  // Optional (task 264): the mechanical stops' distance beyond each end of
+  // Optional: the mechanical stops' distance beyond each end of
   // the stroke [lo, hi], m, in [0, 0.1]. Only a physics model (a state with a
   // physics_arm, layout/layout_model.h) widens the slide's range by it; the
   // checker and the planner keep the stroke. Absent (0), the stops are at the
-  // stroke's ends, as before: an arm that waits at an end of its stroke then
-  // presses its servo against the stop (task 264: a TMF-1 at 8 m/s^2 met
+  // stroke's ends: an arm that waits at an end of its stroke then
+  // presses its servo against the stop (a TMF-1 at 8 m/s^2 met
   // its 4,350 N there).
   double overtravel_m = 0.0;
   Box beam;      // Fixed, in the layout's frame.
@@ -289,7 +288,7 @@ struct ArmUse {
   // planner would otherwise drive over its motors' limits.
   double speed_scale = 1.0;
   // "move_torque_limit" (optional, 0 when absent: none; in [0.5, 1]; not
-  // with speed_scale; run 187; the planner faults on an arm the torque model
+  // with speed_scale; the planner faults on an arm the torque model
   // does not know, layout/layout_torque.h: a KUKA on a track): each of the arm's moves
   // is timed at its own speed scale (Segment::speed_scale, layout/
   // layout_plan_data.h), the largest multiple of 0.01 up to 1 at which the
@@ -301,7 +300,7 @@ struct ArmUse {
   // at the scale, layout/layout_torque.h, MoveTorqueTimer::Leg).
   double move_torque_limit = 0.0;
   // "move_time_optimal" (optional, 0 when absent: none; in [0.5, 1]; only
-  // with move_torque_limit, which still times the legs; task 240): each of
+  // with move_torque_limit, which still times the legs): each of
   // the arm's moves is timed time-optimally along its own path (TOPP-RA,
   // layout/layout_topp.h), with every motor within this fraction of its limit
   // by the same inverse dynamics and every axis within its datasheet speed,
@@ -310,7 +309,7 @@ struct ArmUse {
   // move_torque_limit times it.
   double move_time_optimal = 0.0;
   // "move_servo_inertia" (optional, false when absent; only with
-  // move_torque_limit; task 264): the inverse dynamics that time the arm's
+  // move_torque_limit): the inverse dynamics that time the arm's
   // moves and legs and that its torque gate reads (layout/layout_torque.h,
   // ArmDynamics) count, on each of its seven axes, what the physics run's
   // servo asks besides: h (kv + damping) qdd, the velocity gain and damping
@@ -320,7 +319,7 @@ struct ArmUse {
   // 4,350 N; a KR 20's joint 1 at 22.6 rad/s^2 +0.20 of its 1,618 N m).
   bool move_servo_inertia = false;
   // "leg_time_optimal" (optional, 0 when absent: none; in [0.5, 1]; only with
-  // move_torque_limit; task 268): each approach and retreat leg of the arm is
+  // move_torque_limit): each approach and retreat leg of the arm is
   // also timed time-optimally along its own path (layout/layout_topp.h,
   // LegToppTime), every motor within this fraction of its limit, every axis
   // within its datasheet speed, the working point within the leg's caps
@@ -330,7 +329,7 @@ struct ArmUse {
   // (layout/scorecard_torque.h, LegToppLimitOf).
   double leg_time_optimal = 0.0;
   // "off_axis_torque_limit" (optional, 0 when absent: none; in [0.5, 1]; only
-  // with move_torque_limit; task 385): for an arm with a two-module gripper,
+  // with move_torque_limit): for an arm with a two-module gripper,
   // the fraction that times its moves and legs while it holds one module off
   // the flange's axis (held "module", frame 1's alone, or "module pair open"),
   // in place of move_torque_limit, move_time_optimal and leg_time_optimal when
@@ -351,7 +350,7 @@ struct ArmUse {
 // modules lie glass up in one stack on the deck, module j at the height of
 // the deck plus (modules - 1 - j) * pitch, taken from above: the working
 // point is the centre of the top module's glass, the tool's z down.
-// A pallet's dock (task 490, layout/pallet_dock.h): the top leaned back on
+// A pallet's dock (layout/pallet_dock.h): the top leaned back on
 // a hinge, a plate behind the stack; stowed on platform `rack`.
 struct PalletDock {
   double lean_deg = 0.0, plate_m = 0.0, mass_kg = 0.0;
@@ -367,17 +366,17 @@ struct Pallet {
   std::string how;           // How the modules stand on it, in words.
   double base_height = 0.0;  // Top of the pallet's deck above pos.
   double pitch = 0.0;        // From one module to the next in the stack.
-  // "points" (optional; run 284): the module_take points of its modules,
+  // "points" (optional): the module_take points of its modules,
   // top of the stack first, so that two arms' pallets interleave in the order
   // the bay takes them. Without it the pallets' points follow in order.
   std::vector<int> points;
   bool outside = true;
-  // Optional "frame" (run 331): the frame of a pair gripper that takes its
+  // Optional "frame": the frame of a pair gripper that takes its
   // modules, 1 or 2 (layout/layout_pair.h).
   int frame = 1;
   std::string basis;
   std::string source;
-  std::optional<PalletDock> dock;  // Optional "dock" (task 490).
+  std::optional<PalletDock> dock;  // Optional "dock".
 };
 
 // A stock of parts. The pick point is where the tool's working point is when
@@ -396,7 +395,7 @@ struct Stock {
   std::string basis;
   std::string source;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
-  // Optional "pick_offsets" (run 303): lanes; part k is picked at pick_pos
+  // Optional "pick_offsets": lanes; part k is picked at pick_pos
   // plus pick_offsets[k % size] (PickOf), so two arms may take at once.
   std::vector<Vec3> pick_offsets;
   // Optional "pick_x": the part's long axis as it lies in the stock, level
@@ -452,7 +451,7 @@ struct Item {
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 
-// A shade canopy over the stations (task 430; optional "canopy", read by
+// A shade canopy over the stations (optional "canopy", read by
 // layout/layout_canopy.h): parts, each on one platform with its mass and two
 // shapes. Deployed, the boxes stand where the cell works and are obstacles to
 // every arm, its tools and its held part at margins.clearance_m (C16's 50 mm),
@@ -473,7 +472,7 @@ struct CanopyPart {
 struct Canopy {
   std::string design;  // In words: which design, resized how.
   std::string basis;
-  // The arms' ceiling over the whole cell, m above the ground (task 423: a
+  // The arms' ceiling over the whole cell, m above the ground (a
   // monitored Cartesian workspace limit, KUKA SafeOperation class): deployed,
   // a thin box from this height up over x and y +-kCanopyCeilingHalfM, an
   // obstacle to every arm at clearance_m like the roof, so that no arm rises
@@ -513,7 +512,7 @@ struct Port {
   std::string basis;
 };
 
-// A line of fixed stations (optional block "line"; run 284;
+// A line of fixed stations (optional block "line";
 // layout/layout_line.h says what it changes).
 struct Line {
   double pitch_m = 0.0;           // The bay's pitch, 1.144 m.
@@ -530,8 +529,8 @@ struct Line {
   Vec3 head_size{};               // One head's box (x across, y along, z up).
   double heads_drop_m = 0.0;      // How far the heads drop below their set pose.
   double hold_down_lift_m = 0.0;  // The hold-down's pad above a rail's top, lifted.
-  // Optional "rail" (run 290): the rail's shape where it is not today's
-  // (bay/bay_hardware.h); 0 is today's. RailMassOf, layout/layout_line.h.
+  // Optional "rail": the rail's shape where it differs from the bay's
+  // (bay/bay_hardware.h); 0 takes the bay's. RailMassOf, layout/layout_line.h.
   double rail_length_m = 0.0;       // Across the tube.
   double rail_sheet_m = 0.0;        // The hat's sheet.
   double rail_mass_kg = 0.0;        // With its strap, pins and bolt.
@@ -539,23 +538,23 @@ struct Line {
   double rail_yaw_inertia = 0.0;    // kg m2 about its CoG, the design's (stated).
   double rail_span_m = 0.0;         // Its rivet holes across the tube (stated).
   double rail_strap_width_m = 0.0,
-         rail_strap_thickness_m = 0.0;  // The band drawn (task 510); 0: the M8's.
-  // Optional "takes_early" (run 290): each arm's first take of a stage may
+         rail_strap_thickness_m = 0.0;  // The band drawn; 0: the M8's.
+  // Optional "takes_early": each arm's first take of a stage may
   // start with the transfer to it and hold its part through it.
   bool takes_early = false;
-  // Optional "rails_held" (run 303): no hold-downs; each rail's setting arm
+  // Optional "rails_held": no hold-downs; each rail's setting arm
   // keeps gripping it at its work pose until its strap bolt's work ends.
   bool rails_held = false;
-  // Optional "held_after_swing" (run 303): rail arms whose held rail stands in
+  // Optional "held_after_swing": rail arms whose held rail stands in
   // a module arm's swing; each of their rail sets waits for the start of its
   // stop's first module set (HeldRailSetAfter, layout/layout_ways.h).
   std::vector<std::string> held_after_swing;
-  // Optional "rivet_arms" (run 304): no rivet units; arms below set the
+  // Optional "rivet_arms": no rivet units; arms below set the
   // rivets as work of kind "rivet" (four a module, the holes at the rail's
   // span), and each module's setting arm holds it at its work pose until its
   // rivets' work ends. The heads' fields are then absent and unused.
   bool rivet_arms = false;
-  // Optional "rivets_held" (run 319, with rivet_arms): the holes (0-3) whose
+  // Optional "rivets_held" (with rivet_arms): the holes (0-3) whose
   // rivets the module's setting arm holds it for (tack); the module's other
   // rivets are set after it lets go (finish), the module then located by its
   // tack rivets. Each arm sets a module's held rivets before its others.
@@ -563,17 +562,17 @@ struct Line {
   // (module m at place m % pitches_a_stop); stored by place (one entry: all).
   // Absent: all four (line J).
   std::vector<std::vector<int>> rivets_held;
-  // Optional "rivet_move_early" (task 368, with rivet_arms): a rivet step's
+  // Optional "rivet_move_early" (with rivet_arms): a rivet step's
   // move to its approach pose may run while its module's set is under way, so
   // that its approach starts when the set's work ends (the scheduler's Need
   // lead; R21 then counts the step from its approach, layout_replay.cc).
   bool rivet_move_early = false;
-  // Optional "fasten_at_seat" (the owner, 2026-12-08; layout/layout_seat.h): a
+  // Optional "fasten_at_seat" (the owner; layout/layout_seat.h): a
   // part's fastener (its strap bolt's arm, its rivets' arms) is at its work
   // pose before the part is set down, and its work starts when the part is
   // seated, the start of its set's work, not the end.
   bool fasten_at_seat = false;
-  // Optional "wait_at_approach" (the owner, 2026-12-09; layout/layout_hover.h):
+  // Optional "wait_at_approach" (the owner; layout/layout_hover.h):
   // an arm that carries a rail or a module to its set may wait at the set's
   // approach pose for its way down to clear, not only before the carry.
   bool wait_at_approach = false;

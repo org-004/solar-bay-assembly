@@ -1,31 +1,31 @@
-// The two rules of run 222 at a way (a stage's transfer, the bay's going out
+// The two rules at a way (a stage's transfer, the bay's going out
 // and, for the first stage, its coming in), each an opt-in field of the
 // layout (layout/layout.h), and pieces the planner keeps here because
 // layout/layout_plan.cc is at its size cap.
 //
-//   first_rail_early (R1): the first rail_take of each stage may start
+//   first_rail_early: the first rail_take of each stage may start
 //     before the stage opens: from the start of the transfer to it, or for
 //     the first stage of bay 0 from the tube_in's start (later bays may
 //     already, by R10). Its arm takes the rail and holds it through the rest
 //     of the transfer (or the tube_in and the clamp); its next step, the
-//     rail's set, waits for the stage to open as before. While the tube
+//     rail's set, waits for the stage to open. While the tube
 //     moves, the planner keeps the arm and its rail clearance_m + plan_pad_m
 //     from the tube, the rails and modules on it and the rover, where they
 //     are at each of its instants (AgainstWays); the verifier holds
 //     clearance_m at its own (WaysFaults).
-//   ways_when_clear (R2): a transfer, and the bay_out, start once every arm
+//   ways_when_clear: a transfer, and the bay_out, start once every arm
 //     still on a "back to wait" step (kind to_wait) of the stages before is
 //     clear of the bay and the rover by clearance_m + plan_pad_m where they
 //     are through the way, instead of once it is home; at the bay_out also of
 //     the next tube and its rover coming in (with two rovers from the
 //     bay_out's start), and every arm has its wait pose by the bay_out's end,
-//     so that the next bay starts as before (layout/layout_bays.h). Every
+//     so that the next bay starts as without the field (layout/layout_bays.h). Every
 //     other step of the stages before still ends before the way starts. The
 //     planner finds the earliest such start (ClearWays); the verifier holds
 //     each arm off its wait pose through a way at clearance_m (WaysFaults)
 //     and lets the to_wait step run into the way (OffWaitInWay,
 //     StagedFaults).
-// Without either field nothing here is called and every plan is as before.
+// Without either field nothing here is called.
 
 #ifndef LAYOUT_LAYOUT_WAYS_H_
 #define LAYOUT_LAYOUT_WAYS_H_
@@ -41,11 +41,11 @@
 
 #include "layout/layout.h"
 #include "layout/layout_check.h"
-#include "layout/layout_hover.h"  // wait_at_approach, likewise.
+#include "layout/layout_hover.h"  // wait_at_approach, for the planner and the verifier.
 #include "layout/layout_line.h"   // LineOnPallets, used with ModulesBeside by the planner.
 #include "layout/layout_player.h"
 #include "layout/layout_scene.h"
-#include "layout/layout_seat.h"  // fasten_at_seat, for the planner and the verifier (both at their size caps).
+#include "layout/layout_seat.h"  // fasten_at_seat, for the planner and the verifier.
 
 namespace cell::layout {
 
@@ -53,62 +53,62 @@ namespace cell::layout {
 
 // The union of a work point's one or two states of the bay.
 Built UnionOfBuilt(const std::vector<Built>& states);
-// modules_while_bolting (layout/layout.h, run 130): the latest step of each
+// modules_while_bolting (layout/layout.h): the latest step of each
 // arm that the take of module m waits for: the bolts of rails m and m + 1
 // (modules_start "after_their_rails"; with "take_ahead" the set), and, as an
 // arm bolts in its order and each bolt waits for its rail's set, the set of
 // every rail that arm bolts up to them. Places in `steps`.
 // `gate` is the kind the set (or take) waits for (RailStepBefore,
-// layout/layout_plan_stages.h): "strap_bolt", or "rail_set" (task 262).
+// layout/layout_plan_stages.h): "strap_bolt", or "rail_set".
 std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m,
                                                  const std::string& gate = "strap_bolt");
 // The modules arm `arm` plans its moves of step `si` (of `steps`) beside:
 // in ModuleOrder, those before the first whose BesideModuleLatest of the
 // layout's gate names this arm at si or later; with module_set_after
-// "rail_sets" (task 262) none of a stage after si's, since an arm no set
+// "rail_sets" none of a stage after si's, since an arm no set
 // waits for would otherwise take every module.
 std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>& steps,
                                const std::string& arm, size_t si);
-// A line (layout/layout_line.h, run 284): two rail arms and two module arms
+// A line (layout/layout_line.h): two rail arms and two module arms
 // work at once, each module arm from its own pallet, so `arm`'s move of step
 // si is planned with the rails and modules the other arms set in steps
 // before si or at si's stage, and with the other pallet's points
 // LineOnPallets keeps. Nothing without a line. b is bay 0's world; the bay
 // is `taken` (BayClock::taken) points on, and LineOnPallets reads the
-// points there: after a change of count (a mixed run, run 295) the pallets
-// no longer follow bay 0's pattern.
+// points there: after a change of count (a mixed run) the pallets
+// do not follow bay 0's pattern.
 void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const ArmUse& arm,
                 size_t si, int pallet_total, int taken, Built* b);
-// takes_early (run 290): the modules the bays before took that `arm`'s
+// takes_early: the modules the bays before took that `arm`'s
 // moves count as gone from the pallets (BuiltAfter). An arm that takes no
 // module keeps the bay before's modules: a later bay's first rail take may
 // start while the bay before's last module takes have not yet left
 // (LineBeside gives it full pallets before this), so `before`, what the bays
-// before that took (BayClock::taken_before; a mixed run's bays differ, run
-// 295). Else `taken`.
+// before that took (BayClock::taken_before; a mixed run's bays differ).
+// Else `taken`.
 int LineTaken(const Layout& layout, const ArmUse& arm, int taken, int before);
 
 // ------------------------------------------------------------- the rules
 
-// A line (run 290): the module set that comes before `step` (a module_set)
+// A line: the module set that comes before `step` (a module_set)
 // in the layout's order of modules at the same stop when another arm makes
 // it, whose start `step`'s block waits for, so that the arms set a stop's
 // modules in that order (line G: module_arm_a swings its module past module
 // place 1 before module_arm_b sets there); its step number, or -1.
 int LineSetBefore(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
-// A line with rails_held (run 303): for a rail_set of an arm named in
+// A line with rails_held: for a rail_set of an arm named in
 // line.held_after_swing, the first module set of its stop in the layout's
 // order of modules, whose start its block waits for, so that the module arm
 // swings past the rail place before the rail is held there; or -1.
 int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
 // A step that ends at its work holding its part (HeldAtWork,
 // layout/layout_line.h): the steps whose work must have ended before it lets
-// go, its rail's strap_bolt (rails_held) or its module's rivets (rivet_arms,
-// run 304; with line.rivets_held only those holes', run 319); else none.
+// go, its rail's strap_bolt (rails_held) or its module's rivets (rivet_arms;
+// with line.rivets_held only those holes'); else none.
 std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps,
                            const BayStep& step);
 
-// A pair line's takes ahead (run 331, layout/layout_pair.h): with
+// A pair line's takes ahead (layout/layout_pair.h): with
 // takes_early, a module_take of a pair arm at stage k > 0 may start with
 // stage k - 1 (its transfer's end, or the clamp's), while that stage's last
 // rivets run and through the transfer; the planner checks it against the bay
@@ -116,10 +116,10 @@ std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& ste
 // bay where it is (WaysFaults).
 bool TakesAhead(const Layout& layout, const BayStep& step);
 
-// R1: whether `step` (one of a bay's `steps`) is the first rail_take of its
+// first_rail_early: whether `step` (one of a bay's `steps`) is the first rail_take of its
 // stage and the layout has first_rail_early.
 bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
-// R2: whether an arm may still be on `step` while a way runs: a "back to
+// ways_when_clear: whether an arm may still be on `step` while a way runs: a "back to
 // wait" step (kind to_wait) under ways_when_clear.
 bool BackThroughWay(const Layout& layout, const BayStep& step);
 
@@ -144,7 +144,7 @@ Nearest AgainstTheBay(const LayoutScene& scene, mjData* d, const std::vector<Mov
 
 // ------------------------------------------------------------ planning
 
-// R1: a way on one bay's clock that a block may overlap: [t0, t1), and the
+// A way on one bay's clock that a block may overlap: [t0, t1), and the
 // transfer's stage before (0-based), or -1 for the tube coming in; the
 // parts on the tube.
 struct WayWindow {
@@ -165,7 +165,7 @@ double WaysHorizon(const std::vector<WayWindow>& ways, double end);
 // for good), the parts of `stage`'s start on it (all the stage before sets).
 WayWindow AheadWay(const Layout& layout, int stage, double from, double moved, const Built& built);
 
-// R2: an arm's to_wait block on the planner's clock.
+// ways_when_clear: an arm's to_wait block on the planner's clock.
 struct ArmBack {
   int arm = -1;
   double t0 = 0.0, t1 = 0.0;
@@ -203,21 +203,20 @@ class ClearWays {
 // Whether segment `s` of an arm (`segs` its row) may be off its wait pose,
 // or have another tool, during event `e` (tube_in, clamp or bay_out) of the
 // run's plan: R10 (a later bay's steps that touch neither tube nor bay, and
-// waits), R1 (in bay 0, before its clamp ends, from the start of the first
-// rail take of its first stage on) or R2 (a bay_out: a to_wait step).
+// waits), first_rail_early (in bay 0, before its clamp ends, from the start of the
+// first rail take of its first stage on) or ways_when_clear (a bay_out: a to_wait step).
 bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
                   const std::vector<Segment>& segs, const Segment& s);
 
-// The verifier's check of R1 and R2 for a plan of the run: at every instant
-// k sample_s of each way that a field opens (bay 0's tube_in and clamp and
-// each transfer under first_rail_early; each transfer and bay_out under
-// ways_when_clear), each arm off its wait pose stays clearance_m (less
-// tolerance_m) from the bay and the rover where they are, and during a
+// The verifier's check of first_rail_early and ways_when_clear for a plan of the run: at every
+// instant k sample_s of each way that a field opens (bay 0's tube_in and clamp and each transfer
+// under first_rail_early; each transfer and bay_out under ways_when_clear), each arm off its wait
+// pose stays clearance_m (less tolerance_m) from the bay and the rover where they are, and during a
 // bay_out from the next bay's tube coming in. The faults, and in *least the
-// tightest of the arms holding a part (R1's rail) and of those holding
-// nothing (R2's on their way back, R1's on its way to the take), for the
-// record (run 222, R6). Each bay is measured in its own layout's first stage
-// scene, bay_scenes[b]->front() (task 267: a mixed run's bays of the twin hold
+// tightest of the arms holding a part (first_rail_early's rail) and of those
+// holding nothing (ways_when_clear's on their way back, first_rail_early's on its way to
+// the take), for the record. Each bay is measured in its own layout's first stage
+// scene, bay_scenes[b]->front() (a mixed run's bays of the twin hold
 // the tube where its rover grips it, at other masts); where that is `scene`
 // itself, as in every plan of one layout, nothing changes.
 std::vector<std::string> WaysFaults(

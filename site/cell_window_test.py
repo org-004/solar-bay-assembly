@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""cell_window_test.py (task 393): site/README.md's labelled section "If the Secretary agreed" shows the
+"""cell_window_test.py: site/README.md's labelled section "If the Secretary agreed" shows the
 after-hours cases as site_cell_window.py wrote them (docs/site-cell-window/site_cell_window.txt, its
 committed output), names itself a labelled case and not the reference, and its cases are 07-22 and 06-24.
 It reads the committed output and does not run the model (about 0.1 s); `site_cell_window.py --check`

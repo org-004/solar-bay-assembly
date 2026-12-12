@@ -25,7 +25,7 @@ Count MakeCount(const std::string& kind, int count) {
   return c;
 }
 
-// A gate whose limit is a rule (layout/gate_rules.json, task 453) is written
+// A gate whose limit is a rule (layout/gate_rules.json) is written
 // without its limit, sense and verdict: they are made where the card is read.
 OJson GateJson(const Gate& g) {
   const bool ruled = GateRuleOf(g.name) != nullptr;
@@ -42,8 +42,8 @@ OJson GateJson(const Gate& g) {
   return e;
 }
 
-// A card written before task 453 holds every gate's limit and verdict: they
-// are read, and a ruled gate's are then made from its rule as for any card.
+// A card may hold every gate's limit and verdict: they are read, and a ruled
+// gate's are then made from its rule as for any card.
 Gate GateOf(const nlohmann::json& e) {
   Gate g;
   g.name = e.at("name").get<std::string>();
@@ -73,7 +73,7 @@ OJson TorqueJson(const ArmTorque& t) {
   e["bay"] = t.bay;
   e["segment"] = t.segment;
   e["segments"] = t.segments;
-  if (t.leg_segments > 0) {  // Time-optimal legs (task 268); absent otherwise.
+  if (t.leg_segments > 0) {  // Time-optimal legs; absent otherwise.
     e["leg_ratio"] = t.leg_ratio;
     e["leg_limit"] = t.leg_limit;
     e["leg_axis"] = t.leg_axis;
@@ -94,7 +94,7 @@ ArmTorque TorqueOf(const nlohmann::json& e) {
     return t;
   }
   t.ratio = e.at("ratio").get<double>();
-  t.limit = e.value("limit", 1.0);  // Cards before task 220: 1.0.
+  t.limit = e.value("limit", 1.0);  // A card without a limit: 1.0.
   t.axis = e.at("axis").get<std::string>();
   t.step = e.at("step").get<int>();
   t.bay = e.at("bay").get<int>();

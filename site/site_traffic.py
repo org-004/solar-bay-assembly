@@ -132,10 +132,9 @@ def usages(site, way_pts, half, owner, cross_pad=3.0):
 
 
 def _beside(site, w, s0, s1, ta, tb, half, owner):
-    """Task 491: a road lane passes 1.5 m from the edge aisle of the block beside it (the southbound lane the west
-    block's last aisle, the northbound the east block's first), nearer than a bay's width: a piece on the lane
-    alongside a band also uses that aisle, over the part of it it passes. (Before pairs a route never ran alongside a
-    band being built: each band was served from the end nearer the cell.)"""
+    """A road lane passes 1.5 m from the edge aisle of the block beside it (the southbound lane the
+    west block's last aisle, the northbound the east block's first), nearer than a bay's width: a
+    piece on the lane alongside a band also uses that aisle, over the part of it it passes."""
     if w[0] != "R" or s1 == s0:
         return []
     k, d = w[1], w[2]

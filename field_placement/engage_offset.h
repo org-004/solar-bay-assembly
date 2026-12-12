@@ -1,13 +1,13 @@
-// Task 305 (paper run 300): the bay pitched up inside the joint's clearance
+// The bay pitched up inside the joint's clearance
 // at engage, so that its far end clears pile B's saddle over a dip at pile A
 // that the placed neck's rise does not cover. The controller (placement_control.cc,
 // at its size cap) takes the offset from here.
 //
 // A plain end tilted theta to the neck fits over the overlap L when its axis
-// crosses the neck's at the overlap's middle and theta L <= c (field.md: the
-// joint's angle at full depth c/L). The sensing's 3-sigma error eats into c:
+// crosses the neck's at the overlap's middle and theta L <= c (the
+// joint's angle at full depth is c/L). The sensing's 3-sigma error eats into c:
 // s = 3 (sigma of the neck's place + sigma of its angle x L), the bought
-// profiler's 0.05 mm and 0.05 deg give 0.41 mm (300's budget 0.41-0.56), so
+// profiler's 0.05 mm and 0.05 deg give 0.41 mm, so
 // theta = atan((c - s) / L): 0.05 / 0.34 / 0.62 deg at c = 0.5 / 1.0 / 1.5 mm.
 // The controller turns it on only as far as the sensed far point needs:
 // aligned on the neck, the far point would stand h over its seat (P1's

@@ -1,13 +1,13 @@
-"""records/mix_sweep.txt equal to a fresh run (task 200), in shards (run 245).
+"""records/mix_sweep.txt equal to a fresh run, in shards.
 
 The record is what the KPI placed_ok reads (kpi/field_placement.py): placement_sweep --mix
 --sweep 100 --seed 1, each type's `measure sweep` line (draws counted, within every limit,
-median and p95 seconds). One process for the 200 placements of the two types took over an
-hour (about 41 CPU s a placement, 8,200 CPU s), the 3600 s limit of one test on a 4-vCPU
-runner. records/mix_sweep_draws.txt holds the same sweep a draw a line (`measure draw bay B
+median and p95 seconds). One process for the 200 placements of the two types would take
+over an hour (about 41 CPU s a placement, 8,200 CPU s), more than the 3600 s limit of one test
+on a 4-vCPU runner. records/mix_sweep_draws.txt holds the same sweep a draw a line (`measure draw bay B
 i N counts C within W s S`, from `--each`), and this test, in TEST_TOTAL_SHARDS Bazel shards,
 runs shard K's slice of the draws (`--first`, `--sweep`, one thread: the shards are the
-parallelism) and compares each draw with its line. So every draw is still compared with the
+parallelism) and compares each draw with its line. So every draw is compared with the
 record; the draw lines of the record are checked once, by shard 0, to merge into
 mix_sweep.txt's `measure sweep` lines (the same Quantile as placement_sweep.cc: sorted,
 index min(n - 1, floor(q n))).

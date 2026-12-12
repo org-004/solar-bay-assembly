@@ -79,9 +79,9 @@ cc_library(
     ],
 )
 
-# One heavy process at a time in a container (task 286): plan_layout,
-# check_layout and run_physics wait here for each other and for tools/bazel's
-# builds. Include as "core/heavy_lock.h".
+# One heavy process at a time in a container: plan_layout, check_layout and
+# run_physics wait here for each other and for tools/bazel's builds.
+# Include as "core/heavy_lock.h".
 cc_library(
     name = "heavy_lock",
     srcs = ["heavy_lock.cc"],

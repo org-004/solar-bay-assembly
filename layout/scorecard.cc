@@ -217,7 +217,7 @@ std::vector<std::string> OperationKinds(const StepTime& step) {
   if (head == "locate") return {"locate", "arm_move"};
   if (head == "pin") return {"pin_set", "arm_move"};
   if (head == "swage") return {"swage", "arm_move"};
-  if (head == "rivet") return {"swage", "arm_move"};  // A blind rivet pulled from below (run 304).
+  if (head == "rivet") return {"swage", "arm_move"};  // A blind rivet pulled from below.
   // A staged layout's transfer: the holder lets the tube go, the infeed and
   // outfeed units move it by whole pitches and seat it, and the holder grips
   // it again.
@@ -346,7 +346,7 @@ Measure PhysicsShare(const std::string& name, const Plan& plan, double one_bay_s
     steps += (steps.empty() ? "" : ", ") + std::to_string(n);
   }
   if (!physics->arm_steps.empty()) {
-    // Every arm's steps (run 204): how many count of each arm's, not their
+    // Every arm's steps: how many count of each arm's, not their
     // numbers (the record lists them).
     std::map<std::string, std::pair<int, int>> by_arm;  // counted, run
     const std::vector<int> counted = CountedSteps(*physics);
@@ -368,7 +368,7 @@ Measure PhysicsShare(const std::string& name, const Plan& plan, double one_bay_s
     }
     steps = std::to_string(counted.size()) + " (" + steps + ")";
   }
-  // One take: the basis as it was before records held several.
+  // One take: its module alone.
   std::string modules;
   const std::vector<int> counted = CountedModules(*physics);
   if (physics->takes.size() == 1) {
@@ -516,10 +516,10 @@ std::optional<Scorecard> ComputeScorecardWithReport(
         "the plan does not verify: " +
         (verify.faults.empty() ? std::string("no reason given") : verify.faults.front());
   }
-  // C16 (layout/layout_parts.h, Margins): with work_clearance_m the gate
-  // above is the pairs outside working zones, and a second gate holds the
-  // pairs inside them; each names its pair, step and instant. Without the
-  // field the card is as it was.
+  // With work_clearance_m (layout/layout_parts.h, Margins) the gate above is
+  // the pairs outside working zones, and a second gate holds the pairs inside
+  // them; each names its pair, step and instant. Without the field there is
+  // no second gate.
   const bool zones = ZoneRelief(layout.margins) > 0.0;
   auto where = [](const std::vector<Closest>& least) {
     if (least.empty()) return std::string("; no pair");
@@ -555,7 +555,7 @@ std::optional<Scorecard> ComputeScorecardWithReport(
   load.figure = mass;
   load.unit = "kg";
   load.basis = kRoboticsInTransit;
-  ApplyGateRule(&load);  // layout/gate_rules.json (task 453)
+  ApplyGateRule(&load);  // layout/gate_rules.json
   const std::optional<std::vector<ArmTorque>> torque = ComputeArmTorque(layout, plan, paths, error);
   if (!torque) return std::nullopt;
   card.torque = *torque;
@@ -814,7 +814,7 @@ std::optional<Scorecard> Get(const std::string& name, bool compute, bool refresh
             name.c_str());
       }
       // The torque gate needs no checker but takes seconds: it is made afresh
-      // only when the card has none (task 199) or with --refresh.
+      // only when the card has none or with --refresh.
       if (refresh || !HasTorque(*fresh)) {
         if (!WithTorque(&*fresh)) return std::nullopt;
         if (!refresh) {

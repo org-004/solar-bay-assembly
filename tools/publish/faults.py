@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The committed fault records counted again on main after a change lands (task 506, the owner's rule C8).
+"""The committed fault records counted again on main after a change lands.
 
     python3 tools/publish/faults.py status [--json]   # each record: kept (fresh or stale, and why) or frozen
     python3 tools/publish/faults.py stale             # the kept records the job would count again (one a line)

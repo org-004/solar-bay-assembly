@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""faults_test (task 506): tools/publish/faults.py keeps the chosen version's fault record current and freezes
+"""faults_test: tools/publish/faults.py keeps the chosen version's fault record current and freezes
 the others; a record is stale when, and only when, a file its stamp lists or the record itself moved; its count
 is the record's own command; and kpi/rover_cell.py's note says STALE until the re-count lands. A made-up tree;
 no Bazel, no count."""

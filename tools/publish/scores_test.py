@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scores_test (task 509): tools/publish/scores.py keeps current the cards scorecard_test compared on each push
+"""scores_test: tools/publish/scores.py keeps current the cards scorecard_test compares on each push
 (every layout's but the weekly ones) and freezes the weekly layouts'; a card is stale when, and only when, a file
 its stamp lists or the card itself moved; and kpi/rover_cell.py's notes say STALE until the job's computation
 lands. A made-up tree; no Bazel, no computation."""

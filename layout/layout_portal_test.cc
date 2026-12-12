@@ -1,11 +1,10 @@
 // The portal and the lane floor of base "rover_lane" (layout/layout_rover.h,
-// "The portal" and "The lane floor"; run 115) on the committed
-// rover_cell_v2: the portal's figures are the envelope's, read from
-// interfaces/rover_envelope_105_portal.json (run 105's portal, superseded by
-// run 145) and refused in the layout; its boxes are a
-// portal (crossbeams beyond the bay's ends, legs and side members outside
-// its inner width, C-arms from +X only, nothing over the bay or under the
-// tube but the cradles); a thing on the lane floor travels on its platform
+// "The portal" and "The lane floor") on the committed rover_cell_v2: the
+// portal's figures are the envelope's, read from
+// interfaces/rover_envelope_105_portal.json and refused in the layout; its
+// boxes are a portal (crossbeams beyond the bay's ends, legs and side
+// members outside its inner width, C-arms from +X only, nothing over the bay
+// or under the tube but the cradles); a thing on the lane floor travels on its platform
 // moved by its shift and stays put when platform "b" moves; the transport
 // rows pass with the shift and fail without it.
 

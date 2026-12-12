@@ -26,9 +26,7 @@ constexpr double kMaxDamping = 1e3;
 // sliding along the limit, but only ever a little, and the iterations would
 // run out without getting there. A target out of reach is the same: the tip
 // creeps toward the nearest point it can reach. Converging, even slowly
-// near a singularity, gains far more than this. (Tried on the tests: a
-// window of 25 with a gain of a half cut real solves short at the wrist
-// singularity.)
+// near a singularity, gains far more than this.
 constexpr int kWindow = 40;
 constexpr double kWindowGain = 0.9;
 

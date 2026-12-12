@@ -19,8 +19,8 @@
 //                        layout/layout_rover.h): as "lane", the body turned
 //                        by heading_error_deg about its centre, so that it
 //                        spans width_m cos h + length_m sin h across; limit
-//                        clearance_m (a lane that leaves out the heading
-//                        fails here: r1's 1.750 m, run 166);
+//                        clearance_m (a lane too narrow for the
+//                        heading fails here);
 //   second rover         with two rovers (TwoRovers): the bay going out
 //                        from the last stage along bay_out_path and the next
 //                        tube coming in along tube_in_path from the feeder,
@@ -37,7 +37,7 @@
 // yaw), alone with every kind, and at the ends of the across error with the
 // ways only: the rover drives in, between stages, out and back at its
 // heading error, while at its place the masts' align holds the tube within
-// +/-0.25 deg (run 166) and the across variants already move it 0.10 m. One
+// +/-0.25 deg and the across variants already move it 0.10 m. One
 // row each, items "across +100 mm", "along -100 mm", "across +100 mm, along
 // -100 mm", "heading +1.00 deg", "heading -1.00 deg, across +100 mm", ...,
 // made as the gap rows are (layout/layout_check.h, "The gap"), against the same

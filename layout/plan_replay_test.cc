@@ -1,6 +1,6 @@
 // The replay of layout/layout_plan.h: the motion of a segment, the plan as a
 // file, the player, and the committed plans' order of work, verified
-// without planning anything (R20). The committed plan of the chosen layout,
+// without planning anything. The committed plan of the chosen layout,
 // whole, is layout/plan_replay_committed_test.cc's.
 
 #include <algorithm>
@@ -437,9 +437,8 @@ VerifyOptions Quick(bool edges) {
 // WorkOrder) against the verifier's copies of the order's rules: it passes
 // as it is, a take before its own rails' bolts is found, and so is the first
 // take before the last bolt when the layout says modules start after all
-// bolts; a wait right after a retreat, where it ended, is allowed (R21), and
-// one moved off that pose is not. (The flat rack's test of R21 waited after
-// a tool change; no rover layout changes a tool.)
+// bolts; a wait right after a retreat, where it ended, is allowed, and
+// one moved off that pose is not.
 struct OrderedPlan {
   std::string error;
   Layout layout;
@@ -483,10 +482,9 @@ const OrderedPlan& TheOrdered() {
 // The committed plans of the rover layouts other than the chosen v4 (whose
 // plan is layout/plan_replay_committed_test.cc's).
 
-// v28's plan (rover_cell_v3), no longer the chosen one, still verifies
-// against its layout without the schedule: run 036's faster retreats and
-// approaches (retreat_legs, approach_legs) and run 042's path_tries 8, three
-// bays. Its bay is below v27's (rover_cell_v2) 646.92 s.
+// v28's plan (rover_cell_v3) verifies against its layout without the
+// schedule: faster retreats and approaches (retreat_legs, approach_legs) and
+// path_tries 8, three bays. Its bay is below v27's (rover_cell_v2) 646.92 s.
 TEST(Superseded, RoverCellV3PassesTheVerifierWithoutTheSchedule) {
   const OrderedPlan o = NamedPlan("rover_cell_v3");
   ASSERT_TRUE(o.error.empty()) << o.error;
@@ -506,15 +504,15 @@ TEST(Superseded, RoverCellV3PassesTheVerifierWithoutTheSchedule) {
   EXPECT_LT(o.plan.bay_planned_s, 646.92);
 }
 
-// rover_cell_v1's plan (v26) no longer verifies since the lane's platforms
-// are obstacles: plan_replay_staged_test, V1Plan (run 154). rover_cell_v5
-// (run 154), v4 made torque- and overlap-feasible, planned without early
-// steps (R10: with them pin arm A's early magazine take in bay 1 met the
-// portal's crossbeam, as v2's): three bays; the verifier over the whole
-// plan, its schedule included, at the plan's sample_s. While v5 is the
-// chosen layout, Committed.PassesTheVerifier (plan_replay_committed_test)
-// makes this same VerifyPlan call and asserts more of it, so it is made here
-// only when another layout is chosen (run 177: 80 s of every push).
+// rover_cell_v1's plan (v26) does not verify, because the lane's platforms
+// are obstacles: plan_replay_staged_test, V1Plan. rover_cell_v5 is v4 made
+// torque- and overlap-feasible, planned without early steps (with them pin
+// arm A's early magazine take in bay 1 meets the portal's crossbeam, as
+// v2's): three bays; the verifier over the whole plan, its schedule
+// included, at the plan's sample_s. While v5 is the chosen layout,
+// Committed.PassesTheVerifier (plan_replay_committed_test) makes this same
+// VerifyPlan call and asserts more of it, so it is made here only when
+// another layout is chosen (it costs 80 s of every push).
 TEST(Rover, ThreeBaysOfRoverCellV5PassTheVerifier) {
   const OrderedPlan o = NamedPlan("rover_cell_v5");
   ASSERT_TRUE(o.error.empty()) << o.error;
@@ -608,11 +606,11 @@ TEST(Ordered, TheRailsEachValueBoltsBefore) {
   EXPECT_FALSE(FirstTakeAfterAllBolts(l));
 }
 
-// modules_start "take_ahead" (run 192): a set waits for its two rails'
+// modules_start "take_ahead": a set waits for its two rails'
 // bolts, a take for none. rover_cell_v1's plan takes and sets each module
 // after its rails' bolts, so it passes as it is; with the report's strap
 // bolts of rails 1 and 9 swapped, the plan sets module 0 (on rails 0 and 1)
-// before what is now rail 1's bolt, and the verifier names the set and the
+// before the swapped rail 1's bolt, and the verifier names the set and the
 // bolt. Removing the verifier's check of the set fails this test.
 TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
   const OrderedPlan& o = TheOrdered();
@@ -632,7 +630,7 @@ TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
   EXPECT_FALSE(AnyFault(r, {"(take module", "strap bolt is driven"})) << Faults(r);
 }
 
-// order.module_set_after (task 262; RailStepBefore, layout/layout_plan_stages.h):
+// order.module_set_after (RailStepBefore, layout/layout_plan_stages.h):
 // absent, a gate waits for the rails' strap bolts; "rail_sets", for their sets.
 // The chosen v46's plan (rover_cell_v17_legs, v43's "rail_sets") sets modules before
 // their rails' bolts are driven: it passes the order check as it is, and read
@@ -654,7 +652,7 @@ TEST(SetsAfterRails, TheChosenPlanPassesOnlyUnderRailSets) {
   EXPECT_FALSE(AnyFault(r, {"(set module", "is set"})) << Faults(r);
 }
 
-// leg_time_optimal (task 268; LegToppFault, layout/layout_plan_data.h): the
+// leg_time_optimal (LegToppFault, layout/layout_plan_data.h): the
 // chosen v46's plan (rover_cell_v17_legs) times many legs by their path speeds;
 // it passes as it is, and read without the field the verifier names each
 // such leg. Removing LegToppFault from the verifier fails this test.
@@ -677,7 +675,7 @@ TEST(LegsTimeOptimal, TheChosenPlanPassesOnlyWithTheField) {
   EXPECT_TRUE(AnyFault(r, {"path speeds without leg_time_optimal"})) << Faults(r);
 }
 
-// rover_cell_v8_ta (run 192), modules_start "take_ahead": as the
+// rover_cell_v8_ta, modules_start "take_ahead": as the
 // planner scheduled it, in every bay each module set starts its motion after
 // the strap bolts of its two rails, at least one take a stage starts before
 // them, module_arm_a waits holding a module for a named bolt, and the plan
@@ -776,7 +774,7 @@ TEST(Ordered, AWaitWhereARetreatEnded) {
   EXPECT_TRUE(AnyFault(r, {"its wait", "stands neither"})) << Faults(r);
 }
 
-// R21 (run 029): a wait at a work pose between two work steps there (the
+// A wait at a work pose between two work steps there (the
 // locate and the pin of one hole) is part of that work and is allowed; the
 // same wait after the last of them, just before the retreat, is not.
 TEST(Ordered, AWaitAtItsWorkPose) {

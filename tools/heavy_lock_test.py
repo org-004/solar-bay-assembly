@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The test of the heavy-process lock in tools/bazel (task 286); core:heavy_lock_test has the C++ half.
+"""The test of the heavy-process lock in tools/bazel; core:heavy_lock_test has the C++ half.
 
     bazel test //tools:heavy_lock_test     (or: python3 tools/heavy_lock_test.py)
 

@@ -123,11 +123,11 @@ cc_test(
 )
 
 # R8: the locating move on one module in physics (bay/locate_physics_test.cc);
-# task 261: two modules on a shared rail (bay/shared_rail_physics_test.cc).
+# two modules on a shared rail (bay/shared_rail_physics_test.cc).
 cc_test(
     name = "locate_physics_test",
-    # 177 s alone, over 300 s under a full check.sh beside other slots (task 264);
-    # 174 s alone in a slot (task 451): the slow tier, tools/check.sh --slow.
+    # 174 s alone in a slot, over 300 s under a full check.sh beside other slots: the
+    # slow tier, tools/check.sh --slow.
     size = "large",
     timeout = "long",
     srcs = [
@@ -146,12 +146,12 @@ cc_test(
     ],
 )
 
-# Task 265's weekly twin: the straps tightened under two modules, the tube at
+# Weekly: the straps tightened under two modules, the tube at
 # 0 and +/-0.8 degrees, clamped after both are located and after module 0 is
 # pinned (bay/shared_rail_physics_test.cc, bay/strap_clamp.h).
 #   bazel test --config=agent //bay:strap_clamp_physics_weekly_test
 # 338 s alone in a slot; past 900 s on CI beside three other tests (weekly
-# 48221246313), hence the eternal timeout.
+# run), hence the eternal timeout.
 cc_test(
     name = "strap_clamp_physics_weekly_test",
     size = "large",
@@ -173,7 +173,7 @@ cc_test(
     ],
 )
 
-# Task 261's weekly twin: two modules on a shared rail from every placement,
+# Weekly: two modules on a shared rail from every placement,
 # module 0's pins in and withdrawn (bay/shared_rail_physics_test.cc, 260 s);
 # a push runs its three tightest runs in locate_physics_test.
 #   bazel test --config=agent //bay:shared_rail_physics_weekly_test
@@ -197,7 +197,7 @@ cc_test(
     ],
 )
 
-# Task 263's weekly twin: the two-module grid with the tube held turned +0.8
+# Weekly: the two-module grid with the tube held turned +0.8
 # and -0.8 degrees, a setter that sees the rails and a blind one, and module
 # 1 located +X first on a level tube (bay/shared_rail_physics_test.cc); a
 # push runs its two tightest runs in locate_physics_test.

@@ -1,5 +1,5 @@
-// line_bound_test: the line's lower bound (rover_cell/bound/line_bound.h, run
-// 291) on a small line computed by hand, one bay and two back to back, and on
+// line_bound_test: the line's lower bound (rover_cell/bound/line_bound.h)
+// on a small line computed by hand, one bay and two back to back, and on
 // line F's two files (below their plans; pinned). A plain test as bound_test.
 
 #include "rover_cell/bound/line_bound.h"
@@ -74,8 +74,7 @@ void TestSmallByHand() {
   Near(sum, two.span_s, "the chain adds up to the span");
 }
 
-// Line F (run 284's v47) at 9 and 8: below the committed plans' cycle_s, and
-// the bound of run 291.
+// Line F (v47) at 9 and 8: below the committed plans' cycle_s, and pinned.
 void TestLineF() {
   for (const char* n : {"rover_cell_line_f", "rover_cell_line_f_m8"}) {
     const std::string path = std::string("rover_cell/bound/") + n + ".json";
@@ -87,7 +86,7 @@ void TestLineF() {
   }
 }
 
-// Line H (run 293's v49, line G with its small arms timed by move_servo_inertia)
+// Line H (v49, line G with its small arms timed by move_servo_inertia)
 // at 9 and 8: below the committed plans' cycle_s.
 void TestLineH() {
   for (const char* n : {"rover_cell_line_h", "rover_cell_line_h_m8"}) {
@@ -100,12 +99,11 @@ void TestLineH() {
   }
 }
 
-// Line J (task 304: rivet arms; each module's set carries one rivet's work, the
-// hold, as the bound's module term) at 9 and 8, and line K (task 319: four rivet
-// arms, the hold one tack rivet's work) and line L (task 331: a stop's two modules
-// in one visit) and line M (task 368: KR 10 rivet arms) and N (task 385: M's KR 210 at 0.86) and O
-// (task 387: N's pallets moved) and P (task 409: K's module station, M's rivet station) and Q (task
-// 430: P under a canopy): below the committed plans' cycle_s.
+// Line J (rivet arms; each module's set carries one rivet's work, the hold, as the bound's
+// module term) at 9 and 8, and line K (four rivet arms, the hold one tack rivet's work) and
+// line L (a stop's two modules in one visit) and line M (KR 10 rivet arms) and N (M's KR 210 at
+// 0.86) and O (N's pallets moved) and P (K's module station, M's rivet station) and Q (P under
+// a canopy): below the committed plans' cycle_s.
 void TestLineJ() {
   for (const char* n : {"rover_cell_line_j",
                         "rover_cell_line_j_m8",

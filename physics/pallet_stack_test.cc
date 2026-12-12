@@ -1,7 +1,6 @@
-// A module on a part-emptied pallet in physics (task 487, physics/
-// pallet_stack.h): 26 of 36 taken in calm air, the front one of the ten left
-// tips toward the arm under a 8 m/s gust at 10 m from behind the stack and
-// stands under none; leaned back 15 deg on a backstop it stands under the gust.
+// A module on a part-emptied pallet in physics (physics/pallet_stack.h): 26 of 36 taken in calm
+// air, the front one of the ten left tips toward the arm under a 8 m/s gust at 10 m from behind the
+// stack and stands under none; leaned back 15 deg on a backstop it stands under the gust.
 
 #include "physics/pallet_stack.h"
 

@@ -5,20 +5,21 @@ r"""site.py: the site program's KPI at a commit (kpi/README.md).
 
 modules_per_day (P0): modules placed a day by one working system (the cell and a fleet of 10
 rovers) building the whole reference site, averaged over the build, counting only the modules
-its rovers set (each row's first bay, set by the row-end crew, is left out: task 339), in the
+its rovers set (each row's first bay, set by the row-end crew, is left out), in the
 reference case: the fleet of 10, the rover envelope's field speed, the cell's reset time (its
-uptime derived from it since task 361), the rovers' uptime and the hours a day of TREE's
+uptime derived from it), the rovers' uptime and the hours a day of TREE's
 site/reference_site.json, the cell moved by the best rule (plain or timed
 to the daily stop). Simulated at TREE by TREE's own site model (`python3 site/site_run.py
---figure --tree TREE`, standard library, about 40 s on 6 cores), which reads the chosen rover-cell
-version's scores, the field-placement sweep record and the rover envelope at TREE. Prints one
-line {"kpi", "series": "reference", "value", "note"}.
---site FILE (task 380): the same at another site file of TREE (e.g. site/sites/benban_16_2.json), in its
-default window or --window NAME; the series is then "second case: <file>, <window>", never "reference".
-Task 491: the reference's note ends with the layout's extra land against Bomen as built (site/site_land.py at TREE,
-"+11.8 ha land"), so that a change of layout shows in the series; left out where TREE has no such command.
-Nothing is printed when TREE has no site model (before task 333). Exit 0 also then; 1 when
-the model fails.
+--figure --tree TREE`, standard library, about 40 s on 6 cores), which reads the chosen
+rover-cell version's scores, the field-placement sweep record and the rover envelope at TREE.
+Prints one line {"kpi", "series": "reference", "value", "note"}.
+--site FILE: the same at another site file of TREE (e.g. site/sites/benban_16_2.json), in
+its default window or --window NAME; the series is then "second case: <file>, <window>",
+never "reference".
+The reference's note ends with the layout's extra land against Bomen as built
+(site/site_land.py at TREE, "+11.8 ha land"), so that a change of layout shows in the
+series; left out where TREE has no such command.
+Nothing is printed when TREE has no site model. Exit 0 also then; 1 when the model fails.
 """
 
 import argparse
@@ -30,7 +31,7 @@ import sys
 
 KPIS = ("modules_per_day",)
 MODEL = os.path.join("site", "site_run.py")
-LAND = os.path.join("site", "site_land.py")  # task 482
+LAND = os.path.join("site", "site_land.py")
 BOMEN = os.path.join(
     "docs", "site-layout", "bomen_as_built.json"
 )  # what site_land.py measures against
@@ -72,8 +73,9 @@ def lines(tree, site=None, window=None):
 
 
 def extra_land(tree):
-    """Task 491: the reference layout's extra land against Bomen as built (ha, as TREE's site/site_land.py prints
-    it), so that a change of layout shows in the series; None at a tree without it (before task 482)."""
+    """The reference layout's extra land against Bomen as built (ha, as TREE's
+    site/site_land.py prints it), so that a change of layout shows in the series; None at a
+    tree without it."""
     land = os.path.join(tree, LAND)
     if not (os.path.isfile(land) and os.path.isfile(os.path.join(tree, BOMEN))):
         return None

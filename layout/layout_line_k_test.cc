@@ -1,4 +1,4 @@
-// Line K's field (run 319): line.rivets_held read and refused, RivetHeld and
+// Line K's field: line.rivets_held read and refused, RivetHeld and
 // RivetOrder by module place, HeldUntil holding a module only for its tack
 // rivets, four rivet arms with two holes each, and the committed plans
 // holding each module until its tack rivets end and setting the other two

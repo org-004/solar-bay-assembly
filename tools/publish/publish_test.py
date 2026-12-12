@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""publish_test (task 450): tools/publish/README.md's inventory names every file and block publish.py's
+"""publish_test: tools/publish/README.md's inventory names every file and block publish.py's
 GENERATORS write, in the same order; publish.py finds the marked blocks of a file written partly by hand and
 keeps its hand-written lines when it restores them. Reads no other file of the tree."""
 
@@ -74,7 +74,8 @@ check(
     "site/README.md's owners",
 )
 
-# Task 462: an entry of a JSON file whose other entries are the branches' (docs/landing/films.json's films.site).
+# An entry of a JSON file whose other entries are the branches'
+# (docs/landing/films.json's films.site).
 doc = b'{"films": {"cell": {"seconds": 9.0}, "site": {"seconds": 24.0}}}'
 check(publish.entry_of(doc, ("films", "site")) == '{"seconds": 24.0}', "entry_of finds films.site")
 check(
@@ -89,8 +90,8 @@ check(
     "with_entry replaces that entry only",
 )
 
-# Task 453: what a generator reads. Every generator declares its reads and an input to probe; the four the job
-# ran on every push are stamped in tools/publish/stamps.json; the audit's matching of paths.
+# What a generator reads. Every generator declares its reads and an input to probe; versions, pages,
+# improvement and new-part are stamped in tools/publish/stamps.json; the audit's matching of paths.
 import inputs  # noqa: E402
 
 for g in publish.GENERATORS:

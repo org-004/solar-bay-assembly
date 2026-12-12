@@ -1,46 +1,37 @@
-// Task 254 (sweep_args.h; --help): --grade PCT --cross PCT --crest DEG stand
-// the row and the rover on sloped ground (ModelSettings::grade, cross, crest).
-// Task 146: on the rover beneath the modules (placement_model.h); --tyre-k
-// 150|300|500 (kN/m per wheel; run 128's zeta and the shapers' table follow),
-// --tyre-zeta Z, --pile-top M, --entry-sway MM; --baseline and --sweep print
-// the measure with and without the entry and the limits as % used.
-// Task 215: the entry is driven in the scene (entry_drive.h) and printed with
-// its time, forces, sway and C16; --baseline and --mix print the old replayed
-// figure (5.60 s + 1 mm imposed) beside it; --entry-replayed runs that old
-// form alone, --entry-no-settle hands over as the entry's motion ends.
-// Task 181: --bay 8 places the 8-module bay gripped at hold_2/hold_6 (its
-// shapers' table follows), --bay 9 (the default) the 9-module bay at
-// hold_3/hold_7; X3/Z3 and X7/Z7 read X2/Z2 and X6/Z6 for the 8-module bay,
-// and --baseline prints the bay's mass, CoG and static cradle loads.
-// Task 200: --mix places both bays by one controller (every option given
-// applies to both; the bay and the shapers' table it selects are the two
-// values per type) and prints seconds per bay placed with and without the
-// entry at 9 and 8 modules, their mean, the worse and (s8 + s9) / 17, the
-// values that differ between the types (R2) and each type's margins; --mix
-// --sweep N sweeps both types and prints each one's share within every gate
-// and limit; --shapers-of 8|9 puts every bay on that bay's shapers' table.
+// --grade PCT --cross PCT --crest DEG stand the row and the rover on sloped ground
+// (sweep_args.h; --help; ModelSettings::grade, cross, crest).
+// On the rover beneath the modules (placement_model.h): --tyre-k 150|300|500 (kN/m per wheel; the
+// zeta and the shapers' table follow), --tyre-zeta Z, --pile-top M, --entry-sway MM; --baseline and
+// --sweep print the measure with and without the entry and the limits as % used.
+// The entry is driven in the scene (entry_drive.h) and printed with its time, forces, sway and C16;
+// --baseline and --mix print the replayed figure (5.60 s + 1 mm imposed) beside it;
+// --entry-replayed runs the replayed form alone, --entry-no-settle hands over as the entry's motion
+// ends.
+// --bay 8 places the 8-module bay gripped at hold_2/hold_6 (its shapers' table follows), --bay 9
+// (the default) the 9-module bay at hold_3/hold_7; X3/Z3 and X7/Z7 read X2/Z2 and X6/Z6 for the
+// 8-module bay, and --baseline prints the bay's mass, CoG and static cradle loads.
+// --mix places both bays by one controller (every option given applies to both; the bay and the
+// shapers' table it selects are the two values per type) and prints seconds per bay placed with and
+// without the entry at 9 and 8 modules, their mean, the worse and (s8 + s9) / 17, the values that
+// differ between the types (R2) and each type's margins; --mix --sweep N sweeps both types and
+// prints each one's share within every gate and limit; --shapers-of 8|9 puts every bay on that
+// bay's shapers' table.
 //   bazel run --config=opt //field_placement:placement_sweep -- --mix [--sweep N]
-// Task 184: --mast-speed M/S --mast-accel A set the masts' speed and
-// acceleration at the cradle (task 217: run 179's LL30 reeved 2:1, 0.40 and
-// 2, by default; run 158's 0.20 and 1); --lower-accel A is P7's braking at
-// the masts in m/s^2 (1.0 by default, task 217) and --lower-overshoot MM its
-// aim below the sensed seat (3 by default, task 217); --slow-masts is run
-// 158's masts with their P7 (0.4 m/s^2, no overshoot), --fast-masts the
-// default's (rover_machine.h).
-// Run 104's placement figures, as changed by runs 108 and 117: R1 (the joint
-// alone), R2 (the model's modes), R4 (the baseline placement, its seconds per
-// phase beside run 108's baseline and run 100's floor) and the sweeps over
-// sampled error draws, with the peaks of the net axial joint force (overall
-// and in P6, the seat) and of each cradle axis's force and the phase each
-// came from; run 117's --seat-scan: P6's peak against the seat speed for run
-// 108's lumped axial springs and for the axial chain at three refinements.
+// --mast-speed M/S --mast-accel A set the masts' speed and acceleration at the cradle (the LL30
+// reeved 2:1: 0.40 and 2 by default; the slow masts 0.20 and 1); --lower-accel A is P7's braking at
+// the masts in m/s^2 (1.0 by default) and --lower-overshoot MM its aim below the sensed seat (3 by
+// default); --slow-masts is the slow masts with their P7 (0.4 m/s^2, no overshoot), --fast-masts
+// the default's (rover_machine.h).
+// The placement figures: R1 (the joint alone), R2 (the model's modes), R4 (the baseline placement,
+// its seconds per phase beside a reference baseline and the floor) and the sweeps over sampled
+// error draws, with the peaks of the net axial joint force (overall and in P6, the seat) and of
+// each cradle axis's force and the phase each came from; --seat-scan: P6's peak against the seat
+// speed for the lumped axial springs and for the axial chain at three refinements.
 //
-// Task 219 (placement_run.h, SensorSettings): --frame-hz HZ --latency MS --neck-sigma MM
-// --angle-sigma DEG
-// --saddle-sigma MM --pin-sigma MM --p1-capture S (0: five frames) --coarse-sigma MM --coarse-angle
-// DEG;
-// --camera (first): the scene's camera before task 219 (100 Hz, 20 ms, 0.05 mm / 0.01 deg, P1 five
-// frames).
+// --frame-hz HZ --latency MS --neck-sigma MM --angle-sigma DEG --saddle-sigma MM --pin-sigma MM
+// --p1-capture S (0: five frames) --coarse-sigma MM --coarse-angle DEG (placement_run.h,
+// SensorSettings); --camera (first): the CameraSensor() settings (100 Hz, 20 ms, 0.05 mm /
+// 0.01 deg, P1 five frames).
 //   bazel run --config=opt //field_placement:placement_sweep -- --r1
 //   bazel run --config=opt //field_placement:placement_sweep -- --modes
 //   bazel run --config=opt //field_placement:placement_sweep -- --baseline [--trace]
@@ -49,7 +40,7 @@
 //   ... --baseline --frames FILE: also a CSV of the side view every 40 ms
 //       (tools/plots/placement_gif.py makes docs/img/bay_placement.gif of it)
 //   ... --baseline --poses FILE: also the state every 20 ms and the scene with
-//       its visual geometry (task 189; tools/video/placement_record.sh renders
+//       its visual geometry (tools/video/placement_record.sh renders
 //       docs/img/bay_placement_3d.gif of it with field_placement:placement_render)
 //   bazel run --config=opt //field_placement:placement_sweep -- --sweep N [--seed S]
 //       [--unshaped] [--stabilised] [--lead-in MM] [--clearance MM] [--threads K] [--each]
@@ -58,24 +49,19 @@
 //       [--all-axes-shaped] [--axis-modes YYXXZZWWPPRR] [--lower-modes M]
 //       [--approach-modes M] [--lower-overshoot MM] [--admittance F]
 //       [--lumped] [--split N] [--dt MS]
-//       run 119: [--no-latch] [--chamfer DEG] [--tip MM] [--preload N] [--projection MM]
+//       [--no-latch] [--chamfer DEG] [--tip MM] [--preload N] [--projection MM]
 //       [--hold-pull N] [--hold-moment NM] (the hold test after release, see placement_run.h)
-//       run 127: [--standoff MM] [--settle-window S] [--slide-accel A] [--slide-decel A]
-//       [--slide-period S] (placement_control.h); run 119's controller: --standoff 30
-//       --entry 30 --junction 6 --settle-window 0.3 (with the joint model's lead-in ridge)
-//       task 178: [--surge-gain S] [--surge-hp S] [--surge-lp S] [--seat-gap MM]
+//       [--standoff MM] [--settle-window S] [--slide-accel A] [--slide-decel A]
+//       [--slide-period S] (placement_control.h)
+//       [--surge-gain S] [--surge-hp S] [--surge-lp S] [--seat-gap MM]
 //       [--seat-band MM] [--gap-gain 1/S] [--seat-hold N] [--no-window-average] [--grouped]
-//       [--settle-window-z S]; task 146's controller: --surge-gain 0 --seat-gap 0 --seat-hold 100
-//       --no-window-average
+//       [--settle-window-z S]
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
-// (--stabilised: in every phase, run 108's R5), P6's speeds and zones, P2's
-// per-axis shapers and P7's turn as in placement_control.h, the bays' axial
-// chain at 0.05 ms (--lumped: run 108's two springs at 0.5 ms, about 13 times
-// faster and within 8 % of it at the seat), seed 1, 4 threads. Run 108's
-// controller: --no-pitch-y --pre-seat-zone 3 --seat-zone 0.7 --all-axes-shaped
-// --lower-modes 3 --approach-modes 3. Mode masks: 1 the bay, 2 the overhangs,
-// 4 the rover's roll and sway across, 8 its pitch and surge along, 16 the
+// (--stabilised: in every phase), P6's speeds and zones, P2's per-axis shapers and P7's turn as in
+// placement_control.h, the bays' axial chain at 0.05 ms (--lumped: two lumped springs at 0.5 ms,
+// about 13 times faster and within 8 % of it at the seat), seed 1, 4 threads. Mode masks: 1 the
+// bay, 2 the overhangs, 4 the rover's roll and sway across, 8 its pitch and surge along, 16 the
 // bay's yaw on the masts, 32 the rover's bounce. The draws are SampleDraw(seed, 0..N-1); the output
 // does not depend on the thread count (each draw is its own simulation). Exit 0, or 2 on a wrong
 // argument.
@@ -103,9 +89,8 @@ namespace fp = cell::field_placement;
 
 namespace {
 
-// Task 181: the bay of this invocation (--bay), for the cradles' labels: X3
-// and Z3 the near cradle (hold_3, or hold_2 for the 8-module bay), X7 and Z7
-// the far one (hold_7 or hold_6).
+// The bay of this invocation (--bay), for the cradles' labels: X3 and Z3 the near cradle
+// (hold_3, or hold_2 for the 8-module bay), X7 and Z7 the far one (hold_7 or hold_6).
 fp::BayFigures g_bay = fp::NineModuleBay();
 std::string Ax(char axis, bool far) {
   return std::string(1, axis) + (far ? g_bay.FarName() : g_bay.NearName());
@@ -138,9 +123,8 @@ int R1() {
   return 0;
 }
 
-// Task 146: the rover's modes on its tyres at 150 / 300 / 500 kN/m (run
-// 128's zeta; task 185: and 200 / 400, the nearest's zeta), each from the
-// ring-down of the joint it is pushed on.
+// The rover's modes on its tyres at 150 / 200 / 300 / 400 / 500 kN/m (zeta from TyreZetaFor),
+// each from the ring-down of the joint it is pushed on.
 int Modes(const fp::BayFigures& bay) {
   std::printf(
       "R4 (task 146): modes from ring-downs (Hz), the rover beneath the modules with the bay\n");
@@ -159,7 +143,7 @@ int Modes(const fp::BayFigures& bay) {
                       {"bay across on the masts (mast_x)", "mast_x"},
                       {"bay along on the masts (mast_y)", "mast_y"},
                       {"bay yaw on the masts (mast_yaw)", "mast_yaw"}};
-  const double ks[5] = {150e3, 200e3, 300e3, 400e3, 500e3};  // task 185: 200 and 400 too
+  const double ks[5] = {150e3, 200e3, 300e3, 400e3, 500e3};
   for (const Row& row : rows) {
     std::printf("%-58s", row.what);
     for (double k : ks) {
@@ -191,7 +175,7 @@ int Modes(const fp::BayFigures& bay) {
   return 0;
 }
 
-// Run 119: the latch's figures of one placement.
+// The latch's figures of one placement.
 void PrintLatch(const fp::Placement& p) {
   if (p.latch_snap_s == -1 && !p.latch_engaged && p.latch_cam_n == 0) return;  // no latch
   std::printf(
@@ -257,8 +241,8 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
   PrintLatch(p);
 }
 
-// R1 (run 117): P6's peak net axial joint force against the seat speed, for
-// run 108's lumped axial springs and for the chain at its splits and time steps.
+// R1: P6's peak net axial joint force against the seat speed, for the lumped axial springs and
+// for the chain at its splits and time steps.
 int SeatScan(fp::RunSettings rs, const fp::Draw& draw) {
   struct Variant {
     const char* name;
@@ -295,19 +279,19 @@ int SeatScan(fp::RunSettings rs, const fp::Draw& draw) {
   return 0;
 }
 
-// Task 146: each limit of the model (task 200; task 414: placement_limits.h,
-// shared with fault_count), for the bay of this invocation.
+// Each limit of the model (placement_limits.h, shared with fault_count), for the bay of this
+// invocation.
 using fp::LimitRow;
 std::vector<LimitRow> LimitRows() { return fp::LimitRows(g_bay); }
 bool WithinLimits(const fp::Placement& p) { return fp::WithinLimits(p, g_bay); }
 
-// Task 146: each limit and the peak against it (largest over the placements
+// Each limit and the peak against it (largest over the placements
 // given), as a percentage, the tightest first.
 void PrintMargins(const std::vector<fp::Placement>& out) {
   struct Margin {
     std::string what;
     double value, limit;
-    int draw, over = 0;  // task 418: the draws over it
+    int draw, over = 0;  // the draws over it
   };
   std::vector<Margin> rows;
   for (const LimitRow& row : LimitRows()) {
@@ -334,7 +318,7 @@ void PrintMargins(const std::vector<fp::Placement>& out) {
       std::printf("over its limit in %d of %zu draws: %s\n", m.over, out.size(), m.what.c_str());
 }
 
-// Task 181: the bay held, its figures (bay_figures.h), and at the settled hand-over when p is
+// The bay held, its figures (bay_figures.h), and at the settled hand-over when p is
 // given.
 void PrintBay(const fp::BayFigures& b, const fp::HeldBay* p) {
   const double l = fp::HoldHalfSpan(), w = b.mass * 9.81;
@@ -356,10 +340,10 @@ void PrintBay(const fp::BayFigures& b, const fp::HeldBay* p) {
 }
 
 int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
-  // Task 215: the old replayed entry beside the driven one, for comparison.
+  // The replayed entry beside the driven one, for comparison.
   fp::RunSettings old = rs;
   old.drive_entry = false;
-  old.poses.clear();  // task 432: the driven run alone writes --poses
+  old.poses.clear();  // the driven run alone writes --poses
   fp::Placement replayed;
   std::thread other([&] { replayed = fp::RunPlacement(draw, old); });
   const fp::Placement p = fp::RunPlacement(draw, rs);
@@ -368,15 +352,14 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
       "tyres %.0f kN/m per wheel, zeta %.2f; pile top %.2f m; masts %.2f m/s, %.2f m/s^2, P7 braking %.2f m/s^2\n",
       rs.model.tyre_stiffness / 1e3, rs.model.tyre_zeta, rs.model.pile_top, rs.mast_speed,
       rs.mast_accel, rs.lower_accel);
-  std::printf("%s\n", fp::SensorLine(rs.sensor).c_str());  // task 219
+  std::printf("%s\n", fp::SensorLine(rs.sensor).c_str());
   const fp::HeldBay held = fp::HeldBayStatics(rs.model);
   PrintBay(rs.model.bay, &held);
   PrintPlacement(
       rs.latch ? "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, latch)"
                : "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, roll lock)",
       p);
-  // Task 146's baseline (b81886a) per phase at the nearest of its three
-  // tyres, beside it (run 127's portal: 3.535 s, retired).
+  // A reference baseline's seconds per phase at the nearest of its three tyres, beside this one.
   const int tyre = rs.model.tyre_stiffness < 225e3 ? 0 : rs.model.tyre_stiffness < 400e3 ? 1 : 2;
   const double run146[3][10] = {{0.060, 1.075, 1.146, 0.060, 0.0, 2.781, 2.372, 0.0, 0.563, 8.057},
                                 {0.060, 1.075, 0.996, 0.060, 0.0, 2.380, 2.323, 0.0, 0.563, 7.457},
@@ -421,7 +404,7 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   return p.counts ? 0 : 1;
 }
 
-// Run 119: the latch over the draws.
+// The latch over the draws.
 void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& design,
                   const fp::SensorSettings& sn) {
   const int n = static_cast<int>(out.size());
@@ -489,8 +472,8 @@ void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& 
       chamfer, design.allowable, design.CamOutLoad());
 }
 
-// keep (task 200): the placements, when given.
-// Task 185 (R4): what each draw's rover sensed after its release (its roll
+// keep: the placements, when given.
+// What each draw's rover sensed after its release (its roll
 // and pitch unladen, mode_sense.h) and the modes it would shape the next bay
 // for (SiteShaperModes) against the model's at the scene's tyre (--modes).
 void PrintSensed(const std::vector<fp::Placement>& out, const fp::RunSettings& rs) {
@@ -518,18 +501,17 @@ void PrintSensed(const std::vector<fp::Placement>& out, const fp::RunSettings& r
       q(4).c_str(), model.across_hz, q(5).c_str(), model.along_hz);
 }
 
-// Task 185: the site's first bay, a draw of its own (seed + 1000, draw 0),
+// The site's first bay, a draw of its own (seed + 1000, draw 0),
 // on the design's robust table; what the rover sensed at its release shapes
 // every later bay (the sweep's draws and the baseline).
 fp::SiteSense FirstBay(const fp::RunSettings& given, unsigned seed) {
   fp::RunSettings rs = given;
   rs.site = {};
-  rs.drive_entry =
-      false;  // task 215: what it senses comes from its release; the entry is not driven
+  rs.drive_entry = false;  // what it senses comes from its release; the entry is not driven
   const fp::Placement p = fp::RunPlacement(fp::SampleDraw(seed + 1000, 0), rs);
   const fp::ShaperModes m = fp::SiteShaperModes(p.site, rs.model.bay);
   const fp::ShaperModes model = fp::ShaperModesFor(rs.model.tyre_stiffness, rs.model.bay);
-  // Task 224: which tables the later bays are shaped on.
+  // Which tables the later bays are shaped on.
   const double i = fp::SiteIndex(p.site);
   const long table = std::lround(i);
   char choice[64];
@@ -539,7 +521,7 @@ fp::SiteSense FirstBay(const fp::RunSettings& given, unsigned seed) {
     std::snprintf(choice, sizeof choice, "the %.0f kN/m table", fp::kTableTyres[table] / 1e3);
   else if (i > 0 && i < 2)
     std::snprintf(choice, sizeof choice, "sensed: the model at %.0f kN/m, zeta %.3f",
-                  fp::SensedTyreK(p.site) / 1e3, fp::SensedTyreZeta(p.site));  // task 396
+                  fp::SensedTyreK(p.site) / 1e3, fp::SensedTyreZeta(p.site));
   else
     std::snprintf(choice, sizeof choice, "robust over the %.0f-%.0f kN/m tables",
                   fp::kTableTyres[i < 1 ? 0 : 1] / 1e3, fp::kTableTyres[i < 1 ? 1 : 2] / 1e3);
@@ -620,8 +602,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
           p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n, p.peak_catch_gap_mm, p.tip_clear_mm,
           p.tip_clear_offset_mm, p.peak_seat_n, p.aim[0], p.aim[1], p.aim[2], p.aim[3],
           p.entry.settle_s);
-      if (p.shroud
-              .on)  // task 486 (R8): each draw's shrouds, the tightest of each against its limit
+      if (p.shroud.on)  // each draw's shrouds, the tightest of each against its limit
         std::printf("draw %d shrouds: %s", i, fp::ShroudText(p.shroud).c_str());
     }
   }
@@ -631,13 +612,13 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   std::printf("tyres %.0f kN/m, bay %s; masts %.2f m/s, %.2f m/s^2, P7 braking %.2f m/s^2\n",
               rs.model.tyre_stiffness / 1e3, g_bay.modules == 8 ? "8 modules" : "9 modules",
               rs.mast_speed, rs.mast_accel, rs.lower_accel);
-  std::printf("%s\n", fp::SensorLine(rs.sensor).c_str());  // task 219
+  std::printf("%s\n", fp::SensorLine(rs.sensor).c_str());
   std::printf("counted %zu of %d: success %.1f %%\n", sec.size(), n, 100.0 * sec.size() / n);
   std::printf("seconds per bay placed (arrival to release; %s): median %.3f p95 %.3f max %.3f\n",
               rs.latch ? "the latch fastens, simulated" : "+2.0 s rivet not simulated",
               Quantile(sec, 0.5), Quantile(sec, 0.95),
               sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()));
-  std::vector<double> placed;  // task 215: the entry as driven in each draw
+  std::vector<double> placed;  // the entry as driven in each draw
   std::vector<fp::EntryReport> entries;
   for (const fp::Placement& p : out) {
     entries.push_back(p.entry);
@@ -651,11 +632,11 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   std::printf("settle P3 of counted: median %.3f p95 %.3f s\n", Quantile(p3, 0.5),
               Quantile(p3, 0.95));
   PrintSensed(out, rs);
-  {  // Task 181: the placed bay's neck rise at arrival as the scene gives it (its plain end's
+  {  // The placed bay's neck rise at arrival as the scene gives it (its plain end's
      // fixity drawn 0-0.95).
     std::vector<double> neck;
     for (const fp::Placement& p : out) neck.push_back(p.neck_tilt_deg);
-    std::vector<double> rise;  // task 305: less the supports' chord
+    std::vector<double> rise;  // less the supports' chord
     for (const fp::Placement& p : out) rise.push_back(p.neck_rise_deg);
     std::printf(
         "placed neck's rise at arrival (all draws): min %.2f median %.2f max %.2f deg; less the chord "
@@ -664,7 +645,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
         *std::max_element(neck.begin(), neck.end()), *std::min_element(rise.begin(), rise.end()),
         Quantile(rise, 0.5), *std::max_element(rise.begin(), rise.end()));
   }
-  {  // Task 146: each phase over the counted draws.
+  {  // Each phase over the counted draws.
     std::printf("%-6s %-9s %-9s %-9s\n", "phase", "median_s", "p95_s", "max_s");
     for (int k = 0; k < fp::kPhases; ++k) {
       std::vector<double> ph;
@@ -697,7 +678,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
       "net axial joint force in P6 (the seat, all draws): median %.0f p99 %.0f max %.0f N in P%d.%d (draw %d)\n",
       Quantile(seat_all, 0.5), Quantile(seat_all, 0.99), out[seat_draw].peak_seat_n,
       out[seat_draw].peak_seat_stage / 10, out[seat_draw].peak_seat_stage % 10, seat_draw);
-  {  // Run 127: the lead-in (P6 away from the seat) and the tip's clearance before P6.
+  {  // The lead-in (P6 away from the seat) and the tip's clearance before P6.
     int lead = 0, clear = 0, katch = 0;
     for (int i = 0; i < n; ++i) {
       if (out[i].peak_catch_n > out[katch].peak_catch_n) katch = i;
@@ -746,9 +727,9 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   return 0;
 }
 
-// Task 200: the settings of one type of bay: the bay the rover is told it
-// carries and the shapers' table that bay selects (shapers_of 8 or 9: that
-// bay's table instead, for the gap of R2); every other setting as given.
+// The settings of one type of bay: the bay the rover is told it carries and the shapers' table
+// that bay selects (shapers_of 8 or 9: that bay's table instead, for the gap of R2); every other
+// setting as given.
 fp::RunSettings ForBay(fp::RunSettings rs, int modules, int shapers_of) {
   rs.model.bay =
       fp::Leading(modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay(), rs.model.bay);
@@ -756,7 +737,7 @@ fp::RunSettings ForBay(fp::RunSettings rs, int modules, int shapers_of) {
   return rs;
 }
 
-// Task 200 (R2): every value of the controller's settings and the scene
+// R2: every value of the controller's settings and the scene
 // that differs between the two types, and how the rover comes by it.
 void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
   const fp::BayFigures &x = a.model.bay, &y = b.model.bay;
@@ -803,7 +784,7 @@ void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
       {"P3 Z window 0.5/min(along, overhangs) (s)", 0.5 / std::min(u.along_hz, u.overhang_hz),
        0.5 / std::min(v.along_hz, v.overhang_hz), table},
       {"P6 slide period, the controller's (s)", fp::ControllerSettings(fp::Draw{}, a).slide_period,
-       fp::ControllerSettings(fp::Draw{}, b).slide_period, table},  // task 279: 1/slide_hz
+       fp::ControllerSettings(fp::Draw{}, b).slide_period, table},  // 1/slide_hz
       {"scene: rover's stop, masts' midpoint from the joint (m)", x.SpanCentre(), y.SpanCentre(),
        "told: the hand-over pose of the bay it carries"},
       {"scene: far pile's seat from the joint (m)", x.length - fp::kSaddleBeforeEnd,
@@ -818,10 +799,9 @@ void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
       std::printf("%-56s %10.4g %10.4g  %s\n", r.what, r.p, r.q, r.how);
 }
 
-// Task 200: the measure over the mix of bays of 9 and 8 modules, by one
-// controller (the settings given, ForBay's two values per type): each type's
-// placement of `draw` (n = 0) or its sweep of n draws, and the "measure"
-// lines kpi/field_placement.py reads.
+// The measure over the mix of bays of 9 and 8 modules, by one controller (the settings given,
+// ForBay's two values per type): each type's placement of `draw` (n = 0) or its sweep of n draws,
+// and the "measure" lines kpi/field_placement.py reads.
 int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, unsigned seed,
         int threads, bool each, int first) {
   const int types[2] = {9, 8};
@@ -832,7 +812,7 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
                   ? (", every bay on the shapers' table of " + std::to_string(shapers_of)).c_str()
                   : "");
   PrintTypeValues(set[0], set[1]);
-  std::printf("%s\n", fp::SensorLine(rs.sensor).c_str());  // task 219
+  std::printf("%s\n", fp::SensorLine(rs.sensor).c_str());
   if (n > 0) {
     std::vector<fp::Placement> out[2];
     for (int t = 0; t < 2; ++t) {
@@ -845,8 +825,7 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
       std::vector<double> sec;
       for (const fp::Placement& p : out[t])
         if (p.counts) sec.push_back(p.seconds);
-      for (size_t i = 0; each && i < out[t].size();
-           ++i)  // run 245: a line a draw, for the weekly twin's shards
+      for (size_t i = 0; each && i < out[t].size(); ++i)  // a line a draw, for sharded sweeps
         std::printf("measure draw bay %d i %zu counts %d within %d s %.4f\n", types[t], first + i,
                     out[t][i].counts, WithinLimits(out[t][i]), out[t][i].seconds);
       std::printf(
@@ -871,7 +850,7 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     for (int k = 0; k < fp::kPhases; ++k) std::printf(" P%-5d", k + 1);
     std::printf("\n%-6s", "s");
     for (int k = 0; k < fp::kPhases; ++k) std::printf(" %-6.3f", p[t].phase_s[k]);
-    std::printf("\np6parts bay %d", set[t].model.bay.modules);  // task 276
+    std::printf("\np6parts bay %d", set[t].model.bay.modules);
     for (int k = 0; k < fp::kP6Parts; ++k)
       std::printf(" %s %.4f", fp::kP6PartNames[k], p[t].p6_parts[k]);
     std::printf("\n");
@@ -894,8 +873,7 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     return 1;
   }
   const double r = (p[0].seconds + p[1].seconds) / 2;
-  const double e =
-      (p[0].PlacedSeconds() + p[1].PlacedSeconds()) / 2 - r;  // task 215: the entries as driven
+  const double e = (p[0].PlacedSeconds() + p[1].PlacedSeconds()) / 2 - r;  // the entries as driven
   const int worse = p[0].PlacedSeconds() >= p[1].PlacedSeconds() ? 0 : 1;
   std::printf(
       "mix: mean %.3f s a bay placed (%.3f without the entry), worse bay %d %.3f s, %.4f s a module "
@@ -904,8 +882,7 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
   std::printf(
       "measure mix release_s %.4f placed_s %.4f worse_bay %d worse_s %.4f per_module_s %.4f\n", r,
       r + e, types[worse], p[worse].PlacedSeconds(), 2 * (r + e) / 17);
-  // Task 486: the program's two gates (program.md): seconds a bay over the mix, the rover without
-  // its bay.
+  // The two gates: seconds a bay over the mix, the rover without its bay.
   const double kg = fp::Rover().mass_counted;
   std::printf(
       "gates: %.3f s a bay over the mix < 15.0 s: %s; the rover %.1f kg without its bay (the envelope's "
@@ -929,7 +906,7 @@ int main(int argc, char** argv) {
   for (size_t i = 0; i < args.size(); ++i) {
     const std::string& a = args[i];
     const bool more = i + 1 < args.size();
-    if (const int site = fp::SceneFlag(args, &i, &rs.model); site != 0) {  // task 254: sweep_args.h
+    if (const int site = fp::SceneFlag(args, &i, &rs.model); site != 0) {  // sweep_args.h
       if (site < 0) return 2;
       continue;
     }
@@ -954,13 +931,13 @@ int main(int argc, char** argv) {
     else if (a == "--fit-rms" && more)
       rs.fit_rms = fp::RealArg(args[++i]) / 1e3;
     else if (a == "--site-place" && more)
-      site_place = fp::RealArg(args[++i]);  // task 224: screening, a sensed place forced
+      site_place = fp::RealArg(args[++i]);  // screening, a sensed place forced
     else if (a == "--first-bay")
-      first_bay = true;  // task 185: the site's first bay, on the robust table
+      first_bay = true;  // the site's first bay, on the robust table
     else if (a == "--seed" && more)
       seed = static_cast<unsigned>(fp::IntegerArg(args[++i]));
     else if (a == "--first" && more)
-      first = static_cast<int>(fp::IntegerArg(args[++i]));  // run 245: draws first.. of the seed
+      first = static_cast<int>(fp::IntegerArg(args[++i]));  // draws first.. of the seed
     else if (a == "--threads" && more)
       threads = static_cast<int>(std::max(1L, fp::IntegerArg(args[++i])));
     else if (a == "--lead-in" && more)
@@ -983,23 +960,22 @@ int main(int argc, char** argv) {
       rs.junction_speed = fp::RealArg(args[++i]) / 1e3;
     else if (a == "--lower-accel" && more)
       rs.lower_accel = fp::RealArg(args[++i]);
-    else if (a == "--fast-masts" ||
-             a == "--slow-masts") {  // task 184; task 217: fast is the default
+    else if (a == "--fast-masts" || a == "--slow-masts") {  // fast is the default
       const bool fast = a == "--fast-masts";
       rs.mast_speed = fast ? fp::kMastSpeed : fp::kSlowMastSpeed;
       rs.mast_accel = fast ? fp::kMastAccel : fp::kSlowMastAccel;
       rs.lower_accel = fast ? fp::kLowerAccel : fp::kSlowLowerAccel;
       rs.lower_overshoot = fast ? fp::kLowerOvershoot : 0.0;
     } else if (a == "--mast-speed" && more)
-      rs.mast_speed = fp::RealArg(args[++i]);  // task 184: m/s
+      rs.mast_speed = fp::RealArg(args[++i]);  // m/s
     else if (a == "--mast-accel" && more)
-      rs.mast_accel = fp::RealArg(args[++i]);  // task 184: m/s^2
+      rs.mast_accel = fp::RealArg(args[++i]);  // m/s^2
     else if (a == "--unshaped")
       rs.shaped = false;
     else if (a == "--lumped")
       rs.model.axial_chain = false;
     else if (a == "--no-offset")
-      rs.engage_offset = false;  // task 305: no pitch offset at engage
+      rs.engage_offset = false;  // no pitch offset at engage
     else if (a == "--no-pitch-y")
       rs.pitch_to_y = false;
     else if (a == "--all-axes-shaped")
@@ -1025,9 +1001,8 @@ int main(int argc, char** argv) {
     else if (a == "--each")
       each = true;
     else if (a == "--mix")
-      mix = true;  // task 200
-    else if (a == "--shapers-of" &&
-             more) {  // task 200: 8 or 9, every bay on that bay's shapers' table
+      mix = true;
+    else if (a == "--shapers-of" && more) {  // 8 or 9, every bay on that bay's shapers' table
       shapers_of = static_cast<int>(fp::IntegerArg(args[++i]));
       if (shapers_of != 8 && shapers_of != 9) {
         std::fprintf(stderr, "placement_sweep: --shapers-of 8 or 9\n");
@@ -1049,7 +1024,7 @@ int main(int argc, char** argv) {
       rs.latch_design.projection = fp::RealArg(args[++i]) / 1e3;
     else if (a == "--trace")
       rs.trace = true;
-    // Task 219: the sensors (RunSettings::sensor); --camera first, then the others change it.
+    // The sensors (RunSettings::sensor); --camera first, then the others change it.
     else if (a == "--camera")
       rs.sensor = fp::CameraSensor();
     else if (a == "--frame-hz" && more)
@@ -1111,27 +1086,25 @@ int main(int argc, char** argv) {
     else if (a == "--entry-sway" && more)
       rs.entry_sway = fp::RealArg(args[++i]) / 1e3;
     else if (a == "--entry-replayed")
-      rs.drive_entry = false;  // task 215: the old replayed entry
+      rs.drive_entry = false;  // the replayed entry
     else if (a == "--entry-no-settle")
-      rs.entry_settle = false;  // task 215: hand over as the motion ends
+      rs.entry_settle = false;  // hand over as the motion ends
     else if (a == "--entry-pitch-damp")
-      rs.entry_damping.damp_pitch = true;  // task 311: the bay's pitch damped in the entry
+      rs.entry_damping.damp_pitch = true;  // the bay's pitch damped in the entry
     else if (a == "--entry-pitch-gain" && more)
       rs.entry_damping.pitch_gain_s = fp::RealArg(args[++i]);  // s
     else if (a == "--p1-in-settle")
-      rs.p1_in_settle = true;  // task 253's capture in the settle (off)
+      rs.p1_in_settle = true;  // the capture in the settle (off)
     else if (a == "--p1-imu" || a == "--no-p1-imu")
-      rs.p1_imu = a == "--p1-imu";  // task 388 (on)
+      rs.p1_imu = a == "--p1-imu";  // on by default
     else if (a == "--bound-less-plan")
-      rs.entry_damping.along_less_plan = true;  // task 388 (R5, off)
+      rs.entry_damping.along_less_plan = true;  // off by default
     else if (a == "--entry-tail")
-      rs.entry_damping.damp_pitch = rs.entry_damping.damp_across =
-          true;  // task 311 (default since 330)
+      rs.entry_damping.damp_pitch = rs.entry_damping.damp_across = true;  // the default
     else if (a == "--no-entry-tail")
-      rs.entry_damping.damp_pitch = rs.entry_damping.damp_across =
-          false;  // task 330: main before it
+      rs.entry_damping.damp_pitch = rs.entry_damping.damp_across = false;
     else if (a == "--entry-across")
-      rs.entry_damping.damp_across = true;  // task 311: the across sway damped by the side-shift
+      rs.entry_damping.damp_across = true;  // the across sway damped by the side-shift
     else if (a == "--entry-pitch-lp" && more)
       rs.entry_damping.pitch_lowpass_hz = fp::RealArg(args[++i]);  // Hz
     else {
@@ -1147,7 +1120,7 @@ int main(int argc, char** argv) {
         "up), crest %+.2f deg, tyres %.0f kN/m\n",
         g.pile_top, 100 * g.grade, 100 * g.cross, g.crest_deg, g.tyre_stiffness / 1e3);
   if (!first_bay && mode != "--r1" && mode != "--modes") rs.site = FirstBay(rs, seed);
-  if (site_place > -1e8) {  // task 224: as if the release had sensed this place among the tables
+  if (site_place > -1e8) {  // as if the release had sensed this place among the tables
     const double* f = fp::kUnladenPitchHz;
     rs.site.known = rs.site.pitch.found = true;
     rs.site.pitch.hz = site_place <= 1 ? f[0] + site_place * (f[1] - f[0])

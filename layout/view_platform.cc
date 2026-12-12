@@ -49,7 +49,7 @@ constexpr Section kW12x26 = {0.3099, 0.1648, 0.0097, 0.0058};
 constexpr Section kW8x10 = {0.2004, 0.1001, 0.0052, 0.0043};
 constexpr Section kW6x9 = {0.1499, 0.1001, 0.0055, 0.0043};
 
-// The skid (run 325 and the mass rows): runners' centres from the platform's
+// The skid (the mass rows'): runners' centres from the platform's
 // centre line, toward the lane and away from it; the deck's members' span
 // limit; the grating (aluminium 19-4, 1-1/4 x 3/16 in bearing bars at
 // 1-3/16 in, cross bars at 4 in, drawn at twice the pitch so a picture does
@@ -325,8 +325,8 @@ PlatformPicture::PlatformPicture(const Layout& layout, const mjModel& model) {
   }
 
   Sketch s(&fixed_);
-  // The pad: crushed aggregate under both platforms and the lane (run 386's
-  // bed), drawn 1 mm over the floor.
+  // The pad: crushed aggregate under both platforms and the lane, drawn 1 mm
+  // over the floor.
   {
     double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const auto& [k, p] : racks) {

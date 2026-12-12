@@ -1,8 +1,8 @@
-// Process seconds and the critical path (layout/scorecard_process.h, task
-// 205 R4): the walk on a small plan made by hand whose path can be read, with
-// a wait and a "for X to pass" wait; run 198's figures on the chosen layout's
-// two types; a work row marked measured moves its seconds from assumed to
-// backed; a basis word that is not one of the three fails the layout's load.
+// Process seconds and the critical path (layout/scorecard_process.h): the walk on a small plan
+// made by hand whose path can be read, with a wait and a "for X to pass" wait; the figures
+// counted by hand on the chosen layout's two types; a work row marked measured moves its
+// seconds from assumed to backed; a basis word that is not one of the three fails the layout's
+// load.
 
 #include "layout/scorecard_process.h"
 
@@ -171,15 +171,15 @@ TEST(ProcessSeconds, OfTheHandPlan) {
 
 TEST(CriticalPath, StopsWhereNothingEndsAndNamesThePoint) {
   Plan p = HandPlan();
-  p.arms[0].segments[4].reason = "hold";  // No longer "for b to pass".
+  p.arms[0].segments[4].reason = "hold";  // Not "for b to pass".
   std::string error;
   EXPECT_FALSE(CriticalPath(p, 0, &error).has_value());
   EXPECT_NE(error.find("stops at 9.500000 s"), std::string::npos) << error;
 }
 
-// ways_when_clear (task 248): the bay goes out, and the next tube comes in, at
-// 12.4 while b is still going back to wait (12-12.8): the path runs through
-// b's way back to 12.4, then b's locate, then a's take as before.
+// ways_when_clear: the bay goes out, and the next tube comes in, at 12.4 while b is still going
+// back to wait (12-12.8): the path runs through b's way back to 12.4, then b's locate, then
+// a's take as before.
 TEST(CriticalPath, WalksAWayStartedWhileAnArmGoesBackToWait) {
   Plan p = HandPlan();
   for (BayEvent& e : p.events) {
@@ -216,9 +216,9 @@ std::optional<Plan> PlanOf(const std::string& name) {
   return plan;
 }
 
-// Run 198's count by hand on rover_cell_v8 (v34) at 27bbd50 (task 205 R3), and
-// v35's (rover_cell_v8_ta, take_ahead, run 192): the same process seconds, and 6 s
-// fewer on the path at either size, three module takes taken ahead of the path.
+// The count by hand on rover_cell_v8 (v34), and on v35 (rover_cell_v8_ta, take_ahead): the same
+// process seconds, and 6 s fewer on the path at either size, three module takes taken ahead of
+// the path.
 TEST(ProcessSeconds, OfV34Are198sAndOfV35) {
   struct Case {
     const char* name;

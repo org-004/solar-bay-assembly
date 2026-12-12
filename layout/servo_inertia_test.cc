@@ -1,4 +1,4 @@
-// Task 264's two opt-in fields (layout/layout_parts.h): an arm's
+// The two opt-in fields (layout/layout_parts.h): an arm's
 // move_servo_inertia, which makes ArmDynamics count h (kv + damping) qdd on
 // each axis, the implicitfast integrator's share of a physics servo at the
 // physics run's timestep; and a track's overtravel_m, the stops beyond its

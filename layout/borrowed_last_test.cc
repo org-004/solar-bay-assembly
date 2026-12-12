@@ -1,14 +1,13 @@
-// Borrowed work after an arm's own modules ("borrowed_last", layout/layout.h,
-// run 072). With swage_after_pins two pin arms may swage one module; without
+// Borrowed work after an arm's own modules ("borrowed_last", layout/layout.h).
+// With swage_after_pins two pin arms may swage one module; without
 // borrowed_last the arm that borrows a swage does it at its module's place
 // in set order, before its own next module; with it the checker's step list
 // (layout/layout_check.cc, SolveAll), which the planner, the verifier and
 // the critical-chain walk follow, puts the arm's borrowed hole steps after
-// its own last module of the stage. The flat-rack layout these tests used is
-// retired (run 154): they use rover_cell_v3 (v28), where pin arm B swages
-// modules 1 and 4's holes 3 and 2, which A locates, and A swages module 7's
-// holes 1 and 0, which B locates; its step list with the field is its
-// committed checker report's, without it a checker run of a copy.
+// its own last module of the stage. The tests use rover_cell_v3, where pin
+// arm B swages modules 1 and 4's holes 3 and 2, which A locates, and A swages
+// module 7's holes 1 and 0, which B locates; its step list with the field is
+// its committed checker report's, without it a checker run of a copy.
 
 #include <algorithm>
 #include <cstdint>
@@ -113,7 +112,7 @@ TEST(BorrowedLast, TheStepListPutsBorrowedSwagesAfterTheArmsOwnModules) {
 
 std::optional<Plan> CommittedPlan(const std::string& name, std::string* error);
 
-// In v3's committed plan B swages 1/3 after its swage 2/0 has ended, and A
+// In rover_cell_v3's committed plan B swages 1/3 after its swage 2/0 has ended, and A
 // swages 7/1 after its 6/0, then 7/0.
 TEST(BorrowedLast, APlanDoesTheBorrowedSwagesAfterTheOwnLastModule) {
   std::string error;
@@ -141,12 +140,12 @@ TEST(BorrowedLast, APlanDoesTheBorrowedSwagesAfterTheOwnLastModule) {
   }
 }
 
-// The landed rover layout with borrowed_last, v28 (rover_cell_v3): pin arm
+// The rover layout with borrowed_last (rover_cell_v3): pin arm
 // B swages modules 1 and 4's holes 2 and 3, which A locates, and A swages
 // module 7's holes 0 and 1, which B locates, each after its own modules.
 // Its committed plan (seed 1, sample_s 0.01) verifies whole, its schedule
-// included, with its figures; its cycle is below v27's (rover_cell_v2,
-// without the field).
+// included, with its figures; its cycle is below rover_cell_v2's (without
+// the field).
 constexpr const char* kLanded = "rover_cell_v3";
 constexpr const char* kBefore = "rover_cell_v2";
 
@@ -175,8 +174,7 @@ TEST(BorrowedLast, TheLandedPlanVerifiesWithItsFigures) {
   // That it verifies (VerifyPlan, default options) is held on every push by
   // scorecard_test's CommittedFile.IsWhatTheProgramComputes/rover_cell_v3:
   // the card's least_clearance_m gate is VerifyPlan's, and the committed card
-  // has it passing at 0.0178 m (run 177: this test's own verify, 70 to 90 s,
-  // repeated it).
+  // has it passing at 0.0178 m.
   const std::optional<Plan> before = CommittedPlan(kBefore, &error);
   ASSERT_TRUE(before.has_value()) << error;
   const CycleFigures b = CycleFiguresOf(*before);

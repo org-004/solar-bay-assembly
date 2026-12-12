@@ -1,6 +1,6 @@
 // The physics state of the layout's model (layout/layout_model.h, Physics),
 // on the chosen layout: what it adds and that it changes nothing else.
-// Moved out of layout/layout_model_test.cc, which is at its size cap.
+// Kept apart from layout/layout_model_test.cc, which is at its size cap.
 
 #include <algorithm>
 #include <array>
@@ -81,8 +81,8 @@ LayoutState Bay(int rails, int modules) {
 // seven servos, the two welds and the free module, and changes nothing else:
 // every geom and body of the plain state is there by name, of the same kind,
 // size, mass and world pose, and the plain state has no motor, no weld and
-// no free body, as before. Taken on the chosen flat rack layout with the bay
-// as run 019 runs it: rails on, two modules set, two taken from the pallet.
+// no free body. Taken on the chosen flat rack layout with the bay built as
+// follows: rails on, two modules set, two taken from the pallet.
 TEST(Physics, AddsTheServosTheWeldsAndTheFreeModuleAndNothingElse) {
   std::string error;
   const std::optional<std::string> chosen = ReferenceLayout(VersionsPath(), &error);
@@ -109,7 +109,7 @@ TEST(Physics, AddsTheServosTheWeldsAndTheFreeModuleAndNothingElse) {
   ASSERT_EQ(mb->nu, 7);
   ASSERT_EQ(mb->neq, 2);
   const std::string arm = layout->arms[0].name;
-  // models/arm.xml's gains, motor by motor (task 227: scaled with each
+  // models/arm.xml's gains, motor by motor (scaled with each
   // joint's inertia on KUKA's armature), and the track's.
   const double kp[6] = {6.66e6, 1.25e7, 8.9e6, 7.15e5, 8.62e5, 3.73e5};
   for (int k = 0; k < 6; ++k) {
@@ -172,9 +172,9 @@ TEST(Physics, AddsTheServosTheWeldsAndTheFreeModuleAndNothingElse) {
   }
 }
 
-// A track's optional force_n and carriage_kg (task 255): absent, the servo's
+// A track's optional force_n and carriage_kg: absent, the servo's
 // force range is kTrackForce and beam and carriage each carry half of
-// mass_kg, as before; present, the servo's range is force_n and the carriage
+// mass_kg; present, the servo's range is force_n and the carriage
 // carries carriage_kg, the beam the rest. Nothing else changes.
 TEST(Physics, ATracksForceAndCarriageMassAreItsOwn) {
   std::string error;
@@ -223,8 +223,8 @@ TEST(Physics, ATracksForceAndCarriageMassAreItsOwn) {
   EXPECT_EQ(BuildLayoutXml(*layout, physics, ModelPaths::FromEnvironment(), &error), before);
 }
 
-// A line's arm stands on a fixed base and takes from its own pallet (run
-// 291): on line F, module_arm_b's first take (module_take 2, the first point
+// A line's arm stands on a fixed base and takes from its own pallet:
+// on line F, module_arm_b's first take (module_take 2, the first point
 // of the second pallet) has six motors and no track motor, and the free
 // module stands where the second pallet's first place is.
 TEST(Physics, ALineArmHasNoTrackAndTakesFromItsOwnPallet) {

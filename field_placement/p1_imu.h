@@ -1,14 +1,14 @@
-// Task 388: P1's snapshot taken in the entry's settle and corrected for the
-// bay's motion from the grip's inertial unit (`--p1-imu`).
+// P1's snapshot taken in the entry's settle and corrected for the bay's
+// motion from the grip's inertial unit (`--p1-imu`).
 //
-// Task 253 (`p1_in_settle`) let the camera capture back to back from the end
-// of the entry's motion and started P2 at the hand-over from the latest
-// capture over by then. Uncorrected, that capture saw the bay where it was
-// at the capture's middle, up to 0.45 s before the hand-over, while the bay
-// still rang (the 9's pitch ring, 2.17 Hz, 2.57 mm at the plain end; the 8's
-// roll): task 311 struck the neck's tip with it three times.
+// The camera captures back to back from the end of the entry's motion
+// (`p1_in_settle`), and P2 starts at the hand-over from the latest capture over
+// by then. Uncorrected, that capture sees the bay where it was at the capture's
+// middle, up to 0.45 s before the hand-over, while the bay still rings (the 9's
+// pitch ring, 2.17 Hz, 2.57 mm at the plain end; the 8's roll), enough to
+// strike the neck's tip.
 //
-// Here the same unit that bounds the hand-over (entry_sway.h, on the cradle's
+// The same unit that bounds the hand-over (entry_sway.h, on the cradle's
 // jaw: in the scene on the bay at the grip, the masts' midpoint) integrates
 // its sensed rates (noise and bias as SwayDamper reads them) into the bay's
 // turn since every control step, and the snapshot is moved from the capture's
@@ -22,8 +22,8 @@
 // past the neck's tip in P3, 2,293 N, 9 @ 500 draw 52): taken out from the
 // unit's specific force along as one mode at the surge the controller's
 // shapers take (AlongFromRest). Across and vertical shifts of the grip are
-// not corrected (0.1-0.5 mm in task 388's screening; the yaw and the pitch
-// that move the ends most are).
+// not corrected (0.1-0.5 mm in screening; the yaw and the pitch that move the
+// ends most are).
 // Nothing of the scene's truth is read; no per-type or per-tyre constant.
 #ifndef FIELD_PLACEMENT_P1_IMU_H_
 #define FIELD_PLACEMENT_P1_IMU_H_
@@ -60,7 +60,7 @@ class ImuTrack {
     for (int i = 0; i < 3; ++i)
       for (int j = 0; j < 3; ++j) e[i][j] += s * k[i][j] + c * k2[i][j];
     if (track_.empty()) track_.push_back({t - dt, att_, along, t - dt});  // the start, unturned
-    att_ = att_ * e;  // the grip's frame now in its frame at the first step
+    att_ = att_ * e;  // the grip's frame in its frame at the first step
     track_.push_back({t, att_, along, t - dt});
     while (!track_.empty() && track_.front().t < t - kImuKeep) track_.pop_front();
   }
@@ -103,9 +103,9 @@ class ImuTrack {
   std::deque<Entry> track_;
 };
 
-// The camera's captures back to back from the entry's motion's end (task
-// 253), each the scene's view at its middle (the harness's truth, as P1's
-// snapshot always was: placement_run.cc's `snapshot` adds its noise).
+// The camera's captures back to back from the entry's motion's end, each the
+// scene's view at its middle (the harness's truth: placement_run.cc's
+// `snapshot` adds its noise).
 struct SettleCapture {
   double mid = 0, end = 0;
   double neck[3] = {}, quat[4] = {}, seat[3] = {};
@@ -154,14 +154,13 @@ inline void MoveSnapshot(const Mat3& r, double along, double end_y, double far_y
   *saddle = back * (f + *saddle) - f + s;
 }
 
-// Task 388: the surge damper's bias (placement_control.cc: the body's force
-// along the rover at rest, a slope's share) was P1's mean over its 0.30 s;
-// with P1 at 0 s it came from one sample of a ringing bay and the drive's
-// hold drifted 2 mm (9 @ 150 draw 56: the end 0.46 mm short of the neck's
-// tip at P4, not 3). Here the same mean from the same sensors (the drive's
-// force and encoder, the masts' load cell; 5 N each), over the entry's last
-// `window` (s) before the hand-over, after its motion: as many samples as P1
-// took, or those the settle gave, P1's own then added to them.
+// The surge damper's bias (placement_control.cc: the body's force along the
+// rover at rest, a slope's share): the mean of the drive's force and encoder
+// and the masts' load cell (5 N each) over the entry's last `window` (s)
+// before the hand-over, after its motion: as many samples as P1 took, or those
+// the settle gave, P1's own then added to them. A single sample of a ringing
+// bay would let the drive's hold drift 2 mm (9 @ 150 draw 56: the end 0.46 mm
+// short of the neck's tip at P4, not 3).
 class SurgeBias {
  public:
   SurgeBias(double window, double sigma, std::uint32_t seed)
@@ -191,9 +190,9 @@ class SurgeBias {
   NormalDraw unit_{0.0, 1.0};
 };
 
-// Task 388 (R2): P1's snapshot's error as P4 finds it in the scene's truth
-// (`neck`, `quat`: the neck in the end face's frame at P4's start), less what
-// P2 aimed at (task 305's engage offset): z (mm), pitch (mrad), across (mm);
+// P1's snapshot's error as P4 finds it in the scene's truth (`neck`, `quat`:
+// the neck in the end face's frame at P4's start), less what P2 aimed at (the
+// engage offset): z (mm), pitch (mrad), across (mm);
 // and the neck's tip from the end face along the end's axis (mm, P2 aims 3).
 inline std::array<double, 4> AimError(const double* neck, const double* quat, double pitch_offset) {
   const Mat3 r = FromQuat({quat[0], quat[1], quat[2], quat[3]});

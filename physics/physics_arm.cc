@@ -1,4 +1,4 @@
-// Every arm's other steps of bay 0 in physics (run 204). See
+// Every arm's other steps of bay 0 in physics. See
 // physics/physics_arm.h.
 
 #include "physics/physics_arm.h"
@@ -205,7 +205,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
   const LayoutScene& scene = *world.scene;
   const PlanPlayer player(scene, report, plan);
   DataPtr measure = scene.MakeData();
-  // InstantDistances' answers, its lists kept from sample to sample (task 473).
+  // InstantDistances' answers, its lists kept from sample to sample.
   InstantMeasurer distances(scene, player, true);
   const int arm = chain.arm;
   const std::vector<Segment>& segs = plan.arms.at(arm).segments;
@@ -307,8 +307,8 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
   auto plan_at = [&](long k) {
     return Clamp(start + (static_cast<double>(k - hold_ticks)) * options.timestep, start, end);
   };
-  // The plan's angles, its legs on the smooth reference (task 228,
-  // layout/layout_leg_spline.h).
+  // The plan's angles, its legs on the smooth reference
+  // (layout/layout_leg_spline.h).
   const SmoothReference reference(player, arm, chain.name);
   auto config_of = [&](double t) { return reference.At(Clamp(t, start, end)); };
   auto sample = [&](double t, Eigen::VectorXd* q, Eigen::VectorXd* v, Eigen::VectorXd* a) {
@@ -330,7 +330,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
     for (const Closest& c : all) {
       if (c.arm != chain.name && c.other_arm != chain.name) continue;
       // A pair near by design touching within kTouchM is touching, not into each
-      // other: a released rail settling on its tube meets the open jaws by < 0.5 um (291, 303).
+      // other: a released rail settling on its tube meets the open jaws by < 0.5 um.
       if (c.by_design && c.distance > -kTouchM) continue;
       const double d = c.zone ? c.distance + relief : c.distance;
       if (d < best) {
@@ -371,7 +371,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
     for (int i = 0; i < static_cast<int>(handles.arms.size()); ++i) {
       if (i == arm) continue;
       const ArmHandle& o = handles.arms[i];
-      const ArmAt other = player.ArmAtTime(t, i);  // At(t).arms[i] (task 473).
+      const ArmAt other = player.ArmAtTime(t, i);  // At(t).arms[i].
       for (int j = 0; j < 6; ++j) {
         data->qpos[o.qpos[j]] = other.config[j];
         data->qvel[o.dof[j]] = 0.0;
@@ -433,7 +433,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
       const std::vector<Closest> measured_all = distances.Measure(pw, measure.get());
       f.clearance_m = least(measured_all, &pair);
       f.clearance_pair = pair;
-      SeatFigures(measured_all, chain.name, relief, kTouchM, &f);  // Task 476.
+      SeatFigures(measured_all, chain.name, relief, kTouchM, &f);
       f.clearance_t = now;
     }
     const double at = std::min(now, end - 1e-9);
@@ -501,7 +501,7 @@ std::vector<PhysicsStep> ArmStepsOf(const Plan& plan, const CheckReport& report,
     s.least_clearance_pair = f.clearance_pair;
     s.least_clearance_t = round(f.clearance_t, 1e-6);
     s.plan_least_clearance_m = round(f.plan_clearance_m, 1e-6);
-    if (f.seat_clearance_m < kSceneFar) {  // Task 476.
+    if (f.seat_clearance_m < kSceneFar) {
       s.seat_clearance_m = round(f.seat_clearance_m, 1e-6);
       s.seat_clearance_pair = f.seat_pair;
     }

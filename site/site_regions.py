@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """site_regions.py: the modules a day a builder could expect in their own region, beside the reference farm
-(task 507; the study is tasks 492 and 504, docs/site-typical/).
+(the study is in docs/site-typical/).
 
     python3 site/site_regions.py [--tree DIR] [--quick] [--write | --check [--full]]
 
 Prints, offline, from docs/site-typical/results.json (each sampled farm's hours worked a day after the weather and
-its mud share, by 492's chain, under "corrected" by 504's and under "insitu" by 514's) and the tree's site model
+its mud share, by the base chain, under "corrected" by the corrected chain and under "insitu" by the
+chain with thresholds matched to in-situ moisture) and the tree's site model
 (site_run.run_case on site_inputs.read, so the modules a day follow the chosen cell version): a table by region (US
 dry West, Texas and Southeast; US Midwest/Northeast by the corrected chain; the US; Australia; all), each with the
 draws it counts, the MW they stand for, mud % and modules a day at P25 / median / P75 (MW-weighted, typical.py's
@@ -39,9 +40,9 @@ README = os.path.join("site", "README.md")
 BEGIN = "<!-- site_regions.py --write: begin (from docs/site-regions/regions.md; do not edit) -->"
 END = "<!-- site_regions.py --write: end -->"
 
-# typical.py's groups (task 504): the six humid Midwest/Northeast draws by the corrected chain.
+# typical.py's groups: the six humid Midwest/Northeast draws by the corrected chain.
 MIDWEST = ("US-407235", "US-407314", "US-407207", "US-406727", "US-405831", "US-406959")
-POWELLS = "US-404814"  # humid Virginia, 492's chain (73.4 %): no correction carried to it (504)
+POWELLS = "US-404814"  # humid Virginia, base chain (73.4 %): no correction carried to it
 
 CHECKED = {
     "dry": "In-situ moisture at 3 of 13 farms (511, python3 -I docs/site-typical/insitu_511.py): at Robins AFB and SR "
@@ -131,9 +132,7 @@ class Model:
 def draws(res, model):
     """Every draw with its region, chain, mud % and modules a day; left-out draws carry 'why'."""
     cor = res["corrected"]["plants"]
-    ins = res.get("insitu", {}).get(
-        "plants", {}
-    )  # task 514: draws whose threshold in-situ moisture corrects
+    ins = res.get("insitu", {}).get("plants", {})  # draws whose threshold in-situ moisture corrects
     out = []
     for p in res["plants"]:
         d = dict(

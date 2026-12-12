@@ -273,7 +273,7 @@ class Walker {
   // The arm (or "the tube") in the way of the block put `back` seconds
   // earlier, at the scheduler's instants: the first that comes within
   // clearance_m + plan_pad_m of it; "" if none does.
-  // Memoized by block and `back` (run 252): the walks of the other arms'
+  // Memoized by block and `back`: the walks of the other arms'
   // chains pass the same blocks as the release's chain, and each asks again.
   std::string InTheWay(const Blk& blk, double back) const {
     const std::pair<long long, long long> key{&blk - blocks_.data(), std::llround(back / kShiftS)};

@@ -6,23 +6,23 @@
                              [--hours H] [--breaks covered|uncovered]
     python3 site/site_run.py --sweep [--tree TREE]
     python3 site/site_run.py --figure [--tree TREE]
-    ... [--site FILE [--window NAME]]   (task 380: another site, e.g. site/sites/benban_16_2.json)
+    ... [--site FILE [--window NAME]]   (another site, e.g. site/sites/benban_16_2.json)
 
 Reads the cell, the placing and the rover from TREE (default: this checkout) and the
 reference site (site/reference_site.json), builds the whole site (site_model.py) and prints
 the figures of Program 5 (site/README.md, "The figures"). --record writes the run's record
 (JSON lines; PATH ending .gz is gzipped), --picture an SVG of the site half built drawn from
 that record. --sweep prints the same figures over fleets, field speeds, move rules and uptimes.
-The cell's uptime is derived (task 361): its stops (the scorecard's failures a bay) each last
+The cell's uptime is derived: its stops (the scorecard's failures a bay) each last
 cell_reset_min, and its hardware's downtime comes from site/cell_parts.csv; the rovers have their own
 rover_uptime. --reset MIN sets the cell's reset time; --uptime U sets one uptime for the cell and
-each rover instead (the rule before 361, so that past commands still run).
-Task 408: the model counts post-rain mud days (operations mud_days), the award's breaks (staggered and covered at the
-reference; --breaks uncovered for the case without cover) and the first weeks' slower start (ramp_start_rate,
-ramp_days). --hours H runs a case with H hours worked a day after the weather (the site file's hours_a_day),
-without copying the site file.
+each rover instead.
+The model counts post-rain mud days (operations mud_days), the award's breaks (staggered and covered
+at the reference; --breaks uncovered for the case without cover) and the first weeks' slower start
+(ramp_start_rate, ramp_days). --hours H runs a case with H hours worked a day after the weather (the
+site file's hours_a_day), without copying the site file.
 --figure prints the reference case's modules a day and its case as one JSON line (the KPI).
---site FILE (task 380) builds another site from its own site file instead of the reference (the default,
+--site FILE builds another site from its own site file instead of the reference (the default,
 site/reference_site.json); --window NAME works it in one of the file's working windows (hours_a_day windows,
 each with its hours worked a day; default the file's default_window). A second case, never the reference figure.
 """
@@ -72,9 +72,7 @@ def rows_for(rule, inp, p, in_stop=None):
     """(rows_per_zone, moves in the stop, zone sizes, all the candidates' results) of a move rule. The
     best rule tries every zoning plain and with its moves timed to the daily stop (in_stop None); the
     others take in_stop as given (default plain)."""
-    site = site_model.site_for(
-        inp, moving=True
-    )  # task 482: the site a moving cell works on (max200)
+    site = site_model.site_for(inp, moving=True)  # the site a moving cell works on (max200)
     if rule == "never":
         return None, False, None, []
     if in_stop and not p.get("move_in_stop", 0):
@@ -302,8 +300,8 @@ def figures(inp, r):
 
 
 def losses_line(r):
-    """Task 408: what the site loses that the cell and the weather do not: post-rain mud days, the award's breaks
-    and the first weeks' slower start."""
+    """What the site loses that the cell and the weather do not: post-rain mud days, the award's
+    breaks and the first weeks' slower start."""
     if r["break_cover"]:
         brk = (
             "staggered, the attendant and the technician covering each other: each stop %.2f min longer"

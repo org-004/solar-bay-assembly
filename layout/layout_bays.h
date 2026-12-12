@@ -16,8 +16,8 @@
 //     9b fewer modules left on the pallets (BuiltInBay);
 //   - when bay b+1's tube comes in: once bay b's bay_out has ended, since
 //     one rover carries the bay out and then drives back for the next tube
-//     (layout/layout_rover.h; run 107); with two rovers as the bay_out
-//     starts (NextTubeStart, run 173);
+//     (layout/layout_rover.h); with two rovers as the bay_out
+//     starts (NextTubeStart);
 //   - R10: in bay b > 0 a step that touches neither the tube nor the bay
 //     (TouchesTheBay) may start before the clamp ends, from the tube_in's
 //     start; its planner knows where the bay lies on the joint clock
@@ -26,7 +26,7 @@
 //     and phases with the bay, and keeps every arm's row without a gap;
 //   - CycleFiguresOf gives the cycle of the joint plan.
 // The verifier (layout/layout_replay.cc) plays and checks a plan of several
-// bays with the same pieces: StepsOfBays for its steps, BetweenBays for R2.
+// bays with the same pieces: StepsOfBays for its steps, BetweenBays for the rules between bays.
 
 #ifndef LAYOUT_LAYOUT_BAYS_H_
 #define LAYOUT_LAYOUT_BAYS_H_
@@ -105,7 +105,7 @@ double BayOutPathFraction(const Layout& layout, double u);
 // the last stage, to the feeder, then with the tube). Zero elsewhere.
 Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, double u);
 // The same three with the rover's moves made once (RoverMovesOfLayout) by a
-// caller that asks at every tick (PlanPlayer, task 473): the same values.
+// caller that asks at every tick (PlanPlayer): the same values.
 RoverMoves RoverMovesOfLayout(const Layout& layout);
 double TubeInPathFraction(const Layout& layout, const RoverMoves& moves, double u);
 double BayOutPathFraction(const Layout& layout, const RoverMoves& moves, double u);
@@ -126,7 +126,7 @@ double HolderEmptyAt(const Layout& layout, const BayEvent& bay_out);
 using NextTubeStartFn = std::function<double(const BayEvent& bay_out)>;
 
 // One plan of the bays' plans, each scheduled from t = 0 as one bay is,
-// steps_per_bay steps each. Bay 0 is as it was. Bay b > 0: its tube_in and
+// steps_per_bay steps each. Bay 0 is as planned alone. Bay b > 0: its tube_in and
 // clamp start at next_start(bay b-1's bay_out); its arms, steps, release
 // and bay_out are put off by as much, and further, if need be, so that no
 // arm starts before bay b-1's bay_out has ended. Numbers are moved on by
@@ -171,7 +171,7 @@ struct CycleFigures {
 };
 CycleFigures CycleFiguresOf(const Plan& plan);
 
-// The changeover of a plan of several bays (run 206; layout/scorecard.md,
+// The changeover of a plan of several bays (layout/scorecard.md,
 // "The changeover"). A bay's interval runs from its tube_in's start to the
 // next bay's (the last bay's to when the next tube would start,
 // NextTubeStart of its bay_out). The steady interval of a count is the mean
@@ -196,8 +196,8 @@ Changeover ChangeoverOf(const Layout& layout, const Plan& plan, int upto = -1);
 // or the pallet, a magazine take, a tool change) may start in bay b > 0
 // before the bay's clamp has ended: from its tube_in's start, and not before
 // bay b-1 is out, so that of the ways only the tube coming in moves while it
-// runs. Every other step starts when the clamp has ended. Bay 0 starts as
-// it always has, every arm after the clamp.
+// runs. Every other step starts when the clamp has ended. In bay 0 every arm starts
+// after the clamp.
 bool TouchesTheBay(const std::string& kind);
 
 // Where a bay lies on the joint clock, for its planner (PlanBays). Times
@@ -218,7 +218,7 @@ Nearest AgainstTheTubeComingIn(const LayoutScene& scene, mjData* d,
 
 // ------------------------------------------------------------ checking
 
-// R2 between the bays of a plan, for the verifier (layout/layout_replay.cc),
+// The rules between the bays of a plan, for the verifier (layout/layout_replay.cc),
 // as faults; none for one bay. For each bay b > 0: its tube_in starts when
 // the holder is empty (HolderEmptyAt), and not before bay b-1's bay_out
 // ends (tolerance_m is not used); and no arm starts a segment of bay b's
@@ -232,7 +232,7 @@ Nearest AgainstTheTubeComingIn(const LayoutScene& scene, mjData* d,
 std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
                                      const CheckReport& report, double tolerance_s,
                                      double tolerance_m);
-// The same for the bays of a run (a mixed run's, run 206).
+// The same for the bays of a run (a mixed run's).
 std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan, const BayRun& run,
                                      double tolerance_s, double tolerance_m);
 

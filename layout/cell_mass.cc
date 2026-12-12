@@ -126,7 +126,7 @@ Measure MakeKg(const std::string& name, const std::string& rank, std::optional<d
   return m;
 }
 
-// A kilogram figure that is held to a gate, not lowered (the owner, 2026-12-09).
+// A kilogram figure that is held to a gate, not lowered (the owner's).
 Measure Gated(Measure m) {
   m.better = "gate";
   return m;
@@ -138,7 +138,7 @@ Gate LoadGate(const std::string& name, double kg, const std::string& platform) {
   g.figure = Round1(kg);
   g.unit = "kg";
   g.basis = "platform " + platform + "'s rows of rover_cell/mass/rows.csv";
-  ApplyGateRule(&g);  // layout/gate_rules.json (task 453)
+  ApplyGateRule(&g);  // layout/gate_rules.json
   return g;
 }
 
@@ -230,7 +230,7 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
   const bool had = std::any_of(card->measures.begin(), card->measures.end(),
                                [](const Measure& m) { return Added(m.name); });
   if (rows.empty() && !had) {
-    // The robotics-only figure stays a figure beside its gate (2026-12-09).
+    // The robotics-only figure stays a figure beside its gate.
     if (measure != card->measures.end()) {
       measure->rank = "beside";
       measure->better = "gate";
@@ -275,7 +275,7 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
     g.figure = robotics;
     g.unit = "kg";
     g.basis = kRoboticsInTransit;
-    ApplyGateRule(&g);  // layout/gate_rules.json (task 453)
+    ApplyGateRule(&g);  // layout/gate_rules.json
     card->gates.insert(card->gates.begin() + static_cast<long>(at_gate), g);
   } else {
     std::map<std::string, double> platform, basis;
@@ -338,7 +338,7 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
       g.figure = *seconds;
       g.unit = "s";
       g.basis = "seconds a module over the mix (three bays of 8 and three of 9)";
-      ApplyGateRule(&g);  // layout/gate_rules.json (task 453)
+      ApplyGateRule(&g);  // layout/gate_rules.json
       card->gates.push_back(g);
     }
   }

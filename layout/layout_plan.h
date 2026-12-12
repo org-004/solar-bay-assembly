@@ -51,7 +51,7 @@
 //     tube comes in, the schedule holds such an arm clearance_m +
 //     plan_pad_m from the tube where it is on its way, at every sample, and
 //     the verifier measures it so (PlanOptions::early_steps, on by default;
-//     bay 0 starts every arm after its clamp, as before).
+//     bay 0 starts every arm after its clamp).
 // Staged work (a layout's "staging"): stage by stage, with a transfer
 // between stages, layout/layout_plan_stages.h; without it nothing changes.
 // There an arm takes its pin magazine before its stage's first module set
@@ -73,7 +73,7 @@
 // arms that far apart, so that what is verified at clearance_m has room.
 // C16 (layout/layout_parts.h, Margins): a free-air move and arm to arm are
 // outside every working zone, so with work_clearance_m all of this holds at
-// clearance_m + plan_pad_m as before; the zones are on the approach and
+// clearance_m + plan_pad_m; the zones are on the approach and
 // retreat legs and at the work, the checker's straight lines, which the
 // checker holds at work_clearance_m for the zone's pairs (and its approach
 // and retreat poses, where the free-air moves begin and end, at clearance_m
@@ -105,7 +105,7 @@
 // changed its tool (the verifier holds all three).
 //
 // The order of work (the layout's optional field "order", layout/layout.h
-// WorkOrder, run 018). What is said above is the order without it; each
+// WorkOrder). What is said above is the order without it; each
 // member changes one rule, and the verifier (layout/layout_replay.cc) holds
 // the same:
 //   modules        the modules are set in this order: the k-th module taken
@@ -122,7 +122,7 @@
 //                  rails are still being bolted. The phase "rails" still
 //                  ends with the last bolt and "modules" is counted from
 //                  there, so with overlap the rails' phase holds the first
-//                  sets. "take_ahead" (run 192): a take waits for no bolt;
+//                  sets. "take_ahead": a take waits for no bolt;
 //                  the set of module m waits for the bolts of rails m and
 //                  m+1, the arm holding the module where the take's retreat
 //                  left it (RailsBoltedBefore, layout/layout_plan_stages.h).
@@ -132,7 +132,7 @@
 //                  driven, and then waits for its first module where the
 //                  magazine take's retreat left it (or, if another arm is in
 //                  its way, at the tool-change pose).
-// Which pin arm works which hole is the layout's `work` list, as before.
+// Which pin arm works which hole is the layout's `work` list.
 // At every instant, sampled every sample_s, every arm with its carriage, the tool on its flange,
 // its waiting tools and what it holds is at least clearance_m from every other arm with the same,
 // and from the bay, the pallets and the stocks as they are at that instant; while an arm is on a
@@ -242,21 +242,21 @@ struct PlanOptions {
   std::vector<int> budgets;
   // Bays planned back to back (layout/layout_bays.h); a part is one bay.
   int bays = 1;
-  // A mixed run (run 206): each bay's count of modules in turn (bays is
+  // A mixed run: each bay's count of modules in turn (bays is
   // their number); a bay of another count than the layout's is its twin's.
   std::vector<int> bay_modules;
   // R10: in bays after the first, steps that touch neither the tube nor the
   // bay may start before the clamp has ended (layout/layout_bays.h).
   bool early_steps = true;
   // The plan's seed (PlanFigures::seed), from which every move's is drawn:
-  // another seed is another draw of the same plan (run 173).
+  // another seed is another draw of the same plan.
   std::uint32_t seed = 1;
 };
 
 // PlanResult and PlanLayout are declared at the end, after VerifyReport.
 
 // Checks a plan against its layout without planning anything: that it was
-// made for this layout's file (`layout_sha256`: of the file as it is now),
+// made for this layout's file (`layout_sha256`: of the file),
 // that the segments of every arm cover the time without a gap and in the
 // order of the bay's steps, that every move starts and ends at the poses the
 // steps give, that every edge of every move is free by R16's test at the
@@ -266,7 +266,7 @@ struct PlanOptions {
 // sample.
 VerifyReport VerifyPlan(const Layout& layout, const ModelPaths& paths, const Plan& plan,
                         const std::string& layout_sha256, const VerifyOptions& options = {});
-// VerifyPlan of a mixed run (Plan::bay_modules, run 206): each bay against
+// VerifyPlan of a mixed run (Plan::bay_modules): each bay against
 // the layout of its count, `twin` (with its file's `twin_sha256`) for the
 // bays of the twin's count, the bays on one clock as in any plan.
 VerifyReport VerifyMixedPlan(const Layout& layout, const Layout& twin, const ModelPaths& paths,
@@ -283,7 +283,7 @@ struct PlanResult {
   double seconds = 0.0;             // Wall time of planning (steady clock).
   std::vector<std::string> faults;  // Why the plan is not complete.
   VerifyReport verify;              // VerifyPlan's report on the plan, when run.
-  // A line back to back (run 290): the bays' plans, tube starts and arms'
+  // A line back to back: the bays' plans, tube starts and arms'
   // shifts that JoinBays joined, so that PlanRun may join them again with a
   // bay put off (JoinLineAgain, layout/layout_bays_plan.cc).
   std::vector<Plan> bay_plans;
@@ -291,9 +291,9 @@ struct PlanResult {
   int bay_stride = 0;  // The steps a bay (BayRun::stride).
 };
 
-// plan_layout's exit status (task 255): 1 when the plan is not complete or
-// any move or leg "cannot be timed" (such a fault leaves the plan complete,
-// run 240), else 0.
+// plan_layout's exit status: 1 when the plan is not complete or
+// any move or leg "cannot be timed" (such a fault leaves the plan complete),
+// else 0.
 inline int PlanExitStatus(const PlanResult& r) {
   if (!r.plan.complete) return 1;
   for (const std::string& f : r.faults) {
@@ -308,7 +308,7 @@ inline int PlanExitStatus(const PlanResult& r) {
 // and the verifier finds no fault.
 PlanResult PlanLayout(const Layout& layout, const ModelPaths& paths,
                       const std::string& layout_sha256, const PlanOptions& options = {});
-// A mixed run (options.bay_modules, run 206): the bays of the layout's count
+// A mixed run (options.bay_modules): the bays of the layout's count
 // are the layout's, the others `twin`'s (one cell, another count; its file's
 // sha256 `twin_sha256`). The plan is the layout's and names its twin.
 PlanResult PlanMixed(const Layout& layout, const Layout& twin, const ModelPaths& paths,
@@ -362,7 +362,7 @@ PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& p
 VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths, const Plan& plan,
                                   const std::string& layout_sha256, const CheckReport& report,
                                   const VerifyOptions& options = {});
-// The same for any plan, a mixed run's too (Plan::bay_modules, run 206):
+// The same for any plan, a mixed run's too (Plan::bay_modules):
 // `twin`, its file's sha256 and its report for the bays of the twin's count.
 VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin, const ModelPaths& paths,
                                   const Plan& plan, const std::string& layout_sha256,

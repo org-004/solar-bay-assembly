@@ -1,5 +1,5 @@
-// Fastening at the seat: a line's optional field "fasten_at_seat" (the owner,
-// 2026-12-08; layout/layout_line.h), and the one definition of it for the
+// Fastening at the seat: a line's optional field "fasten_at_seat" (the owner's;
+// layout/layout_line.h), and the one definition of it for the
 // planner (layout/layout_plan.cc), the verifier (layout/layout_replay.cc) and
 // the measurer (layout/layout_measure.cc).
 //

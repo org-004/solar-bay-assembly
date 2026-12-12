@@ -191,7 +191,7 @@ Tool ReadTool(const Json& j, const std::string& path) {
          {"name", "does", "mass_kg", "length", "boxes", "waits_at", "wait_size", "basis", "source"},
          {"pair", "cups"});
   Tool t;
-  if (j.contains("cups")) {  // Task 484: the gripper's own cups.
+  if (j.contains("cups")) {  // The gripper's own cups.
     const Json& cj = j.at("cups");
     const std::string cp = Sub(path, "cups");
     Fields(cj, cp,
@@ -212,7 +212,7 @@ Tool ReadTool(const Json& j, const std::string& path) {
     t.cup_basis = String(cj.at("basis"), Sub(cp, "basis"));
     t.cup_source = String(cj.at("source"), Sub(cp, "source"));
   }
-  if (j.contains("pair")) {  // Run 331 (layout/layout_pair.h).
+  if (j.contains("pair")) {  // layout/layout_pair.h.
     const Json& pj = j.at("pair");
     const std::string pp = Sub(path, "pair");
     Fields(pj, pp, {"pitch_m", "open_m", "note"});
@@ -260,17 +260,17 @@ Track ReadTrack(const Json& j, const std::string& path) {
   if (j.contains("shares_beam_with")) {
     t.shares_beam_with = String(FIELD(j, path, "shares_beam_with"));
   }
-  if (j.contains("carriage_kg")) {  // layout/layout_parts.h, task 255.
+  if (j.contains("carriage_kg")) {  // layout/layout_parts.h.
     t.carriage_kg = Number(FIELD(j, path, "carriage_kg"));
     if (!(t.carriage_kg > 0.0 && t.carriage_kg < t.mass_kg)) {
       throw LayoutError(Sub(path, "carriage_kg"), "must be above 0 and below mass_kg");
     }
   }
-  if (j.contains("force_n")) {  // layout/layout_parts.h, task 255.
+  if (j.contains("force_n")) {  // layout/layout_parts.h.
     t.force_n = Number(FIELD(j, path, "force_n"));
     if (!(t.force_n > 0.0)) throw LayoutError(Sub(path, "force_n"), "must be above 0");
   }
-  if (j.contains("overtravel_m")) {  // layout/layout_parts.h, task 264.
+  if (j.contains("overtravel_m")) {  // layout/layout_parts.h.
     t.overtravel_m = Number(FIELD(j, path, "overtravel_m"));
     if (!(t.overtravel_m >= 0.0 && t.overtravel_m <= 0.1)) {
       throw LayoutError(Sub(path, "overtravel_m"), "must be in [0, 0.1]");
@@ -517,7 +517,7 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
       throw LayoutError(Sub(path, "speed_scale"), "must be in (0, 1]");
     }
   }
-  if (j.contains("move_torque_limit")) {  // layout/layout_parts.h, run 187.
+  if (j.contains("move_torque_limit")) {  // layout/layout_parts.h.
     a.move_torque_limit = Number(FIELD(j, path, "move_torque_limit"));
     if (!(a.move_torque_limit >= 0.5 && a.move_torque_limit <= 1.0)) {
       throw LayoutError(Sub(path, "move_torque_limit"), "must be in [0.5, 1]");
@@ -526,7 +526,7 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
       throw LayoutError(Sub(path, "move_torque_limit"), "is not with speed_scale");
     }
   }
-  if (j.contains("move_time_optimal")) {  // layout/layout_parts.h, task 240.
+  if (j.contains("move_time_optimal")) {  // layout/layout_parts.h.
     a.move_time_optimal = Number(FIELD(j, path, "move_time_optimal"));
     if (!(a.move_time_optimal >= 0.5 && a.move_time_optimal <= 1.0)) {
       throw LayoutError(Sub(path, "move_time_optimal"), "must be in [0.5, 1]");
@@ -535,13 +535,13 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
       throw LayoutError(Sub(path, "move_time_optimal"), "needs move_torque_limit");
     }
   }
-  if (j.contains("move_servo_inertia")) {  // layout/layout_parts.h, task 264.
+  if (j.contains("move_servo_inertia")) {  // layout/layout_parts.h.
     a.move_servo_inertia = Bool(FIELD(j, path, "move_servo_inertia"));
     if (a.move_servo_inertia && !(a.move_torque_limit > 0.0)) {
       throw LayoutError(Sub(path, "move_servo_inertia"), "needs move_torque_limit");
     }
   }
-  if (j.contains("leg_time_optimal")) {  // layout/layout_parts.h, task 268.
+  if (j.contains("leg_time_optimal")) {  // layout/layout_parts.h.
     a.leg_time_optimal = Number(FIELD(j, path, "leg_time_optimal"));
     if (!(a.leg_time_optimal >= 0.5 && a.leg_time_optimal <= 1.0)) {
       throw LayoutError(Sub(path, "leg_time_optimal"), "must be in [0.5, 1]");
@@ -550,7 +550,7 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
       throw LayoutError(Sub(path, "leg_time_optimal"), "needs move_torque_limit");
     }
   }
-  if (j.contains("off_axis_torque_limit")) {  // layout/layout_parts.h, task 385.
+  if (j.contains("off_axis_torque_limit")) {  // layout/layout_parts.h.
     a.off_axis_torque_limit = Number(FIELD(j, path, "off_axis_torque_limit"));
     if (!(a.off_axis_torque_limit >= 0.5 && a.off_axis_torque_limit <= 1.0)) {
       throw LayoutError(Sub(path, "off_axis_torque_limit"), "must be in [0.5, 1]");
@@ -568,8 +568,8 @@ Pallet ReadPallet(const Json& j, const std::string& path) {
           "source"},
          {"points", "frame", "dock"});
   Pallet p;
-  if (j.contains("dock")) p.dock = ReadPalletDock(j.at("dock"), Sub(path, "dock"));  // Task 490.
-  if (j.contains("frame")) {  // Run 331 (layout/layout_pair.h).
+  if (j.contains("dock")) p.dock = ReadPalletDock(j.at("dock"), Sub(path, "dock"));
+  if (j.contains("frame")) {  // layout/layout_pair.h.
     p.frame = Integer(j.at("frame"), Sub(path, "frame"));
     if (p.frame != 1 && p.frame != 2) throw LayoutError(Sub(path, "frame"), "is 1 or 2");
   }
@@ -596,7 +596,7 @@ Pallet ReadPallet(const Json& j, const std::string& path) {
   return p;
 }
 
-// A pallet's dock (task 490, layout/pallet_dock.h).
+// A pallet's dock (layout/pallet_dock.h).
 PalletDock ReadPalletDock(const nlohmann::json& j, const std::string& path) {
   Fields(j, path, {"lean_deg", "plate_m", "mass_kg", "rack", "stowed", "how", "basis", "source"},
          {});

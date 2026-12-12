@@ -1,4 +1,4 @@
-// Line I's fields (run 303): line.rails_held and held_after_swing read and
+// Line I's fields: line.rails_held and held_after_swing read and
 // refused, a stock's pick_offsets (two lanes), HeldRailSetAfter, and the
 // committed plan holding each rail at its work pose until its strap bolt's
 // work ends.

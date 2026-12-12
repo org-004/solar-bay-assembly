@@ -1,4 +1,4 @@
-// The fault count's looks (task 431, physics/fault_looks.cc) on a made-up
+// The fault count's looks (physics/fault_looks.cc) on a made-up
 // bay of two modules: a look missed on every try is a named, line-stopping
 // fault that stops the modules it serves; one a retry saves is a recovered
 // fault with its seconds. No physics.

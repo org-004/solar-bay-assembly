@@ -1,4 +1,4 @@
-// The held module's motion and the grip's loads in a physics run (task 442):
+// The held module's motion and the grip's loads in a physics run:
 // PhysicsRun::Impl::HeldLoads, written only with SBA_HELD_LOADS set to a file.
 //
 // The module hangs in the suction weld (arm/suction.h), a free body. While

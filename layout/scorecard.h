@@ -37,27 +37,25 @@
 //                                             whole cell for a layout with
 //                                             rows in rover_cell/mass/rows.csv
 //                                             (layout/cell_mass.h): a gate on
-//                                             each platform since 2026-12-09,
-//                                             not a measure to lower
+//                                             each platform, not a measure
+//                                             to lower
 //   P2  input_tolerance     higher  none      nothing is sensed
 //   P2  plan_s              lower   none      the plan file holds no time
 //
 // Beside cycle_s, as figures that are not ranked measures (Figure):
 // one_bay_s, bay 0 alone from the start of its tube_in to the end of its
-// bay_out (the figure cycle_s was before the plans held three bays; the
-// plan's bay_planned_s), and interval_s, from the end of bay 1's bay_out to
+// bay_out (the plan's bay_planned_s), and interval_s, from the end of bay 1's bay_out to
 // the end of bay 2's (none for a plan of one bay).
 //
 // The gates: every row of check_layout passes (figure: rows failed, limit
 // 0); the least clearance over the schedule, from VerifyPlan, is at least
 // the layout's margins.clearance_m; mass_in_transit_kg is at most 10,700 kg
-// (the owner's gate for one platform on its own truck, run 413) for a layout
+// (the owner's gate for one platform on its own truck) for a layout
 // without mass rows, each platform's at most 10,700 kg for one with them
-// (cell_mass.h); the worst demand of
-// torque over a motor's limit, by inverse dynamics over every arm, joint and
-// segment of the committed plan, is at most 1.0 (motor_torque_ratio, task
-// 199, layout/scorecard_torque.h: the card names the arm, joint, step and
-// ratio, and each arm that is not gated). Figures that the checker
+// (cell_mass.h); the worst demand of torque over a motor's limit, by inverse
+// dynamics over every arm, joint and segment of the committed plan, is at
+// most 1.0 (motor_torque_ratio, layout/scorecard_torque.h: the card names the
+// arm, joint, step and ratio, and each arm that is not gated). Figures that the checker
 // or the planner computes are taken from their code (CheckLayout,
 // VerifyPlan, TransportMassParts of layout/layout_rows.h), never computed again.
 //
@@ -95,7 +93,7 @@
 //   move the tube to stage ... -> unclamp, tube_in, clamp (a staged
 //                                 layout's transfer)
 //
-// The kinds of rover_cell/scores/rates.json that no step maps to (hand_over today) are
+// The kinds of rover_cell/scores/rates.json that no step maps to (hand_over) are
 // counted 0.
 //
 // The files:
@@ -156,7 +154,7 @@
 
 namespace cell::layout {
 
-// The owner's gate for what one platform carries, 10,700 kg (run 413), is
+// The owner's gate for what one platform carries, 10,700 kg, is
 // flat_rack::kTransitMassLimitKg: the checker's transport mass row takes it too.
 
 struct Measure {
@@ -223,10 +221,9 @@ struct OperationCount {
   double expected = 0.0;  // count x rate.
 };
 
-// Seconds a module over the owner's mix (2026-12-04; layout/scorecard.md,
-// "The mix"): three bays of 8 modules and three of 9 back to back, all the
-// seconds over all 51 modules, (cycle_s at 8 + cycle_s at 9) / 17. A layout
-// of 9 modules carries it when LAYOUT_DIR holds its 8-module twin <name>_m8
+// Seconds a module over the owner's mix (layout/scorecard.md, "The mix"): three bays of 8 modules
+// and three of 9 back to back, all the seconds over all 51 modules, (cycle_s at 8 + cycle_s at 9)
+// / 17. A layout of 9 modules carries it when LAYOUT_DIR holds its 8-module twin <name>_m8
 // (rover_cell/bay_count/make_m8.py) with a committed plan; ComputeMix makes it.
 //   measures, in this order: s_per_module (P0, the mix), s_per_module_m9
 //   (cycle_s at 9 / 9), s_per_module_m8 (the twin's cycle_s / 8),
@@ -238,7 +235,7 @@ struct Mix {
   std::string layout_m8_sha256, plan_m8_sha256;
   std::string bound_sha256, bound_m8_sha256;  // Empty when there is no file.
   // Of rover_cell/plans/mixed/<name>_mix.json, the mixed run whose changeover is
-  // in the measures (run 206); empty when there is none.
+  // in the measures; empty when there is none.
   std::string plan_mix_sha256;
   double cycle_s_m9 = 0.0, cycle_s_m8 = 0.0;
   std::optional<double> bound_s_m9, bound_s_m8;

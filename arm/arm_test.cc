@@ -26,7 +26,7 @@ constexpr double kHalfPi = 1.5707963267948966;
 // From the vendor URDF (kuka_quantec_support, kr210_r2700_2_macro.xacro):
 // joint ranges in radians and torque limits ("effort") in N m, each the lower
 // of the URDF's effort and KUKA's gear torque of the KR 210 R2700 prime
-// ($DYN_DAT[37..42], task 227): j3 6843.01 (effort 6988.84717) and j4 2173.09
+// ($DYN_DAT[37..42]): j3 6843.01 (effort 6988.84717) and j4 2173.09
 // (effort 2274.29199).
 struct VendorJoint {
   double lower;

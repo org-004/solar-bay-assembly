@@ -1,7 +1,7 @@
-// Task 261: a bay's shared rail under two modules set on unclamped rails.
+// A bay's shared rail under two modules set on unclamped rails.
 //
-// Task 260 (UnclampedRailsTest in bay/locate_physics_test.cc) set one module
-// on two rails held only by their tabs and saddles and located it. In a bay
+// UnclampedRailsTest (bay/locate_physics_test.cc) sets one module
+// on two rails held only by their tabs and saddles and locates it. In a bay
 // neighbours share a rail: module k and module k+1 both lie on rail k+1. This
 // test builds the smallest scene with a shared rail, two modules on three
 // free rails, and runs the plan's order: module 0 set and located 0, 2, 3, 1,
@@ -10,7 +10,7 @@
 // noses before module 1 is set (a pin arm that leaves before the neighbour's
 // set).
 //
-// The scene is 260's, part for part (bay/locate_scene.h): the tube fixed, each
+// The scene is UnclampedRailsTest's, part for part (bay/locate_scene.h): the tube fixed, each
 // rail a free body with its saddle on the tube's capsule and its tab in the
 // ring of the 14 mm hole, the modules' flanges and the rails' tops slotted,
 // eight noses on floating mounts each driven to the tool's 300 N; contacts,
@@ -23,22 +23,22 @@
 //   - a module is set level along the tube, turned round the tube by the
 //     mean roll of its two rails as they lie (a setter that sees the rails),
 //     and let go 0.2 mm above the highest corner of their tops; on rails at
-//     rest that is 260's start exactly.
+//     rest that is UnclampedRailsTest's start exactly.
 //   - module 0's noses stay at full lift while module 1 is set and located
 //     (as its pins), or are lowered at 20 mm/s and held 0.15 s before module
 //     1 is set (the second case).
 // Module 0 starts centred and from 3.5 across, +0.15 degrees, the worst of
-// R6 with the hole's tolerance; module 1 from each of 260's five placements
+// R6 with the hole's tolerance; module 1 from each of UnclampedRailsTest's five placements
 // and from the mirror of the worst, -3.5 across, -0.15 degrees, the one that
 // drives the shared rail the other way round the tube from module 0's.
 //
-// Task 263 holds the tube turned round its axis (the holder's angle, as
+// The tube-turn case holds the tube turned round its axis (the holder's angle, as
 // gravity turned the other way in the tube's frame; rails on at the tube's
 // angle, noses rising along the holes' axis) and adds a blind setter, which
 // sets each module level in the world over the axis whatever the rails'
 // roll; RunTurned prints one row a run.
 //
-// Task 265 tightens the straps (bay/strap_clamp.h) in the plan's order, rail
+// The strap-clamp case tightens the straps (bay/strap_clamp.h) in the plan's order, rail
 // 0, 1, 2, each bolt's force ramped from 0 to its preload in 0.4 s and held
 // 0.2 s, once both modules are located (their noses in), or once module 0 is
 // pinned (noses out, its four pins as stiff point joints to its rails) and
@@ -126,7 +126,7 @@ std::string TwoModuleSceneXml(bool pins) {
       xml += NoseBodyXml(Nose(m, h), p.x(), ModuleY(m) + p.y());
     }
   xml += "</worldbody>\n";
-  // Task 265: module 0's pins, off until it is pinned.
+  // Module 0's pins, off until it is pinned.
   if (pins) {
     xml += "<equality>\n";
     for (int h = 0; h < 4; ++h)
@@ -188,7 +188,7 @@ struct TwoRun {
   std::array<double, 4> m0_peak_late{};  // from module 1's set on
   std::array<double, kRails> tab_depth{1.0, 1.0, 1.0}, tab_shift{};
   std::array<double, kRails> peak_roll{};  // largest |roll| at any step
-  bool aim_short = false;                  // a hole left the tip less than it needs (263)
+  bool aim_short = false;                  // a hole left the tip less than it needs
   bool TabOut(int r) const {
     return tab_depth[r] <= 0.0 || tab_shift[r] > bay::kLocatingHoleDiameter / 2.0;
   }
@@ -361,7 +361,7 @@ class SharedRailTest : public ::testing::Test {
   }
 
   // Lets module m settle 0.3 s, aims its floats under the openings its
-  // settled pose leaves (260's aim) and raises its noses 0, 2, 3, 1.
+  // settled pose leaves (UnclampedRailsTest's aim) and raises its noses 0, 2, 3, 1.
   void SettleAndLocate(int m, Stage set, TwoRun& run) {
     for (int i = 0; i < static_cast<int>(0.3 / kTimestep); ++i) Step(set, run);
     Record(set, run);
@@ -393,7 +393,7 @@ class SharedRailTest : public ::testing::Test {
     mj_forward(model_.get(), data_.get());
     const Stage located = set == kM0Set ? kM0Located : kM1Located;
     for (int k = 0; k < 4; ++k) {
-      // Task 263's R4: module 1's holes on +X first, the order mirrored.
+      // R4: module 1's holes on +X first, the order mirrored.
       const int h = bay::kLocateOrder[k] ^ (m == 1 && plus_x_first_ ? 1 : 0);
       for (int i = 0; i < kPhaseSteps; ++i) {
         data_->ctrl[nose_act_[m][h]] = kRise * std::min(1.0, static_cast<double>(i) / kRiseSteps);
@@ -408,7 +408,7 @@ class SharedRailTest : public ::testing::Test {
   void RunModuleZero(const Start& start0, bool withdraw) {
     base_ = TwoRun{};
     mj_resetData(model_.get(), data_.get());
-    // Task 263: the tube turned by tube_turn_ round its axis (Y), the scene
+    // The tube turned by tube_turn_ round its axis (Y), the scene
     // in the tube's frame, so the world's gravity turned by -tube_turn_.
     model_->opt.gravity[0] = -gravity_ * std::sin(tube_turn_);
     model_->opt.gravity[2] = gravity_ * std::cos(tube_turn_);
@@ -511,7 +511,7 @@ class SharedRailTest : public ::testing::Test {
         run.m0_left_play ? "LEFT THE PLAY" : "always in play", Deg(run.MaxEndRoll()));
   }
 
-  // 260's "works", for both modules and all three rails.
+  // UnclampedRailsTest's "works", for both modules and all three rails.
   static void ExpectWorks(const TwoRun& run) {
     EXPECT_LT(run.diff01, kPi / 180.0);
     EXPECT_LT(run.diff12, kPi / 180.0);
@@ -549,12 +549,12 @@ class SharedRailTest : public ::testing::Test {
     std::printf("largest common turn of the rails at the end: %.4f deg\n", Deg(largest_turn));
   }
 
-  // Task 263: 261's verdict as a value: every hole of both modules within
+  // This test's verdict as a value: every hole of both modules within
   // the pins' play (module 0's at every step from module 1's set on), each
   // module's two rails within 1 degree of each other from its set on, the
   // tabs in, every nose fully in (its 300 N enough). The tip's aim (an
   // opening of at least tip and clearance at each hole once the module has
-  // settled, which 261 expected) is printed, not counted: the noses enter
+  // settled, which the design expects) is printed, not counted: the noses enter
   // regardless.
   static bool Passes(const TwoRun& run) {
     bool ok = run.diff01 < kPi / 180.0 && run.diff12 < kPi / 180.0 && !run.m0_left_play;
@@ -619,7 +619,7 @@ class SharedRailTest : public ::testing::Test {
     return out;
   }
 
-  // Task 265. Module 0's pins in where its holes lie now: each pin a point
+  // Module 0's pins in where its holes lie: each pin a point
   // joint between the frame's hole and the rail's, at no strain.
   void PinModuleZero() {
     for (int h = 0; h < 4; ++h) {
@@ -758,13 +758,13 @@ class SharedRailTest : public ::testing::Test {
         c.tension[0], c.tension[1], c.pass ? "PASS" : "FAIL");
   }
 
-  // Task 265: the clamp; module 0's pins (with_pins_ builds them).
+  // The clamp; module 0's pins (with_pins_ builds them).
   bool with_pins_ = false, pin_m0_ = false, clamping_ = false;
   std::array<double, kRails> clamp_f_{};
   double clamp_scale_ = 1.0, clamp_offset_ = 0.0, clamp_mu_ = bay::kLocateFriction;
   std::array<int, 4> pin_eq_{-1, -1, -1, -1};
 
-  // Task 263: the tube's turn round its axis (radians, + turns the holes
+  // The tube's turn round its axis (radians, + turns the holes
   // towards +X), the blind setter (a module set level in the world, centred
   // over the axis, whatever the rails' roll), the aim's shortfall recorded
   // rather than expected, and module 1 located +X first.
@@ -780,7 +780,7 @@ class SharedRailTest : public ::testing::Test {
   std::array<std::array<int, 4>, kModules> nose_body_{}, nose_act_{}, nose_z_qpos_{};
 };
 
-// Task 263's grid: module 0 centred and from the worst, module 1 centred,
+// The tube-turn grid: module 0 centred and from the worst, module 1 centred,
 // from the worst and from its mirror after each, module 0's pins in.
 const Plan& TurnPlan() {
   const Start& mirror = ModuleOneStarts().back();
@@ -814,7 +814,7 @@ TEST_F(SharedRailTest, DISABLED_TubeTurnSweep) {
 }
 
 #if defined(SBA_TUBE_TURN_WEEKLY)
-// Task 263's weekly twin (//bay:tube_turn_physics_weekly_test): the grid with
+// The weekly tube-turn test (//bay:tube_turn_physics_weekly_test): the grid with
 // the tube held turned +0.8 and -0.8 degrees (the holder's limit), rails on
 // at the tube's angle, for each setter; then R4 on a level tube.
 TEST_F(SharedRailTest, TubeAtTheHoldersLimitSetterSeesTheRails) {
@@ -845,7 +845,7 @@ TEST_F(SharedRailTest, LevelTubeModuleOneLocatedPlusXFirst) {
             std::vector<bool>({true, true, true, true, false, true}));
 }
 #elif defined(SBA_STRAP_CLAMP_WEEKLY)
-// Task 265 (//bay:strap_clamp_physics_weekly_test): the scene with module 0's
+// The weekly strap-clamp test (//bay:strap_clamp_physics_weekly_test): the scene with module 0's
 // pins built in.
 class StrapClampTest : public SharedRailTest {
  protected:
@@ -853,7 +853,7 @@ class StrapClampTest : public SharedRailTest {
     with_pins_ = true;
     SharedRailTest::SetUp();
   }
-  // 263's two tightest starts at `deg`, clamped at (a) and (b).
+  // The tube-turn grid's two tightest starts at `deg`, clamped at (a) and (b).
   std::vector<bool> Grid(double deg) {
     tube_turn_ = deg * kPi / 180.0;
     blind_ = false;
@@ -923,7 +923,7 @@ TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstPinned) {
   RunAll({{kWorst, {kWorst, mirror}}, {kCentred, {mirror}}}, false);
 }
 
-// Task 263 on a push: the two runs of the tube at the holder's limit with
+// On a push, the two runs of the tube at the holder's limit with
 // the tightest margins, setter that sees the rails: the largest difference
 // between module 1's rails (+0.8, both from the worst) and the largest hole
 // error across (-0.8, module 0 centred, module 1 from the mirror).

@@ -7,8 +7,7 @@
 // Microsoft's give different numbers for the same seed. The draws here are
 // written out on the generator's raw outputs instead. Each one is, bit for
 // bit, what libstdc++ (GCC 11 to 16) gives for the same call on the same
-// generator, so code moved onto them draws exactly what it drew before on
-// this repository's own toolchain.
+// generator, so on this repository's own toolchain they match the library's.
 //
 // Not covered here, and as important: the order of draws. In
 //

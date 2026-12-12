@@ -11,7 +11,7 @@
 // parameterized by the layout's name. The checker's report is made once and shared
 // (VerifyPlanWithReport); a one-posture layout's is read from the file its
 // check_report rule in BUILD.bazel made once per layout and checker build
-// (layout/layout_report_file.h, run 039), so no shard makes it again.
+// (layout/layout_report_file.h), so no shard makes it again.
 
 #include <algorithm>
 #include <cstdio>
@@ -39,23 +39,19 @@
 namespace cell::layout {
 namespace {
 
-// The staged layouts with a committed plan: the rover cell's first plan,
-// the rover replayed where it is (run 107), which the made-up plans use too,
-// its plan on the shared envelope's portal (run 115) and that cell with its
-// pin work shared and its legs quicker (run 118), and that schedule on the
-// cell with a second module arm (run 130), the rover beneath the modules
-// (run 173, one and two rovers), its module sets reordered (run 142) and that
-// cell with two rovers and run 193's legs, that cell building a bay of
-// 8 modules (task 196), and its modules taken ahead of their rails' bolts
-// (run 192); v6, v6_two and v8 with each KR 210 move timed from
-// its own torque (run 187: v9, v9_two, v10), and v8_ta so timed at 9 and at
-// 8 modules (task 209: v11, v11_m8); v11 with its small arms so timed (task 223: v12,
-// v12_m8); v12 on the motors from KUKA's data with runs 216, 218 and 221's levers (task 227:
-// v13, v13_m8); v13 with task 240's and 222's levers (task 248: v14, v14_m8); v14 with
-// a module's set after its rails' sets (task 262: v15, v15_m8); v15 with its legs timed
-// time-optimally (task 268: v15_legs, v15_legs_m8); v15_legs with pin_arm_c's magazine at
-// platform b's +Y end (tasks 267, 278: v16_legs, v16_legs_m8); v16_legs with every track at
-// its maker's figures and task 264's remedy (task 270: v17_legs, v17_legs_m8).
+// The staged layouts with a committed plan: the rover cell's first plan, the rover replayed
+// where it is (which the made-up plans use too), its plan on the shared envelope's portal, that
+// cell with its pin work shared and its legs quicker, and that schedule on the cell with a
+// second module arm, the rover beneath the modules (one and two rovers), its module sets
+// reordered and that cell with two rovers and bounded legs, that cell building a bay of 8
+// modules, and its modules taken ahead of their rails' bolts; v6, v6_two and v8 with each
+// KR 210 move timed from its own torque (v9, v9_two, v10), and v8_ta so timed at 9 and at 8
+// modules (v11, v11_m8); v11 with its small arms so timed (v12, v12_m8); v12 on the motors from
+// KUKA's data with more levers (v13, v13_m8, then v14, v14_m8); v14 with a module's set after
+// its rails' sets (v15, v15_m8); v15 with its legs timed time-optimally (v15_legs,
+// v15_legs_m8); v15_legs with pin_arm_c's magazine at platform b's +Y end (v16_legs,
+// v16_legs_m8); v16_legs with every track at its maker's figures and a remedy for the rest
+// (v17_legs, v17_legs_m8).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "rover_cell_v1",         "rover_cell_v2",          "rover_cell_v3",
@@ -144,8 +140,8 @@ const Committed& TheCommitted(const std::string& name) {
 #define NEED_LAYOUT_OF(name)               \
   const Committed& c = TheCommitted(name); \
   if (!c.error.empty()) FAIL() << c.error;
-// The cases on a made-up bay read the chosen version's layout (rover_cell_v15,
-// whose report a push makes), run 246; they read rover_cell_v1's before.
+// The cases on a made-up bay read the chosen version's layout (rover_cell_v17_legs,
+// whose report a push makes).
 #define NEED_LAYOUT() NEED_LAYOUT_OF("rover_cell_v17_legs")
 
 // And the committed plan, skipped while there is none.
@@ -174,8 +170,8 @@ std::string Short(int index) {
 // The indices of StagedNames(), named.
 const auto kStagedIndices = ::testing::Range(0, static_cast<int>(StagedNames().size()));
 // The plans that verify whole: all but rover_cell_v1's, whose pin arm A and
-// module arm pass through the lane's platforms' side rails since the rewrite
-// made the platforms obstacles (V1Plan below; run 154).
+// module arm pass through the lane's platforms' side rails, which are obstacles
+// (V1Plan below).
 const auto kVerifiedIndices = ::testing::Range(1, static_cast<int>(StagedNames().size()));
 std::string ShortName(const ::testing::TestParamInfo<int>& i) { return Short(i.param); }
 
@@ -338,10 +334,9 @@ void Put(Plan& p, int a, const std::string& kind, int step, double t0, double t1
   row = {wait, s, after};
 }
 
-// modules_while_bolting (layout/layout.h, run 130) is opt-in: of the staged
+// modules_while_bolting (layout/layout.h) is opt-in: of the staged
 // layouts with a committed plan only those whose rails and modules are set
-// by two arms (rover_cell_v4, v5 and v6, which keep v4's arms) carry it, so every
-// other plan is as before.
+// by two arms (rover_cell_v4, v5 and v6, which keep v4's arms) carry it.
 TEST(ModulesWhileBolting, OnlyTheCellWithTwoLeadersOptsIn) {
   for (const std::string& name : StagedNames()) {
     std::string why;
@@ -543,7 +538,7 @@ TEST_P(CommittedPlan, IsCompleteAndRoundTrips) {
   EXPECT_EQ(c.plan.layout_sha256, c.sha256);
 }
 
-// AC4: each bay's events in time order are tube_in, clamp, transfer,
+// Each bay's events in time order are tube_in, clamp, transfer,
 // transfer, release, bay_out; each transfer takes transfer_s.
 TEST_P(CommittedPlan, EachBaysEventsAreInOrder) {
   NEED_COMMITTED();
@@ -607,7 +602,7 @@ TEST_P(Schedule, PassesTheVerifier) {
   const double floor = c.plan.figures.clearance_m - VerifyOptions{}.tolerance_m;
   EXPECT_GE(r.least_clearance_m, floor);
   EXPECT_GE(r.least_arm_to_arm_m, floor);
-  // C16: the pairs in working zones are held to work_clearance_m, and only a
+  // The pairs in working zones are held to work_clearance_m, and only a
   // layout with the field has any.
   const double work = c.layout.margins.work_clearance_m;
   if (work > 0.0) {
@@ -625,7 +620,7 @@ TEST_P(Schedule, PassesTheVerifier) {
       r.least.empty() ? "" : r.least[0].b.c_str(), r.least_arm_to_arm_m, r.least_joint_margin_deg);
 }
 
-// rover_cell_v1's committed plan, made before the lane's platforms were
+// rover_cell_v1's committed plan, made without the lane's platforms as
 // obstacles, meets them: its faults are pin arm A's tool and the module
 // arm's held module in a platform's side rail, nothing else.
 TEST(V1Plan, MeetsOnlyThePlatformsSideRails) {
@@ -685,7 +680,7 @@ TEST_P(TamperedPlan, AnArmOffItsWaitPoseDuringATransferIsFound) {
   ASSERT_NE(e, nullptr);
   const double mid = 0.5 * (e->t0 + e->t1);
   // The last arm waiting at the transfer's middle: under ways_when_clear an arm
-  // may still be going back to wait then (v16_legs_m8's pin_arm_c, task 278).
+  // may still be going back to wait then (v16_legs_m8's pin_arm_c).
   const auto waits = [mid](const Segment& g) {
     return g.kind == "wait" && g.t0 < mid && mid < g.t1 && !g.path.empty();
   };
@@ -723,7 +718,7 @@ TEST_P(TamperedPlan, AShortTransferIsFound) {
   const double was = e->t1 - e->t0;
   e->t1 -= 10.0;
   const VerifyReport r = Verify(c, p, Quick());
-  // The rover's own transfer_s (run 107).
+  // The rover's own transfer_s.
   char takes[96];
   std::snprintf(takes, sizeof(takes), "bay 2: the transfer to stage 2 takes %.3f s", was - 10.0);
   EXPECT_TRUE(AnyFault(r, {takes, "transfer_s is"})) << Faults(r);

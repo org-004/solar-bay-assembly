@@ -1,12 +1,12 @@
 // A wait at the approach pose: a line's optional field "wait_at_approach"
-// (the owner, 2026-12-09; layout/layout_line.h), and the one definition of it
+// (the owner's; layout/layout_line.h), and the one definition of it
 // for the planner (layout/layout_plan.cc) and the verifier
 // (layout/layout_replay.cc).
 //
 // The scheduler places a step as one block (its move, approach leg, work
 // and retreat leg) and, where the block is not free of the other arms at
-// its ready time, starts the whole of it 0.25 s later until it is. A wait
-// could therefore stand only before the move: an arm that brings a module
+// its ready time, starts the whole of it 0.25 s later until it is. Without the
+// field a wait can stand only before the move: an arm that brings a module
 // to a place whose neighbour is still in the other arm's grip stays at the
 // pallet, holding it, and leaves so as to arrive when the grip lets go.
 //
@@ -20,7 +20,7 @@
 //   - the arm waits at the approach pose, holding its part, until its way
 //     down is free: the fewest 0.25 s, then shortened within that last
 //     step by halving it four times (to 1/64 s), each length tested;
-//   - the approach leg, the work and the retreat leg follow as they were.
+//   - the approach leg, the work and the retreat leg follow as in the whole block.
 // Every instant of the split block is tested as any block's is
 // (Planner::Check: clearance_m + plan_pad_m from every other arm and what it
 // holds, at every sample), the standing arm included. The approach pose is

@@ -84,7 +84,7 @@ TEST(LayoutStageRows, TheTubeAtRestIsHeldToEveryItemsBoxes) {
   EXPECT_TRUE(Contains(rest2->detail, "item_stand_block")) << rest2->detail;
 }
 
-// staging.stages[].holes (run 131): pin arms that follow the tube work
+// staging.stages[].holes: pin arms that follow the tube work
 // the holes of an earlier stage's module at a later stage.
 std::string LayoutPath(const std::string& name) {
   const char* dir = std::getenv("LAYOUT_DIR");
@@ -111,7 +111,7 @@ TEST(StageHoles, AHoleIsWorkedAtTheStageThatNamesIt) {
   EXPECT_TRUE(Has(two.points.at("swage"), 11));
   EXPECT_EQ(two.points.at("locate").size(), 12u);
   EXPECT_EQ(ScopeOfStage(*follow, 2).points.at("pin").size(), 16u);
-  // Without the field a hole goes with its module, as before.
+  // Without the field a hole goes with its module.
   const std::optional<Layout> ma2 = LoadLayout(LayoutPath("rover_cell_v2_ma2"), &error);
   ASSERT_TRUE(ma2.has_value()) << error;
   EXPECT_EQ(StageOfPoint(*ma2, "locate", 8), 0);

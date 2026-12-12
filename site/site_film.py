@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""site_film.py: the site filling with bays, played back from a record of the site model (task 334).
+"""site_film.py: the site filling with bays, played back from a record of the site model.
 
     python3 site/site_film.py RECORD [--gif OUT.gif] [--close OUT.gif] [--mp4 OUT.mp4]
                               [--stills OUT.png] [--json OUT.json] [--raw DIR]
@@ -14,7 +14,7 @@ film's. Nothing is typed in: what a frame says comes from the record or the film
 
   --gif    the whole build from above, 720 px wide, for the README
   --mp4    the same at 1920x1080, --seconds long (default 36), H.264; made on request only: the
-           README's film script no longer writes it, and the README shows one resolution (the
+           README shows one resolution (the
            landing page's film is drawn with it and kept at 720 lines: landing_films.sh site)
   --close  a closer view of the same record: a few rows next to the cell over --close-hours of
            working time, chosen by the record (the window in which the cell stands still and the
@@ -138,9 +138,7 @@ class Record:
         self.wait_t0 = [w["t0"] for w in self.cell_waits]
         p = self.header["params"]
         self.hours, self.starts = p["hours_a_day"], p["work_starts_h"]
-        self.window = max(
-            self.hours, p.get("window_h", self.hours)
-        )  # the working window (task 375)
+        self.window = max(self.hours, p.get("window_h", self.hours))  # the working window
         self.module_w = self.header["site"]["module_w"]
         self.t_first = 0.0
         self.t_last = self.set_times[-1]
@@ -149,7 +147,7 @@ class Record:
     def placed(self, t):
         """(bays, modules) set by working time t."""
         # 1 us of slack: working time t comes back from the clock (site_clock's round trip), which can
-        # land an ulp short of a bay's set time (the last frame at 9.11 h days, task 375)
+        # land an ulp short of a bay's set time (the last frame at 9.11 h days)
         i = bisect.bisect_right(self.set_times, t + 1e-6)
         return i, (self.cum_modules[i - 1] if i else 0)
 
@@ -188,7 +186,7 @@ class Record:
     def case(self):
         """The case in words: the reference, or what differs from it and what limits it."""
         c = self.header["case"]
-        second = self.header["site"].get("case")  # task 380: a second site names its case itself
+        second = self.header["site"].get("case")  # a second site names its case itself
         if not c:
             return second or "the reference case"
         s = self.summary
@@ -274,7 +272,7 @@ def labels(rec, c, video_s_per_clock_s):
         cell = state.get(rec.cell_state(t), rec.cell_state(t))
     elif (
         h_in_day < rec.window
-    ):  # task 375: the weather's and the public holidays' stop, averaged, ends the window
+    ):  # the weather's and the public holidays' stop, averaged, ends the window
         cell = "stopped %s-%s: %s" % (
             site_clock.label(rec.hours * 3600.0, rec.starts)[1],
             site_clock.label(rec.window * 3600.0, rec.starts)[1],
@@ -530,11 +528,9 @@ class Film:
 
     def draw_tracks(self):
         g, v = self.rec.header["geometry"], self.view
-        widths = g.get("corridor_widths_m") or [g["corridor_width_m"]] * len(
-            g["corridors_y"]
-        )  # task 482
+        widths = g.get("corridor_widths_m") or [g["corridor_width_m"]] * len(g["corridors_y"])
         for cy, w in zip(g["corridors_y"], widths):
-            if w <= 0:  # no corridor (the reference's outer two since task 482)
+            if w <= 0:  # no corridor (the reference's outer two)
                 continue
             half = w / 2.0
             self.clip(*v.box(-50.0, cy - half, g["width_m"] + 50.0, cy + half), GRAVEL)
@@ -695,8 +691,8 @@ class Film:
                 self.clip(*a, LADEN, f)
 
     def site_label(self, f):
-        """Task 380: a second site's label, from the record's header (the site file's own words), in a dark box
-        on the map: beside the site when there is room, else across the map's foot."""
+        """A second site's label, from the record's header (the site file's own words), in a dark
+        box on the map: beside the site when there is room, else across the map's foot."""
         rec, v, u = self.rec, self.view, self.u
         mx0, my0, mx1, my1 = self.map
         pad = int(round(16 * u))
@@ -776,9 +772,7 @@ class Film:
         f.text(x, y, "this run: %s modules a day," % fmt_int(s["modules_per_day"]), s2, AMBER)
         y += line
         f.text(x, y, "the site in %.1f days" % s["days"], s2, AMBER)
-        if s.get(
-            "ramp_days_lost"
-        ):  # task 408: the first weeks' days are in the build's, not on the clock
+        if s.get("ramp_days_lost"):  # the first weeks' days are in the build's, not on the clock
             y += line
             f.text(
                 x, y, "%.1f of them the first weeks' slower start" % s["ramp_days_lost"], s2, DIM
@@ -814,7 +808,7 @@ class Film:
 def overview_box(rec):
     g = rec.header["geometry"]
     if rec.header["site"].get("label") and g["height_m"] > 1.5 * g["width_m"]:
-        # task 380: a long, narrow second site stands at the map's left; its label goes beside it
+        # a long, narrow second site stands at the map's left; its label goes beside it
         return (-12.0, -12.0, g["height_m"] + 4.0, g["height_m"] + 4.0)
     return (-12.0, -12.0, g["width_m"] + 4.0, g["height_m"] + 4.0)
 
@@ -1024,7 +1018,7 @@ def probe(path):
 
 
 def crew_json(s):
-    """The crew by trade and its output per person for the record's summary (task 347; site_crew.py),
+    """The crew by trade and its output per person for the record's summary (site_crew.py),
     from site/reference_site.json at this checkout (site_film.sh runs on a clean commit)."""
     import site_crew
     import site_inputs
@@ -1153,7 +1147,7 @@ def main(argv):
             "hours_a_day": s["hours_a_day"],
             "moves": s["moves"],
             "modules_per_day": round(s["modules_per_day"], 1),
-            # task 462: the whole number the film burns and site_run.py prints (1285.46 is 1,285, not the
+            # the whole number the film burns and site_run.py prints (1285.46 is 1,285, not the
             # 1,286 of rounding the 1285.5 above again); pages.py shows it
             "modules_per_day_whole": int(round(s["modules_per_day"])),
             "mw_per_day": round(s["mw_per_day"], 3),
@@ -1173,7 +1167,7 @@ def main(argv):
         }
         if (
             "rover_modules" in s
-        ):  # records since task 339: the figure counts the rovers' modules only
+        ):  # a record with rover_modules: the figure counts the rovers' modules only
             out["others_per_day"] = round(s["others_modules"] / s["days"], 1)
             out["crew"] = crew_json(s)
         if a.best:

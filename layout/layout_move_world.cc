@@ -1,5 +1,5 @@
 // MoveWorld (layout/layout_plan.h): one arm's move against the bay and the
-// other arms at their wait poses. Moved out of layout_plan.cc (run 303).
+// other arms at their wait poses.
 
 #include "layout/layout_plan.h"
 

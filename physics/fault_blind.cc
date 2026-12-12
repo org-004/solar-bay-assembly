@@ -1,4 +1,4 @@
-// The rivet and nut arms without their own looks (task 499). See
+// The rivet and nut arms without their own looks. See
 // physics/fault_blind.h.
 
 #include "physics/fault_blind.h"

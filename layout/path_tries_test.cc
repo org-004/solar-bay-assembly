@@ -1,4 +1,4 @@
-// A layout's path_tries (layout/layout.h, run 042): each move searched from
+// A layout's path_tries (layout/layout.h): each move searched from
 // that many seeds, the quickest timed path kept. With the field the planner
 // keeps the quickest of the paths (QuickestPath), the plan file names the
 // figure and the verifier holds a plan to the layout's. Without it nothing
@@ -43,13 +43,13 @@ std::string LayoutPath(const std::string& name) {
   return Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
 }
 
-// A rover layout without the field (v27), one with it (v28), and the one
-// whose committed plan is checked here (v26, without the field).
+// A rover layout without the field (rover_cell_v2), one with it (rover_cell_v3), and the
+// one whose committed plan is checked here (rover_cell_v1, without the field).
 constexpr const char* kNoTries = "rover_cell_v2";
 constexpr const char* kTries = "rover_cell_v3";
 constexpr const char* kV1 = "rover_cell_v1";
 
-// v27 with path_tries set to `tries` (null: none), written under the test's
+// rover_cell_v2 with path_tries set to `tries` (null: none), written under the test's
 // own directory and loaded.
 std::optional<Layout> WithTries(const nlohmann::json& tries, std::string* error) {
   nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath(kNoTries)));
@@ -93,7 +93,7 @@ TEST(PathTries, TheFieldIsReadAndBounded) {
   }
 }
 
-// ArmMotion of the first KR 20 of v27's scene (pin_arm_a).
+// ArmMotion of the first KR 20 of rover_cell_v2's scene (pin_arm_a).
 ArmMotion Kr20Motion(const PlanFigures& f) {
   std::string error;
   const std::optional<Layout> l = LoadLayout(LayoutPath(kNoTries), &error);

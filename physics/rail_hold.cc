@@ -1,4 +1,4 @@
-// The rail station's hold (task 428): physics/rail_hold.h.
+// The rail station's hold: physics/rail_hold.h.
 
 #include "physics/rail_hold.h"
 

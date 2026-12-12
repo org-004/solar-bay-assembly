@@ -48,7 +48,7 @@ void Widen(TorqueDemand* into, const std::array<double, 7>& r) {
   for (int j = 0; j < 7; ++j) into->ratio[j] = std::max(into->ratio[j], r[j]);
 }
 
-// A pin magazine (run 204): no geoms, 0.5 kg, carried at the tool's working
+// A pin magazine: no geoms, 0.5 kg, carried at the tool's working
 // site (physics/physics_arm.cc welds it there; the checker's payload rows
 // count the same mass, layout/layout_check.cc, kPinMagazineMass).
 constexpr char kMagazine[] = "pin magazine";
@@ -113,7 +113,7 @@ std::unique_ptr<ArmDynamics> ArmDynamics::Create(const Layout& layout, const Mod
     if (error != nullptr) *error = "no arm \"" + arm + "\"";
     return nullptr;
   }
-  // An arm on no track (a line's fixed arms, run 284) has six axes: the
+  // An arm on no track (a line's fixed arms) has six axes: the
   // seventh is held at zero with no motor (limit 1, demand 0).
   d->servo_inertia_ = use->move_servo_inertia;
   // The limits from the model with the arm's first tool.
@@ -183,7 +183,7 @@ ArmDynamics::Model* ArmDynamics::Get(const std::string& tool, const std::string&
   }
   // What implicitfast takes implicitly of each axis at the run's timestep:
   // its position servo's velocity gain (bias -kv qdot, times gear squared in
-  // joint space) and its damping (task 264).
+  // joint space) and its damping.
   const mjModel& mm = *m.model;
   for (int j = 0; j < 7; ++j) {
     double kv = 0.0;
@@ -406,7 +406,7 @@ const ArmUse* UseOf(const Layout& layout, const std::string& arm) {
 }
 
 // A pair arm's limit and time-optimal fraction while it holds one module off
-// the flange's axis (off_axis_torque_limit, task 385): the lower of each.
+// the flange's axis (off_axis_torque_limit): the lower of each.
 void OffAxis(const ArmUse* use, const std::string& held, double* limit, double* optimal) {
   if (use == nullptr || !(use->off_axis_torque_limit > 0.0) || !HoldsOffAxis(*use, held)) return;
   *limit = std::min(*limit, use->off_axis_torque_limit);

@@ -1,4 +1,4 @@
-// Task 414: fault_count's records (fault_record.h).
+// fault_count's records (fault_record.h).
 #include "field_placement/fault_record.h"
 
 #include <algorithm>
@@ -140,12 +140,12 @@ std::string CacheLine(const Outcome& o) {
   std::string s = F("bay %d %d %d %d %s %d %.17g %.17g", o.site, o.p, o.type, o.counts ? 1 : 0,
                     Underscored(o.gate).c_str(), o.stop_phase, o.placed_s, o.release_s);
   for (int k = 0; k < kLimitCount; ++k) s += F(" %.17g %d", o.value[k], o.stage[k]);
-  if (!o.signals.empty() || o.cpu_s >= 0) {  // task 501
+  if (!o.signals.empty() || o.cpu_s >= 0) {
     s += F(" sig %zu", o.signals.size());
     for (double v : o.signals) s += F(" %.9g", v);
     s += F(" cpu %.3f", o.cpu_s);
   }
-  if (!o.judged.empty()) {  // task 513
+  if (!o.judged.empty()) {
     s += F(" judged %zu", o.judged.size());
     for (double v : o.judged) s += F(" %.17g", v);
   }
@@ -169,12 +169,12 @@ bool ParseCacheLine(const std::string& line, Outcome* o) {
   o->counts = counts != 0;
   o->gate = Spaced(gate);
   if (!w) return false;
-  size_t n = 0;  // task 501: the signals, when the line has them
+  size_t n = 0;  // the signals, when the line has them
   if (w >> a && a == "sig" && w >> n) {
     o->signals.resize(n);
     for (double& v : o->signals) w >> v;
     if (w >> a && a == "cpu") w >> o->cpu_s;
-    if (w >> a && a == "judged" && w >> n) {  // task 513
+    if (w >> a && a == "judged" && w >> n) {
       o->judged.resize(n);
       for (double& v : o->judged) {
         w >> a;
@@ -343,7 +343,7 @@ std::string CountRecord(const RecordInput& in) {
     if (within) {
       for (int k = 0; k < kLimitCount; ++k)
         if (rows[k].id !=
-            "drive")  // the drive is driven at its limit by design (464): every bay at 100 %
+            "drive")  // the drive is driven at its limit by design: every bay at 100 %
           margins.push_back({o.value[k] / rows[k].limit, rows[k].what, o.value[k], rows[k].limit,
                              static_cast<int>(i)});
       continue;
@@ -454,7 +454,7 @@ std::string CountRecord(const RecordInput& in) {
   }
   if (ranked.empty()) r += "none\n";
 
-  // R6: the three tightest margins among the bays within every limit.
+  // The three tightest margins among the bays within every limit.
   std::sort(margins.begin(), margins.end(), [](const Margin& a, const Margin& b) {
     return a.use != b.use ? a.use > b.use : a.i < b.i;
   });

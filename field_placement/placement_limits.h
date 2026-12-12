@@ -1,8 +1,6 @@
-// Task 414: the limits a placement is judged against, shared by
-// placement_sweep (its margins and "within every gate and every limit", task
-// 200) and fault_count (each limit passed is a fault of its kind). Moved
-// from placement_sweep.cc unchanged: the rows, their order, labels and
-// limits are task 146's to 418's.
+// The limits a placement is judged against, shared by placement_sweep (its
+// margins and "within every gate and every limit") and fault_count (each limit
+// passed is a fault of its kind).
 #ifndef FIELD_PLACEMENT_PLACEMENT_LIMITS_H_
 #define FIELD_PLACEMENT_PLACEMENT_LIMITS_H_
 
@@ -30,19 +28,18 @@ struct LimitRow {
   std::function<int(const Placement&)> stage;
 };
 
-// Task 501: judged on `judged`: kRawPeak (each physics step's value, as
-// since task 146; placement_sweep) or kCfc60 (the net axial joint force and
-// the drive's force after release's start through SAE J211-1's CFC 60,
-// joint_signal.h; the entry's traction stays its peak). Task 513: kFrame (the
-// net axial joint force's mean over 1/omega of the masts' along frame,
-// joint_signal.h's kFrameWindow: fault_count's default). On every judging the
+// Judged on `judged`: kRawPeak (each physics step's value; placement_sweep),
+// kCfc60 (the net axial joint force and the drive's force after release's
+// start through SAE J211-1's CFC 60, joint_signal.h; the entry's traction stays
+// its peak) or kFrame (the net axial joint force's mean over 1/omega of the
+// masts' along frame, joint_signal.h's kFrameWindow: fault_count's default). On every judging the
 // drive's force within kForceRangeWrite of its limit is at it (AtLimit: its
 // forcerange is written to 0.1 N).
 enum class Judged { kRawPeak, kCfc60, kFrame };
 inline constexpr Judged kJudgings[] = {Judged::kRawPeak, Judged::kCfc60, Judged::kFrame};
 std::vector<LimitRow> LimitRows(const BayFigures& bay, Judged judged = Judged::kRawPeak);
 
-// Task 200: a placement that counts (every gate) with every peak within its limit.
+// A placement that counts (every gate) with every peak within its limit.
 bool WithinLimits(const Placement& p, const BayFigures& bay);
 
 }  // namespace cell::field_placement

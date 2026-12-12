@@ -1,5 +1,5 @@
-"""Task 356's weather study (docs/site-weather/report.md, Appendix B), committed by task 358 unchanged
-but for this header. Run by weather.sh, which fetches the data.
+"""The weather study's loader (docs/site-weather/report.md, Appendix B). Run by weather.sh, which
+fetches the data.
 
 Load station (NOAA ISD 94910099999 = BoM 072150 Wagga Wagga AMO) and ERA5 (Open-Meteo archive) hourly data
 into one table keyed by UTC hour. Stdlib only. Usage: python3 -I load.py DATA_DIR OUT.json"""

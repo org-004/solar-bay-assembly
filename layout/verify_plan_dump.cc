@@ -1,8 +1,7 @@
 // Replays a committed plan through the verifier (VerifyPlanWithReport, with
 // the layout's checker report as the tests take it) and prints every figure
 // of the report to stdout, doubles to 17 digits, so that two builds' dumps
-// can be diffed; the verify's wall time goes to stderr. Run 186 used it to
-// show a faster verifier changes nothing:
+// can be diffed; the verify's wall time goes to stderr.
 //   bazel run --config=agent --config=opt //layout:verify_plan_dump -- rover_cell_v3 \
 //       [repeat [keep [all]]]
 // LAYOUT_DIR and PLAN_DIR as the tests take them.

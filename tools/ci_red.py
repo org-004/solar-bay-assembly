@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ci_red: when CI goes red, say which tests failed and which commits it covers (task 451).
+"""ci_red: when CI goes red, say which tests failed and which commits it covers.
 
 tools/check.sh runs only the fast tier by default; the slow tier (size "large" and
 "enormous" tests, the weekly replay) is checked on main by CI after a change lands,

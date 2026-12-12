@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The files derived from the whole tree, written after a change lands by the publish job (task 450).
+"""The files derived from the whole tree, written after a change lands by the publish job.
 
     python3 tools/publish/publish.py run [--force]   # the job (.github/workflows/publish.yml): rerun every stale
                                                      # generator in this checkout, then their checks; prints
@@ -7,19 +7,21 @@
     python3 tools/publish/publish.py check [--all]   # tools/check.sh's step "derived" on a branch
     python3 tools/publish/publish.py restore         # put origin/main's derived files and blocks back
     python3 tools/publish/publish.py list            # every path (and block) the job owns
-    python3 tools/publish/publish.py audit [NAME ...] # task 453: run each generator under the audit hook, hold
-                                                     # what it read to what it declares, edit its probe
+    python3 tools/publish/publish.py audit [NAME ...] # run each generator under the audit
+                                                     # hook, hold what it read to what it declares,
+                                                     # edit its probe
 
-GENERATORS is the inventory in code; tools/publish/README.md is the same inventory with what each reads and
-its times (publish_test holds the two to each other). Task 453: each generator reruns only when the
-fingerprint of what it declares it reads moved (tools/publish/inputs.py; the site models by their own stamps,
-the rest by tools/publish/stamps.json), and the audit catches a read it does not declare. A generator's outputs are whole files or marked blocks
-of a file whose other lines are written by hand (README.md's results, site/README.md's figure blocks, the cost
-study's output and summary blocks).
+GENERATORS is the inventory in code; tools/publish/README.md is the same inventory with what each
+reads and its times (publish_test holds the two to each other). Each generator reruns only when the
+fingerprint of what it declares it reads moved (tools/publish/inputs.py; the site models by their
+own stamps, the rest by tools/publish/stamps.json), and the audit catches a read it does not
+declare. A generator's outputs are whole files or marked blocks of a file whose other lines are
+written by hand (README.md's results, site/README.md's figure blocks, the cost study's output and
+summary blocks).
 
 check: 1. fails when the branch changes a derived output: a whole file, or a block, that is neither what the
 merge base with origin/main nor what origin/main holds (a file or block origin/main does not have is the
-branch's own, task 450's R7), and prints the one command that restores them; 2. for each generator whose
+branch's own), and prints the one command that restores them; 2. for each generator whose
 inputs the branch changed (the models: their fingerprints against the stamps origin/main's job wrote; the
 pages, under a second each: always), proves that it still runs, in a temporary worktree of HEAD with the
 uncommitted changes (in the git directory, not in a memory-backed /tmp). Its outputs there are thrown away.
@@ -36,7 +38,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import inputs  # noqa: E402  (task 453: what each generator reads, its fingerprint, the audit)
+import inputs  # noqa: E402  (what each generator reads, its fingerprint, the audit)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAIN = "origin/main"
@@ -56,7 +58,7 @@ OWNS = {
     "pages": ("<!-- BEGIN results",),
     "site-cost": ("<!-- site_cost.py --write: begin", "<!-- site_cost output"),
     "site-cell-window": ("<!-- site_cell_window.py --write: begin",),
-    "site-regions": ("<!-- site_regions.py --write: begin",),  # task 507
+    "site-regions": ("<!-- site_regions.py --write: begin",),
     "site-figures": ("<!-- site_figures.py --write: begin",),
 }
 
@@ -87,7 +89,7 @@ if why is None and w.with_block(open(readme).read(), w.readme_block(old)) != ope
 print(why or "")
 sys.exit(1 if why else 0)
 """
-# Task 507: the regional table (site/site_regions.py), by its own stamp as site-cell-window.
+# The regional table (site/site_regions.py), by its own stamp as site-cell-window.
 STALE_REGIONS = r"""
 import os, sys
 sys.path.insert(0, "site")
@@ -127,7 +129,7 @@ sys.exit(1 if names or sf.stale_blocks(readme, sf.blocks(got)) else 0)
 """
 
 
-# Task 462: the site films (tools/publish/films.py), re-recorded when their records' inputs moved; prints the
+# The site films (tools/publish/films.py), re-recorded when their records' inputs moved; prints the
 # stale ones ("site", "benban").
 STALE_FILMS = r"""
 import sys
@@ -138,13 +140,14 @@ sys.exit(films.main(["stale"]))
 
 
 class Gen:
-    """name; files: whole files written; blocks: files of which it writes marked blocks; stale: a snippet run in
-    the tree, or None: the generator's stamp in tools/publish/stamps.json (task 453); job(stale_out): commands for
-    the job; proof(stale_out): commands that prove it runs; check: the command that says its outputs are the
-    tree's; entries: [(JSON file, key path)] of the entries it writes in a JSON file whose other entries are the
-    branches' (task 462); more(): files it writes or removes whose names the tree decides (task 452: the
-    versions' recordings). Task 453, what it reads (tools/publish/inputs.py): reads, keys, history, helpers,
-    probe; fp: a snippet printing the site model's own fingerprint (None: inputs.fingerprint)."""
+    """name; files: whole files written; blocks: files of which it writes marked blocks; stale: a
+    snippet run in the tree, or None: the generator's stamp in tools/publish/stamps.json;
+    job(stale_out): commands for the job; proof(stale_out): commands that prove it runs; check: the
+    command that says its outputs are the tree's; entries: [(JSON file, key path)] of the entries it
+    writes in a JSON file whose other entries are the branches'; more(): files it writes or removes
+    whose names the tree decides (the versions' recordings). What it reads
+    (tools/publish/inputs.py): reads, keys, history, helpers, probe; fp: a snippet printing the site
+    model's own fingerprint (None: inputs.fingerprint)."""
 
     def __init__(
         self,
@@ -199,7 +202,7 @@ class Gen:
         return p.stdout.strip()
 
 
-# Task 453: the files each site model's fingerprint covers (what its own stamp is compared at), for the audit.
+# The files each site model's fingerprint covers (what its own stamp is compared at), for the audit.
 SITE_READS = r"""
 import json, os, sys
 sys.path[:0] = ["site", "tools/publish", "docs/site-cost"]
@@ -309,18 +312,16 @@ def _figures_proof(out, force):
     if force or "us" in names:
         cmds.append(
             ["site/site_run.py", "--site", "site/sites/fifth_standard.json"]
-        )  # task 472: one US window, about 35 s
-    starts = [
-        n for n in ("start", "us-start", "land") if force or n in names
-    ]  # task 482: land, under 1 s
+        )  # one US window, about 35 s
+    starts = [n for n in ("start", "us-start", "land") if force or n in names]  # land, under 1 s
     if starts:
         cmds.append(
             ["site/site_figures.py", "--run"] + starts
-        )  # task 478: the start years, about 20 s and 40 s
+        )  # the start years, about 20 s and 40 s
     return cmds + [["site/site_figures.py", "--write"]]
 
 
-# Not docs/landing/: the landing page's films change only on the owner's word (C18, task 495).
+# Not docs/landing/: the landing page's films change only on the owner's word (C18).
 FILMS = (
     [
         "docs/site/" + f
@@ -342,7 +343,7 @@ FILMS = (
 
 
 def _recordings():
-    """Task 452: docs/evolution/vNN.gif (written by registry.py write) and rover_cell/versions/NAME.gif, the
+    """docs/evolution/vNN.gif (written by registry.py write) and rover_cell/versions/NAME.gif, the
     uncaptioned recordings it captions and removes (those HEAD tracks, so a removal is staged)."""
     ev = os.path.join(ROOT, "docs", "evolution")
     out = (
@@ -376,7 +377,7 @@ IMPROVEMENT_HISTORY = [
     "rover_cell/scores",
     "rover_cell/layouts",
     "scores",
-    "layouts",  # the cards and layouts before the move of 12-04
+    "layouts",  # the cards and layouts at their old top-level paths
     "*_m8.json",
     "rover_cell/bay_count",
     "bay_count",
@@ -388,8 +389,9 @@ IMPROVEMENT_HISTORY = [
 LEDGER = ["site/ledger/runs.csv", "site/ledger/turns.csv"]
 
 GENERATORS = (
-    # Task 452, first: every other generator reads rover_cell/versions.json, written here from rover_cell/versions/
-    # (one file a version), numbering the versions that landed since and captioning their recordings.
+    # First: every other generator reads rover_cell/versions.json, written here from
+    # rover_cell/versions/ (one file a version), numbering the versions that landed and captioning
+    # their recordings.
     Gen(
         "versions",
         ["rover_cell/versions.json"],
@@ -425,7 +427,7 @@ GENERATORS = (
                 "tools/publish/films.py",
                 "imported to install ffmpeg on a runner that lacks it (tools())",
             ),
-            # Task 430: read only when a new candidate is numbered, and its version file (an input) names them.
+            # Read only when a new candidate is numbered; its version file (an input) names them.
             (
                 "rover_cell/layouts/*.json",
                 "a new version's layout, its sha256 checked against its version file",
@@ -491,7 +493,7 @@ GENERATORS = (
         probe="site/cell_noise.json",
         fp=site(SITE_FP, "site-cell-window"),
     ),
-    # Task 507: modules a day by region beside the reference (docs/site-typical/results.json, tasks 492 and 504).
+    # Modules a day by region beside the reference (docs/site-typical/results.json).
     Gen(
         "site-regions",
         ["docs/site-regions/regions.md", "docs/site-regions/fingerprint.json"],
@@ -530,11 +532,11 @@ GENERATORS = (
             "docs/site-benban/benban_cases.json",
             "docs/site-us/fifth_standard_cases.json",
             "docs/site-figures/start_years.json",
-            "docs/site-figures/start_years.svg",  # task 478
+            "docs/site-figures/start_years.svg",
             "docs/site-us/fifth_standard_start_years.json",
             "docs/site-us/fifth_standard_start_years.svg",
             "docs/site-figures/land.json",
-        ],  # task 482
+        ],
         ["site/README.md"],
         STALE_SITE_FIGURES,
         _figures_job,
@@ -790,7 +792,7 @@ def check(prove_all):
                 continue
             out = why if (why and g.stale) else ""
             t0 = time.time()
-            # Task 453: the proof runs under the audit's hook; a read the generator does not declare fails.
+            # The proof runs under the audit's hook; a read the generator does not declare fails.
             problems = inputs.audit(
                 g,
                 tmp,
@@ -830,7 +832,8 @@ def owned(g):
 
 
 def audit_all(names):
-    """publish.py audit: every generator (or those named) run under the hook, then its probe edited (task 453)."""
+    """publish.py audit: every generator (or those named) run under the hook, then its
+    probe edited."""
     failed = False
     tmp = worktree()
     gitdir = os.path.join(ROOT, git("rev-parse", "--git-common-dir").stdout.decode().strip())

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Task 385 R5: the chosen rover-cell version has a physics record for its current plan, of each
+"""The chosen rover-cell version has a physics record for its current plan, of each
 bay type, and the record shows no clip.
 
 For the newest version of rover_cell/versions.json with status "chosen" and its 8-module type
@@ -7,10 +7,10 @@ For the newest version of rover_cell/versions.json with status "chosen" and its 
 --write) must
   1. exist, and name the layout and plan files as they stand (layout_sha256, plan_sha256): a
      re-planned version without a new physics run fails here;
-  2. hold the arms' steps (arm_steps, records since task 204), each with its torque_ratio;
+  2. hold the arms' steps (arm_steps), each with its torque_ratio;
   3. show no clip: every torque_ratio of every step (arm steps, module takes, rail sets) below
      1.0, the servo's limit (library physics.md: "A module step at ratio 1.0 fails");
-  4. (task 438) set every module within SET_DOWN_ALONG_BOUND_MM of its place along the tube, as
+  4. set every module within SET_DOWN_ALONG_BOUND_MM of its place along the tube, as
      planned (physics/set_down_test.cc runs one take of each arm again against the same bound).
 It also checks that 1, 3 and 4 catch a changed plan, a clip and a module off, on copies of the
 record.
@@ -26,8 +26,8 @@ import sys
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 PHYSICS = os.environ.get("PHYSICS_DIR", "rover_cell/physics")
 CLIP = 1.0
-# The as-planned set-down along the tube, mm (task 438; physics/set_down_test.cc's
-# kSetDownAlongBoundMm is the same). Before task 438 it was 0.56-0.75 mm on line P.
+# The as-planned set-down along the tube, mm (physics/set_down_test.cc's
+# kSetDownAlongBoundMm is the same).
 SET_DOWN_ALONG_BOUND_MM = 0.15
 
 

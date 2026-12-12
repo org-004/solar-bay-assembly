@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The test of tools/memory_budget.sh and tools/bazel (task 233).
+"""The test of tools/memory_budget.sh and tools/bazel.
 
     bazel test //tools:memory_budget_test     (or: python3 tools/memory_budget_test.py)
 

@@ -1,4 +1,4 @@
-// The fault count's tables as physics/fault_table.h says (task 410): read,
+// The fault count's tables as physics/fault_table.h says: read,
 // complete, and drawn the same way every time. No physics.
 
 #include "physics/fault_table.h"
@@ -23,7 +23,7 @@ FaultTables Tables() {
 
 TEST(FaultTable, TheTableHoldsTheRowsTheTaskNames) {
   const FaultTables t = Tables();
-  // R2: module hole rows and outline, the pallet's stance, each platform's
+  // Module hole rows and outline, the pallet's stance, each platform's
   // tilt and settlement, the rover's stop along and across, the tube's
   // holes, each arm's repeatability and calibration, a named sensor's noise.
   for (const char* id :
@@ -35,7 +35,7 @@ TEST(FaultTable, TheTableHoldsTheRowsTheTaskNames) {
   }
   int sensor = 0;
   for (const DisturbanceRow& r : t.rows) {
-    // A named sensor: the Zivid's hand-eye rows (398), the looks' cameras (task 431).
+    // A named sensor: the Zivid's hand-eye rows, the looks' cameras.
     for (const char* name : {"Zivid 2+ M60", "Mech-Eye PRO S", "ZED X Mini", "IDS uEye"}) {
       if (r.what.find(name) != std::string::npos) ++sensor;
     }
@@ -45,7 +45,7 @@ TEST(FaultTable, TheTableHoldsTheRowsTheTaskNames) {
   EXPECT_NE(t.Capture("joint_along_7.0x9.0"), nullptr);
   EXPECT_NE(t.Capture("joint_along_7.1x13.5"), nullptr);
   EXPECT_NE(t.Capture("rivet_tip"), nullptr);
-  // Every fault kind of R3 is counted or left out with what it would take.
+  // Every fault kind is counted or left out with what it would take.
   for (const char* kind :
        {"grip_failed", "grip_slip", "motor_clip", "collision", "clearance_c16", "seat_clearance",
         "module_gate", "joint_closed", "rivet_nose_miss", "rail_tab_unseated"}) {
@@ -96,7 +96,7 @@ TEST(FaultTable, ZeroAndScaleTouchOnlyWhatTheySay) {
   }
 }
 
-// Task 419: the site's gust under its limit, wet glass a share of bays, and a
+// The site's gust under its limit, wet glass a share of bays, and a
 // row fixed for a case.
 TEST(FaultTable, GustWetGlassAndFixedRows) {
   const FaultTables t = Tables();
@@ -127,7 +127,7 @@ TEST(FaultTable, GustWetGlassAndFixedRows) {
   }
   // The site's hours under 12 m/s: (7.9 % - ... ) about 10 % of them over 10 m/s.
   EXPECT_NEAR(over10 / static_cast<double>(n), 0.104, 0.025);
-  // glass_wet's share (task 471: 0.1214 from ERA5) and twice it.
+  // glass_wet's share (0.1214 from ERA5) and twice it.
   EXPECT_NEAR(wet / static_cast<double>(n), t.Row("glass_wet")->spread, 0.025);
   EXPECT_NEAR(t.Row("glass_wet")->spread, 0.1214, 1e-9);
   EXPECT_NEAR(wet_twice / static_cast<double>(n), 2.0 * t.Row("glass_wet")->spread, 0.03);
@@ -139,8 +139,8 @@ TEST(FaultTable, GustWetGlassAndFixedRows) {
   EXPECT_LE(std::abs(draws.Uniform("tube_bow", 5, "tube", 1)), 1.0);
 }
 
-// Task 484: a gripper's own cups take the place of captures.csv's; without
-// them the captures' 16 SAB 100 are used, as before.
+// A gripper's own cups take the place of captures.csv's; without them the
+// captures' 16 SAB 100 are used.
 TEST(FaultTable, TheGrippersOwnCupsComeBeforeTheCaptures) {
   const FaultTables t = Tables();
   const Draws draws(t, 1, {}, false);
@@ -178,7 +178,7 @@ TEST(FaultTable, CsvQuotes) {
   EXPECT_FALSE(ParseCsv("a,\"b\n", &error).has_value());
 }
 
-// Task 490: the count's pallets are held as their layout docks them unless
+// The count's pallets are held as their layout docks them unless
 // told otherwise ("layout", the default); a pallet without a dock has none.
 TEST(FaultTable, ThePalletHoldComesFromTheLayoutsDock) {
   StackHold h;

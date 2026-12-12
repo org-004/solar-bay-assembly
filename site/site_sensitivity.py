@@ -8,21 +8,21 @@ Every case is the reference (fleet, field speed, the cell's reset time and the r
 and the envelope) with the best move rule chosen again for it. A halved or doubled value that
 cannot be (an uptime over 1, more than 24 hours a day) is held at its bound, and the line says so.
 The cell's hardware (cell_hardware_q, site/cell_parts.csv) is halved and doubled as a whole.
---reset: the figure at the cell's reset cases (task 361): the reference 4.08 min (task 400: the technician based
-at the cell), the 4.6 min before it (a roaming technician, task 375), study 395's low and high 3.46 and 4.50, the 3.6 min
-before task 375, an attendant with few escalations 1.0 min, no attendant (a roaming technician) 10 min, with
-the cell's derived uptime.
+--reset: the figure at the cell's reset cases: the reference 4.08 min (the technician based at the
+cell), a roaming technician 4.6 min, the technician at the cell at its low and high 3.46 and 4.50,
+an attendant with 20 % escalated 3.6 min, an attendant with few escalations 1.0 min, no attendant (a
+roaming technician) 10 min, with the cell's derived uptime.
 --levers: the inputs of the other programs instead (the cell's cycle, the placing, the rover).
 --move: the figure at the derived move's low and high cases (reference_site.json move_steps), each
-step at its low or high time, the move rule chosen again (task 339, R5).
---losses: the figure at task 408's losses, each at its low and high and left out (site/reference_site.json operations
-mud_days, breaks with break_cover, ramp_start_rate and ramp_days), the uncovered breaks' case, and none of the three
-(the figure before task 408).
+step at its low or high time, the move rule chosen again.
+--losses: the figure at the losses, each at its low and high and left out (site/reference_site.json
+operations mud_days, breaks with break_cover, ramp_start_rate and ramp_days), the uncovered breaks'
+case, and none of the three.
 --weather: the figure at the weather study's three limit sets (the reference window's hours less table A2's
-year loss at each, site/weather/tables.md), at each working window (table A4, task 375: the reference
+year loss at each, site/weather/tables.md), at each working window (table A4: the reference
 07:00-18:00 every day, the consent as written, and "if night work were approved", 06:00-02:00), and the calendar days to build the site from the 1st
 of each month at the proposed limits (the reference case's working hours banked as the weather of
-that month on allows, site/weather/start_month.csv; task 358, R2 and R4).
+that month on allows, site/weather/start_month.csv).
 """
 
 import argparse
@@ -60,7 +60,7 @@ LAYOUT = (
     "row_bays",
     "blocks_east_west",
 )  # a site file
-# has one of the corridors' two (task 482: the reference each corridor's width, the second sites one for all)
+# has one of the corridors' two (the reference each corridor's width, the second sites one for all)
 BOUNDS = {
     "rover_uptime": (0.0, 1.0),
     "hours_a_day": (0.0, 24.0),
@@ -74,7 +74,7 @@ def scaled(name, v, f):
     if name == "row_bays":
         n = max(2, int(round(len(v) * f)))
         return [v[i % 2] for i in range(n)], ""
-    if name == "corridor_widths_m":  # task 482: every corridor's width scaled
+    if name == "corridor_widths_m":  # every corridor's width scaled
         return [w * f for w in v], ""
     x = v * f
     if name in ("kit_bays", "yard_kits", "blocks_east_west"):
@@ -127,7 +127,7 @@ def assumptions(inp, out=sys.stdout):
             "%s%s: %.0f (%+.1f %%)" % (_fmt(x), note, m, 100 * (m - ref) / ref)
             for x, note, m in got
         ]
-        # Two spaces after the value, which may be wider than its column (task 491: paired corridors' widths):
+        # Two spaces after the value, which may be wider than its column (paired corridors' widths):
         # site_figures.assumption_rows splits there.
         print(
             "%-22s %-8s %-28s  %-34s %-34s" % (name, basis, _fmt(v), cells[0], cells[1]), file=out
@@ -136,9 +136,7 @@ def assumptions(inp, out=sys.stdout):
 
 
 def _fmt(v):
-    if (
-        isinstance(v, list) and v and isinstance(v[0], float)
-    ):  # corridor widths (task 482): runs as "15.5x5"
+    if isinstance(v, list) and v and isinstance(v[0], float):  # corridor widths: runs as "15.5x5"
         runs = []
         for w in v:
             if runs and runs[-1][0] == w:
@@ -153,7 +151,7 @@ def _fmt(v):
 
 def levers(inp, out=sys.stdout):
     """The inputs of the other programs, moved one at a time. (The cell's failures a bay set how often
-    it stops; each stop lasts the reset time, ours: task 361.)"""
+    it stops; each stop lasts the reset time, ours.)"""
     ref = case(inp)["modules_per_day"]
     print("reference: %.0f modules a day" % ref, file=out)
     tries = [
@@ -266,7 +264,7 @@ def weather(inp, tree, out=sys.stdout):
 
 
 def windows(inp, tree, out=sys.stdout):
-    """Task 375: the figure at each working window of reference_site.json (hours_a_day windows), its hours a
+    """The figure at each working window of reference_site.json (hours_a_day windows), its hours a
     day table A4's at the proposed limits, its clock start and move rule the window's own."""
     rows = site_weather.windows(tree)
     ref = None
@@ -337,8 +335,8 @@ def resets(inp, out=sys.stdout):
 
 
 def loss_cases(ops):
-    """Task 408: (loss, case, overrides) of each loss at its low and high and left out, the uncovered breaks, and
-    none of the three. The first is the reference."""
+    """(loss, case, overrides) of each loss at its low and high and left out, the uncovered breaks,
+    and none of the three. The first is the reference."""
     mud, r0, w = ops["mud_days"], ops["ramp_start_rate"], ops["ramp_days"]
     rule = mud["rule"]
     return [
@@ -380,7 +378,7 @@ def loss_cases(ops):
 
 
 def losses(inp, out=sys.stdout):
-    """Task 408: the figure at each loss's low and high, without it, and at the uncovered breaks."""
+    """The figure at each loss's low and high, without it, and at the uncovered breaks."""
     ref = None
     for loss, name, over in loss_cases(inp["site"]["operations"]):
         r = site_run.run_case(inp, overrides=over or None)

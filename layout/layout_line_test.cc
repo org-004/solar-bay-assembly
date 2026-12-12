@@ -1,7 +1,7 @@
-// Line G's fields (run 290): the line's "rail" and "takes_early" read and
+// Line G's fields: the line's "rail" and "takes_early" read and
 // refused, RailMassOf, each arm's first take of a stop made early, and
 // LineSetBefore putting a stop's module sets in the layout's order; a mixed
-// run's pallet points named in the run's order (NameLineRunPoints, run 295).
+// run's pallet points named in the run's order (NameLineRunPoints).
 
 #include "layout/layout_line.h"
 
@@ -56,7 +56,7 @@ TEST(LineG, RailAndTakesEarlyRead) {
   EXPECT_DOUBLE_EQ(g->line->rail_length_m, 0.85);
   EXPECT_DOUBLE_EQ(g->line->rail_span_m, 0.79);
   EXPECT_DOUBLE_EQ(RailMassOf(*g), 5.12);
-  // Line F keeps today's rail and its takes after the index.
+  // Line F keeps the bay's default rail and its takes after the index.
   const std::optional<Layout> f = LoadLayout(LayoutPath("rover_cell_line_f"), &error);
   ASSERT_TRUE(f) << error;
   EXPECT_FALSE(TakesEarly(*f));
@@ -140,7 +140,7 @@ TEST(LineG, MixedRunTakesEachPalletInTurn) {
        {std::vector<int>{9, 9, 9, 8, 8, 8}, std::vector<int>{8, 8, 8, 9, 9, 9},
         std::vector<int>{9, 8, 9, 8}}) {
     // The points as read hold for bays of one count only: the twin's bays
-    // after the layout's take modules no longer on their pallets.
+    // after the layout's take modules that are not on their pallets.
     EXPECT_GT(TakesMisplaced(*g, *m8, *g, *m8, counts), 0) << counts.size();
     Layout a = *g, b = *m8;
     ASSERT_TRUE(NameLineRunPoints(counts, &a, &b));

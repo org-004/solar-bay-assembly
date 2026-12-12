@@ -1,6 +1,6 @@
 // The locating scene's parts, shared by bay/locate_physics_test.cc (one
-// module, tasks 256 and 260) and bay/shared_rail_physics_test.cc (two
-// modules on three rails, task 261): contact settings, the slotted plates,
+// module) and bay/shared_rail_physics_test.cc (two
+// modules on three rails): contact settings, the slotted plates,
 // the nose, a free rail's contacts and the tube's under it, as MuJoCo XML
 // text. locate_physics_test.cc's opening comment says what each stands for.
 
@@ -30,7 +30,7 @@ inline constexpr double kModuleZ = kRailTop + bay::kModuleThickness / 2.0;
 inline constexpr char kRailContact[] = "contype=\"1\" conaffinity=\"6\"";
 inline constexpr char kModuleContact[] = "contype=\"2\" conaffinity=\"5\"";
 inline constexpr char kNoseContact[] = "contype=\"4\" conaffinity=\"0\"";
-// Task 260's free rails add: tube 8 against saddle 16, hole 32 against tab
+// A free rail adds: tube 8 against saddle 16, hole 32 against tab
 // 64. The rail's top keeps the rails' bits.
 inline constexpr char kTubeContact[] = "contype=\"8\" conaffinity=\"16\"";
 inline constexpr char kSaddleContact[] = "contype=\"16\" conaffinity=\"8\"";
@@ -99,20 +99,20 @@ inline std::string NoseMesh() {
   return "<mesh name=\"nose\" vertex=\"" + v + "\"/>\n";
 }
 
-// Task 260: the parts a rail that is not clamped needs, in the rail's frame
+// The parts a rail that is not clamped needs, in the rail's frame
 // (origin on the tube's axis): its top with the slots (a row at each Y of
 // `slot_rows`, in the rail's frame), its saddle and its tab. The saddle is each web's arc of
 // kSaddleRadius as 61 flat pieces 1.5 degrees apart, each face tangent to the arc, 2 deep and the
-// web's 2.0 along the tube. The tab is a box 12 x 2 x 6 hanging from web a's middle piece:
-// 260-263's unclamped rails were studied on the 12 mm tab. Task 489 made the rail's tab 10 mm
-// (bay::kTabWidth), for lines whose rail station holds each rail until its strap is run; a rail let
+// web's 2.0 along the tube. The tab is a box 12 x 2 x 6 hanging from web a's middle piece.
+// The unclamped rails stand on a 12 mm tab, not the rail's 10 mm (bay::kTabWidth), which
+// is for lines whose rail station holds each rail until its strap is run; a rail let
 // go before its strap has only its tab's stop round the tube (1.78 degrees at 10 mm), so these
-// scenes keep the tab the study found to work.
+// scenes use the 12 mm tab, the one the studies found to work.
 inline constexpr double kUnclampedTabWidth = 0.012;
 inline constexpr double kUnclampedTabPlayRound = 0.000928 / bay::kTubeRadius;  // 0.86 deg
 inline std::string FreeRailContacts(const std::string& name, const std::vector<double>& slot_rows) {
   // One row of slots (a rail at the bay's end, or a module's rail alone):
-  // one plate. Two rows (task 261, a rail shared by two modules), sorted by
+  // one plate. Two rows (a rail shared by two modules), sorted by
   // Y: the top split along the tube halfway between them, a row in each half.
   std::string out;
   if (slot_rows.size() == 1) {

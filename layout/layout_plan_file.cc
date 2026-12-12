@@ -83,7 +83,7 @@ std::string SegmentText(const Segment& g) {
     s += ConfigText(g.path[i]);
   }
   s += "]";
-  if (!g.path_speed.empty()) {  // A time-optimal move's (task 240); absent otherwise.
+  if (!g.path_speed.empty()) {  // A time-optimal move's; absent otherwise.
     s += ",\"path_speed\":[";
     for (size_t i = 0; i < g.path_speed.size(); ++i) s += (i > 0 ? "," : "") + F6(g.path_speed[i]);
     s += "]";
@@ -92,7 +92,7 @@ std::string SegmentText(const Segment& g) {
 }
 
 // A plan's retreat figures, only when they are not the approach's: a plan of
-// a layout without retreat_legs is written as before they were figures.
+// a layout without retreat_legs names none.
 std::string RetreatText(const PlanFigures& f) {
   if (f.retreat_speed == f.leg_speed && f.retreat_accel == f.leg_accel) return "";
   return ",\"retreat_speed\":" + Fig(f.retreat_speed) +
@@ -108,8 +108,7 @@ std::string FiguresText(const PlanFigures& f) {
          RetreatText(f) + ",\"max_deviation\":" + Fig(f.max_deviation) +
          ",\"edge_resolution\":" + Fig(f.edge_resolution) +
          ",\"shorten_tries\":" + std::to_string(f.shorten_tries) +
-         // Only when not 1: a plan of a layout without path_tries is
-         // written as before it was a figure.
+         // Only when not 1: a plan of a layout without path_tries names none.
          (f.path_tries == 1 ? std::string() : ",\"path_tries\":" + std::to_string(f.path_tries)) +
          ",\"budgets\":" + Ints(f.budgets) + ",\"seed\":" + std::to_string(f.seed) +
          ",\"sample_s\":" + Fig(f.sample_s) + "}";
@@ -145,7 +144,7 @@ Segment SegmentFrom(const json& j) {
   g.budget = Get<int>(j, "budget");
   g.queries = Get<std::int64_t>(j, "queries");
   g.planned_s = Get<double>(j, "planned_s");
-  if (j.contains("speed_scale")) {  // A move's own (run 187); 1 when absent.
+  if (j.contains("speed_scale")) {  // A move's own; 1 when absent.
     g.speed_scale = Get<double>(j, "speed_scale");
     if (!(g.speed_scale > 0.0 && g.speed_scale <= 1.0)) {
       throw std::runtime_error("a segment's speed_scale is not in (0, 1]");
@@ -173,7 +172,7 @@ Segment SegmentFrom(const json& j) {
 }  // namespace
 
 std::string PlanToJson(const Plan& plan) {
-  // A plan of one bay is written as it was before plans had bays.
+  // A plan of one bay names no bays.
   const bool bays = plan.bays > 1;
   auto bay = [&](int b) { return bays ? ",\"bay\":" + std::to_string(b) : std::string(); };
   std::string s = "{\n";
@@ -184,7 +183,7 @@ std::string PlanToJson(const Plan& plan) {
   s += "\"bay_model_s\": " + F6(plan.bay_model_s) + ",\n";
   if (bays) s += "\"bays\": " + std::to_string(plan.bays) + ",\n";
   if (!plan.bay_modules.empty()) {
-    // A mixed run (run 206): each bay's count and the twin of the other count.
+    // A mixed run: each bay's count and the twin of the other count.
     std::string counts;
     for (int m : plan.bay_modules) counts += (counts.empty() ? "" : ",") + std::to_string(m);
     s += "\"bay_modules\": [" + counts + "],\n";
@@ -194,7 +193,7 @@ std::string PlanToJson(const Plan& plan) {
   s += "\"figures\": " + FiguresText(plan.figures) + ",\n";
   std::vector<std::string> lines;
   for (const BayEvent& e : plan.events) {
-    // A transfer's stages (staged work only, so other plans read as before).
+    // A transfer's stages (staged work only).
     const std::string stages = e.kind == "transfer"
                                    ? ",\"from_stage\":" + std::to_string(e.from_stage) +
                                          ",\"to_stage\":" + std::to_string(e.to_stage)
@@ -246,7 +245,7 @@ std::optional<Plan> PlanFromJson(const std::string& text, std::string* error) {
     const json& f = j.at("figures");
     p.figures.clearance_m = Get<double>(f, "clearance_m");
     p.figures.joint_margin_deg = Get<double>(f, "joint_margin_deg");
-    // Plans written before the pad was a figure were planned without one.
+    // A plan without plan_pad_m was planned without a pad.
     p.figures.plan_pad_m = f.contains("plan_pad_m") ? Get<double>(f, "plan_pad_m") : 0.0;
     p.figures.to_full_speed_s = Get<double>(f, "to_full_speed_s");
     p.figures.jerk_rise_s = Get<double>(f, "jerk_rise_s");

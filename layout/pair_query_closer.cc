@@ -1,5 +1,4 @@
-// PairQuery::Closer (layout/layout_scene.h), moved out of
-// layout/layout_scene.cc in run 316. After Keep has passed over the
+// PairQuery::Closer (layout/layout_scene.h). After Keep has passed over the
 // obstacles far from the box around the whole moving set, each moving
 // geom's box is tried against the box around each block of kBlock kept runs
 // and each kept run of kRun fixed obstacles, and a block or run that cannot

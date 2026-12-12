@@ -12,7 +12,7 @@ chosen and each later re-scoring), and org's ledger export site/ledger/runs.csv 
 written is read or computed from those files and from git's commit times. Needs the full git
 history (not a shallow clone); standard library only. Output is deterministic.
 
-Task 453: the page depends only on the versions and records it shows. It names the newest commit among
+The page depends only on the versions and records it shows. It names the newest commit among
 those (a step's, a re-scoring's, a candidate's registering commit), not the newest commit that touched the
 registry or any card, so a commit that changes none of them leaves the page as it was.
 `--inputs` prints the fingerprint of everything the page is computed from (the commits it reads, the
@@ -28,9 +28,10 @@ The rules it applies (also written into README.md):
 - The manager's turns, summed by UTC day in the export, are split over the periods of that day
   in proportion to their hours (the last day ends at the newest run's end in the export).
 - The measure is the one of its time: seconds a module of one bay type (cycle over three bays /
-  modules in the bay) until task 197, seconds a module over the mix of 8 and 9 module bays from
-  then, mass in transit under the seconds gate from the owner's change, counted for robotics only
-  until task 329 and for the whole cell from then. A change of definition is a break, never a step.
+  modules in the bay) before the break "mix", seconds a module over the mix of 8 and 9 module bays
+  after it, mass in transit under the seconds gate from the owner's change (break "mass"), counted
+  for robotics only before the break "whole" and for the whole cell after it. A change of
+  definition is a break, never a step.
 """
 
 import argparse
@@ -52,7 +53,7 @@ sys.path.insert(
         "evolution",
     ),
 )
-import gates as gate_rules  # noqa: E402  (task 453)
+import gates as gate_rules  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -63,7 +64,7 @@ PROGRAM = "rover-cell"
 REGISTRIES = (
     "rover_cell/versions.json",
     "versions/versions.json",
-)  # after and before the move of 12-04
+)  # the current path, then the one at earlier commits
 INPUTS = (
     "rover_cell/versions.json",
     "rover_cell/scores",
@@ -110,7 +111,7 @@ class Error(Exception):
     pass
 
 
-# Every commit the page reads a record or a time at (task 453: inputs_key, the page's fingerprint).
+# Every commit the page reads a record or a time at (inputs_key, the page's fingerprint).
 READ = set()
 
 
@@ -199,8 +200,8 @@ def figures_of(card, layout, rules=None):
     mass = named(card, "mass_in_transit_kg")
     f["mass_whole"] = mass if f["whole"] else None
     f["mass_robotics"] = named(card, "robotics_in_transit_kg") if f["whole"] else mass
-    # Task 453: a ruled gate's limit and verdict from layout/gate_rules.json at the card's commit (a card written
-    # before it holds them, and is read as it was written when that commit has no rules).
+    # A ruled gate's limit and verdict from layout/gate_rules.json at the card's commit (a card
+    # written before it holds them, and is read as it was written when that commit has no rules).
     gates = gate_rules.gates(card, rules or {})
     f["gates_pass"] = all(g.get("pass") for g in gates) if gates else None
     f["gate_s"] = next((g for g in gates if g.get("name") == "s_per_module"), None)
@@ -209,7 +210,7 @@ def figures_of(card, layout, rules=None):
 
 def registry_now():
     """The registry as the tree has it: the working tree's rover_cell/versions.json (on main the publish job
-    writes it from rover_cell/versions/ first, task 452), else HEAD's."""
+    writes it from rover_cell/versions/ first), else HEAD's."""
     path = os.path.join(ROOT, REGISTRIES[0])
     if os.path.isfile(path):
         with open(path, encoding="utf-8") as f:
@@ -218,8 +219,8 @@ def registry_now():
 
 
 def card_at(commit, version_id, entry=None):
-    """The figures of version_id's card at commit. entry: the version's registry entry now, used for its paths
-    where the registry at commit does not have it yet (since task 452 a version lands as its own file and is
+    """The figures of version_id's card at commit. entry: the version's registry entry, used for its
+    paths where the registry at commit does not have it yet (a version lands as its own file and is
     numbered in rover_cell/versions.json by the publish job after its landing commit)."""
     READ.add(commit)
     reg = registry_at(commit)
@@ -282,8 +283,8 @@ def era_of(t, breaks):
 
 
 def registering_commit(v):
-    """The commit that registered v: its "commit" when it names one (a version numbered by the publish job,
-    task 452: the commit that landed its file), else the first commit holding its id in the registry."""
+    """The commit that registered v: its "commit" when it names one (a version numbered by the publish
+    job: the commit that landed its file), else the first commit holding its id in the registry."""
     if re.fullmatch(r"[0-9a-f]{7,40}", v.get("commit") or ""):
         return v["commit"]
     out = git(

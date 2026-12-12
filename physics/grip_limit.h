@@ -1,4 +1,4 @@
-// The friction a suction grip's cups need to hold an in-plane load (task 471):
+// The friction a suction grip's cups need to hold an in-plane load:
 // the exact limit of a rigid plate on point contacts with Coulomb friction.
 //
 // Cup i at r_i (in the glass's plane, about the load's point) holds by
@@ -8,8 +8,8 @@
 // theorem of limit analysis the least such mu is the largest, over every
 // rigid slip of the plate, of the load's work over the cups' friction work:
 // over translations |F| / sum c_i, over rotations about a point q
-// |Mz - q x F| / sum c_i |r_i - q|. Task 419's figure, (|F| + |Mz| sum r_i /
-// sum r_i^2) / sum c_i, is not this: it adds the twist's elastic shares as if
+// |Mz - q x F| / sum c_i |r_i - q|. The simpler figure of GripFrictionSum, (|F| +
+// |Mz| sum r_i / sum r_i^2) / sum c_i, is not this: it adds the twist's elastic shares as if
 // they all pointed along the force (high when both act), and holds pure twist
 // to n sum r_i^2 / sum r_i of the cups' friction lever (higher than the true
 // sum r_i: low).
@@ -29,7 +29,7 @@ double GripFrictionNeeded(const std::vector<std::array<double, 2>>& cups,
                           const std::vector<double>& capacity, double fx, double fy, double mz);
 
 // GripFrictionNeeded for one set of cups asked many times (a run judges its
-// grip every 2 ms; task 473): the cups' distances to the search's grid points
+// grip every 2 ms): the cups' distances to the search's grid points
 // are made once, and each Needed gives GripFrictionNeeded's value, bit for bit.
 class GripLimit {
  public:
@@ -42,7 +42,7 @@ class GripLimit {
   std::vector<double> grid_;  // |cup - grid point|, (i, j) of the grid then cup.
 };
 
-// Task 419's figure for the same cups and load (kept for the comparison of
+// The simpler figure for the same cups and load (kept for the comparison of
 // docs/rover-cell-wet-grip/): (|F| + |mz| sum r / sum r^2) / sum capacity.
 double GripFrictionSum(const std::vector<std::array<double, 2>>& cups,
                        const std::vector<double>& capacity, double fx, double fy, double mz);

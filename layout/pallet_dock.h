@@ -1,8 +1,8 @@
-// A pallet's dock (task 490): the deck's top hinged along its back edge and
+// A pallet's dock: the deck's top hinged along its back edge and
 // leaned back by lean_deg (its front, the arm's side, lifted), the stack's
 // tops away from the arm, with a plate behind the stack's last module; and
 // the dock's stowed form on its platform. Read from a pallet's optional
-// "dock" (layout/layout_parts.h, PalletDock); absent, every pallet is as before.
+// "dock" (layout/layout_parts.h, PalletDock); absent, every pallet is undocked.
 //
 // The geometry, in the pallet's frame (layout/layout_parts.h, Pallet): the
 // pallet's deck (its stands) keeps its level top at base_height; on it lies

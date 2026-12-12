@@ -1,4 +1,4 @@
-// The tacked stage of a module in physics (task 454): physics/physics_tack.h.
+// The tacked stage of a module in physics: physics/physics_tack.h.
 
 #include "physics/physics_tack.h"
 
@@ -22,10 +22,10 @@ namespace cell::layout {
 namespace {
 
 constexpr double kDeg = std::numbers::pi / 180.0;
-// The clip under the flange at each hole (run 287's 1.5 mm stainless clip),
+// The clip under the flange at each hole (a 1.5 mm stainless clip),
 // the only contact of the module with its rail: a near point at the hole
 // (ours: the flange is too thin to carry a moment, so a tack is a hinge, as
-// task 443's bilinear reactions take it).
+// the bilinear reactions below take it).
 constexpr double kClipThick = 0.0015;
 constexpr double kClipHalfX = 0.003, kClipHalfY = 0.003;
 // The frame above the clips, for the neighbours' contact (its centre's height).
@@ -404,7 +404,7 @@ TackStageResult RunTackStage(const TackStageInput& in) {
                    normal[0], normal[1], normal[2], normal[3], pull[0], pull[1], pull[2], pull[3],
                    nb_force);
     }
-    // The support's bilinear share at each corner (task 443 R3): what a
+    // The support's bilinear share at each corner: what a
     // twist-soft module asks of each.
     double fz = 0.0, sx = 0.0, sy = 0.0;
     for (int h = 0; h < 4; ++h) {
@@ -418,7 +418,7 @@ TackStageResult RunTackStage(const TackStageInput& in) {
       if (set[h]) {
         // The pull averaged over pull_window_s: a pull-out tears the flange
         // quasi-statically, and the flange and clip, rigid here, spread a
-        // break's millisecond kick (as 419's cups' bellows spread a grip's).
+        // break's millisecond kick (as the cups' bellows spread a grip's).
         auto& w = pull_window[h];
         w.push_back(pull[h]);
         pull_sum[h] += pull[h];

@@ -1,22 +1,20 @@
-// The motor torque gate of the scorecard (layout/scorecard_torque.h, task 199).
+// The motor torque gate of the scorecard (layout/scorecard_torque.h).
 //
-//   1. v41's two committed plans (rover_cell_v13 and its twin rover_cell_v13_m8,
-//      task 227; chosen until task 248, whose v42 plans carry path speeds that
-//      cases 3 and 4 do not re-time): every arm is gated (task 220: the KR 20 pin arms and
-//      the KR 10 bolt arm too), each held to its model's physics-safe limit
-//      (TorqueLimitOf), the KR 210s within theirs, and the committed cards
-//      hold the figure, the limit, the basis and the verdict the program
-//      computes.
-//   2. rover_cell_v4, registered as chosen on 2026-12-03 at 536.72 s, fails it:
+//   1. The two committed plans of rover_cell_v13 and its twin rover_cell_v13_m8 (not a later
+//      layout, whose plans carry path speeds that cases 3 and 4 do not re-time): every arm is
+//      gated (the KR 20 pin arms and the KR 10 bolt arm too), each held to its model's physics-safe
+//      limit (TorqueLimitOf), the KR 210s within theirs, and the committed cards hold the figure,
+//      the limit, the basis and the verdict the program computes.
+//   2. rover_cell_v4 (536.72 s) fails it:
 //      module_arm_a at 1.42 and module_arm at 1.29 of a joint motor's limit.
-//   3. R2 of 199: a plan made to fail (every move of module_arm_a played at
+//   3. A plan made to fail (every move of module_arm_a played at
 //      speed scale 1, above the scales its move_torque_limit of 0.90 gave)
 //      fails the gate on module_arm_a, and tools/evolution/bay_types.py, which
-//      tools/evolution/promote.sh runs before making a version chosen (task 452),
-//      refuses the version; it refuses a card without the gate too. Since
-//      task 220 rover_cell_v11 (v39) fails the gate on its pin arms, and
-//      bay_types refuses it; task 223's rover_cell_v12 (v40) passes it.
-//   4. Task 220: one move of a pin arm (KR 20) and one of the bolt arm
+//      tools/evolution/promote.sh runs before making a version chosen,
+//      refuses the version; it refuses a card without the gate too.
+//      rover_cell_v11 fails the gate on its pin arms, and
+//      bay_types refuses it; rover_cell_v12 passes it.
+//   4. One move of a pin arm (KR 20) and one of the bolt arm
 //      (KR 10), alone in the plan, pass the gate as planned and fail it played
 //      faster (speed scale 2.5).
 
@@ -163,9 +161,9 @@ TEST_P(ChosenPlan, PassesAndItsCardHoldsTheFigure) {
   ASSERT_TRUE(card.has_value());
   const Gate* committed = TorqueGateOf(*card);
   ASSERT_NE(committed, nullptr) << name << "'s card has no " << kTorqueGateName;
-  // Task 509: a branch that moves the gate (the torque code, a motor's data, the plan) does not
+  // A branch that moves the gate (the torque code, a motor's data, the plan) does not
   // compute the card again (the Scores workflow does on main when run by hand): a card whose gate
-  // is not the one computed now is named, not failed.
+  // is not the one computed here is named, not failed.
   if (committed->figure != gate.figure || committed->limit != gate.limit ||
       committed->basis != gate.basis || committed->pass != gate.pass ||
       card->torque.size() != arms->size()) {
@@ -188,8 +186,8 @@ TEST(TorqueGate, RoverCellV4Fails) {
   const ArmTorque* a = ArmOf(*arms, "module_arm_a");
   const ArmTorque* m = ArmOf(*arms, "module_arm");
   ASSERT_TRUE(a != nullptr && m != nullptr);
-  // 1.42 and 1.29 on our armature; on KUKA's motors (task 227) 1.89 and 1.74,
-  // and module_arm_a now names the gate.
+  // 1.42 and 1.29 on our armature; on KUKA's motors 1.89 and 1.74,
+  // and module_arm_a names the gate.
   EXPECT_NEAR(a->ratio, 1.89, 0.01);
   EXPECT_NEAR(m->ratio, 1.74, 0.01);
   const Gate gate = TorqueGate(*arms);
@@ -197,7 +195,7 @@ TEST(TorqueGate, RoverCellV4Fails) {
   EXPECT_NE(gate.basis.find("module_arm_a j1"), std::string::npos) << gate.basis;
 }
 
-// R2: the chosen plan with every move of module_arm_a at speed scale 1.
+// The chosen plan with every move of module_arm_a at speed scale 1.
 TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
   std::optional<Inputs> in = Read(kChosen);
   ASSERT_TRUE(in.has_value());
@@ -246,7 +244,7 @@ TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
       "import bay_types; bay_types.check(sys.argv[2], sys.argv[3])' "
       "tools/evolution " +
       root.string() + " " + kChosen;
-  // The committed files: refused since task 220 when the committed card
+  // The committed files: refused when the committed card
   // fails the gate (the pin arms), accepted when it passes.
   auto [code, out] = Shell(check);
   const std::optional<Scorecard> committed_card = CommittedCard(kChosen);
@@ -286,7 +284,7 @@ TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
               raised, raised_arm->ratio, gate.basis.c_str(), code,
               out.substr(out.rfind("ValueError")).c_str());
 
-  // A card without the gate (one made before it) is refused too.
+  // A card without the gate (one made without it) is refused too.
   card = CommittedCard(kChosen);
   ASSERT_TRUE(card.has_value());
   WriteText(plan_path.string(), ReadText(Path("PLAN_DIR", "rover_cell/plans", kChosen)));
@@ -299,7 +297,7 @@ TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
   fs::remove_all(root);
 }
 
-// Task 220: a pin arm's (KR 20) and the bolt arm's (KR 10) move, alone in the
+// A pin arm's (KR 20) and the bolt arm's (KR 10) move, alone in the
 // plan (every other segment of every arm left out), within the gate's limit
 // as planned, and above it played at speed scale 2.5 (6.25 times the
 // accelerations).

@@ -1,4 +1,4 @@
-"""fault_count's shards merged write the record one run writes, byte for byte (task 501, R5).
+"""fault_count's shards merged write the record one run writes, byte for byte.
 
 A count can be split across runs and machines: `fault_count ... --shard A:B --cache FILE`
 places the bays of sites A to B-1 only (and their sites' sensing) and keeps their outcomes in
@@ -7,10 +7,10 @@ reads the shards' outcomes, places nothing, and writes the record. This test cou
 (the north row end of two sites, the 8 only, at 0.1 ms throughout so that it stays small: the
 step does not enter the bookkeeping) once in one run and once as two shards and a merge, and
 compares the two records. The shards are counted independently, so the test also shows that
-one seed run twice gives the same record. Task 513: each cache line keeps the net axial and drive
-values on every judging, so the shards' caches merged with `--judge raw` must give, byte for byte, the
-record of a run judged on raw peaks (`--judge raw`) that placed the bays itself: the default judging
-(the masts' frame) and the raw one come from the same placements. Run by Bazel in the runfiles tree.
+one seed run twice gives the same record. Each cache line keeps the net axial and drive values on
+every judging, so the shards' caches merged with `--judge raw` must give, byte for byte, the record
+of a run judged on raw peaks (`--judge raw`) that placed the bays itself: the default judging (the
+masts' frame) and the raw one come from the same placements. Run by Bazel in the runfiles tree.
 """
 
 import os

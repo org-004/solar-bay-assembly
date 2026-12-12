@@ -1,5 +1,5 @@
-// pallet_probe: one pallet emptied in physics at one steady gust (task 487,
-// physics/pallet_stack.h), the faults printed take by take.
+// pallet_probe: one pallet emptied in physics at one steady gust
+// (physics/pallet_stack.h), the faults printed take by take.
 //
 //   bazel run //physics:pallet_probe -- [--gust V] [--azimuth DEG] [--lean DEG]
 //       [--tilt DEG] [--backstop DEG] [--screen K] [--takes N] [--stand S]

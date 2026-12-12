@@ -1,13 +1,12 @@
-// The set-down along the tube as planned (task 438): on the chosen version, a
-// module run in physics with every part where the plan has it ends on its
-// rails within kSetDownAlongBoundMm of its designed place along the tube.
+// The set-down along the tube as planned: on the chosen version, a module run in
+// physics with every part where the plan has it ends on its rails within
+// kSetDownAlongBoundMm of its designed place along the tube.
 //
-// Before task 438 it ended 0.56-0.75 mm off (line P), every module of both
-// bay types, the sign following the arm. The arm was not the cause: its tool
-// reached the plan's take point within 0.07 mm. The module had sunk on its
-// pallet before the grip, held by a weld anchored at the world's origin
-// (MuJoCo's default anchor) metres away, and the grip took it as it lay.
-// PhysicsRun now anchors the pallet's hold at the module's own origin.
+// PhysicsRun anchors the pallet's hold at the module's own origin. Anchored at
+// the world's origin (MuJoCo's default anchor) metres away, the module sank on
+// its pallet before the grip and the grip took it as it lay: it ended 0.56-0.75 mm
+// off (line P), every module of both bay types, the sign following the arm. The
+// arm was not the cause: its tool reached the plan's take point within 0.07 mm.
 //
 // Two takes run here, one of each module arm, the first of each in bay 0;
 // rover_cell/physics_check/chosen_physics_test.py holds every module of the

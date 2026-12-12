@@ -413,7 +413,7 @@ TEST(Player, EachBayStartsBareAndThePalletCountsOn) {
   EXPECT_EQ(out.event, "bay_out");
 }
 
-// ------------------------------------------------------------ the rover (run 107)
+// ------------------------------------------------------------ the rover
 
 Layout LoadRover() {
   const char* dir = std::getenv("LAYOUT_DIR");

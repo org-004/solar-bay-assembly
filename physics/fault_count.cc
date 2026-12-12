@@ -195,7 +195,7 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
   o.arm_tilt = {terms("physics:arm_tilt", 0, " (about x)"),
                 terms("physics:arm_tilt", 1, " (about y)"), 0.0};
   if (take >= 0) WindAndCups(draws, bay, op, GripperCups(type.layout, arm), &o, used);
-  if (take < 0) {  // The station's hold against the rail's hole (task 428).
+  if (take < 0) {  // The station's hold against the rail's hole.
     o.strap_holds_rail = RailsHeld(type.layout);
     const RailHole hole = HoleOf(draws, bay, rail);
     const RailHold hold = HoldRail(type.hold, hole.round_mm, hole.along_mm);
@@ -290,8 +290,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     return it == by_number.end() ? std::string() : it->second->what;
   };
   const double limit = type.layout.margins.clearance_m;
-  const double seat_limit =
-      limit - ZoneRelief(type.layout.margins);  // work_clearance_m (task 476).
+  const double seat_limit = limit - ZoneRelief(type.layout.margins);  // work_clearance_m.
 
   // What each run of the bay showed in physics.
   std::map<int, SetDown> set_down;        // By module.
@@ -366,7 +365,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
                  seat_limit);
     }
   }
-  // The grips (task 419): a held module slips in its cups when the friction
+  // The grips: a held module slips in its cups when the friction
   // its load needs reaches the glass's (dry, or wet in a wet bay), or a cup's
   // pull its holding force. Its later faults are not counted: the line stops.
   std::set<int> slipped;
@@ -432,7 +431,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
   }
 
   // The rails: the tab in its hole by the station's hold, and where each
-  // rail's slot and top are (task 428, physics/fault_rails.cc).
+  // rail's slot and top are (physics/fault_rails.cc).
   const RailOutcome rails = RailFaults(type, bay, draws, rail_pose, rail_arm, &out, margins);
   std::map<int, double> rail_y = rails.y_mm, rail_yaw = rails.yaw_rad;  // mm, rad.
   std::map<int, double> rail_x = rails.top_mm;  // mm: the slots, on the rail's top.
@@ -444,7 +443,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
       (type.layout.line && type.layout.line->rail_span_m > 0.0 ? type.layout.line->rail_span_m
                                                                : bay::kHolePairSpacing) *
       1e3;
-  // A bowed tube (task 419): a parabola over the section, its sag drawn by
+  // A bowed tube: a parabola over the section, its sag drawn by
   // tube_bow (for the reference 10.616 m section, scaled by the section's
   // length as A500's rule is) in a direction round the tube; what is
   // sideways turns the tube where each rail and module is. Every look sees
@@ -464,7 +463,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
   const CaptureRow* tip = tables.Capture("rivet_tip");
   const CaptureRow* socket = tables.Capture("nut_socket");
   std::map<int, double> final_y, final_yaw, width;
-  std::map<int, TackHoleOutcome> tack_holes;  // Task 454: what each finish hole drew.
+  std::map<int, TackHoleOutcome> tack_holes;  // What each finish hole drew.
   std::set<int> tack_skip = slipped;
   for (const auto& [m, sd] : set_down) {
     if (slipped.count(m)) continue;
@@ -544,7 +543,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
           joints->bow_largest_mm = std::max(joints->bow_largest_mm, b);
         }
       }
-      // Across the tube (task 438, R4; no fault kind): the hole row's place
+      // Across the tube (no fault kind): the hole row's place
       // across, turned by the module's yaw at its distance along, against
       // its rail's slot, which lies on the rail's centre line.
       const double yh = bay::HolePlace(side * 2).y() * 1e3;
@@ -609,8 +608,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
                            &rows,
                            &edge,
                            ex};
-        const bool blind =
-            skip_looks.count("rivet") > 0;  // Task 499: no rivet look (physics/fault_blind.h).
+        const bool blind = skip_looks.count("rivet") > 0;  // No rivet look (physics/fault_blind.h).
         const auto rx = blind ? RivetBlindTerms(draws, bay, rinst, bh, 0)
                               : draws.Terms("outcome:rivet_xy", bay, rinst, 0);
         const auto ry = blind ? RivetBlindTerms(draws, bay, rinst, bh, 1)
@@ -714,7 +712,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     if (s.kind != "strap_bolt" || socket == nullptr) continue;
     const std::map<std::string, std::string> inst = {{"operation", "nut" + std::to_string(s.index)},
                                                      {"arm_bay", s.arm}};
-    const bool blind = skip_looks.count("nut") > 0 && rails.y_terms.count(s.index);  // Task 499.
+    const bool blind = skip_looks.count("nut") > 0 && rails.y_terms.count(s.index);  // No nut look.
     const auto& rail_y_terms = blind ? rails.y_terms.at(s.index) : BlindTerms{};
     const auto nx = blind ? NutBlindTerms(draws, bay, inst, rail_y_terms, 0)
                           : draws.Terms("outcome:nut_xy", bay, inst, 0);
@@ -870,7 +868,7 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.bays = static_cast<int>(bays.size());
   out.modules = modules;
   const Draws draws(*tables, options.seed, options.scale, options.zero, options.fixed);
-  std::vector<Fault> pallet;  // Task 487 (physics/fault_pallet.cc).
+  std::vector<Fault> pallet;  // See physics/fault_pallet.cc.
   if (options.pallet || options.pallet_only)
     pallet = CountPallets(options, draws, types, bays, &out, &error);
   if (!error.empty() || options.pallet_only)
@@ -898,7 +896,7 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.reuse = reuse;
   out.bays *= reuse;
   out.modules *= reuse;
-  // Each bay's faults, then its looks (task 431) at `rates` (none: the table's).
+  // Each bay's faults, then its looks at `rates` (none: the table's).
   auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r,
                         FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
                         JointClosure* largest = nullptr, JointClosure* across = nullptr,
@@ -983,7 +981,7 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
       Sensitivity s;
       s.row = row.id;
       s.physics = kind == "physics";
-      // A tube hole's rows enter only the rails' runs (task 428): the takes' are kept.
+      // A tube hole's rows enter only the rails' runs: the takes' are kept.
       const bool rails_only = row.Target().rfind("tube_hole_", 0) == 0;
       for (const double factor : {0.0, 0.5, 2.0}) {
         std::map<std::string, double> scale = options.scale;

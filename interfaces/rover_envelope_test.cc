@@ -1,17 +1,14 @@
-// The committed envelope is set (run 145, the rover beneath the modules):
-// every field of the spec and the fields runs 105, 145 and 194 added, with
-// their units, in order; a value for every field but the six left open,
-// which the reader refuses; figures that hold together; the two bays of the
-// mix asked for by module count (run 194); task 355's suspension and 1.29 m
-// body (run 352); task 362's drive at 2.0 m/s and battery (run 360); task 374's
-// soft suspension and soil tyre (run 370), design soils (run 367) and the
-// published charge voltage (run 365); task 379's 16 in tyre (Trelleborg
-// 180/90-16 AF302 at 2.2 bar), its damping and the drive re-sized for its
-// rolling radius; task 434's four lashing eyes (run 429) and the rover's
-// mass everything counted. The portal it
-// replaced (run 105) stays readable, status "superseded", with the figures
-// the portal cells read. The reader refuses to hand out a figure that is not
-// set.
+// The committed envelope is set (the rover beneath the modules): every field
+// of the spec with its unit, in order; a value for every field but the ones
+// left open, which the reader refuses; figures that hold together; the two
+// bays of the mix asked for by module count; the suspension and the 1.29 m
+// body; the drive at 2.0 m/s and the battery; the soft suspension and soil
+// tyre, the design soils and the published charge voltage; the 16 in tyre
+// (Trelleborg 180/90-16 AF302 at 2.2 bar), its damping and the drive sized for
+// its rolling radius; the four lashing eyes and the rover's mass everything
+// counted. The straddle portal's record stays readable, status "superseded",
+// with the figures the portal cells read. The reader refuses to hand out a
+// figure that is not set.
 #include "interfaces/rover_envelope.h"
 
 #include <cmath>
@@ -35,7 +32,7 @@ std::string PortalPath() {
   return path ? path : "interfaces/rover_envelope_105_portal.json";
 }
 
-// The fields and units the programs agreed on (spec 090, R3), in order.
+// The fields and units the programs agreed on, in order.
 const std::vector<std::pair<std::string, std::string>> kFields = {
     {"width", "m"},
     {"length", "m"},
@@ -53,13 +50,13 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"axial_travel", "m"},
     {"grip_force", "N"},
     {"alignment_error", "m"},
-    // Added by run 105 (interfaces/README.md, "Changes").
+    // The portal's other fields (interfaces/README.md, "Changes").
     {"inner_clear_width", "m"},
     {"track", "m"},
     {"accel_travel", "m/s^2"},
     {"speed_cell", "m/s"},
     {"accel_cell", "m/s^2"},
-    // Added by run 145, the rover beneath the modules (interfaces/README.md).
+    // The rover beneath the modules (interfaces/README.md).
     {"wheelbase", "m"},
     {"steering_lock", "rad"},
     {"turning_radius", "m"},
@@ -68,7 +65,7 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"mast_y_min", "m"},
     {"mast_y_max", "m"},
     {"pile_free_span", "m"},
-    // Added by run 194: the entry's figures (interfaces/README.md).
+    // The entry's figures (interfaces/README.md).
     {"steering_rate", "rad/s"},
     {"steering_added_mass_min", "kg"},
     {"steering_added_mass_max", "kg"},
@@ -78,8 +75,8 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"roll_added_mass", "kg"},
     {"mast_speed", "m/s"},
     {"mast_accel", "m/s^2"},
-    // Added by task 327: the drive for a 15 % grade laden, and the sensors'
-    // sums (interfaces/README.md).
+    // The drive for a 15 % grade laden, and the sensors' sums
+    // (interfaces/README.md).
     {"drive_force_hold", "N"},
     {"drive_force_start", "N"},
     {"drive_rolling_resistance", "N/N"},
@@ -94,23 +91,22 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"drive_power_continuous", "W"},
     {"sensors_mass", "kg"},
     {"sensors_power", "W"},
-    // Added by task 355: the suspension for 2 m/s and the 1.29 m body's tyre
-    // (run 352; interfaces/README.md).
+    // The suspension for 2 m/s and the 1.29 m body's tyre (interfaces/README.md).
     {"speed_travel_locked", "m/s"},
     {"tyre_section_width_max", "m"},
-    // Added by task 374: the working tyre on all ground (run 370).
+    // The working tyre on all ground.
     {"tyre_vertical_stiffness", "N/m"},
     {"tyre_deflection_ratio", "1"},
-    // Added by task 379: the AF302 implement tyre at its design pressure.
+    // The AF302 implement tyre at its design pressure.
     {"tyre_outside_diameter", "m"},
     {"tyre_rolling_radius", "m"},
     {"tyre_inflation_pressure", "Pa"},
     {"tyre_rated_load_driving", "kg"},
     {"suspension_frequency", "Hz"},
     {"suspension_damping_ratio", "1"},
-    {"suspension_rebound_ratio", "1"},  // task 374 (run 370)
+    {"suspension_rebound_ratio", "1"},
     {"suspension_travel", "m"},
-    {"suspension_stroke_half", "m"},  // task 379
+    {"suspension_stroke_half", "m"},
     {"suspension_least_frequency", "Hz"},
     {"suspension_least_damping_ratio", "1"},
     {"suspension_least_travel", "m"},
@@ -134,14 +130,13 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"battery_string_voltage_nominal", "V"},
     {"battery_contact_current_max", "A"},
     {"battery_contact_current_rated", "A"},
-    // Added by task 374: the design soils and the start on soft ground (run 367).
+    // The design soils and the start on soft ground.
     {"soil_cone_index_min", "Pa"},
     {"soil_cone_index_max", "Pa"},
     {"soil_cone_index_gentle_start", "Pa"},
     {"accel_start_soft_ground", "m/s^2"},
-    // Added by task 434: the lashing eyes a person chains the rover down by
-    // on a trailer (run 429), the frame's masses no other field held, and
-    // the rover everything counted.
+    // The lashing eyes a person chains the rover down by on a trailer, the
+    // frame's masses no other field held, and the rover everything counted.
     {"tie_down_count", "1"},
     {"tie_down_x", "m"},
     {"tie_down_y", "m"},
@@ -151,18 +146,17 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"tie_down_added_mass", "kg"},
     {"frame_added_mass", "kg"},
     {"mass_counted", "kg"},
-    // Added by task 486: the sun shrouds of task 441 on the carriage.
+    // The sun shrouds on the carriage.
     {"shroud_joint_mass", "kg"},
     {"shroud_far_mass", "kg"},
     {"shroud_added_mass", "kg"},
     {"shroud_close_time", "s"},
 };
 
-// The fields of run 105's portal, the first 21 of kFields.
+// The fields of the portal, the first 21 of kFields.
 constexpr std::size_t kPortalFields = 21;
 
 // The fields the form leaves open (null, with the reason in "basis").
-// Task 217 set mast_speed and mast_accel.
 const std::vector<std::string> kOpen = {"speed_working", "alignment_error", "inner_clear_width",
                                         "roll_added_mass"};
 const std::vector<std::string> kPortalOpen = {"speed_working", "grip_force", "alignment_error"};
@@ -200,7 +194,7 @@ TEST(RoverEnvelope, HandsOutTheSetFiguresAndRefusesTheOpenOnes) {
   }
 }
 
-// Each field run 145 added, with run 140's figure.
+// Each field of the rover beneath the modules, with its figure.
 TEST(RoverEnvelope, HandsOutTheNewFormsFields) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
   EXPECT_DOUBLE_EQ(e.value("wheelbase"), 4.60);
@@ -247,12 +241,10 @@ TEST(RoverEnvelope, CommittedFiguresHoldTogether) {
 
 constexpr double kDeg = 3.14159265358979323846 / 180.0;
 
-// Run 194: the entry's figures the field already assumes. The steering rate
-// is 161/162's 90 deg/s; pitch +-4.2 deg and roll +-14.5 deg are run 169's
-// option B, which widen rotation_min/max (+-10 deg) and end_height_difference
-// (pitch +-3 deg on the 9-module bay's 10.616 m, now 4.2 deg); the masses
-// nobody knows and the masts' speed and acceleration (run 184 not landed with
-// its limits held) are refused.
+// The entry's figures the field already assumes. The steering rate is
+// 90 deg/s; pitch +-4.2 deg and roll +-14.5 deg set rotation_min/max and
+// end_height_difference (pitch on the 9-module bay's 10.616 m); the masses
+// nobody knows are refused.
 TEST(RoverEnvelope, HandsOutTheEntrysFigures) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
   EXPECT_NEAR(e.value("steering_rate"), 90.0 * kDeg, 1e-4);
@@ -267,19 +259,18 @@ TEST(RoverEnvelope, HandsOutTheEntrysFigures) {
   EXPECT_NEAR(e.value("end_height_difference"), 10.616 * std::tan(e.value("pitch_max")), 0.001);
   EXPECT_LT(e.value("steering_added_mass_min"), e.value("steering_added_mass_max"));
   EXPECT_THROW(e.value("roll_added_mass"), NotSet);
-  // Task 217: run 179's masts reeved 2:1, as field placement simulates them.
+  // The masts reeved 2:1, as field placement simulates them.
   EXPECT_DOUBLE_EQ(e.value("mast_speed"), 0.40);
   EXPECT_DOUBLE_EQ(e.value("mast_accel"), 2.0);
 }
 
-// Run 194: both bays of the mix are design cases (the owner, 2026-12-04),
-// asked for by module count: the 9-module bay at hold_3/hold_7, centred
-// (its cradles are mast_y_min/mast_y_max, unchanged), and the 8-module bay at
-// hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck, task 464;
-// hold_2/hold_6 from the plain end before it), cradles -1.716 / +2.860 m from
-// its centre, CoG 4.736 m from the plain end. For each, hold k at 1.144 k - 0.412 m from the plain
-// end (bay/bay_hardware.h) less the CoG is where the envelope puts its cradle, so the masts' one
-// spacing (4.576 m) grips both.
+// Both bays of the mix are design cases (the owner), asked for by module
+// count: the 9-module bay at hold_3/hold_7, centred (its cradles are
+// mast_y_min/mast_y_max), and the 8-module bay at hold_3/hold_7 from its plain
+// end (hold_2/hold_6 from its neck), cradles -1.716 / +2.860 m from its
+// centre, CoG 4.736 m from the plain end. For each, hold k at 1.144 k - 0.412 m
+// from the plain end (bay/bay_hardware.h) less the CoG is where the envelope
+// puts its cradle, so the masts' one spacing (4.576 m) grips both.
 TEST(RoverEnvelope, HoldsBothBaysOfTheMix) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
   ASSERT_EQ(e.bays().size(), 2u);
@@ -329,8 +320,8 @@ TEST(RoverEnvelope, HoldsBothBaysOfTheMix) {
     // Every field of a bay has a value; none is left open.
     for (const EnvelopeField& f : b.fields) EXPECT_TRUE(f.value.has_value()) << m << " " << f.name;
   }
-  // The 8-module bay lifts the pile-top cap (1.47 -> 1.66 m, run 174; task 464
-  // re-derived it neck first at hold_3/hold_7).
+  // The 8-module bay lifts the pile-top cap (1.47 -> 1.66 m, derived neck
+  // first at hold_3/hold_7).
   EXPECT_GT(e.bay_value(8, "pile_top_max"), e.bay_value(9, "pile_top_max"));
 }
 
@@ -395,15 +386,14 @@ TEST(RoverEnvelope, RefusesAMalformedBay) {
                std::runtime_error);
 }
 
-// Task 327's drive, re-derived by task 362 at run 360's converged laden mass
-// and by task 379 for the AF302's 0.349 m rolling radius (2,855.4 kg with the
-// 9-module bay): it holds and starts the rover on the
-// field's 15 % grade at accel_travel, with its traction on four driven wheels,
-// as the fields' bases derive them; run 140's 2,500 N (the scene's
-// kDriveForce) does not hold it. Its power is at speed_travel (2.0 m/s).
+// The drive, sized at the converged laden mass and for the AF302's 0.349 m
+// rolling radius (2,946.3 kg with the 9-module bay): it holds and starts the
+// rover on the field's 15 % grade at accel_travel, with its traction on four
+// driven wheels, as the fields' bases derive them; the 2,500 N of the scene's
+// kDriveForce does not hold it. Its power is at speed_travel (2.0 m/s).
 TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
-  constexpr double kMass = 2946.3, kG = 9.81;  // task 486 (was 2,855.4, task 379)
+  constexpr double kMass = 2946.3, kG = 9.81;
   const double theta = std::atan(0.15);
   const double weight = kMass * kG;
   EXPECT_NEAR(e.value("drive_force_hold"), weight * std::sin(theta), 1.0);
@@ -417,9 +407,9 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
               e.value("drive_force_start") / e.value("drive_driven_wheel_load"), 0.001);
   EXPECT_NEAR(e.value("drive_wheel_torque_peak"),
               e.value("drive_force_start") * e.value("tyre_rolling_radius") / 4.0, 1.0);
-  EXPECT_GT(e.value("drive_force_hold"), 2500.0);  // run 140's drive does not hold 15 % laden
+  EXPECT_GT(e.value("drive_force_hold"), 2500.0);  // the scene's 2,500 N does not hold 15 % laden
   EXPECT_LT(e.value("drive_traction_ratio_start"), 0.5);
-  // Task 362 (run 360): sized at speed_travel, 2.0 m/s; task 327 sized it at 1.0.
+  // Sized at speed_travel, 2.0 m/s.
   const double v = e.value("speed_travel");
   EXPECT_DOUBLE_EQ(v, 2.0);
   // 2 W: the force is given to the newton.
@@ -435,16 +425,15 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   EXPECT_LT(e.value("drive_added_mass_min"), e.value("drive_added_mass_max"));
   EXPECT_DOUBLE_EQ(e.value("drive_added_mass_max"), e.value("drive_mass"));
   EXPECT_DOUBLE_EQ(e.value("drive_mass"),
-                   197.6);  // task 486: 4 x (gear 33.1 + PMS 120 12.3 + inverter 4.0)
+                   197.6);  // 4 x (gear 33.1 + PMS 120 12.3 + inverter 4.0)
   EXPECT_NEAR(e.value("drive_added_mass_min"),
               e.value("drive_mass") * (1.0 - 2500.0 / e.value("drive_force_start")), 0.5);
   // The laden mass it was sized at is the rover everything counted with this
   // drive and the battery: mass 1,500 + mast tops, carriages and wheels 290
   // (the scene) + the steering + reeving 20 + the sensors + the suspension +
-  // the drive + the battery, and the 9-module bay. Task 379 re-converged
-  // the drive with task 374's 0.4 kg of valving in the suspension; task 486
-  // with the lashing eyes and the shrouds, its converge counting the
-  // battery in whole 24-cell modules (253.5 kg, the field's 251.5: +2.0 kg).
+  // the drive + the battery + the lashing eyes and the shrouds, and the
+  // 9-module bay. The drive's converge counts the battery in whole 24-cell
+  // modules (253.5 kg, the field's 251.5: +2.0 kg).
   EXPECT_NEAR(kMass,
               e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 +
                   e.value("sensors_mass") + e.value("suspension_added_mass") +
@@ -454,10 +443,9 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
               2.1);
 }
 
-// Task 362 (run 360's option B): the battery charged at the cell on every
-// visit, its string at or below the floor contacts' 60 V DC listing, its
-// current within two 600 A contact sets, and the shift's summed shortfall
-// within its usable energy.
+// The battery charged at the cell on every visit, its string at or below the floor contacts' 60 V
+// DC listing, its current within two 600 A contact sets, and the shift's summed shortfall within
+// its usable energy.
 TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
   constexpr double kWh = 3.6e6;
@@ -465,11 +453,11 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
                parallel = e.value("battery_cells_parallel");
   EXPECT_DOUBLE_EQ(series, 21.0);
   EXPECT_DOUBLE_EQ(series * parallel,
-                   21.0 * 17.0);  // task 486: 17 strings (run 360's 14 modules' 336 cells before)
+                   21.0 * 17.0);  // 17 strings
   EXPECT_NEAR(e.value("battery_energy_nominal"), series * parallel * 20.0 * 2.3 * 3600.0, 3600.0);
   EXPECT_NEAR(e.value("battery_energy_usable"), 0.85 * e.value("battery_energy_nominal"), 3600.0);
   EXPECT_NEAR(e.value("battery_string_voltage_nominal"), series * 2.3, 0.05);
-  // Toshiba SCiB's published full charge, 2.7 V a cell (run 365; task 374).
+  // Toshiba SCiB's published full charge, 2.7 V a cell.
   EXPECT_NEAR(e.value("battery_string_voltage_max"), series * 2.7, 0.05);
   EXPECT_LE(e.value("battery_string_voltage_max"), 60.0);  // Enduro+ UL 583 listing
   EXPECT_DOUBLE_EQ(e.value("battery_contact_current_rated"), 2 * 600.0);
@@ -480,16 +468,15 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   EXPECT_NEAR(e.value("battery_charge_power"), 3.0 * e.value("battery_energy_nominal") / 3600.0,
               2.0);
   EXPECT_DOUBLE_EQ(e.value("battery_charge_time"), 147.4 - 10.0);
-  // At the rover re-converged with the shrouds and the eyes (task 486; 2.162 and 57.155 at task
-  // 379's).
+  // At the rover converged with the shrouds and the eyes.
   EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.229, 0.0005);
   EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 58.942, 0.05);
   const double cycles =
       std::ceil(e.value("battery_energy_shift") / e.value("battery_energy_cycle"));
   const double shortfall = e.value("battery_energy_cycle") -
                            e.value("battery_charge_power") * e.value("battery_charge_time");
-  // 0.02 kWh: task 486's need is 362's, at the charge power of whole 24-cell modules (15: 49.5 kW),
-  // the field's 357 cells take 49.3 kW (14 modules' 336 cells were both before).
+  // 0.02 kWh: the need is at the charge power of whole 24-cell modules (15: 49.5 kW); the
+  // field's 357 cells take 49.3 kW.
   EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"),
               0.02 * kWh);
   EXPECT_LT(e.value("battery_shift_need"), e.value("battery_energy_usable"));
@@ -498,7 +485,7 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
               0.05);
 }
 
-// Task 327: the sensors the landed placement controller reads, each with its
+// The sensors the placement controller reads, each with its
 // part, count, place, phases and basis, a mass and a power a unit; their sums
 // are sensors_mass and sensors_power.
 TEST(RoverEnvelope, HandsOutThePlacementSensors) {
@@ -518,8 +505,7 @@ TEST(RoverEnvelope, HandsOutThePlacementSensors) {
   }
   EXPECT_NE(e.sensor("grip_imu").part.find("ADIS16495"), std::string::npos);
   EXPECT_NE(e.sensor("profilers").part.find("Gocator 2350"), std::string::npos);
-  // Task 486: the Mech-Eye PRO S in place of the Zivid 2+ M60 (439's F2), its capture and light
-  // rating.
+  // The Mech-Eye PRO S, its capture and light rating.
   EXPECT_NE(e.sensor("snapshot_camera").part.find("Mech-Eye PRO S"), std::string::npos);
   EXPECT_NE(e.sensor("snapshot_camera").phases.find("P1"), std::string::npos);
   EXPECT_DOUBLE_EQ(e.sensor_value("profilers", "power"), 13.0);
@@ -534,15 +520,15 @@ TEST(RoverEnvelope, HandsOutThePlacementSensors) {
   EXPECT_TRUE(RoverEnvelope::Load(PortalPath()).sensors().empty());
 }
 
-// Task 355: run 352's suspension and body, softened by task 374 (run 370).
-// Unlocked, on the AF302 at 2.2 bar (215 kN/m, task 379), the suspension gives
-// speed_travel 2.0 m/s on run 365's ground with a 100 mm one-track pothole
+// The suspension and the narrow body. Unlocked, on the AF302 at 2.2 bar
+// (215 kN/m), the suspension gives speed_travel 2.0 m/s on the design soils
+// with a 100 mm one-track pothole
 // (the design point 1.25 Hz, 0.25, rebound : compression 1 : 3, 99.4 of 100 mm
 // at 235 kN/m with the cross slope's lean; the least 1.25 Hz, 0.3, 97.8 mm); locked, the
 // rover is unsprung on its tyres (0.25 m/s at 300 kN/m) and each corner is the
 // oil column (9.0 MN/m) in series with the tyre. The body is 1.29 m on the
-// 1.10 m track with tyres of section <= 0.180 m (Camso's 179 mm fits, BKT's
-// 193 mm does not), inside the body by at least 5 mm a side.
+// 1.10 m track, the tyres' outer walls 1.0 mm a side beyond it at the widest
+// section, 0.192 m.
 TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
   EXPECT_DOUBLE_EQ(e.value("speed_travel"), 2.0);
@@ -550,13 +536,12 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_LT(e.value("speed_travel_locked"), e.value("speed_travel"));
   EXPECT_DOUBLE_EQ(e.value("width"), 1.29);
   EXPECT_DOUBLE_EQ(e.value("track"), 1.10);
-  // Task 486: the AF302 at its widest in service (379), 1.0 mm a side beyond the body (was
-  // the 6.50-10's 0.180).
+  // The AF302 at its widest in service, 1.0 mm a side beyond the body.
   EXPECT_DOUBLE_EQ(e.value("tyre_section_width_max"), 0.192);
   const double outer_wall = e.value("track") / 2.0 + e.value("tyre_section_width_max") / 2.0;
   EXPECT_NEAR(outer_wall - e.value("width") / 2.0, 0.001, 1e-9);
   EXPECT_DOUBLE_EQ(e.value("suspension_frequency"), 1.25);
-  EXPECT_DOUBLE_EQ(e.value("suspension_damping_ratio"), 0.25);  // task 379
+  EXPECT_DOUBLE_EQ(e.value("suspension_damping_ratio"), 0.25);
   EXPECT_NEAR(e.value("suspension_rebound_ratio"), 1.0 / 3.0, 0.001);
   EXPECT_DOUBLE_EQ(e.value("suspension_travel"), 0.0994);
   EXPECT_DOUBLE_EQ(e.value("suspension_stroke_half"), 0.100);
@@ -571,10 +556,10 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_LE(e.value("suspension_travel"), e.value("suspension_stroke_half"));
   EXPECT_LE(e.value("suspension_least_travel"), e.value("suspension_stroke_half"));
   // The bill: 22.37 kg a corner x 4 + power pack 12.9 + oil 4.5 + valve block
-  // 1.67 + controller 0.5 (run 352), + 4 x 0.1 kg rebound valving (run 370).
+  // 1.67 + controller 0.5, + 4 x 0.1 kg rebound valving.
   EXPECT_NEAR(e.value("suspension_added_mass"), 4 * 22.37 + 12.9 + 4.5 + 1.67 + 0.5 + 0.4, 0.05);
   EXPECT_DOUBLE_EQ(e.value("suspension_lock_time"), 0.046);
-  // One working tyre on all ground (task 379): the Trelleborg 180/90-16
+  // One working tyre on all ground: the Trelleborg 180/90-16
   // AF302 at 2.2 bar, 215 kN/m (235 the stiff check), drive-rated 765 kg
   // against the downhill wheel's 732 kg static on 15 %; its static
   // deflection laden is 0.203 of its 160.8 mm section height.
@@ -593,7 +578,7 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
               locked(e.value("tyre_vertical_stiffness")), 1000.0);
   EXPECT_NEAR(e.value("suspension_locked_stiffness_max"), locked(235.0e3), 1000.0);
   EXPECT_LT(e.value("suspension_locked_stiffness_min"), e.value("tyre_vertical_stiffness"));
-  // The design soils (run 367): 0.5-1.5 MPa, a gentle start below 0.7 MPa,
+  // The design soils: 0.5-1.5 MPa, a gentle start below 0.7 MPa,
   // no work below 0.5 MPa.
   EXPECT_DOUBLE_EQ(e.value("soil_cone_index_min"), 0.5e6);
   EXPECT_DOUBLE_EQ(e.value("soil_cone_index_max"), 1.5e6);
@@ -604,12 +589,12 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_LT(e.value("accel_start_soft_ground"), e.value("accel_travel"));
   EXPECT_DOUBLE_EQ(e.value("suspension_power_driving"), 80.0);
   EXPECT_DOUBLE_EQ(e.value("suspension_level_power_peak"), 800.0);
-  // mass stays run 140's, the mass tip was derived at; added masses are
-  // their own fields.
+  // mass is the figure the tip was derived at; added masses are their own
+  // fields.
   EXPECT_DOUBLE_EQ(e.value("mass"), 1500.0);
 }
 
-// Task 434 (run 429, R1): four lashing eyes, one near each corner, on the
+// Four lashing eyes, one near each corner, on the
 // body's sides inboard of the wheels, folded within the body's width, each
 // rated at least the 6,600 lb WLL of the 3/8 in grade 70 chain hooked to it
 // (49 CFR 393.108); their mass counted in the rover, which stays under the
@@ -633,14 +618,14 @@ TEST(RoverEnvelope, HandsOutTheTieDowns) {
   EXPECT_LT(e.value("tie_down_z"), 0.70);
   // Four RUD LRBS 8,000 daN rings (0.77 kg) and their 200 x 150 x 10 mm doublers.
   EXPECT_NEAR(e.value("tie_down_added_mass"), 4 * (0.77 + 0.20 * 0.15 * 0.010 * 7850.0), 0.05);
-  // Run 328's mast tops 60, carriages 130, wheels 100 and reeving 20.
+  // Mast tops 60, carriages 130, wheels 100 and reeving 20.
   EXPECT_DOUBLE_EQ(e.value("frame_added_mass"), 60.0 + 130.0 + 100.0 + 20.0);
   const double counted =
       e.value("mass") + e.value("steering_added_mass_max") + e.value("drive_added_mass_max") +
       e.value("sensors_mass") + e.value("suspension_added_mass") + e.value("battery_added_mass") +
       e.value("frame_added_mass") + e.value("tie_down_added_mass") + e.value("shroud_added_mass");
   EXPECT_NEAR(e.value("mass_counted"), counted, 0.05);
-  // Task 486: the shrouds of task 441 (J at the joint, F at the far saddle).
+  // The shrouds (J at the joint, F at the far saddle).
   EXPECT_DOUBLE_EQ(e.value("shroud_added_mass"),
                    e.value("shroud_joint_mass") + e.value("shroud_far_mass"));
   EXPECT_DOUBLE_EQ(e.value("shroud_joint_mass"), 38.8);
@@ -689,7 +674,7 @@ TEST(RoverEnvelope, RefusesAMalformedSensor) {
   EXPECT_THROW(RoverEnvelope::Parse(draft).sensor_value("imu", "mass"), NotSet);
 }
 
-// Run 105's portal, superseded by run 145, keeps its fields and figures
+// The straddle portal's record, superseded, keeps its fields and figures
 // readable for the work landed on it (layout/layout_rover.h, the portal cells).
 TEST(RoverEnvelope, ThePortalRecordIsSupersededAndReadable) {
   const RoverEnvelope e = RoverEnvelope::Load(PortalPath());
@@ -702,7 +687,7 @@ TEST(RoverEnvelope, ThePortalRecordIsSupersededAndReadable) {
     EXPECT_EQ(f.unit, kFields[i].second) << f.name;
     EXPECT_EQ(e.is_set(f.name), !In(kPortalOpen, f.name)) << f.name;
   }
-  // Run 105's figures, as the portal cells were checked with them.
+  // The portal's figures, as the portal cells were checked with them.
   EXPECT_DOUBLE_EQ(e.value("width"), 3.5);
   EXPECT_DOUBLE_EQ(e.value("length"), 11.6);
   EXPECT_DOUBLE_EQ(e.value("inner_clear_width"), 2.97);
@@ -710,7 +695,7 @@ TEST(RoverEnvelope, ThePortalRecordIsSupersededAndReadable) {
   EXPECT_THROW(e.value("grip_force"), NotSet);
 }
 
-// The portal's figures held together (run 105): the portal is wider than its
+// The portal's figures held together: the portal is wider than its
 // track and its inner clear width wider than the bay's modules (2.382 m), the
 // bay passes under the crossbeams at the highest axis.
 TEST(RoverEnvelope, ThePortalsFiguresHoldTogether) {

@@ -1,4 +1,4 @@
-// The fault count's wind and grip options of a take's run (task 419). See
+// The fault count's wind and grip options of a take's run. See
 // physics/fault_count.h, WindAndCups.
 
 #include <cmath>
@@ -40,11 +40,11 @@ bool LayoutHasCups(const Layout& layout) {
   return false;
 }
 
-// The wind on a take's run and the grip's cups (task 419): the gust at 10 m
+// The wind on a take's run and the grip's cups: the gust at 10 m
 // of wind_gust taken to the module's height, its direction (wind_direction,
 // and its second draw for whether the flat module is pushed down or lifted),
-// the coefficients, and the cups: the gripper's own (task 484) or else those
-// of captures.csv.
+// the coefficients, and the cups: the gripper's own or else those of
+// captures.csv.
 void WindAndCups(const Draws& draws, int bay, const std::string& op, const Tool* gripper,
                  PhysicsOptions* o, std::vector<std::pair<std::string, double>>* used) {
   const FaultTables& tables = draws.tables();

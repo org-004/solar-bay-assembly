@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""A scorecard's gates with their limits and verdicts (task 453), for every Python reader of a card.
+"""A scorecard's gates with their limits and verdicts, for every Python reader of a card.
 
 A gate whose limit is a rule of layout/gate_rules.json (check_rows_failed, mass_in_transit_kg,
-transit_load_a_kg, transit_load_b_kg, s_per_module) is written into a card with its figure only; its limit, its
-sense ("holds") and its verdict are made here, from the rules, where the card is read (as layout/gate_rules.h
-does in C++). A card written before task 453 holds them: they are replaced by the rule's. The gates whose limit
-is the layout's or the arms' (least_clearance_m, least_work_clearance_m, motor_torque_ratio) keep it in the card.
+transit_load_a_kg, transit_load_b_kg, s_per_module) is written into a card with its figure only;
+its limit, its sense ("holds") and its verdict are made here, from the rules, where the card is
+read (as layout/gate_rules.h does in C++). A limit, sense or verdict a card holds for such a gate
+is replaced by the rule's. The gates whose limit is the layout's or the arms' (least_clearance_m,
+least_work_clearance_m, motor_torque_ratio) keep it in the card.
 Standard library only.
 """
 

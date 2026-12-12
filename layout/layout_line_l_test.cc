@@ -1,4 +1,4 @@
-// Line L's two-module gripper (run 331, layout/layout_pair.h): the tool's
+// Line L's two-module gripper (layout/layout_pair.h): the tool's
 // "pair" and a pallet's "frame" read and refused, the pair's partners, frames
 // and takes, and the committed plans setting each stop's two modules as one
 // load: both taken (frame 1's, then frame 2's spread), one work pose for both
@@ -113,7 +113,7 @@ TEST(LineL, PairPartnersFramesAndTakes) {
   EXPECT_EQ(WaysHorizon({w}, 40.0), 40.0);  // A still window keeps no block standing.
 }
 
-// A mixed run (run 295): the pallets' points named in the run's order
+// A mixed run: the pallets' points named in the run's order
 // (NameLineRunPoints) keep the pair's one take row over both pallets, and each
 // take of every bay finds its module on the pallet of its frame.
 TEST(LineL, MixedRunTakesEachFrameFromItsPallet) {

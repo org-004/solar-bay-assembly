@@ -91,8 +91,7 @@
 // items named "item:<name>" in hands_over of the ports that name
 // "way:tube_in" (for the tube's way) or "way:bay_out" (for the bay's), and
 // of the ports that share a zone with one of them; for a layout without
-// ports (run 011's five on the container), run 011's rule, kept for its
-// record: every item whose `does` mentions "tube" or "bay".
+// ports, every item whose `does` mentions "tube" or "bay".
 //
 // The bay at a work point (AtWorkPoint). What follows is said for the plain
 // order of modules, 0, 1, ..., 8. With a layout's order (layout/layout.h,
@@ -139,7 +138,7 @@
 // other pair stands at clearance_m and every test against clearance_m holds
 // both; Nearest::relief says how much of its distance is relief (the pair
 // is in a zone when it is above zero). Without the field nothing is marked
-// and every distance is as before, to the bit.
+// and every distance is the plain one, to the bit.
 
 #ifndef LAYOUT_LAYOUT_SCENE_H_
 #define LAYOUT_LAYOUT_SCENE_H_
@@ -336,7 +335,7 @@ class LayoutScene {
   const std::vector<int>& BaseGeoms() const;
 
  private:
-  // AtWorkPoint for one module (AtWorkPoint adds a pair gripper's, run 331).
+  // AtWorkPoint for one module (AtWorkPoint adds a pair gripper's).
   StepScene AtWorkPointOne(const WorkPoint& point, Leg leg) const;
   LayoutScene() = default;
   bool Init(const ModelPaths& paths, double joint_margin_deg, std::string* error);

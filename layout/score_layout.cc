@@ -18,7 +18,7 @@
 // checker or the verifier; computing does (about 16 s a layout).
 // The work is RunScoreLayout of layout/scorecard.h, so that a test can run the
 // program without starting a process.
-// Task 509 (the owner's rule C8): --write of an existing card, --refresh and
+// The owner's rule: --write of an existing card, --refresh and
 // --all --write/--refresh are main's. .github/workflows/scores.yml runs
 // `score_layout <name> --write` for each kept card whose inputs moved, after a
 // change lands (tools/publish/scores.py; `scores.py status` says which cards

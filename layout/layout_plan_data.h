@@ -128,20 +128,20 @@ struct Segment {
   // acceleration x s^2, jerk x s^3; SegmentMotion; a leg's law takes them,
   // LegDuration), in (0, 1]: an arm with move_torque_limit
   // (layout/layout_parts.h) times each move and leg at the largest that keeps
-  // its motors within that fraction of their limits (run 187). 1 otherwise;
+  // its motors within that fraction of their limits. 1 otherwise;
   // the plan file names it only when it is not 1.
   double speed_scale = 1.0;
-  // A move of an arm with move_time_optimal (layout/layout_parts.h, task
-  // 240): its path speed at each of its trajectory's knots (SegmentTrajectory,
+  // A move of an arm with move_time_optimal (layout/layout_parts.h):
+  // its path speed at each of its trajectory's knots (SegmentTrajectory,
   // layout/layout_player.h); empty otherwise, and then not in the plan file.
-  // A leg of an arm with leg_time_optimal (task 268) that is quicker so: the
+  // A leg of an arm with leg_time_optimal that is quicker so: the
   // speed of its fraction s (1/s) at s = k / kLegToppIntervals (LegToppFraction).
   std::vector<double> path_speed;
   // A move of a layout with "move_rounding" (layout/layout_rounding.h): its
   // corners are rounded within this many radians of its waypoints' polyline,
   // in place of the figures' max_deviation, and the rounded path is free by
-  // R16's test as its edges are. 0: the figures'; the plan file names it only
-  // when it is not 0.
+  // the move world's test (layout/layout_plan.h) as its edges are. 0: the
+  // figures'; the plan file names it only when it is not 0.
   double rounding = 0.0;
   // A wait only.
   std::string reason;
@@ -191,7 +191,7 @@ struct Plan {
   std::vector<StepTime> steps;   // Every step of each bay, in the steps' order.
   std::vector<PhaseTime> phases;
   int bays = 1;  // Bays planned back to back (layout/layout_bays.h).
-  // A mixed run (run 206): each bay's count of modules, bay by bay; empty
+  // A mixed run: each bay's count of modules, bay by bay; empty
   // when every bay is the layout's. The bays of another count than the
   // layout's are its twin's (`twin`, e.g. <layout>_m8; one cell).
   std::vector<int> bay_modules;
@@ -223,15 +223,15 @@ int QuickestPath(const std::vector<std::vector<Config>>& paths, const ArmMotion&
 // 1.5 * length_m / leg_speed (the working point's peak speed is leg_speed;
 // `length_m` is the rule's distance of the leg), sqrt(6 * length_m /
 // leg_accel) (its peak acceleration is leg_accel) and what keeps every joint
-// within its speed and its acceleration (the moves' limits, ArmMotion; run
-// 193) on every piece. A leg of zero length takes 0.
+// within its speed and its acceleration (the moves' limits, ArmMotion) on
+// every piece. A leg of zero length takes 0.
 double LegDuration(const std::vector<Config>& path, double length_m, const ArmMotion& motion,
                    const PlanFigures& f);
 // The same with retreat_speed and retreat_accel in place of leg_speed and
 // leg_accel: the duration of a retreat.
 double RetreatDuration(const std::vector<Config>& path, double length_m, const ArmMotion& motion,
                        const PlanFigures& f);
-// A leg timed time-optimally (task 268, Segment::path_speed on an approach
+// A leg timed time-optimally (Segment::path_speed on an approach
 // or a retreat, layout/layout_topp.h, LegToppTime): its fraction s of the
 // path's joint-space length (as the law's) has the speed path_speed[k] at
 // s = k / kLegToppIntervals and a constant acceleration between knots.
@@ -246,7 +246,7 @@ double LegToppFraction(const std::vector<double>& path_speed, double tau);
 // its speed_scale (SegmentMotion).
 double LegSegmentDuration(const Segment& segment, double length_m, bool retreat,
                           const ArmMotion& motion, const PlanFigures& f);
-// What is wrong with a leg's path speeds (task 268), "" if nothing or it has
+// What is wrong with a leg's path speeds, "" if nothing or it has
 // none: the arm has leg_time_optimal (`field`), its speed_scale is 1, and its
 // working point (length_m times the fraction) keeps the leg's speed and
 // acceleration caps (the plan's figures) within 1e-3 of them at every knot.

@@ -1,4 +1,4 @@
-// The checked rover outline over its wheels (task 436): the chosen rover-cell (a line)
+// The checked rover outline over its wheels: the chosen rover-cell (a line)
 // layout and its 8-module twin hold, in the holder's boxes the checker checks,
 // four wheel boxes read from the envelope (interfaces/rover_envelope.json), so
 // that the outline is at least wheelbase + tyre outside diameter long and at
@@ -61,7 +61,7 @@ TEST(RoverWheels, OutlineIsTheEnvelopesWheels) {
   const interfaces::RoverEnvelope env = interfaces::RoverEnvelope::Load(BodyEnvelopePath());
   const double base = env.value("wheelbase"), track = env.value("track");
   const double d = env.value("tyre_outside_diameter");
-  // Today's envelope: 4.60 + 0.728 = 5.328 m over the wheels.
+  // The envelope: 4.60 + 0.728 = 5.328 m over the wheels.
   EXPECT_NEAR(base + d, 5.328, 1e-9);
   const std::vector<std::string> names = ChosenPair();
   ASSERT_EQ(names.size(), 2u);

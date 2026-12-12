@@ -1,4 +1,4 @@
-// A line's wait_at_approach in a plan (layout/layout_hover.h): v57's cell
+// A line's wait_at_approach in a plan (layout/layout_hover.h): line K's cell
 // with the field (docs/rover-cell-wait-at-approach/) verifies from its file;
 // module_arm_a, which in the same cell without the field holds each stop's
 // second module at the pallet until the first is let go, makes the carry and

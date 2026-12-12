@@ -1,4 +1,4 @@
-// The motor torque gate of a scorecard (task 199; layout/scorecard.md, "The
+// The motor torque gate of a scorecard (layout/scorecard.md, "The
 // motor torque gate"): every joint of every arm within its motor's torque over
 // the bays of the committed plan, or the layout does not pass.
 //
@@ -13,22 +13,22 @@
 //
 // An arm is gated when its catalogue model carries motor torque limits: the
 // KUKA models, whose actuators hold the torque of each axis as forcerange,
-// the vendor's URDF effort (kroshu/kuka_robot_descriptions at d2fa437):
-// models/arm.xml (source "kuka", the KR 210 R2700-2) and, since task 220,
+// the vendor's URDF effort (kroshu/kuka_robot_descriptions):
+// models/arm.xml (source "kuka", the KR 210 R2700-2),
 // models/kr20_r1810_2.xml and kr10_r1100_2.xml (the pin arms' KR 20 R1810-2
-// and the bolt arm's KR 10 R1100-2, servos since run 204). No other model's
+// and the bolt arm's KR 10 R1100-2, both servos). No other model's
 // limits are held to a source: such an arm is listed as not gated, with the
 // reason, never passed in silence. A gated arm whose model cannot be built is
 // an error, not a pass. A held pin magazine (no body in the model) is a
 // 0.5 kg point mass at the tool's working site.
 //
-// The limit is not 1.0 (task 220, R3). Physics reads above inverse dynamics:
-// the position servos lag their target and push back (library physics.md),
+// The limit is not 1.0. Physics reads above inverse dynamics:
+// the position servos lag their target and push back,
 // so a plan at 0.99 here could clip a motor in physics. Each model's limit is
 // 1.0 less the largest excess of physics over inverse dynamics measured on
 // any of its arms and joints run unclipped (TorqueLimitOf, kTorqueLimitBasis;
-// the measurements in docs/rover-cell-r1/run220/ and run228/): an arm passes when its
-// worst demand is at most its model's limit, and the gate names the arm with
+// the measurements in docs/rover-cell-r1/run220/ and run228/): an arm passes when
+// its worst demand is at most its model's limit, and the gate names the arm with
 // the least margin. One limit for all three models would hold the KR 210s
 // to the KR 10's excess, which physics does not show on them.
 
@@ -55,7 +55,7 @@ inline constexpr char kTorqueLimitBasis[] =
     "largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors "
     "from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, "
     "module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1)";
-// Added to the basis when a gated arm carries a two-module gripper (task 385).
+// Added to the basis when a gated arm carries a two-module gripper.
 inline constexpr char kTorqueLimitPairBasis[] =
     "a KR 210 with a two-module gripper holding one module off the flange's axis (held module or "
     "module pair open) 0.86, its time-optimal legs too (task 385 from run 369: +0.1310, "
@@ -81,7 +81,7 @@ struct ArmTorque {
   std::string segment;      // "move wait -> tools", "approach", "work", ...
   int segments = 0;         // Segments run through the dynamics.
   double exact = 0.0;       // The worst unrounded (not in the file): the gate holds it.
-  // Its legs timed time-optimally (task 268), held apart to LegToppLimitOf:
+  // Its legs timed time-optimally, held apart to LegToppLimitOf:
   // the same figures over them; leg_segments 0 (and nothing in the file)
   // without such legs, whose segments are in the figures above.
   int leg_segments = 0;
@@ -110,11 +110,11 @@ struct StepTorque {
 
 // Every gated arm's demand step by step, in the layout's arm order and each
 // arm's segment order (layout/torque_steps.cc prints it beside a physics
-// record's torque_ratio: how R3's offset of task 220 was measured). With
-// smooth_legs, legs on physics' smooth reference (ArmDynamics::set_smooth_legs;
-// task 228, R5); the gate does not use it.
-// With `segments`, each segment's own demand too (torque_steps --segments,
-// task 268): the arm, step, its kind and start, whether it is a leg with path
+// record's torque_ratio: how the limit's offset was measured). With
+// smooth_legs, legs on physics' smooth reference (ArmDynamics::set_smooth_legs);
+// the gate does not use it.
+// With `segments`, each segment's own demand too (torque_steps --segments):
+// the arm, step, its kind and start, whether it is a leg with path
 // speeds, and the worst of each axis over it.
 struct SegmentTorque {
   std::string arm, kind;
