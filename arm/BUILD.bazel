@@ -188,6 +188,7 @@ cc_test(
         ":arm",
         ":ik",
         "//core:mj_handles",
+        "//core:portable_random",
         "@eigen",
         "@googletest//:gtest_main",
         "@mujoco",
@@ -232,6 +233,7 @@ cc_test(
     deps = [
         ":rrt",
         ":rrt_worlds",
+        "//core:portable_random",
         "@eigen",
         "@googletest//:gtest_main",
     ],
@@ -266,6 +268,7 @@ cc_test(
     deps = [
         ":path_timing",
         "//core:joint_move",
+        "//core:portable_random",
         "//core:profile",
         "@eigen",
         "@googletest//:gtest_main",

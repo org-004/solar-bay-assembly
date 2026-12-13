@@ -28,6 +28,7 @@
 #include <gtest/gtest.h>
 
 #include "arm/rrt_worlds.h"
+#include "core/portable_random.h"
 
 namespace {
 
@@ -200,7 +201,7 @@ TEST(EdgeTest, BisectionRejectsACollidingEdgeInFewerQueries) {
 TEST(EdgeTest, BothOrdersAgreeAndBisectionIsCheaperOnAverage) {
   const ToyWorld world = cell::CircleWorld();
   std::mt19937 rng(3);
-  std::uniform_real_distribution<double> coordinate(0.0, 10.0);
+  auto coordinate = [](std::mt19937& g) { return cell::UniformReal(g, 0.0, 10.0); };
   auto free_point = [&] {
     while (true) {
       const VectorXd q = Vec({coordinate(rng), coordinate(rng)});

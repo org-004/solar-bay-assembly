@@ -78,6 +78,7 @@ cc_library(
     name = "portable_random",
     hdrs = ["portable_random.h"],
     visibility = [
+        "//arm:__pkg__",
         "//field_placement:__pkg__",
         "//layout:__pkg__",
         "//physics:__pkg__",

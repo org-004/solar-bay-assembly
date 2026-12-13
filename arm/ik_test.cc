@@ -33,6 +33,7 @@
 
 #include "arm/arm.h"
 #include "core/mj_handles.h"
+#include "core/portable_random.h"
 
 namespace {
 
@@ -180,15 +181,14 @@ VectorXd LimitMargins(const Arm& arm, const VectorXd& q) {
 VectorXd RandomAngles(const Arm& arm, std::mt19937& rng) {
   VectorXd q(Arm::kJoints);
   for (int i = 0; i < Arm::kJoints; ++i) {
-    q[i] = std::uniform_real_distribution<double>(arm.lower[i], arm.upper[i])(rng);
+    q[i] = cell::UniformReal(rng, arm.lower[i], arm.upper[i]);
   }
   return q;
 }
 
 VectorXd Perturbed(const VectorXd& q, double size, std::mt19937& rng) {
-  std::uniform_real_distribution<double> d(-size, size);
   VectorXd p = q;
-  for (int i = 0; i < p.size(); ++i) p[i] += d(rng);
+  for (int i = 0; i < p.size(); ++i) p[i] += cell::UniformReal(rng, -size, size);
   return p;
 }
 
@@ -914,7 +914,7 @@ TEST_F(IkSceneTest, RoundTrips) {
 // every speed, every control) is exactly as it was.
 TEST_F(IkSceneTest, LeavesTheRestOfScratchAlone) {
   std::mt19937 rng(23);
-  std::uniform_real_distribution<double> any(-1.0, 1.0);
+  auto any = [](std::mt19937& g) { return cell::UniformReal(g, -1.0, 1.0); };
   for (int i = 0; i < model_->nq; ++i) data_->qpos[i] = any(rng);
   for (int i = 0; i < model_->nv; ++i) data_->qvel[i] = any(rng);
   for (int i = 0; i < model_->nu; ++i) data_->ctrl[i] = any(rng);
