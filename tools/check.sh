@@ -4,7 +4,7 @@
 
 # What an engineer runs before landing:
 #
-#   tools/check.sh [--slow] [--all] [-- BAZEL_TEST_OPTIONS...]     e.g. tools/check.sh -- --config=agent
+#   tools/check.sh [--slow] [--all] [-- BAZEL_TEST_OPTIONS...]     e.g. tools/check.sh -- --config=asan
 #   tools/check.sh --failed [--slow] [-- BAZEL_TEST_OPTIONS...]    only the steps the last call failed
 #
 # Two tiers (task 451). By default only the fast tier: every test of size small

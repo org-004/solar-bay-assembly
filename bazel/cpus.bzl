@@ -11,8 +11,8 @@ than one core's work.
 Measured alone (strace -f; user CPU over wall time), the tests tagged below use
 about 1.5 to 1.9 cores, so they say "cpu:2". Not "cpu:4": a test whose threads
 wait on the slowest run (RunAll hands out whole runs) does not keep four cores
-busy, and under --config=agent (--local_resources=cpu=3) a "cpu:4" test could
-not be scheduled beside anything. "cpu:2" fits that config and a 4-core box.
+busy, and under the default --local_resources=cpu=4 a "cpu:4" test could not be
+scheduled beside anything. "cpu:2" leaves room for two more.
 
 TAKES_2_CPUS is added to a target's tags. It only changes how Bazel schedules
 the test, not what the test asserts or what it writes.
