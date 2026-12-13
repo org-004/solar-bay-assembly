@@ -1,9 +1,25 @@
 #!/bin/bash
-# GitHub's disposable ARM runner. Match org/incus/up.sh's engineer image and
-# org/transport.py's delegated session, without installing agent software.
+# Purpose: Provision the Debian 13 build container on GitHub's disposable ARM runner and run
+# commands in it. Match org/incus/up.sh's engineer image and org/transport.py's delegated
+# session, without installing agent software.
+#
+# The build tools are not listed here. They are read from org's incus/template.json, the one
+# list the engineers' build boxes and dev boxes are built with, at the commit named below and
+# only when the file is the one whose SHA-256 is written beside it. What the list marks
+# `ci: false` (what seeds a template's Bazel cache) is left out. To take a newer list, change
+# both lines.
 set -euo pipefail
 
+ORG_COMMIT=fda5fe476e23074915e70fd5aeb74bda957bfe76
+TOOLS_SHA256=f7477de4502371073adf38c44355a6c016de85cc5803ff92987361c4d3204cf0
+
 if [[ $1 == setup ]]; then
+    tools=$(mktemp)
+    curl -fsSL --retry 3 "https://raw.githubusercontent.com/org-004/org/$ORG_COMMIT/incus/template.json" -o "$tools"
+    echo "$TOOLS_SHA256  $tools" | sha256sum -c
+    # An entry is a plain string, or an object whose `name` (a package) or `run` (a command) is what is installed.
+    packages=$(jq -r '[.packages[] | if type == "string" then . else select(.ci != false) | .name end] | join(" ")' "$tools")
+    setup=$(jq -r '.setup[] | if type == "string" then . else select(.ci != false) | .run end' "$tools")
     sudo apt-get update -qq
     sudo apt-get install -y --no-install-recommends incus incus-client dnsmasq-base uidmap squashfs-tools
     sudo incus admin init --auto --storage-backend dir
@@ -11,17 +27,22 @@ if [[ $1 == setup ]]; then
     sudo iptables -I FORWARD -i incusbr0 -j ACCEPT
     sudo iptables -I FORWARD -o incusbr0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
     sudo incus launch images:debian/13 build -c security.nesting=true
-    sudo incus exec build -- bash -ec '
+    sudo incus exec build --env "TOOL_PACKAGES=$packages" --env "TOOL_SETUP=$setup" -- bash -ec '
         for i in {1..60}; do getent hosts deb.debian.org && break; sleep 1; done
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
+        # What org gives every container (incus/bootstrap.sh), less the agent software, then the list.
         apt-get install -y --no-install-recommends build-essential git python3 curl ca-certificates \
-            unzip zip pkg-config file procps clang-tidy-18
-        curl -fsSL --retry 3 https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-arm64 -o /usr/local/bin/bazel
-        echo "202bd85dfd6b427187ffa0cf4892dbae7796ddd37a66f69c75519260492c4aaf  /usr/local/bin/bazel" | sha256sum -c
-        chmod +x /usr/local/bin/bazel
+            unzip zip pkg-config file procps $TOOL_PACKAGES
+        # Each command of the list as org runs it when it builds a template: one line, by sh -ec.
+        while IFS= read -r cmd; do
+            [ -n "$cmd" ] || continue
+            sh -ec "$cmd" </dev/null
+        done <<<"$TOOL_SETUP"
         echo "build --disk_cache=/cache/disk --repository_cache=/cache/repos" >/root/.bazelrc
         mkdir /src
+        # What the build runs with, to compare with a container of the engineers.
+        echo "tools: $(gcc --version | head -1) | $(clang-tidy-18 --version | grep -m1 version) | bazelisk $(sha256sum /usr/local/bin/bazel | cut -c1-12)"
     '
     # Include history for the exception ratchet and tidy. Checkout credentials
     # are disabled. Keep the workspace private to the guest.
