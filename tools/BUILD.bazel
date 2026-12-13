@@ -17,6 +17,15 @@ py3_test(
     ],
 )
 
+# No std:: random distribution in a C++ test: the draws are core/portable_random.h's.
+# It reads the whole checkout, so it is never cached.
+py3_test(
+    name = "std_distribution_test",
+    size = "small",
+    main = "std_distribution_test.py",
+    tags = ["external"],
+)
+
 # links.py on checkouts made by the test.
 py3_test(
     name = "links_test",

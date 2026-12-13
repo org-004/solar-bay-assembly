@@ -1,4 +1,4 @@
-// Checks the planner of arm/rrt.h on the toy worlds of arm/rrt_worlds.h,
+// Purpose: Checks the planner of arm/rrt.h on the toy worlds of arm/rrt_worlds.h,
 // where the right answer is known: paths are found and are free when
 // checked far more finely than the planner checks them; every failure is
 // reported with its own reason, promptly; the 6-joint world shaped like the
@@ -28,6 +28,7 @@
 #include <gtest/gtest.h>
 
 #include "arm/rrt_worlds.h"
+#include "core/portable_random.h"
 
 namespace {
 
@@ -200,7 +201,7 @@ TEST(EdgeTest, BisectionRejectsACollidingEdgeInFewerQueries) {
 TEST(EdgeTest, BothOrdersAgreeAndBisectionIsCheaperOnAverage) {
   const ToyWorld world = cell::CircleWorld();
   std::mt19937 rng(3);
-  std::uniform_real_distribution<double> coordinate(0.0, 10.0);
+  auto coordinate = [](std::mt19937& g) { return cell::UniformReal(g, 0.0, 10.0); };
   auto free_point = [&] {
     while (true) {
       const VectorXd q = Vec({coordinate(rng), coordinate(rng)});

@@ -1,4 +1,4 @@
-// Checks timing along a path: every trajectory starts at rest on the first
+// Purpose: Checks timing along a path: every trajectory starts at rest on the first
 // waypoint and ends at rest exactly on the last, keeps every joint within
 // its velocity, acceleration and jerk limits, has no jump in velocity or
 // acceleration, strays no further from the waypoints' polyline than
@@ -26,6 +26,7 @@
 #include <gtest/gtest.h>
 
 #include "core/joint_move.h"
+#include "core/portable_random.h"
 #include "core/profile.h"
 
 namespace {
@@ -607,7 +608,7 @@ TEST(PathTimingTest, RandomPolylinesKeepEveryGuarantee) {
   auto draw = [&unit](double low, double high) {
     return std::exp(std::log(low) + unit() * (std::log(high) - std::log(low)));
   };
-  std::normal_distribution<double> normal;
+  cell::NormalDraw normal;
 
   const double deviations[] = {0.0, 1e-4, 0.002, 0.01, 0.05};
   const double speeds[] = {1.0, 0.9, 0.5};

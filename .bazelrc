@@ -1,3 +1,7 @@
+# Purpose: Set the options every Bazel command in this repository shares: the language
+# level, optimization, warnings that are errors, core and job limits, and the named
+# configurations for CI, sanitizers and test budgets.
+
 # C++20 for this project's code and for everything it builds from source.
 build --cxxopt=-std=c++20
 build --host_cxxopt=-std=c++20
@@ -52,15 +56,20 @@ build:opt -c opt
 build:opt --per_file_copt=^external/mujoco.*@-Wno-error=maybe-uninitialized
 build:opt --per_file_copt=^external/mujoco.*@-O3
 
-# For an agent working beside others, each in its own worktree:
-#   bazel test --config=opt --config=agent //:cell_test
-# One full run of the suite already fills this machine's cores and, unlimited,
-# three at once ran it out of memory (measured 2026-11-22). The limit keeps
-# each worktree to three cores. The gate (about 4 minutes on 4 cores) is left
-# out: the lead runs it once, alone, before a commit, and CI runs it.
-build:agent --local_resources=cpu=3
-build:agent --jobs=3
-test:agent --test_tag_filters=-gate
+# Four cores and four jobs by default. Several checkouts build beside each other on one
+# machine: one full run of the suite already fills its cores and, unlimited, three at once
+# ran it out of memory.
+build --local_resources=cpu=4
+build --jobs=4
+
+# CI has its machine to itself: every core.
+#   bazel test --config=ci //...
+build:ci --local_resources=cpu=HOST_CPUS
+build:ci --jobs=auto
+
+# The default again, so that commands written with --config=agent still work.
+build:agent --local_resources=cpu=4
+build:agent --jobs=4
 
 # Compiler warnings for correctness, for this repository's own files only.
 # Each of these finds nothing in src/ and tests/ and in

@@ -82,7 +82,7 @@ jobs:
         env:
           RERUN: ${{ inputs.rerun_tests && '--nocache_test_results' || '' }}
         shell: bash
-        run: tools/ci-incus bazel test --config=opt $RERUN //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
+        run: tools/ci-incus bazel test --config=opt --config=ci $RERUN //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
 
       # Keep the ordinary tests above, including all legacy exceptions.
       # Reuse their compiled objects but require fresh observer reports.
