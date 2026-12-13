@@ -1,6 +1,7 @@
 #!/bin/bash
-# GitHub's disposable ARM runner. Match org/incus/up.sh's engineer image and
-# org/transport.py's delegated session, without installing agent software.
+# Purpose: Provision the Debian 13 build container on GitHub's disposable ARM runner and run
+# commands in it. Match org/incus/up.sh's engineer image and org/transport.py's delegated
+# session, without installing agent software.
 #
 # The build tools are not listed here. They are read from org's incus/template.json, the one
 # list the engineers' build boxes and dev boxes are built with, at the commit named below and
