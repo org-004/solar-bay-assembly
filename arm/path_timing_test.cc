@@ -1,4 +1,4 @@
-// Checks timing along a path: every trajectory starts at rest on the first
+// Purpose: Checks timing along a path: every trajectory starts at rest on the first
 // waypoint and ends at rest exactly on the last, keeps every joint within
 // its velocity, acceleration and jerk limits, has no jump in velocity or
 // acceleration, strays no further from the waypoints' polyline than

@@ -1,4 +1,4 @@
-// Checks the planner of arm/rrt.h on the toy worlds of arm/rrt_worlds.h,
+// Purpose: Checks the planner of arm/rrt.h on the toy worlds of arm/rrt_worlds.h,
 // where the right answer is known: paths are found and are free when
 // checked far more finely than the planner checks them; every failure is
 // reported with its own reason, promptly; the 6-joint world shaped like the

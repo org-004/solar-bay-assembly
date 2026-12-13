@@ -1,4 +1,4 @@
-// Checks the inverse kinematics: that the angles it returns put the tool tip
+// Purpose: Checks the inverse kinematics: that the angles it returns put the tool tip
 // where it was asked to be, that it finds the solution near its seed, that
 // it fails cleanly where there is no answer or the arm is singular, and that
 // it leaves everything but the arm's angles in its scratch mjData alone.

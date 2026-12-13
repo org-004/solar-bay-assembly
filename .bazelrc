@@ -1,3 +1,7 @@
+# Purpose: Set the options every Bazel command in this repository shares: the language
+# level, optimization, warnings that are errors, core and job limits, and the named
+# configurations for CI, sanitizers and test budgets.
+
 # C++20 for this project's code and for everything it builds from source.
 build --cxxopt=-std=c++20
 build --host_cxxopt=-std=c++20

@@ -1,3 +1,6 @@
+# Purpose: Define the arm's libraries and tests: its model, inverse kinematics, path
+# planning and path timing, with the scenes the tests load.
+
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 

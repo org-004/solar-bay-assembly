@@ -1,4 +1,5 @@
-"""cpus: what Bazel is told about a test that runs more than one thread.
+"""Purpose: Tell Bazel how many CPUs a test that runs more than one thread takes, so that
+it schedules such a test beside others without overloading the machine.
 
 Bazel schedules a test as one CPU unless it is tagged "cpu:N". The layout
 checker (layout/layout_stages.cc RunAll: up to min(runs, hardware_concurrency,
