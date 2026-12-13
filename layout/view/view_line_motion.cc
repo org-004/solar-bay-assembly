@@ -1,7 +1,7 @@
-// The line's hold-downs and rivet heads in the viewer's playback
-// (layout/view_line_motion.h).
+// Purpose: Turn the timing of assembly work into visible motion for the hold-down beams and
+// rivet heads. Move the displayed equipment as each rail and module is fastened.
 
-#include "layout/view_line_motion.h"
+#include "layout/view/view_line_motion.h"
 
 #include <algorithm>
 #include <cmath>

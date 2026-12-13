@@ -1,4 +1,7 @@
-#include "layout/view_dress.h"
+// Purpose: Read scene instructions and apply them to each rendered frame. These instructions
+// can hide or reposition parts and add scenery without changing the simulated cell.
+
+#include "layout/view/view_dress.h"
 
 #include <cstdio>
 #include <fstream>

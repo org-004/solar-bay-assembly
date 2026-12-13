@@ -1,8 +1,11 @@
 #!/bin/bash
+# Purpose: Record a simulated module installation as a GIF so reviewers can inspect the motion
+# and settling of the parts during a planned assembly cycle.
+
 # physics_gif.sh NAME OUT.gif [SIZE(WxH) SPEED COLORS] [viewer camera options...]
 #
 # A GIF of one module's take and set of the committed plan of a layout, run in
-# physics: //layout:viewer_layout NAME --physics (layout/view_layout.cc) with
+# physics: //layout:viewer_layout NAME --physics (layout/view/view_layout.cc) with
 # --no-overlay, recorded to a raw file at 10 frames a second of viewer time,
 # each frame SPEED / 10 seconds of physics. The run is about 25 s of physics
 # (1 s hold, the plan's take and set step, 2 s of settling) and the recording

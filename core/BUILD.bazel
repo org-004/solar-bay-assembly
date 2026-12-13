@@ -1,3 +1,7 @@
+# Purpose: Define the low-level libraries shared by the simulation and planning packages.
+# These targets manage MuJoCo resources, joint motion, repeatable sampling and access to
+# memory-intensive jobs.
+
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 
@@ -11,6 +15,7 @@ cc_library(
         "//bay:__pkg__",
         "//field_placement:__pkg__",
         "//layout:__pkg__",
+        "//layout/view:__pkg__",
         "//physics:__pkg__",
         "//viewer:__pkg__",
     ],

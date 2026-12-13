@@ -1,7 +1,6 @@
-// The cell's two platforms in the layout viewer drawn as they are to be built
-// (picture only): the steel skid as the mass rows count it
-// (rover_cell/mass/rows.csv, category "skid"), each arm's fabricated pedestal,
-// the rivet presenters, the rail magazine and the controls on each platform.
+// Purpose: Define the platform drawing used by the layout viewer. It tracks which model
+// shapes to hide, which details to draw and which control stands extend beyond the checked
+// boxes.
 //
 // The layout's model keeps its checked shapes (the flat racks'
 // flat_rack_<a|b>_* members, the items' boxes) untouched, so every check, row
@@ -27,7 +26,7 @@
 //
 // Each added geom is marked as one of the model's geoms (objtype mjOBJ_GEOM):
 // a skid's or a stand's shapes as its rack's deck, a pedestal's as its item
-// box, so that a dressing (layout/view_dress.h) hides or moves them with what
+// box, so that a dressing (layout/view/view_dress.h) hides or moves them with what
 // they stand on.
 #ifndef LAYOUT_VIEW_PLATFORM_H_
 #define LAYOUT_VIEW_PLATFORM_H_

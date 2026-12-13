@@ -1,8 +1,7 @@
-// The cell's viewer draws the rover with the rover's look
-// (viewer/rover_look.h) in place of its checked boxes, which stay in the
-// model unchanged: the look's shapes in its order and its colours, the
-// chassis on rover_body's footprint, a cradle at each saddle.
-#include "layout/view_rover.h"
+// Purpose: Check that the cell viewer fits the shared rover drawing to the simulated chassis
+// and tube supports, preserving the shape order and colors used in the field view.
+
+#include "layout/view/view_rover.h"
 
 #include <cmath>
 #include <cstdlib>

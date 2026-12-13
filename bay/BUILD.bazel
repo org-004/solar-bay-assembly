@@ -1,3 +1,7 @@
+# Purpose: Build the parts of a solar tracker bay and the tools that turn their dimensions
+# into a simulation model. The tests compare that model with the design and simulate how parts
+# fit together during assembly.
+
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
@@ -122,6 +126,28 @@ cc_test(
     ],
 )
 
+cc_library(
+    name = "locating",
+    testonly = True,
+    hdrs = ["locating.h"],
+    deps = [
+        ":bay_hardware",
+        "@eigen",
+    ],
+)
+
+cc_test(
+    name = "locating_test",
+    size = "small",
+    srcs = ["locating_test.cc"],
+    deps = [
+        ":bay_hardware",
+        ":locating",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # R8: the locating move on one module in physics (bay/locate_physics_test.cc);
 # two modules on a shared rail (bay/shared_rail_physics_test.cc).
 cc_test(
@@ -139,6 +165,7 @@ cc_test(
     deps = [
         ":bay_hardware",
         ":bay_model",
+        ":locating",
         "//core:mj_handles",
         "@eigen",
         "@googletest//:gtest_main",
@@ -166,6 +193,7 @@ cc_test(
     deps = [
         ":bay_hardware",
         ":bay_model",
+        ":locating",
         "//core:mj_handles",
         "@eigen",
         "@googletest//:gtest_main",
@@ -190,6 +218,7 @@ cc_test(
     deps = [
         ":bay_hardware",
         ":bay_model",
+        ":locating",
         "//core:mj_handles",
         "@eigen",
         "@googletest//:gtest_main",

@@ -1,4 +1,6 @@
-// Draws a layout of the cell (rover_cell/layouts/<name>.json) in a window.
+// Purpose: Open a cell layout in the interactive viewer. Interpret camera and playback
+// options, load the selected assembly state or plan and coordinate the drawings with planned
+// or simulated motion.
 //
 //   bazel run --config=opt //layout:viewer_layout -- below
 //   bazel run --config=opt //layout:viewer_layout -- below --state bare
@@ -55,7 +57,7 @@
 //                Parts that are not there at the instant are not drawn.
 //                On a line (layout/layout_line.h) the hold-downs' beams and
 //                the rivet units' carriages, items drawn parked, move as the
-//                plan times them (layout/view_line_motion.h): a
+//                plan times them (layout/view/view_line_motion.h): a
 //                beam lowers onto its rail at the end of the rail's set and
 //                lifts at the end of its strap's bolt; the heads go across to
 //                the module's span, rise into the rails, set and drop in each
@@ -64,11 +66,11 @@
 //   --plain      draws the platforms as the checker's boxes (the flat racks'
 //                members, the items' boxes) instead of as built (the default:
 //                the steel skid, pedestals, presenters, rail magazine and
-//                controls of layout/view_platform.h). Drawing only.
+//                controls of layout/view/view_platform.h). Drawing only.
 //   --unchecked-items  prints what the platforms as built draw outside every
 //                checked box (the controls stands) as a JSON list of layout
 //                items, and exits: no display needed
-//   --dress FILE draws the picture's dressing (layout/view_dress.h) over the
+//   --dress FILE draws the picture's dressing (layout/view/view_dress.h) over the
 //                state or the playback: trailers, a person, the platforms
 //                moved onto a deck. Drawing only: the model is not changed.
 //                tools/video/transport.sh makes the transport pictures.
@@ -104,10 +106,10 @@
 #include "layout/layout_plan.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_scene.h"
-#include "layout/view_dress.h"
-#include "layout/view_line_motion.h"
-#include "layout/view_platform.h"
-#include "layout/view_rover.h"
+#include "layout/view/view_dress.h"
+#include "layout/view/view_line_motion.h"
+#include "layout/view/view_platform.h"
+#include "layout/view/view_rover.h"
 #include "physics/physics_run.h"
 #include "viewer/viewer_lib.h"
 

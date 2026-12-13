@@ -1,3 +1,6 @@
+# Purpose: Build the window and playback controls for interactive simulations and the rover
+# artwork shared by the assembly and field views.
+
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 
@@ -9,7 +12,7 @@ cc_library(
     srcs = ["viewer_lib.cc"],
     hdrs = ["viewer_lib.h"],
     visibility = [
-        "//layout:__pkg__",
+        "//layout/view:__pkg__",
     ],
     deps = [
         "//core:mj_handles",
@@ -19,7 +22,7 @@ cc_library(
 )
 
 # The rover's look, the one drawing of the rover that the cell's viewer
-# (layout/view_rover.h) and the field's scene (field_placement/placement_visual.cc)
+# (layout/view/view_rover.h) and the field's scene (field_placement/placement_visual.cc)
 # draw. Include as "viewer/rover_look.h".
 cc_library(
     name = "rover_look",
@@ -28,6 +31,7 @@ cc_library(
     visibility = [
         "//field_placement:__pkg__",
         "//layout:__pkg__",
+        "//layout/view:__pkg__",
     ],
 )
 

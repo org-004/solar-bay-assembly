@@ -1,8 +1,6 @@
-// The rover's look: the one drawing of the rover beneath the modules that the
-// cell's viewer (layout/view_rover.h) and the field's scene
-// (field_placement/placement_visual.cc) both draw, each at the dimensions it
-// uses. Picture only: nothing here is a body, a contact, a mass or a checked
-// box.
+// Purpose: Define the rover drawing shared by the assembly and field views. Each scene
+// supplies its own dimensions for the same chassis, wheels and moving supports. These shapes
+// have no mass or contacts.
 //
 // The look is the field film's: an amber body, slate masts of a fixed stage on
 // the body and a moving stage under each cradle that slides in it as the tube

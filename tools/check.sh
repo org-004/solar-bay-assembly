@@ -1,4 +1,7 @@
 #!/bin/sh
+# Purpose: Run the checks required before landing a change and remember which steps failed so
+# an engineer can retry them after a fix.
+
 # What an engineer runs before landing:
 #
 #   tools/check.sh [--slow] [--all] [-- BAZEL_TEST_OPTIONS...]     e.g. tools/check.sh -- --config=agent
@@ -117,6 +120,7 @@ verifier_changed() {
 }
 
 # The steps that need no Bazel build.
+step file-purpose python3 -B tools/file_purpose.py
 step links python3 -B tools/links.py
 # Every C++, Bazel and Python file as its formatter writes it; python3 tools/format.py rewrites those named.
 step format python3 -B tools/format.py --check

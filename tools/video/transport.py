@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""The working system on its trucks: the chosen cell stowed on its rollbacks, the reference
-fleet of rovers on its rigs, and the whole system in a row, counted and drawn.
+"""Purpose: Count the trucks needed to move a stowed assembly cell and its rover fleet. Check
+the loaded dimensions and draw the vehicles individually and together for the transport
+report.
 
     tools/video/transport.sh                # remake the pictures and the record (one command)
     python3 -I tools/video/transport.py --figures   # print the counts from the tree (needs the
@@ -29,7 +30,7 @@ tilted deck, and height (`rover_rig`). A truck over any limit is not legal: `--c
 fail. Each truck's margins are its limit less its figure (or its figure less a least limit); the
 tightest is the least as a share of its limit.
 
-What it draws (layout/view_dress.h, through //layout:viewer_layout --dress): the cell is the
+What it draws (layout/view/view_dress.h, through //layout:viewer_layout --dress): the cell is the
 layout's own stowed model (`--state stowed`: everything that travels, the arms at their stow
 poses), each platform moved onto its trailer's deck; its flat-rack outline is replaced by the
 skid drawn from dimensions. Tractors, trailers, skids, the rovers and the person are drawn

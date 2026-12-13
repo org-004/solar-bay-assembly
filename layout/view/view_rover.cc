@@ -1,5 +1,7 @@
-// The cell's rover drawn with the rover's look; see layout/view_rover.h.
-#include "layout/view_rover.h"
+// Purpose: Fit the shared rover drawing to the cell model. Use the chassis footprint, wheel
+// dimensions and moving tube supports to position the visible parts during playback.
+
+#include "layout/view/view_rover.h"
 
 #include <cmath>
 #include <cstdlib>

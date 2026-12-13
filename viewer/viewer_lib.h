@@ -1,4 +1,6 @@
-// A window that draws a MuJoCo simulation and steps it in real time.
+// Purpose: Provide an interactive window for a MuJoCo simulation. The viewer manages
+// rendering, camera input and playback while the calling program supplies the model and
+// controls how it advances.
 //
 // Programs that want to watch a simulation call RunViewer with their model
 // and state, and optionally say how to step it, how to reset it, and what
@@ -50,7 +52,7 @@ struct ViewerHooks {
   std::function<bool()> quit;
   // Called each frame after the scene is updated from the model and before
   // it is drawn: it may hide, move or add the scene's geoms (a picture's
-  // dressing, layout/view_dress.h). If empty, the scene is drawn as updated.
+  // dressing, layout/view/view_dress.h). If empty, the scene is drawn as updated.
   std::function<void(mjvScene*)> decorate;
 };
 

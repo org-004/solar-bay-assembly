@@ -1,4 +1,6 @@
-// R8: the locating move on one module, in physics.
+// Purpose: Simulate aligning one solar module with its supporting rails before pinning it.
+// Vary the starting position, rail restraint and timing to check whether the locating tool
+// can seat each hole.
 //
 // bay/sources.md, "Locating a module before pinning", designs a tapered
 // nose that rises from below through a rail's slot into the frame's slot and
@@ -67,6 +69,7 @@
 #include "bay/bay_hardware.h"
 #include "bay/bay_model.h"
 #include "bay/locate_scene.h"
+#include "bay/locating.h"
 #include "core/mj_handles.h"
 
 namespace {
